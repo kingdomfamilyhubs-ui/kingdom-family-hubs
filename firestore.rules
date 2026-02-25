@@ -29,5 +29,11 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       allow create, update, delete: if isSignedIn(); // Simplified for prototype
     }
+
+    match /hubs/{hubId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isSignedIn(); // Simplified for prototype
+    }
   }
 }

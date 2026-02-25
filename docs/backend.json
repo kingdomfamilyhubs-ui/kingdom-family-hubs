@@ -47,6 +47,24 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "userId", "title", "message", "type", "read", "createdAt"]
+    },
+    "Hub": {
+      "title": "Hub",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "country": { "type": "string" },
+        "membersCount": { "type": "number" },
+        "leaderName": { "type": "string" },
+        "meetingInfo": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "ESTABLISHING"] },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "city", "country", "leaderName", "status"]
     }
   },
   "auth": {
@@ -65,6 +83,10 @@
       {
         "path": "/users/{userId}/notifications/{notificationId}",
         "definition": { "entityName": "Notification" }
+      },
+      {
+        "path": "/hubs/{hubId}",
+        "definition": { "entityName": "Hub" }
       }
     ]
   }
