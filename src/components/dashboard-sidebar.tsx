@@ -65,7 +65,7 @@ export function DashboardSidebar() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
-  const { setOpenMobile } = useSidebar();
+  const { setOpenMobile, setOpen } = useSidebar();
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
@@ -84,6 +84,7 @@ export function DashboardSidebar() {
 
   const handleNavClick = () => {
     setOpenMobile(false);
+    // On desktop, we stay open, but on small screens, we collapse.
   };
 
   const displayName = profile?.username || profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";

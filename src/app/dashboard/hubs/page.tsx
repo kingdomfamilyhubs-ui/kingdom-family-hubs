@@ -43,7 +43,7 @@ export default function HubDirectory() {
     meetingInfo: ""
   });
 
-  // Hubs are public read, so no strict user guard is needed, but good practice
+  // Hubs are public read, so we don't strictly guard with user check here
   const hubsQuery = useMemoFirebase(() => 
     query(collection(firestore, "hubs"), orderBy("createdAt", "desc")), 
     [firestore]

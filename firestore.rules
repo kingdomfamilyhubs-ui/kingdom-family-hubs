@@ -26,8 +26,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // COLLECTION GROUP RULES (Required for search & registry)
+    match /{path=**}/profile/{profileId} {
+      allow read: if isSignedIn();
+    }
+
     // CITIZEN DOSSIERS (Profiles)
-    // Citizens can read any profile for directory purposes; updates restricted to owner
     match /users/{userId}/profile/{profileId} {
       allow read: if isSignedIn();
       allow write: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
@@ -39,7 +43,6 @@ service cloud.firestore {
     }
 
     // TACTICAL INTELLIGENCE (Feed & War Room)
-    // Global read access for verified citizens to remove access interruptions
     match /posts/{postId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
@@ -49,7 +52,7 @@ service cloud.firestore {
     match /prayer_requests/{requestId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isSignedIn(); // Allow "Covering" by any citizen
+      allow update: if isSignedIn();
       allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
     }
 
@@ -64,15 +67,6 @@ service cloud.firestore {
       }
     }
 
-    // REMOVED RESTRICTIONS for generic network data
-    match /friend_requests/{requestId} {
-      allow read, write: if isSignedIn();
-    }
-
-    match /friendships/{friendshipId} {
-      allow read, write: if isSignedIn();
-    }
-
     // THE ACADEMY
     match /courses/{courseId} {
       allow read: if isSignedIn();
@@ -81,6 +75,15 @@ service cloud.firestore {
         allow read: if isSignedIn();
         allow write: if isAdmin();
       }
+    }
+
+    // GENERIC NETWORK DATA
+    match /friend_requests/{requestId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /friendships/{friendshipId} {
+      allow read, write: if isSignedIn();
     }
   }
 }
