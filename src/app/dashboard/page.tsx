@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -5,7 +6,7 @@ import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck } from "lucide-react";
+import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck, Shield } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 const INITIAL_POSTS = [
@@ -66,36 +67,39 @@ export default function CommunityFeed() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-8 animate-fade-in">
-      <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-2 text-primary font-bold tracking-widest text-xs uppercase">
+    <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in">
+      <header className="flex flex-col gap-3">
+        <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-xs uppercase">
           <ShieldCheck className="h-4 w-4" />
           The Network
         </div>
-        <h2 className="text-4xl md:text-5xl font-black">Citizen Feed</h2>
-        <p className="text-muted-foreground font-medium">Global intelligence and community updates from the Hub network.</p>
+        <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none">Citizen Feed</h2>
+        <p className="text-muted-foreground font-medium text-lg">Global intelligence and community updates from the Hub network.</p>
       </header>
 
-      <Card className="shadow-2xl border-none ring-1 ring-primary/5 bg-white">
-        <CardContent className="pt-6">
-          <div className="flex gap-4">
-            <Avatar className="h-12 w-12 ring-2 ring-primary/10">
+      <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
+          <Shield className="h-64 w-64" />
+        </div>
+        <CardContent className="p-10 relative z-10">
+          <div className="flex gap-6">
+            <Avatar className="h-14 w-14 ring-2 ring-primary/20">
               <AvatarImage src="https://picsum.photos/seed/currentuser/100/100" />
               <AvatarFallback>AU</AvatarFallback>
             </Avatar>
-            <div className="flex-1 space-y-4">
+            <div className="flex-1 space-y-6">
               <Textarea 
                 placeholder="Share a report from your Hub..." 
-                className="resize-none min-h-[120px] border-none focus-visible:ring-0 text-lg placeholder:text-muted-foreground/50"
+                className="resize-none min-h-[120px] bg-white/5 border-none focus-visible:ring-0 text-xl placeholder:text-slate-500 text-white rounded-2xl p-4"
                 value={newPost}
                 onChange={(e) => setNewPost(e.target.value)}
               />
-              <div className="flex justify-between items-center pt-4 border-t border-slate-100">
-                <Button variant="ghost" size="sm" className="text-muted-foreground rounded-full hover:bg-slate-50">
-                  <ImageIcon className="h-5 w-5 mr-2 text-primary/60" />
+              <div className="flex justify-between items-center pt-4 border-t border-white/10">
+                <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white hover:bg-white/5 rounded-full px-6 font-bold uppercase tracking-widest text-[10px]">
+                  <ImageIcon className="h-4 w-4 mr-2" />
                   Attach Intel
                 </Button>
-                <Button onClick={submitPost} disabled={!newPost.trim()} className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 rounded-full font-bold uppercase tracking-widest text-xs h-10 shadow-lg shadow-primary/20">
+                <Button onClick={submitPost} disabled={!newPost.trim()} className="bg-white text-black hover:bg-slate-100 px-10 rounded-full font-black uppercase tracking-widest text-[11px] h-12 shadow-xl">
                   <Send className="h-4 w-4 mr-2" />
                   Post Report
                 </Button>
@@ -105,49 +109,52 @@ export default function CommunityFeed() {
         </CardContent>
       </Card>
 
-      <div className="space-y-8">
+      <div className="space-y-10">
         {posts.map((post) => (
-          <Card key={post.id} className="overflow-hidden shadow-xl border-none ring-1 ring-primary/5 bg-white transition-all hover:ring-primary/20">
-            <CardHeader className="flex flex-row items-center gap-4 py-5 px-6">
-              <Avatar className="h-10 w-10 ring-1 ring-slate-100">
+          <Card key={post.id} className="rounded-[3.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl transition-all hover:scale-[1.01]">
+            <CardHeader className="flex flex-row items-center gap-4 py-8 px-10">
+              <Avatar className="h-12 w-12 ring-2 ring-white/10">
                 <AvatarImage src={post.avatar} />
                 <AvatarFallback>{post.author[0]}</AvatarFallback>
               </Avatar>
               <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-slate-900">{post.author}</span>
-                  <Badge variant="secondary" className="text-[9px] h-4 px-2 font-black uppercase tracking-tighter bg-indigo-50 text-primary border-none">{post.role}</Badge>
+                <div className="flex items-center gap-3">
+                  <span className="font-black text-xl uppercase tracking-tight italic">{post.author}</span>
+                  <Badge className="text-[9px] font-black uppercase tracking-widest bg-primary text-white border-none px-3 py-1">
+                    {post.role}
+                  </Badge>
                 </div>
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{post.timestamp}</span>
+                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">{post.timestamp}</span>
               </div>
             </CardHeader>
-            <CardContent className="px-6 py-2">
-              <p className="text-lg text-slate-700 leading-relaxed whitespace-pre-wrap font-medium">
+            <CardContent className="px-10 py-2">
+              <p className="text-xl text-slate-300 leading-relaxed whitespace-pre-wrap font-medium">
                 {post.content}
               </p>
               {post.image && (
-                <div className="mt-6 rounded-2xl overflow-hidden border border-slate-100 shadow-inner">
-                  <img src={post.image} alt="Report content" className="w-full object-cover max-h-[500px]" />
+                <div className="mt-8 rounded-[2.5rem] overflow-hidden border border-white/5 shadow-inner relative group">
+                  <img src={post.image} alt="Report content" className="w-full object-cover max-h-[500px] transition-transform duration-700 group-hover:scale-105" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                 </div>
               )}
             </CardContent>
-            <CardFooter className="px-6 py-4 border-t border-slate-50 flex items-center justify-between">
-              <div className="flex items-center gap-2">
+            <CardFooter className="px-10 py-8 border-t border-white/5 flex items-center justify-between mt-4">
+              <div className="flex items-center gap-4">
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className={`flex items-center gap-2 rounded-full transition-all ${post.hasLiked ? 'text-red-500 bg-red-50 hover:bg-red-100' : 'text-muted-foreground hover:bg-slate-100'}`}
+                  className={`flex items-center gap-2 rounded-full h-11 px-6 transition-all font-black text-[11px] uppercase tracking-widest ${post.hasLiked ? 'text-primary bg-primary/10' : 'text-slate-400 hover:bg-white/5'}`}
                   onClick={() => handleLike(post.id)}
                 >
                   <Heart className={`h-4 w-4 ${post.hasLiked ? 'fill-current' : ''}`} />
-                  <span className="font-bold text-xs">{post.likes}</span>
+                  {post.likes} Intel
                 </Button>
-                <Button variant="ghost" size="sm" className="text-muted-foreground hover:bg-slate-100 rounded-full px-4">
+                <Button variant="ghost" size="sm" className="text-slate-400 hover:bg-white/5 rounded-full h-11 px-6 font-black text-[11px] uppercase tracking-widest">
                   <MessageSquare className="h-4 w-4 mr-2" />
-                  <span className="font-bold text-xs">Response</span>
+                  Briefing
                 </Button>
               </div>
-              <Button variant="ghost" size="icon" className="text-muted-foreground rounded-full">
+              <Button variant="ghost" size="icon" className="text-slate-400 hover:bg-white/5 rounded-full">
                 <Share2 className="h-4 w-4" />
               </Button>
             </CardFooter>

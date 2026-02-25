@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -5,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Users, Globe, Plus, Mail, Phone, ExternalLink, ShieldCheck, Search } from "lucide-react";
+import { MapPin, Users, Globe, Plus, Mail, Phone, ExternalLink, Shield, Search } from "lucide-react";
 
 const HUBS = [
   {
@@ -61,8 +62,7 @@ export default function HubDirectory() {
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in">
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-8 bg-[#0b0e14] text-white p-10 md:p-14 rounded-[3rem] shadow-2xl relative overflow-hidden">
-        {/* Background Accent */}
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-8 bg-[#0b0e14] text-white p-12 md:p-16 rounded-[4rem] shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-[120px] -z-1" />
         
         <div className="space-y-4 relative z-10">
@@ -70,71 +70,74 @@ export default function HubDirectory() {
             <Globe className="h-5 w-5" />
             Global Grid
           </div>
-          <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none">Hub Network</h2>
+          <h2 className="text-6xl md:text-8xl font-black italic uppercase leading-none">Hub Network</h2>
           <p className="text-slate-400 text-lg md:text-xl font-medium max-w-xl">Strategic neighborhood gatherings established for local spiritual oversight.</p>
         </div>
         
         <div className="flex flex-col sm:flex-row gap-4 relative z-10">
-          <Button className="bg-white text-black hover:bg-slate-100 h-14 px-10 rounded-full font-black uppercase tracking-widest text-xs shadow-xl">
+          <Button className="bg-white text-black hover:bg-slate-100 h-16 px-12 rounded-full font-black uppercase tracking-widest text-xs shadow-xl">
             <Plus className="h-5 w-5 mr-2" />
             Establish Hub
           </Button>
           <div className="relative group">
             <Input 
               placeholder="Filter by city..." 
-              className="bg-white/10 border-white/20 text-white placeholder:text-white/40 pl-12 h-14 w-full md:w-80 rounded-full focus-visible:ring-primary backdrop-blur-md"
+              className="bg-white/10 border-white/20 text-white placeholder:text-white/40 pl-14 h-16 w-full md:w-80 rounded-full focus-visible:ring-primary backdrop-blur-md"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 opacity-40 group-focus-within:opacity-100 transition-opacity" />
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 opacity-40 group-focus-within:opacity-100 transition-opacity" />
           </div>
         </div>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         {filteredHubs.map((hub) => (
-          <Card key={hub.id} className="border-none ring-1 ring-slate-200 shadow-xl hover:ring-primary/40 transition-all duration-500 rounded-[2.5rem] bg-white group overflow-hidden">
-            <div className="h-2 bg-slate-50 group-hover:bg-primary transition-colors" />
-            <CardHeader className="flex flex-row items-start justify-between p-8">
-              <div className="space-y-3">
-                <CardTitle className="text-4xl font-black uppercase italic group-hover:text-primary transition-colors leading-none">{hub.name}</CardTitle>
-                <div className="flex items-center text-muted-foreground font-bold text-sm tracking-widest uppercase">
+          <Card key={hub.id} className="border-none bg-[#0b0e14] text-white shadow-2xl hover:scale-[1.01] transition-all duration-500 rounded-[3.5rem] group overflow-hidden relative">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
+              <Shield className="h-64 w-64" />
+            </div>
+
+            <CardHeader className="flex flex-row items-start justify-between p-12 relative z-10">
+              <div className="space-y-4">
+                <CardTitle className="text-4xl md:text-5xl font-black uppercase italic group-hover:text-primary transition-colors leading-none">{hub.name}</CardTitle>
+                <div className="flex items-center text-slate-400 font-black text-xs tracking-[0.2em] uppercase">
                   <MapPin className="h-4 w-4 mr-2 text-primary" />
                   {hub.city}, {hub.country}
                 </div>
               </div>
-              <Badge variant={hub.status === "ACTIVE" ? "default" : "secondary"} className={hub.status === "ACTIVE" ? "bg-indigo-50 text-primary hover:bg-indigo-100 border-none px-4 py-1.5 font-black text-[10px] tracking-widest" : "bg-slate-100 text-slate-500 border-none px-4 py-1.5 font-black text-[10px] tracking-widest"}>
+              <Badge className={hub.status === "ACTIVE" ? "bg-primary text-white border-none px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-full" : "bg-white/10 text-slate-400 border-none px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-full"}>
                 {hub.status}
               </Badge>
             </CardHeader>
-            <CardContent className="px-8 pb-8 space-y-8">
-              <div className="grid grid-cols-2 gap-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground block uppercase font-black tracking-widest">Hub Commander</span>
-                  <span className="text-lg font-bold text-slate-900">{hub.leader}</span>
+
+            <CardContent className="px-12 pb-12 space-y-10 relative z-10">
+              <div className="grid grid-cols-2 gap-8">
+                <div className="space-y-2">
+                  <span className="text-[10px] text-slate-500 block uppercase font-black tracking-[0.2em]">Hub Commander</span>
+                  <span className="text-xl font-bold text-white uppercase italic">{hub.leader}</span>
                 </div>
-                <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground block uppercase font-black tracking-widest">Active Force</span>
-                  <span className="text-lg font-bold text-slate-900">{hub.members} Citizens</span>
+                <div className="space-y-2">
+                  <span className="text-[10px] text-slate-500 block uppercase font-black tracking-[0.2em]">Active Force</span>
+                  <span className="text-xl font-bold text-white uppercase italic">{hub.members} Citizens</span>
                 </div>
               </div>
               
-              <div className="space-y-2 p-6 rounded-3xl bg-slate-50 border border-slate-100 italic font-medium text-slate-600 leading-relaxed relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-1 h-full bg-primary/20" />
-                <span className="text-[10px] text-muted-foreground block uppercase font-black tracking-widest not-italic mb-1">Briefing Intel</span>
+              <div className="space-y-3 p-8 rounded-[2rem] bg-white/5 border border-white/5 italic font-medium text-slate-300 leading-relaxed relative overflow-hidden">
+                <span className="text-[10px] text-primary block uppercase font-black tracking-[0.3em] not-italic mb-2">Briefing Intel</span>
                 "{hub.meetingInfo}"
               </div>
 
-              <div className="flex flex-wrap gap-3">
-                <Button size="lg" variant="outline" className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] border-slate-200 hover:bg-slate-50">
+              <div className="flex flex-wrap gap-4 pt-4">
+                <Button variant="ghost" className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] bg-white/5 text-white hover:bg-white/10 border-none">
                   <Mail className="h-4 w-4 mr-2 text-primary" />
                   Signal
                 </Button>
-                <Button size="lg" variant="outline" className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] border-slate-200 hover:bg-slate-50">
+                <Button variant="ghost" className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] bg-white/5 text-white hover:bg-white/10 border-none">
                   <Phone className="h-4 w-4 mr-2 text-primary" />
                   Comm Link
                 </Button>
-                <Button size="lg" className="flex-[1.5] h-14 bg-primary text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg shadow-primary/20">
+                <Button className="flex-[1.5] h-14 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-white/5">
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Hub Access
                 </Button>
