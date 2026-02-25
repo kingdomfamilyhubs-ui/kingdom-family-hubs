@@ -23,6 +23,10 @@ service cloud.firestore {
       allow create, update: if isOwner(userId) || isAdmin();
     }
 
+    match /{path=**}/profile/UserProfile {
+      allow read: if isSignedIn();
+    }
+
     match /users/{userId}/notifications/{notificationId} {
       allow read, write: if isOwner(userId) || isAdmin();
     }

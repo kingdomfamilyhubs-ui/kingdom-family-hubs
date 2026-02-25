@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Play, CheckCircle2, Lock, ChevronRight, GraduationCap, Shield } from "lucide-react";
+import { Play, CheckCircle2, Lock, ChevronRight, GraduationCap, Shield, Layers } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 
 export default function CourseOverview() {

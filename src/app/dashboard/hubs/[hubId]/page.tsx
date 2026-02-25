@@ -4,7 +4,7 @@
 import React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useCollection, useUser } from "@/firebase";
-import { doc, query, collection, where, updateDoc } from "firebase/firestore";
+import { doc, query, collection, where, updateDoc, collectionGroup } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,11 +21,11 @@ import {
   CheckCircle2, 
   ArrowRight,
   Info,
-  Globe
+  Globe,
+  Loader2
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
-import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 export default function HubSectorDashboard() {
   const { hubId } = useParams();
@@ -43,21 +43,12 @@ export default function HubSectorDashboard() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  // Fetch all users assigned to this hub
+  // Fetch all users assigned to this hub using collectionGroup
   const hubMembersQuery = useMemoFirebase(() => 
-    query(collection(firestore, "users", "profile", "UserProfile"), where("hubId", "==", hub?.name || "none")), 
-    [firestore, hub]
+    query(collectionGroup(firestore, "profile"), where("hubId", "==", hub?.name || "none")), 
+    [firestore, hub?.name]
   );
-  // Wait, profile paths are /users/{uid}/profile/UserProfile. We need collectionGroup.
-  const allProfilesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "profiles_group"), where("hubId", "==", hub?.name || "none")),
-    [firestore, hub]
-  );
-  // Actually, we use collectionGroup in other places. Let's stick to standard practice.
-  // Using collectionGroup requires rules support.
-  const { data: members, isLoading: membersLoading } = useCollection(
-    useMemoFirebase(() => query(collection(firestore, "profiles_index_placeholder")), []) // Simplified for now as we don't have collectionGroup setup for this exact search yet
-  );
+  const { data: members, isLoading: membersLoading } = useCollection(hubMembersQuery);
 
   if (hubLoading) return <div className="p-20 text-center uppercase font-black">Scanning Sector Signal...</div>;
   if (!hub) return <div className="p-20 text-center uppercase font-black">Sector Not Found</div>;
@@ -187,10 +178,32 @@ export default function HubSectorDashboard() {
                 <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase">Admin</Badge>
               </div>
               
-              <div className="text-center py-10 opacity-30">
-                <Users className="h-12 w-12 mx-auto mb-4" />
-                <p className="text-[10px] font-black uppercase tracking-widest">Scanning local grid for citizens...</p>
-              </div>
+              {membersLoading ? (
+                <div className="text-center py-10 opacity-30">
+                  <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
+                  <p className="text-[10px] font-black uppercase tracking-widest">Scanning Grid...</p>
+                </div>
+              ) : members && members.length > 0 ? (
+                <div className="space-y-3">
+                  {members.filter(m => m.fullName !== hub.leaderName).map((member) => (
+                    <div key={member.id} className="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-50 transition-colors">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage src={member.photoURL} />
+                        <AvatarFallback>{member.fullName?.[0]}</AvatarFallback>
+                      </Avatar>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-bold uppercase italic">{member.fullName}</span>
+                        <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{member.tribe} Tribe</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-10 opacity-30">
+                  <Users className="h-12 w-12 mx-auto mb-4" />
+                  <p className="text-[10px] font-black uppercase tracking-widest">Scanning local grid for citizens...</p>
+                </div>
+              )}
             </div>
             
             <Button className="w-full h-14 bg-slate-900 text-white rounded-full font-black uppercase tracking-widest text-[10px]">

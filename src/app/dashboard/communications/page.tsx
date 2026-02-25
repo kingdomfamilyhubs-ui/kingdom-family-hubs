@@ -67,8 +67,8 @@ export default function SignalHub() {
   const requestsQuery = useMemoFirebase(() => 
     user ? query(
       collection(firestore, "friend_requests"),
-      where("toUserId", "equals", user.uid),
-      where("status", "equals", "PENDING")
+      where("toUserId", "==", user.uid),
+      where("status", "==", "PENDING")
     ) : null,
     [firestore, user]
   );
