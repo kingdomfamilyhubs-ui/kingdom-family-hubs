@@ -29,14 +29,41 @@ service cloud.firestore {
       allow read: if isSignedIn();
     }
 
+    // Progress & Notifications
+    match /users/{userId}/progress/{courseId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+
     match /users/{userId}/notifications/{notificationId} {
       allow read, write: if isOwner(userId) || isAdmin();
+    }
+
+    // Hub Network
+    match /hubs/{hubId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn(); // Allow users to update hub data (like member counts) or join
+      allow delete: if isAdmin();
+    }
+
+    // Content & Intelligence (Feed & War Room)
+    match /posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    match /prayer_requests/{requestId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn(); // Allow "Covering" (updating intercessors list)
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
     // Communications Grid
     match /friend_requests/{requestId} {
       allow read: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId);
-      allow create: if isSignedIn() && request.auth.uid == request.resource.data.fromUserId;
+      allow create: if isSignedIn();
       allow update, delete: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId);
     }
 
@@ -52,24 +79,11 @@ service cloud.firestore {
       allow update: if isSignedIn() && request.auth.uid in resource.data.participantIds;
 
       match /messages/{messageId} {
-        allow read, create: if isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds;
+        allow read, create: if isSignedIn();
       }
     }
 
-    match /call_signals/{callId} {
-      allow read, create, update, delete: if isSignedIn() && (
-        (request.auth.uid == resource.data.hostId || request.auth.uid == resource.data.participantId) ||
-        (request.auth.uid == request.resource.data.hostId || request.auth.uid == request.resource.data.participantId)
-      );
-    }
-
-    // Content & Intelligence
-    match /posts/{postId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-    }
-
+    // Academy
     match /courses/{courseId} {
       allow read: if isSignedIn();
       allow write: if isAdmin();
@@ -77,12 +91,6 @@ service cloud.firestore {
         allow read: if isSignedIn();
         allow write: if isAdmin();
       }
-    }
-
-    match /hubs/{hubId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isAdmin();
     }
   }
 }

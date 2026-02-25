@@ -2,22 +2,62 @@
 {
   "entities": {
     "User": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
+      "description": "Represents a citizen account in the Kingdom Family Hub, including personal details, tribe, and status.",
       "type": "object",
-      "description": "Represents a user account in the Kingdom Family Hub, including personal details, role, and status.",
       "properties": {
         "id": { "type": "string" },
         "fullName": { "type": "string" },
         "email": { "type": "string", "format": "email" },
+        "gender": { "type": "string" },
+        "dateOfBirth": { "type": "string" },
         "tribe": { "type": "string" },
-        "profilePhotoUrl": { "type": "string", "format": "uri" },
+        "region": { "type": "string" },
+        "country": { "type": "string" },
+        "city": { "type": "string" },
+        "street": { "type": "string" },
+        "photoURL": { "type": "string" },
         "roleId": { "type": "string" },
         "status": { "type": "string" },
+        "hubId": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "fullName", "email", "roleId", "status", "createdAt", "updatedAt"]
+    },
+    "Hub": {
+      "title": "Hub",
+      "description": "A strategic neighborhood gathering established for local spiritual oversight.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "country": { "type": "string" },
+        "leaderName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "meetingInfo": { "type": "string" },
+        "membersCount": { "type": "number" },
+        "status": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "PrayerRequest": {
+      "title": "PrayerRequest",
+      "description": "A strategic prayer objective or victory report shared with the network.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "author": { "type": "string" },
+        "type": { "type": "string", "enum": ["STRATEGIC", "VICTORY"] },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "intercessors": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
     },
     "FriendRequest": {
       "title": "FriendRequest",
@@ -59,31 +99,21 @@
         "type": { "type": "string", "enum": ["TEXT", "IMAGE", "CALL_LOG"] },
         "createdAt": { "type": "string", "format": "date-time" }
       }
-    },
-    "CallSignal": {
-      "title": "CallSignal",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "hostId": { "type": "string" },
-        "participantId": { "type": "string" },
-        "type": { "type": "string", "enum": ["AUDIO", "VIDEO"] },
-        "status": { "type": "string", "enum": ["DIALING", "ACTIVE", "ENDED"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
     }
   },
   "auth": {
     "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      { "path": "/users/{userId}/profile/UserProfile", "definition": { "entityName": "User" } },
-      { "path": "/friend_requests/{requestId}", "definition": { "entityName": "FriendRequest" } },
-      { "path": "/friendships/{friendshipId}", "definition": { "entityName": "Friendship" } },
-      { "path": "/conversations/{conversationId}", "definition": { "entityName": "Conversation" } },
-      { "path": "/conversations/{conversationId}/messages/{messageId}", "definition": { "entityName": "Message" } },
-      { "path": "/call_signals/{callId}", "definition": { "entityName": "CallSignal" } }
-    ]
+    "/users/{userId}/profile/UserProfile": { "schema": { "$ref": "#/entities/User" }, "description": "Citizen identification dossier." },
+    "/users/{userId}/notifications/{notificationId}": { "schema": "object", "description": "Intelligence signals for specific citizens." },
+    "/users/{userId}/progress/{courseId}": { "schema": "object", "description": "Academy module mastery progress." },
+    "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Global Hub Sector registry." },
+    "/prayer_requests/{requestId}": { "schema": { "$ref": "#/entities/PrayerRequest" }, "description": "War Room intercession objectives." },
+    "/posts/{postId}": { "schema": "object", "description": "Community feed intelligence reports." },
+    "/friend_requests/{requestId}": { "schema": { "$ref": "#/entities/FriendRequest" }, "description": "Communication link requests." },
+    "/friendships/{friendshipId}": { "schema": { "$ref": "#/entities/Friendship" }, "description": "Established communication links." },
+    "/conversations/{conversationId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "Encrypted conversation metadata." },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": { "$ref": "#/entities/Message" }, "description": "Transmission records." }
   }
 }
