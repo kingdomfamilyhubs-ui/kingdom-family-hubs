@@ -19,6 +19,7 @@ import {
   Settings,
   Smile,
   Hand,
+  ChevronLeft,
   ChevronRight,
   Send,
   X,
@@ -215,8 +216,18 @@ export default function InternalBriefingRoom() {
       {/* Header Info */}
       <header className="h-20 px-8 flex items-center justify-between border-b border-white/5 bg-[#0f172a]/80 backdrop-blur-2xl">
         <div className="flex items-center gap-6">
-          <div className="bg-primary p-2.5 rounded-xl shadow-lg shadow-primary/20">
-            <ShieldCheck className="h-6 w-6 text-white" />
+          <div className="flex items-center gap-2">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white/40 hover:text-white rounded-xl hover:bg-white/5 transition-all mr-2"
+              onClick={() => router.back()}
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </Button>
+            <div className="bg-primary p-2.5 rounded-xl shadow-lg shadow-primary/20">
+              <ShieldCheck className="h-6 w-6 text-white" />
+            </div>
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-3">

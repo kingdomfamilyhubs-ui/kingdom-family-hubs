@@ -7,10 +7,11 @@ import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/s
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { Loader2, Users, Bell, Search } from "lucide-react";
+import { Loader2, Users, Bell, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { doc } from "firebase/firestore";
 import { NotificationsPopover } from "@/components/notifications-popover";
+import { Button } from "@/components/ui/button";
 
 export default function DashboardLayout({
   children,
@@ -61,6 +62,26 @@ export default function DashboardLayout({
           <header className="flex h-20 items-center justify-between px-8 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)]">
             <div className="flex items-center gap-6">
               <SidebarTrigger className="md:hidden" />
+              
+              <div className="hidden md:flex items-center gap-2">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-10 w-10 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-primary transition-all"
+                  onClick={() => router.back()}
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-10 w-10 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-primary transition-all"
+                  onClick={() => router.forward()}
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </Button>
+              </div>
+
               <div className="hidden md:flex items-center gap-3 px-4 py-2 rounded-2xl bg-slate-50 border border-slate-100 group transition-all focus-within:ring-2 focus-within:ring-primary/10 focus-within:bg-white focus-within:border-primary/20">
                 <Search className="h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                 <input 
