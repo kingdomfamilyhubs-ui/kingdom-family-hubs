@@ -54,6 +54,8 @@ export default function InternalBriefingRoom() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
+  const [isScreenSharing, setIsScreenSharing] = useState(false);
+  const [isHandRaised, setIsHandRaised] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [showChat, setShowChat] = useState(false);
   const [showParticipants, setShowParticipants] = useState(false);
@@ -102,6 +104,10 @@ export default function InternalBriefingRoom() {
       const stream = videoRef.current.srcObject as MediaStream;
       stream.getAudioTracks().forEach(track => track.enabled = !track.enabled);
       setIsMuted(!isMuted);
+      toast({
+        title: !isMuted ? "Microphone Deactivated" : "Microphone Active",
+        description: !isMuted ? "Your audio signal is now muted." : "Your audio signal is now live.",
+      });
     }
   };
 
@@ -110,7 +116,42 @@ export default function InternalBriefingRoom() {
       const stream = videoRef.current.srcObject as MediaStream;
       stream.getVideoTracks().forEach(track => track.enabled = !track.enabled);
       setIsVideoOff(!isVideoOff);
+      toast({
+        title: !isVideoOff ? "Visual Feed Cut" : "Visual Feed Established",
+        description: !isVideoOff ? "Your video signal has been terminated." : "Your video signal is now live.",
+      });
     }
+  };
+
+  const toggleScreenShare = async () => {
+    try {
+      if (!isScreenSharing) {
+        await navigator.mediaDevices.getDisplayMedia({ video: true });
+        setIsScreenSharing(true);
+        toast({ title: "Screen Sharing Active", description: "Your terminal output is being broadcast." });
+      } else {
+        setIsScreenSharing(false);
+        toast({ title: "Screen Sharing Terminated", description: "Broadcast ended." });
+      }
+    } catch (err) {
+      // User cancelled or error
+      setIsScreenSharing(false);
+    }
+  };
+
+  const toggleHandRaise = () => {
+    setIsHandRaised(!isHandRaised);
+    toast({
+      title: !isHandRaised ? "Hand Raised" : "Hand Lowered",
+      description: !isHandRaised ? "The moderator has been notified." : "Notification cleared.",
+    });
+  };
+
+  const sendReaction = (type: string) => {
+    toast({
+      title: "Reaction Sent",
+      description: `Dispatched ${type} signal to all participants.`,
+    });
   };
 
   const handleSendMessage = (e: React.FormEvent) => {
@@ -180,7 +221,8 @@ export default function InternalBriefingRoom() {
             {/* Local User Card */}
             <Card className={cn(
               "relative bg-slate-900 border-none rounded-[2.5rem] overflow-hidden group shadow-2xl transition-all duration-500",
-              !isMuted && !isVideoOff && "ring-2 ring-primary/20"
+              (!isMuted && !isVideoOff) ? "ring-2 ring-primary/20" : "ring-1 ring-white/5",
+              isHandRaised && "ring-4 ring-yellow-500/50"
             )}>
               <div className="absolute inset-0 bg-[#0f172a]" />
               <video 
@@ -201,6 +243,13 @@ export default function InternalBriefingRoom() {
                     <AvatarFallback className="bg-primary text-white text-4xl font-black">{currentDisplayName[0]}</AvatarFallback>
                   </Avatar>
                   <span className="mt-6 text-xs font-black text-white uppercase tracking-[0.4em] opacity-30">Camera Offline</span>
+                </div>
+              )}
+
+              {/* Hand Raise Indicator */}
+              {isHandRaised && (
+                <div className="absolute top-6 left-6 z-40 bg-yellow-500 text-black p-3 rounded-2xl shadow-xl animate-bounce">
+                  <Hand className="h-6 w-6" />
                 </div>
               )}
 
@@ -405,8 +454,16 @@ export default function InternalBriefingRoom() {
           <Separator orientation="vertical" className="h-10 bg-white/10 mx-2" />
           
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="h-14 w-14 rounded-2xl bg-white/5 text-white hover:bg-white/10 group">
-              <Monitor className="h-6 w-6 opacity-40 group-hover:opacity-100 transition-opacity" />
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={toggleScreenShare}
+              className={cn(
+                "h-14 w-14 rounded-2xl transition-all",
+                isScreenSharing ? 'bg-primary text-white shadow-lg shadow-primary/30' : 'bg-white/5 text-white hover:bg-white/10'
+              )}
+            >
+              <Monitor className="h-6 w-6" />
             </Button>
             <Button 
               variant="ghost" 
@@ -435,10 +492,23 @@ export default function InternalBriefingRoom() {
           <Separator orientation="vertical" className="h-10 bg-white/10 mx-2" />
           
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="h-14 w-14 rounded-2xl bg-white/5 text-white hover:bg-white/10 group">
-              <Hand className="h-6 w-6 opacity-40 group-hover:opacity-100 transition-opacity" />
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={toggleHandRaise}
+              className={cn(
+                "h-14 w-14 rounded-2xl transition-all",
+                isHandRaised ? 'bg-yellow-500 text-black shadow-lg shadow-yellow-500/30' : 'bg-white/5 text-white hover:bg-white/10'
+              )}
+            >
+              <Hand className="h-6 w-6" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-14 w-14 rounded-2xl bg-white/5 text-white hover:bg-white/10 group">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => sendReaction('Approval')}
+              className="h-14 w-14 rounded-2xl bg-white/5 text-white hover:bg-white/10 group"
+            >
               <Smile className="h-6 w-6 opacity-40 group-hover:opacity-100 transition-opacity" />
             </Button>
           </div>
