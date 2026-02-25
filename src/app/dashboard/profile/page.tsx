@@ -125,6 +125,38 @@ export default function ProfilePage() {
     }
   };
 
+  const optimizeImage = (base64Str: string): Promise<string> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.src = base64Str;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 800;
+        const MAX_HEIGHT = 800;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width *= MAX_HEIGHT / height;
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+    });
+  };
+
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file || !user || !profileRef) return;
@@ -133,24 +165,26 @@ export default function ProfilePage() {
     const reader = new FileReader();
 
     reader.onload = async (e) => {
-      const base64Image = e.target?.result as string;
-      setPreviewUrl(base64Image);
-
+      const rawBase64 = e.target?.result as string;
+      
       try {
-        // Update Auth Profile
-        await updateProfile(user, { photoURL: base64Image });
+        // Optimize image to fit Firestore limits while maintaining quality
+        const optimizedBase64 = await optimizeImage(rawBase64);
+        setPreviewUrl(optimizedBase64);
         
         // Update Firestore Profile (Non-blocking)
+        // CRITICAL: We avoid updateProfile(user, { photoURL: ... }) because Auth photoURL has a 2048 char limit.
+        // We store the full Base64 in Firestore instead.
         if (profile) {
           updateDocumentNonBlocking(profileRef, { 
-            photoURL: base64Image, 
+            photoURL: optimizedBase64, 
             updatedAt: new Date().toISOString() 
           });
         } else {
           setDocumentNonBlocking(profileRef, {
             id: user.uid,
             email: user.email,
-            photoURL: base64Image,
+            photoURL: optimizedBase64,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             status: "Active",
@@ -183,6 +217,7 @@ export default function ProfilePage() {
   const isAdmin = user?.email === ADMIN_EMAIL;
   const displayName = user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const userRole = isAdmin ? "Administrator" : "Citizen";
+  const profilePhoto = previewUrl || profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in">
@@ -218,7 +253,7 @@ export default function ProfilePage() {
                   <div className="space-y-4">
                     <div className="relative group/avatar cursor-pointer" onClick={() => fileInputRef.current?.click()}>
                       <Avatar className="h-32 w-32 rounded-3xl ring-4 ring-white/5 shadow-2xl transition-transform group-hover/avatar:scale-95">
-                        <AvatarImage src={previewUrl || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`} />
+                        <AvatarImage src={profilePhoto} />
                         <AvatarFallback className="bg-primary text-white text-3xl font-black">{displayName[0]}</AvatarFallback>
                       </Avatar>
                       <div className="absolute inset-0 bg-black/60 rounded-3xl opacity-0 group-hover/avatar:opacity-100 flex items-center justify-center transition-opacity">
