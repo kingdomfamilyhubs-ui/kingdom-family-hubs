@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 
+const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
+
 export default function HubDirectory() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -53,15 +55,18 @@ export default function HubDirectory() {
     hub.country?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const isAdmin = user?.email === ADMIN_EMAIL;
+
   const handleEstablishHub = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || !isAdmin) return;
 
     addDocumentNonBlocking(collection(firestore, "hubs"), {
       ...newHub,
       membersCount: 1,
       status: "ESTABLISHING",
-      createdAt: serverTimestamp()
+      createdAt: serverTimestamp(),
+      creatorId: user.uid
     });
 
     toast({
@@ -111,79 +116,81 @@ export default function HubDirectory() {
         </div>
         
         <div className="flex flex-col sm:flex-row gap-4 relative z-10">
-          <Dialog open={isAddingHub} onOpenChange={setIsAddingHub}>
-            <DialogTrigger asChild>
-              <Button className="bg-white text-black hover:bg-slate-100 h-16 px-12 rounded-full font-black uppercase tracking-widest text-xs shadow-xl">
-                <Plus className="h-5 w-5 mr-2" />
-                Establish Hub
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
-              <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic">Establish Hub Coordinates</DialogTitle>
-                <DialogDescription className="text-slate-400">Dispatch coordinates for a new Kingdom Hub gathering.</DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleEstablishHub} className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
-                <div className="space-y-2 md:col-span-2">
-                  <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Hub Name</Label>
-                  <Input 
-                    className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
-                    value={newHub.name}
-                    onChange={(e) => setNewHub({...newHub, name: e.target.value})}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">City</Label>
-                  <Input 
-                    className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
-                    value={newHub.city}
-                    onChange={(e) => setNewHub({...newHub, city: e.target.value})}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Country</Label>
-                  <Input 
-                    className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
-                    value={newHub.country}
-                    onChange={(e) => setNewHub({...newHub, country: e.target.value})}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Leader Name</Label>
-                  <Input 
-                    className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
-                    value={newHub.leaderName}
-                    onChange={(e) => setNewHub({...newHub, leaderName: e.target.value})}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Contact Signal (Email)</Label>
-                  <Input 
-                    type="email"
-                    className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
-                    value={newHub.email}
-                    onChange={(e) => setNewHub({...newHub, email: e.target.value})}
-                  />
-                </div>
-                <div className="space-y-2 md:col-span-2">
-                  <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Meeting Intelligence</Label>
-                  <Input 
-                    placeholder="e.g. Sundays at 10 AM, Hybrid"
-                    className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
-                    value={newHub.meetingInfo}
-                    onChange={(e) => setNewHub({...newHub, meetingInfo: e.target.value})}
-                  />
-                </div>
-                <DialogFooter className="md:col-span-2 pt-4">
-                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-xs">Deploy Coordinates</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
+          {isAdmin && (
+            <Dialog open={isAddingHub} onOpenChange={setIsAddingHub}>
+              <DialogTrigger asChild>
+                <Button className="bg-white text-black hover:bg-slate-100 h-16 px-12 rounded-full font-black uppercase tracking-widest text-xs shadow-xl">
+                  <Plus className="h-5 w-5 mr-2" />
+                  Establish Hub
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle className="text-3xl font-black uppercase italic">Establish Hub Coordinates</DialogTitle>
+                  <DialogDescription className="text-slate-400">Dispatch coordinates for a new Kingdom Hub gathering.</DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleEstablishHub} className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+                  <div className="space-y-2 md:col-span-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Hub Name</Label>
+                    <Input 
+                      className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
+                      value={newHub.name}
+                      onChange={(e) => setNewHub({...newHub, name: e.target.value})}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">City</Label>
+                    <Input 
+                      className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
+                      value={newHub.city}
+                      onChange={(e) => setNewHub({...newHub, city: e.target.value})}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Country</Label>
+                    <Input 
+                      className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
+                      value={newHub.country}
+                      onChange={(e) => setNewHub({...newHub, country: e.target.value})}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Leader Name</Label>
+                    <Input 
+                      className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
+                      value={newHub.leaderName}
+                      onChange={(e) => setNewHub({...newHub, leaderName: e.target.value})}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Contact Signal (Email)</Label>
+                    <Input 
+                      type="email"
+                      className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
+                      value={newHub.email}
+                      onChange={(e) => setNewHub({...newHub, email: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-2 md:col-span-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Meeting Intelligence</Label>
+                    <Input 
+                      placeholder="e.g. Sundays at 10 AM, Hybrid"
+                      className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
+                      value={newHub.meetingInfo}
+                      onChange={(e) => setNewHub({...newHub, meetingInfo: e.target.value})}
+                    />
+                  </div>
+                  <DialogFooter className="md:col-span-2 pt-4">
+                    <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-xs">Deploy Coordinates</Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+          )}
           
           <div className="relative group">
             <Input 
@@ -219,7 +226,7 @@ export default function HubDirectory() {
                   </div>
                 </div>
                 <Badge className={hub.status === "ACTIVE" ? "bg-primary text-white border-none px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-full" : "bg-white/10 text-slate-400 border-none px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-full"}>
-                  {hub.status}
+                  {hub.status || "ESTABLISHING"}
                 </Badge>
               </CardHeader>
 
