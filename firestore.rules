@@ -43,6 +43,14 @@ service cloud.firestore {
     }
 
     /**
+     * @description Rules for user notifications.
+     * Allows users to read and manage their own notification signals.
+     */
+    match /users/{userId}/notifications/{notificationId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+
+    /**
      * @description Collection group rule for Admin Registry.
      */
     match /{path=**}/profile/UserProfile {
