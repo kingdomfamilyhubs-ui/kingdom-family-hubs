@@ -13,20 +13,20 @@ service cloud.firestore {
 
     function isAdmin() {
       return isSignedIn() && (
-        exists(/databases/$(database)/documents/system_admins/$(request.auth.uid)) ||
         request.auth.token.email == "kingdomfamilyhubs@gmail.com"
       );
     }
 
-    // Citizen Profiles
+    // Support for collectionGroup queries on 'profile' across the grid
+    // This is critical for the Registry, Signal Hub, and Hub Member lists.
+    match /{path=**}/profile/{profileId} {
+      allow read: if isSignedIn();
+    }
+
+    // Citizen Profiles - Detailed Path
     match /users/{userId}/profile/UserProfile {
       allow read: if isSignedIn();
       allow create, update: if isOwner(userId) || isAdmin();
-    }
-
-    // Support for collectionGroup queries on 'profile' across the grid
-    match /{path=**}/profile/{profileId} {
-      allow read: if isSignedIn();
     }
 
     // Progress & Notifications
@@ -42,7 +42,7 @@ service cloud.firestore {
     match /hubs/{hubId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isSignedIn(); // Allow users to update hub data (like member counts) or join
+      allow update: if isSignedIn(); // Allow users to update hub data or join via triggers
       allow delete: if isAdmin();
     }
 
@@ -62,21 +62,21 @@ service cloud.firestore {
 
     // Communications Grid
     match /friend_requests/{requestId} {
-      allow read: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId);
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId || isAdmin());
       allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId);
+      allow update, delete: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId || isAdmin());
     }
 
     match /friendships/{friendshipId} {
-      allow read: if isSignedIn() && request.auth.uid in resource.data.userIds;
+      allow read: if isSignedIn() && (request.auth.uid in resource.data.userIds || isAdmin());
       allow create: if isSignedIn();
-      allow delete: if isSignedIn() && request.auth.uid in resource.data.userIds;
+      allow delete: if isSignedIn() && (request.auth.uid in resource.data.userIds || isAdmin());
     }
 
     match /conversations/{conversationId} {
-      allow read: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+      allow read: if isSignedIn() && (request.auth.uid in resource.data.participantIds || isAdmin());
       allow create: if isSignedIn();
-      allow update: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+      allow update: if isSignedIn() && (request.auth.uid in resource.data.participantIds || isAdmin());
 
       match /messages/{messageId} {
         allow read, create: if isSignedIn();

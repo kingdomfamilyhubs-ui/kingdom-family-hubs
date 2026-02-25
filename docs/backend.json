@@ -58,47 +58,6 @@
         "intercessors": { "type": "array", "items": { "type": "string" } },
         "createdAt": { "type": "string", "format": "date-time" }
       }
-    },
-    "FriendRequest": {
-      "title": "FriendRequest",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "fromUserId": { "type": "string" },
-        "toUserId": { "type": "string" },
-        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "DECLINED"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "Friendship": {
-      "title": "Friendship",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "userIds": { "type": "array", "items": { "type": "string" } },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "Conversation": {
-      "title": "Conversation",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "participantIds": { "type": "array", "items": { "type": "string" } },
-        "lastMessage": { "type": "string" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "Message": {
-      "title": "Message",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "senderId": { "type": "string" },
-        "text": { "type": "string" },
-        "type": { "type": "string", "enum": ["TEXT", "IMAGE", "CALL_LOG"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
     }
   },
   "auth": {
@@ -107,13 +66,11 @@
   "firestore": {
     "/users/{userId}/profile/UserProfile": { "schema": { "$ref": "#/entities/User" }, "description": "Citizen identification dossier." },
     "/users/{userId}/notifications/{notificationId}": { "schema": "object", "description": "Intelligence signals for specific citizens." },
-    "/users/{userId}/progress/{courseId}": { "schema": "object", "description": "Academy module mastery progress." },
     "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Global Hub Sector registry." },
     "/prayer_requests/{requestId}": { "schema": { "$ref": "#/entities/PrayerRequest" }, "description": "War Room intercession objectives." },
     "/posts/{postId}": { "schema": "object", "description": "Community feed intelligence reports." },
-    "/friend_requests/{requestId}": { "schema": { "$ref": "#/entities/FriendRequest" }, "description": "Communication link requests." },
-    "/friendships/{friendshipId}": { "schema": { "$ref": "#/entities/Friendship" }, "description": "Established communication links." },
-    "/conversations/{conversationId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "Encrypted conversation metadata." },
-    "/conversations/{conversationId}/messages/{messageId}": { "schema": { "$ref": "#/entities/Message" }, "description": "Transmission records." }
+    "/friend_requests/{requestId}": { "schema": "object", "description": "Communication link requests." },
+    "/friendships/{friendshipId}": { "schema": "object", "description": "Established communication links." },
+    "/conversations/{conversationId}": { "schema": "object", "description": "Encrypted conversation metadata." }
   }
 }
