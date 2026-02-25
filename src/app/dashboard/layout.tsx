@@ -1,6 +1,7 @@
 
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
+import { BottomNav } from "@/components/bottom-nav";
 
 export default function DashboardLayout({
   children,
@@ -18,9 +19,10 @@ export default function DashboardLayout({
               <h1 className="text-xl font-bold font-headline text-primary tracking-wide">Kingdom Family Hub</h1>
             </div>
           </header>
-          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background to-secondary/30">
+          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-background to-secondary/30 pb-24 md:pb-0">
             {children}
           </main>
+          <BottomNav />
         </SidebarInset>
       </div>
     </SidebarProvider>
