@@ -22,7 +22,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc } from "@/firebase";
 import { signOut, updateProfile } from "firebase/auth";
-import { doc, updateDoc, setDoc, getDoc } from "firebase/firestore";
+import { doc, updateDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
 
@@ -51,6 +52,7 @@ export default function ProfilePage() {
   
   const [isUploading, setIsUploading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({
     firstName: "",
     lastName: "",
@@ -86,19 +88,19 @@ export default function ProfilePage() {
     try {
       const fullName = `${editForm.firstName} ${editForm.lastName}`.trim();
       
-      // 1. Update Firebase Auth Profile
+      // Update Firebase Auth Profile (Blocking for immediate result)
       await updateProfile(user, { displayName: fullName });
 
-      // 2. Update Firestore UserProfile
+      // Update Firestore UserProfile (Non-blocking)
       const updateData = {
         ...editForm,
         updatedAt: new Date().toISOString()
       };
 
       if (profile) {
-        await updateDoc(profileRef, updateData);
+        updateDocumentNonBlocking(profileRef, updateData);
       } else {
-        await setDoc(profileRef, {
+        setDocumentNonBlocking(profileRef, {
           ...updateData,
           id: user.uid,
           email: user.email,
@@ -106,7 +108,7 @@ export default function ProfilePage() {
           status: "Active",
           roleId: user.email === ADMIN_EMAIL ? "Admin" : "Member",
           hubId: "London Central"
-        });
+        }, { merge: true });
       }
 
       toast({
@@ -127,11 +129,12 @@ export default function ProfilePage() {
     const file = event.target.files?.[0];
     if (!file || !user || !profileRef) return;
 
-    if (file.size > 1024 * 1024) {
+    // Reduced to 200KB for Firestore document safety with base64 overhead
+    if (file.size > 200 * 1024) {
       toast({
         variant: "destructive",
         title: "Signal Oversized",
-        description: "Please select an image smaller than 1MB for the prototype link."
+        description: "Please select an image smaller than 200KB for optimal transmission."
       });
       return;
     }
@@ -141,14 +144,20 @@ export default function ProfilePage() {
 
     reader.onload = async (e) => {
       const base64Image = e.target?.result as string;
+      setPreviewUrl(base64Image);
 
       try {
+        // Update Auth Profile
         await updateProfile(user, { photoURL: base64Image });
         
+        // Update Firestore Profile (Non-blocking)
         if (profile) {
-          await updateDoc(profileRef, { photoURL: base64Image, updatedAt: new Date().toISOString() });
+          updateDocumentNonBlocking(profileRef, { 
+            photoURL: base64Image, 
+            updatedAt: new Date().toISOString() 
+          });
         } else {
-          await setDoc(profileRef, {
+          setDocumentNonBlocking(profileRef, {
             id: user.uid,
             email: user.email,
             photoURL: base64Image,
@@ -157,10 +166,10 @@ export default function ProfilePage() {
             status: "Active",
             roleId: user.email === ADMIN_EMAIL ? "Admin" : "Member",
             hubId: "London Central",
-            firstName: "",
-            lastName: "",
-            username: user.email?.split('@')[0] || ""
-          });
+            firstName: editForm.firstName,
+            lastName: editForm.lastName,
+            username: editForm.username || user.email?.split('@')[0] || ""
+          }, { merge: true });
         }
 
         toast({
@@ -220,7 +229,7 @@ export default function ProfilePage() {
                   <div className="space-y-4">
                     <div className="relative group/avatar cursor-pointer" onClick={() => fileInputRef.current?.click()}>
                       <Avatar className="h-32 w-32 rounded-3xl ring-4 ring-white/5 shadow-2xl transition-transform group-hover/avatar:scale-95">
-                        <AvatarImage src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`} />
+                        <AvatarImage src={previewUrl || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`} />
                         <AvatarFallback className="bg-primary text-white text-3xl font-black">{displayName[0]}</AvatarFallback>
                       </Avatar>
                       <div className="absolute inset-0 bg-black/60 rounded-3xl opacity-0 group-hover/avatar:opacity-100 flex items-center justify-center transition-opacity">
