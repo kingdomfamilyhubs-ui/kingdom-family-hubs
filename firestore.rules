@@ -7,47 +7,30 @@ service cloud.firestore {
      *
      * CORE PHILOSOPHY:
      * This ruleset implements a strict authorization model based on verified identity (Firebase Auth)
-     * and document ownership. While flexible regarding the internal schema of content fields to 
-     * support rapid prototyping, it strictly enforces relational integrity for owner and admin IDs.
-     *
-     * DATA STRUCTURE:
-     * - User-specific data is stored in root-level /users/{userId} collections.
-     * - Global community content (Posts, Prayer Items, Family Hubs, Courses) are top-level collections
-     *   accessible for reading by any authenticated user.
-     * - Destructive operations (update/delete) are restricted to the original creator or designated admins.
-     *
-     * KEY SECURITY DECISIONS:
-     * - DBAC (Database-Based Access Control): Administrative privileges are determined by the existence 
-     *   of documents in specific lookup collections (/system_admins and /system_course_creators).
-     * - Denormalization: All community content documents (Posts, Meetings, Hubs) include the UID of 
-     *   their creator/admin directly on the document to allow for O(1) authorization checks.
-     * - Multi-stage Signup: User documents are self-creatable to support progression from 
-     *   anonymous/initial signup to full profile completion.
+     * and document ownership. 
      */
 
     // --- Helper Functions ---
 
-    /** @description Checks if the request is from an authenticated user. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** @description Checks if the authenticated user matches the provided ID. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** @description Checks ownership and ensures the document exists before update/delete. */
     function isExistingOwner(userId) {
       return resource != null && isOwner(userId);
     }
 
-    /** @description Checks if the user is a registered System Administrator. */
     function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/system_admins/$(request.auth.uid));
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/system_admins/$(request.auth.uid)) ||
+        request.auth.token.email == "kingdomfamilyhubs@gmail.com"
+      );
     }
 
-    /** @description Checks if the user has course management permissions. */
     function isCourseCreator() {
       return isSignedIn() && (isAdmin() || exists(/databases/$(database)/documents/system_course_creators/$(request.auth.uid)));
     }
@@ -55,94 +38,74 @@ service cloud.firestore {
     // --- Rules ---
 
     /**
-     * @description Rules for user profiles. Users can only manage their own profile data.
-     * @path /users/{userId}
-     * @allow (get) Any authenticated user. (create/update) The user matching the userId.
-     * @deny (list) Requests to list all users. (write) Mismatched UIDs.
-     * @principle Ownership and Path-to-Data consistency.
+     * @description Rules for user profiles.
      */
     match /users/{userId} {
       allow get: if isSignedIn();
-      allow list: if false; // Prevent bulk harvesting of user data
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow list: if isAdmin();
+      allow create, update: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
+
+      // Nested profile dossier
+      match /profile/UserProfile {
+        allow get: if isSignedIn();
+        allow create, update: if isOwner(userId) || isAdmin();
+        allow delete: if isAdmin();
+      }
+
+      // Citizen notifications
+      match /notifications/{notificationId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+      
+      // Course progress
+      match /progress/{courseId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
     }
 
     /**
-     * @description Lookup collection for system roles.
-     * @path /roles/{roleId}
-     * @allow (read) All authenticated users.
-     * @deny (write) Any non-admin user.
+     * @description Global profile scanning for admins.
      */
+    match /{path=**}/profile/UserProfile {
+      allow list: if isAdmin();
+    }
+
     match /roles/{roleId} {
       allow get, list: if isSignedIn();
       allow create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description RBAC lookup for system administrators.
-     * @path /system_admins/{userId}
-     * @allow (get) The user themselves or an admin.
-     * @deny (list/write) Everyone except existing admins.
-     */
     match /system_admins/{userId} {
       allow get: if isSignedIn();
       allow list, create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description RBAC lookup for course creators.
-     * @path /system_course_creators/{userId}
-     * @allow (get) The user themselves or an admin.
-     * @deny (list/write) Everyone except existing admins.
-     */
     match /system_course_creators/{userId} {
       allow get: if isSignedIn();
       allow list, create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description Community feed posts.
-     * @path /posts/{postId}
-     * @allow (read) All authenticated users. (create) Owner ID matching auth.uid.
-     * @deny (update/delete) Anyone who is not the original author or an admin.
-     * @principle Owner-only writes with denormalized author ID.
-     */
     match /posts/{postId} {
       allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if (isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId) || isAdmin();
+      allow update: if (isExistingOwner(resource.data.userId)) || isAdmin();
       allow delete: if isExistingOwner(resource.data.userId) || isAdmin();
 
-      /**
-       * @description User likes on specific posts.
-       * @path /posts/{postId}/likes/{likeId}
-       */
       match /likes/{likeId} {
         allow get, list: if isSignedIn();
         allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        allow update: if false; // Likes are generally not updated, only created/deleted
+        allow update: if false;
         allow delete: if isExistingOwner(resource.data.userId) || isAdmin();
       }
     }
 
-    /**
-     * @description Prayer wall items.
-     * @path /prayerPraiseItems/{prayerPraiseItemId}
-     * @allow (read) Authenticated users. (create) Owner ID matching auth.uid.
-     * @principle Structural segregation for community content.
-     */
     match /prayerPraiseItems/{prayerPraiseItemId} {
       allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if (isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId) || isAdmin();
+      allow update: if (isExistingOwner(resource.data.userId)) || isAdmin();
       allow delete: if isExistingOwner(resource.data.userId) || isAdmin();
 
-      /**
-       * @description Records of support for a prayer item.
-       * @path /prayerPraiseItems/{prayerPraiseItemId}/supports/{prayerSupportId}
-       */
       match /supports/{prayerSupportId} {
         allow get, list: if isSignedIn();
         allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
@@ -151,12 +114,6 @@ service cloud.firestore {
       }
     }
 
-    /**
-     * @description Educational courses and Academy content.
-     * @path /courses/{courseId}
-     * @allow (read) Authenticated users. (write) Course Creators or Admins.
-     * @principle Role-based access for content management.
-     */
     match /courses/{courseId} {
       allow get, list: if isSignedIn();
       allow create, update, delete: if isCourseCreator();
@@ -172,29 +129,16 @@ service cloud.firestore {
       }
     }
 
-    /**
-     * @description Registered Kingdom Family Hubs.
-     * @path /familyHubs/{familyHubId}
-     * @allow (read) Authenticated users. (write) Designated admin for the hub.
-     * @principle Enforces adminUserId consistency for hub management.
-     */
-    match /familyHubs/{familyHubId} {
+    match /hubs/{hubId} {
       allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.adminUserId == request.auth.uid;
-      allow update: if (isExistingOwner(resource.data.adminUserId) && request.resource.data.adminUserId == resource.data.adminUserId) || isAdmin();
-      allow delete: if isExistingOwner(resource.data.adminUserId) || isAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
     }
 
-    /**
-     * @description Scheduled community meetings.
-     * @path /meetings/{meetingId}
-     * @allow (read) Authenticated users. (write) Host user matching auth.uid.
-     * @principle Host-based authorization for event management.
-     */
     match /meetings/{meetingId} {
       allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.hostUserId == request.auth.uid;
-      allow update: if (isExistingOwner(resource.data.hostUserId) && request.resource.data.hostUserId == resource.data.hostUserId) || isAdmin();
+      allow update: if (isExistingOwner(resource.data.hostUserId)) || isAdmin();
       allow delete: if isExistingOwner(resource.data.hostUserId) || isAdmin();
     }
   }
