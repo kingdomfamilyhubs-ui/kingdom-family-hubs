@@ -129,16 +129,6 @@ export default function ProfilePage() {
     const file = event.target.files?.[0];
     if (!file || !user || !profileRef) return;
 
-    // Reduced to 200KB for Firestore document safety with base64 overhead
-    if (file.size > 200 * 1024) {
-      toast({
-        variant: "destructive",
-        title: "Signal Oversized",
-        description: "Please select an image smaller than 200KB for optimal transmission."
-      });
-      return;
-    }
-
     setIsUploading(true);
     const reader = new FileReader();
 
@@ -205,7 +195,6 @@ export default function ProfilePage() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* Left Column: ID Card & Quick Actions */}
         <div className="lg:col-span-5 space-y-8">
           <div className="relative group perspective-1000">
             <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[3rem] blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
@@ -266,7 +255,7 @@ export default function ProfilePage() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1">
                         <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Sector</span>
-                        <p className="text-xs font-bold text-white uppercase tracking-tighter">{profile?.hubId || "London Central"}</p>
+                        <p className="text-xs font-bold text-white uppercase tracking-tighter">{profile?.hubId || "London Central Sector"}</p>
                       </div>
                       <div className="space-y-1">
                         <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Clearance</span>
@@ -321,7 +310,6 @@ export default function ProfilePage() {
           </Card>
         </div>
 
-        {/* Right Column: Details & Academy */}
         <div className="lg:col-span-7 space-y-10">
           <Card className="rounded-[4rem] border-none bg-white shadow-xl overflow-hidden">
             <CardHeader className="p-12 pb-6 flex flex-row items-center justify-between">

@@ -1,13 +1,14 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck, Shield } from "lucide-react";
+import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck, Shield, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useUser } from "@/firebase";
 
 const INITIAL_POSTS = [
   {
@@ -34,8 +35,11 @@ const INITIAL_POSTS = [
 ];
 
 export default function CommunityFeed() {
+  const { user } = useUser();
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [newPost, setNewPost] = useState("");
+  const [attachedImage, setAttachedImage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleLike = (id: number) => {
     setPosts(posts.map(post => {
@@ -50,20 +54,33 @@ export default function CommunityFeed() {
     }));
   };
 
+  const handleImageAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setAttachedImage(event.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const submitPost = () => {
-    if (!newPost.trim()) return;
+    if (!newPost.trim() && !attachedImage) return;
     const post = {
       id: Date.now(),
-      author: "Citizen Admin",
-      role: "Administrator",
-      avatar: "https://picsum.photos/seed/currentuser/100/100",
+      author: user?.displayName || "Citizen Admin",
+      role: user?.email === "kingdomfamilyhubs@gmail.com" ? "Administrator" : "Citizen",
+      avatar: user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`,
       content: newPost,
       timestamp: "Just now",
       likes: 0,
-      hasLiked: false
+      hasLiked: false,
+      image: attachedImage || undefined
     };
     setPosts([post, ...posts]);
     setNewPost("");
+    setAttachedImage(null);
   };
 
   return (
@@ -84,7 +101,7 @@ export default function CommunityFeed() {
         <CardContent className="p-10 relative z-10">
           <div className="flex gap-6">
             <Avatar className="h-14 w-14 ring-2 ring-primary/20">
-              <AvatarImage src="https://picsum.photos/seed/currentuser/100/100" />
+              <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/currentuser/100/100"} />
               <AvatarFallback>AU</AvatarFallback>
             </Avatar>
             <div className="flex-1 space-y-6">
@@ -94,12 +111,37 @@ export default function CommunityFeed() {
                 value={newPost}
                 onChange={(e) => setNewPost(e.target.value)}
               />
+              
+              {attachedImage && (
+                <div className="relative rounded-2xl overflow-hidden border border-white/10 aspect-video">
+                  <img src={attachedImage} className="w-full h-full object-cover" alt="Attached preview" />
+                  <button 
+                    onClick={() => setAttachedImage(null)}
+                    className="absolute top-4 right-4 p-2 bg-black/60 rounded-full hover:bg-black/80 transition-colors"
+                  >
+                    <X className="h-4 w-4 text-white" />
+                  </button>
+                </div>
+              )}
+
               <div className="flex justify-between items-center pt-4 border-t border-white/10">
-                <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white hover:bg-white/5 rounded-full px-6 font-bold uppercase tracking-widest text-[10px]">
+                <input 
+                  type="file" 
+                  ref={fileInputRef} 
+                  onChange={handleImageAttach} 
+                  className="hidden" 
+                  accept="image/*"
+                />
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="text-slate-400 hover:text-white hover:bg-white/5 rounded-full px-6 font-bold uppercase tracking-widest text-[10px]"
+                  onClick={() => fileInputRef.current?.click()}
+                >
                   <ImageIcon className="h-4 w-4 mr-2" />
                   Attach Intel
                 </Button>
-                <Button onClick={submitPost} disabled={!newPost.trim()} className="bg-white text-black hover:bg-slate-100 px-10 rounded-full font-black uppercase tracking-widest text-[11px] h-12 shadow-xl">
+                <Button onClick={submitPost} disabled={!newPost.trim() && !attachedImage} className="bg-white text-black hover:bg-slate-100 px-10 rounded-full font-black uppercase tracking-widest text-[11px] h-12 shadow-xl">
                   <Send className="h-4 w-4 mr-2" />
                   Post Report
                 </Button>
