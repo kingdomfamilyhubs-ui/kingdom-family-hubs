@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Users, Globe, Plus, Mail, Phone, ExternalLink, ShieldCheck } from "lucide-react";
+import { MapPin, Users, Globe, Plus, Mail, Phone, ExternalLink, ShieldCheck, Search } from "lucide-react";
 
 const HUBS = [
   {
