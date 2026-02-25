@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -6,40 +5,18 @@ import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck, Shield, X } from "lucide-react";
+import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck, Shield, X, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc } from "firebase/firestore";
-
-const INITIAL_POSTS = [
-  {
-    id: 1,
-    author: "Samuel O'Neill",
-    role: "Global Hub Lead",
-    avatar: "https://picsum.photos/seed/leader/100/100",
-    content: "The expansion in London Central has been nothing short of supernatural. We are witnessing the first fruits of the 2024 Mandate. Every family is a hub of light.",
-    timestamp: "2h ago",
-    likes: 42,
-    hasLiked: false,
-    image: "https://picsum.photos/seed/hubpost1/1200/600"
-  },
-  {
-    id: 2,
-    author: "Evelyn Tan",
-    role: "Hub Coordinator",
-    avatar: "https://picsum.photos/seed/user5/100/100",
-    content: "Strategic intercession at 5 AM this morning was powerful. The Singapore East Hub is standing in the gap for our local schools this week.",
-    timestamp: "5h ago",
-    likes: 28,
-    hasLiked: true,
-  }
-];
+import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { collection, doc, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { useToast } from "@/hooks/use-toast";
 
 export default function CommunityFeed() {
   const { user } = useUser();
   const firestore = useFirestore();
-  const [posts, setPosts] = useState(INITIAL_POSTS);
-  const [newPost, setNewPost] = useState("");
+  const { toast } = useToast();
+  const [newPostContent, setNewPostContent] = useState("");
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -49,18 +26,11 @@ export default function CommunityFeed() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  const handleLike = (id: number) => {
-    setPosts(posts.map(post => {
-      if (post.id === id) {
-        return {
-          ...post,
-          likes: post.hasLiked ? post.likes - 1 : post.likes + 1,
-          hasLiked: !post.hasLiked
-        };
-      }
-      return post;
-    }));
-  };
+  const postsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "posts"), orderBy("createdAt", "desc")), 
+    [firestore]
+  );
+  const { data: posts, isLoading: postsLoading } = useCollection(postsQuery);
 
   const handleImageAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -74,27 +44,31 @@ export default function CommunityFeed() {
   };
 
   const submitPost = () => {
-    if (!newPost.trim() && !attachedImage) return;
-    const authorName = profile?.username || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+    if (!newPostContent.trim() && !attachedImage) return;
+    if (!user) return;
+
+    const authorName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
     const authorPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
     
-    const post = {
-      id: Date.now(),
+    const postData = {
+      userId: user.uid,
       author: authorName,
-      role: profile?.roleId || (user?.email === "kingdomfamilyhubs@gmail.com" ? "Administrator" : "Citizen"),
+      role: profile?.roleId || (user?.email === "kingdomfamilyhubs@gmail.com" ? "High Command" : "Citizen"),
       avatar: authorPhoto,
-      content: newPost,
-      timestamp: "Just now",
-      likes: 0,
-      hasLiked: false,
-      image: attachedImage || undefined
+      content: newPostContent,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      mediaUrl: attachedImage || null
     };
-    setPosts([post, ...posts]);
-    setNewPost("");
+
+    addDocumentNonBlocking(collection(firestore, "posts"), postData);
+    
+    setNewPostContent("");
     setAttachedImage(null);
+    toast({ title: "Intelligence Dispatched", description: "Your tactical report has been broadcast to the grid." });
   };
 
-  const currentDisplayName = profile?.username || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+  const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const currentPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
@@ -115,15 +89,15 @@ export default function CommunityFeed() {
         <CardContent className="p-10 relative z-10">
           <div className="flex gap-6">
             <Avatar className="h-14 w-14 ring-2 ring-primary/20">
-              <AvatarImage src={currentPhoto} />
+              <AvatarImage src={currentPhoto} className="object-cover" />
               <AvatarFallback>{currentDisplayName[0]?.toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="flex-1 space-y-6">
               <Textarea 
-                placeholder="Share a report from your Hub..." 
+                placeholder="Share a tactical report from your Hub..." 
                 className="resize-none min-h-[120px] bg-white/5 border-none focus-visible:ring-0 text-xl placeholder:text-slate-500 text-white rounded-2xl p-4"
-                value={newPost}
-                onChange={(e) => setNewPost(e.target.value)}
+                value={newPostContent}
+                onChange={(e) => setNewPostContent(e.target.value)}
               />
               
               {attachedImage && (
@@ -155,7 +129,7 @@ export default function CommunityFeed() {
                   <ImageIcon className="h-4 w-4 mr-2" />
                   Attach Intel
                 </Button>
-                <Button onClick={submitPost} disabled={!newPost.trim() && !attachedImage} className="bg-white text-black hover:bg-slate-100 px-10 rounded-full font-black uppercase tracking-widest text-[11px] h-12 shadow-xl">
+                <Button onClick={submitPost} disabled={!newPostContent.trim() && !attachedImage} className="bg-white text-black hover:bg-slate-100 px-10 rounded-full font-black uppercase tracking-widest text-[11px] h-12 shadow-xl">
                   <Send className="h-4 w-4 mr-2" />
                   Post Report
                 </Button>
@@ -166,12 +140,17 @@ export default function CommunityFeed() {
       </Card>
 
       <div className="space-y-10">
-        {posts.map((post) => (
+        {postsLoading ? (
+          <div className="flex flex-col items-center justify-center py-20 space-y-4">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">Scanning Network Grid...</p>
+          </div>
+        ) : (posts || []).map((post) => (
           <Card key={post.id} className="rounded-[3.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl transition-all hover:scale-[1.01]">
             <CardHeader className="flex flex-row items-center gap-4 py-8 px-10">
               <Avatar className="h-12 w-12 ring-2 ring-white/10">
-                <AvatarImage src={post.avatar} />
-                <AvatarFallback>{post.author[0]}</AvatarFallback>
+                <AvatarImage src={post.avatar} className="object-cover" />
+                <AvatarFallback>{post.author?.[0] || '?'}</AvatarFallback>
               </Avatar>
               <div className="flex flex-col">
                 <div className="flex items-center gap-3">
@@ -180,16 +159,18 @@ export default function CommunityFeed() {
                     {post.role}
                   </Badge>
                 </div>
-                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">{post.timestamp}</span>
+                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">
+                  {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : 'Just now'}
+                </span>
               </div>
             </CardHeader>
             <CardContent className="px-10 py-2">
               <p className="text-xl text-slate-300 leading-relaxed whitespace-pre-wrap font-medium">
                 {post.content}
               </p>
-              {post.image && (
+              {post.mediaUrl && (
                 <div className="mt-8 rounded-[2.5rem] overflow-hidden border border-white/5 shadow-inner relative group">
-                  <img src={post.image} alt="Report content" className="w-full object-cover max-h-[500px] transition-transform duration-700 group-hover:scale-105" />
+                  <img src={post.mediaUrl} alt="Report content" className="w-full object-cover max-h-[500px] transition-transform duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                 </div>
               )}
@@ -199,11 +180,10 @@ export default function CommunityFeed() {
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className={`flex items-center gap-2 rounded-full h-11 px-6 transition-all font-black text-[11px] uppercase tracking-widest ${post.hasLiked ? 'text-primary bg-primary/10' : 'text-slate-400 hover:bg-white/5'}`}
-                  onClick={() => handleLike(post.id)}
+                  className="flex items-center gap-2 rounded-full h-11 px-6 transition-all font-black text-[11px] uppercase tracking-widest text-slate-400 hover:bg-white/5"
                 >
-                  <Heart className={`h-4 w-4 ${post.hasLiked ? 'fill-current' : ''}`} />
-                  {post.likes} Intel
+                  <Heart className="h-4 w-4" />
+                  Intel Verified
                 </Button>
                 <Button variant="ghost" size="sm" className="text-slate-400 hover:bg-white/5 rounded-full h-11 px-6 font-black text-[11px] uppercase tracking-widest">
                   <MessageSquare className="h-4 w-4 mr-2" />

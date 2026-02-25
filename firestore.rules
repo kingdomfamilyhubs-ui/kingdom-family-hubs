@@ -6,8 +6,7 @@ service cloud.firestore {
      * Kingdom Family Hub - Security Rules
      *
      * CORE PHILOSOPHY:
-     * This ruleset implements a strict authorization model based on verified identity (Firebase Auth)
-     * and document ownership. 
+     * Strict authorization based on verified identity and document ownership.
      */
 
     // --- Helper Functions ---
@@ -18,10 +17,6 @@ service cloud.firestore {
 
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
-    }
-
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
     }
 
     function isAdmin() {
@@ -39,41 +34,19 @@ service cloud.firestore {
 
     /**
      * @description Rules for user profiles.
+     * Flattened for maximum reliability.
      */
-    match /users/{userId} {
+    match /users/{userId}/profile/UserProfile {
       allow get: if isSignedIn();
-      allow list: if isAdmin();
       allow create, update: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
-
-      // Nested profile dossier
-      match /profile/UserProfile {
-        allow get: if isSignedIn();
-        allow create, update: if isOwner(userId) || isAdmin();
-        allow delete: if isAdmin();
-      }
-
-      // Citizen notifications
-      match /notifications/{notificationId} {
-        allow read, write: if isOwner(userId) || isAdmin();
-      }
-      
-      // Course progress
-      match /progress/{courseId} {
-        allow read, write: if isOwner(userId) || isAdmin();
-      }
     }
 
     /**
-     * @description Global profile scanning for admins.
+     * @description Collection group rule for Admin Registry.
      */
     match /{path=**}/profile/UserProfile {
       allow list: if isAdmin();
-    }
-
-    match /roles/{roleId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if isAdmin();
     }
 
     match /system_admins/{userId} {
@@ -89,28 +62,24 @@ service cloud.firestore {
     match /posts/{postId} {
       allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if (isExistingOwner(resource.data.userId)) || isAdmin();
-      allow delete: if isExistingOwner(resource.data.userId) || isAdmin();
+      allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
 
       match /likes/{likeId} {
         allow get, list: if isSignedIn();
         allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        allow update: if false;
-        allow delete: if isExistingOwner(resource.data.userId) || isAdmin();
+        allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       }
     }
 
     match /prayerPraiseItems/{prayerPraiseItemId} {
       allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if (isExistingOwner(resource.data.userId)) || isAdmin();
-      allow delete: if isExistingOwner(resource.data.userId) || isAdmin();
+      allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
 
       match /supports/{prayerSupportId} {
         allow get, list: if isSignedIn();
         allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        allow update: if false;
-        allow delete: if isExistingOwner(resource.data.userId) || isAdmin();
+        allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       }
     }
 
@@ -118,14 +87,9 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       allow create, update, delete: if isCourseCreator();
 
-      match /sections/{courseSectionId} {
+      match /lessons/{lessonId} {
         allow get, list: if isSignedIn();
         allow create, update, delete: if isCourseCreator();
-
-        match /lessons/{lessonId} {
-          allow get, list: if isSignedIn();
-          allow create, update, delete: if isCourseCreator();
-        }
       }
     }
 
@@ -138,8 +102,7 @@ service cloud.firestore {
     match /meetings/{meetingId} {
       allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.hostUserId == request.auth.uid;
-      allow update: if (isExistingOwner(resource.data.hostUserId)) || isAdmin();
-      allow delete: if isExistingOwner(resource.data.hostUserId) || isAdmin();
+      allow update, delete: if isSignedIn() && (resource.data.hostUserId == request.auth.uid || isAdmin());
     }
   }
 }

@@ -1,18 +1,15 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { 
   LogOut, 
   User as UserIcon, 
   ShieldCheck, 
-  Bell, 
   Shield, 
-  QrCode, 
   MapPin, 
-  Calendar, 
   Wallet,
   Camera,
   Loader2,
@@ -33,14 +30,19 @@ import { useMemoFirebase } from "@/firebase/provider";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
 import { updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
@@ -113,7 +115,7 @@ export default function ProfilePage() {
           createdAt: new Date().toISOString(),
           status: "Active",
           roleId: user.email === ADMIN_EMAIL ? "Admin" : "Member",
-          hubId: "London Central"
+          hubId: "Global Network"
         }, { merge: true });
       }
 
@@ -160,10 +162,11 @@ export default function ProfilePage() {
     reader.readAsDataURL(file);
   };
 
-  const isAdmin = user?.email === ADMIN_EMAIL;
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const profilePhoto = previewUrl || profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
   const tribeData = TRIBES.find(t => t.id === (profile?.tribe || "All Tribes")) || TRIBES[3];
+
+  if (profileLoading) return <div className="p-20 text-center uppercase font-black text-slate-400">Syncing Profile...</div>;
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in">
@@ -195,7 +198,7 @@ export default function ProfilePage() {
                   <div className="space-y-4">
                     <div className="relative group/avatar cursor-pointer" onClick={() => fileInputRef.current?.click()}>
                       <Avatar className="h-32 w-32 rounded-3xl ring-4 ring-white/5 shadow-2xl transition-transform group-hover/avatar:scale-95">
-                        <AvatarImage src={profilePhoto} />
+                        <AvatarImage src={profilePhoto} className="object-cover" />
                         <AvatarFallback className="bg-primary text-white text-3xl font-black">{displayName[0]}</AvatarFallback>
                       </Avatar>
                       <div className="absolute inset-0 bg-black/60 rounded-3xl opacity-0 group-hover/avatar:opacity-100 flex items-center justify-center transition-opacity">
