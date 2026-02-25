@@ -5,103 +5,192 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Settings, LogOut, User as UserIcon, ShieldCheck, Bell, CreditCard } from "lucide-react";
+import { Settings, LogOut, User as UserIcon, ShieldCheck, Bell, CreditCard, Shield, QrCode, MapPin, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useUser, useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
 
 export default function ProfilePage() {
+  const { user } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push("/login");
+  };
+
+  const displayName = user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+  const userRole = "Citizen"; // Default role
+
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-8 animate-fade-in">
-      <header className="flex flex-col md:flex-row items-center gap-6 bg-white p-8 rounded-3xl shadow-sm border border-primary/5">
-        <Avatar className="h-32 w-32 border-4 border-white shadow-xl ring-1 ring-primary/10">
-          <AvatarImage src="https://picsum.photos/seed/currentuser/200/200" />
-          <AvatarFallback>AU</AvatarFallback>
-        </Avatar>
-        <div className="flex-1 text-center md:text-left space-y-2">
-          <div className="flex items-center justify-center md:justify-start gap-3">
-            <h2 className="text-4xl font-bold font-headline text-primary">Admin User</h2>
-            <Badge variant="secondary" className="bg-primary/10 text-primary border-none">Administrator</Badge>
-          </div>
-          <p className="text-muted-foreground text-lg">Citizen of the Kingdom Hub • Joined Oct 2023</p>
-          <div className="flex flex-wrap justify-center md:justify-start gap-3 pt-4">
-            <Button className="rounded-full px-6">Edit Profile</Button>
-            <Button variant="outline" className="rounded-full px-6 text-destructive hover:bg-destructive/5">
-              <LogOut className="h-4 w-4 mr-2" /> 
-              Logout
-            </Button>
-          </div>
+    <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in">
+      <header className="space-y-4">
+        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
+          <ShieldCheck className="h-5 w-5" />
+          Command Profile
         </div>
+        <h2 className="text-5xl md:text-8xl font-black italic uppercase leading-none">Citizen Intel</h2>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="md:col-span-2 border-none ring-1 ring-border shadow-sm rounded-3xl">
-          <CardHeader>
-            <CardTitle className="text-xl flex items-center gap-2">
-              <UserIcon className="h-5 w-5 text-primary" />
-              Account Details
-            </CardTitle>
-            <CardDescription>Manage your personal information and contact details.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Email Address</label>
-                <p className="font-medium text-lg">admin@kingdom.hub</p>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        {/* Left Column: ID Card & Quick Actions */}
+        <div className="lg:col-span-5 space-y-8">
+          {/* CITIZENSHIP IDENTITY CARD */}
+          <div className="relative group perspective-1000">
+            <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[3rem] blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+            <Card className="relative border-none bg-[#0b0e14] text-white overflow-hidden rounded-[3rem] shadow-2xl">
+              <div className="absolute top-0 right-0 p-8 opacity-10">
+                <Shield className="h-48 w-48" />
               </div>
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Hub Location</label>
-                <p className="font-medium text-lg">London Central Hub</p>
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Phone</label>
-                <p className="font-medium text-lg">+44 20 7946 0958</p>
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Role</label>
-                <p className="font-medium text-lg">Global Coordinator</p>
-              </div>
+              
+              <CardHeader className="p-8 pb-4 border-b border-white/5 relative z-10">
+                <div className="flex justify-between items-center">
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-black tracking-[0.4em] text-primary uppercase">Identity Card</span>
+                    <CardTitle className="text-2xl font-black uppercase italic leading-none tracking-tight">Kingdom Hub</CardTitle>
+                  </div>
+                  <Badge className="bg-primary text-white border-none font-black text-[9px] px-3 py-1 uppercase tracking-widest">Official</Badge>
+                </div>
+              </CardHeader>
+
+              <CardContent className="p-8 space-y-8 relative z-10">
+                <div className="flex gap-8">
+                  <div className="space-y-4">
+                    <Avatar className="h-32 w-32 rounded-3xl ring-4 ring-white/5 shadow-2xl">
+                      <AvatarImage src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`} />
+                      <AvatarFallback className="bg-primary text-white text-3xl font-black">{displayName[0]}</AvatarFallback>
+                    </Avatar>
+                    <div className="bg-white/5 rounded-2xl p-3 flex items-center justify-center border border-white/5">
+                      <QrCode className="h-10 w-10 text-slate-500" />
+                    </div>
+                  </div>
+                  
+                  <div className="flex-1 space-y-6">
+                    <div className="space-y-1">
+                      <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Full Name</span>
+                      <p className="text-xl font-black uppercase italic text-white leading-none">{displayName}</p>
+                    </div>
+                    
+                    <div className="space-y-1">
+                      <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Assignment Role</span>
+                      <p className="text-lg font-bold text-primary uppercase leading-none">{userRole}</p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-1">
+                        <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Sector</span>
+                        <p className="text-xs font-bold text-white uppercase tracking-tighter">London Central</p>
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Clearance</span>
+                        <p className="text-xs font-bold text-white uppercase tracking-tighter">Level 10</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-white/5 flex items-end justify-between">
+                  <div className="space-y-1">
+                    <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Citizen ID</span>
+                    <p className="text-[10px] font-mono text-slate-300 tracking-widest">KHF-{user?.uid?.substring(0, 8).toUpperCase()}</p>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest block mb-1 italic">Authorized Signal</span>
+                    <div className="h-6 w-24 bg-white/5 rounded-md border border-white/5 relative overflow-hidden">
+                       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/20 to-transparent animate-pulse" />
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* QUICK ACTIONS */}
+          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 space-y-4">
+            <h3 className="font-black uppercase text-xs tracking-widest text-slate-400 mb-6 px-2">Account Management</h3>
+            <div className="space-y-2">
+              <Button variant="ghost" className="w-full justify-start h-14 rounded-2xl hover:bg-slate-50 font-bold text-sm">
+                <Bell className="h-5 w-5 mr-4 text-primary" />
+                Signal Notifications
+              </Button>
+              <Button variant="ghost" className="w-full justify-start h-14 rounded-2xl hover:bg-slate-50 font-bold text-sm">
+                <ShieldCheck className="h-5 w-5 mr-4 text-primary" />
+                Security Protocols
+              </Button>
+              <Button variant="ghost" className="w-full justify-start h-14 rounded-2xl hover:bg-slate-50 font-bold text-sm">
+                <CreditCard className="h-5 w-5 mr-4 text-primary" />
+                Giving Records
+              </Button>
+              <Button 
+                variant="ghost" 
+                onClick={handleLogout}
+                className="w-full justify-start h-14 rounded-2xl hover:bg-red-50 text-red-600 font-bold text-sm"
+              >
+                <LogOut className="h-5 w-5 mr-4" />
+                Terminate Link
+              </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        <div className="space-y-6">
-          <Card className="border-none ring-1 ring-border shadow-sm rounded-3xl">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Settings className="h-5 w-5 text-primary" />
-                Quick Actions
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button variant="ghost" className="w-full justify-start hover:bg-primary/5 rounded-xl">
-                <Bell className="h-4 w-4 mr-3 text-muted-foreground" />
-                Notifications
-              </Button>
-              <Button variant="ghost" className="w-full justify-start hover:bg-primary/5 rounded-xl">
-                <ShieldCheck className="h-4 w-4 mr-3 text-muted-foreground" />
-                Privacy & Security
-              </Button>
-              <Button variant="ghost" className="w-full justify-start hover:bg-primary/5 rounded-xl">
-                <CreditCard className="h-4 w-4 mr-3 text-muted-foreground" />
-                Giving History
-              </Button>
-            </CardContent>
           </Card>
+        </div>
 
-          <Card className="border-none ring-1 ring-border shadow-sm rounded-3xl bg-primary text-primary-foreground">
-            <CardContent className="p-6 space-y-4">
-              <h4 className="font-bold text-lg leading-tight">Academy Progress</h4>
+        {/* Right Column: Details & Academy */}
+        <div className="lg:col-span-7 space-y-10">
+          <Card className="rounded-[4rem] border-none bg-white shadow-xl overflow-hidden">
+            <CardHeader className="p-12 pb-6 flex flex-row items-center justify-between">
               <div className="space-y-2">
-                <div className="flex justify-between text-xs font-bold opacity-80 uppercase tracking-tighter">
-                  <span>Course Completion</span>
-                  <span>75%</span>
+                <CardTitle className="text-4xl font-black uppercase italic leading-none text-primary">Information</CardTitle>
+                <CardDescription className="text-lg font-medium">Verify and update your citizen coordinates.</CardDescription>
+              </div>
+              <Button variant="outline" className="rounded-full px-8 h-12 font-black uppercase tracking-widest text-[10px]">Edit Dossier</Button>
+            </CardHeader>
+            <CardContent className="p-12 pt-0 space-y-10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div className="space-y-2 p-6 rounded-3xl bg-slate-50 border border-slate-100">
+                  <label className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                    <UserIcon className="h-3 w-3" /> Digital Signal
+                  </label>
+                  <p className="text-lg font-bold">{user?.email || "No email verified"}</p>
                 </div>
-                <div className="h-2 bg-white/20 rounded-full overflow-hidden">
-                  <div className="h-full bg-white w-3/4" />
+                <div className="space-y-2 p-6 rounded-3xl bg-slate-50 border border-slate-100">
+                  <label className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                    <MapPin className="h-3 w-3" /> Assigned Hub
+                  </label>
+                  <p className="text-lg font-bold">London Central Sector</p>
+                </div>
+                <div className="space-y-2 p-6 rounded-3xl bg-slate-50 border border-slate-100">
+                  <label className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                    <Calendar className="h-3 w-3" /> Enlistment Date
+                  </label>
+                  <p className="text-lg font-bold">October 2023</p>
+                </div>
+                <div className="space-y-2 p-6 rounded-3xl bg-slate-50 border border-slate-100">
+                  <label className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                    <Shield className="h-3 w-3" /> Authority Rank
+                  </label>
+                  <p className="text-lg font-bold">Global Coordinator</p>
                 </div>
               </div>
-              <Button variant="secondary" size="sm" className="w-full bg-white text-primary font-bold rounded-xl">
-                Continue Learning
-              </Button>
+
+              <div className="bg-[#0b0e14] rounded-[3rem] p-10 text-white relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -mr-16 -mt-16" />
+                <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                  <div className="space-y-3 text-center md:text-left">
+                    <h4 className="text-3xl font-black uppercase italic leading-none">Academy Progress</h4>
+                    <p className="text-slate-400 font-medium">Strategic training completion status.</p>
+                  </div>
+                  <div className="w-full md:w-64 space-y-4">
+                    <div className="flex justify-between text-[11px] font-black uppercase tracking-widest">
+                      <span>Coursework</span>
+                      <span className="text-primary">75%</span>
+                    </div>
+                    <div className="h-3 bg-white/10 rounded-full overflow-hidden">
+                      <div className="h-full bg-primary w-3/4 rounded-full shadow-[0_0_15px_rgba(67,85,184,0.5)]" />
+                    </div>
+                  </div>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>
