@@ -6,7 +6,7 @@ import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/s
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { Loader2, Users, Bell, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { Users, ChevronLeft } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { doc } from "firebase/firestore";
 import { NotificationsPopover } from "@/components/notifications-popover";
@@ -59,7 +59,7 @@ export default function DashboardLayout({
         <DashboardSidebar />
 
         {/* MOBILE MODE VIEWPORT: Constrained width, centered portrait view */}
-        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[3.5rem] shadow-[0_0_80px_rgba(0,0,0,0.12)] relative overflow-hidden border-x border-slate-200/50 h-full md:h-[94vh] md:my-auto">
+        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[3.5rem] shadow-[0_0_100px_rgba(0,0,0,0.15)] relative overflow-hidden border-x border-slate-200/50 h-full md:h-[94vh] md:my-auto">
           <header className="flex h-20 items-center justify-between px-6 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)]">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
