@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 225 30% 99%;
+    --background: 210 40% 98%;
     --foreground: 224 64% 10%;
     --card: 0 0% 100%;
     --card-foreground: 224 64% 10%;
@@ -23,14 +23,14 @@
     --border: 225 20% 90%;
     --input: 225 20% 90%;
     --ring: 231 50% 48%;
-    --radius: 2rem;
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 224 64% 15%;
+    --radius: 1.5rem;
+    --sidebar-background: 224 64% 10%;
+    --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 231 50% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 230 50% 96%;
-    --sidebar-accent-foreground: 231 50% 48%;
-    --sidebar-border: 225 20% 94%;
+    --sidebar-accent: 231 50% 15%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 231 50% 15%;
     --sidebar-ring: 231 50% 48%;
   }
 }
@@ -40,22 +40,26 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
+    @apply bg-background text-foreground font-body antialiased;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline font-black tracking-tighter uppercase;
+    @apply font-headline font-black tracking-tighter uppercase leading-[0.9];
   }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.6s ease-out;
+  animation: fadeIn 0.4s ease-out;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
+.glass-card {
+  @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-xl;
+}
+
 .text-gradient {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-[#1a202c] to-[#4355b8];
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-[#1a202c];
 }

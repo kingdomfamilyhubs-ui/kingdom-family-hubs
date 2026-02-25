@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -6,15 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
-  Heart,
+  Shield,
   BookOpen,
-  Users,
-  Calendar,
+  Globe,
+  Radio,
   Sparkles,
   ShieldCheck,
   LogOut,
-  PlusCircle,
-  Search
+  Users
 } from "lucide-react";
 
 import {
@@ -33,19 +31,19 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const navItems = [
-  { icon: LayoutDashboard, label: "Community Feed", href: "/dashboard" },
-  { icon: Heart, label: "Prayer Wall", href: "/dashboard/prayer-wall" },
-  { icon: BookOpen, label: "Academy", href: "/dashboard/academy" },
-  { icon: Users, label: "Family Hubs", href: "/dashboard/hubs" },
-  { icon: Calendar, label: "Meetings", href: "/dashboard/meetings" },
+  { icon: LayoutDashboard, label: "Citizen Feed", href: "/dashboard" },
+  { icon: Shield, label: "The War Room", href: "/dashboard/prayer-wall" },
+  { icon: BookOpen, label: "The Academy", href: "/dashboard/academy" },
+  { icon: Globe, label: "Hub Network", href: "/dashboard/hubs" },
+  { icon: Radio, label: "Briefing Room", href: "/dashboard/meetings" },
 ];
 
 const toolItems = [
-  { icon: Sparkles, label: "AI Assistant", href: "/dashboard/ai-assistant" },
+  { icon: Sparkles, label: "Intelligence AI", href: "/dashboard/ai-assistant" },
 ];
 
 const adminItems = [
-  { icon: ShieldCheck, label: "User Management", href: "/dashboard/admin/users" },
+  { icon: ShieldCheck, label: "Command Center", href: "/dashboard/admin/users" },
 ];
 
 export function DashboardSidebar() {
@@ -53,32 +51,38 @@ export function DashboardSidebar() {
 
   return (
     <Sidebar variant="sidebar" collapsible="icon">
-      <SidebarHeader className="h-16 flex items-center px-4 border-b">
+      <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/10 bg-sidebar">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold text-xl">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white font-black text-2xl shadow-lg shadow-primary/20">
             K
           </div>
-          <span className="font-headline font-bold text-lg group-data-[collapsible=icon]:hidden">
-            Kingdom Hub
-          </span>
+          <div className="flex flex-col leading-none group-data-[collapsible=icon]:hidden">
+            <span className="font-headline font-black text-lg tracking-tighter text-white uppercase">
+              Kingdom Hub
+            </span>
+            <span className="text-[8px] font-black tracking-[0.3em] text-primary uppercase">
+              The Mandate
+            </span>
+          </div>
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="px-3 pt-4 bg-sidebar">
         <SidebarGroup>
-          <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-black tracking-[0.2em] text-white/40 uppercase mb-2 px-4">Command Menu</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
+                <SidebarMenuItem key={item.href} className="mb-1">
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === item.href}
                     tooltip={item.label}
+                    className="h-11 rounded-xl px-4 hover:bg-white/5 data-[active=true]:bg-primary data-[active=true]:text-white group transition-all"
                   >
-                    <Link href={item.href}>
-                      <item.icon />
-                      <span>{item.label}</span>
+                    <Link href={item.href} className="flex items-center gap-3">
+                      <item.icon className="h-5 w-5 opacity-70 group-data-[active=true]:opacity-100" />
+                      <span className="font-bold text-sm tracking-tight">{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -87,22 +91,23 @@ export function DashboardSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarSeparator />
+        <SidebarSeparator className="bg-white/5 my-4" />
 
         <SidebarGroup>
-          <SidebarGroupLabel>Creator Tools</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-black tracking-[0.2em] text-white/40 uppercase mb-2 px-4">Citizen Tools</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {toolItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
+                <SidebarMenuItem key={item.href} className="mb-1">
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === item.href}
                     tooltip={item.label}
+                    className="h-11 rounded-xl px-4 hover:bg-white/5 data-[active=true]:bg-primary data-[active=true]:text-white group transition-all"
                   >
-                    <Link href={item.href}>
-                      <item.icon />
-                      <span>{item.label}</span>
+                    <Link href={item.href} className="flex items-center gap-3">
+                      <item.icon className="h-5 w-5 opacity-70 group-data-[active=true]:opacity-100" />
+                      <span className="font-bold text-sm tracking-tight">{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -111,22 +116,23 @@ export function DashboardSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarSeparator />
+        <SidebarSeparator className="bg-white/5 my-4" />
 
         <SidebarGroup>
-          <SidebarGroupLabel>Administration</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-black tracking-[0.2em] text-white/40 uppercase mb-2 px-4">High Command</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {adminItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
+                <SidebarMenuItem key={item.href} className="mb-1">
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === item.href}
                     tooltip={item.label}
+                    className="h-11 rounded-xl px-4 hover:bg-white/5 data-[active=true]:bg-primary data-[active=true]:text-white group transition-all"
                   >
-                    <Link href={item.href}>
-                      <item.icon />
-                      <span>{item.label}</span>
+                    <Link href={item.href} className="flex items-center gap-3">
+                      <item.icon className="h-5 w-5 opacity-70 group-data-[active=true]:opacity-100" />
+                      <span className="font-bold text-sm tracking-tight">{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -136,20 +142,20 @@ export function DashboardSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t p-4">
+      <SidebarFooter className="border-t border-white/5 p-6 bg-sidebar">
         <SidebarMenu>
           <SidebarMenuItem>
-            <div className="flex items-center gap-3 px-2 group-data-[collapsible=icon]:justify-center">
-              <Avatar className="h-8 w-8">
+            <div className="flex items-center gap-4 px-2 group-data-[collapsible=icon]:justify-center">
+              <Avatar className="h-10 w-10 ring-2 ring-primary/20">
                 <AvatarImage src="https://picsum.photos/seed/currentuser/100/100" />
-                <AvatarFallback>AD</AvatarFallback>
+                <AvatarFallback className="bg-primary text-white font-bold">AD</AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
-                <span className="text-sm font-medium truncate">Admin User</span>
-                <span className="text-xs text-muted-foreground truncate">admin@kingdom.hub</span>
+                <span className="text-sm font-bold text-white truncate">Citizen Admin</span>
+                <span className="text-[10px] font-black tracking-widest text-white/40 truncate uppercase">Level 10 Access</span>
               </div>
-              <button className="ml-auto p-1 hover:bg-muted rounded group-data-[collapsible=icon]:hidden">
-                <LogOut className="h-4 w-4 text-muted-foreground" />
+              <button className="ml-auto p-2 hover:bg-white/10 rounded-xl group-data-[collapsible=icon]:hidden transition-colors">
+                <LogOut className="h-5 w-5 text-white/40" />
               </button>
             </div>
           </SidebarMenuItem>
