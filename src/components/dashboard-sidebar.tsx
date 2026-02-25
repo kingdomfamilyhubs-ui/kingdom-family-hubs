@@ -126,9 +126,8 @@ export function DashboardSidebar() {
                     isActive={pathname === item.href}
                     tooltip={item.label}
                     className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-primary/10 group transition-all"
-                    onClick={handleNavClick}
                   >
-                    <Link href={item.href} className="flex items-center gap-3">
+                    <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
                       <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
                       <span className="font-bold text-sm tracking-tight">{item.label}</span>
                     </Link>
@@ -154,9 +153,8 @@ export function DashboardSidebar() {
                     isActive={pathname === item.href}
                     tooltip={item.label}
                     className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white group transition-all"
-                    onClick={handleNavClick}
                   >
-                    <Link href={item.href} className="flex items-center gap-3">
+                    <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
                       <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
                       <span className="font-bold text-sm tracking-tight">{item.label}</span>
                     </Link>
@@ -183,9 +181,8 @@ export function DashboardSidebar() {
                         isActive={pathname === item.href}
                         tooltip={item.label}
                         className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white group transition-all"
-                        onClick={handleNavClick}
                       >
-                        <Link href={item.href} className="flex items-center gap-3">
+                        <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
                           <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
                           <span className="font-bold text-sm tracking-tight">{item.label}</span>
                         </Link>

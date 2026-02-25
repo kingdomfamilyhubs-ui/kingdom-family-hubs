@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -37,7 +38,11 @@ export default function UserManagement() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
 
-  const profilesQuery = useMemoFirebase(() => collectionGroup(firestore, "profile"), [firestore]);
+  const profilesQuery = useMemoFirebase(() => {
+    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return null;
+    return collectionGroup(firestore, "profile");
+  }, [firestore, currentUser]);
+  
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
   useEffect(() => {

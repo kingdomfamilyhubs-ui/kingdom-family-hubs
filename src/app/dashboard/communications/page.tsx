@@ -84,11 +84,12 @@ export default function SignalHub() {
   );
   const { data: friendships } = useCollection(friendsQuery);
 
-  // Search users protocol
-  const searchUsersQuery = useMemoFirebase(() => 
-    query(collectionGroup(firestore, "profile"), orderBy("fullName")),
-    [firestore]
-  );
+  // Search users protocol - Guarded by auth to prevent permission errors
+  const searchUsersQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collectionGroup(firestore, "profile"), orderBy("fullName"));
+  }, [firestore, user]);
+  
   const { data: allProfiles } = useCollection(searchUsersQuery);
 
   const filteredUsers = (allProfiles || []).filter(p => 

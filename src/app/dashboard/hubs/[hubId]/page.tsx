@@ -43,11 +43,12 @@ export default function HubSectorDashboard() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  // Fetch all users assigned to this hub using collectionGroup
-  const hubMembersQuery = useMemoFirebase(() => 
-    query(collectionGroup(firestore, "profile"), where("hubId", "==", hub?.name || "none")), 
-    [firestore, hub?.name]
-  );
+  // Fetch all users assigned to this hub - Guarded by hub loading state to prevent permission errors
+  const hubMembersQuery = useMemoFirebase(() => {
+    if (!hub?.name) return null;
+    return query(collectionGroup(firestore, "profile"), where("hubId", "==", hub.name));
+  }, [firestore, hub?.name]);
+  
   const { data: members, isLoading: membersLoading } = useCollection(hubMembersQuery);
 
   if (hubLoading) return <div className="p-20 text-center uppercase font-black">Scanning Sector Signal...</div>;
