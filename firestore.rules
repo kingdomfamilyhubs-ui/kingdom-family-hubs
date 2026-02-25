@@ -7,24 +7,20 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
     function isAdmin() {
       return isSignedIn() && (
         request.auth.token.email == "kingdomfamilyhubs@gmail.com"
       );
     }
 
-    // Global Command Override - High Command has full recursive authority
-    // This allows full access and control without interruptions for the Admin
-    match /{document=**} {
+    // GLOBAL COMMAND OVERRIDE
+    // High Command has full recursive authority across the entire grid
+    match /{allPaths=**} {
       allow read, write: if isAdmin();
     }
 
-    // Support for collectionGroup queries across the grid
-    // This is critical for the Registry, Signal Hub, and Hub Member lists.
+    // SUPPORT FOR COLLECTION GROUP QUERIES
+    // Critical for the Citizen Registry, Signal Hub, and Hub Member lists.
     match /{path=**}/profile/{profileId} {
       allow read: if isSignedIn();
     }
@@ -33,24 +29,20 @@ service cloud.firestore {
       allow read: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
     }
 
-    // Citizen Profiles
-    match /users/{userId}/profile/UserProfile {
-      allow read: if isSignedIn();
-      allow create, update: if isOwner(userId) || isAdmin();
-    }
-
-    // Progress
-    match /users/{userId}/progress/{courseId} {
-      allow read, write: if isOwner(userId) || isAdmin();
-    }
-
-    // Hub Network - Public access to view coordinates as requested
+    // HUB NETWORK
+    // Public access to view coordinates; administration restricted to High Command
     match /hubs/{hubId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
 
-    // Content & Intelligence (Feed & War Room)
+    // CITIZEN DOSSIERS & PROGRESS
+    match /users/{userId}/{document=**} {
+      allow read: if isSignedIn();
+      allow write: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
+    }
+
+    // CONTENT & INTELLIGENCE (Feed & War Room)
     match /posts/{postId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
@@ -60,23 +52,11 @@ service cloud.firestore {
     match /prayer_requests/{requestId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isSignedIn(); // Allow "Covering" (updating intercessors list)
+      allow update: if isSignedIn();
       allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
-    // Communications Grid
-    match /friend_requests/{requestId} {
-      allow read: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId || isAdmin());
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId || isAdmin());
-    }
-
-    match /friendships/{friendshipId} {
-      allow read: if isSignedIn() && (request.auth.uid in resource.data.userIds || isAdmin());
-      allow create: if isSignedIn();
-      allow delete: if isSignedIn() && (request.auth.uid in resource.data.userIds || isAdmin());
-    }
-
+    // COMMUNICATIONS GRID (Encrypted Signal)
     match /conversations/{conversationId} {
       allow read: if isSignedIn() && (request.auth.uid in resource.data.participantIds || isAdmin());
       allow create: if isSignedIn();
@@ -87,7 +67,19 @@ service cloud.firestore {
       }
     }
 
-    // Academy
+    match /friend_requests/{requestId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId || isAdmin());
+    }
+
+    match /friendships/{friendshipId} {
+      allow read: if isSignedIn() && (request.auth.uid in resource.data.userIds || isAdmin());
+      allow create: if isSignedIn();
+      allow delete: if isSignedIn() && (request.auth.uid in resource.data.userIds || isAdmin());
+    }
+
+    // ACADEMY
     match /courses/{courseId} {
       allow read: if isSignedIn();
       allow write: if isAdmin();

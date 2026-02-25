@@ -43,6 +43,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 
+const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
+
 export default function SignalHub() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -51,18 +53,26 @@ export default function SignalHub() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("chats");
 
-  // Fetch conversations - Guarded by user to prevent permission errors before auth is stable
-  const conversationsQuery = useMemoFirebase(() => 
-    user ? query(
+  const isAdmin = user?.email === ADMIN_EMAIL;
+
+  // Guarded query to prevent list permission errors before auth is stable
+  const conversationsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    
+    // Admins see all conversations for global oversight, Citizens see their own
+    if (isAdmin) {
+      return query(collection(firestore, "conversations"), orderBy("updatedAt", "desc"));
+    }
+    
+    return query(
       collection(firestore, "conversations"),
       where("participantIds", "array-contains", user.uid),
       orderBy("updatedAt", "desc")
-    ) : null,
-    [firestore, user]
-  );
+    );
+  }, [firestore, user, isAdmin]);
+
   const { data: conversations, isLoading: chatsLoading } = useCollection(conversationsQuery);
 
-  // Fetch pending friend requests (To Me) - Guarded by user
   const requestsQuery = useMemoFirebase(() => 
     user ? query(
       collection(firestore, "friend_requests"),
@@ -73,17 +83,15 @@ export default function SignalHub() {
   );
   const { data: friendRequests } = useCollection(requestsQuery);
 
-  // Fetch friends - Guarded by user
-  const friendsQuery = useMemoFirebase(() => 
+  const friendshipsQuery = useMemoFirebase(() => 
     user ? query(
       collection(firestore, "friendships"),
       where("userIds", "array-contains", user.uid)
     ) : null,
     [firestore, user]
   );
-  const { data: friendships } = useCollection(friendsQuery);
+  const { data: friendships } = useCollection(friendshipsQuery);
 
-  // Search users protocol - Guarded by auth to prevent permission errors
   const searchUsersQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(collectionGroup(firestore, "profile"), orderBy("fullName"));
@@ -194,7 +202,7 @@ export default function SignalHub() {
           ) : (
             <div className="grid gap-6">
               {conversations?.map((convo) => {
-                const friendId = convo.participantIds.find((id: string) => id !== user?.uid);
+                const friendId = convo.participantIds?.find((id: string) => id !== user?.uid);
                 const friendProfile = allProfiles?.find(p => p.id === friendId);
                 
                 return (
@@ -208,7 +216,7 @@ export default function SignalHub() {
                         <div className="relative">
                           <Avatar className="h-20 w-20 ring-4 ring-slate-50">
                             <AvatarImage src={friendProfile?.photoURL || `https://picsum.photos/seed/${friendId}/200/200`} />
-                            <AvatarFallback className="bg-primary text-white font-black">{friendProfile?.fullName?.[0]}</AvatarFallback>
+                            <AvatarFallback className="bg-primary text-white font-black">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
                           </Avatar>
                           <div className="absolute bottom-1 right-1 h-5 w-5 bg-emerald-500 rounded-full border-4 border-white shadow-sm" />
                         </div>
@@ -258,8 +266,8 @@ export default function SignalHub() {
                           </div>
                         </div>
                         <div className="flex gap-2">
-                          <Button size="icon" onClick={() => handleAcceptRequest(req)} className="bg-emerald-500 hover:bg-emerald-600 rounded-xl h-10 w-10">
-                            <Check className="h-4 w-4" />
+                          <Button size="sm" onClick={() => handleAcceptRequest(req)} className="bg-emerald-500 hover:bg-emerald-600 rounded-xl">
+                            <Check className="h-4 w-4 mr-2" /> Verify
                           </Button>
                           <Button variant="ghost" size="icon" className="bg-white/5 hover:bg-white/10 text-white rounded-xl h-10 w-10">
                             <X className="h-4 w-4" />
@@ -301,7 +309,7 @@ export default function SignalHub() {
                       <div className="flex gap-3">
                         <Button 
                           onClick={() => startConversation(friend.id)}
-                          className="flex-1 bg-slate-900 text-white hover:bg-black rounded-2xl h-14 font-black uppercase text-[10px] tracking-widest shadow-xl"
+                          className="flex-1 bg-slate-900 text-white hover:bg-black rounded-2xl h-14"
                         >
                           <MessageSquare className="h-4 w-4 mr-2 text-primary" />
                           Signal
