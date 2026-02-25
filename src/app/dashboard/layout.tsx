@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
-import { useUser } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { Loader2, Users, Bell, Search } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { doc } from "firebase/firestore";
 import { NotificationsPopover } from "@/components/notifications-popover";
 
 export default function DashboardLayout({
@@ -17,16 +17,23 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isLoading } = useUser();
+  const { user, isLoading: isAuthLoading } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
 
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
+
   useEffect(() => {
-    if (!isLoading && !user) {
+    if (!isAuthLoading && !user) {
       router.push("/login");
     }
-  }, [user, isLoading, router]);
+  }, [user, isAuthLoading, router]);
 
-  if (isLoading) {
+  if (isAuthLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0b0e14]">
         <div className="flex flex-col items-center gap-4">
@@ -42,6 +49,9 @@ export default function DashboardLayout({
   if (!user) {
     return null;
   }
+
+  const displayName = profile?.username || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+  const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
     <SidebarProvider>
@@ -71,12 +81,12 @@ export default function DashboardLayout({
                 onClick={() => router.push('/dashboard/profile')}
               >
                 <div className="flex flex-col items-end leading-none">
-                  <span className="text-xs font-black uppercase tracking-tight text-slate-900">{user?.displayName || user?.email?.split('@')[0] || "Citizen Admin"}</span>
-                  <span className="text-[9px] font-black tracking-widest text-primary uppercase mt-1">Sector Lead</span>
+                  <span className="text-xs font-black uppercase tracking-tight text-slate-900">{displayName}</span>
+                  <span className="text-[9px] font-black tracking-widest text-primary uppercase mt-1">{profile?.roleId || "Sector Lead"}</span>
                 </div>
                 <Avatar className="h-11 w-11 ring-4 ring-white shadow-md transition-transform group-hover:scale-95">
-                  <AvatarImage src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`} />
-                  <AvatarFallback className="bg-primary text-white font-black">{user?.email?.[0].toUpperCase()}</AvatarFallback>
+                  <AvatarImage src={profilePhoto} />
+                  <AvatarFallback className="bg-primary text-white font-black">{displayName[0]?.toUpperCase()}</AvatarFallback>
                 </Avatar>
               </div>
             </div>

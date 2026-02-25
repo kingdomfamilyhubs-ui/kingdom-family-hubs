@@ -32,8 +32,9 @@ import {
   SidebarGroupContent,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useAuth, useUser } from "@/firebase";
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { signOut } from "firebase/auth";
+import { doc } from "firebase/firestore";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Citizen Feed", href: "/dashboard" },
@@ -60,6 +61,13 @@ export function DashboardSidebar() {
   const auth = useAuth();
   const router = useRouter();
   const { user } = useUser();
+  const firestore = useFirestore();
+
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
 
   const isAdmin = user?.email === ADMIN_EMAIL;
 
@@ -68,6 +76,9 @@ export function DashboardSidebar() {
     await signOut(auth);
     router.push("/login");
   };
+
+  const displayName = profile?.username || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+  const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" className="border-r border-white/5">
@@ -176,12 +187,12 @@ export function DashboardSidebar() {
           <SidebarMenuItem>
             <div className="flex items-center gap-4 px-2 group-data-[collapsible=icon]:justify-center">
               <Avatar className="h-10 w-10 ring-2 ring-primary/20 shadow-lg">
-                <AvatarImage src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`} />
-                <AvatarFallback className="bg-primary text-white font-black text-xs">{user?.email?.[0].toUpperCase() || "AD"}</AvatarFallback>
+                <AvatarImage src={profilePhoto} />
+                <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
-                <span className="text-sm font-black text-white truncate uppercase tracking-tight">{user?.displayName || user?.email?.split('@')[0] || "Citizen Admin"}</span>
-                <span className="text-[9px] font-black tracking-widest text-white/30 truncate uppercase mt-0.5">{isAdmin ? "Full Clearance" : "Citizen Level 10"}</span>
+                <span className="text-sm font-black text-white truncate uppercase tracking-tight">{displayName}</span>
+                <span className="text-[9px] font-black tracking-widest text-white/30 truncate uppercase mt-0.5">{profile?.roleId || "Citizen Level 10"}</span>
               </div>
               <button 
                 onClick={handleLogout} 

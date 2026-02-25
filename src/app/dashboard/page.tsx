@@ -8,7 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck, Shield, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useUser } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
 
 const INITIAL_POSTS = [
   {
@@ -36,10 +37,17 @@ const INITIAL_POSTS = [
 
 export default function CommunityFeed() {
   const { user } = useUser();
+  const firestore = useFirestore();
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [newPost, setNewPost] = useState("");
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
 
   const handleLike = (id: number) => {
     setPosts(posts.map(post => {
@@ -67,11 +75,14 @@ export default function CommunityFeed() {
 
   const submitPost = () => {
     if (!newPost.trim() && !attachedImage) return;
+    const authorName = profile?.username || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+    const authorPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
+    
     const post = {
       id: Date.now(),
-      author: user?.displayName || "Citizen Admin",
-      role: user?.email === "kingdomfamilyhubs@gmail.com" ? "Administrator" : "Citizen",
-      avatar: user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`,
+      author: authorName,
+      role: profile?.roleId || (user?.email === "kingdomfamilyhubs@gmail.com" ? "Administrator" : "Citizen"),
+      avatar: authorPhoto,
       content: newPost,
       timestamp: "Just now",
       likes: 0,
@@ -82,6 +93,9 @@ export default function CommunityFeed() {
     setNewPost("");
     setAttachedImage(null);
   };
+
+  const currentDisplayName = profile?.username || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+  const currentPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in">
@@ -101,8 +115,8 @@ export default function CommunityFeed() {
         <CardContent className="p-10 relative z-10">
           <div className="flex gap-6">
             <Avatar className="h-14 w-14 ring-2 ring-primary/20">
-              <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/currentuser/100/100"} />
-              <AvatarFallback>AU</AvatarFallback>
+              <AvatarImage src={currentPhoto} />
+              <AvatarFallback>{currentDisplayName[0]?.toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="flex-1 space-y-6">
               <Textarea 
