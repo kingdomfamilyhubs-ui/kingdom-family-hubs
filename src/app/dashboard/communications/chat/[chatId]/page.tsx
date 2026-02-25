@@ -48,16 +48,23 @@ export default function DirectMessageRoom() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [newMessage, setNewMessage] = useState("");
 
-  const convoRef = useMemoFirebase(() => doc(firestore, "conversations", chatId as string), [firestore, chatId]);
+  const convoRef = useMemoFirebase(() => 
+    user ? doc(firestore, "conversations", chatId as string) : null, 
+    [firestore, chatId, user]
+  );
   const { data: conversation, isLoading: convoLoading } = useDoc(convoRef);
 
   const messagesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "conversations", chatId as string, "messages"), orderBy("createdAt", "asc")),
-    [firestore, chatId]
+    user ? query(collection(firestore, "conversations", chatId as string, "messages"), orderBy("createdAt", "asc")) : null,
+    [firestore, chatId, user]
   );
   const { data: messages } = useCollection(messagesQuery);
 
-  const allProfilesQuery = useMemoFirebase(() => query(collectionGroup(firestore, "profile")), [firestore]);
+  // Guard allProfilesQuery with user to prevent permission errors
+  const allProfilesQuery = useMemoFirebase(() => 
+    user ? query(collectionGroup(firestore, "profile")) : null, 
+    [firestore, user]
+  );
   const { data: allProfiles } = useCollection(allProfilesQuery);
 
   useEffect(() => {
@@ -66,7 +73,7 @@ export default function DirectMessageRoom() {
     }
   }, [messages]);
 
-  if (convoLoading) return (
+  if (convoLoading || !user) return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
       <p className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-400">Syncing Link...</p>
@@ -78,7 +85,7 @@ export default function DirectMessageRoom() {
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMessage.trim() || !user) return;
+    if (!newMessage.trim() || !user || !convoRef) return;
 
     try {
       const msgData = {

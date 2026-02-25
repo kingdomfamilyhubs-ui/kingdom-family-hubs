@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -6,20 +7,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2 } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
-import { useFirestore, useCollection } from "@/firebase";
+import { useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
 
 export default function AcademyBrowser() {
   const [searchTerm, setSearchTerm] = useState("");
+  const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
 
+  // Guard query with user to prevent permission errors before auth is ready
   const coursesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "courses"), orderBy("createdAt", "desc")), 
-    [firestore]
+    user ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
+    [firestore, user]
   );
   
   const { data: courses, isLoading } = useCollection(coursesQuery);

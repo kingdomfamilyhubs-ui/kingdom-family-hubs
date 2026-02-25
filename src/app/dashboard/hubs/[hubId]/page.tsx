@@ -43,11 +43,11 @@ export default function HubSectorDashboard() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  // Fetch all users assigned to this hub - Guarded by hub loading state to prevent permission errors
+  // Guard hubMembersQuery with user authentication state to prevent permission errors
   const hubMembersQuery = useMemoFirebase(() => {
-    if (!hub?.name) return null;
+    if (!hub?.name || !user) return null;
     return query(collectionGroup(firestore, "profile"), where("hubId", "==", hub.name));
-  }, [firestore, hub?.name]);
+  }, [firestore, hub?.name, user]);
   
   const { data: members, isLoading: membersLoading } = useCollection(hubMembersQuery);
 
@@ -92,7 +92,7 @@ export default function HubSectorDashboard() {
               Kingdom Hub Sector
             </div>
             <h1 className="text-5xl md:text-8xl font-black italic uppercase leading-none">{hub.name}</h1>
-            <div className="flex flex-wrap gap-6 text-slate-400 font-bold uppercase text-xs tracking-widest">
+            <div className="flex wrap gap-6 text-slate-400 font-bold uppercase text-xs tracking-widest">
               <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" /> {hub.city}, {hub.country}</span>
               <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> {hub.membersCount || 1} Active Citizens</span>
             </div>
