@@ -27,7 +27,10 @@ import {
   MoreHorizontal,
   Volume2,
   Zap,
-  Eye
+  Eye,
+  Info,
+  Link2,
+  AlertOctagon
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -50,6 +53,14 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const PARTICIPANTS = [
   { id: '1', name: 'Samuel O\'Neill', role: 'Global Lead', avatar: 'https://picsum.photos/seed/user1/100/100', isSpeaking: true, signal: 'excellent' },
@@ -78,7 +89,6 @@ export default function InternalBriefingRoom() {
     { id: 2, sender: "Evelyn Tan", text: "Ready for the strategy update.", time: "09:02" }
   ]);
 
-  // Settings state
   const [settings, setSettings] = useState({
     hdVideo: true,
     noiseSuppression: true,
@@ -192,6 +202,11 @@ export default function InternalBriefingRoom() {
     router.push('/dashboard/meetings');
   };
 
+  const copyInviteLink = () => {
+    navigator.clipboard.writeText(window.location.href);
+    toast({ title: "Invite Link Copied", description: "Encrypted coordinates saved to clipboard." });
+  };
+
   const currentDisplayName = profile?.username || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const currentPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
 
@@ -223,6 +238,7 @@ export default function InternalBriefingRoom() {
             <Separator orientation="vertical" className="h-4 bg-white/10" />
             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">00:45:12</span>
           </div>
+          
           <div className="flex items-center gap-2">
             <Dialog>
               <DialogTrigger asChild>
@@ -230,7 +246,7 @@ export default function InternalBriefingRoom() {
                   <Settings className="h-5 w-5" />
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0f172a] text-white border-white/10 p-10 max-w-lg">
+              <DialogContent className="rounded-[2.5rem] bg-[#0f172a] text-white border-white/10 p-10 max-w-lg shadow-2xl">
                 <DialogHeader>
                   <DialogTitle className="text-3xl font-black uppercase italic text-white">Tactical Settings</DialogTitle>
                   <DialogDescription className="text-slate-400 uppercase tracking-widest text-[10px] font-bold">Configure your briefing terminal parameters.</DialogDescription>
@@ -296,9 +312,30 @@ export default function InternalBriefingRoom() {
                 </div>
               </DialogContent>
             </Dialog>
-            <Button variant="ghost" size="icon" className="text-white/40 hover:text-white rounded-xl hover:bg-white/5">
-              <MoreHorizontal className="h-5 w-5" />
-            </Button>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="text-white/40 hover:text-white rounded-xl hover:bg-white/5 transition-all">
+                  <MoreHorizontal className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64 rounded-3xl bg-[#0f172a] text-white border-white/5 p-2 shadow-2xl">
+                <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-4 py-3">Room Protocols</DropdownMenuLabel>
+                <DropdownMenuItem className="rounded-2xl h-11 font-bold text-xs gap-3 focus:bg-white/5" onClick={() => toast({ title: "Module Info", description: "Accessing sector intelligence..." })}>
+                  <Info className="h-4 w-4 text-primary" />
+                  Room Information
+                </DropdownMenuItem>
+                <DropdownMenuItem className="rounded-2xl h-11 font-bold text-xs gap-3 focus:bg-white/5" onClick={copyInviteLink}>
+                  <Link2 className="h-4 w-4 text-primary" />
+                  Copy Secure Link
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-white/5 mx-2" />
+                <DropdownMenuItem className="rounded-2xl h-11 font-bold text-xs gap-3 text-red-500 focus:bg-red-500/10 focus:text-red-500" onClick={() => toast({ variant: "destructive", title: "Interference Reported", description: "Technical teams dispatched." })}>
+                  <AlertOctagon className="h-4 w-4" />
+                  Report Interference
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
@@ -335,14 +372,12 @@ export default function InternalBriefingRoom() {
                 </div>
               )}
 
-              {/* Hand Raise Indicator */}
               {isHandRaised && (
                 <div className="absolute top-6 left-6 z-40 bg-yellow-500 text-black p-3 rounded-2xl shadow-xl animate-bounce">
                   <Hand className="h-6 w-6" />
                 </div>
               )}
 
-              {/* Card Overlays */}
               <div className="absolute bottom-6 left-6 right-6 z-30 flex items-center justify-between">
                 <div className="flex items-center gap-3 bg-black/40 backdrop-blur-xl border border-white/10 px-4 py-2 rounded-2xl">
                   <Badge className="bg-primary text-white border-none text-[9px] font-black uppercase tracking-widest px-2">You</Badge>
@@ -372,10 +407,8 @@ export default function InternalBriefingRoom() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
                 
-                {/* Active Speaker Glow */}
                 {p.isSpeaking && <div className="absolute inset-0 bg-primary/5 animate-pulse" />}
 
-                {/* Card Overlays */}
                 <div className="absolute bottom-6 left-6 right-6 z-30 flex items-center justify-between">
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-3 bg-black/40 backdrop-blur-xl border border-white/10 px-4 py-2 rounded-2xl">
