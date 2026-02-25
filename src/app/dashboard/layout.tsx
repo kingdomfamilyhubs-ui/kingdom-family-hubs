@@ -10,6 +10,7 @@ import { useUser } from "@/firebase";
 import { Loader2, Users, Bell, Search } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { NotificationsPopover } from "@/components/notifications-popover";
 
 export default function DashboardLayout({
   children,
@@ -61,10 +62,7 @@ export default function DashboardLayout({
             </div>
 
             <div className="flex items-center gap-6">
-              <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary hover:bg-primary/5 transition-all relative">
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-3 right-3 h-2 w-2 bg-red-500 rounded-full border-2 border-white" />
-              </Button>
+              <NotificationsPopover />
               
               <div className="h-8 w-px bg-slate-100 mx-2" />
 

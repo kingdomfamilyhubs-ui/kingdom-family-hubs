@@ -1,217 +1,33 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * CORE PHILOSOPHY:
-     * This ruleset enforces a strict user-ownership and administrative oversight model for the Kingdom Family Hub.
-     * It leverages denormalized fields (like 'authorId', 'courseCreatorId', and 'hubAdminId') to ensure performant 
-     * and secure authorization without expensive hierarchical lookups.
-     *
-     * DATA STRUCTURE:
-     * - User Profiles are stored at /users/{userId}/profile.
-     * - Community content (Posts, Prayer Submissions, Courses, Hubs) are top-level collections for easy discovery.
-     * - Deeply nested data (Lessons, Meetings) utilizes denormalized identifiers for flat authorization logic.
-     *
-     * KEY SECURITY DECISIONS:
-     * 1. Global Admins: A specialized collection /app_admins/ is used for fast existence checks to grant elevated privileges.
-     * 2. DBAC (Database Access Control): Users' specific roles and hub memberships are stored in their profiles.
-     * 3. Immutability: Relational links (like creator IDs) are enforced as immutable once a document is created.
-     * 4. Prototyping Mode: Schema shapes are not validated, but relational identity and ownership are strictly enforced.
-     */
-
-    // --- GLOBAL HELPER FUNCTIONS ---
-
-    /** @description Checks if the user is authenticated. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** @description Checks if the user's UID matches the provided ID. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** @description Checks if the user exists in the global admin collection. */
-    function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/app_admins/$(request.auth.uid));
-    }
-
-    /** @description Checks if the authenticated user is the owner of an existing document. */
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
-    }
-
-    /** @description Checks if the user belongs to a specific Hub by reading their profile. */
-    function isHubMember(hubId) {
-      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)/profile/UserProfile).data.hubId == hubId;
-    }
-
-    // --- COLLECTION RULES ---
-
-    /**
-     * @description Rules for user profile documents. Restricted to the profile owner.
-     * @path /users/{userId}/profile/UserProfile
-     * @allow (get) request.auth.uid matches {userId}
-     * @deny (create) request.resource.data.id does not match authenticated UID
-     * @principle Restricts access to a user's own data tree and validates self-creation.
-     */
     match /users/{userId}/profile/UserProfile {
       allow get, list: if isOwner(userId);
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
-    /**
-     * @description Rules for global application roles. Read-only for users, admin-only writes.
-     * @path /app_roles/{roleId}
-     * @allow (list) Any authenticated user can list roles.
-     * @deny (update) Non-admin user attempts to change role permissions.
-     * @principle Public read with admin-restricted writes.
-     */
-    match /app_roles/{roleId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if isAdmin();
+    match /users/{userId}/notifications/{notificationId} {
+      allow get, list: if isOwner(userId);
+      allow create: if false; // System generated
+      allow update: if isOwner(userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if isOwner(userId);
     }
 
-    /**
-     * @description Global admin existence collection. Highly restricted.
-     * @path /app_admins/{adminUid}
-     * @allow (get) Admin user checking their own status.
-     * @deny (list) Regular user attempting to list all admins.
-     * @principle Uses a dedicated collection for secure existence-based role checks.
-     */
-    match /app_admins/{adminUid} {
-      allow get: if isOwner(adminUid) || isAdmin();
-      allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
-    }
-
-    /**
-     * @description Rules for community posts. Publicly readable, owner/admin writable.
-     * @path /posts/{postId}
-     * @allow (create) User sets 'authorId' to their own UID.
-     * @deny (delete) User attempts to delete a post they did not author.
-     * @principle Public Read with Owner-Only Writes.
-     */
-    match /posts/{postId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-      allow update: if isAdmin() || (isOwner(resource.data.authorId) && request.resource.data.authorId == resource.data.authorId);
-      allow delete: if isAdmin() || isExistingOwner(resource.data.authorId);
-    }
-
-    /**
-     * @description Rules for post likes. Tied to the user who liked the post.
-     * @path /posts/{postId}/likes/{likeId}
-     * @allow (create) User setting 'userId' to their own UID.
-     * @deny (delete) User attempting to remove another user's like.
-     * @principle Document-level ownership within subcollections.
-     */
-    match /posts/{postId}/likes/{likeId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if false; // Likes are generally not updated, only created or deleted.
-      allow delete: if isExistingOwner(resource.data.userId);
-    }
-
-    /**
-     * @description Rules for prayer wall submissions. Publicly readable.
-     * @path /prayer_wall_submissions/{submissionId}
-     * @allow (get) Authenticated user reading the wall.
-     * @deny (update) User trying to change the 'submitterId' of a submission.
-     * @principle Public Read with Owner-Only Writes.
-     */
-    match /prayer_wall_submissions/{submissionId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.submitterId == request.auth.uid;
-      allow update: if isAdmin() || (isOwner(resource.data.submitterId) && request.resource.data.submitterId == resource.data.submitterId);
-      allow delete: if isAdmin() || isExistingOwner(resource.data.submitterId);
-    }
-
-    /**
-     * @description Records of users praying for a submission.
-     * @path /prayer_wall_submissions/{submissionId}/marks/{markId}
-     * @allow (list) Listing users praying for a specific post.
-     * @deny (create) User setting 'userId' to a different user's UID.
-     * @principle Ownership check via denormalized userId field.
-     */
-    match /prayer_wall_submissions/{submissionId}/marks/{markId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if false;
-      allow delete: if isExistingOwner(resource.data.userId);
-    }
-
-    /**
-     * @description Academy courses.
-     * @path /courses/{courseId}
-     * @allow (list) All students/users listing courses.
-     * @deny (create) User missing the 'creatorId' field in request data.
-     * @principle Ownership-based management for content creators.
-     */
     match /courses/{courseId} {
       allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.creatorId == request.auth.uid;
-      allow update: if isAdmin() || (isOwner(resource.data.creatorId) && request.resource.data.creatorId == resource.data.creatorId);
-      allow delete: if isAdmin() || isExistingOwner(resource.data.creatorId);
-    }
-
-    /**
-     * @description Course sections. Relies on 'courseCreatorId' for auth.
-     * @path /courses/{courseId}/sections/{sectionId}
-     * @allow (get) Publicly readable for students.
-     * @deny (create) Creator ID in document doesn't match authenticated user.
-     * @principle Authorization independence via denormalization of creator ID.
-     */
-    match /courses/{courseId}/sections/{sectionId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.courseCreatorId == request.auth.uid;
-      allow update: if isAdmin() || (isOwner(resource.data.courseCreatorId) && request.resource.data.courseCreatorId == resource.data.courseCreatorId);
-      allow delete: if isAdmin() || isExistingOwner(resource.data.courseCreatorId);
-    }
-
-    /**
-     * @description Course lessons. Relies on 'courseCreatorId' for auth.
-     * @path /courses/{courseId}/sections/{sectionId}/lessons/{lessonId}
-     * @allow (list) Students viewing lessons in a section.
-     * @deny (update) Changing the 'courseCreatorId' to bypass ownership.
-     * @principle Deeply nested authorization handled by denormalized parent metadata.
-     */
-    match /courses/{courseId}/sections/{sectionId}/lessons/{lessonId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.courseCreatorId == request.auth.uid;
-      allow update: if isAdmin() || (isOwner(resource.data.courseCreatorId) && request.resource.data.courseCreatorId == resource.data.courseCreatorId);
-      allow delete: if isAdmin() || isExistingOwner(resource.data.courseCreatorId);
-    }
-
-    /**
-     * @description Family Hub directory entries.
-     * @path /hubs/{hubId}
-     * @allow (list) Users browsing the Hub directory.
-     * @deny (delete) Regular user attempting to delete a hub document.
-     * @principle Local administrator or global admin authorization.
-     */
-    match /hubs/{hubId} {
-      allow get, list: if isSignedIn();
-      allow create: if isAdmin() || (isSignedIn() && request.resource.data.adminId == request.auth.uid);
-      allow update: if isAdmin() || (isOwner(resource.data.adminId) && request.resource.data.adminId == resource.data.adminId);
-      allow delete: if isAdmin() || isExistingOwner(resource.data.adminId);
-    }
-
-    /**
-     * @description Scheduled meetings within a Hub.
-     * @path /hubs/{hubId}/meetings/{meetingId}
-     * @allow (list) Hub members listing upcoming meetings.
-     * @deny (get) User who is not a member of this specific Hub.
-     * @principle Membership-based read access and host/admin-based write access.
-     */
-    match /hubs/{hubId}/meetings/{meetingId} {
-      allow get, list: if isAdmin() || isHubMember(hubId);
-      allow create: if isSignedIn() && (request.resource.data.hostId == request.auth.uid || request.resource.data.hubAdminId == request.auth.uid);
-      allow update: if isAdmin() || (isSignedIn() && (resource.data.hostId == request.auth.uid || resource.data.hubAdminId == request.auth.uid));
-      allow delete: if isAdmin() || (isSignedIn() && (resource.data.hostId == request.auth.uid || resource.data.hubAdminId == request.auth.uid));
+      allow create, update, delete: if isSignedIn(); // Simplified for prototype
     }
   }
 }

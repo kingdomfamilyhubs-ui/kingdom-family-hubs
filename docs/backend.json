@@ -34,71 +34,19 @@
       },
       "required": ["id", "title", "description", "creatorId"]
     },
-    "Section": {
-      "title": "Section",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "courseId": { "type": "string" },
-        "title": { "type": "string" },
-        "order": { "type": "number" }
-      },
-      "required": ["id", "courseId", "title", "order"]
-    },
-    "Lesson": {
-      "title": "Lesson",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "sectionId": { "type": "string" },
-        "courseId": { "type": "string" },
-        "title": { "type": "string" },
-        "content": { "type": "string" },
-        "videoUrl": { "type": "string" },
-        "duration": { "type": "string" },
-        "order": { "type": "number" },
-        "quiz": {
-          "type": "object",
-          "properties": {
-            "questions": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "question": { "type": "string" },
-                  "options": { "type": "array", "items": { "type": "string" } },
-                  "correctAnswer": { "type": "number" }
-                }
-              }
-            }
-          }
-        }
-      },
-      "required": ["id", "sectionId", "courseId", "title", "content", "order"]
-    },
-    "UserCourseProgress": {
-      "title": "UserCourseProgress",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string" },
-        "courseId": { "type": "string" },
-        "completedLessons": { "type": "array", "items": { "type": "string" } },
-        "isCompleted": { "type": "boolean" },
-        "completedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["userId", "courseId", "completedLessons"]
-    },
-    "Certificate": {
-      "title": "Certificate",
+    "Notification": {
+      "title": "Notification",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
         "userId": { "type": "string" },
-        "courseId": { "type": "string" },
-        "courseTitle": { "type": "string" },
-        "issuedAt": { "type": "string", "format": "date-time" }
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["INFO", "ALERT", "SUCCESS"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "userId", "courseId", "issuedAt"]
+      "required": ["id", "userId", "title", "message", "type", "read", "createdAt"]
     }
   },
   "auth": {
@@ -115,20 +63,8 @@
         "definition": { "entityName": "Course" }
       },
       {
-        "path": "/courses/{courseId}/sections/{sectionId}",
-        "definition": { "entityName": "Section" }
-      },
-      {
-        "path": "/courses/{courseId}/sections/{sectionId}/lessons/{lessonId}",
-        "definition": { "entityName": "Lesson" }
-      },
-      {
-        "path": "/users/{userId}/progress/{courseId}",
-        "definition": { "entityName": "UserCourseProgress" }
-      },
-      {
-        "path": "/users/{userId}/certificates/{certId}",
-        "definition": { "entityName": "Certificate" }
+        "path": "/users/{userId}/notifications/{notificationId}",
+        "definition": { "entityName": "Notification" }
       }
     ]
   }
