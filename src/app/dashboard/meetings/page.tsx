@@ -9,58 +9,49 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 const MEETINGS = [
   {
-    id: 1,
+    id: "briefing-001",
     title: "Global Mandate Briefing",
     type: "VIRTUAL",
     date: new Date(),
     time: "09:00 AM - 10:30 AM",
     participants: 124,
     host: "Global Hub HQ",
-    link: "https://zoom.us/j/example1"
   },
   {
-    id: 2,
+    id: "strategy-002",
     title: "Regional Strategy Council",
     type: "VIRTUAL",
     date: new Date(new Date().setDate(new Date().getDate() + 1)),
     time: "02:00 PM - 03:30 PM",
     participants: 45,
     host: "European Sector",
-    link: "https://zoom.us/j/example2"
   },
   {
-    id: 3,
+    id: "orientation-003",
     title: "New Citizen Orientation",
     type: "HYBRID",
     date: new Date(new Date().setDate(new Date().getDate() + 3)),
     time: "11:00 AM - 12:00 PM",
     participants: 88,
     host: "Academy Dept",
-    link: "https://zoom.us/j/example3"
   }
 ];
 
 export default function MeetingsPage() {
   const [date, setDate] = useState<Date | undefined>(new Date());
   const { toast } = useToast();
+  const router = useRouter();
 
-  const handleEnterRoom = (link?: string) => {
-    if (link) {
-      window.open(link, '_blank', 'noopener,noreferrer');
-      toast({
-        title: "Establishing Connection",
-        description: "Secure briefing link opened in a new terminal window.",
-      });
-    } else {
-      toast({
-        title: "Connection Failed",
-        description: "No secure briefing link has been established for this room.",
-        variant: "destructive"
-      });
-    }
+  const handleEnterRoom = (meetingId: string) => {
+    toast({
+      title: "Establishing Secure Link",
+      description: "Connecting to the encrypted briefing room...",
+    });
+    router.push(`/dashboard/meetings/${meetingId}`);
   };
 
   return (
@@ -122,7 +113,7 @@ export default function MeetingsPage() {
                     </div>
                     <Button 
                       className="shrink-0 h-16 px-12 rounded-full bg-white text-black font-black uppercase tracking-widest text-xs shadow-xl shadow-white/5"
-                      onClick={() => handleEnterRoom(meeting.link)}
+                      onClick={() => handleEnterRoom(meeting.id)}
                     >
                       <Video className="h-4 w-4 mr-2" />
                       Enter Room
