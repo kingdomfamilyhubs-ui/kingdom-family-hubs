@@ -14,70 +14,44 @@ service cloud.firestore {
 
     // GLOBAL COMMAND OVERRIDE
     // High Command has absolute recursive authority across the entire grid
-    match /{allPaths=**} {
+    match /{document=**} {
       allow read, write: if isAdmin();
+      allow read: if isSignedIn();
     }
 
-    // UNRESTRICTED GRID ACCESS
-    // Citizen hubs and common areas are viewable by all verified citizens
+    // UNRESTRICTED PUBLIC HUB ACCESS
     match /hubs/{hubId} {
       allow read: if true;
-      allow write: if isAdmin();
     }
 
-    match /users/{userId}/profile/UserProfile {
-      allow read: if isSignedIn();
-      allow write: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+    // CITIZEN WRITE PERMISSIONS
+    match /users/{userId}/{document=**} {
+      allow write: if isSignedIn() && request.auth.uid == userId;
     }
     
-    match /users/{userId}/{document=**} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
-    }
-
     match /posts/{postId} {
-      allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
     }
 
     match /prayer_requests/{requestId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create, update: if isSignedIn();
+      allow delete: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
     }
 
     match /conversations/{conversationId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-
+      allow write: if isSignedIn();
       match /messages/{messageId} {
-        allow read, create: if isSignedIn();
-      }
-    }
-
-    match /courses/{courseId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
-      match /lessons/{lessonId} {
-        allow read: if isSignedIn();
-        allow write: if isAdmin();
+        allow write: if isSignedIn();
       }
     }
 
     match /friend_requests/{requestId} {
-      allow read, write: if isSignedIn();
+      allow write: if isSignedIn();
     }
 
     match /friendships/{friendshipId} {
-      allow read, write: if isSignedIn();
-    }
-    
-    // Support for collectionGroup queries (registry search)
-    match /{path=**}/profile/{profileId} {
-      allow read: if isSignedIn();
+      allow write: if isSignedIn();
     }
   }
 }
