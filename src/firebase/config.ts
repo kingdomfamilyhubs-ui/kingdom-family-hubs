@@ -1,11 +1,8 @@
-
-'use client';
-
 export const firebaseConfig = {
-  apiKey: "AIzaSyB-example-key",
-  authDomain: "kingdom-hub-prototype.firebaseapp.com",
-  projectId: "kingdom-hub-prototype",
-  storageBucket: "kingdom-hub-prototype.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef123456"
+  "projectId": "studio-4046980660-1884b",
+  "appId": "1:1097942026285:web:63be29d7f240785c64d0a4",
+  "apiKey": "AIzaSyBaaupZdbggKgx63V_WAoqG5b2U8CUwUYk",
+  "authDomain": "studio-4046980660-1884b.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "1097942026285"
 };

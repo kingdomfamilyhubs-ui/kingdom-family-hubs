@@ -1,0 +1,186 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * Kingdom Family Hub Security Rules
+     *
+     * CORE PHILOSOPHY:
+     * This ruleset implements a strict user-ownership and shared-access model. It prioritizes 
+     * authorization independence by using denormalized ID fields (like authorId, courseCreatorId) 
+     * and array-based membership (adminIds) to make security decisions quickly without 
+     * deep document nesting or expensive cross-collection lookups.
+     *
+     * DATA STRUCTURE:
+     * - /userProfiles: User-specific data protected by path-based ownership.
+     * - /familyHubs: Collaborative entities managed via admin lists.
+     * - /posts, /prayerSubmissions, /meetings: Public community content with owner-only write permissions.
+     * - /courses, /sections, /lessons: Educational hierarchy where the parent course's creator 
+     *   retains write access via denormalized fields.
+     *
+     * KEY SECURITY DECISIONS:
+     * 1. Relational Integrity: On creation of user-scoped or owner-scoped documents, the rules 
+     *    enforce that the internal ID or owner field matches the authenticated user.
+     * 2. Global Admins: Access is granted to users with the 'admin' role defined in their 
+     *    UserProfile, providing a fallback for moderation.
+     * 3. Subcollection Ownership: Likes and Supports are keyed by the user's UID in the 
+     *    document path, ensuring a user can only manage their own interactions.
+     * 4. Flexible Schema: Data types and specific object shapes are not enforced, allowing 
+     *    for rapid iteration during the prototyping phase.
+     */
+
+    // --- HELPER FUNCTIONS ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Combined ownership and existence check for updates/deletes
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    // Check if the current user has the 'admin' role in their profile
+    function isAdmin() {
+      return isSignedIn() && get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Individual user profiles. Users manage their own profile.
+     * @path /userProfiles/{userId}
+     * @allow (get, list) Authenticated users (to view directory). (create, update) The owner of the profile.
+     * @deny (create, update) Mismatched userId.
+     * @principle Path-based ownership and self-creation.
+     */
+    match /userProfiles/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == userId;
+      allow delete: if isAdmin(); // Only admins can delete profiles
+    }
+
+    /**
+     * @description Registered Family Hubs. Writes restricted to designated admins.
+     * @path /familyHubs/{familyHubId}
+     * @allow (get, list) All signed-in users. (create) Anyone signed in (initial setup). (update, delete) Hub admins.
+     * @deny (update) User not in adminIds array.
+     * @principle Shared access via membership arrays.
+     */
+    match /familyHubs/{familyHubId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.adminIds.hasAny([request.auth.uid]);
+      allow update, delete: if isAdmin() || (resource != null && request.auth.uid in resource.data.adminIds);
+    }
+
+    /**
+     * @description Social feed posts.
+     * @path /posts/{postId}
+     * @allow (get, list) All signed-in users. (create) Signed-in users setting themselves as author. (update, delete) The author.
+     * @deny (update) Attempting to change the authorId.
+     * @principle Owner-only writes with public (authenticated) reads.
+     */
+    match /posts/{postId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update: if (isAdmin() || isExistingOwner(resource.data.authorId)) && request.resource.data.authorId == resource.data.authorId;
+      allow delete: if isAdmin() || isExistingOwner(resource.data.authorId);
+      
+      /**
+       * @description User 'likes' on posts. Path-based ID ensures 1 like per user.
+       * @path /posts/{postId}/likes/{userId}
+       * @allow (create, delete) The user whose UID matches the document ID.
+       * @principle Path-based ownership for subcollections.
+       */
+      match /likes/{userId} {
+        allow get, list: if isSignedIn();
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if false; // Likes are usually not updated, only created/deleted
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Prayer requests and praise reports.
+     * @path /prayerSubmissions/{prayerSubmissionId}
+     * @allow (get, list) All signed-in users. (create) The submitter. (update, delete) The submitter.
+     * @deny (update) Mismatched submitterId.
+     * @principle Owner-only writes.
+     */
+    match /prayerSubmissions/{prayerSubmissionId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.submitterId == request.auth.uid;
+      allow update: if (isAdmin() || isExistingOwner(resource.data.submitterId)) && request.resource.data.submitterId == resource.data.submitterId;
+      allow delete: if isAdmin() || isExistingOwner(resource.data.submitterId);
+
+      /**
+       * @description Records of users praying for a submission.
+       * @path /prayerSubmissions/{prayerSubmissionId}/supports/{userId}
+       * @allow (create, delete) The user whose UID matches the document ID.
+       * @principle Path-based ownership.
+       */
+      match /supports/{userId} {
+        allow get, list: if isSignedIn();
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if false;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Academy courses.
+     * @path /courses/{courseId}
+     * @allow (get, list) All signed-in users. (create, update, delete) The creator.
+     * @principle Owner-only writes for educational content.
+     */
+    match /courses/{courseId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.creatorId == request.auth.uid;
+      allow update: if (isAdmin() || isExistingOwner(resource.data.creatorId)) && request.resource.data.creatorId == resource.data.creatorId;
+      allow delete: if isAdmin() || isExistingOwner(resource.data.creatorId);
+
+      /**
+       * @description Course sections. Uses denormalized courseCreatorId.
+       * @path /courses/{courseId}/sections/{sectionId}
+       * @allow (create, update, delete) The creator of the parent course.
+       * @principle Authorization independence via denormalized ownership fields.
+       */
+      match /sections/{sectionId} {
+        allow get, list: if isSignedIn();
+        allow create: if isSignedIn() && request.resource.data.courseCreatorId == request.auth.uid;
+        allow update: if (isAdmin() || isExistingOwner(resource.data.courseCreatorId)) && request.resource.data.courseCreatorId == resource.data.courseCreatorId;
+        allow delete: if isAdmin() || isExistingOwner(resource.data.courseCreatorId);
+
+        /**
+         * @description Course lessons. Uses denormalized courseCreatorId.
+         * @path /courses/{courseId}/sections/{sectionId}/lessons/{lessonId}
+         * @allow (create, update, delete) The creator of the grandparent course.
+         */
+        match /lessons/{lessonId} {
+          allow get, list: if isSignedIn();
+          allow create: if isSignedIn() && request.resource.data.courseCreatorId == request.auth.uid;
+          allow update: if (isAdmin() || isExistingOwner(resource.data.courseCreatorId)) && request.resource.data.courseCreatorId == resource.data.courseCreatorId;
+          allow delete: if isAdmin() || isExistingOwner(resource.data.courseCreatorId);
+        }
+      }
+    }
+
+    /**
+     * @description Scheduled virtual meetings.
+     * @path /meetings/{meetingId}
+     * @allow (get, list) All signed-in users. (create, update, delete) The host.
+     * @principle Owner-only writes.
+     */
+    match /meetings/{meetingId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.hostId == request.auth.uid;
+      allow update: if (isAdmin() || isExistingOwner(resource.data.hostId)) && request.resource.data.hostId == resource.data.hostId;
+      allow delete: if isAdmin() || isExistingOwner(resource.data.hostId);
+    }
+  }
+}

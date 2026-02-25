@@ -1,51 +1,697 @@
-
 {
   "entities": {
-    "User": {
-      "title": "User",
-      "description": "Information about a citizen in the Kingdom Hub.",
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
       "type": "object",
+      "description": "Represents a user's profile within the Kingdom Family Hub application, including their roles and status.",
       "properties": {
-        "uid": {
+        "id": {
           "type": "string",
-          "description": "Unique identifier for the user."
-        },
-        "displayName": {
-          "type": "string",
-          "description": "The user's full name."
+          "description": "Unique identifier for the UserProfile entity."
         },
         "email": {
           "type": "string",
-          "format": "email",
-          "description": "The user's email address."
+          "description": "The user's email address, used for contact and login.",
+          "format": "email"
         },
-        "phoneNumber": {
+        "displayName": {
           "type": "string",
-          "description": "The user's phone number."
+          "description": "A public-facing name for the user."
         },
-        "photoURL": {
+        "firstName": {
           "type": "string",
-          "description": "URL to the user's profile picture."
+          "description": "The user's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The user's last name."
+        },
+        "profileImageUrl": {
+          "type": "string",
+          "description": "URL to the user's profile picture.",
+          "format": "uri"
         },
         "role": {
           "type": "string",
-          "enum": [
-            "Citizen",
-            "Coordinator",
-            "Admin"
-          ],
-          "description": "The user's role within the hub."
+          "description": "The administrative role of the user (e.g., 'admin', 'coordinator', 'member')."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the user's account (e.g., 'active', 'pending', 'suspended')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was last updated.",
+          "format": "date-time"
         }
       },
       "required": [
-        "uid"
+        "id",
+        "email",
+        "displayName",
+        "firstName",
+        "lastName",
+        "role",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FamilyHub": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FamilyHub",
+      "type": "object",
+      "description": "Represents a registered Family Hub, including its location and meeting details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the FamilyHub entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the Family Hub."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city where the Family Hub is located or based."
+        },
+        "country": {
+          "type": "string",
+          "description": "The country where the Family Hub is located or based."
+        },
+        "meetingInfo": {
+          "type": "string",
+          "description": "Information about how and when the hub meets (e.g., 'Online via Zoom, Tuesdays 7 PM EST')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the Family Hub."
+        },
+        "adminIds": {
+          "type": "array",
+          "description": "References to UserProfile IDs who are administrators of this Family Hub. (Relationship: UserProfile N:N FamilyHub)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "memberIds": {
+          "type": "array",
+          "description": "References to UserProfile IDs who are members of this Family Hub. (Relationship: UserProfile N:N FamilyHub)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the Family Hub was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the Family Hub was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "city",
+        "country",
+        "meetingInfo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Post": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Post",
+      "type": "object",
+      "description": "Represents a social post created by a user in the Community Feed.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Post entity."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Reference to the UserProfile ID of the post's author. (Relationship: UserProfile 1:N Post)"
+        },
+        "content": {
+          "type": "string",
+          "description": "The text content of the social post."
+        },
+        "mediaUrls": {
+          "type": "array",
+          "description": "An array of URLs to media files (images, videos) attached to the post.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the post was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the post was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "authorId",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Like": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Like",
+      "type": "object",
+      "description": "Represents a user's 'like' on a specific community post.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Like entity."
+        },
+        "postId": {
+          "type": "string",
+          "description": "Reference to the Post ID that was liked. (Relationship: Post 1:N Like)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile ID who liked the post. (Relationship: UserProfile 1:N Like)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the like was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "postId",
+        "userId",
+        "createdAt"
+      ]
+    },
+    "PrayerSubmission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PrayerSubmission",
+      "type": "object",
+      "description": "Represents a prayer request, petition, or praise report submitted by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PrayerSubmission entity."
+        },
+        "submitterId": {
+          "type": "string",
+          "description": "Reference to the UserProfile ID of the submitter. (Relationship: UserProfile 1:N PrayerSubmission)"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of submission (e.g., 'prayer_request', 'petition', 'praise_report')."
+        },
+        "title": {
+          "type": "string",
+          "description": "A brief title or summary of the submission."
+        },
+        "body": {
+          "type": "string",
+          "description": "The detailed content of the prayer request or praise report."
+        },
+        "isAnonymous": {
+          "type": "boolean",
+          "description": "Indicates if the submission should be displayed anonymously."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the submission was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the submission was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "submitterId",
+        "type",
+        "title",
+        "body",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrayerSupport": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PrayerSupport",
+      "type": "object",
+      "description": "Represents a user marking that they are praying for a specific prayer submission.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PrayerSupport entity."
+        },
+        "prayerSubmissionId": {
+          "type": "string",
+          "description": "Reference to the PrayerSubmission ID being supported. (Relationship: PrayerSubmission 1:N PrayerSupport)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile ID who is offering prayer support. (Relationship: UserProfile 1:N PrayerSupport)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the prayer support was recorded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "prayerSubmissionId",
+        "userId",
+        "createdAt"
+      ]
+    },
+    "Course": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Course",
+      "type": "object",
+      "description": "Represents an online course available in the Academy.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Course entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the course."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the course content and objectives."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to an image representing the course (e.g., thumbnail, banner).",
+          "format": "uri"
+        },
+        "creatorId": {
+          "type": "string",
+          "description": "Reference to the UserProfile ID of the course creator or curator. (Relationship: UserProfile 1:N Course)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the course was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the course was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "creatorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Section": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Section",
+      "type": "object",
+      "description": "Represents a section or module within a Course.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Section entity."
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Reference to the Course ID this section belongs to. (Relationship: Course 1:N Section)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the section."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the section."
+        },
+        "order": {
+          "type": "number",
+          "description": "The display order of the section within its course."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the section was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the section was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "courseId",
+        "title",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Lesson": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Lesson",
+      "type": "object",
+      "description": "Represents an individual lesson within a Course Section.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Lesson entity."
+        },
+        "sectionId": {
+          "type": "string",
+          "description": "Reference to the Section ID this lesson belongs to. (Relationship: Section 1:N Lesson)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the lesson."
+        },
+        "content": {
+          "type": "string",
+          "description": "The detailed content of the lesson, possibly in markdown or rich text format."
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "URL to a video associated with this lesson.",
+          "format": "uri"
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "The estimated duration of the lesson in minutes."
+        },
+        "order": {
+          "type": "number",
+          "description": "The display order of the lesson within its section."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the lesson was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the lesson was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sectionId",
+        "title",
+        "content",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Meeting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Meeting",
+      "type": "object",
+      "description": "Represents a scheduled virtual meeting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Meeting entity."
+        },
+        "hostId": {
+          "type": "string",
+          "description": "Reference to the UserProfile ID of the meeting host. (Relationship: UserProfile 1:N Meeting)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the meeting."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the meeting agenda or purpose."
+        },
+        "meetingType": {
+          "type": "string",
+          "description": "The type of meeting (e.g., 'webinar', 'discussion', 'worship')."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The scheduled start date and time of the meeting.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The scheduled end date and time of the meeting.",
+          "format": "date-time"
+        },
+        "meetingUrl": {
+          "type": "string",
+          "description": "The URL to access the virtual meeting room.",
+          "format": "uri"
+        },
+        "expectedParticipantCount": {
+          "type": "number",
+          "description": "The expected number of participants for the meeting."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the meeting was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the meeting was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "hostId",
+        "title",
+        "meetingType",
+        "startTime",
+        "endTime",
+        "meetingUrl",
+        "createdAt",
+        "updatedAt"
       ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "phone"
+      "anonymous"
     ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/userProfiles/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores individual user profile information. The document ID (`userId`) corresponds to the Firebase Authentication UID. Includes 'role' for DBAC and 'status' for account management. This path ensures path-based ownership, making authorization for a user's own profile direct and independent.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, typically matching the Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/familyHubs/{familyHubId}",
+        "definition": {
+          "entityName": "FamilyHub",
+          "schema": {
+            "$ref": "#/backend/entities/FamilyHub"
+          },
+          "description": "A collection for registered Family Hubs. Includes `adminIds` and `memberIds` arrays for direct membership/administration checks, ensuring authorization independence for this collaborative entity. Full documents are readable by authenticated users (directory), write access is restricted to defined `adminIds` or global admins.",
+          "params": [
+            {
+              "name": "familyHubId",
+              "description": "The unique identifier for a Family Hub."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/posts/{postId}",
+        "definition": {
+          "entityName": "Post",
+          "schema": {
+            "$ref": "#/backend/entities/Post"
+          },
+          "description": "Community feed posts. Each document includes `authorId` for direct ownership checks, enabling authorization independence. All authenticated users can read posts (QAP-friendly list operations), while only the `authorId` or global admins can modify/delete.",
+          "params": [
+            {
+              "name": "postId",
+              "description": "The unique identifier for a community post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/posts/{postId}/likes/{userId}",
+        "definition": {
+          "entityName": "Like",
+          "schema": {
+            "$ref": "#/backend/entities/Like"
+          },
+          "description": "Records a user's 'like' on a specific post. The document ID (`userId`) corresponds to the user who liked the post, ensuring uniqueness per user per post and simplifying security rules to `request.auth.uid == userId` for create/delete operations. Includes `userId` and `postId` for direct lookup and authorization independence.",
+          "params": [
+            {
+              "name": "postId",
+              "description": "The unique identifier of the parent post."
+            },
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who liked the post. This also serves as the document ID for the 'Like' entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/prayerSubmissions/{prayerSubmissionId}",
+        "definition": {
+          "entityName": "PrayerSubmission",
+          "schema": {
+            "$ref": "#/backend/entities/PrayerSubmission"
+          },
+          "description": "Stores prayer requests and praise reports. Each document includes `submitterId` for direct ownership checks, ensuring authorization independence. All authenticated users can read submissions (QAP-friendly list operations), with write access restricted to the `submitterId` or global administrators.",
+          "params": [
+            {
+              "name": "prayerSubmissionId",
+              "description": "The unique identifier for a prayer submission."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/prayerSubmissions/{prayerSubmissionId}/supports/{userId}",
+        "definition": {
+          "entityName": "PrayerSupport",
+          "schema": {
+            "$ref": "#/backend/entities/PrayerSupport"
+          },
+          "description": "Records a user's 'prayer support' for a submission. The document ID (`userId`) corresponds to the user offering support, ensuring uniqueness per user per submission and simplifying security rules to `request.auth.uid == userId` for create/delete. Includes `userId` and `prayerSubmissionId` for direct lookup and authorization independence.",
+          "params": [
+            {
+              "name": "prayerSubmissionId",
+              "description": "The unique identifier of the parent prayer submission."
+            },
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user offering prayer support. This also serves as the document ID for the 'PrayerSupport' entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/courses/{courseId}",
+        "definition": {
+          "entityName": "Course",
+          "schema": {
+            "$ref": "#/backend/entities/Course"
+          },
+          "description": "Academy courses. Includes `creatorId` for ownership. All authenticated users can read courses (QAP-friendly list operations). Write access is restricted to the `creatorId` or global administrators. The `creatorId` is denormalized to subcollections for authorization independence.",
+          "params": [
+            {
+              "name": "courseId",
+              "description": "The unique identifier for a course."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/courses/{courseId}/sections/{sectionId}",
+        "definition": {
+          "entityName": "Section",
+          "schema": {
+            "$ref": "#/backend/entities/Section"
+          },
+          "description": "Sections within a course. Includes denormalized `courseCreatorId` (copied from the parent Course) for authorization independence for write operations. All authenticated users can read sections (QAP-friendly list operations).",
+          "params": [
+            {
+              "name": "courseId",
+              "description": "The unique identifier of the parent course."
+            },
+            {
+              "name": "sectionId",
+              "description": "The unique identifier for a course section."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/courses/{courseId}/sections/{sectionId}/lessons/{lessonId}",
+        "definition": {
+          "entityName": "Lesson",
+          "schema": {
+            "$ref": "#/backend/entities/Lesson"
+          },
+          "description": "Lessons within a course section. Includes denormalized `courseCreatorId` (copied from the grandparent Course) for authorization independence for write operations. All authenticated users can read lessons (QAP-friendly list operations).",
+          "params": [
+            {
+              "name": "courseId",
+              "description": "The unique identifier of the grandparent course."
+            },
+            {
+              "name": "sectionId",
+              "description": "The unique identifier of the parent section."
+            },
+            {
+              "name": "lessonId",
+              "description": "The unique identifier for a lesson."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/meetings/{meetingId}",
+        "definition": {
+          "entityName": "Meeting",
+          "schema": {
+            "$ref": "#/backend/entities/Meeting"
+          },
+          "description": "Scheduled virtual meetings. Each document includes `hostId` for direct ownership checks, ensuring authorization independence. All authenticated users can read meetings (QAP-friendly list operations), with write access restricted to the `hostId` or global administrators.",
+          "params": [
+            {
+              "name": "meetingId",
+              "description": "The unique identifier for a meeting."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure prioritizes secure, scalable, and debuggable access patterns, adhering strictly to the provided design principles. \n\n**Authorization Independence via Denormalization:**\n\n1.  **UserProfile:** Each user's profile is stored at `/userProfiles/{userId}`. The `role` field within this document allows for direct database-backed access control (DBAC) without relying on custom claims. A user's own `userId` in the path (e.g., `request.auth.uid == userId`) provides immediate ownership-based access, making rules atomic and independent.\n2.  **FamilyHub:** Stored at `/familyHubs/{familyHubId}`. Access control for administrative and membership roles is managed via `adminIds` and `memberIds` arrays directly on the document. While the current schema uses arrays, for more complex collaborative scenarios or future subcollections, converting these to a `members` map (e.g., `members: { uid1: 'admin', uid2: 'member' }`) would further enhance rule simplicity and performance by enabling direct map lookups.\n3.  **Course, Section, and Lesson Hierarchy:** To ensure authorization independence for nested entities (`Section` and `Lesson`), the `creatorId` from the parent `Course` document is denormalized as `courseCreatorId` into each `Section` and `Lesson` document. This eliminates the need for expensive and non-atomic `get()` operations in security rules to check the parent course's creator, ensuring that creating or modifying a section/lesson can be validated with `resource.data.courseCreatorId == request.auth.uid` or by checking global admin roles. This is critical for robust atomic operations (e.g., batch writes).\n4.  **Posts, PrayerSubmissions, Meetings:** These top-level collections include `authorId`, `submitterId`, and `hostId` fields, respectively, directly on their documents. This design allows for straightforward ownership checks (`resource.data.authorId == request.auth.uid`) without `get()` calls.\n5.  **Likes and PrayerSupports:** These subcollections use the `userId` (of the liker/supporter) as the document ID (e.g., `/posts/{postId}/likes/{userId}`). This pattern intrinsically links the document's path to the owner, making rules like `request.auth.uid == userId` extremely simple and secure.\n\n**Support for Querying and Access Patterns (QAPs):**\n\n1.  **Structural Segregation:** All documents within a given collection share a consistent security posture. For example, all `posts` documents are publicly readable (allowing `list` queries without filters), but write access is restricted to the `authorId` or global administrators. This prevents rules from acting as filters and ensures efficient queries.\n2.  **Explicit Ownership/Membership:** Fields like `authorId`, `submitterId`, `hostId`, `creatorId`, `adminIds`, and `memberIds` are explicitly defined. For read operations on public collections (e.g., `/posts`, `/prayerSubmissions`, `/courses`, `/meetings`), all authenticated users can perform `list` queries. For write operations, security rules can efficiently check `resource.data.ownerId == request.auth.uid` or `request.auth.uid in resource.data.adminIds` (for `FamilyHubs`), or `resource.data.courseCreatorId == request.auth.uid` for Academy content. This allows the application to query for data and trust that the security rules will only permit access to documents that satisfy the user's permissions, rather than relying on rules to implicitly filter query results.\n3.  **DBAC for Roles:** The `UserProfile.role` field allows for easy implementation of role-based access control, where specific roles (e.g., 'admin', 'coordinator') can grant elevated privileges across various collections, directly read from the user's profile document.\n\nThis design ensures that security rules are concise, easily auditable, and performant, minimizing the risk of authorization bugs and maximizing scalability by avoiding hierarchical rule dependencies."
   }
 }
