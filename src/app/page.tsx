@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Users, Shield } from "lucide-react";
@@ -17,11 +18,11 @@ export default function LandingPage() {
           </div>
         </div>
         <div className="flex items-center gap-6">
-          <Link href="/dashboard" className="text-sm font-bold tracking-widest uppercase hover:text-primary transition-colors">
+          <Link href="/login" className="text-sm font-bold tracking-widest uppercase hover:text-primary transition-colors">
             Login
           </Link>
-          <Button className="rounded-full bg-primary hover:bg-primary/90 px-8 h-10 uppercase tracking-widest font-bold text-xs shadow-lg shadow-primary/20">
-            Join
+          <Button asChild className="rounded-full bg-primary hover:bg-primary/90 px-8 h-10 uppercase tracking-widest font-bold text-xs shadow-lg shadow-primary/20">
+            <Link href="/login">Join</Link>
           </Button>
         </div>
       </nav>
@@ -62,14 +63,14 @@ export default function LandingPage() {
           {/* CTA Buttons */}
           <div className="flex flex-col w-full max-w-md mx-auto gap-4 animate-fade-in" style={{ animationDelay: '0.2s' }}>
             <Button asChild className="h-14 rounded-full bg-primary hover:bg-primary/90 text-lg font-bold uppercase tracking-widest shadow-xl shadow-primary/30">
-              <Link href="/dashboard" className="flex items-center justify-center gap-2">
+              <Link href="/login" className="flex items-center justify-center gap-2">
                 Join the Vision
                 <ArrowRight className="h-5 w-5" />
               </Link>
             </Button>
             
             <Button asChild variant="outline" className="h-14 rounded-full border-muted bg-[#f8fafc] text-muted-foreground text-lg font-bold uppercase tracking-widest hover:bg-muted/50">
-              <Link href="/dashboard">
+              <Link href="/login">
                 Citizen Login
               </Link>
             </Button>
@@ -97,7 +98,7 @@ export default function LandingPage() {
 
               <div className="pt-4">
                 <Button asChild className="bg-white text-[#0b0e14] hover:bg-slate-100 h-16 rounded-full px-12 text-lg font-bold uppercase tracking-widest shadow-lg">
-                  <Link href="/dashboard/hubs">
+                  <Link href="/login">
                     Apply to Gather
                   </Link>
                 </Button>

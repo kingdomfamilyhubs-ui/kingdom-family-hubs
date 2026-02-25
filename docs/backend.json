@@ -1,0 +1,51 @@
+
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Information about a citizen in the Kingdom Hub.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The user's phone number."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL to the user's profile picture."
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "Citizen",
+            "Coordinator",
+            "Admin"
+          ],
+          "description": "The user's role within the hub."
+        }
+      },
+      "required": [
+        "uid"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "phone"
+    ]
+  }
+}

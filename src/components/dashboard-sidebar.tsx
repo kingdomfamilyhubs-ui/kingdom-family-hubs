@@ -1,8 +1,9 @@
+
 "use client";
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Shield,
@@ -29,6 +30,8 @@ import {
   SidebarGroupContent,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAuth, useUser } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Citizen Feed", href: "/dashboard" },
@@ -48,6 +51,15 @@ const adminItems = [
 
 export function DashboardSidebar() {
   const pathname = usePathname();
+  const auth = useAuth();
+  const router = useRouter();
+  const { user } = useUser();
+
+  const handleLogout = async () => {
+    if (!auth) return;
+    await signOut(auth);
+    router.push("/login");
+  };
 
   return (
     <Sidebar variant="sidebar" collapsible="icon">
@@ -147,14 +159,14 @@ export function DashboardSidebar() {
           <SidebarMenuItem>
             <div className="flex items-center gap-4 px-2 group-data-[collapsible=icon]:justify-center">
               <Avatar className="h-10 w-10 ring-2 ring-primary/20">
-                <AvatarImage src="https://picsum.photos/seed/currentuser/100/100" />
-                <AvatarFallback className="bg-primary text-white font-bold">AD</AvatarFallback>
+                <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/currentuser/100/100"} />
+                <AvatarFallback className="bg-primary text-white font-bold">{user?.email?.[0].toUpperCase() || "AD"}</AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
-                <span className="text-sm font-bold text-white truncate">Citizen Admin</span>
+                <span className="text-sm font-bold text-white truncate">{user?.displayName || user?.email?.split('@')[0] || "Citizen Admin"}</span>
                 <span className="text-[10px] font-black tracking-widest text-white/40 truncate uppercase">Level 10 Access</span>
               </div>
-              <button className="ml-auto p-2 hover:bg-white/10 rounded-xl group-data-[collapsible=icon]:hidden transition-colors">
+              <button onClick={handleLogout} className="ml-auto p-2 hover:bg-white/10 rounded-xl group-data-[collapsible=icon]:hidden transition-colors">
                 <LogOut className="h-5 w-5 text-white/40" />
               </button>
             </div>
