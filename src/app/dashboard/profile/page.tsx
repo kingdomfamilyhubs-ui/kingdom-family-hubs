@@ -11,6 +11,8 @@ import { useUser, useAuth } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 
+const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
+
 export default function ProfilePage() {
   const { user } = useUser();
   const auth = useAuth();
@@ -21,8 +23,9 @@ export default function ProfilePage() {
     router.push("/login");
   };
 
+  const isAdmin = user?.email === ADMIN_EMAIL;
   const displayName = user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
-  const userRole = "Citizen"; // Default role
+  const userRole = isAdmin ? "Administrator" : "Citizen";
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in">
@@ -85,7 +88,7 @@ export default function ProfilePage() {
                       </div>
                       <div className="space-y-1">
                         <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Clearance</span>
-                        <p className="text-xs font-bold text-white uppercase tracking-tighter">Level 10</p>
+                        <p className="text-xs font-bold text-white uppercase tracking-tighter">{isAdmin ? "Admin Hub" : "Level 10"}</p>
                       </div>
                     </div>
                   </div>
@@ -169,7 +172,7 @@ export default function ProfilePage() {
                   <label className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
                     <Shield className="h-3 w-3" /> Authority Rank
                   </label>
-                  <p className="text-lg font-bold">Global Coordinator</p>
+                  <p className="text-lg font-bold">{isAdmin ? "High Command Admin" : "Global Coordinator"}</p>
                 </div>
               </div>
 
