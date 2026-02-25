@@ -36,7 +36,6 @@ import {
   doc, 
   setDoc, 
   serverTimestamp, 
-  addDoc, 
   orderBy, 
   collectionGroup 
 } from "firebase/firestore";
@@ -52,7 +51,7 @@ export default function SignalHub() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("chats");
 
-  // Fetch conversations
+  // Fetch conversations - Guarded by user to prevent permission errors before auth is stable
   const conversationsQuery = useMemoFirebase(() => 
     user ? query(
       collection(firestore, "conversations"),
@@ -63,7 +62,7 @@ export default function SignalHub() {
   );
   const { data: conversations, isLoading: chatsLoading } = useCollection(conversationsQuery);
 
-  // Fetch pending friend requests (To Me)
+  // Fetch pending friend requests (To Me) - Guarded by user
   const requestsQuery = useMemoFirebase(() => 
     user ? query(
       collection(firestore, "friend_requests"),
@@ -74,7 +73,7 @@ export default function SignalHub() {
   );
   const { data: friendRequests } = useCollection(requestsQuery);
 
-  // Fetch friends (using friendships collection)
+  // Fetch friends - Guarded by user
   const friendsQuery = useMemoFirebase(() => 
     user ? query(
       collection(firestore, "friendships"),

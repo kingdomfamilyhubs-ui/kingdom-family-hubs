@@ -65,7 +65,7 @@ export function DashboardSidebar() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
-  const { setOpenMobile, isMobile } = useSidebar();
+  const { setOpenMobile } = useSidebar();
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
@@ -78,13 +78,12 @@ export function DashboardSidebar() {
   const handleLogout = async () => {
     if (!auth) return;
     await signOut(auth);
+    setOpenMobile(false);
     router.push("/");
   };
 
   const handleNavClick = () => {
-    if (isMobile) {
-      setOpenMobile(false);
-    }
+    setOpenMobile(false);
   };
 
   const displayName = profile?.username || profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
