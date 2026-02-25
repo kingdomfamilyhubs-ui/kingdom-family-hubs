@@ -21,7 +21,7 @@ export default function DashboardLayout({
   const firestore = useFirestore();
   const router = useRouter();
 
-  const profileRef = useMemoFirebase(() => 
+  const profileRef = useMemoFirebase(() =>
     user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
     [firestore, user]
   );
@@ -55,17 +55,18 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-[#f8fafc] justify-center overflow-x-hidden">
+      <div className="flex min-h-screen w-full bg-[#f1f5f9] justify-center overflow-x-hidden p-0 md:p-4">
         <DashboardSidebar />
-        {/* Constrain layout to mobile-like width on desktop for "Mobile Mode" */}
-        <SidebarInset className="flex flex-col w-full max-w-xl bg-white shadow-2xl relative overflow-hidden">
-          <header className="flex h-20 items-center justify-between px-4 md:px-8 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)]">
+
+        {/* MOBILE MODE VIEWPORT: Constrained width, centered, floating feel */}
+        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[3rem] shadow-[0_0_50px_rgba(0,0,0,0.1)] relative overflow-hidden ring-1 ring-slate-200 border-none h-full md:h-[95vh] md:my-auto">
+          <header className="flex h-20 items-center justify-between px-6 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)]">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
               <div className="flex items-center gap-1 ml-2">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
+                <Button
+                  variant="ghost"
+                  size="icon"
                   className="h-9 w-9 rounded-xl text-slate-400"
                   onClick={() => router.back()}
                 >
@@ -76,7 +77,7 @@ export default function DashboardLayout({
 
             <div className="flex items-center gap-3">
               <NotificationsPopover />
-              <div 
+              <div
                 className="flex items-center gap-2 pl-2 pr-1 py-1 rounded-2xl bg-slate-50 border border-slate-100 cursor-pointer hover:border-primary/20 transition-all group"
                 onClick={() => router.push('/dashboard/profile')}
               >
@@ -87,13 +88,16 @@ export default function DashboardLayout({
               </div>
             </div>
           </header>
-          
+
           <main className="flex-1 overflow-y-auto bg-gradient-to-br from-white to-slate-50/50 pb-24">
             <div className="p-4 md:p-6">
               {children}
             </div>
           </main>
-          <BottomNav />
+
+          <div className="sticky bottom-0 left-0 right-0 z-50">
+            <BottomNav />
+          </div>
         </SidebarInset>
       </div>
     </SidebarProvider>

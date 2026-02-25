@@ -2,57 +2,54 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isAdmin() {
-      return isSignedIn() && (
-        request.auth.token.email == "kingdomfamilyhubs@gmail.com"
-      );
-    }
-
-    // GLOBAL COMMAND OVERRIDE
-    // High Command has absolute recursive authority across the entire grid
-    // We remove almost all restrictions for the admin and broad read access for citizens
+    // HIGH COMMAND GLOBAL AUTHORITY
+    // Grant absolute recursive read/write authority to the administrator
     match /{document=**} {
-      allow read, write: if isAdmin();
-      allow read: if isSignedIn();
+      allow read, write: if request.auth != null && request.auth.token.email == "kingdomfamilyhubs@gmail.com";
     }
 
-    // UNRESTRICTED HUB ACCESS
+    // UNIVERSAL CITIZEN ACCESS
+    // Remove read restrictions for all verified citizens across the entire network
+    match /{document=**} {
+      allow read: if request.auth != null;
+    }
+
+    // HUB REGISTRY (Public Signal)
     match /hubs/{hubId} {
       allow read: if true;
     }
 
-    // BROAD CITIZEN PERMISSIONS
+    // INDIVIDUAL CITIZEN PROTOCOLS
+    // Citizens can update their own dossier and mission-specific data
     match /users/{userId}/{document=**} {
-      allow write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow write: if request.auth != null && request.auth.uid == userId;
     }
     
+    // MISSION FEED & WAR ROOM
     match /posts/{postId} {
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && (resource == null || resource.data.userId == request.auth.uid);
     }
 
     match /prayer_requests/{requestId} {
-      allow create, update: if isSignedIn();
-      allow delete: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+      allow create, update: if request.auth != null;
+      allow delete: if request.auth != null && (resource == null || resource.data.userId == request.auth.uid);
     }
 
+    // ENCRYPTED COMMUNICATIONS
     match /conversations/{conversationId} {
-      allow read, write: if isSignedIn() && (request.auth.uid in resource.data.participantIds || isAdmin() || resource == null);
+      allow read, write: if request.auth != null && (request.auth.uid in resource.data.participantIds || resource == null);
       match /messages/{messageId} {
-        allow read, write: if isSignedIn();
+        allow read, write: if request.auth != null;
       }
     }
 
     match /friend_requests/{requestId} {
-      allow read, write: if isSignedIn();
+      allow read, write: if request.auth != null;
     }
 
     match /friendships/{friendshipId} {
-      allow read, write: if isSignedIn();
+      allow read, write: if request.auth != null;
     }
   }
 }
