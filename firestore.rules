@@ -12,22 +12,28 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && request.auth.token.email == 'kingdomfamilyhubs@gmail.com';
+      return isSignedIn() && (request.auth.token.email == 'kingdomfamilyhubs@gmail.com' || request.auth.token.email == 'admin@familyhub.com');
     }
 
     // Profiles
-    match /users/{userId}/profile/UserProfile {
+    match /users/{userId}/profile/{docId} {
       allow get: if isSignedIn();
       allow list: if isAdmin();
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow create: if isOwner(userId);
       allow update: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
+    }
+    
+    // Support for collection group queries (Admin listing all citizens)
+    match /{path=**}/profile/{docId} {
+      allow list: if isAdmin();
+      allow read: if isSignedIn();
     }
 
     // Notifications
     match /users/{userId}/notifications/{notificationId} {
       allow get, list: if isOwner(userId) || isAdmin();
-      allow create: if isAdmin(); // Only system/admin can create
+      allow create: if isAdmin();
       allow update: if (isOwner(userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])) || isAdmin();
       allow delete: if isOwner(userId) || isAdmin();
     }
