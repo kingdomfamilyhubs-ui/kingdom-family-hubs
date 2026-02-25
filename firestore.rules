@@ -18,12 +18,14 @@ service cloud.firestore {
       );
     }
 
+    // Citizen Profiles
     match /users/{userId}/profile/UserProfile {
       allow read: if isSignedIn();
       allow create, update: if isOwner(userId) || isAdmin();
     }
 
-    match /{path=**}/profile/UserProfile {
+    // Support for collectionGroup queries on 'profile' across the grid
+    match /{path=**}/profile/{profileId} {
       allow read: if isSignedIn();
     }
 
@@ -31,6 +33,7 @@ service cloud.firestore {
       allow read, write: if isOwner(userId) || isAdmin();
     }
 
+    // Communications Grid
     match /friend_requests/{requestId} {
       allow read: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId);
       allow create: if isSignedIn() && request.auth.uid == request.resource.data.fromUserId;
@@ -54,9 +57,13 @@ service cloud.firestore {
     }
 
     match /call_signals/{callId} {
-      allow read, create, update, delete: if isSignedIn() && (request.auth.uid == resource.data.hostId || request.auth.uid == resource.data.participantId || request.auth.uid == request.resource.data.hostId || request.auth.uid == request.resource.data.participantId);
+      allow read, create, update, delete: if isSignedIn() && (
+        (request.auth.uid == resource.data.hostId || request.auth.uid == resource.data.participantId) ||
+        (request.auth.uid == request.resource.data.hostId || request.auth.uid == request.resource.data.participantId)
+      );
     }
 
+    // Content & Intelligence
     match /posts/{postId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();

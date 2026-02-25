@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -5,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
-  signInWithPhoneNumber, 
   RecaptchaVerifier,
   ConfirmationResult,
   updateProfile
@@ -17,20 +17,32 @@ import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Mail, Phone, Shield, ArrowRight, Loader2, ChevronLeft, Camera, MapPin, User as UserIcon, Globe, Calendar as CalendarIcon, CheckCircle2, Crown, Bird, Anchor } from "lucide-react";
+import { Users, Mail, Phone, Shield, ArrowRight, Loader2, Camera, MapPin, User as UserIcon, Globe, CheckCircle2, Crown, Bird, Anchor } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const CONTINENTS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania", "Antarctica"];
+const CONTINENTS = [
+  "Africa", 
+  "Asia", 
+  "Europe", 
+  "North America", 
+  "South America", 
+  "Oceania", 
+  "Antarctica"
+];
 
 const TRIBES = [
-  { id: "Eagles", label: "Eagles", icon: Bird, description: "Strategic vision and oversight." },
-  { id: "Lions", label: "Lions", icon: Crown, description: "Leadership and authority." },
+  { id: "Eagles", label: "Eagles", icon: Bird, description: "Strategic vision and spiritual oversight." },
+  { id: "Lions", label: "Lions", icon: Crown, description: "Frontline leadership and authority." },
   { id: "Authorities", label: "Authorities (Marines)", icon: Anchor, description: "Specialized spiritual operations." },
-  { id: "All Tribes", label: "All Tribes", icon: Globe, description: "Global unity coordination." },
+  { id: "All Tribes", label: "All Tribes", icon: Globe, description: "Global unity and inter-tribal coordination." },
 ];
+
+const COUNTRIES = [
+  "Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"
+].sort();
 
 type SignupStep = "AUTH" | "ROLE" | "TRIBE" | "PERSONAL" | "LOCATION" | "PHOTO" | "COMPLETE";
 
@@ -45,9 +57,6 @@ export default function LoginPage() {
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [verificationCode, setVerificationCode] = useState("");
-  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
@@ -64,16 +73,6 @@ export default function LoginPage() {
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (auth && !isSignUp) {
-      try {
-        (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-          'size': 'invisible'
-        });
-      } catch (e) {}
-    }
-  }, [auth, isSignUp]);
 
   const handleAuthSuccess = (uid: string) => {
     setUserId(uid);
@@ -112,7 +111,6 @@ export default function LoginPage() {
         photoURL: formData.photoBase64 || null
       });
 
-      // Save to nested dossier path
       await setDoc(doc(firestore, "users", userId, "profile", "UserProfile"), {
         id: userId,
         fullName: formData.fullName,
@@ -160,7 +158,7 @@ export default function LoginPage() {
           <Tabs defaultValue="email" className="w-full">
             <TabsList className="grid w-full grid-cols-2 bg-white/5 rounded-full p-1 h-12">
               <TabsTrigger value="email" className="rounded-full font-bold uppercase text-[10px] tracking-widest">Email</TabsTrigger>
-              <TabsTrigger value="phone" className="rounded-full font-bold uppercase text-[10px] tracking-widest">Phone</TabsTrigger>
+              <TabsTrigger value="phone" disabled className="rounded-full font-bold uppercase text-[10px] tracking-widest opacity-50">Phone</TabsTrigger>
             </TabsList>
             <TabsContent value="email" className="mt-8 space-y-6">
               <form onSubmit={handleEmailAuth} className="space-y-4">
@@ -178,9 +176,6 @@ export default function LoginPage() {
                 </Button>
               </form>
             </TabsContent>
-            <TabsContent value="phone" className="mt-8 space-y-6">
-              <div className="text-center py-10 opacity-50 uppercase font-black text-[10px] tracking-widest">Phone authentication pending configuration</div>
-            </TabsContent>
           </Tabs>
         );
       case "ROLE":
@@ -188,7 +183,7 @@ export default function LoginPage() {
           <div className="space-y-8 animate-fade-in">
             <div className="text-center space-y-2">
               <h2 className="text-2xl font-black uppercase italic">Select Clearance</h2>
-              <p className="text-slate-400 text-xs font-medium">Choose your primary mandate.</p>
+              <p className="text-slate-400 text-xs font-medium">Choose your primary mandate within the grid.</p>
             </div>
             <RadioGroup defaultValue="member" className="grid grid-cols-2 gap-4" onValueChange={(v) => setFormData({ ...formData, role: v })}>
               <div>
@@ -220,9 +215,10 @@ export default function LoginPage() {
               {TRIBES.map((tribe) => (
                 <div key={tribe.id}>
                   <input type="radio" id={tribe.id} name="tribe" value={tribe.id} className="peer sr-only" checked={formData.tribe === tribe.id} onChange={() => setFormData({...formData, tribe: tribe.id})} />
-                  <Label htmlFor={tribe.id} className="flex flex-col items-center gap-2 p-4 rounded-2xl border-2 border-white/5 bg-white/5 hover:bg-white/10 peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all">
+                  <Label htmlFor={tribe.id} className="flex flex-col items-center gap-2 p-4 rounded-2xl border-2 border-white/5 bg-white/5 hover:bg-white/10 peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all h-full text-center">
                     <tribe.icon className="h-6 w-6 text-primary" />
-                    <span className="text-[10px] font-black uppercase text-center">{tribe.label}</span>
+                    <span className="text-[10px] font-black uppercase">{tribe.label}</span>
+                    <span className="text-[8px] text-slate-500 font-medium leading-tight">{tribe.description}</span>
                   </Label>
                 </div>
               ))}
@@ -248,7 +244,11 @@ export default function LoginPage() {
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Gender</Label>
                 <Select onValueChange={(v) => setFormData({ ...formData, gender: v })}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Select gender" /></SelectTrigger>
-                  <SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem><SelectItem value="other">Other</SelectItem></SelectContent>
+                  <SelectContent>
+                    <SelectItem value="male">Male</SelectItem>
+                    <SelectItem value="female">Female</SelectItem>
+                    <SelectItem value="prefer-not-to-say">Prefer not to say</SelectItem>
+                  </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
@@ -256,7 +256,7 @@ export default function LoginPage() {
                 <Input type="date" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.dateOfBirth} onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })} />
               </div>
             </div>
-            <Button onClick={() => setStep("LOCATION")} disabled={!formData.fullName || !formData.dateOfBirth} className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-[11px]">Define Location</Button>
+            <Button onClick={() => setStep("LOCATION")} disabled={!formData.fullName || !formData.dateOfBirth} className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-[11px]">Define Coordinates</Button>
           </div>
         );
       case "LOCATION":
@@ -271,12 +271,15 @@ export default function LoginPage() {
                   <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Continent" /></SelectTrigger>
                   <SelectContent>{CONTINENTS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                 </Select>
-                <Input placeholder="Country" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.country} onChange={(e) => setFormData({ ...formData, country: e.target.value })} />
+                <Select onValueChange={(v) => setFormData({ ...formData, country: v })}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Country" /></SelectTrigger>
+                  <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                </Select>
               </div>
               <Input placeholder="City" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.city} onChange={(e) => setFormData({ ...formData, city: e.target.value })} />
               <Input placeholder="Street Address" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.street} onChange={(e) => setFormData({ ...formData, street: e.target.value })} />
             </div>
-            <Button onClick={() => setStep("PHOTO")} disabled={!formData.region || !formData.city} className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-[11px]">Identity Capture</Button>
+            <Button onClick={() => setStep("PHOTO")} disabled={!formData.region || !formData.country || !formData.city} className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-[11px]">Identity Capture</Button>
           </div>
         );
       case "PHOTO":
@@ -291,6 +294,7 @@ export default function LoginPage() {
                 </Avatar>
                 <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} className="hidden" accept="image/*" />
               </div>
+              <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Click to upload tactical avatar</p>
             </div>
             <Button onClick={handleFinalSubmit} disabled={loading} className="w-full h-14 bg-primary text-white font-black uppercase rounded-full tracking-widest text-[11px] shadow-xl shadow-primary/20">{loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Globe className="h-4 w-4 mr-2" />} Finalize Citizenship</Button>
           </div>
@@ -299,7 +303,7 @@ export default function LoginPage() {
         return (
           <div className="text-center space-y-8 py-10 animate-fade-in">
             <div className="inline-flex items-center justify-center p-6 bg-emerald-500 rounded-[3rem] shadow-2xl animate-bounce"><CheckCircle2 className="h-16 w-16 text-white" /></div>
-            <div className="space-y-3"><h2 className="text-4xl font-black uppercase italic">Verified</h2><p className="text-slate-400 font-medium">Welcome to the grid, Citizen {formData.fullName.split(' ')[0]}.</p></div>
+            <div className="space-y-3"><h2 className="text-4xl font-black uppercase italic">Verified</h2><p className="text-slate-400 font-medium">Welcome to the network, Citizen {formData.fullName.split(' ')[0]}.</p></div>
           </div>
         );
     }
