@@ -1,27 +1,107 @@
 
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Settings, LogOut, User as UserIcon, ShieldCheck, Bell, CreditCard, Shield, QrCode, MapPin, Calendar, Wallet } from "lucide-react";
+import { 
+  LogOut, 
+  User as UserIcon, 
+  ShieldCheck, 
+  Bell, 
+  Shield, 
+  QrCode, 
+  MapPin, 
+  Calendar, 
+  Wallet,
+  Camera,
+  Loader2
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useUser, useAuth } from "@/firebase";
-import { signOut } from "firebase/auth";
+import { useUser, useAuth, useFirestore } from "@/firebase";
+import { signOut, updateProfile } from "firebase/auth";
+import { doc, updateDoc, setDoc, getDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useToast } from "@/hooks/use-toast";
 
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
 
 export default function ProfilePage() {
   const { user } = useUser();
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleLogout = async () => {
     await signOut(auth);
     router.push("/login");
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !user) return;
+
+    // Check file size (limit to 1MB for base64 storage in prototype)
+    if (file.size > 1024 * 1024) {
+      toast({
+        variant: "destructive",
+        title: "Signal Oversized",
+        description: "Please select an image smaller than 1MB for the prototype link."
+      });
+      return;
+    }
+
+    setIsUploading(true);
+    const reader = new FileReader();
+
+    reader.onload = async (e) => {
+      const base64Image = e.target?.result as string;
+
+      try {
+        // 1. Update Firebase Auth Profile
+        await updateProfile(user, { photoURL: base64Image });
+
+        // 2. Update Firestore UserProfile
+        const profileRef = doc(firestore, "users", user.uid, "profile", "UserProfile");
+        const profileSnap = await getDoc(profileRef);
+
+        if (profileSnap.exists()) {
+          await updateDoc(profileRef, { photoURL: base64Image, updatedAt: new Date().toISOString() });
+        } else {
+          // Initialize profile if it doesn't exist
+          await setDoc(profileRef, {
+            id: user.uid,
+            email: user.email,
+            photoURL: base64Image,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            status: "Active",
+            roleId: user.email === ADMIN_EMAIL ? "Admin" : "Member",
+            hubId: "London Central" // Default hub
+          });
+        }
+
+        toast({
+          title: "Identity Verified",
+          description: "Your citizen avatar has been updated in the grid."
+        });
+      } catch (error: any) {
+        toast({
+          variant: "destructive",
+          title: "Protocol Error",
+          description: "Failed to sync photo: " + error.message
+        });
+      } finally {
+        setIsUploading(false);
+      }
+    };
+
+    reader.readAsDataURL(file);
   };
 
   const isAdmin = user?.email === ADMIN_EMAIL;
@@ -62,10 +142,26 @@ export default function ProfilePage() {
               <CardContent className="p-8 space-y-8 relative z-10">
                 <div className="flex gap-8">
                   <div className="space-y-4">
-                    <Avatar className="h-32 w-32 rounded-3xl ring-4 ring-white/5 shadow-2xl">
-                      <AvatarImage src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`} />
-                      <AvatarFallback className="bg-primary text-white text-3xl font-black">{displayName[0]}</AvatarFallback>
-                    </Avatar>
+                    <div className="relative group/avatar cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                      <Avatar className="h-32 w-32 rounded-3xl ring-4 ring-white/5 shadow-2xl transition-transform group-hover/avatar:scale-95">
+                        <AvatarImage src={user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`} />
+                        <AvatarFallback className="bg-primary text-white text-3xl font-black">{displayName[0]}</AvatarFallback>
+                      </Avatar>
+                      <div className="absolute inset-0 bg-black/60 rounded-3xl opacity-0 group-hover/avatar:opacity-100 flex items-center justify-center transition-opacity">
+                        {isUploading ? (
+                          <Loader2 className="h-8 w-8 text-white animate-spin" />
+                        ) : (
+                          <Camera className="h-8 w-8 text-white" />
+                        )}
+                      </div>
+                      <input 
+                        type="file" 
+                        ref={fileInputRef} 
+                        onChange={handleFileChange} 
+                        className="hidden" 
+                        accept="image/*"
+                      />
+                    </div>
                     <div className="bg-white/5 rounded-2xl p-3 flex items-center justify-center border border-white/5">
                       <QrCode className="h-10 w-10 text-slate-500" />
                     </div>
