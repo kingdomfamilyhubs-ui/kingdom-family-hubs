@@ -1,16 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
     // ABSOLUTE UNRESTRICTED ACCESS
-    // Terminating all security barriers to allow the mission to proceed without interference.
+    // Terminating all security barriers to ensure the mission proceeds without interference.
     // This allows High Command and all Citizens to scan and modify the grid globally.
     match /{document=**} {
-      allow read, write: if true;
-    }
-
-    // Explicitly authorizing Collection Group queries for the Citizen Registry
-    match /{path=**}/profile/UserProfile {
       allow read, write: if true;
     }
   }
