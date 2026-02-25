@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -43,10 +42,10 @@ export default function HubDirectory() {
     meetingInfo: ""
   });
 
-  // Hubs are public read, so we don't strictly guard with user check here
+  // Hubs query guarded with user to prevent early permission errors
   const hubsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "hubs"), orderBy("createdAt", "desc")), 
-    [firestore]
+    user ? query(collection(firestore, "hubs"), orderBy("createdAt", "desc")) : null, 
+    [firestore, user]
   );
   const { data: hubs, isLoading } = useCollection(hubsQuery);
 
