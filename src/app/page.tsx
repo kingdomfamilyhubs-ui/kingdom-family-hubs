@@ -5,7 +5,7 @@ import { ArrowRight, Users, Shield } from "lucide-react";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white flex flex-col font-body selection:bg-primary/20">
+    <div className="min-h-screen bg-[#0b0e14] flex flex-col font-body selection:bg-primary/20 text-white">
       {/* Navigation */}
       <nav className="flex items-center justify-between px-6 py-10 max-w-7xl mx-auto w-full">
         <div className="flex items-center gap-4">
@@ -13,16 +13,16 @@ export default function LandingPage() {
             <Users className="h-6 w-6 text-white" />
           </div>
           <div className="flex flex-col leading-[0.85]">
-            <span className="font-headline text-2xl italic tracking-tighter text-[#1e293b] uppercase">FAMILY HUB</span>
+            <span className="font-headline text-2xl italic tracking-tighter text-white uppercase">FAMILY HUB</span>
             <span className="text-[10px] font-black tracking-[0.4em] text-primary uppercase mt-1.5">THE MANDATE</span>
           </div>
         </div>
         <div className="flex items-center gap-10">
-          <Link href="/login" className="text-[11px] font-black tracking-[0.3em] uppercase hover:text-primary transition-colors text-slate-500">
+          <Link href="/login" className="text-[11px] font-black tracking-[0.3em] uppercase hover:text-primary transition-colors text-slate-400">
             Login
           </Link>
-          <Button asChild size="lg" className="rounded-full bg-primary hover:bg-primary/90 shadow-2xl shadow-primary/30">
-            <Link href="/login">Join the network</Link>
+          <Button asChild size="lg" className="rounded-full bg-white text-black hover:bg-slate-100 shadow-2xl">
+            <Link href="/login">Join network</Link>
           </Button>
         </div>
       </nav>
@@ -32,29 +32,29 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto space-y-16">
           <div className="animate-fade-in space-y-10">
             {/* Badge */}
-            <div className="inline-block bg-secondary px-8 py-2.5 rounded-full border border-primary/10">
+            <div className="inline-block bg-white/5 px-8 py-2.5 rounded-full border border-white/10">
               <span className="text-[10px] font-black tracking-[0.4em] text-primary uppercase">
                 KINGDOM FAMILY HUBS NETWORK
               </span>
             </div>
 
-            {/* Headline - Bold Italic Uppercase Style */}
+            {/* Headline - High-Fidelity Style */}
             <div className="space-y-4">
-              <h1 className="text-7xl md:text-[11rem] leading-[0.8] font-headline font-black uppercase tracking-tighter text-[#1a202c]">
+              <h1 className="text-7xl md:text-[11rem] leading-[0.8] font-headline font-black uppercase tracking-tighter text-white">
                 Your First
               </h1>
               <h1 className="text-7xl md:text-[11rem] leading-[0.8] font-headline font-black italic uppercase tracking-tighter text-primary">
                 Ministry
               </h1>
-              <h1 className="text-7xl md:text-[11rem] leading-[0.8] font-headline font-black uppercase tracking-tighter text-[#d1d5db]">
+              <h1 className="text-7xl md:text-[11rem] leading-[0.8] font-headline font-black uppercase tracking-tighter text-white/20">
                 Before Another
               </h1>
             </div>
 
             {/* Subheadline */}
-            <p className="text-muted-foreground text-xl md:text-3xl max-w-4xl mx-auto leading-relaxed font-medium">
+            <p className="text-slate-400 text-xl md:text-3xl max-w-4xl mx-auto leading-relaxed font-medium italic">
               A strategic global network of neighborhood communities dedicated to 
-              <span className="text-slate-900"> family transformation</span>, 
+              <span className="text-white"> family transformation</span>, 
               spiritual oversight, and territorial intercession.
             </p>
           </div>
@@ -68,7 +68,7 @@ export default function LandingPage() {
               </Link>
             </Button>
             
-            <Button asChild variant="outline" size="lg" className="flex-1 h-20 rounded-full border-2 border-slate-200 bg-white text-slate-500 text-sm hover:bg-slate-50">
+            <Button asChild variant="outline" size="lg" className="flex-1 h-20 rounded-full border-2 border-white/10 bg-white/5 text-white text-sm hover:bg-white/10">
               <Link href="/login">
                 Citizen Login
               </Link>
@@ -78,7 +78,7 @@ export default function LandingPage() {
 
         {/* Establish Your Hub Card */}
         <section className="w-full max-w-4xl mx-auto animate-fade-in" style={{ animationDelay: '0.4s' }}>
-          <div className="bg-[#0b0e14] rounded-[5rem] p-16 md:p-32 relative overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.4)] border border-white/5">
+          <div className="bg-white/5 rounded-[5rem] p-16 md:p-32 relative overflow-hidden shadow-2xl border border-white/10">
             {/* Shield Watermark */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
               <Shield size={600} color="white" strokeWidth={1} />
@@ -94,14 +94,14 @@ export default function LandingPage() {
                 </h2>
               </div>
               
-              <p className="text-slate-400 text-xl md:text-3xl font-medium leading-relaxed max-w-2xl mx-auto">
+              <p className="text-slate-400 text-xl md:text-3xl font-medium leading-relaxed max-w-2xl mx-auto italic">
                 We are raising a decentralized force of kingdom families. 
                 If your city lacks a sector, we will equip you to coordinate 
                 the first gathering in your neighborhood.
               </p>
 
               <div className="pt-10">
-                <Button asChild size="lg" className="bg-white text-[#0b0e14] hover:bg-slate-100 h-20 px-20 text-sm shadow-2xl transition-transform hover:scale-105 active:scale-95">
+                <Button asChild size="lg" className="bg-white text-black hover:bg-slate-100 h-20 px-20 text-sm shadow-2xl transition-transform hover:scale-105 active:scale-95">
                   <Link href="/login">
                     Apply to Gather
                   </Link>
@@ -113,7 +113,7 @@ export default function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="py-24 px-6 border-t border-slate-100 mt-24">
+      <footer className="py-24 px-6 border-t border-white/5 mt-24">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-16">
           <div className="flex items-center gap-4 grayscale opacity-40">
             <div className="bg-primary p-2.5 rounded-xl">
@@ -124,12 +124,12 @@ export default function LandingPage() {
               <span className="text-[9px] font-black tracking-widest uppercase">The Mandate</span>
             </div>
           </div>
-          <div className="flex gap-12 text-[11px] font-black tracking-[0.3em] uppercase text-muted-foreground">
+          <div className="flex gap-12 text-[11px] font-black tracking-[0.3em] uppercase text-slate-500">
             <Link href="#" className="hover:text-primary transition-colors">Privacy Protocol</Link>
             <Link href="#" className="hover:text-primary transition-colors">Terms of Service</Link>
             <Link href="#" className="hover:text-primary transition-colors">Support Signal</Link>
           </div>
-          <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em]">
+          <p className="text-[10px] font-black text-slate-600 uppercase tracking-[0.4em]">
             © 2024 KINGDOM FAMILY HUBS NETWORK
           </p>
         </div>

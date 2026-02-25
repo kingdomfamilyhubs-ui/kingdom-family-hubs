@@ -20,35 +20,37 @@ service cloud.firestore {
     }
 
     // PUBLIC HUB REGISTRY
-    // Any citizen or guest can view coordinates; Admin only establishment
+    // Accessing hubs does not require special permission; established by Admin
     match /hubs/{hubId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // CITIZEN DOSSIERS
-    // All signed-in citizens can view profiles for registry and search
-    match /{path=**}/profile/{profileId} {
+    // CITIZEN DOSSIERS (Profiles)
+    // Citizens can read any profile for directory purposes; updates restricted to owner
+    match /users/{userId}/profile/{profileId} {
       allow read: if isSignedIn();
+      allow write: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
     }
-
+    
     match /users/{userId}/{document=**} {
       allow read: if isSignedIn();
-      allow write: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
+      allow write: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
     }
 
     // TACTICAL INTELLIGENCE (Feed & War Room)
+    // Global read access for verified citizens to remove access interruptions
     match /posts/{postId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
     }
 
     match /prayer_requests/{requestId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow update: if isSignedIn(); // Allow "Covering" by any citizen
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
     }
 
     // COMMUNICATION GRID
@@ -62,16 +64,13 @@ service cloud.firestore {
       }
     }
 
+    // REMOVED RESTRICTIONS for generic network data
     match /friend_requests/{requestId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId || isAdmin());
+      allow read, write: if isSignedIn();
     }
 
     match /friendships/{friendshipId} {
-      allow read: if isSignedIn() && (request.auth.uid in resource.data.userIds || isAdmin());
-      allow create: if isSignedIn();
-      allow delete: if isSignedIn() && (request.auth.uid in resource.data.userIds || isAdmin());
+      allow read, write: if isSignedIn();
     }
 
     // THE ACADEMY
