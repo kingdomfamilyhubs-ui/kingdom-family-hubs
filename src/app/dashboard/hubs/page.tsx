@@ -10,6 +10,7 @@ import { MapPin, Users, Globe, Plus, Mail, Phone, ExternalLink, Shield, Search, 
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
+import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import {
@@ -26,6 +27,7 @@ import { Label } from "@/components/ui/label";
 export default function HubDirectory() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const router = useRouter();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddingHub, setIsAddingHub] = useState(false);
@@ -255,7 +257,10 @@ export default function HubDirectory() {
                     <Phone className="h-4 w-4 mr-2 text-primary" />
                     Comm Link
                   </Button>
-                  <Button className="flex-[1.5] h-14 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-white/5">
+                  <Button 
+                    onClick={() => router.push(`/dashboard/hubs/${hub.id}`)}
+                    className="flex-[1.5] h-14 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-white/5"
+                  >
                     <ExternalLink className="h-4 w-4 mr-2" />
                     Hub Access
                   </Button>
