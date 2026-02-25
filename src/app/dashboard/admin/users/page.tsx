@@ -23,32 +23,33 @@ import {
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, MoreHorizontal, Shield, User, Clock, CheckCircle, AlertTriangle, Lock } from "lucide-react";
-import { useUser } from "@/firebase";
+import { Search, MoreHorizontal, Shield, User, Clock, CheckCircle, AlertTriangle, Lock, UserPlus, Trash2, Ban } from "lucide-react";
+import { useUser, useFirestore, useCollection } from "@/firebase";
+import { collectionGroup, doc, deleteDoc, updateDoc, query, where } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+import { useMemoFirebase } from "@/firebase/provider";
 
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
 
-const INITIAL_USERS = [
-  { id: 1, name: "Admin User", email: "kingdomfamilyhubs@gmail.com", role: "Admin", status: "Active", hub: "Central Office" },
-  { id: 2, name: "Sarah Johnson", email: "sarah@hub.net", role: "Coordinator", status: "Active", hub: "London Central" },
-  { id: 3, name: "Mark Davis", email: "mark.d@email.com", role: "Member", status: "Active", hub: "London Central" },
-  { id: 4, name: "Maria Garcia", email: "m.garcia@outlook.com", role: "Member", status: "Pending", hub: "New York Uptown" },
-  { id: 5, name: "David Miller", email: "miller.d@domain.org", role: "Coordinator", status: "Suspended", hub: "New York Uptown" },
-];
-
 export default function UserManagement() {
-  const { user, isLoading: authLoading } = useUser();
+  const { user: currentUser, isLoading: authLoading } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
-  const [users, setUsers] = useState(INITIAL_USERS);
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
 
+  // Using collectionGroup to find all UserProfile docs regardless of which user they belong to
+  // This requires a Firestore index, but for the prototype we use it as the primary way to list citizens
+  const profilesQuery = useMemoFirebase(() => collectionGroup(firestore, "profile"), [firestore]);
+  const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
+
   useEffect(() => {
-    if (!authLoading && user?.email !== ADMIN_EMAIL) {
+    if (!authLoading && currentUser?.email !== ADMIN_EMAIL) {
       router.push("/dashboard");
     }
-  }, [user, authLoading, router]);
+  }, [currentUser, authLoading, router]);
 
-  if (authLoading || user?.email !== ADMIN_EMAIL) {
+  if (authLoading || currentUser?.email !== ADMIN_EMAIL) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4 animate-fade-in">
         <Lock className="h-12 w-12 text-primary opacity-20" />
@@ -57,16 +58,49 @@ export default function UserManagement() {
     );
   }
 
-  const filteredUsers = users.filter(user => 
-    user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchTerm.toLowerCase())
+  const handleUpdateStatus = async (userId: string, newStatus: string) => {
+    try {
+      const profileRef = doc(firestore, "users", userId, "profile", "UserProfile");
+      await updateDoc(profileRef, { status: newStatus, updatedAt: new Date().toISOString() });
+      toast({ title: "Status Synchronized", description: `Citizen status updated to ${newStatus}.` });
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Protocol Error", description: e.message });
+    }
+  };
+
+  const handleUpdateRole = async (userId: string, newRole: string) => {
+    try {
+      const profileRef = doc(firestore, "users", userId, "profile", "UserProfile");
+      await updateDoc(profileRef, { roleId: newRole, updatedAt: new Date().toISOString() });
+      toast({ title: "Clearance Modified", description: `Citizen authority level set to ${newRole}.` });
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Protocol Error", description: e.message });
+    }
+  };
+
+  const handleDeleteUser = async (userId: string) => {
+    if (!confirm("Are you sure you want to permanently remove this citizen from the grid?")) return;
+    try {
+      const profileRef = doc(firestore, "users", userId, "profile", "UserProfile");
+      await deleteDoc(profileRef);
+      toast({ title: "Identity Terminated", description: "The citizen dossier has been removed from the network." });
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Protocol Error", description: e.message });
+    }
+  };
+
+  const filteredUsers = (profiles || []).filter(p => 
+    p.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.username?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "Active": return <Badge className="bg-green-500/10 text-green-600 hover:bg-green-500/20 border-none"><CheckCircle className="h-3 w-3 mr-1" /> Active</Badge>;
       case "Pending": return <Badge className="bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20 border-none"><Clock className="h-3 w-3 mr-1" /> Pending</Badge>;
-      case "Suspended": return <Badge className="bg-red-500/10 text-red-600 hover:bg-red-500/20 border-none"><AlertTriangle className="h-3 w-3 mr-1" /> Suspended</Badge>;
+      case "Suspended": return <Badge className="bg-red-500/10 text-red-600 hover:bg-red-500/20 border-none"><Ban className="h-3 w-3 mr-1" /> Suspended</Badge>;
       default: return <Badge variant="outline">{status}</Badge>;
     }
   };
@@ -101,31 +135,35 @@ export default function UserManagement() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredUsers.map((user) => (
-              <TableRow key={user.id} className="hover:bg-slate-50 transition-colors">
+            {profilesLoading ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-20 uppercase font-black text-[10px] tracking-widest text-slate-400">Scanning Grid...</TableCell>
+              </TableRow>
+            ) : filteredUsers.map((profile) => (
+              <TableRow key={profile.id} className="hover:bg-slate-50 transition-colors">
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10 ring-2 ring-primary/10">
-                      <AvatarImage src={`https://picsum.photos/seed/${user.id}/100/100`} />
-                      <AvatarFallback>{user.name[0]}</AvatarFallback>
+                      <AvatarImage src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/100/100`} />
+                      <AvatarFallback>{profile.username?.[0] || profile.email?.[0]}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col">
-                      <span className="font-bold text-sm">{user.name}</span>
-                      <span className="text-[10px] text-muted-foreground font-medium">{user.email}</span>
+                      <span className="font-bold text-sm">{profile.firstName} {profile.lastName}</span>
+                      <span className="text-[10px] text-muted-foreground font-medium">{profile.email}</span>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    {user.role === "Admin" ? <Shield className="h-4 w-4 text-primary" /> : <User className="h-4 w-4 text-muted-foreground" />}
-                    <span className="text-xs font-bold uppercase tracking-tight">{user.role}</span>
+                    {profile.roleId === "Admin" ? <Shield className="h-4 w-4 text-primary" /> : <User className="h-4 w-4 text-muted-foreground" />}
+                    <span className="text-xs font-bold uppercase tracking-tight">{profile.roleId}</span>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <span className="text-xs font-medium text-muted-foreground uppercase">{user.hub}</span>
+                  <span className="text-xs font-medium text-muted-foreground uppercase">{profile.hubId || "Unassigned"}</span>
                 </TableCell>
                 <TableCell>
-                  {getStatusBadge(user.status)}
+                  {getStatusBadge(profile.status)}
                 </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
@@ -134,15 +172,26 @@ export default function UserManagement() {
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
+                    <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-xl border-slate-100">
                       <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-3">Manage Access</DropdownMenuLabel>
-                      <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs">View Dossier</DropdownMenuItem>
-                      <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs">Modify Clearance</DropdownMenuItem>
+                      <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateRole(profile.id, "Coordinator")}>
+                        <Shield className="h-3 w-3 mr-2 text-primary" /> Assign Leader
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateRole(profile.id, "Member")}>
+                        <User className="h-3 w-3 mr-2" /> Assign Member
+                      </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-3">Status Protocols</DropdownMenuLabel>
-                      <DropdownMenuItem className="text-green-600 rounded-xl h-10 font-bold text-xs">Activate Signal</DropdownMenuItem>
-                      <DropdownMenuItem className="text-yellow-600 rounded-xl h-10 font-bold text-xs">Mark Pending</DropdownMenuItem>
-                      <DropdownMenuItem className="text-red-600 rounded-xl h-10 font-bold text-xs">Suspend Access</DropdownMenuItem>
+                      <DropdownMenuItem className="text-green-600 rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateStatus(profile.id, "Active")}>
+                        <CheckCircle className="h-3 w-3 mr-2" /> Activate Signal
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="text-red-600 rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateStatus(profile.id, "Suspended")}>
+                        <Ban className="h-3 w-3 mr-2" /> Suspend Access
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem className="text-destructive rounded-xl h-10 font-bold text-xs" onClick={() => handleDeleteUser(profile.id)}>
+                        <Trash2 className="h-3 w-3 mr-2" /> Terminate Identity
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
@@ -154,10 +203,6 @@ export default function UserManagement() {
 
       <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-muted-foreground pt-4">
         <p>Verified: {filteredUsers.length} Citizens</p>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="rounded-full px-6 h-9" disabled>Previous</Button>
-          <Button variant="outline" size="sm" className="rounded-full px-6 h-9" disabled>Next</Button>
-        </div>
       </div>
     </div>
   );

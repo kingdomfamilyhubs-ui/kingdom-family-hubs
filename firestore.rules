@@ -11,29 +11,49 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == 'kingdomfamilyhubs@gmail.com';
+    }
+
+    // Profiles
     match /users/{userId}/profile/UserProfile {
-      allow get, list: if isOwner(userId);
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
     }
 
+    // Notifications
     match /users/{userId}/notifications/{notificationId} {
-      allow get, list: if isOwner(userId);
-      allow create: if false; // System generated
-      allow update: if isOwner(userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
-      allow delete: if isOwner(userId);
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if isAdmin(); // Only system/admin can create
+      allow update: if (isOwner(userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])) || isAdmin();
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
+    // Courses
     match /courses/{courseId} {
       allow get, list: if isSignedIn();
-      allow create, update, delete: if isSignedIn(); // Simplified for prototype
+      allow create, update, delete: if isAdmin(); 
+    }
+    
+    match /courses/{courseId}/lessons/{lessonId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
     }
 
+    // Hubs
     match /hubs/{hubId} {
       allow get, list: if isSignedIn();
       allow create: if isSignedIn();
-      allow update, delete: if isSignedIn(); // Simplified for prototype
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.leaderEmail == request.auth.token.email);
+    }
+    
+    // Progress
+    match /users/{userId}/progress/{courseId} {
+       allow get, list: if isOwner(userId) || isAdmin();
+       allow write: if isOwner(userId) || isAdmin();
     }
   }
 }
