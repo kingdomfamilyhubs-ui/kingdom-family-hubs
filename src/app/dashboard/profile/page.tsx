@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -16,15 +16,28 @@ import {
   Calendar, 
   Wallet,
   Camera,
-  Loader2
+  Loader2,
+  Edit3
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useUser, useAuth, useFirestore } from "@/firebase";
+import { useUser, useAuth, useFirestore, useDoc } from "@/firebase";
 import { signOut, updateProfile } from "firebase/auth";
 import { doc, updateDoc, setDoc, getDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
+import { useMemoFirebase } from "@/firebase/provider";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
 
@@ -35,18 +48,85 @@ export default function ProfilePage() {
   const router = useRouter();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const [isUploading, setIsUploading] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState({
+    firstName: "",
+    lastName: "",
+    username: ""
+  });
+
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
+    [firestore, user]
+  );
+  
+  const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
+
+  useEffect(() => {
+    if (profile) {
+      setEditForm({
+        firstName: profile.firstName || "",
+        lastName: profile.lastName || "",
+        username: profile.username || ""
+      });
+    }
+  }, [profile]);
 
   const handleLogout = async () => {
     await signOut(auth);
     router.push("/login");
   };
 
+  const handleUpdateProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !profileRef) return;
+
+    try {
+      const fullName = `${editForm.firstName} ${editForm.lastName}`.trim();
+      
+      // 1. Update Firebase Auth Profile
+      await updateProfile(user, { displayName: fullName });
+
+      // 2. Update Firestore UserProfile
+      const updateData = {
+        ...editForm,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (profile) {
+        await updateDoc(profileRef, updateData);
+      } else {
+        await setDoc(profileRef, {
+          ...updateData,
+          id: user.uid,
+          email: user.email,
+          createdAt: new Date().toISOString(),
+          status: "Active",
+          roleId: user.email === ADMIN_EMAIL ? "Admin" : "Member",
+          hubId: "London Central"
+        });
+      }
+
+      toast({
+        title: "Intelligence Updated",
+        description: "Your citizen dossiers have been synchronized."
+      });
+      setIsEditing(false);
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Protocol Breach",
+        description: error.message
+      });
+    }
+  };
+
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file || !user) return;
+    if (!file || !user || !profileRef) return;
 
-    // Check file size (limit to 1MB for base64 storage in prototype)
     if (file.size > 1024 * 1024) {
       toast({
         variant: "destructive",
@@ -63,17 +143,11 @@ export default function ProfilePage() {
       const base64Image = e.target?.result as string;
 
       try {
-        // 1. Update Firebase Auth Profile
         await updateProfile(user, { photoURL: base64Image });
-
-        // 2. Update Firestore UserProfile
-        const profileRef = doc(firestore, "users", user.uid, "profile", "UserProfile");
-        const profileSnap = await getDoc(profileRef);
-
-        if (profileSnap.exists()) {
+        
+        if (profile) {
           await updateDoc(profileRef, { photoURL: base64Image, updatedAt: new Date().toISOString() });
         } else {
-          // Initialize profile if it doesn't exist
           await setDoc(profileRef, {
             id: user.uid,
             email: user.email,
@@ -82,7 +156,10 @@ export default function ProfilePage() {
             updatedAt: new Date().toISOString(),
             status: "Active",
             roleId: user.email === ADMIN_EMAIL ? "Admin" : "Member",
-            hubId: "London Central" // Default hub
+            hubId: "London Central",
+            firstName: "",
+            lastName: "",
+            username: user.email?.split('@')[0] || ""
           });
         }
 
@@ -115,13 +192,12 @@ export default function ProfilePage() {
           <ShieldCheck className="h-5 w-5" />
           Command Profile
         </div>
-        <h2 className="text-5xl md:text-8xl font-black italic uppercase leading-none">Citizen Intel</h2>
+        <h2 className="text-5xl md:text-8xl font-black italic uppercase leading-none text-[#1a202c]">Citizen Intel</h2>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Left Column: ID Card & Quick Actions */}
         <div className="lg:col-span-5 space-y-8">
-          {/* CITIZENSHIP IDENTITY CARD */}
           <div className="relative group perspective-1000">
             <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[3rem] blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
             <Card className="relative border-none bg-[#0b0e14] text-white overflow-hidden rounded-[3rem] shadow-2xl">
@@ -181,7 +257,7 @@ export default function ProfilePage() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1">
                         <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Sector</span>
-                        <p className="text-xs font-bold text-white uppercase tracking-tighter">London Central</p>
+                        <p className="text-xs font-bold text-white uppercase tracking-tighter">{profile?.hubId || "London Central"}</p>
                       </div>
                       <div className="space-y-1">
                         <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Clearance</span>
@@ -207,7 +283,6 @@ export default function ProfilePage() {
             </Card>
           </div>
 
-          {/* QUICK ACTIONS */}
           <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 space-y-4">
             <h3 className="font-black uppercase text-xs tracking-widest text-slate-400 mb-6 px-2">Account Management</h3>
             <div className="space-y-2">
@@ -245,7 +320,55 @@ export default function ProfilePage() {
                 <CardTitle className="text-4xl font-black uppercase italic leading-none text-primary">Information</CardTitle>
                 <CardDescription className="text-lg font-medium">Verify and update your citizen coordinates.</CardDescription>
               </div>
-              <Button variant="outline" className="rounded-full px-8 h-12 font-black uppercase tracking-widest text-[10px]">Edit Dossier</Button>
+              
+              <Dialog open={isEditing} onOpenChange={setIsEditing}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="rounded-full px-8 h-12 font-black uppercase tracking-widest text-[10px]">
+                    <Edit3 className="h-4 w-4 mr-2" />
+                    Edit Dossier
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle className="text-3xl font-black uppercase italic">Update Dossier</DialogTitle>
+                    <DialogDescription className="text-slate-400">Modify your primary citizen identification records.</DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleUpdateProfile} className="space-y-6 pt-6">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">First Name</Label>
+                        <Input 
+                          className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
+                          value={editForm.firstName}
+                          onChange={(e) => setEditForm({...editForm, firstName: e.target.value})}
+                          required
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Last Name</Label>
+                        <Input 
+                          className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
+                          value={editForm.lastName}
+                          onChange={(e) => setEditForm({...editForm, lastName: e.target.value})}
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Username / Callsign</Label>
+                      <Input 
+                        className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
+                        value={editForm.username}
+                        onChange={(e) => setEditForm({...editForm, username: e.target.value})}
+                        required
+                      />
+                    </div>
+                    <DialogFooter className="pt-4">
+                      <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-xs">Synchronize Records</Button>
+                    </DialogFooter>
+                  </form>
+                </DialogContent>
+              </Dialog>
             </CardHeader>
             <CardContent className="p-12 pt-0 space-y-10">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -259,13 +382,15 @@ export default function ProfilePage() {
                   <label className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
                     <MapPin className="h-3 w-3" /> Assigned Hub
                   </label>
-                  <p className="text-lg font-bold">London Central Sector</p>
+                  <p className="text-lg font-bold">{profile?.hubId || "London Central Sector"}</p>
                 </div>
                 <div className="space-y-2 p-6 rounded-3xl bg-slate-50 border border-slate-100">
                   <label className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
                     <Calendar className="h-3 w-3" /> Enlistment Date
                   </label>
-                  <p className="text-lg font-bold">October 2023</p>
+                  <p className="text-lg font-bold">
+                    {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : "Pending..."}
+                  </p>
                 </div>
                 <div className="space-y-2 p-6 rounded-3xl bg-slate-50 border border-slate-100">
                   <label className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
