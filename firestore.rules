@@ -17,6 +17,11 @@ service cloud.firestore {
       );
     }
 
+    // Global Command Override - High Command has full recursive authority
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+
     // Support for collectionGroup queries on 'profile' across the grid
     // This is critical for the Registry, Signal Hub, and Hub Member lists.
     match /{path=**}/profile/{profileId} {
@@ -42,7 +47,7 @@ service cloud.firestore {
     match /hubs/{hubId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isSignedIn(); // Allow users to update hub data or join via triggers
+      allow update: if isSignedIn();
       allow delete: if isAdmin();
     }
 

@@ -9,6 +9,7 @@
         "id": { "type": "string" },
         "fullName": { "type": "string" },
         "email": { "type": "string", "format": "email" },
+        "username": { "type": "string" },
         "gender": { "type": "string" },
         "dateOfBirth": { "type": "string" },
         "tribe": { "type": "string" },
@@ -66,11 +67,13 @@
   "firestore": {
     "/users/{userId}/profile/UserProfile": { "schema": { "$ref": "#/entities/User" }, "description": "Citizen identification dossier." },
     "/users/{userId}/notifications/{notificationId}": { "schema": "object", "description": "Intelligence signals for specific citizens." },
+    "/users/{userId}/progress/{courseId}": { "schema": "object", "description": "Academy mastery tracking." },
     "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Global Hub Sector registry." },
     "/prayer_requests/{requestId}": { "schema": { "$ref": "#/entities/PrayerRequest" }, "description": "War Room intercession objectives." },
     "/posts/{postId}": { "schema": "object", "description": "Community feed intelligence reports." },
     "/friend_requests/{requestId}": { "schema": "object", "description": "Communication link requests." },
     "/friendships/{friendshipId}": { "schema": "object", "description": "Established communication links." },
-    "/conversations/{conversationId}": { "schema": "object", "description": "Encrypted conversation metadata." }
+    "/conversations/{conversationId}": { "schema": "object", "description": "Encrypted conversation metadata." },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": "object", "description": "Encrypted messages." }
   }
 }
