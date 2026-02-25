@@ -17,7 +17,6 @@ import {
   Settings,
   Users,
   MessageCircle,
-  PhoneCall
 } from "lucide-react";
 
 import {
@@ -32,6 +31,7 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarGroupContent,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
@@ -65,6 +65,7 @@ export function DashboardSidebar() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
+  const { setOpenMobile, isMobile } = useSidebar();
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
@@ -80,13 +81,23 @@ export function DashboardSidebar() {
     router.push("/");
   };
 
+  const handleNavClick = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  };
+
   const displayName = profile?.username || profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" className="border-r border-white/5">
       <SidebarHeader className="h-24 flex items-center px-6 bg-sidebar">
-        <Link href="/dashboard" className="flex items-center gap-4 transition-all duration-300 hover:opacity-80">
+        <Link 
+          href="/dashboard" 
+          className="flex items-center gap-4 transition-all duration-300 hover:opacity-80"
+          onClick={handleNavClick}
+        >
           <div className="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center text-white shadow-xl shadow-primary/20 ring-4 ring-primary/10">
             <Users className="h-6 w-6" />
           </div>
@@ -115,6 +126,7 @@ export function DashboardSidebar() {
                     isActive={pathname === item.href}
                     tooltip={item.label}
                     className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-primary/10 group transition-all"
+                    onClick={handleNavClick}
                   >
                     <Link href={item.href} className="flex items-center gap-3">
                       <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
@@ -142,6 +154,7 @@ export function DashboardSidebar() {
                     isActive={pathname === item.href}
                     tooltip={item.label}
                     className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white group transition-all"
+                    onClick={handleNavClick}
                   >
                     <Link href={item.href} className="flex items-center gap-3">
                       <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
@@ -170,6 +183,7 @@ export function DashboardSidebar() {
                         isActive={pathname === item.href}
                         tooltip={item.label}
                         className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white group transition-all"
+                        onClick={handleNavClick}
                       >
                         <Link href={item.href} className="flex items-center gap-3">
                           <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
@@ -189,7 +203,13 @@ export function DashboardSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <div className="flex items-center gap-4 px-2 group-data-[collapsible=icon]:justify-center">
-              <Avatar className="h-10 w-10 ring-2 ring-primary/20 shadow-lg">
+              <Avatar 
+                className="h-10 w-10 ring-2 ring-primary/20 shadow-lg cursor-pointer"
+                onClick={() => {
+                  handleNavClick();
+                  router.push('/dashboard/profile');
+                }}
+              >
                 <AvatarImage src={profilePhoto} />
                 <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
               </Avatar>
