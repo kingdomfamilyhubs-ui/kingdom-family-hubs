@@ -1,0 +1,47 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "community-gathering",
+      "description": "A group of diverse people laughing and talking in a community garden.",
+      "imageUrl": "https://picsum.photos/seed/familyhub1/800/600",
+      "imageHint": "community gathering"
+    },
+    {
+      "id": "online-learning",
+      "description": "A person sitting with a laptop and notebook, engaged in an online course.",
+      "imageUrl": "https://picsum.photos/seed/learninghub2/800/600",
+      "imageHint": "online learning"
+    },
+    {
+      "id": "prayer-hands",
+      "description": "Close-up of hands held together in a gesture of prayer or reflection.",
+      "imageUrl": "https://picsum.photos/seed/prayer3/800/600",
+      "imageHint": "prayer hands"
+    },
+    {
+      "id": "meeting-virtual",
+      "description": "A screen showing multiple people in a video conference call.",
+      "imageUrl": "https://picsum.photos/seed/meeting4/800/600",
+      "imageHint": "video conference"
+    },
+    {
+      "id": "family-hub",
+      "description": "A cozy living room setting where a small group of people are meeting.",
+      "imageUrl": "https://picsum.photos/seed/hub5/800/600",
+      "imageHint": "home meeting"
+    },
+    {
+      "id": "avatar-1",
+      "description": "Profile picture of a smiling community member.",
+      "imageUrl": "https://picsum.photos/seed/user1/100/100",
+      "imageHint": "person face"
+    },
+    {
+      "id": "avatar-2",
+      "description": "Profile picture of an administrative coordinator.",
+      "imageUrl": "https://picsum.photos/seed/user2/100/100",
+      "imageHint": "person face"
+    }
+  ]
+}
