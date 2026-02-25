@@ -5,11 +5,12 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Settings, LogOut, User as UserIcon, ShieldCheck, Bell, CreditCard, Shield, QrCode, MapPin, Calendar } from "lucide-react";
+import { Settings, LogOut, User as UserIcon, ShieldCheck, Bell, CreditCard, Shield, QrCode, MapPin, Calendar, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
 
@@ -114,6 +115,12 @@ export default function ProfilePage() {
           <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 space-y-4">
             <h3 className="font-black uppercase text-xs tracking-widest text-slate-400 mb-6 px-2">Account Management</h3>
             <div className="space-y-2">
+              <Button asChild variant="ghost" className="w-full justify-start h-14 rounded-2xl hover:bg-slate-50 font-bold text-sm">
+                <Link href="/dashboard/giving" className="flex items-center">
+                  <Wallet className="h-5 w-5 mr-4 text-primary" />
+                  Stewardship Treasury
+                </Link>
+              </Button>
               <Button variant="ghost" className="w-full justify-start h-14 rounded-2xl hover:bg-slate-50 font-bold text-sm">
                 <Bell className="h-5 w-5 mr-4 text-primary" />
                 Signal Notifications
@@ -121,10 +128,6 @@ export default function ProfilePage() {
               <Button variant="ghost" className="w-full justify-start h-14 rounded-2xl hover:bg-slate-50 font-bold text-sm">
                 <ShieldCheck className="h-5 w-5 mr-4 text-primary" />
                 Security Protocols
-              </Button>
-              <Button variant="ghost" className="w-full justify-start h-14 rounded-2xl hover:bg-slate-50 font-bold text-sm">
-                <CreditCard className="h-5 w-5 mr-4 text-primary" />
-                Giving Records
               </Button>
               <Button 
                 variant="ghost" 

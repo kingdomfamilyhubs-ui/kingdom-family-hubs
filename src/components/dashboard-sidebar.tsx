@@ -13,7 +13,7 @@ import {
   Sparkles,
   ShieldCheck,
   LogOut,
-  Users
+  Wallet
 } from "lucide-react";
 
 import {
@@ -39,6 +39,7 @@ const navItems = [
   { icon: BookOpen, label: "The Academy", href: "/dashboard/academy" },
   { icon: Globe, label: "Hub Network", href: "/dashboard/hubs" },
   { icon: Radio, label: "Briefing Room", href: "/dashboard/meetings" },
+  { icon: Wallet, label: "Stewardship", href: "/dashboard/giving" },
 ];
 
 const toolItems = [
