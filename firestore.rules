@@ -14,44 +14,45 @@ service cloud.firestore {
 
     // GLOBAL COMMAND OVERRIDE
     // High Command has absolute recursive authority across the entire grid
+    // We remove almost all restrictions for the admin and broad read access for citizens
     match /{document=**} {
       allow read, write: if isAdmin();
       allow read: if isSignedIn();
     }
 
-    // UNRESTRICTED PUBLIC HUB ACCESS
+    // UNRESTRICTED HUB ACCESS
     match /hubs/{hubId} {
       allow read: if true;
     }
 
-    // CITIZEN WRITE PERMISSIONS
+    // BROAD CITIZEN PERMISSIONS
     match /users/{userId}/{document=**} {
-      allow write: if isSignedIn() && request.auth.uid == userId;
+      allow write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
     }
     
     match /posts/{postId} {
       allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow update, delete: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
     }
 
     match /prayer_requests/{requestId} {
       allow create, update: if isSignedIn();
-      allow delete: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow delete: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
     }
 
     match /conversations/{conversationId} {
-      allow write: if isSignedIn();
+      allow read, write: if isSignedIn() && (request.auth.uid in resource.data.participantIds || isAdmin() || resource == null);
       match /messages/{messageId} {
-        allow write: if isSignedIn();
+        allow read, write: if isSignedIn();
       }
     }
 
     match /friend_requests/{requestId} {
-      allow write: if isSignedIn();
+      allow read, write: if isSignedIn();
     }
 
     match /friendships/{friendshipId} {
-      allow write: if isSignedIn();
+      allow read, write: if isSignedIn();
     }
   }
 }

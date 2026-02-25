@@ -4,19 +4,19 @@
 
 @layer base {
   :root {
-    --background: 135 33% 94%; /* #EBF5EE */
+    --background: 135 33% 94%; /* #EBF5EE - Soft Welcome Green */
     --foreground: 135 50% 5%;
     --card: 0 0% 100%;
     --card-foreground: 135 50% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 135 50% 10%;
-    --primary: 135 56% 27%; /* #1E6C31 */
+    --primary: 135 56% 27%; /* #1E6C31 - Deep Growth Green */
     --primary-foreground: 0 0% 100%;
     --secondary: 135 33% 90%;
     --secondary-foreground: 135 56% 20%;
     --muted: 135 10% 90%;
     --muted-foreground: 135 15% 45%;
-    --accent: 89 91% 56%; /* #91F52A */
+    --accent: 89 91% 56%; /* #91F52A - Vibrant Energy Green */
     --accent-foreground: 135 56% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;

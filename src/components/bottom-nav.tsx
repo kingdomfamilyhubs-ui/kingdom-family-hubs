@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -18,7 +17,7 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-primary/10 h-20 flex items-center justify-around px-2 z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl bg-white border-t border-primary/10 h-20 flex items-center justify-around px-2 z-50 shadow-[0_-4px_10px_-1px_rgba(0,0,0,0.05)]">
       {tabs.map((tab) => {
         const isActive = pathname === tab.href;
         return (
@@ -40,7 +39,7 @@ export function BottomNav() {
             </div>
             <span
               className={cn(
-                "text-[10px] font-bold tracking-tighter transition-colors duration-200 mt-1",
+                "text-[9px] font-black tracking-widest transition-colors duration-200 mt-1 uppercase",
                 isActive ? "text-primary" : "text-muted-foreground/60"
               )}
             >

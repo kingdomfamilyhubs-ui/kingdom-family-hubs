@@ -89,7 +89,7 @@ export function DashboardSidebar() {
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
-    <Sidebar variant="sidebar" collapsible="icon" className="border-r border-white/5">
+    <Sidebar variant="sidebar" collapsible="offcanvas" className="border-r border-white/5">
       <SidebarHeader className="h-24 flex items-center px-6 bg-sidebar">
         <Link 
           href="/dashboard" 
@@ -99,7 +99,7 @@ export function DashboardSidebar() {
           <div className="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center text-white shadow-xl shadow-primary/20 ring-4 ring-primary/10">
             <Users className="h-6 w-6" />
           </div>
-          <div className="flex flex-col leading-[0.8] group-data-[collapsible=icon]:hidden">
+          <div className="flex flex-col leading-[0.8]">
             <span className="font-headline font-black text-xl italic tracking-tighter text-white uppercase">
               FAMILY HUB
             </span>
@@ -197,7 +197,7 @@ export function DashboardSidebar() {
       <SidebarFooter className="border-t border-white/5 p-6 bg-sidebar">
         <SidebarMenu>
           <SidebarMenuItem>
-            <div className="flex items-center gap-4 px-2 group-data-[collapsible=icon]:justify-center">
+            <div className="flex items-center gap-4 px-2">
               <Avatar 
                 className="h-10 w-10 ring-2 ring-primary/20 shadow-lg cursor-pointer"
                 onClick={() => {
@@ -208,13 +208,13 @@ export function DashboardSidebar() {
                 <AvatarImage src={profilePhoto} />
                 <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
               </Avatar>
-              <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
+              <div className="flex flex-col min-w-0">
                 <span className="text-sm font-black text-white truncate uppercase tracking-tight">{displayName}</span>
                 <span className="text-[9px] font-black tracking-widest text-white/30 truncate uppercase mt-0.5">{profile?.roleId || (isAdmin ? "High Command" : "Citizen")}</span>
               </div>
               <button 
                 onClick={handleLogout} 
-                className="ml-auto p-2.5 hover:bg-white/5 rounded-xl group-data-[collapsible=icon]:hidden transition-colors text-white/20 hover:text-red-500"
+                className="ml-auto p-2.5 hover:bg-white/5 rounded-xl transition-colors text-white/20 hover:text-red-500"
                 title="Terminate Session"
               >
                 <LogOut className="h-4 w-4" />

@@ -55,65 +55,41 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-[#f8fafc]">
+      <div className="flex min-h-screen w-full bg-[#f8fafc] justify-center overflow-x-hidden">
         <DashboardSidebar />
-        <SidebarInset className="flex flex-col">
+        {/* Constrain layout to mobile-like width on desktop for "Mobile Mode" */}
+        <SidebarInset className="flex flex-col w-full max-w-xl bg-white shadow-2xl relative overflow-hidden">
           <header className="flex h-20 items-center justify-between px-4 md:px-8 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)]">
-            <div className="flex items-center gap-2 md:gap-6">
-              <SidebarTrigger className="md:hidden" />
-              
-              <div className="hidden md:flex items-center gap-2">
+            <div className="flex items-center gap-2">
+              <SidebarTrigger />
+              <div className="flex items-center gap-1 ml-2">
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className="h-10 w-10 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-primary transition-all"
+                  className="h-9 w-9 rounded-xl text-slate-400"
                   onClick={() => router.back()}
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="h-10 w-10 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-primary transition-all"
-                  onClick={() => router.forward()}
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </Button>
-              </div>
-
-              <div className="hidden md:flex items-center gap-3 px-4 py-2 rounded-2xl bg-slate-50 border border-slate-100 group transition-all focus-within:ring-2 focus-within:ring-primary/10 focus-within:bg-white focus-within:border-primary/20">
-                <Search className="h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
-                <input 
-                  type="text" 
-                  placeholder="Global Search..." 
-                  className="bg-transparent border-none outline-none text-sm font-medium w-64 placeholder:text-slate-400"
-                />
               </div>
             </div>
 
-            <div className="flex items-center gap-3 md:gap-6">
+            <div className="flex items-center gap-3">
               <NotificationsPopover />
-              
-              <div className="h-8 w-px bg-slate-100 mx-1 md:mx-2" />
-
               <div 
-                className="flex items-center gap-2 md:gap-4 pl-2 md:pl-4 pr-1 py-1 rounded-3xl bg-slate-50 border border-slate-100 cursor-pointer hover:border-primary/20 transition-all group"
+                className="flex items-center gap-2 pl-2 pr-1 py-1 rounded-2xl bg-slate-50 border border-slate-100 cursor-pointer hover:border-primary/20 transition-all group"
                 onClick={() => router.push('/dashboard/profile')}
               >
-                <div className="hidden sm:flex flex-col items-end leading-none">
-                  <span className="text-xs font-black uppercase tracking-tight text-slate-900">{displayName}</span>
-                  <span className="text-[9px] font-black tracking-widest text-primary uppercase mt-1">{profile?.roleId || (user.email === "kingdomfamilyhubs@gmail.com" ? "High Command" : "Sector Lead")}</span>
-                </div>
-                <Avatar className="h-9 w-9 md:h-11 md:w-11 ring-2 md:ring-4 ring-white shadow-md transition-transform group-hover:scale-95">
+                <Avatar className="h-9 w-9 ring-2 ring-white shadow-md">
                   <AvatarImage src={profilePhoto} />
-                  <AvatarFallback className="bg-primary text-white font-black">{displayName[0]?.toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
                 </Avatar>
               </div>
             </div>
           </header>
           
-          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-[#f8fafc] to-white pb-24 md:pb-12">
-            <div className="p-4 md:p-8">
+          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-white to-slate-50/50 pb-24">
+            <div className="p-4 md:p-6">
               {children}
             </div>
           </main>
