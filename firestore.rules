@@ -18,6 +18,7 @@ service cloud.firestore {
     }
 
     // Global Command Override - High Command has full recursive authority
+    // This allows full access and control without interruptions for the Admin
     match /{document=**} {
       allow read, write: if isAdmin();
     }
@@ -32,7 +33,7 @@ service cloud.firestore {
       allow read: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
     }
 
-    // Citizen Profiles - Detailed Path
+    // Citizen Profiles
     match /users/{userId}/profile/UserProfile {
       allow read: if isSignedIn();
       allow create, update: if isOwner(userId) || isAdmin();
@@ -43,7 +44,7 @@ service cloud.firestore {
       allow read, write: if isOwner(userId) || isAdmin();
     }
 
-    // Hub Network - Public access to view, Admin access to manage
+    // Hub Network - Public access to view coordinates as requested
     match /hubs/{hubId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
