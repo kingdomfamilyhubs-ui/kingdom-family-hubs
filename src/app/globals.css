@@ -1,43 +1,37 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 45 20% 98%;
-    --foreground: 162 47% 10%;
+    --background: 225 30% 99%;
+    --foreground: 224 64% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 162 47% 10%;
+    --card-foreground: 224 64% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 162 47% 10%;
-    --primary: 162 94% 13%;
-    --primary-foreground: 45 40% 98%;
-    --secondary: 162 10% 90%;
-    --secondary-foreground: 162 47% 15%;
-    --muted: 162 10% 94%;
-    --muted-foreground: 162 20% 40%;
-    --accent: 45 93% 47%;
-    --accent-foreground: 162 94% 10%;
+    --popover-foreground: 224 64% 10%;
+    --primary: 231 50% 48%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 230 50% 94%;
+    --secondary-foreground: 231 50% 30%;
+    --muted: 225 10% 94%;
+    --muted-foreground: 225 15% 45%;
+    --accent: 231 50% 48%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 162 20% 85%;
-    --input: 162 20% 85%;
-    --ring: 45 93% 47%;
-    --chart-1: 162 94% 13%;
-    --chart-2: 45 93% 47%;
-    --chart-3: 162 30% 40%;
-    --chart-4: 45 70% 40%;
-    --chart-5: 162 50% 60%;
-    --radius: 0.75rem;
-    --sidebar-background: 162 40% 98%;
-    --sidebar-foreground: 162 50% 15%;
-    --sidebar-primary: 162 94% 13%;
-    --sidebar-primary-foreground: 45 40% 98%;
-    --sidebar-accent: 45 93% 92%;
-    --sidebar-accent-foreground: 162 94% 13%;
-    --sidebar-border: 162 20% 92%;
-    --sidebar-ring: 45 93% 47%;
+    --border: 225 20% 90%;
+    --input: 225 20% 90%;
+    --ring: 231 50% 48%;
+    --radius: 2rem;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 224 64% 15%;
+    --sidebar-primary: 231 50% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 230 50% 96%;
+    --sidebar-accent-foreground: 231 50% 48%;
+    --sidebar-border: 225 20% 94%;
+    --sidebar-ring: 231 50% 48%;
   }
 }
 
@@ -49,15 +43,19 @@
     @apply bg-background text-foreground font-body;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline font-bold tracking-tight;
+    @apply font-headline font-black tracking-tighter uppercase;
   }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.5s ease-out;
+  animation: fadeIn 0.6s ease-out;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+.text-gradient {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-[#1a202c] to-[#4355b8];
 }
