@@ -58,8 +58,8 @@ export default function DashboardLayout({
       <div className="flex min-h-screen w-full bg-[#f1f5f9] justify-center overflow-x-hidden p-0 md:p-4">
         <DashboardSidebar />
 
-        {/* MOBILE MODE VIEWPORT: Constrained width, centered, floating feel */}
-        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[3rem] shadow-[0_0_50px_rgba(0,0,0,0.1)] relative overflow-hidden ring-1 ring-slate-200 border-none h-full md:h-[95vh] md:my-auto">
+        {/* MOBILE MODE VIEWPORT: Constrained width, centered portrait view */}
+        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[3.5rem] shadow-[0_0_80px_rgba(0,0,0,0.12)] relative overflow-hidden border-x border-slate-200/50 h-full md:h-[94vh] md:my-auto">
           <header className="flex h-20 items-center justify-between px-6 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)]">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
@@ -89,8 +89,8 @@ export default function DashboardLayout({
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-white to-slate-50/50 pb-24">
-            <div className="p-4 md:p-6">
+          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-white to-slate-50/50 pb-24 scrollbar-hide">
+            <div className="p-4 md:p-6 max-w-full overflow-x-hidden">
               {children}
             </div>
           </main>
