@@ -57,7 +57,7 @@ export default function SignalHub() {
 
   // Guarded query to prevent permission errors before auth is stable
   const conversationsQuery = useMemoFirebase(() => {
-    if (!user || !user.email) return null;
+    if (!user || !user.uid) return null;
     
     // Admins see all conversations for global oversight, Citizens see their own
     if (isAdmin) {
@@ -74,7 +74,7 @@ export default function SignalHub() {
   const { data: conversations, isLoading: chatsLoading } = useCollection(conversationsQuery);
 
   const requestsQuery = useMemoFirebase(() => 
-    user ? query(
+    user?.uid ? query(
       collection(firestore, "friend_requests"),
       where("toUserId", "==", user.uid),
       where("status", "==", "PENDING")
@@ -84,7 +84,7 @@ export default function SignalHub() {
   const { data: friendRequests } = useCollection(requestsQuery);
 
   const friendshipsQuery = useMemoFirebase(() => 
-    user ? query(
+    user?.uid ? query(
       collection(firestore, "friendships"),
       where("userIds", "array-contains", user.uid)
     ) : null,
@@ -93,7 +93,7 @@ export default function SignalHub() {
   const { data: friendships } = useCollection(friendshipsQuery);
 
   const searchUsersQuery = useMemoFirebase(() => {
-    if (!user || !user.email) return null;
+    if (!user?.uid) return null;
     return query(collectionGroup(firestore, "profile"), orderBy("fullName"));
   }, [firestore, user]);
   
@@ -193,7 +193,7 @@ export default function SignalHub() {
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
               <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">Scanning Signal...</p>
             </div>
-          ) : conversations?.length === 0 ? (
+          ) : (conversations || []).length === 0 ? (
             <div className="text-center py-32 bg-white rounded-[4rem] border border-slate-100 shadow-xl">
               <MessageSquare className="h-20 w-20 mx-auto text-slate-100 mb-6" />
               <h3 className="text-4xl font-black uppercase italic text-slate-200">No Signal Found</h3>
@@ -245,11 +245,11 @@ export default function SignalHub() {
         </TabsContent>
 
         <TabsContent value="friends" className="animate-fade-in space-y-10">
-          {friendRequests?.length > 0 && (
+          {(friendRequests || []).length > 0 && (
             <div className="space-y-6">
-              <h3 className="text-xs font-black uppercase tracking-[0.3em] text-primary">Pending Verification ({friendRequests.length})</h3>
+              <h3 className="text-xs font-black uppercase tracking-[0.3em] text-primary">Pending Verification ({friendRequests?.length})</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {friendRequests.map((req) => {
+                {friendRequests?.map((req) => {
                   const sender = allProfiles?.find(p => p.id === req.fromUserId);
                   return (
                     <Card key={req.id} className="rounded-[2rem] border-none shadow-lg bg-slate-900 text-white overflow-hidden relative">
@@ -284,7 +284,7 @@ export default function SignalHub() {
           <div className="space-y-6">
             <h3 className="text-xs font-black uppercase tracking-[0.3em] text-slate-400">Verified Grid</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {friendships?.map((fs) => {
+              {(friendships || []).map((fs) => {
                 const friendId = fs.userIds.find((id: string) => id !== user?.uid);
                 const friend = allProfiles?.find(p => p.id === friendId);
                 if (!friend) return null;
@@ -332,7 +332,7 @@ export default function SignalHub() {
 
         <TabsContent value="search" className="animate-fade-in">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-            {filteredUsers.map((profile) => (
+            {(filteredUsers || []).map((profile) => (
               <Card key={profile.id} className="group rounded-[3.5rem] border-none shadow-2xl bg-[#0b0e14] text-white overflow-hidden hover:scale-[1.02] transition-all">
                 <div className="aspect-[4/3] relative">
                   <img src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/800/600`} className="w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-[10s]" />

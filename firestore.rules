@@ -27,7 +27,7 @@ service cloud.firestore {
     }
 
     // CITIZEN DOSSIERS
-    // Synchronized broad-sector scan permissions for registries
+    // All signed-in citizens can view profiles for registry and search
     match /{path=**}/profile/{profileId} {
       allow read: if isSignedIn();
     }
@@ -53,9 +53,9 @@ service cloud.firestore {
 
     // COMMUNICATION GRID
     match /conversations/{conversationId} {
-      allow read: if isSignedIn() && (request.auth.uid in resource.data.participantIds || isAdmin());
+      allow read: if isSignedIn() && (isAdmin() || request.auth.uid in resource.data.participantIds);
       allow create: if isSignedIn();
-      allow update: if isSignedIn() && (request.auth.uid in resource.data.participantIds || isAdmin());
+      allow update: if isSignedIn() && (isAdmin() || request.auth.uid in resource.data.participantIds);
 
       match /messages/{messageId} {
         allow read, create: if isSignedIn();
