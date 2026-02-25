@@ -7,22 +7,22 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       {/* Navigation */}
-      <nav className="flex items-center justify-between px-6 py-4 max-w-7xl mx-auto w-full">
-        <div className="flex items-center gap-2">
-          <div className="bg-primary p-2 rounded-lg">
+      <nav className="flex items-center justify-between px-6 py-6 max-w-7xl mx-auto w-full">
+        <div className="flex items-center gap-4">
+          <div className="bg-primary p-2.5 rounded-[1.2rem] shadow-lg shadow-primary/20">
             <Users className="h-6 w-6 text-white" />
           </div>
-          <div className="flex flex-col leading-none">
-            <span className="font-headline text-xl tracking-tighter">FAMILY HUB</span>
-            <span className="text-[10px] font-bold tracking-[0.2em] text-primary uppercase">The Mandate</span>
+          <div className="flex flex-col leading-[0.85]">
+            <span className="font-headline text-2xl italic tracking-tighter text-[#1e293b] uppercase">FAMILY HUB</span>
+            <span className="text-[10px] font-black tracking-[0.3em] text-primary uppercase mt-1">THE MANDATE</span>
           </div>
         </div>
-        <div className="flex items-center gap-6">
-          <Link href="/login" className="text-sm font-bold tracking-widest uppercase hover:text-primary transition-colors">
+        <div className="flex items-center gap-8">
+          <Link href="/login" className="text-[11px] font-black tracking-widest uppercase hover:text-primary transition-colors text-slate-500">
             Login
           </Link>
-          <Button asChild className="rounded-full bg-primary hover:bg-primary/90 px-8 h-10 uppercase tracking-widest font-bold text-xs shadow-lg shadow-primary/20">
-            <Link href="/login">Join</Link>
+          <Button asChild className="rounded-full bg-primary hover:bg-primary/90 px-8 h-12 uppercase tracking-widest font-black text-xs shadow-xl shadow-primary/20">
+            <Link href="/login">Join the network</Link>
           </Button>
         </div>
       </nav>
@@ -40,13 +40,13 @@ export default function LandingPage() {
 
             {/* Headline */}
             <div className="space-y-0">
-              <h1 className="text-6xl md:text-8xl leading-[0.85] text-[#1a202c]">
+              <h1 className="text-6xl md:text-9xl leading-[0.85] text-[#1a202c]">
                 Your First
               </h1>
-              <h1 className="text-6xl md:text-8xl leading-[0.85] italic text-primary">
+              <h1 className="text-6xl md:text-9xl leading-[0.85] italic text-primary">
                 Ministry
               </h1>
-              <h1 className="text-6xl md:text-8xl leading-[0.85] text-[#d1d5db]">
+              <h1 className="text-6xl md:text-9xl leading-[0.85] text-[#d1d5db]">
                 Before Another
               </h1>
             </div>
@@ -62,14 +62,14 @@ export default function LandingPage() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col w-full max-w-md mx-auto gap-4 animate-fade-in" style={{ animationDelay: '0.2s' }}>
-            <Button asChild className="h-14 rounded-full bg-primary hover:bg-primary/90 text-lg font-bold uppercase tracking-widest shadow-xl shadow-primary/30">
+            <Button asChild className="h-16 rounded-full bg-primary hover:bg-primary/90 text-lg font-bold uppercase tracking-widest shadow-xl shadow-primary/30">
               <Link href="/login" className="flex items-center justify-center gap-2">
                 Join the Vision
                 <ArrowRight className="h-5 w-5" />
               </Link>
             </Button>
             
-            <Button asChild variant="outline" className="h-14 rounded-full border-muted bg-[#f8fafc] text-muted-foreground text-lg font-bold uppercase tracking-widest hover:bg-muted/50">
+            <Button asChild variant="outline" className="h-16 rounded-full border-slate-200 bg-white text-slate-500 text-lg font-bold uppercase tracking-widest hover:bg-slate-50">
               <Link href="/login">
                 Citizen Login
               </Link>

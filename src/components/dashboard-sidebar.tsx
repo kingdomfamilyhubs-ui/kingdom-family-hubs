@@ -14,7 +14,8 @@ import {
   ShieldCheck,
   LogOut,
   Wallet,
-  Settings
+  Settings,
+  Users
 } from "lucide-react";
 
 import {
@@ -72,15 +73,15 @@ export function DashboardSidebar() {
     <Sidebar variant="sidebar" collapsible="icon">
       <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/10 bg-sidebar">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white font-black text-2xl shadow-lg shadow-primary/20">
-            K
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
+            <Users className="h-6 w-6" />
           </div>
-          <div className="flex flex-col leading-none group-data-[collapsible=icon]:hidden">
-            <span className="font-headline font-black text-lg tracking-tighter text-white uppercase">
-              Kingdom Hub
+          <div className="flex flex-col leading-[0.85] group-data-[collapsible=icon]:hidden">
+            <span className="font-headline font-black text-lg italic tracking-tighter text-white uppercase">
+              FAMILY HUB
             </span>
             <span className="text-[8px] font-black tracking-[0.3em] text-primary uppercase">
-              The Mandate
+              THE MANDATE
             </span>
           </div>
         </div>
