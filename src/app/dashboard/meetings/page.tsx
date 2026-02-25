@@ -54,6 +54,20 @@ export default function MeetingsPage() {
     router.push(`/dashboard/meetings/${meetingId}`);
   };
 
+  const handleSignalSupport = () => {
+    toast({
+      title: "Support Signal Dispatched",
+      description: "The Sector Lead has been notified. Tactical support is incoming.",
+    });
+  };
+
+  const handleScheduleBriefing = () => {
+    toast({
+      title: "Scheduling Protocol Initiated",
+      description: "Requesting slot from High Command... Status: Pending.",
+    });
+  };
+
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-10 animate-fade-in">
       <div className="lg:col-span-8 space-y-12">
@@ -66,7 +80,10 @@ export default function MeetingsPage() {
             <h2 className="text-5xl md:text-8xl font-black italic uppercase leading-none">The Briefing Room</h2>
             <p className="text-muted-foreground text-lg md:text-xl font-medium">Coordinate with global Hub leaders and receive strategic updates.</p>
           </div>
-          <Button className="bg-primary text-white h-16 px-12 rounded-full font-black uppercase tracking-widest text-xs shadow-2xl shadow-primary/30 hidden md:flex">
+          <Button 
+            onClick={handleScheduleBriefing}
+            className="bg-primary text-white h-16 px-12 rounded-full font-black uppercase tracking-widest text-xs shadow-2xl shadow-primary/30 hidden md:flex"
+          >
             <Plus className="h-5 w-5 mr-2" />
             Schedule Briefing
           </Button>
@@ -161,7 +178,10 @@ export default function MeetingsPage() {
             <p className="text-slate-400 text-xl font-medium leading-relaxed italic">
               "Encountering interference or need to reschedule a briefing? Contact your Sector Lead immediately."
             </p>
-            <Button className="w-full h-16 rounded-full bg-white text-black font-black uppercase tracking-widest text-xs shadow-xl shadow-white/5 transition-all">
+            <Button 
+              onClick={handleSignalSupport}
+              className="w-full h-16 rounded-full bg-white text-black font-black uppercase tracking-widest text-xs shadow-xl shadow-white/5 transition-all"
+            >
               Signal Support
             </Button>
           </CardContent>
