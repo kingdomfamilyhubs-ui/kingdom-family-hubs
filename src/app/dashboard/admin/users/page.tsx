@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -23,9 +22,9 @@ import {
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, MoreHorizontal, Shield, User, Clock, CheckCircle, AlertTriangle, Lock, UserPlus, Trash2, Ban } from "lucide-react";
+import { Search, MoreHorizontal, Shield, User, Clock, CheckCircle2, AlertTriangle, Lock, UserPlus, Trash2, Ban } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collectionGroup, doc, deleteDoc, updateDoc, query, where } from "firebase/firestore";
+import { collectionGroup, doc, deleteDoc, updateDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 
@@ -38,8 +37,6 @@ export default function UserManagement() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Using collectionGroup to find all UserProfile docs regardless of which user they belong to
-  // This requires a Firestore index, but for the prototype we use it as the primary way to list citizens
   const profilesQuery = useMemoFirebase(() => collectionGroup(firestore, "profile"), [firestore]);
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
@@ -90,15 +87,14 @@ export default function UserManagement() {
   };
 
   const filteredUsers = (profiles || []).filter(p => 
-    p.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     p.username?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "Active": return <Badge className="bg-green-500/10 text-green-600 hover:bg-green-500/20 border-none"><CheckCircle className="h-3 w-3 mr-1" /> Active</Badge>;
+      case "Active": return <Badge className="bg-green-500/10 text-green-600 hover:bg-green-500/20 border-none"><CheckCircle2 className="h-3 w-3 mr-1" /> Active</Badge>;
       case "Pending": return <Badge className="bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20 border-none"><Clock className="h-3 w-3 mr-1" /> Pending</Badge>;
       case "Suspended": return <Badge className="bg-red-500/10 text-red-600 hover:bg-red-500/20 border-none"><Ban className="h-3 w-3 mr-1" /> Suspended</Badge>;
       default: return <Badge variant="outline">{status}</Badge>;
@@ -145,10 +141,10 @@ export default function UserManagement() {
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10 ring-2 ring-primary/10">
                       <AvatarImage src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/100/100`} />
-                      <AvatarFallback>{profile.username?.[0] || profile.email?.[0]}</AvatarFallback>
+                      <AvatarFallback>{profile.username?.[0] || profile.fullName?.[0] || profile.email?.[0]}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col">
-                      <span className="font-bold text-sm">{profile.firstName} {profile.lastName}</span>
+                      <span className="font-bold text-sm">{profile.fullName}</span>
                       <span className="text-[10px] text-muted-foreground font-medium">{profile.email}</span>
                     </div>
                   </div>
@@ -183,7 +179,7 @@ export default function UserManagement() {
                       <DropdownMenuSeparator />
                       <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-3">Status Protocols</DropdownMenuLabel>
                       <DropdownMenuItem className="text-green-600 rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateStatus(profile.id, "Active")}>
-                        <CheckCircle className="h-3 w-3 mr-2" /> Activate Signal
+                        <CheckCircle2 className="h-3 w-3 mr-2" /> Activate Signal
                       </DropdownMenuItem>
                       <DropdownMenuItem className="text-red-600 rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateStatus(profile.id, "Suspended")}>
                         <Ban className="h-3 w-3 mr-2" /> Suspend Access
