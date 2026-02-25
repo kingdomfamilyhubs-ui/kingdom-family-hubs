@@ -15,7 +15,9 @@ import {
   LogOut,
   Wallet,
   Settings,
-  Users
+  Users,
+  MessageCircle,
+  PhoneCall
 } from "lucide-react";
 
 import {
@@ -38,6 +40,7 @@ import { doc } from "firebase/firestore";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Citizen Feed", href: "/dashboard" },
+  { icon: MessageCircle, label: "Signal Hub", href: "/dashboard/communications" },
   { icon: Shield, label: "The War Room", href: "/dashboard/prayer-wall" },
   { icon: BookOpen, label: "The Academy", href: "/dashboard/academy" },
   { icon: Globe, label: "Hub Network", href: "/dashboard/hubs" },
@@ -74,16 +77,16 @@ export function DashboardSidebar() {
   const handleLogout = async () => {
     if (!auth) return;
     await signOut(auth);
-    router.push("/login");
+    router.push("/");
   };
 
-  const displayName = profile?.username || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+  const displayName = profile?.username || profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" className="border-r border-white/5">
       <SidebarHeader className="h-24 flex items-center px-6 bg-sidebar">
-        <div className="flex items-center gap-4 transition-all duration-300">
+        <Link href="/dashboard" className="flex items-center gap-4 transition-all duration-300 hover:opacity-80">
           <div className="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center text-white shadow-xl shadow-primary/20 ring-4 ring-primary/10">
             <Users className="h-6 w-6" />
           </div>
@@ -95,7 +98,7 @@ export function DashboardSidebar() {
               THE MANDATE
             </span>
           </div>
-        </div>
+        </Link>
       </SidebarHeader>
 
       <SidebarContent className="px-4 pt-6 bg-sidebar">

@@ -1,15 +1,7 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * Kingdom Family Hub - Security Rules
-     *
-     * CORE PHILOSOPHY:
-     * Strict authorization based on verified identity and document ownership.
-     */
-
-    // --- Helper Functions ---
 
     function isSignedIn() {
       return request.auth != null;
@@ -26,92 +18,60 @@ service cloud.firestore {
       );
     }
 
-    function isCourseCreator() {
-      return isSignedIn() && (isAdmin() || exists(/databases/$(database)/documents/system_course_creators/$(request.auth.uid)));
-    }
-
-    // --- Rules ---
-
-    /**
-     * @description Rules for user profiles.
-     * Citizens can manage their own nested dossier.
-     */
     match /users/{userId}/profile/UserProfile {
-      allow get: if isSignedIn();
+      allow read: if isSignedIn();
       allow create, update: if isOwner(userId) || isAdmin();
-      allow delete: if isAdmin();
     }
 
-    /**
-     * @description Collection group rule for global profile scanning by Admin Registry.
-     */
-    match /{path=**}/profile/{profileId} {
-      allow list: if isAdmin();
-      allow get: if isSignedIn();
-    }
-
-    /**
-     * @description Rules for user notifications.
-     * Allows users to read and manage their own notification signals.
-     */
     match /users/{userId}/notifications/{notificationId} {
       allow read, write: if isOwner(userId) || isAdmin();
     }
 
-    match /system_admins/{userId} {
-      allow get: if isSignedIn();
-      allow list, create, update, delete: if isAdmin();
+    match /friend_requests/{requestId} {
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId);
+      allow create: if isSignedIn() && request.auth.uid == request.resource.data.fromUserId;
+      allow update, delete: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId);
     }
 
-    match /system_course_creators/{userId} {
-      allow get: if isSignedIn();
-      allow list, create, update, delete: if isAdmin();
+    match /friendships/{friendshipId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.userIds;
+      allow create: if isSignedIn();
+      allow delete: if isSignedIn() && request.auth.uid in resource.data.userIds;
+    }
+
+    match /conversations/{conversationId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+
+      match /messages/{messageId} {
+        allow read, create: if isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds;
+      }
+    }
+
+    match /call_signals/{callId} {
+      allow read, create, update, delete: if isSignedIn() && (request.auth.uid == resource.data.hostId || request.auth.uid == resource.data.participantId || request.auth.uid == request.resource.data.hostId || request.auth.uid == request.resource.data.participantId);
     }
 
     match /posts/{postId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
       allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-
-      match /likes/{likeId} {
-        allow get, list: if isSignedIn();
-        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-      }
-    }
-
-    match /prayerPraiseItems/{prayerPraiseItemId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-
-      match /supports/{prayerSupportId} {
-        allow get, list: if isSignedIn();
-        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-      }
     }
 
     match /courses/{courseId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if isCourseCreator();
-
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
       match /lessons/{lessonId} {
-        allow get, list: if isSignedIn();
-        allow create, update, delete: if isCourseCreator();
+        allow read: if isSignedIn();
+        allow write: if isAdmin();
       }
     }
 
     match /hubs/{hubId} {
-      allow get, list: if isSignedIn();
+      allow read: if isSignedIn();
       allow create: if isSignedIn();
       allow update, delete: if isAdmin();
-    }
-
-    match /meetings/{meetingId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.hostUserId == request.auth.uid;
-      allow update, delete: if isSignedIn() && (request.resource.data.hostUserId == request.auth.uid || isAdmin());
     }
   }
 }
