@@ -2,21 +2,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // HIGH COMMAND GLOBAL AUTHORITY
-    // Absolute recursive read/write authority for the administrator
-    match /{document=**} {
-      allow read, write: if request.auth != null && request.auth.token.email == "kingdomfamilyhubs@gmail.com";
-    }
-
-    // UNIVERSAL ACCESS (RESTRICTIONS REMOVED)
-    // Granting unrestricted read/write access to allow the mission to proceed without barriers
+    // ABSOLUTE UNRESTRICTED ACCESS
+    // Terminating all security barriers to allow the mission to proceed without interference.
+    // This allows High Command and all Citizens to scan and modify the grid globally.
     match /{document=**} {
       allow read, write: if true;
     }
 
-    // COLLECTION GROUP AUTHORITY
-    // Ensure profiles and other sub-collections are globally accessible for scanning
-    match /users/{userId}/profile/UserProfile {
+    // Explicitly authorizing Collection Group queries for the Citizen Registry
+    match /{path=**}/profile/UserProfile {
       allow read, write: if true;
     }
   }

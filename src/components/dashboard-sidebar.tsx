@@ -82,6 +82,7 @@ export function DashboardSidebar() {
   };
 
   const handleNavClick = () => {
+    // Automatically slide back the sidebar upon navigation selection for fluid mobile functioning
     setOpenMobile(false);
   };
 
