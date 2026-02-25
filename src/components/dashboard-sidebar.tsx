@@ -192,7 +192,7 @@ export function DashboardSidebar() {
               </Avatar>
               <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
                 <span className="text-sm font-black text-white truncate uppercase tracking-tight">{displayName}</span>
-                <span className="text-[9px] font-black tracking-widest text-white/30 truncate uppercase mt-0.5">{profile?.roleId || "Citizen Level 10"}</span>
+                <span className="text-[9px] font-black tracking-widest text-white/30 truncate uppercase mt-0.5">{profile?.roleId || (isAdmin ? "High Command" : "Citizen Level 10")}</span>
               </div>
               <button 
                 onClick={handleLogout} 

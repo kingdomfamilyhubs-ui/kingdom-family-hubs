@@ -82,7 +82,7 @@ export default function DashboardLayout({
               >
                 <div className="flex flex-col items-end leading-none">
                   <span className="text-xs font-black uppercase tracking-tight text-slate-900">{displayName}</span>
-                  <span className="text-[9px] font-black tracking-widest text-primary uppercase mt-1">{profile?.roleId || "Sector Lead"}</span>
+                  <span className="text-[9px] font-black tracking-widest text-primary uppercase mt-1">{profile?.roleId || (user.email === "kingdomfamilyhubs@gmail.com" ? "High Command" : "Sector Lead")}</span>
                 </div>
                 <Avatar className="h-11 w-11 ring-4 ring-white shadow-md transition-transform group-hover:scale-95">
                   <AvatarImage src={profilePhoto} />
