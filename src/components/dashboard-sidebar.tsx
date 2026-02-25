@@ -13,7 +13,8 @@ import {
   Sparkles,
   ShieldCheck,
   LogOut,
-  Wallet
+  Wallet,
+  Settings
 } from "lucide-react";
 
 import {
@@ -47,7 +48,8 @@ const toolItems = [
 ];
 
 const adminItems = [
-  { icon: ShieldCheck, label: "Command Center", href: "/dashboard/admin/users" },
+  { icon: ShieldCheck, label: "Citizen Registry", href: "/dashboard/admin/users" },
+  { icon: Settings, label: "Module Command", href: "/dashboard/admin/academy" },
 ];
 
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
