@@ -26,9 +26,10 @@ service cloud.firestore {
     }
 
     // CITIZEN NETWORK ACCESS
-    // Remove read restrictions for authenticated citizens to enable seamless synchronization
-    match /{path=**}/profile/{profileId} {
+    // Authorized citizens have unrestricted read access to synchronization sectors
+    match /users/{userId}/profile/UserProfile {
       allow read: if isSignedIn();
+      allow write: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
     }
     
     match /users/{userId}/{document=**} {
@@ -74,6 +75,11 @@ service cloud.firestore {
 
     match /friendships/{friendshipId} {
       allow read, write: if isSignedIn();
+    }
+    
+    // Support for collectionGroup queries
+    match /{path=**}/profile/{profileId} {
+      allow read: if isSignedIn();
     }
   }
 }

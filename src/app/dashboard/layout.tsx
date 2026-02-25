@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -18,7 +17,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isLoading: isAuthLoading } = useUser();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
 
@@ -29,12 +28,12 @@ export default function DashboardLayout({
   const { data: profile } = useDoc(profileRef);
 
   useEffect(() => {
-    if (!isAuthLoading && !user) {
+    if (!isUserLoading && !user) {
       router.push("/login");
     }
-  }, [user, isAuthLoading, router]);
+  }, [user, isUserLoading, router]);
 
-  if (isAuthLoading) {
+  if (isUserLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0b0e14]">
         <div className="flex flex-col items-center gap-4">
@@ -59,8 +58,8 @@ export default function DashboardLayout({
       <div className="flex min-h-screen w-full bg-[#f8fafc]">
         <DashboardSidebar />
         <SidebarInset className="flex flex-col">
-          <header className="flex h-20 items-center justify-between px-8 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)]">
-            <div className="flex items-center gap-6">
+          <header className="flex h-20 items-center justify-between px-4 md:px-8 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)]">
+            <div className="flex items-center gap-2 md:gap-6">
               <SidebarTrigger className="md:hidden" />
               
               <div className="hidden md:flex items-center gap-2">
@@ -92,20 +91,20 @@ export default function DashboardLayout({
               </div>
             </div>
 
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-3 md:gap-6">
               <NotificationsPopover />
               
-              <div className="h-8 w-px bg-slate-100 mx-2" />
+              <div className="h-8 w-px bg-slate-100 mx-1 md:mx-2" />
 
               <div 
-                className="flex items-center gap-4 pl-4 pr-1 py-1 rounded-3xl bg-slate-50 border border-slate-100 cursor-pointer hover:border-primary/20 transition-all group"
+                className="flex items-center gap-2 md:gap-4 pl-2 md:pl-4 pr-1 py-1 rounded-3xl bg-slate-50 border border-slate-100 cursor-pointer hover:border-primary/20 transition-all group"
                 onClick={() => router.push('/dashboard/profile')}
               >
-                <div className="flex flex-col items-end leading-none">
+                <div className="hidden sm:flex flex-col items-end leading-none">
                   <span className="text-xs font-black uppercase tracking-tight text-slate-900">{displayName}</span>
                   <span className="text-[9px] font-black tracking-widest text-primary uppercase mt-1">{profile?.roleId || (user.email === "kingdomfamilyhubs@gmail.com" ? "High Command" : "Sector Lead")}</span>
                 </div>
-                <Avatar className="h-11 w-11 ring-4 ring-white shadow-md transition-transform group-hover:scale-95">
+                <Avatar className="h-9 w-9 md:h-11 md:w-11 ring-2 md:ring-4 ring-white shadow-md transition-transform group-hover:scale-95">
                   <AvatarImage src={profilePhoto} />
                   <AvatarFallback className="bg-primary text-white font-black">{displayName[0]?.toUpperCase()}</AvatarFallback>
                 </Avatar>
