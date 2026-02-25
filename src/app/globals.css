@@ -1,38 +1,37 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 224 64% 10%;
+    --background: 135 33% 94%; /* #EBF5EE */
+    --foreground: 135 50% 5%;
     --card: 0 0% 100%;
-    --card-foreground: 224 64% 10%;
+    --card-foreground: 135 50% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 64% 10%;
-    --primary: 231 50% 48%;
+    --popover-foreground: 135 50% 10%;
+    --primary: 135 56% 27%; /* #1E6C31 */
     --primary-foreground: 0 0% 100%;
-    --secondary: 230 50% 94%;
-    --secondary-foreground: 231 50% 30%;
-    --muted: 225 10% 94%;
-    --muted-foreground: 225 15% 45%;
-    --accent: 231 50% 48%;
-    --accent-foreground: 0 0% 100%;
+    --secondary: 135 33% 90%;
+    --secondary-foreground: 135 56% 20%;
+    --muted: 135 10% 90%;
+    --muted-foreground: 135 15% 45%;
+    --accent: 89 91% 56%; /* #91F52A */
+    --accent-foreground: 135 56% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 225 20% 90%;
-    --input: 225 20% 90%;
-    --ring: 231 50% 48%;
+    --border: 135 20% 85%;
+    --input: 135 20% 85%;
+    --ring: 135 56% 27%;
     --radius: 1.5rem;
-    --sidebar-background: 224 64% 10%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 231 50% 48%;
+    --sidebar-background: 135 56% 5%;
+    --sidebar-foreground: 135 33% 94%;
+    --sidebar-primary: 135 56% 27%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 231 50% 15%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 231 50% 15%;
-    --sidebar-ring: 231 50% 48%;
+    --sidebar-accent: 135 56% 15%;
+    --sidebar-accent-foreground: 135 33% 94%;
+    --sidebar-border: 135 56% 15%;
+    --sidebar-ring: 135 56% 27%;
   }
 }
 

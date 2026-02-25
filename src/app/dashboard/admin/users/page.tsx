@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -23,7 +22,7 @@ import {
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, MoreHorizontal, Shield, User, Clock, CheckCircle2, AlertTriangle, Lock, UserPlus, Trash2, Ban } from "lucide-react";
+import { Search, MoreHorizontal, Shield, User, Clock, CheckCircle2, Ban, Lock, Trash2 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collectionGroup, doc, deleteDoc, updateDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
@@ -32,7 +31,7 @@ import { useMemoFirebase } from "@/firebase/provider";
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
 
 export default function UserManagement() {
-  const { user: currentUser, isLoading: authLoading } = useUser();
+  const { user: currentUser, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
@@ -46,12 +45,12 @@ export default function UserManagement() {
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
   useEffect(() => {
-    if (!authLoading && currentUser?.email !== ADMIN_EMAIL) {
+    if (!isUserLoading && currentUser?.email !== ADMIN_EMAIL) {
       router.push("/dashboard");
     }
-  }, [currentUser, authLoading, router]);
+  }, [currentUser, isUserLoading, router]);
 
-  if (authLoading || currentUser?.email !== ADMIN_EMAIL) {
+  if (isUserLoading || currentUser?.email !== ADMIN_EMAIL) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4 animate-fade-in">
         <Lock className="h-12 w-12 text-primary opacity-20" />
