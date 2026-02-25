@@ -14,35 +14,30 @@ service cloud.firestore {
     }
 
     // GLOBAL COMMAND OVERRIDE
-    // High Command has full recursive authority across the entire grid
+    // High Command has absolute recursive authority across the entire grid
     match /{allPaths=**} {
       allow read, write: if isAdmin();
     }
 
-    // SUPPORT FOR COLLECTION GROUP QUERIES
-    // Critical for the Citizen Registry, Signal Hub, and Hub Member lists.
+    // PUBLIC HUB REGISTRY
+    // Any citizen or guest can view coordinates; Admin only establishment
+    match /hubs/{hubId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // CITIZEN DOSSIERS
+    // Synchronized broad-sector scan permissions for registries
     match /{path=**}/profile/{profileId} {
       allow read: if isSignedIn();
     }
-    
-    match /{path=**}/notifications/{notificationId} {
-      allow read: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
-    }
 
-    // HUB NETWORK
-    // Public access to view coordinates; administration restricted to High Command
-    match /hubs/{hubId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-
-    // CITIZEN DOSSIERS & PROGRESS
     match /users/{userId}/{document=**} {
       allow read: if isSignedIn();
       allow write: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
     }
 
-    // CONTENT & INTELLIGENCE (Feed & War Room)
+    // TACTICAL INTELLIGENCE (Feed & War Room)
     match /posts/{postId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
@@ -56,7 +51,7 @@ service cloud.firestore {
       allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
-    // COMMUNICATIONS GRID (Encrypted Signal)
+    // COMMUNICATION GRID
     match /conversations/{conversationId} {
       allow read: if isSignedIn() && (request.auth.uid in resource.data.participantIds || isAdmin());
       allow create: if isSignedIn();
@@ -79,7 +74,7 @@ service cloud.firestore {
       allow delete: if isSignedIn() && (request.auth.uid in resource.data.userIds || isAdmin());
     }
 
-    // ACADEMY
+    // THE ACADEMY
     match /courses/{courseId} {
       allow read: if isSignedIn();
       allow write: if isAdmin();

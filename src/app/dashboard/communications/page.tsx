@@ -55,9 +55,9 @@ export default function SignalHub() {
 
   const isAdmin = user?.email === ADMIN_EMAIL;
 
-  // Guarded query to prevent list permission errors before auth is stable
+  // Guarded query to prevent permission errors before auth is stable
   const conversationsQuery = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user || !user.email) return null;
     
     // Admins see all conversations for global oversight, Citizens see their own
     if (isAdmin) {
@@ -93,7 +93,7 @@ export default function SignalHub() {
   const { data: friendships } = useCollection(friendshipsQuery);
 
   const searchUsersQuery = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user || !user.email) return null;
     return query(collectionGroup(firestore, "profile"), orderBy("fullName"));
   }, [firestore, user]);
   
