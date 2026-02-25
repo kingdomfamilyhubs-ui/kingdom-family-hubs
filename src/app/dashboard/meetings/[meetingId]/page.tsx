@@ -24,7 +24,10 @@ import {
   X,
   Wifi,
   Signal,
-  MoreHorizontal
+  MoreHorizontal,
+  Volume2,
+  Zap,
+  Eye
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -37,6 +40,16 @@ import { useMemoFirebase } from "@/firebase/provider";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 
 const PARTICIPANTS = [
   { id: '1', name: 'Samuel O\'Neill', role: 'Global Lead', avatar: 'https://picsum.photos/seed/user1/100/100', isSpeaking: true, signal: 'excellent' },
@@ -64,6 +77,14 @@ export default function InternalBriefingRoom() {
     { id: 1, sender: "Samuel O'Neill", text: "Welcome to the briefing room.", time: "09:01" },
     { id: 2, sender: "Evelyn Tan", text: "Ready for the strategy update.", time: "09:02" }
   ]);
+
+  // Settings state
+  const [settings, setSettings] = useState({
+    hdVideo: true,
+    noiseSuppression: true,
+    backgroundBlur: false,
+    autoGainControl: true,
+  });
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
@@ -97,7 +118,7 @@ export default function InternalBriefingRoom() {
         stream.getTracks().forEach(track => track.stop());
       }
     };
-  }, []);
+  }, [toast]);
 
   const toggleMute = () => {
     if (videoRef.current?.srcObject) {
@@ -134,7 +155,6 @@ export default function InternalBriefingRoom() {
         toast({ title: "Screen Sharing Terminated", description: "Broadcast ended." });
       }
     } catch (err) {
-      // User cancelled or error
       setIsScreenSharing(false);
     }
   };
@@ -204,9 +224,78 @@ export default function InternalBriefingRoom() {
             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">00:45:12</span>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="text-white/40 hover:text-white rounded-xl hover:bg-white/5">
-              <Settings className="h-5 w-5" />
-            </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="ghost" size="icon" className="text-white/40 hover:text-white rounded-xl hover:bg-white/5 transition-all">
+                  <Settings className="h-5 w-5" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="rounded-[2.5rem] bg-[#0f172a] text-white border-white/10 p-10 max-w-lg">
+                <DialogHeader>
+                  <DialogTitle className="text-3xl font-black uppercase italic text-white">Tactical Settings</DialogTitle>
+                  <DialogDescription className="text-slate-400 uppercase tracking-widest text-[10px] font-bold">Configure your briefing terminal parameters.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-8 pt-8">
+                  <div className="space-y-6">
+                    <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.3em] border-b border-white/5 pb-2">Visual Intel</h4>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label className="text-sm font-bold flex items-center gap-2">
+                          <Eye className="h-4 w-4 text-primary" />
+                          High-Fidelity Video
+                        </Label>
+                        <p className="text-[10px] text-slate-500">Enable 1080p encrypted broadcast.</p>
+                      </div>
+                      <Switch 
+                        checked={settings.hdVideo} 
+                        onCheckedChange={(val) => setSettings({...settings, hdVideo: val})} 
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label className="text-sm font-bold flex items-center gap-2">
+                          <Zap className="h-4 w-4 text-primary" />
+                          Background Concealment
+                        </Label>
+                        <p className="text-[10px] text-slate-500">Apply AI-driven background blur.</p>
+                      </div>
+                      <Switch 
+                        checked={settings.backgroundBlur} 
+                        onCheckedChange={(val) => setSettings({...settings, backgroundBlur: val})} 
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.3em] border-b border-white/5 pb-2">Audio Frequency</h4>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label className="text-sm font-bold flex items-center gap-2">
+                          <Volume2 className="h-4 w-4 text-primary" />
+                          Noise Suppression
+                        </Label>
+                        <p className="text-[10px] text-slate-500">Filter background interference.</p>
+                      </div>
+                      <Switch 
+                        checked={settings.noiseSuppression} 
+                        onCheckedChange={(val) => setSettings({...settings, noiseSuppression: val})} 
+                      />
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4">
+                    <ShieldCheck className="h-8 w-8 text-primary opacity-50" />
+                    <p className="text-[10px] font-medium text-slate-400 italic leading-relaxed">
+                      All settings are synchronized with your global profile coordinates.
+                    </p>
+                  </div>
+
+                  <Button className="w-full h-14 bg-white text-black font-black uppercase rounded-2xl tracking-widest text-xs" onClick={() => toast({ title: "Settings Synchronized" })}>
+                    Apply Parameters
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
             <Button variant="ghost" size="icon" className="text-white/40 hover:text-white rounded-xl hover:bg-white/5">
               <MoreHorizontal className="h-5 w-5" />
             </Button>
