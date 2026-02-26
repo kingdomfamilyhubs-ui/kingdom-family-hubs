@@ -55,9 +55,8 @@ export default function SignalHub() {
 
   const isAdmin = user?.email === ADMIN_EMAIL;
 
-  // REMOVED ALL RESTRICTIONS: Accessing signals across the entire grid
+  // Total unrestricted access for coordination across the entire grid
   const conversationsQuery = useMemoFirebase(() => {
-    // Total unrestricted access for coordination
     if (!user) return null;
     return query(
       collection(firestore, "conversations"),
@@ -190,8 +189,9 @@ export default function SignalHub() {
           ) : (
             <div className="space-y-4">
               {conversations?.map((convo) => {
-                const friendId = convo.participantIds?.find((id: string) => id !== user?.uid);
-                const friendProfile = allProfiles?.find(p => p.id === friendId);
+                const participantIds = Array.isArray(convo.participantIds) ? convo.participantIds : [];
+                const friendId = participantIds.find((id: string) => id !== user?.uid);
+                const friendProfile = Array.isArray(allProfiles) ? allProfiles.find(p => p.id === friendId) : null;
                 
                 return (
                   <Card 
@@ -230,8 +230,9 @@ export default function SignalHub() {
         <TabsContent value="friends" className="animate-fade-in space-y-8">
           <div className="grid grid-cols-1 gap-4">
             {(friendships || []).map((fs) => {
-              const friendId = fs.userIds.find((id: string) => id !== user?.uid);
-              const friend = allProfiles?.find(p => p.id === friendId);
+              const participantIds = Array.isArray(fs.userIds) ? fs.userIds : [];
+              const friendId = participantIds.find((id: string) => id !== user?.uid);
+              const friend = Array.isArray(allProfiles) ? allProfiles.find(p => p.id === friendId) : null;
               if (!friend) return null;
 
               return (

@@ -3,8 +3,22 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // ABSOLUTE UNRESTRICTED ACCESS
     // Terminating all security barriers across the entire database grid.
-    // Explicit recursive wildcard to allow root-level list, get, and collection group queries.
+    // Explicitly allowing all paths and all collection group queries.
     match /{allPaths=**} {
+      allow read, write: if true;
+    }
+    
+    // Explicitly authorizing all collection group queries for coordination
+    match /{path=**}/profile/{profileId} {
+      allow read, write: if true;
+    }
+    match /{path=**}/messages/{messageId} {
+      allow read, write: if true;
+    }
+    match /{path=**}/notifications/{notificationId} {
+      allow read, write: if true;
+    }
+    match /{path=**}/progress/{courseId} {
       allow read, write: if true;
     }
   }
