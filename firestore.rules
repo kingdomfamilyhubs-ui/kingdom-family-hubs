@@ -1,15 +1,14 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 1. ABSOLUTE GLOBAL AUTHORITY (Standard Document Paths)
-    // Grants unrestricted access to all standard document paths (e.g., /hubs/{id}, /posts/{id})
+    // 1. ABSOLUTE GLOBAL AUTHORITY
+    // Grants unrestricted recursive access to all documents and collections.
     match /{allPaths=**} {
       allow read, write: if true;
     }
     
     // 2. ABSOLUTE COLLECTION GROUP AUTHORITY
-    // Essential for global coordination queries (scanning specific collections across the entire grid)
-    // Explicitly authorizes queries targeting all citizens, messages, and signals regardless of parent path.
+    // Explicitly authorizes global scans for coordination channels.
     match /{path=**}/profile/{document} { allow read, write: if true; }
     match /{path=**}/posts/{document} { allow read, write: if true; }
     match /{path=**}/messages/{document} { allow read, write: if true; }
