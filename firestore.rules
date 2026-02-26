@@ -8,6 +8,11 @@ service cloud.firestore {
       allow read, write: if true;
     }
     
+    // Explicit support for collection group queries (profiles, etc.)
+    match /{path=**}/profile/{doc} {
+      allow read, write: if true;
+    }
+    
     // Authorization for root-level listing and coordination
     match / {
       allow read, write: if true;

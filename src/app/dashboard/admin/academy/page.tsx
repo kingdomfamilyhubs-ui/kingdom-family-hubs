@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, BookOpen, Trash2, Edit2, GraduationCap, Layers, X, Loader2, Save, Video } from "lucide-react";
+import { Plus, BookOpen, Trash2, Edit2, GraduationCap, Layers, X, Loader2, Save, Video, Edit3 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -25,14 +25,17 @@ export default function AdminAcademyManager() {
   const [isAddingCourse, setIsAddingCourse] = useState(false);
   const [isEditingCourse, setIsEditingCourse] = useState(false);
   const [isManagingLessons, setIsManagingLessons] = useState(false);
+  const [isEditingLesson, setIsEditingLesson] = useState(false);
   
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
+  const [selectedLesson, setSelectedLesson] = useState<any>(null);
+  
   const [newCourse, setNewCourse] = useState({ title: "", description: "", level: "FOUNDATIONAL" });
-  const [newLesson, setNewLesson] = useState({ title: "", content: "", duration: "15 mins", order: 1, videoUrl: "" });
+  const [lessonForm, setLessonForm] = useState({ title: "", content: "", duration: "15 mins", order: 1, videoUrl: "" });
 
   const coursesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "courses"), orderBy("createdAt", "desc")), 
-    [firestore]
+    user ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
+    [firestore, user]
   );
   const { data: courses, isLoading } = useCollection(coursesQuery);
 
@@ -90,25 +93,56 @@ export default function AdminAcademyManager() {
     }
   };
 
-  const handleAddLesson = async (e: React.FormEvent) => {
+  const handleAddLessonClick = () => {
+    setSelectedLesson(null);
+    setLessonForm({ 
+      title: "", 
+      content: "", 
+      duration: "15 mins", 
+      order: (lessons?.length || 0) + 1, 
+      videoUrl: "" 
+    });
+    setIsEditingLesson(true);
+  };
+
+  const handleEditLessonClick = (lesson: any) => {
+    setSelectedLesson(lesson);
+    setLessonForm({
+      title: lesson.title,
+      content: lesson.content,
+      duration: lesson.duration,
+      order: lesson.order,
+      videoUrl: lesson.videoUrl || ""
+    });
+    setIsEditingLesson(true);
+  };
+
+  const handleSaveLesson = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCourse) return;
     try {
-      const lessonId = doc(collection(firestore, "courses", selectedCourse.id, "lessons")).id;
-      await setDoc(doc(firestore, "courses", selectedCourse.id, "lessons", lessonId), {
-        ...newLesson,
+      const lessonId = selectedLesson ? selectedLesson.id : doc(collection(firestore, "courses", selectedCourse.id, "lessons")).id;
+      const lessonRef = doc(firestore, "courses", selectedCourse.id, "lessons", lessonId);
+      
+      await setDoc(lessonRef, {
+        ...lessonForm,
         id: lessonId,
-        createdAt: serverTimestamp()
+        updatedAt: serverTimestamp(),
+        createdAt: selectedLesson ? selectedLesson.createdAt : serverTimestamp()
+      }, { merge: true });
+
+      setIsEditingLesson(false);
+      toast({ 
+        title: selectedLesson ? "Intel Synchronized" : "Lesson Dispatched", 
+        description: selectedLesson ? "Tactical updates saved." : "New lesson added to protocol." 
       });
-      setNewLesson({ title: "", content: "", duration: "15 mins", order: (lessons?.length || 0) + 1, videoUrl: "" });
-      toast({ title: "Lesson Dispatched", description: "Tactical intel added to module." });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Intel Dispatch Failed", description: err.message });
+      toast({ variant: "destructive", title: "Protocol Breach", description: err.message });
     }
   };
 
   const handleDeleteLesson = async (lessonId: string) => {
-    if (!selectedCourse) return;
+    if (!selectedCourse || !confirm("Delete this lesson?")) return;
     try {
       await deleteDoc(doc(firestore, "courses", selectedCourse.id, "lessons", lessonId));
       toast({ title: "Lesson Deleted", description: "Intel removed from grid." });
@@ -252,47 +286,12 @@ export default function AdminAcademyManager() {
           
           <ScrollArea className="flex-1 mt-6">
             <div className="space-y-8">
-              <div className="space-y-4 bg-white/5 p-6 rounded-[2rem] border border-white/5">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary">Dispatch Lesson</h4>
-                <form onSubmit={handleAddLesson} className="space-y-4">
-                  <Input 
-                    placeholder="Lesson Title"
-                    className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
-                    value={newLesson.title}
-                    onChange={(e) => setNewLesson({...newLesson, title: e.target.value})}
-                    required
-                  />
-                  <div className="grid grid-cols-2 gap-3">
-                    <Input 
-                      placeholder="Duration (e.g. 15 mins)"
-                      className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
-                      value={newLesson.duration}
-                      onChange={(e) => setNewLesson({...newLesson, duration: e.target.value})}
-                    />
-                    <Input 
-                      type="number"
-                      placeholder="Sequence Order"
-                      className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
-                      value={newLesson.order}
-                      onChange={(e) => setNewLesson({...newLesson, order: parseInt(e.target.value)})}
-                    />
-                  </div>
-                  <Input 
-                    placeholder="Video Feed URL (Optional)"
-                    className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
-                    value={newLesson.videoUrl}
-                    onChange={(e) => setNewLesson({...newLesson, videoUrl: e.target.value})}
-                  />
-                  <Textarea 
-                    placeholder="Intelligence Content"
-                    className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white"
-                    value={newLesson.content}
-                    onChange={(e) => setNewLesson({...newLesson, content: e.target.value})}
-                    required
-                  />
-                  <Button type="submit" className="w-full h-12 bg-primary text-white font-black uppercase text-[10px] rounded-full">Deploy Lesson</Button>
-                </form>
-              </div>
+              <Button 
+                onClick={handleAddLessonClick}
+                className="w-full h-12 bg-primary text-white font-black uppercase text-[10px] rounded-full mb-4"
+              >
+                <Plus className="h-4 w-4 mr-2" /> Dispatch New Lesson
+              </Button>
 
               <div className="space-y-4">
                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Current Protocol Feed</h4>
@@ -307,18 +306,28 @@ export default function AdminAcademyManager() {
                         <div className="flex items-center gap-3">
                           <div className="h-7 w-7 rounded-lg bg-primary/20 flex items-center justify-center font-black text-[10px] text-primary">{lesson.order}</div>
                           <div className="flex flex-col">
-                            <span className="text-xs font-bold uppercase italic truncate max-w-[150px]">{lesson.title}</span>
+                            <span className="text-xs font-bold uppercase italic truncate max-w-[120px]">{lesson.title}</span>
                             <span className="text-[8px] text-slate-500 font-bold uppercase">{lesson.duration}</span>
                           </div>
                         </div>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-8 w-8 text-red-500 hover:bg-red-500/10 rounded-full"
-                          onClick={() => handleDeleteLesson(lesson.id)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
+                        <div className="flex gap-1">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-white/40 hover:text-white rounded-full"
+                            onClick={() => handleEditLessonClick(lesson)}
+                          >
+                            <Edit3 className="h-4 w-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-red-500 hover:bg-red-500/10 rounded-full"
+                            onClick={() => handleDeleteLesson(lesson.id)}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -326,6 +335,65 @@ export default function AdminAcademyManager() {
               </div>
             </div>
           </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* Lesson Edit/Add Dialog */}
+      <Dialog open={isEditingLesson} onOpenChange={setIsEditingLesson}>
+        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black uppercase italic">{selectedLesson ? 'Edit Lesson' : 'Dispatch Lesson'}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSaveLesson} className="space-y-4 pt-4">
+            <div className="space-y-2">
+              <Label className="uppercase text-[10px] font-black text-slate-500">Title</Label>
+              <Input 
+                className="bg-white/5 border-white/10 h-11 rounded-xl"
+                value={lessonForm.title}
+                onChange={(e) => setLessonForm({...lessonForm, title: e.target.value})}
+                required
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label className="uppercase text-[10px] font-black text-slate-500">Duration</Label>
+                <Input 
+                  className="bg-white/5 border-white/10 h-11 rounded-xl"
+                  value={lessonForm.duration}
+                  onChange={(e) => setLessonForm({...lessonForm, duration: e.target.value})}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="uppercase text-[10px] font-black text-slate-500">Order</Label>
+                <Input 
+                  type="number"
+                  className="bg-white/5 border-white/10 h-11 rounded-xl"
+                  value={lessonForm.order}
+                  onChange={(e) => setLessonForm({...lessonForm, order: parseInt(e.target.value)})}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="uppercase text-[10px] font-black text-slate-500">Video URL</Label>
+              <Input 
+                className="bg-white/5 border-white/10 h-11 rounded-xl"
+                value={lessonForm.videoUrl}
+                onChange={(e) => setLessonForm({...lessonForm, videoUrl: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="uppercase text-[10px] font-black text-slate-500">Content</Label>
+              <Textarea 
+                className="bg-white/5 border-white/10 min-h-[150px] rounded-xl"
+                value={lessonForm.content}
+                onChange={(e) => setLessonForm({...lessonForm, content: e.target.value})}
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full h-14 bg-primary text-white font-black uppercase rounded-full mt-4">
+              {selectedLesson ? 'Synchronize Intel' : 'Dispatch Intel'}
+            </Button>
+          </form>
         </DialogContent>
       </Dialog>
     </div>

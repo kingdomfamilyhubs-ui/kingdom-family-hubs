@@ -26,7 +26,8 @@ import {
   Loader2,
   Clock,
   MoreVertical,
-  Signal
+  Signal,
+  CheckCircle2
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { 
@@ -37,7 +38,8 @@ import {
   setDoc, 
   serverTimestamp, 
   orderBy, 
-  collectionGroup 
+  collectionGroup,
+  updateDoc
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -58,7 +60,6 @@ export default function SignalHub() {
   // Total unrestricted access for coordination across the entire grid
   const conversationsQuery = useMemoFirebase(() => {
     if (!user) return null;
-    // Admin sees all signals, citizens see their assigned links
     return query(
       collection(firestore, "conversations"),
       orderBy("updatedAt", "desc")
@@ -114,6 +115,22 @@ export default function SignalHub() {
     }
   };
 
+  const handleAcceptRequest = async (requestId: string, fromUserId: string) => {
+    try {
+      const friendshipId = [user?.uid, fromUserId].sort().join("_");
+      await setDoc(doc(firestore, "friendships", friendshipId), {
+        userIds: [user?.uid, fromUserId],
+        createdAt: serverTimestamp()
+      });
+      await updateDoc(doc(firestore, "friend_requests", requestId), {
+        status: "ACCEPTED"
+      });
+      toast({ title: "Link Established", description: "Communication coordinates synchronized." });
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Protocol Error", description: e.message });
+    }
+  };
+
   const startConversation = async (friendId: string) => {
     try {
       const convoId = [user?.uid, friendId].sort().join("_");
@@ -153,6 +170,9 @@ export default function SignalHub() {
         <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex">
           <TabsTrigger value="chats" className="flex-1 rounded-xl font-black uppercase italic tracking-widest text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
             Chats
+          </TabsTrigger>
+          <TabsTrigger value="requests" className="flex-1 rounded-xl font-black uppercase italic tracking-widest text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm relative">
+            Requests {friendRequests && friendRequests.length > 0 && <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full text-[8px] flex items-center justify-center text-white">{friendRequests.length}</span>}
           </TabsTrigger>
           <TabsTrigger value="friends" className="flex-1 rounded-xl font-black uppercase italic tracking-widest text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
             Grid
@@ -214,9 +234,48 @@ export default function SignalHub() {
           )}
         </TabsContent>
 
+        <TabsContent value="requests" className="animate-fade-in space-y-4">
+          {friendRequests && friendRequests.length > 0 ? friendRequests.map((req) => {
+            const sender = allProfiles?.find(p => p.id === req.fromUserId);
+            return (
+              <Card key={req.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <Avatar className="h-12 w-12">
+                      <AvatarImage src={sender?.photoURL} />
+                      <AvatarFallback>{sender?.fullName?.[0]}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <h4 className="font-black uppercase italic text-sm">{sender?.fullName || "Recruit"}</h4>
+                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Wants to sync links</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button 
+                      size="sm" 
+                      className="h-10 rounded-xl bg-primary text-white"
+                      onClick={() => handleAcceptRequest(req.id, req.fromUserId)}
+                    >
+                      <Check className="h-4 w-4 mr-2" /> Accept
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-10 rounded-xl text-red-500">
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            );
+          }) : (
+            <div className="text-center py-20 bg-slate-50 rounded-[2.5rem] border border-dashed border-slate-200">
+              <Signal className="h-12 w-12 mx-auto text-slate-200 mb-4" />
+              <h3 className="text-xl font-black uppercase italic text-slate-300">No Pending Requests</h3>
+            </div>
+          )}
+        </TabsContent>
+
         <TabsContent value="friends" className="animate-fade-in space-y-8">
           <div className="grid grid-cols-1 gap-4">
-            {Array.isArray(friendships) && friendships.map((fs) => {
+            {Array.isArray(friendships) && friendships.length > 0 ? friendships.map((fs) => {
               const pIds = Array.isArray(fs.userIds) ? fs.userIds : [];
               const friendId = pIds.find((id: string) => id !== user?.uid);
               const friend = Array.isArray(allProfiles) ? allProfiles.find(p => p.id === friendId) : null;
@@ -242,7 +301,12 @@ export default function SignalHub() {
                   </CardContent>
                 </Card>
               );
-            })}
+            }) : (
+              <div className="text-center py-20 bg-slate-50 rounded-[2.5rem] border border-dashed border-slate-200">
+                <Users className="h-12 w-12 mx-auto text-slate-200 mb-4" />
+                <h3 className="text-xl font-black uppercase italic text-slate-300">No Friends in Grid</h3>
+              </div>
+            )}
           </div>
         </TabsContent>
 
@@ -251,7 +315,7 @@ export default function SignalHub() {
             {filteredUsers.map((profile) => (
               <Card key={profile.id} className="group rounded-[2.5rem] border-none shadow-md bg-[#0b0e14] text-white overflow-hidden">
                 <div className="aspect-video relative">
-                  <img src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/800/600`} className="w-full h-full object-cover opacity-60" />
+                  <img src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/800/600`} className="w-full h-full object-cover opacity-60" alt={profile.fullName} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] to-transparent" />
                   <div className="absolute top-4 right-4"><Badge className="bg-primary text-white border-none text-[8px] font-black uppercase">CITIZEN</Badge></div>
                 </div>

@@ -50,15 +50,14 @@ export default function AiAssistant() {
   };
 
   const handleCopyAll = async () => {
-    if (!navigator.clipboard) {
-      toast({ variant: "destructive", title: "Clipboard Error", description: "Your browser has blocked clipboard access. Please manually select and copy the text." });
-      return;
-    }
     try {
+      if (!navigator.clipboard) {
+        throw new Error("Clipboard access blocked");
+      }
       await navigator.clipboard.writeText(JSON.stringify(result, null, 2));
       toast({ title: "Copied to clipboard" });
     } catch (err) {
-      toast({ variant: "destructive", title: "Clipboard Error", description: "Failed to copy. Please manually select the text." });
+      toast({ variant: "destructive", title: "Clipboard Error", description: "Browser blocked clipboard. Please manually select and copy." });
     }
   };
 

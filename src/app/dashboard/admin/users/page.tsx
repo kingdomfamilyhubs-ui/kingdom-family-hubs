@@ -22,7 +22,7 @@ import {
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, MoreHorizontal, Shield, User, Clock, CheckCircle2, Ban, Lock, Trash2 } from "lucide-react";
+import { Search, MoreHorizontal, Shield, User, Clock, CheckCircle2, Ban, Lock, Trash2, Loader2 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collectionGroup, doc, deleteDoc, updateDoc, query } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
@@ -39,8 +39,9 @@ export default function UserManagement() {
 
   const profilesQuery = useMemoFirebase(() => {
     // UNRESTRICTED SCAN: Accessing all profiles for management
+    if (!currentUser) return null;
     return collectionGroup(firestore, "profile");
-  }, [firestore]);
+  }, [firestore, currentUser]);
   
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
@@ -118,7 +119,10 @@ export default function UserManagement() {
 
       <div className="bg-white rounded-[2rem] border shadow-sm overflow-hidden">
         {profilesLoading ? (
-          <div className="p-20 text-center uppercase font-black text-[10px] tracking-widest text-slate-400 animate-pulse">Syncing...</div>
+          <div className="p-20 text-center uppercase font-black text-[10px] tracking-widest text-slate-400 animate-pulse flex flex-col items-center gap-4">
+            <Loader2 className="h-8 w-8 animate-spin" />
+            Syncing...
+          </div>
         ) : (
           <div className="divide-y divide-slate-100">
             {filteredUsers.map((profile) => (
