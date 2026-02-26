@@ -63,10 +63,10 @@ export default function SignalHub() {
   );
   const { data: friendRequests } = useCollection(requestsQuery);
 
-  const profilesQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return query(collection(firestore, "profiles"));
-  }, [firestore, user]);
+  const profilesQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "profiles")) : null, 
+    [firestore, user]
+  );
   
   const { data: allProfiles } = useCollection(profilesQuery);
 
