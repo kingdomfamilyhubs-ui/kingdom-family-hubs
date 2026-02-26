@@ -21,6 +21,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
 const CONTINENTS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania", "Antarctica"];
 const TRIBES = [
   { id: "Eagles", label: "Eagles", icon: Bird, description: "Strategic vision and spiritual oversight." },
@@ -97,7 +98,7 @@ export default function LoginPage() {
         photoURL: formData.photoBase64 || null
       });
 
-      const isAdmin = email === "kingdomfamilyhubs@gmail.com";
+      const isAdmin = email === ADMIN_EMAIL;
 
       await setDoc(doc(firestore, "users", userId, "profile", "UserProfile"), {
         id: userId,

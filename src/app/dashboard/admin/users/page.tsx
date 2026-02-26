@@ -127,8 +127,8 @@ export default function UserManagement() {
                     <span className="font-bold text-sm leading-tight">{profile.fullName}</span>
                     <div className="flex items-center gap-2 mt-1">
                       <Badge className="bg-primary/10 text-primary border-none text-[7px] font-black uppercase px-1.5">{profile.roleId}</Badge>
-                      <Badge className={profile.status === "Active" ? "bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-1.5" : "bg-yellow-500 text-white border-none text-[7px] font-black uppercase px-1.5"}>
-                        {profile.status}
+                      <Badge className={profile.status === "Active" || profile.email === ADMIN_EMAIL ? "bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-1.5" : "bg-yellow-500 text-white border-none text-[7px] font-black uppercase px-1.5"}>
+                        {profile.email === ADMIN_EMAIL ? "Verified" : profile.status}
                       </Badge>
                     </div>
                   </div>
@@ -142,7 +142,7 @@ export default function UserManagement() {
                   <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-xl">
                     <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-3">Access Protocol</DropdownMenuLabel>
                     
-                    {profile.status !== "Active" && (
+                    {profile.status !== "Active" && profile.email !== ADMIN_EMAIL && (
                       <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs text-emerald-600 focus:bg-emerald-50" onClick={() => handleUpdateStatus(profile.id, "Active")}>
                         <CheckCircle2 className="h-3 w-3 mr-2" /> Verify Citizen
                       </DropdownMenuItem>
@@ -156,7 +156,7 @@ export default function UserManagement() {
                     </DropdownMenuItem>
                     
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem className="text-destructive rounded-xl h-10 font-bold text-xs" onClick={() => handleDeleteUser(profile.id)}>
+                    <DropdownMenuItem className="text-destructive rounded-xl h-10 font-bold text-xs disabled:opacity-50" disabled={profile.email === ADMIN_EMAIL} onClick={() => handleDeleteUser(profile.id)}>
                       <Trash2 className="h-3 w-3 mr-2" /> Terminate Link
                     </DropdownMenuItem>
                   </DropdownMenuContent>

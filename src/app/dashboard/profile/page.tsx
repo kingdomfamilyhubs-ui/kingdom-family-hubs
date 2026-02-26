@@ -108,7 +108,7 @@ export default function ProfilePage() {
           id: user.uid,
           email: user.email,
           createdAt: new Date().toISOString(),
-          status: "Pending Verification",
+          status: user.email === ADMIN_EMAIL ? "Active" : "Pending Verification",
           roleId: user.email === ADMIN_EMAIL ? "High Command" : "Member",
           hubId: "Global Network"
         }, { merge: true });
@@ -142,11 +142,12 @@ export default function ProfilePage() {
     reader.readAsDataURL(file);
   };
 
+  const isAdmin = user?.email === ADMIN_EMAIL;
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const profilePhoto = previewUrl || profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
   const tribeData = TRIBES.find(t => t.id === (profile?.tribe || "All Tribes")) || TRIBES[3];
   const citizenId = `KHF-${user?.uid?.substring(0, 8).toUpperCase() || 'REF-SYNC'}`;
-  const isVerified = profile?.status === "Active";
+  const isVerified = profile?.status === "Active" || isAdmin;
 
   if (profileLoading) return <div className="p-20 text-center uppercase font-black text-slate-400">Syncing Profile...</div>;
 
@@ -205,7 +206,7 @@ export default function ProfilePage() {
                 <div className="w-full grid grid-cols-2 gap-4 border-t border-white/5 pt-6">
                   <div className="text-left space-y-1 min-w-0">
                     <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest block">Clearance</span>
-                    <p className="text-[10px] font-bold text-white uppercase truncate">{profile?.roleId || "Member"}</p>
+                    <p className="text-[10px] font-bold text-white uppercase truncate">{profile?.roleId || (isAdmin ? "High Command" : "Member")}</p>
                   </div>
                   <div className="text-right space-y-1 min-w-0">
                     <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest block">Sector</span>
