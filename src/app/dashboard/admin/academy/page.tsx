@@ -34,7 +34,16 @@ export default function AdminAcademyManager() {
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
   
   const [newCourse, setNewCourse] = useState({ title: "", description: "", level: "FOUNDATIONAL" });
-  const [lessonForm, setLessonForm] = useState({ title: "", content: "", duration: "15 mins", order: 1, videoUrl: "", sectionId: "", hasAssignment: false, assignmentPrompt: "" });
+  const [lessonForm, setLessonForm] = useState({ 
+    title: "", 
+    content: "", 
+    duration: "15 mins", 
+    order: 1, 
+    videoUrl: "", 
+    sectionId: "", 
+    hasAssignment: false, 
+    assignmentPrompt: "" 
+  });
   const [sectionForm, setSectionForm] = useState({ title: "", order: 1 });
 
   const coursesQuery = useMemoFirebase(() => 
@@ -108,6 +117,7 @@ export default function AdminAcademyManager() {
       await setDoc(lessonRef, {
         ...lessonForm,
         id: lessonId,
+        hasAssignment: !!lessonForm.assignmentPrompt.trim(),
         updatedAt: serverTimestamp(),
         createdAt: selectedLesson ? selectedLesson.createdAt : serverTimestamp()
       }, { merge: true });
@@ -130,7 +140,7 @@ export default function AdminAcademyManager() {
         markedBy: user.uid,
         markedAt: serverTimestamp()
       });
-      toast({ title: "Submission Marked" });
+      toast({ title: "Submission Marked", description: `Result: ${grade}` });
     } catch (err: any) {
       toast({ variant: "destructive", title: "Marking Error" });
     }
@@ -219,12 +229,12 @@ export default function AdminAcademyManager() {
                 <Card key={sub.id} className="rounded-[2rem] border-none shadow-md p-6 bg-white space-y-4">
                   <div className="flex justify-between items-start">
                     <div className="space-y-1">
-                      <h4 className="font-black uppercase italic text-sm text-primary">Assignment Report</h4>
+                      <h4 className="font-black uppercase italic text-sm text-primary">{sub.lessonTitle || "Assignment Report"}</h4>
                       <p className="text-[10px] font-bold text-slate-400 uppercase">Citizen: {sub.userId.substring(0,8)}</p>
                     </div>
                     <Badge className="bg-yellow-500 text-white border-none text-[8px] font-black uppercase">Pending</Badge>
                   </div>
-                  <div className="bg-slate-50 p-4 rounded-2xl italic text-xs leading-relaxed">
+                  <div className="bg-slate-50 p-4 rounded-2xl italic text-xs leading-relaxed break-words">
                     "{sub.content}"
                   </div>
                   <div className="flex gap-2">
@@ -251,8 +261,8 @@ export default function AdminAcademyManager() {
           <div className="mt-6 space-y-2">
             {sections?.map((sec) => (
               <div key={sec.id} className="p-4 rounded-xl bg-white/5 border border-white/5 flex justify-between items-center">
-                <span className="text-xs font-bold uppercase italic">{sec.title}</span>
-                <Button variant="ghost" size="icon" className="text-red-500 h-8 w-8" onClick={() => deleteDoc(doc(firestore, "courses", selectedCourse.id, "sections", sec.id))}>
+                <span className="text-xs font-bold uppercase italic truncate pr-4">{sec.title}</span>
+                <Button variant="ghost" size="icon" className="text-red-500 h-8 w-8 shrink-0" onClick={() => deleteDoc(doc(firestore, "courses", selectedCourse.id, "sections", sec.id))}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -269,15 +279,28 @@ export default function AdminAcademyManager() {
           </DialogHeader>
           <ScrollArea className="flex-1 mt-6">
             <div className="space-y-6">
-              <Button onClick={() => { setSelectedLesson(null); setLessonForm({ title: "", content: "", duration: "15 mins", order: (lessons?.length || 0) + 1, videoUrl: "", sectionId: sections?.[0]?.id || "", hasAssignment: false, assignmentPrompt: "" }); setIsEditingLesson(true); }} className="w-full h-12 bg-primary text-white font-black uppercase text-[10px] rounded-full">Dispatch New Lesson</Button>
+              <Button onClick={() => { 
+                setSelectedLesson(null); 
+                setLessonForm({ 
+                  title: "", 
+                  content: "", 
+                  duration: "15 mins", 
+                  order: (lessons?.length || 0) + 1, 
+                  videoUrl: "", 
+                  sectionId: sections?.[0]?.id || "", 
+                  hasAssignment: false, 
+                  assignmentPrompt: "" 
+                }); 
+                setIsEditingLesson(true); 
+              }} className="w-full h-12 bg-primary text-white font-black uppercase text-[10px] rounded-full">Dispatch New Lesson</Button>
               <div className="space-y-3">
                 {lessons?.map((lesson) => (
                   <div key={lesson.id} className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-                    <div className="flex flex-col">
-                      <span className="text-xs font-bold uppercase italic">{lesson.title}</span>
-                      <span className="text-[8px] text-slate-500 font-bold uppercase">Order {lesson.order}</span>
+                    <div className="flex flex-col min-w-0 pr-4">
+                      <span className="text-xs font-bold uppercase italic truncate">{lesson.title}</span>
+                      <span className="text-[8px] text-slate-500 font-bold uppercase">Order {lesson.order} {lesson.hasAssignment && "• Report Required"}</span>
                     </div>
-                    <div className="flex gap-1">
+                    <div className="flex gap-1 shrink-0">
                       <Button variant="ghost" size="icon" className="h-8 w-8 text-white/40" onClick={() => { setSelectedLesson(lesson); setLessonForm({...lesson}); setIsEditingLesson(true); }}><Edit3 className="h-4 w-4" /></Button>
                       <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500" onClick={() => deleteDoc(doc(firestore, "courses", selectedCourse.id, "lessons", lesson.id))}><X className="h-4 w-4" /></Button>
                     </div>
@@ -291,33 +314,42 @@ export default function AdminAcademyManager() {
 
       {/* Lesson Add/Edit Dialog */}
       <Dialog open={isEditingLesson} onOpenChange={setIsEditingLesson}>
-        <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
+        <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Lesson Intelligence</DialogTitle></DialogHeader>
           <form onSubmit={handleSaveLesson} className="space-y-4 pt-4">
             <div className="space-y-2">
-              <Label className="uppercase text-[10px] font-black text-slate-500">Section</Label>
+              <Label className="uppercase text-[10px] font-black text-slate-500">Section Alignment</Label>
               <Select onValueChange={(v) => setLessonForm({...lessonForm, sectionId: v})} defaultValue={lessonForm.sectionId}>
                 <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white"><SelectValue placeholder="Select Section" /></SelectTrigger>
                 <SelectContent>{sections?.map(s => <SelectItem key={s.id} value={s.id}>{s.title}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="uppercase text-[10px] font-black text-slate-500">Title</Label>
+              <Label className="uppercase text-[10px] font-black text-slate-500">Lesson Title</Label>
               <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={lessonForm.title} onChange={(e) => setLessonForm({...lessonForm, title: e.target.value})} required />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2"><Label className="uppercase text-[10px] font-black text-slate-500">Duration</Label><Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={lessonForm.duration} onChange={(e) => setLessonForm({...lessonForm, duration: e.target.value})} /></div>
-              <div className="space-y-2"><Label className="uppercase text-[10px] font-black text-slate-500">Order</Label><Input type="number" className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={lessonForm.order} onChange={(e) => setLessonForm({...lessonForm, order: parseInt(e.target.value)})} /></div>
+              <div className="space-y-2"><Label className="uppercase text-[10px] font-black text-slate-500">Sequence Order</Label><Input type="number" className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={lessonForm.order} onChange={(e) => setLessonForm({...lessonForm, order: parseInt(e.target.value)})} /></div>
+            </div>
+            <div className="space-y-2 bg-primary/5 p-4 rounded-2xl border border-primary/10">
+              <Label className="uppercase text-[10px] font-black text-primary flex items-center gap-2">
+                <ClipboardList className="h-3 w-3" />
+                Assignment Prompt (Mastery Protocol)
+              </Label>
+              <Textarea 
+                className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white placeholder:text-slate-600 mt-2" 
+                value={lessonForm.assignmentPrompt} 
+                onChange={(e) => setLessonForm({...lessonForm, assignmentPrompt: e.target.value})} 
+                placeholder="Describe the report or task required from the citizen to prove mastery of this lesson..." 
+              />
+              <p className="text-[8px] font-bold text-slate-500 mt-2 uppercase">Leave blank if no assignment is required for this lesson.</p>
             </div>
             <div className="space-y-2">
-              <Label className="uppercase text-[10px] font-black text-slate-500">Assignment Prompt</Label>
-              <Textarea className="bg-white/5 border-white/10 min-h-[80px] rounded-xl text-white" value={lessonForm.assignmentPrompt} onChange={(e) => setLessonForm({...lessonForm, assignmentPrompt: e.target.value, hasAssignment: !!e.target.value})} placeholder="Describe the report required from the citizen..." />
+              <Label className="uppercase text-[10px] font-black text-slate-500">Intel Content</Label>
+              <Textarea className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white" value={lessonForm.content} onChange={(e) => setLessonForm({...lessonForm, content: e.target.value})} required />
             </div>
-            <div className="space-y-2">
-              <Label className="uppercase text-[10px] font-black text-slate-500">Content</Label>
-              <Textarea className="bg-white/5 border-white/10 min-h-[150px] rounded-xl text-white" value={lessonForm.content} onChange={(e) => setLessonForm({...lessonForm, content: e.target.value})} required />
-            </div>
-            <Button type="submit" className="w-full h-14 bg-primary text-white font-black uppercase rounded-full">Synchronize Intel</Button>
+            <Button type="submit" className="w-full h-14 bg-primary text-white font-black uppercase rounded-full shadow-xl">Synchronize Intel</Button>
           </form>
         </DialogContent>
       </Dialog>
