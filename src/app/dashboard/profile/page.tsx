@@ -45,13 +45,13 @@ import {
 } from "@/components/ui/select";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
-const ADMIN_PHONES = ["+260961797238", "+0961797238", "0961797238"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
 const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
   if (phone) {
-    const cleaned = phone.replace(/\s/g, "");
-    return ADMIN_PHONES.some(p => cleaned.includes(p));
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
   }
   return false;
 };
@@ -176,8 +176,8 @@ export default function ProfilePage() {
         <div className="relative group w-full max-w-sm">
           <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[2.5rem] blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
           <Card className="relative border-none bg-[#0b0e14] text-white overflow-hidden rounded-[2.5rem] shadow-2xl">
-            <div className="absolute top-0 right-0 p-8 opacity-5">
-              <Shield className="h-64 w-64" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
+              <Shield className="h-[400px] w-[400px]" />
             </div>
             
             <CardHeader className="p-8 pb-4 border-b border-white/5 relative z-10 flex flex-row justify-between items-start">

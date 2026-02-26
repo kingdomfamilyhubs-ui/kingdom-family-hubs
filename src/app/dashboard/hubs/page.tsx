@@ -26,13 +26,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
-const ADMIN_PHONES = ["+260961797238", "+0961797238", "0961797238"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
 const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
   if (phone) {
-    const cleaned = phone.replace(/\s/g, "");
-    return ADMIN_PHONES.some(p => cleaned.includes(p));
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
   }
   return false;
 };
