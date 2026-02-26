@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search, MoreHorizontal, Shield, User, Trash2, Loader2, CheckCircle2, ShieldAlert, Signal } from "lucide-react";
-import { useUser, useFirestore, useCollection } from "@/firebase";
+import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -30,6 +30,12 @@ export default function UserManagement() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
 
+  const profileRef = useMemoFirebase(() => 
+    currentUser ? doc(firestore, "profiles", currentUser.uid) : null,
+    [firestore, currentUser]
+  );
+  const { data: adminProfile } = useDoc(profileRef);
+
   const profilesQuery = useMemoFirebase(() => {
     if (!currentUser) return null;
     return query(collection(firestore, "profiles"));
@@ -37,19 +43,25 @@ export default function UserManagement() {
   
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
+  const isAdmin = currentUser?.email === ADMIN_EMAIL || adminProfile?.email === ADMIN_EMAIL;
+
   useEffect(() => {
-    if (!isUserLoading && currentUser?.email !== ADMIN_EMAIL) {
+    if (!isUserLoading && currentUser && !isAdmin && adminProfile) {
       router.push("/dashboard");
     }
-  }, [currentUser, isUserLoading, router]);
+  }, [currentUser, isUserLoading, router, isAdmin, adminProfile]);
 
-  if (isUserLoading || currentUser?.email !== ADMIN_EMAIL) {
+  if (isUserLoading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
         <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs italic">Verifying Clearance...</p>
       </div>
     );
+  }
+
+  if (!isAdmin) {
+    return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
   }
 
   const handleUpdateStatus = async (userId: string, newStatus: string) => {

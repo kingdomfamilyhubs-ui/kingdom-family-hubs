@@ -141,7 +141,7 @@ export default function ProfilePage() {
     reader.readAsDataURL(file);
   };
 
-  const isAdmin = user?.email === ADMIN_EMAIL;
+  const isAdmin = user?.email === ADMIN_EMAIL || profile?.email === ADMIN_EMAIL;
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const profilePhoto = previewUrl || profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
   const tribeData = TRIBES.find(t => t.id === (profile?.tribe || "All Tribes")) || TRIBES[3];
@@ -195,8 +195,8 @@ export default function ProfilePage() {
                   <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
                 </div>
 
-                <div className="space-y-2 w-full">
-                  <h3 className="text-2xl font-black uppercase italic text-white leading-[0.9] break-all id-text-wrap">
+                <div className="space-y-2 w-full px-2">
+                  <h3 className="text-2xl font-black uppercase italic text-white leading-[1.1] break-all id-text-wrap">
                     {displayName}
                   </h3>
                   <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{tribeData.label} Tribe</p>
