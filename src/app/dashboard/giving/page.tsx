@@ -46,7 +46,7 @@ export default function StewardshipPage() {
   const [amount, setAmount] = useState("");
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
+    user ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
@@ -62,7 +62,6 @@ export default function StewardshipPage() {
   const { data: transactions, isLoading } = useCollection(txQuery);
 
   const totalContributions = (transactions || []).reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
-  const activePledges = (transactions || []).filter(t => t.status === "PENDING").length;
 
   const handleFulfillCovenant = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,7 +72,7 @@ export default function StewardshipPage() {
       userName: profile?.fullName || user.displayName || "Citizen Steward",
       amount: parseFloat(amount),
       type: contributionType,
-      status: "VERIFIED", // Auto-verify for MVP stewardship
+      status: "VERIFIED",
       createdAt: serverTimestamp()
     };
 
@@ -102,7 +101,6 @@ export default function StewardshipPage() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* FINANCIAL CITIZENSHIP CARD */}
         <div className="lg:col-span-5 space-y-8">
           <div className="relative group perspective-1000">
             <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[3rem] blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
@@ -134,7 +132,7 @@ export default function StewardshipPage() {
                       <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] px-3 py-1 uppercase tracking-widest block">In Standing</Badge>
                     </div>
                     <div className="text-right space-y-1">
-                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Citizen Rank</span>
+                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Rank</span>
                       <p className="text-sm font-bold text-primary uppercase">Global Steward</p>
                     </div>
                   </div>
@@ -172,7 +170,6 @@ export default function StewardshipPage() {
           </Card>
         </div>
 
-        {/* GIVING OPTIONS & HISTORY */}
         <div className="lg:col-span-7 space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Dialog open={isContributing && contributionType === "TITHE"} onOpenChange={(val) => { setIsContributing(val); setContributionType("TITHE"); }}>
@@ -184,17 +181,14 @@ export default function StewardshipPage() {
                     <CardTitle className="text-3xl font-black uppercase italic leading-none">The Tithe</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 space-y-6">
-                    <p className="text-white/70 text-xs font-medium leading-relaxed italic">"Honor the Lord with your wealth, with the firstfruits of all your crops."</p>
-                    <Button className="w-full bg-white text-primary font-black uppercase tracking-widest text-[10px] h-14 rounded-full">
-                      Fulfill Tithe
-                    </Button>
+                    <p className="text-white/70 text-xs font-medium leading-relaxed italic">"Honor the Lord with your firstfruits."</p>
+                    <Button className="w-full bg-white text-primary font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Fulfill Tithe</Button>
                   </CardContent>
                 </Card>
               </DialogTrigger>
               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10">
                 <DialogHeader>
                   <DialogTitle className="text-3xl font-black uppercase italic">Tithe Fulfillment</DialogTitle>
-                  <DialogDescription className="text-slate-400 uppercase tracking-widest text-[10px] font-bold">Align your firstfruits with the Kingdom vision.</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleFulfillCovenant} className="space-y-6 pt-6">
                   <div className="space-y-2">
@@ -215,17 +209,14 @@ export default function StewardshipPage() {
                     <CardTitle className="text-3xl font-black uppercase italic leading-none">Seed Offering</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 space-y-6">
-                    <p className="text-slate-400 text-xs font-medium leading-relaxed italic">Specific sowing for weekly, monthly, or yearly community projects.</p>
-                    <Button className="w-full bg-white text-black font-black uppercase tracking-widest text-[10px] h-14 rounded-full">
-                      Sow Seed
-                    </Button>
+                    <p className="text-slate-400 text-xs font-medium leading-relaxed italic">Specific sowing for weekly community projects.</p>
+                    <Button className="w-full bg-white text-black font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Sow Seed</Button>
                   </CardContent>
                 </Card>
               </DialogTrigger>
               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10">
                 <DialogHeader>
                   <DialogTitle className="text-3xl font-black uppercase italic">Seed Dispatch</DialogTitle>
-                  <DialogDescription className="text-slate-400 uppercase tracking-widest text-[10px] font-bold">Mobilize resources for strategic community oversight.</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleFulfillCovenant} className="space-y-6 pt-6">
                   <div className="space-y-2">
@@ -240,10 +231,7 @@ export default function StewardshipPage() {
 
           <Card className="rounded-[4rem] border-none bg-white shadow-xl overflow-hidden min-h-[400px]">
             <CardHeader className="p-12 pb-6 flex flex-row items-center justify-between border-b border-slate-50">
-              <div className="space-y-1">
-                <h3 className="text-3xl font-black uppercase italic text-primary leading-none">Covenant History</h3>
-                <p className="text-muted-foreground font-medium text-[10px] uppercase tracking-widest">Recent Financial Signals</p>
-              </div>
+              <h3 className="text-3xl font-black uppercase italic text-primary leading-none">Covenant History</h3>
               <History className="h-6 w-6 text-slate-200" />
             </CardHeader>
             <CardContent className="p-12 pt-8 space-y-6">
@@ -256,7 +244,6 @@ export default function StewardshipPage() {
                 <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100">
                   <Banknote className="h-10 w-10 mx-auto text-slate-200 mb-4" />
                   <h3 className="text-lg font-black uppercase italic text-slate-300">Treasury Clear</h3>
-                  <p className="text-[9px] font-bold text-slate-400 uppercase mt-2">No stewardship signals detected.</p>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -281,10 +268,6 @@ export default function StewardshipPage() {
                       </div>
                     </div>
                   ))}
-                  <Button variant="ghost" className="w-full h-14 rounded-2xl font-black uppercase text-[10px] text-slate-400 hover:text-primary transition-colors group">
-                    Download All Records
-                    <ChevronRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                  </Button>
                 </div>
               )}
             </CardContent>
