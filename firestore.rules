@@ -8,20 +8,26 @@ service cloud.firestore {
     }
     
     // 2. Explicit Collection Group matches
-    // This specifically authorizes the global scans used in Hubs, Feed, and Communications.
-    match /profile/{document} {
+    // Required for global scans (Collection Group Queries) used in Hubs, Feed, and Communications.
+    match /{path=**}/profile/{document} {
       allow read, write: if true;
     }
-    match /posts/{document} {
+    match /{path=**}/posts/{document} {
       allow read, write: if true;
     }
-    match /messages/{document} {
+    match /{path=**}/messages/{document} {
       allow read, write: if true;
     }
-    match /notifications/{document} {
+    match /{path=**}/notifications/{document} {
       allow read, write: if true;
     }
-    match /progress/{document} {
+    match /{path=**}/progress/{document} {
+      allow read, write: if true;
+    }
+    match /{path=**}/courses/{document} {
+      allow read, write: if true;
+    }
+    match /{path=**}/lessons/{document} {
       allow read, write: if true;
     }
   }

@@ -43,10 +43,11 @@ export default function HubSectorDashboard() {
   const { data: profile } = useDoc(profileRef);
 
   // UNRESTRICTED SCAN: Optimized query for global profile matching (Collection Group)
+  // We guard this with hub?.name to ensure we don't scan before the sector ID is resolved
   const hubMembersQuery = useMemoFirebase(() => {
-    if (!hub?.name || !user) return null;
+    if (!hub?.name) return null;
     return query(collectionGroup(firestore, "profile"), where("hubId", "==", hub.name));
-  }, [firestore, hub?.name, user]);
+  }, [firestore, hub?.name]);
   
   const { data: members, isLoading: membersLoading } = useCollection(hubMembersQuery);
 
@@ -61,6 +62,7 @@ export default function HubSectorDashboard() {
     <div className="text-center py-32 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
       <Globe className="h-10 w-10 mx-auto text-slate-200 mb-4" />
       <h3 className="text-lg font-black uppercase italic text-slate-300">Sector Not Found</h3>
+      <Button variant="ghost" onClick={() => router.push('/dashboard/hubs')} className="mt-6 uppercase text-[10px] font-black tracking-widest">Return to Registry</Button>
     </div>
   );
 

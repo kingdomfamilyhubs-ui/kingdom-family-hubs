@@ -348,7 +348,7 @@ export default function AdminAcademyManager() {
             <div className="space-y-2">
               <Label className="uppercase text-[10px] font-black text-slate-500">Title</Label>
               <Input 
-                className="bg-white/5 border-white/10 h-11 rounded-xl"
+                className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
                 value={lessonForm.title}
                 onChange={(e) => setLessonForm({...lessonForm, title: e.target.value})}
                 required
@@ -358,7 +358,7 @@ export default function AdminAcademyManager() {
               <div className="space-y-2">
                 <Label className="uppercase text-[10px] font-black text-slate-500">Duration</Label>
                 <Input 
-                  className="bg-white/5 border-white/10 h-11 rounded-xl"
+                  className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
                   value={lessonForm.duration}
                   onChange={(e) => setLessonForm({...lessonForm, duration: e.target.value})}
                 />
@@ -367,7 +367,7 @@ export default function AdminAcademyManager() {
                 <Label className="uppercase text-[10px] font-black text-slate-500">Order</Label>
                 <Input 
                   type="number"
-                  className="bg-white/5 border-white/10 h-11 rounded-xl"
+                  className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
                   value={lessonForm.order}
                   onChange={(e) => setLessonForm({...lessonForm, order: parseInt(e.target.value)})}
                 />
@@ -376,7 +376,7 @@ export default function AdminAcademyManager() {
             <div className="space-y-2">
               <Label className="uppercase text-[10px] font-black text-slate-500">Video URL</Label>
               <Input 
-                className="bg-white/5 border-white/10 h-11 rounded-xl"
+                className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
                 value={lessonForm.videoUrl}
                 onChange={(e) => setLessonForm({...lessonForm, videoUrl: e.target.value})}
               />
@@ -384,7 +384,7 @@ export default function AdminAcademyManager() {
             <div className="space-y-2">
               <Label className="uppercase text-[10px] font-black text-slate-500">Content</Label>
               <Textarea 
-                className="bg-white/5 border-white/10 min-h-[150px] rounded-xl"
+                className="bg-white/5 border-white/10 min-h-[150px] rounded-xl text-white"
                 value={lessonForm.content}
                 onChange={(e) => setLessonForm({...lessonForm, content: e.target.value})}
                 required
