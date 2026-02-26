@@ -14,7 +14,6 @@ import {
   MessageSquare, 
   Users as UsersIcon, 
   PhoneOff, 
-  MoreVertical, 
   ShieldCheck, 
   Settings,
   Smile,
@@ -24,8 +23,6 @@ import {
   X,
   Signal,
   MoreHorizontal,
-  Volume2,
-  Zap,
   Eye,
   Info,
   Link2,
@@ -81,8 +78,10 @@ export default function InternalBriefingRoom() {
   const { toast } = useToast();
   
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isMuted, setIsMuted] = useState(true);
-  const [isVideoOff, setIsVideoOff] = useState(true);
+  const streamRef = useRef<MediaStream | null>(null);
+  
+  const [isMuted, setIsMuted] = useState(false);
+  const [isVideoOff, setIsVideoOff] = useState(false);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [isHandRaised, setIsHandRaised] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -108,7 +107,11 @@ export default function InternalBriefingRoom() {
 
   const initMedia = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: true, 
+        audio: true 
+      });
+      streamRef.current = stream;
       setHasCameraPermission(true);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -119,54 +122,47 @@ export default function InternalBriefingRoom() {
     } catch (error) {
       console.error('Error accessing media devices:', error);
       setHasCameraPermission(false);
+      setIsMuted(true);
+      setIsVideoOff(true);
       toast({
         variant: 'destructive',
         title: 'Media Access Deferred',
-        description: 'You have joined as a listener. Enable camera/mic permissions to broadcast your signal.',
+        description: 'Please enable camera and microphone permissions in your browser to broadcast your signal.',
       });
     }
   };
 
   useEffect(() => {
-    // Attempt non-blocking initialization on mount
-    const tryInit = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-        setIsMuted(false);
-        setIsVideoOff(false);
-      } catch (e) {
-        setHasCameraPermission(false);
-      }
-    };
-    if (user) tryInit();
+    if (user) {
+      initMedia();
+    }
 
     return () => {
-      if (videoRef.current?.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
       }
     };
   }, [user]);
 
   const toggleMute = () => {
-    if (videoRef.current?.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getAudioTracks().forEach(track => track.enabled = !track.enabled);
-      setIsMuted(!isMuted);
+    if (streamRef.current) {
+      const audioTrack = streamRef.current.getAudioTracks()[0];
+      if (audioTrack) {
+        audioTrack.enabled = !audioTrack.enabled;
+        setIsMuted(!audioTrack.enabled);
+      }
     } else if (hasCameraPermission === false) {
       initMedia();
     }
   };
 
   const toggleVideo = () => {
-    if (videoRef.current?.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getVideoTracks().forEach(track => track.enabled = !track.enabled);
-      setIsVideoOff(!isVideoOff);
+    if (streamRef.current) {
+      const videoTrack = streamRef.current.getVideoTracks()[0];
+      if (videoTrack) {
+        videoTrack.enabled = !videoTrack.enabled;
+        setIsVideoOff(!videoTrack.enabled);
+      }
     } else if (hasCameraPermission === false) {
       initMedia();
     }
@@ -175,10 +171,23 @@ export default function InternalBriefingRoom() {
   const toggleScreenShare = async () => {
     try {
       if (!isScreenSharing) {
-        await navigator.mediaDevices.getDisplayMedia({ video: true });
+        const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        if (videoRef.current) {
+          videoRef.current.srcObject = screenStream;
+        }
         setIsScreenSharing(true);
         toast({ title: "Screen Sharing Active", description: "Your terminal output is being broadcast." });
+        
+        screenStream.getVideoTracks()[0].onended = () => {
+          if (videoRef.current && streamRef.current) {
+            videoRef.current.srcObject = streamRef.current;
+          }
+          setIsScreenSharing(false);
+        };
       } else {
+        if (videoRef.current && streamRef.current) {
+          videoRef.current.srcObject = streamRef.current;
+        }
         setIsScreenSharing(false);
         toast({ title: "Screen Sharing Terminated", description: "Broadcast ended." });
       }
@@ -216,6 +225,9 @@ export default function InternalBriefingRoom() {
   };
 
   const handleLeave = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+    }
     toast({ title: "Signal Terminated", description: "You have left the briefing room." });
     router.push('/dashboard/meetings');
   };
@@ -332,7 +344,7 @@ export default function InternalBriefingRoom() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full auto-rows-fr">
             <Card className={cn(
               "relative bg-slate-900 border-none rounded-[2.5rem] overflow-hidden group shadow-2xl transition-all duration-500",
-              (!isMuted && !isVideoOff) ? "ring-2 ring-primary/20" : "ring-1 ring-white/5",
+              (!isMuted && !isVideoOff && hasCameraPermission) ? "ring-2 ring-primary/20" : "ring-1 ring-white/5",
               isHandRaised && "ring-4 ring-yellow-500/50"
             )}>
               <div className="absolute inset-0 bg-[#0f172a]" />
@@ -340,20 +352,27 @@ export default function InternalBriefingRoom() {
                 ref={videoRef} 
                 className={cn(
                   "w-full h-full object-cover transition-all duration-700 relative z-10",
-                  isVideoOff ? "opacity-0 scale-95" : "opacity-100 scale-100"
+                  (isVideoOff || !hasCameraPermission) ? "opacity-0 scale-95" : "opacity-100 scale-100"
                 )} 
                 autoPlay 
                 muted 
                 playsInline
               />
               
-              {isVideoOff && (
+              {(isVideoOff || !hasCameraPermission) && (
                 <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-gradient-to-br from-[#0f172a] to-[#020617]">
                   <Avatar className="h-32 w-32 ring-8 ring-primary/10 shadow-[0_0_50px_rgba(67,85,184,0.3)]">
                     <AvatarImage src={currentPhoto} />
                     <AvatarFallback className="bg-primary text-white text-4xl font-black">{currentDisplayName[0]}</AvatarFallback>
                   </Avatar>
-                  <span className="mt-6 text-[10px] font-black text-white uppercase tracking-[0.4em] opacity-30">Camera Offline</span>
+                  <span className="mt-6 text-[10px] font-black text-white uppercase tracking-[0.4em] opacity-30">
+                    {!hasCameraPermission ? 'Permissions Deferred' : 'Camera Offline'}
+                  </span>
+                  {!hasCameraPermission && (
+                    <Button variant="outline" size="sm" onClick={initMedia} className="mt-4 border-white/10 text-white hover:bg-white/5">
+                      Enable Camera
+                    </Button>
+                  )}
                 </div>
               )}
 

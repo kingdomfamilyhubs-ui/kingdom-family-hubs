@@ -37,6 +37,8 @@ export default function ProfessionalCallRoom() {
   const callType = searchParams.get("type")?.toUpperCase() || "VIDEO";
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(callType === "AUDIO");
   const [callDuration, setCallDuration] = useState(0);
@@ -54,22 +56,47 @@ export default function ProfessionalCallRoom() {
           video: callType === "VIDEO", 
           audio: true 
         });
+        streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
       } catch (e) {
-        toast({ variant: "destructive", title: "Media Protocol Failed", description: "Camera/Mic access required for tactical signal." });
+        toast({ 
+          variant: "destructive", 
+          title: "Media Protocol Failed", 
+          description: "Camera and microphone access are required for high-fidelity signal. Please check your browser permissions." 
+        });
       }
     };
     initMedia();
 
     return () => {
       clearInterval(timer);
-      if (videoRef.current?.srcObject) {
-        (videoRef.current.srcObject as MediaStream).getTracks().forEach(t => t.stop());
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
       }
     };
   }, [callType, toast]);
+
+  const toggleMute = () => {
+    if (streamRef.current) {
+      const audioTrack = streamRef.current.getAudioTracks()[0];
+      if (audioTrack) {
+        audioTrack.enabled = !audioTrack.enabled;
+        setIsMuted(!audioTrack.enabled);
+      }
+    }
+  };
+
+  const toggleVideo = () => {
+    if (streamRef.current && callType === "VIDEO") {
+      const videoTrack = streamRef.current.getVideoTracks()[0];
+      if (videoTrack) {
+        videoTrack.enabled = !videoTrack.enabled;
+        setIsVideoOff(!videoTrack.enabled);
+      }
+    }
+  };
 
   const formatTime = (s: number) => {
     const mins = Math.floor(s / 60);
@@ -78,6 +105,9 @@ export default function ProfessionalCallRoom() {
   };
 
   const handleEndCall = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+    }
     toast({ title: "Signal Terminated", description: "Conversation coordinates secured." });
     router.back();
   };
@@ -186,7 +216,7 @@ export default function ProfessionalCallRoom() {
           <Button 
             variant="ghost" 
             size="icon" 
-            onClick={() => setIsMuted(!isMuted)}
+            onClick={toggleMute}
             className={cn(
               "h-16 w-16 rounded-[1.5rem] transition-all",
               isMuted ? "bg-red-500/20 text-red-500 ring-1 ring-red-500/50" : "bg-white/10 text-white hover:bg-white/20"
@@ -197,7 +227,8 @@ export default function ProfessionalCallRoom() {
           <Button 
             variant="ghost" 
             size="icon" 
-            onClick={() => setIsVideoOff(!isVideoOff)}
+            onClick={toggleVideo}
+            disabled={callType === "AUDIO"}
             className={cn(
               "h-16 w-16 rounded-[1.5rem] transition-all",
               isVideoOff ? "bg-red-500/20 text-red-500 ring-1 ring-red-500/50" : "bg-white/10 text-white hover:bg-white/20"
