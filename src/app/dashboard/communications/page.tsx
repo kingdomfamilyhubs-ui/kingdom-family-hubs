@@ -113,20 +113,6 @@ export default function SignalHub() {
     }
   };
 
-  const handleAcceptRequest = async (req: any) => {
-    try {
-      const friendshipId = [user?.uid, req.fromUserId].sort().join("_");
-      await setDoc(doc(firestore, "friendships", friendshipId), {
-        userIds: [user?.uid, req.fromUserId],
-        createdAt: serverTimestamp()
-      });
-      await setDoc(doc(firestore, "friend_requests", req.id), { status: "ACCEPTED" }, { merge: true });
-      toast({ title: "Signal Synchronized", description: "Identity verified. Friend added." });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Protocol Error", description: e.message });
-    }
-  };
-
   const startConversation = async (friendId: string) => {
     try {
       const convoId = [user?.uid, friendId].sort().join("_");
@@ -148,7 +134,7 @@ export default function SignalHub() {
           <Signal className="h-5 w-5" />
           Encryption Active
         </div>
-        <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none">Signal Hub</h2>
+        <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-[#1a202c]">Signal Hub</h2>
         <p className="text-muted-foreground text-sm font-medium">Encrypted citizen engagement terminal for tactical coordination.</p>
         
         <div className="relative group pt-4">
@@ -181,16 +167,11 @@ export default function SignalHub() {
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
               <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">Scanning Signal...</p>
             </div>
-          ) : (conversations || []).length === 0 ? (
-            <div className="text-center py-20 bg-slate-50 rounded-[2.5rem] border border-dashed border-slate-200">
-              <MessageSquare className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-              <h3 className="text-xl font-black uppercase italic text-slate-300">No Signal Found</h3>
-            </div>
-          ) : (
+          ) : (Array.isArray(conversations) && conversations.length > 0) ? (
             <div className="space-y-4">
-              {conversations?.map((convo) => {
-                const participantIds = Array.isArray(convo.participantIds) ? convo.participantIds : [];
-                const friendId = participantIds.find((id: string) => id !== user?.uid);
+              {conversations.map((convo) => {
+                const pIds = Array.isArray(convo.participantIds) ? convo.participantIds : [];
+                const friendId = pIds.find((id: string) => id !== user?.uid);
                 const friendProfile = Array.isArray(allProfiles) ? allProfiles.find(p => p.id === friendId) : null;
                 
                 return (
@@ -224,14 +205,19 @@ export default function SignalHub() {
                 );
               })}
             </div>
+          ) : (
+            <div className="text-center py-20 bg-slate-50 rounded-[2.5rem] border border-dashed border-slate-200">
+              <MessageSquare className="h-12 w-12 mx-auto text-slate-200 mb-4" />
+              <h3 className="text-xl font-black uppercase italic text-slate-300">No Signal Found</h3>
+            </div>
           )}
         </TabsContent>
 
         <TabsContent value="friends" className="animate-fade-in space-y-8">
           <div className="grid grid-cols-1 gap-4">
-            {(friendships || []).map((fs) => {
-              const participantIds = Array.isArray(fs.userIds) ? fs.userIds : [];
-              const friendId = participantIds.find((id: string) => id !== user?.uid);
+            {Array.isArray(friendships) && friendships.map((fs) => {
+              const pIds = Array.isArray(fs.userIds) ? fs.userIds : [];
+              const friendId = pIds.find((id: string) => id !== user?.uid);
               const friend = Array.isArray(allProfiles) ? allProfiles.find(p => p.id === friendId) : null;
               if (!friend) return null;
 
@@ -261,7 +247,7 @@ export default function SignalHub() {
 
         <TabsContent value="search" className="animate-fade-in">
           <div className="grid grid-cols-1 gap-6">
-            {(filteredUsers || []).map((profile) => (
+            {filteredUsers.map((profile) => (
               <Card key={profile.id} className="group rounded-[2.5rem] border-none shadow-md bg-[#0b0e14] text-white overflow-hidden">
                 <div className="aspect-video relative">
                   <img src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/800/600`} className="w-full h-full object-cover opacity-60" />
