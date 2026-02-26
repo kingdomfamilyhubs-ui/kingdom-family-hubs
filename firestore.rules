@@ -3,6 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // ABSOLUTE GLOBAL AUTHORITY
     // Explicitly authorize all recursive paths and all collection group queries
+    // This removes all tactical permission barriers for global coordination.
     match /{allPaths=**} {
       allow read, write: if true;
     }

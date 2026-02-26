@@ -180,8 +180,8 @@ export default function ProfilePage() {
       <div className="flex flex-col items-center gap-10">
         {/* PROFESSIONAL ID CARD */}
         <div className="relative group w-full max-w-sm">
-          <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-3xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-          <Card className="relative border-none bg-slate-900 text-white overflow-hidden rounded-3xl shadow-2xl shadow-black/40">
+          <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[2rem] blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+          <Card className="relative border-none bg-slate-900 text-white overflow-hidden rounded-[2rem] shadow-2xl shadow-black/40">
             <div className="absolute top-0 right-0 p-8 opacity-5">
               <Shield className="h-64 w-64" />
             </div>
@@ -243,7 +243,7 @@ export default function ProfilePage() {
           </Card>
         </div>
 
-        <Card className="rounded-3xl border-none bg-white shadow-xl p-6 space-y-4 w-full max-w-sm">
+        <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 space-y-4 w-full max-w-sm">
           <h3 className="font-black uppercase text-[10px] tracking-widest text-slate-400 mb-2">Management</h3>
           <div className="space-y-2">
             <Dialog open={isEditing} onOpenChange={setIsEditing}>
@@ -252,7 +252,7 @@ export default function ProfilePage() {
                   <Edit3 className="h-4 w-4 mr-3 text-primary" /> Edit Dossier
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-3xl bg-slate-900 text-white border-none p-8 max-w-[90vw]">
+              <DialogContent className="rounded-[2rem] bg-slate-900 text-white border-none p-8 max-w-[90vw]">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-black uppercase italic">Update Dossier</DialogTitle>
                 </DialogHeader>

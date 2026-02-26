@@ -157,7 +157,7 @@ export default function CommunityFeed() {
     if (!date) return "Syncing...";
     try {
       const d = date?.toDate ? date.toDate() : new Date(date);
-      if (isNaN(d.getTime())) return "Syncing...";
+      if (isNaN(d.getTime())) return "Active Signal";
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     } catch (e) {
       return "Active Signal";
@@ -179,7 +179,7 @@ export default function CommunityFeed() {
       </header>
 
       {/* Post Creation Card */}
-      <Card className="rounded-3xl border-none bg-slate-900 text-white overflow-hidden shadow-2xl relative">
+      <Card className="rounded-[2rem] border-none bg-slate-900 text-white overflow-hidden shadow-2xl relative">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
           <Shield className="h-48 w-48" />
         </div>
@@ -235,7 +235,7 @@ export default function CommunityFeed() {
         ) : (posts || []).map((post) => {
           const isVerified = post.verifiedBy?.includes(user?.uid);
           return (
-            <Card key={post.id} className="rounded-3xl border-none bg-slate-900 text-white overflow-hidden shadow-2xl">
+            <Card key={post.id} className="rounded-[2rem] border-none bg-slate-900 text-white overflow-hidden shadow-2xl">
               <CardHeader className="flex flex-row items-center gap-4 p-6 pb-2">
                 <Avatar className="h-12 w-12 ring-2 ring-white/10 shrink-0">
                   <AvatarImage src={post.avatar} className="object-cover" />
@@ -308,7 +308,7 @@ export default function CommunityFeed() {
                         <Share2 className="h-4 w-4 text-primary" /> Timeline
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => router.push('/dashboard/communications')} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
-                        <Send className="h-4 w-4 text-primary" /> Inbox
+                        <Send className="h-4 w-4 text-primary" /> Send to Inbox
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className="bg-white/5 mx-2" />
                       <DropdownMenuItem onClick={() => shareExternally('whatsapp', post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
@@ -319,7 +319,7 @@ export default function CommunityFeed() {
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className="bg-white/5 mx-2" />
                       <DropdownMenuItem onClick={() => handleCopyLink(post.id)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
-                        <Link2 className="h-4 w-4 text-slate-400" /> Copy Link
+                        <Link2 className="h-4 w-4 text-slate-400" /> Copy Specific Link
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

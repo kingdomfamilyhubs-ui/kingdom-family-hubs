@@ -2,18 +2,19 @@
 
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc } from "firebase/firestore";
+import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, BookOpen, Trash2, Edit2, GraduationCap, Layers, X, Loader2, Save, Video, Edit3 } from "lucide-react";
+import { Plus, BookOpen, Trash2, Edit2, GraduationCap, Layers, X, Loader2, Save, Video, Edit3, CheckCircle2, ClipboardList } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
 
@@ -26,12 +27,14 @@ export default function AdminAcademyManager() {
   const [isEditingCourse, setIsEditingCourse] = useState(false);
   const [isManagingLessons, setIsManagingLessons] = useState(false);
   const [isEditingLesson, setIsEditingLesson] = useState(false);
+  const [isManagingSections, setIsManagingSections] = useState(false);
   
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
   
   const [newCourse, setNewCourse] = useState({ title: "", description: "", level: "FOUNDATIONAL" });
-  const [lessonForm, setLessonForm] = useState({ title: "", content: "", duration: "15 mins", order: 1, videoUrl: "" });
+  const [lessonForm, setLessonForm] = useState({ title: "", content: "", duration: "15 mins", order: 1, videoUrl: "", sectionId: "", hasAssignment: false, assignmentPrompt: "" });
+  const [sectionForm, setSectionForm] = useState({ title: "", order: 1 });
 
   const coursesQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
@@ -44,6 +47,17 @@ export default function AdminAcademyManager() {
     return query(collection(firestore, "courses", selectedCourse.id, "lessons"), orderBy("order", "asc"));
   }, [firestore, selectedCourse]);
   const { data: lessons, isLoading: lessonsLoading } = useCollection(lessonsQuery);
+
+  const sectionsQuery = useMemoFirebase(() => {
+    if (!selectedCourse) return null;
+    return query(collection(firestore, "courses", selectedCourse.id, "sections"), orderBy("order", "asc"));
+  }, [firestore, selectedCourse]);
+  const { data: sections } = useCollection(sectionsQuery);
+
+  const submissionsQuery = useMemoFirebase(() => {
+    return query(collection(firestore, "submissions"), where("status", "==", "PENDING"));
+  }, [firestore]);
+  const { data: pendingSubmissions } = useCollection(submissionsQuery);
 
   if (!user || user.email !== ADMIN_EMAIL) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
@@ -66,55 +80,21 @@ export default function AdminAcademyManager() {
     }
   };
 
-  const handleUpdateCourse = async (e: React.FormEvent) => {
+  const handleSaveSection = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCourse) return;
     try {
-      await updateDoc(doc(firestore, "courses", selectedCourse.id), {
-        title: selectedCourse.title,
-        description: selectedCourse.description,
-        level: selectedCourse.level,
-        updatedAt: serverTimestamp()
+      const sectionId = doc(collection(firestore, "courses", selectedCourse.id, "sections")).id;
+      await setDoc(doc(firestore, "courses", selectedCourse.id, "sections", sectionId), {
+        ...sectionForm,
+        id: sectionId,
+        createdAt: serverTimestamp()
       });
-      setIsEditingCourse(false);
-      toast({ title: "Dossier Synchronized", description: "Module intelligence updated." });
+      setSectionForm({ title: "", order: (sections?.length || 0) + 2 });
+      toast({ title: "Section Established" });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Update Failed", description: err.message });
+      toast({ variant: "destructive", title: "Protocol Breach", description: err.message });
     }
-  };
-
-  const handleDeleteCourse = async (courseId: string) => {
-    if (!confirm("Are you sure you want to terminate this module? All lessons will be lost.")) return;
-    try {
-      await deleteDoc(doc(firestore, "courses", courseId));
-      toast({ title: "Module Terminated", description: "The course has been removed from the Academy." });
-    } catch (err: any) {
-      toast({ variant: "destructive", title: "Termination Error", description: err.message });
-    }
-  };
-
-  const handleAddLessonClick = () => {
-    setSelectedLesson(null);
-    setLessonForm({ 
-      title: "", 
-      content: "", 
-      duration: "15 mins", 
-      order: (lessons?.length || 0) + 1, 
-      videoUrl: "" 
-    });
-    setIsEditingLesson(true);
-  };
-
-  const handleEditLessonClick = (lesson: any) => {
-    setSelectedLesson(lesson);
-    setLessonForm({
-      title: lesson.title,
-      content: lesson.content,
-      duration: lesson.duration,
-      order: lesson.order,
-      videoUrl: lesson.videoUrl || ""
-    });
-    setIsEditingLesson(true);
   };
 
   const handleSaveLesson = async (e: React.FormEvent) => {
@@ -141,13 +121,17 @@ export default function AdminAcademyManager() {
     }
   };
 
-  const handleDeleteLesson = async (lessonId: string) => {
-    if (!selectedCourse || !confirm("Delete this lesson?")) return;
+  const handleMarkSubmission = async (subId: string, grade: string) => {
     try {
-      await deleteDoc(doc(firestore, "courses", selectedCourse.id, "lessons", lessonId));
-      toast({ title: "Lesson Deleted", description: "Intel removed from grid." });
+      await updateDoc(doc(firestore, "submissions", subId), {
+        status: "GRADED",
+        grade,
+        markedBy: user.uid,
+        markedAt: serverTimestamp()
+      });
+      toast({ title: "Submission Marked" });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Deletion Error", description: err.message });
+      toast({ variant: "destructive", title: "Marking Error" });
     }
   };
 
@@ -158,241 +142,181 @@ export default function AdminAcademyManager() {
           <GraduationCap className="h-5 w-5" />
           Academy Command
         </div>
-        <h2 className="text-4xl font-black italic uppercase leading-none">Module Control</h2>
+        <h2 className="text-4xl font-black italic uppercase leading-none">Command Terminal</h2>
         
-        <Dialog open={isAddingCourse} onOpenChange={setIsAddingCourse}>
-          <DialogTrigger asChild>
-            <Button className="w-full h-14 rounded-2xl bg-primary text-white font-black uppercase tracking-widest text-[10px] shadow-2xl">
-              <Plus className="h-4 w-4 mr-2" />
-              Establish New Module
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-black uppercase italic">New Course Dispatch</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleCreateCourse} className="space-y-6 pt-4">
-              <div className="space-y-2">
-                <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Module Title</Label>
-                <Input 
-                  className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
-                  value={newCourse.title}
-                  onChange={(e) => setNewCourse({...newCourse, title: e.target.value})}
-                  required
-                />
+        <Tabs defaultValue="courses" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 bg-slate-100 rounded-2xl h-14 p-1">
+            <TabsTrigger value="courses" className="rounded-xl font-black uppercase italic text-[10px]">Modules</TabsTrigger>
+            <TabsTrigger value="grading" className="rounded-xl font-black uppercase italic text-[10px] relative">
+              Grading
+              {pendingSubmissions && pendingSubmissions.length > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[8px] font-black">{pendingSubmissions.length}</span>
+              )}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="courses" className="mt-8 space-y-8">
+            <Dialog open={isAddingCourse} onOpenChange={setIsAddingCourse}>
+              <DialogTrigger asChild>
+                <Button className="w-full h-14 rounded-2xl bg-primary text-white font-black uppercase tracking-widest text-[10px] shadow-2xl">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Establish New Module
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl font-black uppercase italic">New Course Dispatch</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleCreateCourse} className="space-y-6 pt-4">
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Module Title</Label>
+                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newCourse.title} onChange={(e) => setNewCourse({...newCourse, title: e.target.value})} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Strategic Description</Label>
+                    <Textarea className="bg-white/5 border-white/10 rounded-xl min-h-[100px] text-white" value={newCourse.description} onChange={(e) => setNewCourse({...newCourse, description: e.target.value})} required />
+                  </div>
+                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Deploy Course</Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+
+            <div className="grid grid-cols-1 gap-6">
+              {courses?.map((course) => (
+                <Card key={course.id} className="group overflow-hidden border-none shadow-xl bg-[#0b0e14] text-white rounded-[2rem] flex flex-col">
+                  <CardHeader className="p-8 pb-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <Badge className="bg-primary text-white uppercase font-black text-[8px] px-2 py-0.5">{course.level}</Badge>
+                      <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-500/10 h-8 w-8 rounded-full" onClick={() => deleteDoc(doc(firestore, "courses", course.id))}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <CardTitle className="text-xl font-black uppercase italic leading-tight">{course.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="px-8 pb-8 flex flex-col gap-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <Button variant="outline" className="bg-white/5 text-white border-white/10 rounded-xl h-11 font-bold uppercase text-[9px]" onClick={() => { setSelectedCourse(course); setIsManagingSections(true); }}>
+                        Sections
+                      </Button>
+                      <Button className="bg-white text-black rounded-xl h-11 font-black uppercase text-[9px]" onClick={() => { setSelectedCourse(course); setIsManagingLessons(true); }}>
+                        Lessons
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="grading" className="mt-8 space-y-6">
+            {pendingSubmissions?.length === 0 ? (
+              <div className="text-center py-20 bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200">
+                <p className="text-[10px] font-black uppercase text-slate-400">All submissions verified.</p>
               </div>
-              <div className="space-y-2">
-                <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Strategic Description</Label>
-                <Textarea 
-                  className="bg-white/5 border-white/10 rounded-xl min-h-[100px] text-white"
-                  value={newCourse.description}
-                  onChange={(e) => setNewCourse({...newCourse, description: e.target.value})}
-                  required
-                />
-              </div>
-              <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Deploy Course</Button>
-            </form>
-          </DialogContent>
-        </Dialog>
+            ) : (
+              pendingSubmissions?.map((sub) => (
+                <Card key={sub.id} className="rounded-[2rem] border-none shadow-md p-6 bg-white space-y-4">
+                  <div className="flex justify-between items-start">
+                    <div className="space-y-1">
+                      <h4 className="font-black uppercase italic text-sm text-primary">Assignment Report</h4>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase">Citizen: {sub.userId.substring(0,8)}</p>
+                    </div>
+                    <Badge className="bg-yellow-500 text-white border-none text-[8px] font-black uppercase">Pending</Badge>
+                  </div>
+                  <div className="bg-slate-50 p-4 rounded-2xl italic text-xs leading-relaxed">
+                    "{sub.content}"
+                  </div>
+                  <div className="flex gap-2">
+                    <Button className="flex-1 bg-emerald-500 text-white h-10 rounded-xl text-[9px]" onClick={() => handleMarkSubmission(sub.id, "MASTERED")}>Verify Mastery</Button>
+                    <Button variant="outline" className="flex-1 h-10 rounded-xl text-[9px]" onClick={() => handleMarkSubmission(sub.id, "REVISE")}>Request Revision</Button>
+                  </div>
+                </Card>
+              ))
+            )}
+          </TabsContent>
+        </Tabs>
       </header>
 
-      {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-20 space-y-4">
-          <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Scanning Academy Signal...</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-6">
-          {courses?.map((course) => (
-            <Card key={course.id} className="group overflow-hidden border-none shadow-xl bg-[#0b0e14] text-white rounded-[2.5rem] flex flex-col">
-              <CardHeader className="p-8 pb-4">
-                <div className="flex justify-between items-start mb-2">
-                  <Badge className="bg-primary text-white uppercase font-black text-[8px] px-2 py-0.5">{course.level}</Badge>
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="text-red-500 hover:bg-red-500/10 h-8 w-8 rounded-full"
-                    onClick={() => handleDeleteCourse(course.id)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-                <CardTitle className="text-xl font-black uppercase italic leading-tight">{course.title}</CardTitle>
-                <CardDescription className="text-slate-400 font-medium line-clamp-2 mt-2 text-xs">{course.description}</CardDescription>
-              </CardHeader>
-              <CardContent className="px-8 pb-8 space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <Button 
-                    variant="outline" 
-                    className="bg-white/5 text-white border-white/10 rounded-xl h-11 font-bold uppercase text-[9px] tracking-widest"
-                    onClick={() => { setSelectedCourse(course); setIsEditingCourse(true); }}
-                  >
-                    <Edit2 className="h-3 w-3 mr-2" />
-                    Edit Intel
-                  </Button>
-                  <Button 
-                    className="bg-white text-black rounded-xl h-11 font-black uppercase text-[9px] tracking-widest"
-                    onClick={() => { setSelectedCourse(course); setIsManagingLessons(true); }}
-                  >
-                    <Layers className="h-3 w-3 mr-2" />
-                    Lessons
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {/* Edit Course Dialog */}
-      <Dialog open={isEditingCourse} onOpenChange={setIsEditingCourse}>
-        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
+      {/* Section Management Dialog */}
+      <Dialog open={isManagingSections} onOpenChange={setIsManagingSections}>
+        <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black uppercase italic">Edit Module Intel</DialogTitle>
+            <DialogTitle className="text-2xl font-black uppercase italic">Module Sections</DialogTitle>
           </DialogHeader>
-          {selectedCourse && (
-            <form onSubmit={handleUpdateCourse} className="space-y-6 pt-4">
-              <div className="space-y-2">
-                <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Module Title</Label>
-                <Input 
-                  className="bg-white/5 border-white/10 h-12 rounded-xl text-white"
-                  value={selectedCourse.title}
-                  onChange={(e) => setSelectedCourse({...selectedCourse, title: e.target.value})}
-                  required
-                />
+          <form onSubmit={handleSaveSection} className="flex gap-2">
+            <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="Section Title" value={sectionForm.title} onChange={(e) => setSectionForm({...sectionForm, title: e.target.value})} required />
+            <Button type="submit" className="bg-primary text-white px-6 rounded-xl"><Plus className="h-4 w-4" /></Button>
+          </form>
+          <div className="mt-6 space-y-2">
+            {sections?.map((sec) => (
+              <div key={sec.id} className="p-4 rounded-xl bg-white/5 border border-white/5 flex justify-between items-center">
+                <span className="text-xs font-bold uppercase italic">{sec.title}</span>
+                <Button variant="ghost" size="icon" className="text-red-500 h-8 w-8" onClick={() => deleteDoc(doc(firestore, "courses", selectedCourse.id, "sections", sec.id))}>
+                  <X className="h-4 w-4" />
+                </Button>
               </div>
-              <div className="space-y-2">
-                <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Strategic Description</Label>
-                <Textarea 
-                  className="bg-white/5 border-white/10 rounded-xl min-h-[100px] text-white"
-                  value={selectedCourse.description}
-                  onChange={(e) => setSelectedCourse({...selectedCourse, description: e.target.value})}
-                  required
-                />
-              </div>
-              <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Save Changes</Button>
-            </form>
-          )}
+            ))}
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* Lesson Management Dialog */}
       <Dialog open={isManagingLessons} onOpenChange={setIsManagingLessons}>
-        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] max-h-[90vh] flex flex-col">
+        <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle className="text-2xl font-black uppercase italic">Lesson Protocol</DialogTitle>
-            <DialogDescription className="text-slate-500 font-bold uppercase text-[8px] tracking-widest truncate">{selectedCourse?.title}</DialogDescription>
           </DialogHeader>
-          
           <ScrollArea className="flex-1 mt-6">
-            <div className="space-y-8">
-              <Button 
-                onClick={handleAddLessonClick}
-                className="w-full h-12 bg-primary text-white font-black uppercase text-[10px] rounded-full mb-4"
-              >
-                <Plus className="h-4 w-4 mr-2" /> Dispatch New Lesson
-              </Button>
-
-              <div className="space-y-4">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Current Protocol Feed</h4>
-                {lessonsLoading ? (
-                  <p className="text-center py-4 text-[10px] font-black uppercase text-slate-600">Syncing...</p>
-                ) : lessons?.length === 0 ? (
-                  <p className="text-center py-10 text-[10px] font-black uppercase text-slate-700 italic">No Intel Dispatched</p>
-                ) : (
-                  <div className="space-y-3">
-                    {lessons?.map((lesson) => (
-                      <div key={lesson.id} className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between group hover:bg-white/10 transition-all">
-                        <div className="flex items-center gap-3">
-                          <div className="h-7 w-7 rounded-lg bg-primary/20 flex items-center justify-center font-black text-[10px] text-primary">{lesson.order}</div>
-                          <div className="flex flex-col">
-                            <span className="text-xs font-bold uppercase italic truncate max-w-[120px]">{lesson.title}</span>
-                            <span className="text-[8px] text-slate-500 font-bold uppercase">{lesson.duration}</span>
-                          </div>
-                        </div>
-                        <div className="flex gap-1">
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-8 w-8 text-white/40 hover:text-white rounded-full"
-                            onClick={() => handleEditLessonClick(lesson)}
-                          >
-                            <Edit3 className="h-4 w-4" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-8 w-8 text-red-500 hover:bg-red-500/10 rounded-full"
-                            onClick={() => handleDeleteLesson(lesson.id)}
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
+            <div className="space-y-6">
+              <Button onClick={() => { setSelectedLesson(null); setLessonForm({ title: "", content: "", duration: "15 mins", order: (lessons?.length || 0) + 1, videoUrl: "", sectionId: sections?.[0]?.id || "", hasAssignment: false, assignmentPrompt: "" }); setIsEditingLesson(true); }} className="w-full h-12 bg-primary text-white font-black uppercase text-[10px] rounded-full">Dispatch New Lesson</Button>
+              <div className="space-y-3">
+                {lessons?.map((lesson) => (
+                  <div key={lesson.id} className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
+                    <div className="flex flex-col">
+                      <span className="text-xs font-bold uppercase italic">{lesson.title}</span>
+                      <span className="text-[8px] text-slate-500 font-bold uppercase">Order {lesson.order}</span>
+                    </div>
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-white/40" onClick={() => { setSelectedLesson(lesson); setLessonForm({...lesson}); setIsEditingLesson(true); }}><Edit3 className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500" onClick={() => deleteDoc(doc(firestore, "courses", selectedCourse.id, "lessons", lesson.id))}><X className="h-4 w-4" /></Button>
+                    </div>
                   </div>
-                )}
+                ))}
               </div>
             </div>
           </ScrollArea>
         </DialogContent>
       </Dialog>
 
-      {/* Lesson Edit/Add Dialog */}
+      {/* Lesson Add/Edit Dialog */}
       <Dialog open={isEditingLesson} onOpenChange={setIsEditingLesson}>
-        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
-          <DialogHeader>
-            <DialogTitle className="text-2xl font-black uppercase italic">{selectedLesson ? 'Edit Lesson' : 'Dispatch Lesson'}</DialogTitle>
-          </DialogHeader>
+        <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
+          <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Lesson Intelligence</DialogTitle></DialogHeader>
           <form onSubmit={handleSaveLesson} className="space-y-4 pt-4">
             <div className="space-y-2">
-              <Label className="uppercase text-[10px] font-black text-slate-500">Title</Label>
-              <Input 
-                className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
-                value={lessonForm.title}
-                onChange={(e) => setLessonForm({...lessonForm, title: e.target.value})}
-                required
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label className="uppercase text-[10px] font-black text-slate-500">Duration</Label>
-                <Input 
-                  className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
-                  value={lessonForm.duration}
-                  onChange={(e) => setLessonForm({...lessonForm, duration: e.target.value})}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="uppercase text-[10px] font-black text-slate-500">Order</Label>
-                <Input 
-                  type="number"
-                  className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
-                  value={lessonForm.order}
-                  onChange={(e) => setLessonForm({...lessonForm, order: parseInt(e.target.value)})}
-                />
-              </div>
+              <Label className="uppercase text-[10px] font-black text-slate-500">Section</Label>
+              <Select onValueChange={(v) => setLessonForm({...lessonForm, sectionId: v})} defaultValue={lessonForm.sectionId}>
+                <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white"><SelectValue placeholder="Select Section" /></SelectTrigger>
+                <SelectContent>{sections?.map(s => <SelectItem key={s.id} value={s.id}>{s.title}</SelectItem>)}</SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
-              <Label className="uppercase text-[10px] font-black text-slate-500">Video URL</Label>
-              <Input 
-                className="bg-white/5 border-white/10 h-11 rounded-xl text-white"
-                value={lessonForm.videoUrl}
-                onChange={(e) => setLessonForm({...lessonForm, videoUrl: e.target.value})}
-              />
+              <Label className="uppercase text-[10px] font-black text-slate-500">Title</Label>
+              <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={lessonForm.title} onChange={(e) => setLessonForm({...lessonForm, title: e.target.value})} required />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2"><Label className="uppercase text-[10px] font-black text-slate-500">Duration</Label><Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={lessonForm.duration} onChange={(e) => setLessonForm({...lessonForm, duration: e.target.value})} /></div>
+              <div className="space-y-2"><Label className="uppercase text-[10px] font-black text-slate-500">Order</Label><Input type="number" className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={lessonForm.order} onChange={(e) => setLessonForm({...lessonForm, order: parseInt(e.target.value)})} /></div>
+            </div>
+            <div className="space-y-2">
+              <Label className="uppercase text-[10px] font-black text-slate-500">Assignment Prompt</Label>
+              <Textarea className="bg-white/5 border-white/10 min-h-[80px] rounded-xl text-white" value={lessonForm.assignmentPrompt} onChange={(e) => setLessonForm({...lessonForm, assignmentPrompt: e.target.value, hasAssignment: !!e.target.value})} placeholder="Describe the report required from the citizen..." />
             </div>
             <div className="space-y-2">
               <Label className="uppercase text-[10px] font-black text-slate-500">Content</Label>
-              <Textarea 
-                className="bg-white/5 border-white/10 min-h-[150px] rounded-xl text-white"
-                value={lessonForm.content}
-                onChange={(e) => setLessonForm({...lessonForm, content: e.target.value})}
-                required
-              />
+              <Textarea className="bg-white/5 border-white/10 min-h-[150px] rounded-xl text-white" value={lessonForm.content} onChange={(e) => setLessonForm({...lessonForm, content: e.target.value})} required />
             </div>
-            <Button type="submit" className="w-full h-14 bg-primary text-white font-black uppercase rounded-full mt-4">
-              {selectedLesson ? 'Synchronize Intel' : 'Dispatch Intel'}
-            </Button>
+            <Button type="submit" className="w-full h-14 bg-primary text-white font-black uppercase rounded-full">Synchronize Intel</Button>
           </form>
         </DialogContent>
       </Dialog>
