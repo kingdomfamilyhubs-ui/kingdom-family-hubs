@@ -101,11 +101,7 @@ export default function ProfilePage() {
 
     try {
       await updateProfile(user, { displayName: editForm.fullName });
-
-      const updateData = {
-        ...editForm,
-        updatedAt: new Date().toISOString()
-      };
+      const updateData = { ...editForm, updatedAt: new Date().toISOString() };
 
       if (profile) {
         updateDocumentNonBlocking(profileRef, updateData);
@@ -121,7 +117,7 @@ export default function ProfilePage() {
         }, { merge: true });
       }
 
-      toast({ title: "Intelligence Updated", description: "Your dossiers have been synchronized." });
+      toast({ title: "Dossier Updated" });
       setIsEditing(false);
     } catch (error: any) {
       toast({ variant: "destructive", title: "Protocol Breach", description: error.message });
@@ -154,9 +150,9 @@ export default function ProfilePage() {
             tribe: editForm.tribe
           }, { merge: true });
         }
-        toast({ title: "Identity Verified", description: "Avatar updated in the grid." });
+        toast({ title: "Identity Updated" });
       } catch (error: any) {
-        toast({ variant: "destructive", title: "Protocol Error", description: error.message });
+        toast({ variant: "destructive", title: "Protocol Error" });
       } finally {
         setIsUploading(false);
       }
@@ -167,140 +163,131 @@ export default function ProfilePage() {
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const profilePhoto = previewUrl || profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
   const tribeData = TRIBES.find(t => t.id === (profile?.tribe || "All Tribes")) || TRIBES[3];
-  const citizenId = `KHF-${user?.uid?.substring(0, 8).toUpperCase() || 'REF-SYNCING'}`;
+  const citizenId = `KHF-${user?.uid?.substring(0, 8).toUpperCase() || 'REF-SYNC'}`;
 
   if (profileLoading) return <div className="p-20 text-center uppercase font-black text-slate-400">Syncing Profile...</div>;
 
   return (
-    <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
-      <header className="space-y-4">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
-          <ShieldCheck className="h-5 w-5" />
+    <div className="max-w-6xl mx-auto p-4 space-y-12 animate-fade-in pb-24 overflow-x-hidden">
+      <header className="space-y-4 text-center">
+        <div className="flex items-center justify-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
+          <ShieldCheck className="h-4 w-4" />
           Command Profile
         </div>
-        <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-[#1a202c]">Citizen Intel</h2>
+        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Citizen Intel</h2>
       </header>
 
-      <div className="grid grid-cols-1 gap-10">
+      <div className="flex flex-col items-center gap-10">
         {/* PROFESSIONAL ID CARD */}
-        <div className="space-y-8">
-          <div className="relative group max-w-md mx-auto w-full">
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[2rem] blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-            <Card className="relative border-none bg-[#0b0e14] text-white overflow-hidden rounded-[2rem] shadow-2xl">
-              <div className="absolute top-0 right-0 p-8 opacity-5">
-                <Shield className="h-64 w-64" />
-              </div>
-              
-              <CardHeader className="p-8 pb-4 border-b border-white/5 relative z-10 flex flex-row justify-between items-center">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-black tracking-[0.4em] text-primary uppercase">Identity Card</span>
-                  <CardTitle className="text-xl font-black uppercase italic leading-none tracking-tight text-white">Kingdom Hub</CardTitle>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                   <Badge className="bg-primary/20 text-primary border-primary/20 font-black text-[8px] px-3 py-1 uppercase tracking-widest">Official</Badge>
-                   <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">{citizenId}</span>
-                </div>
-              </CardHeader>
-
-              <CardContent className="p-8 space-y-8 relative z-10">
-                <div className="flex flex-col items-center text-center space-y-6">
-                  <div className="relative cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                    <Avatar className="h-40 w-40 rounded-[2rem] ring-4 ring-white/5 shadow-2xl">
-                      <AvatarImage src={profilePhoto} className="object-cover" />
-                      <AvatarFallback className="bg-primary text-white text-4xl font-black">{displayName[0]}</AvatarFallback>
-                    </Avatar>
-                    <div className="absolute inset-0 bg-black/60 rounded-[2rem] opacity-0 hover:opacity-100 flex items-center justify-center transition-opacity">
-                      <Camera className="h-8 w-8 text-white" />
-                    </div>
-                    <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
-                  </div>
-
-                  <div className="space-y-2 w-full">
-                    <h3 className="text-2xl font-black uppercase italic text-white leading-none break-words px-2">
-                      {displayName}
-                    </h3>
-                    <p className="text-sm font-bold text-primary uppercase tracking-[0.2em]">{tribeData.label} Tribe</p>
-                  </div>
-
-                  <div className="w-full grid grid-cols-2 gap-4 border-t border-white/5 pt-8">
-                    <div className="text-left space-y-1">
-                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block">Clearance</span>
-                      <p className="text-[10px] font-bold text-white uppercase">{profile?.roleId || "Member"}</p>
-                    </div>
-                    <div className="text-right space-y-1">
-                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block">Sector</span>
-                      <p className="text-[10px] font-bold text-white uppercase truncate">{profile?.hubId || "Global Grid"}</p>
-                    </div>
-                  </div>
-
-                  {/* QR CODE SECTION */}
-                  <div className="pt-6 border-t border-white/5 w-full flex flex-col items-center gap-4">
-                    <div className="p-4 bg-white rounded-3xl shadow-inner group-hover:scale-105 transition-transform">
-                      <QrCode className="h-24 w-24 text-black" strokeWidth={1.5} />
-                    </div>
-                    <div className="flex items-center gap-2 text-[8px] font-black text-slate-500 uppercase tracking-widest animate-pulse">
-                      <ScanLine className="h-3 w-3 text-primary" />
-                      Encrypted Identity Link
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card className="rounded-[2rem] border-none bg-white shadow-xl p-8 space-y-4 max-w-md mx-auto w-full">
-            <h3 className="font-black uppercase text-[10px] tracking-widest text-slate-400 mb-6 px-2">Account Management</h3>
-            <div className="space-y-2">
-              <Dialog open={isEditing} onOpenChange={setIsEditing}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="w-full justify-start h-14 rounded-2xl font-bold text-sm bg-slate-50 border-none hover:bg-slate-100">
-                    <Edit3 className="h-5 w-5 mr-4 text-primary" /> Edit Dossier
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
-                  <DialogHeader>
-                    <DialogTitle className="text-3xl font-black uppercase italic">Update Dossier</DialogTitle>
-                  </DialogHeader>
-                  <form onSubmit={handleUpdateProfile} className="space-y-6 pt-6">
-                    <div className="space-y-2">
-                      <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Full Name</Label>
-                      <Input 
-                        className="bg-white/5 border-white/10 h-12 rounded-xl text-white" 
-                        value={editForm.fullName} 
-                        onChange={(e) => setEditForm({...editForm, fullName: e.target.value})} 
-                        required 
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Tribe Alignment</Label>
-                      <Select onValueChange={(v) => setEditForm({...editForm, tribe: v})} defaultValue={editForm.tribe}>
-                        <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
-                          <SelectValue placeholder="Select Tribe" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {TRIBES.map(t => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-xs shadow-xl">
-                      Synchronize Records
-                    </Button>
-                  </form>
-                </DialogContent>
-              </Dialog>
-              <Button asChild variant="ghost" className="w-full justify-start h-14 rounded-2xl font-bold text-sm hover:bg-slate-50">
-                <Link href="/dashboard/giving" className="flex items-center">
-                  <Wallet className="h-5 w-5 mr-4 text-primary" /> 
-                  Stewardship Treasury
-                </Link>
-              </Button>
-              <Button variant="ghost" onClick={handleLogout} className="w-full justify-start h-14 rounded-2xl hover:bg-red-50 text-red-600 font-bold text-sm">
-                <LogOut className="h-5 w-5 mr-4" /> 
-                Terminate Link
-              </Button>
+        <div className="relative group w-full max-w-sm">
+          <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-3xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+          <Card className="relative border-none bg-slate-900 text-white overflow-hidden rounded-3xl shadow-2xl shadow-black/40">
+            <div className="absolute top-0 right-0 p-8 opacity-5">
+              <Shield className="h-64 w-64" />
             </div>
+            
+            <CardHeader className="p-6 pb-4 border-b border-white/5 relative z-10 flex flex-row justify-between items-start">
+              <div className="space-y-1">
+                <span className="text-[8px] font-black tracking-[0.4em] text-primary uppercase">Identity Card</span>
+                <CardTitle className="text-lg font-black uppercase italic leading-none text-white">Kingdom Hub</CardTitle>
+              </div>
+              <div className="flex flex-col items-end">
+                 <Badge className="bg-primary/20 text-primary border-primary/20 font-black text-[7px] px-2 py-0.5 uppercase tracking-widest mb-1">Active</Badge>
+                 <span className="text-[8px] font-black text-slate-500 font-mono">{citizenId}</span>
+              </div>
+            </CardHeader>
+
+            <CardContent className="p-6 space-y-6 relative z-10">
+              <div className="flex flex-col items-center text-center space-y-4">
+                <div className="relative cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                  <Avatar className="h-32 w-32 rounded-2xl ring-4 ring-white/5 shadow-2xl">
+                    <AvatarImage src={profilePhoto} className="object-cover" />
+                    <AvatarFallback className="bg-primary text-white text-3xl font-black">{displayName[0]}</AvatarFallback>
+                  </Avatar>
+                  <div className="absolute inset-0 bg-black/60 rounded-2xl opacity-0 hover:opacity-100 flex items-center justify-center transition-opacity">
+                    <Camera className="h-6 w-6 text-white" />
+                  </div>
+                  <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+                </div>
+
+                <div className="space-y-1 w-full overflow-hidden">
+                  <h3 className="text-xl font-black uppercase italic text-white leading-tight break-words px-2">
+                    {displayName}
+                  </h3>
+                  <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{tribeData.label} Tribe</p>
+                </div>
+
+                <div className="w-full grid grid-cols-2 gap-2 border-t border-white/5 pt-6">
+                  <div className="text-left space-y-0.5">
+                    <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest block">Clearance</span>
+                    <p className="text-[9px] font-bold text-white uppercase">{profile?.roleId || "Member"}</p>
+                  </div>
+                  <div className="text-right space-y-0.5">
+                    <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest block">Sector</span>
+                    <p className="text-[9px] font-bold text-white uppercase truncate">{profile?.hubId || "Global"}</p>
+                  </div>
+                </div>
+
+                {/* QR CODE SECTION */}
+                <div className="pt-4 border-t border-white/5 w-full flex flex-col items-center gap-3">
+                  <div className="p-3 bg-white rounded-2xl shadow-inner">
+                    <QrCode className="h-16 w-16 text-black" strokeWidth={1.5} />
+                  </div>
+                  <div className="flex items-center gap-2 text-[7px] font-black text-slate-500 uppercase tracking-widest animate-pulse">
+                    <ScanLine className="h-2 w-2 text-primary" />
+                    Encrypted Sector Link
+                  </div>
+                </div>
+              </div>
+            </CardContent>
           </Card>
         </div>
+
+        <Card className="rounded-3xl border-none bg-white shadow-xl p-6 space-y-4 w-full max-w-sm">
+          <h3 className="font-black uppercase text-[10px] tracking-widest text-slate-400 mb-2">Management</h3>
+          <div className="space-y-2">
+            <Dialog open={isEditing} onOpenChange={setIsEditing}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="w-full justify-start h-12 rounded-xl font-bold text-xs bg-slate-50 border-none">
+                  <Edit3 className="h-4 w-4 mr-3 text-primary" /> Edit Dossier
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="rounded-3xl bg-slate-900 text-white border-none p-8 max-w-[90vw]">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl font-black uppercase italic">Update Dossier</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleUpdateProfile} className="space-y-6 pt-4">
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500">Full Name</Label>
+                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={editForm.fullName} onChange={(e) => setEditForm({...editForm, fullName: e.target.value})} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500">Tribe</Label>
+                    <Select onValueChange={(v) => setEditForm({...editForm, tribe: v})} defaultValue={editForm.tribe}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white">
+                        <SelectValue placeholder="Select Tribe" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TRIBES.map(t => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button type="submit" className="w-full h-12 bg-white text-black font-black uppercase rounded-full text-xs">
+                    Synchronize
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+            <Button asChild variant="ghost" className="w-full justify-start h-12 rounded-xl font-bold text-xs">
+              <Link href="/dashboard/giving" className="flex items-center">
+                <Wallet className="h-4 w-4 mr-3 text-primary" /> Stewardship
+              </Link>
+            </Button>
+            <Button variant="ghost" onClick={handleLogout} className="w-full justify-start h-12 rounded-xl text-red-600 font-bold text-xs">
+              <LogOut className="h-4 w-4 mr-3" /> Terminate Link
+            </Button>
+          </div>
+        </Card>
       </div>
     </div>
   );

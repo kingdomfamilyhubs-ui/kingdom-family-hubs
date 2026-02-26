@@ -6,17 +6,5 @@ service cloud.firestore {
     match /{allPaths=**} {
       allow read, write: if true;
     }
-    
-    // Explicit Collection Group authorization for global coordination scans
-    match /{path=**}/profile/{doc} { allow read, write: if true; }
-    match /{path=**}/posts/{doc} { allow read, write: if true; }
-    match /{path=**}/messages/{doc} { allow read, write: if true; }
-    match /{path=**}/notifications/{doc} { allow read, write: if true; }
-    match /{path=**}/hubs/{doc} { allow read, write: if true; }
-    match /{path=**}/prayer_requests/{doc} { allow read, write: if true; }
-    match /{path=**}/friend_requests/{doc} { allow read, write: if true; }
-    match /{path=**}/conversations/{doc} { allow read, write: if true; }
-    match /{path=**}/lessons/{doc} { allow read, write: if true; }
-    match /{path=**}/progress/{doc} { allow read, write: if true; }
   }
 }
