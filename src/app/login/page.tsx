@@ -25,25 +25,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
-const ADMIN_PHONES = ["+260961797238", "+0961797238", "0961797238"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
 const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
   if (phone) {
-    const cleaned = phone.replace(/\s/g, "");
-    return ADMIN_PHONES.some(p => cleaned.includes(p));
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
   }
   return false;
 };
 
-const CONTINENTS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania", "Antarctica"];
-const TRIBES = [
-  { id: "Eagles", label: "Eagles", icon: Bird, description: "Strategic vision and spiritual oversight." },
-  { id: "Lions", label: "Lions", icon: Crown, description: "Frontline leadership and authority." },
-  { id: "Authorities", label: "Authorities (Marines)", icon: Anchor, description: "Specialized spiritual operations." },
-  { id: "All Tribes", label: "All Tribes", icon: Globe, description: "Global unity and inter-tribal coordination." },
-];
 const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
+const TRIBES = [
+  { id: "Eagles", label: "Eagles", icon: Bird },
+  { id: "Lions", label: "Lions", icon: Crown },
+  { id: "Authorities", label: "Authorities (Marines)", icon: Anchor },
+  { id: "All Tribes", label: "All Tribes", icon: Globe },
+];
 
 type SignupStep = "AUTH" | "ROLE" | "TRIBE" | "PERSONAL" | "LOCATION" | "PHOTO" | "COMPLETE";
 
@@ -136,11 +135,7 @@ export default function LoginPage() {
         await handleAuthSuccess(userCredential.user.uid);
       }
     } catch (error: any) {
-      let message = error.message;
-      if (error.code === 'auth/operation-not-allowed') {
-        message = "Authentication provider not enabled. Please enable Email/Password in the Firebase Console.";
-      }
-      toast({ variant: "destructive", title: "Signal Error", description: message });
+      toast({ variant: "destructive", title: "Signal Error", description: error.message });
     } finally {
       setLoading(false);
     }
@@ -156,11 +151,7 @@ export default function LoginPage() {
       setConfirmationResult(result);
       toast({ title: "OTP Dispatched" });
     } catch (error: any) {
-      let message = error.message;
-      if (error.code === 'auth/operation-not-allowed') {
-        message = "Phone Authentication is not enabled in the Firebase Console.";
-      }
-      toast({ variant: "destructive", title: "Signal Error", description: message });
+      toast({ variant: "destructive", title: "Signal Error", description: error.message });
     } finally {
       setLoading(false);
     }
