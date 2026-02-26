@@ -4,16 +4,15 @@ service cloud.firestore {
     // ABSOLUTE UNRESTRICTED ACCESS
     // Terminating all security barriers to ensure the mission proceeds without interference.
     // This allows High Command and all Citizens to scan and modify the grid globally.
-    // Explicitly matching all depths to ensure collection group queries (like profiles) are authorized.
     match /{document=**} {
       allow read, write: if true;
     }
     
-    // Additional explicit match for collection groups used in the app (profiles, messages, etc.)
+    // Explicit match for collection groups used in the app (profiles, messages, etc.)
     match /{path=**}/profile/{docId} {
       allow read, write: if true;
     }
-    match /{path=**}/messages/{docId} {
+    match /{path=**}/lessons/{docId} {
       allow read, write: if true;
     }
   }
