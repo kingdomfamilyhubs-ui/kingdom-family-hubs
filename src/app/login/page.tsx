@@ -73,25 +73,43 @@ export default function LoginPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    // Ensure recaptcha verifier is cleaned up on unmount
+    return () => {
+      if (window.recaptchaVerifier) {
+        window.recaptchaVerifier.clear();
+        window.recaptchaVerifier = null;
+      }
+    };
+  }, []);
+
   const setupRecaptcha = () => {
     if (!auth) return;
-    if (!window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        'size': 'invisible',
-        'callback': () => {}
-      });
+    try {
+      if (!window.recaptchaVerifier) {
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+          'size': 'invisible',
+          'callback': () => {}
+        });
+      }
+    } catch (e) {
+      console.error("Recaptcha init error", e);
     }
   };
 
   const handleAuthSuccess = async (uid: string) => {
     setUserId(uid);
-    // Check if profile already exists
-    const docRef = doc(firestore, "profiles", uid);
-    const docSnap = await getDoc(docRef);
-    
-    if (docSnap.exists() && !isSignUp) {
-      router.push("/dashboard");
-    } else {
+    try {
+      const docRef = doc(firestore, "profiles", uid);
+      const docSnap = await getDoc(docRef);
+      
+      if (docSnap.exists() && !isSignUp) {
+        router.push("/dashboard");
+      } else {
+        setStep("ROLE");
+      }
+    } catch (e) {
+      // If profile fetch fails, assume it's a new registration flow
       setStep("ROLE");
     }
   };
@@ -109,7 +127,11 @@ export default function LoginPage() {
         await handleAuthSuccess(userCredential.user.uid);
       }
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Authentication Failed", description: error.message });
+      let message = error.message;
+      if (error.code === 'auth/operation-not-allowed') {
+        message = "Authentication provider not enabled. High Command must enable Email/Password in the Firebase Console.";
+      }
+      toast({ variant: "destructive", title: "Signal Error", description: message });
     } finally {
       setLoading(false);
     }
@@ -125,7 +147,11 @@ export default function LoginPage() {
       setConfirmationResult(result);
       toast({ title: "OTP Dispatched", description: "Verification signal sent to your device." });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Signal Error", description: error.message });
+      let message = error.message;
+      if (error.code === 'auth/operation-not-allowed') {
+        message = "Phone Authentication is not enabled. High Command must enable 'Phone' in the Firebase Console.";
+      }
+      toast({ variant: "destructive", title: "Signal Error", description: message });
     } finally {
       setLoading(false);
     }
@@ -154,12 +180,13 @@ export default function LoginPage() {
         photoURL: formData.photoBase64 || null
       });
 
-      const isAdmin = (email === ADMIN_EMAIL || auth.currentUser.email === ADMIN_EMAIL);
+      const userEmail = email || auth.currentUser.email || "";
+      const isAdmin = (userEmail === ADMIN_EMAIL);
 
       await setDoc(doc(firestore, "profiles", userId), {
         id: userId,
         fullName: formData.fullName,
-        email: email || auth.currentUser.email || "",
+        email: userEmail,
         phoneNumber: phoneNumber || auth.currentUser.phoneNumber || "",
         gender: formData.gender,
         tribe: formData.tribe,

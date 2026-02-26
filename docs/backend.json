@@ -9,6 +9,7 @@
         "id": { "type": "string" },
         "fullName": { "type": "string" },
         "email": { "type": "string", "format": "email" },
+        "phoneNumber": { "type": "string" },
         "username": { "type": "string" },
         "gender": { "type": "string" },
         "dateOfBirth": { "type": "string" },
@@ -24,7 +25,7 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "fullName", "email", "roleId", "status", "createdAt", "updatedAt"]
+      "required": ["id", "fullName", "roleId", "status", "createdAt", "updatedAt"]
     },
     "Hub": {
       "title": "Hub",
@@ -77,10 +78,10 @@
     }
   },
   "auth": {
-    "providers": ["password", "anonymous"]
+    "providers": ["password", "phone", "anonymous"]
   },
   "firestore": {
-    "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Global Citizen identification dossier." },
+    "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Global Citizen identification dossier (Flat collection for high performance)." },
     "/users/{userId}/notifications/{notificationId}": { "schema": "object", "description": "Intelligence signals for specific citizens." },
     "/users/{userId}/progress/{courseId}": { "schema": "object", "description": "Academy mastery tracking." },
     "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Global Hub Sector registry." },
