@@ -1,21 +1,24 @@
 
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
-  updateProfile
+  updateProfile,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
+  ConfirmationResult
 } from "firebase/auth";
 import { useAuth, useFirestore } from "@/firebase";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, getDoc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Shield, ArrowRight, Loader2, Camera, User as UserIcon, Globe, CheckCircle2, Crown, Bird, Anchor } from "lucide-react";
+import { Users, Shield, ArrowRight, Loader2, Camera, User as UserIcon, Globe, CheckCircle2, Crown, Bird, Anchor, Phone, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -33,6 +36,12 @@ const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA",
 
 type SignupStep = "AUTH" | "ROLE" | "TRIBE" | "PERSONAL" | "LOCATION" | "PHOTO" | "COMPLETE";
 
+declare global {
+  interface Window {
+    recaptchaVerifier: any;
+  }
+}
+
 export default function LoginPage() {
   const auth = useAuth();
   const firestore = useFirestore();
@@ -44,6 +53,9 @@ export default function LoginPage() {
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [otp, setOtp] = useState("");
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
@@ -61,12 +73,26 @@ export default function LoginPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleAuthSuccess = (uid: string) => {
+  const setupRecaptcha = () => {
+    if (!auth) return;
+    if (!window.recaptchaVerifier) {
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        'size': 'invisible',
+        'callback': () => {}
+      });
+    }
+  };
+
+  const handleAuthSuccess = async (uid: string) => {
     setUserId(uid);
-    if (isSignUp) {
-      setStep("ROLE");
-    } else {
+    // Check if profile already exists
+    const docRef = doc(firestore, "profiles", uid);
+    const docSnap = await getDoc(docRef);
+    
+    if (docSnap.exists() && !isSignUp) {
       router.push("/dashboard");
+    } else {
+      setStep("ROLE");
     }
   };
 
@@ -77,13 +103,43 @@ export default function LoginPage() {
     try {
       if (isSignUp) {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        handleAuthSuccess(userCredential.user.uid);
+        await handleAuthSuccess(userCredential.user.uid);
       } else {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
-        handleAuthSuccess(userCredential.user.uid);
+        await handleAuthSuccess(userCredential.user.uid);
       }
     } catch (error: any) {
       toast({ variant: "destructive", title: "Authentication Failed", description: error.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSendOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth || !phoneNumber) return;
+    setLoading(true);
+    try {
+      setupRecaptcha();
+      const result = await signInWithPhoneNumber(auth, phoneNumber, window.recaptchaVerifier);
+      setConfirmationResult(result);
+      toast({ title: "OTP Dispatched", description: "Verification signal sent to your device." });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Signal Error", description: error.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!confirmationResult || !otp) return;
+    setLoading(true);
+    try {
+      const result = await confirmationResult.confirm(otp);
+      await handleAuthSuccess(result.user.uid);
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Verification Failed", description: "Incorrect OTP signal." });
     } finally {
       setLoading(false);
     }
@@ -98,12 +154,13 @@ export default function LoginPage() {
         photoURL: formData.photoBase64 || null
       });
 
-      const isAdmin = email === ADMIN_EMAIL;
+      const isAdmin = (email === ADMIN_EMAIL || auth.currentUser.email === ADMIN_EMAIL);
 
       await setDoc(doc(firestore, "profiles", userId), {
         id: userId,
         fullName: formData.fullName,
         email: email || auth.currentUser.email || "",
+        phoneNumber: phoneNumber || auth.currentUser.phoneNumber || "",
         gender: formData.gender,
         tribe: formData.tribe,
         dateOfBirth: formData.dateOfBirth,
@@ -147,8 +204,9 @@ export default function LoginPage() {
           <Tabs defaultValue="email" className="w-full">
             <TabsList className="grid w-full grid-cols-2 bg-white/5 rounded-full p-1 h-12">
               <TabsTrigger value="email" className="rounded-full font-bold uppercase text-[10px] tracking-widest">Email</TabsTrigger>
-              <TabsTrigger value="phone" disabled className="rounded-full font-bold uppercase text-[10px] tracking-widest opacity-50">Phone</TabsTrigger>
+              <TabsTrigger value="phone" className="rounded-full font-bold uppercase text-[10px] tracking-widest">Phone</TabsTrigger>
             </TabsList>
+            
             <TabsContent value="email" className="mt-8 space-y-6">
               <form onSubmit={handleEmailAuth} className="space-y-4">
                 <div className="space-y-2">
@@ -164,6 +222,40 @@ export default function LoginPage() {
                   <ArrowRight className="h-4 w-4 ml-2" />
                 </Button>
               </form>
+            </TabsContent>
+
+            <TabsContent value="phone" className="mt-8 space-y-6">
+              <div id="recaptcha-container"></div>
+              {!confirmationResult ? (
+                <form onSubmit={handleSendOtp} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Phone Number (with country code)</Label>
+                    <div className="relative">
+                      <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                      <Input placeholder="+265 888 000 000" className="pl-12 bg-white/5 border-white/10 h-12 rounded-xl text-white" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
+                    </div>
+                  </div>
+                  <Button type="submit" disabled={loading || !phoneNumber} className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-full font-black uppercase tracking-widest text-[11px] shadow-xl mt-4">
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Request Verification Code"}
+                  </Button>
+                </form>
+              ) : (
+                <form onSubmit={handleVerifyOtp} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Verification Code (OTP)</Label>
+                    <div className="relative">
+                      <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                      <Input placeholder="Enter 6-digit code" className="pl-12 bg-white/5 border-white/10 h-12 rounded-xl text-white" value={otp} onChange={(e) => setOtp(e.target.value)} required />
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Button type="submit" disabled={loading || !otp} className="w-full h-14 bg-primary text-white rounded-full font-black uppercase tracking-widest text-[11px] shadow-xl">
+                      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify Identity"}
+                    </Button>
+                    <Button variant="link" className="text-[9px] text-slate-500 uppercase font-bold" onClick={() => setConfirmationResult(null)}>Edit Phone Number</Button>
+                  </div>
+                </form>
+              )}
             </TabsContent>
           </Tabs>
         );
@@ -292,7 +384,7 @@ export default function LoginPage() {
         return (
           <div className="text-center space-y-8 py-10 animate-fade-in">
             <div className="inline-flex items-center justify-center p-6 bg-emerald-500 rounded-[3rem] shadow-2xl animate-bounce"><CheckCircle2 className="h-16 w-16 text-white" /></div>
-            <div className="space-y-3"><h2 className="text-4xl font-black uppercase italic">Verified</h2><p className="text-slate-400 font-medium">Welcome to the network, Citizen {formData.fullName.split(' ')[0]}.</p></div>
+            <div className="space-y-3"><h2 className="text-4xl font-black uppercase italic">Verified</h2><p className="text-slate-400 font-medium">Welcome to the network, Citizen {formData.fullName.split(' ')[0] || 'Member'}.</p></div>
           </div>
         );
     }

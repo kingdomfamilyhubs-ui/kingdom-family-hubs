@@ -85,7 +85,8 @@ export default function UserManagement() {
 
   const filteredUsers = (profiles || []).filter(p => 
     p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.email?.toLowerCase().includes(searchTerm.toLowerCase())
+    p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.phoneNumber?.includes(searchTerm)
   );
 
   return (
@@ -108,7 +109,7 @@ export default function UserManagement() {
         <div className="relative group pt-4">
           <Search className="absolute left-4 top-[calc(50%+8px)] -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input 
-            placeholder="Scan grid..." 
+            placeholder="Scan grid (name, email, phone)..." 
             className="pl-10 h-14 rounded-2xl border-none ring-1 ring-slate-200"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -131,13 +132,13 @@ export default function UserManagement() {
               </div>
             ) : filteredUsers.map((profile) => (
               <div key={profile.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors">
-                <div className="flex items-center gap-4">
-                  <Avatar className="h-12 w-12 ring-2 ring-primary/5">
+                <div className="flex items-center gap-4 min-w-0">
+                  <Avatar className="h-12 w-12 ring-2 ring-primary/5 shrink-0">
                     <AvatarImage src={profile.photoURL} className="object-cover" />
-                    <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0]}</AvatarFallback>
+                    <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0] || profile.phoneNumber?.[0]}</AvatarFallback>
                   </Avatar>
-                  <div className="flex flex-col">
-                    <span className="font-bold text-sm leading-tight">{profile.fullName}</span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-bold text-sm leading-tight truncate">{profile.fullName || profile.phoneNumber}</span>
                     <div className="flex items-center gap-2 mt-1">
                       <Badge className="bg-primary/10 text-primary border-none text-[7px] font-black uppercase px-1.5">{profile.roleId}</Badge>
                       <Badge className={profile.status === "Active" || profile.email === ADMIN_EMAIL ? "bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-1.5" : "bg-yellow-500 text-white border-none text-[7px] font-black uppercase px-1.5"}>
@@ -148,7 +149,7 @@ export default function UserManagement() {
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl">
+                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl shrink-0">
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
