@@ -58,7 +58,7 @@ export default function DashboardLayout({
       <div className="flex min-h-screen w-full bg-[#f1f5f9] justify-center overflow-x-hidden p-0 md:p-4">
         <DashboardSidebar />
 
-        {/* MOBILE MODE VIEWPORT: Constrained width, centered portrait view for professional phone-first functioning */}
+        {/* MOBILE MODE VIEWPORT: Constrained width for high-fidelity phone-first functioning */}
         <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[3.5rem] shadow-[0_0_100px_rgba(0,0,0,0.15)] relative overflow-hidden border-x border-slate-200/50 h-full md:h-[94vh] md:my-auto">
           <header className="flex h-20 items-center justify-between px-6 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)]">
             <div className="flex items-center gap-2">
