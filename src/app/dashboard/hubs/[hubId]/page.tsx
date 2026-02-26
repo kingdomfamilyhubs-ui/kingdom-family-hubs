@@ -58,7 +58,7 @@ export default function HubSectorDashboard() {
   );
 
   if (!hub) return (
-    <div className="text-center py-32 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
+    <div className="text-center py-32 bg-white rounded-[2rem] border-2 border-dashed border-slate-200 m-4">
       <Globe className="h-10 w-10 mx-auto text-slate-200 mb-4" />
       <h3 className="text-lg font-black uppercase italic text-slate-300">Sector Not Found</h3>
       <Button variant="ghost" onClick={() => router.push('/dashboard/hubs')} className="mt-6 uppercase text-[10px] font-black tracking-widest">Return to Registry</Button>
@@ -92,7 +92,7 @@ export default function HubSectorDashboard() {
         </Badge>
       </header>
 
-      <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-8 shadow-2xl">
+      <div className="relative rounded-[2rem] overflow-hidden bg-[#0b0e14] text-white p-8 shadow-2xl">
         <div className="absolute top-0 right-0 p-8 opacity-5">
           <Shield className="h-40 w-40" />
         </div>
@@ -104,7 +104,7 @@ export default function HubSectorDashboard() {
             </div>
             <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-[0.9]">{hub.name}</h1>
             <div className="flex flex-wrap gap-2 text-slate-400 font-bold uppercase text-[8px] tracking-widest">
-              <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><MapPin className="h-3 w-3 text-primary" /> {hub.city}, {hub.country}</span>
+              <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><MapPin className="h-3 w-3 text-primary" /> {hub.city}</span>
               <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><Users className="h-3 w-3 text-primary" /> {hub.membersCount || 1} Citizens</span>
             </div>
           </div>
@@ -120,10 +120,10 @@ export default function HubSectorDashboard() {
           ) : (
             <Button 
               onClick={handleJoinHub}
-              className="w-full h-12 rounded-full bg-primary text-white font-black uppercase tracking-widest text-[9px] shadow-xl shadow-primary/30 group"
+              className="w-full h-14 rounded-full bg-primary text-white font-black uppercase tracking-widest text-[10px] shadow-xl group"
             >
               Join This Hub Sector
-              <ArrowRight className="ml-2 h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
             </Button>
           )}
         </div>
@@ -136,14 +136,14 @@ export default function HubSectorDashboard() {
             Sector Briefing
           </h3>
           
-          <Card className="rounded-[2rem] border-none bg-slate-50 p-6 overflow-hidden relative">
+          <Card className="rounded-3xl border-none bg-slate-50 p-6 overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-10"><Info className="h-10 w-10" /></div>
             <div className="space-y-3 relative z-10">
-              <p className="text-slate-600 leading-relaxed font-medium text-xs italic">
+              <p className="text-slate-600 leading-relaxed font-medium text-sm italic">
                 "{hub.meetingInfo || "Meeting coordinates available upon verification."}"
               </p>
               <div className="pt-3 border-t border-slate-200">
-                <p className="text-[8px] font-black uppercase tracking-widest text-slate-400">Commander: {hub.leaderName}</p>
+                <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Commander: {hub.leaderName}</p>
               </div>
             </div>
           </Card>
@@ -154,7 +154,7 @@ export default function HubSectorDashboard() {
             <Users className="h-4 w-4 text-primary" />
             Sector Roster
           </h3>
-          <Card className="rounded-[2rem] border-none bg-white shadow-sm border border-slate-100 p-4">
+          <Card className="rounded-3xl border-none bg-white shadow-sm border border-slate-100 p-4">
             {membersLoading ? (
               <div className="text-center py-8 opacity-30">
                 <Loader2 className="h-5 w-5 animate-spin mx-auto mb-3" />
@@ -165,23 +165,23 @@ export default function HubSectorDashboard() {
                 {members.map((member) => (
                   <div key={member.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50/50 hover:bg-slate-50 transition-colors">
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-9 w-9 ring-2 ring-white shadow-sm shrink-0">
+                      <Avatar className="h-10 w-10 ring-2 ring-white shadow-sm shrink-0">
                         <AvatarImage src={member.photoURL} className="object-cover" />
                         <AvatarFallback className="bg-primary text-white font-bold text-[10px]">{member.fullName?.[0]}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col min-w-0">
-                        <span className="text-[11px] font-black uppercase italic leading-none truncate max-w-[120px]">{member.fullName}</span>
-                        <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest mt-1">{member.tribe} Tribe</span>
+                        <span className="text-[12px] font-black uppercase italic leading-none truncate max-w-[150px]">{member.fullName}</span>
+                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">{member.tribe} Tribe</span>
                       </div>
                     </div>
-                    {member.fullName === hub.leaderName && <Badge className="bg-primary text-white text-[7px] px-1.5 py-0.5">Lead</Badge>}
+                    {member.fullName === hub.leaderName && <Badge className="bg-primary text-white text-[8px] px-2 py-0.5 uppercase font-black">Lead</Badge>}
                   </div>
                 ))}
               </div>
             ) : (
               <div className="text-center py-10 opacity-30 border-2 border-dashed border-slate-100 rounded-2xl">
                 <Users className="h-6 w-6 mx-auto mb-2 text-slate-200" />
-                <p className="text-[8px] font-black uppercase tracking-widest text-slate-400">Scanning local grid...</p>
+                <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Scanning local grid...</p>
               </div>
             )}
           </Card>

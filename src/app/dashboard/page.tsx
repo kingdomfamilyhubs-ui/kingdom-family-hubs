@@ -8,9 +8,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck, Shield, X, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
-import { collection, doc, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { collection, doc, query, orderBy, serverTimestamp, updateDoc, arrayUnion, arrayRemove, addDoc } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
 
 export default function CommunityFeed() {
   const { user } = useUser();
@@ -18,6 +19,8 @@ export default function CommunityFeed() {
   const { toast } = useToast();
   const [newPostContent, setNewPostContent] = useState("");
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
+  const [activeBriefingId, setActiveBriefingId] = useState<string | null>(null);
+  const [briefingText, setBriefingText] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const profileRef = useMemoFirebase(() => 
@@ -58,7 +61,9 @@ export default function CommunityFeed() {
       content: newPostContent,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-      mediaUrl: attachedImage || null
+      mediaUrl: attachedImage || null,
+      verifiedBy: [],
+      briefs: []
     };
 
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
@@ -68,13 +73,52 @@ export default function CommunityFeed() {
     toast({ title: "Intelligence Dispatched", description: "Your tactical report has been broadcast to the grid." });
   };
 
+  const handleVerifyPost = async (postId: string, verifiedBy: string[]) => {
+    if (!user) return;
+    const isVerified = verifiedBy?.includes(user.uid);
+    const postRef = doc(firestore, "posts", postId);
+    
+    try {
+      await updateDoc(postRef, {
+        verifiedBy: isVerified ? arrayRemove(user.uid) : arrayUnion(user.uid)
+      });
+      toast({ 
+        title: isVerified ? "Signal Rescinded" : "Intel Verified", 
+        description: isVerified ? "Verification status removed." : "You have verified this intelligence report." 
+      });
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Sync Failure", description: e.message });
+    }
+  };
+
+  const handleAddBriefing = async (postId: string) => {
+    if (!user || !briefingText.trim()) return;
+    const postRef = doc(firestore, "posts", postId);
+    const authorName = profile?.fullName || user?.displayName || "Citizen";
+
+    try {
+      await updateDoc(postRef, {
+        briefs: arrayUnion({
+          userId: user.uid,
+          author: authorName,
+          text: briefingText,
+          createdAt: new Date().toISOString()
+        })
+      });
+      setBriefingText("");
+      setActiveBriefingId(null);
+      toast({ title: "Briefing Added", description: "Your tactical update has been recorded." });
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Dispatch Error", description: e.message });
+    }
+  };
+
   const formatPostDate = (date: any) => {
     if (!date) return "Syncing Signal...";
     try {
-      // Handle both Firestore Timestamp and JS Date
       const d = date?.toDate ? date.toDate() : new Date(date);
       if (isNaN(d.getTime())) return "Syncing Signal...";
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     } catch (e) {
       return "Active Signal";
     }
@@ -84,7 +128,7 @@ export default function CommunityFeed() {
   const currentPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
-    <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-10 animate-fade-in">
+    <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-20">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[10px] uppercase">
           <ShieldCheck className="h-3 w-3" />
@@ -95,7 +139,7 @@ export default function CommunityFeed() {
       </header>
 
       {/* Post Creation Card */}
-      <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative">
+      <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
           <Shield className="h-48 w-48" />
         </div>
@@ -153,63 +197,107 @@ export default function CommunityFeed() {
       </Card>
 
       {/* Posts List */}
-      <div className="space-y-8 pb-20">
+      <div className="space-y-6">
         {postsLoading ? (
           <div className="flex flex-col items-center justify-center py-20 space-y-4">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">Scanning Network Grid...</p>
           </div>
-        ) : (posts || []).map((post) => (
-          <Card key={post.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl transition-all hover:scale-[1.01]">
-            <CardHeader className="flex flex-row items-center gap-4 p-6 md:p-8">
-              <Avatar className="h-12 w-12 ring-2 ring-white/10 shrink-0">
-                <AvatarImage src={post.avatar} className="object-cover" />
-                <AvatarFallback className="bg-primary">{post.author?.[0] || '?'}</AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-black text-lg uppercase tracking-tight italic truncate max-w-[150px] md:max-w-none">{post.author}</span>
-                  <Badge className="text-[8px] font-black uppercase tracking-widest bg-primary text-white border-none px-2 py-0.5 shrink-0">
-                    {post.role}
-                  </Badge>
+        ) : (posts || []).map((post) => {
+          const isVerified = post.verifiedBy?.includes(user?.uid);
+          return (
+            <Card key={post.id} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl transition-all hover:scale-[1.01]">
+              <CardHeader className="flex flex-row items-center gap-4 p-6">
+                <Avatar className="h-12 w-12 ring-2 ring-white/10 shrink-0">
+                  <AvatarImage src={post.avatar} className="object-cover" />
+                  <AvatarFallback className="bg-primary">{post.author?.[0] || '?'}</AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-black text-lg uppercase tracking-tight italic truncate max-w-[150px]">{post.author}</span>
+                    <Badge className="text-[8px] font-black uppercase tracking-widest bg-primary text-white border-none px-2 py-0.5 shrink-0">
+                      {post.role}
+                    </Badge>
+                  </div>
+                  <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest mt-1">
+                    {formatPostDate(post.createdAt)}
+                  </span>
                 </div>
-                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest mt-1">
-                  {formatPostDate(post.createdAt)}
-                </span>
-              </div>
-            </CardHeader>
-            <CardContent className="px-6 md:px-8 py-0">
-              <p className="text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium">
-                {post.content}
-              </p>
-              {post.mediaUrl && (
-                <div className="mt-6 rounded-[2rem] overflow-hidden border border-white/5 shadow-inner relative group">
-                  <img src={post.mediaUrl} alt="Report content" className="w-full object-cover max-h-[400px] transition-transform duration-700 group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+              </CardHeader>
+              <CardContent className="px-6 py-0">
+                <p className="text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium">
+                  {post.content}
+                </p>
+                {post.mediaUrl && (
+                  <div className="mt-6 rounded-2xl overflow-hidden border border-white/5 shadow-inner relative group">
+                    <img src={post.mediaUrl} alt="Report content" className="w-full object-cover max-h-[400px] transition-transform duration-700 group-hover:scale-105" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                  </div>
+                )}
+
+                {/* Briefings Section */}
+                {post.briefs?.length > 0 && (
+                  <div className="mt-6 space-y-3 pt-6 border-t border-white/5">
+                    {post.briefs.map((brief: any, bIdx: number) => (
+                      <div key={bIdx} className="bg-white/5 p-4 rounded-2xl space-y-1">
+                        <div className="flex justify-between items-center">
+                          <span className="text-[9px] font-black text-primary uppercase tracking-widest">{brief.author}</span>
+                          <span className="text-[8px] text-slate-500 font-bold">{new Date(brief.createdAt).toLocaleDateString()}</span>
+                        </div>
+                        <p className="text-xs text-slate-400 font-medium">{brief.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+              <CardFooter className="px-6 py-6 border-t border-white/5 flex flex-col gap-4 mt-6">
+                <div className="flex items-center justify-between w-full">
+                  <div className="flex items-center gap-2">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => handleVerifyPost(post.id, post.verifiedBy || [])}
+                      className={`flex items-center gap-2 rounded-full h-10 px-5 transition-all font-black text-[9px] uppercase tracking-widest ${isVerified ? 'bg-primary text-white' : 'text-slate-400 hover:bg-white/5'}`}
+                    >
+                      <Heart className={`h-4 w-4 ${isVerified ? 'fill-white' : ''}`} />
+                      {post.verifiedBy?.length || 0} Verified
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => setActiveBriefingId(activeBriefingId === post.id ? null : post.id)}
+                      className={`text-slate-400 hover:bg-white/5 rounded-full h-10 px-5 font-black text-[9px] uppercase tracking-widest ${activeBriefingId === post.id ? 'bg-white/10 text-white' : ''}`}
+                    >
+                      <MessageSquare className="h-4 w-4 mr-2" />
+                      {post.briefs?.length || 0} Brief
+                    </Button>
+                  </div>
+                  <Button variant="ghost" size="icon" className="text-slate-400 hover:bg-white/5 rounded-full h-10 w-10">
+                    <Share2 className="h-4 w-4" />
+                  </Button>
                 </div>
-              )}
-            </CardContent>
-            <CardFooter className="px-6 md:px-8 py-6 border-t border-white/5 flex items-center justify-between mt-6">
-              <div className="flex items-center gap-2">
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="flex items-center gap-2 rounded-full h-9 px-4 transition-all font-black text-[9px] uppercase tracking-widest text-slate-400 hover:bg-white/5"
-                >
-                  <Heart className="h-3.5 w-3.5" />
-                  Verified
-                </Button>
-                <Button variant="ghost" size="sm" className="text-slate-400 hover:bg-white/5 rounded-full h-9 px-4 font-black text-[9px] uppercase tracking-widest">
-                  <MessageSquare className="h-3.5 w-3.5 mr-2" />
-                  Brief
-                </Button>
-              </div>
-              <Button variant="ghost" size="icon" className="text-slate-400 hover:bg-white/5 rounded-full h-9 w-9">
-                <Share2 className="h-3.5 w-3.5" />
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
+
+                {activeBriefingId === post.id && (
+                  <div className="w-full flex gap-2 animate-in slide-in-from-top-2">
+                    <Input 
+                      placeholder="Add strategic briefing..." 
+                      className="h-11 rounded-xl bg-white/5 border-none text-white text-xs"
+                      value={briefingText}
+                      onChange={(e) => setBriefingText(e.target.value)}
+                    />
+                    <Button 
+                      size="icon" 
+                      className="h-11 w-11 rounded-xl bg-primary text-white shrink-0"
+                      onClick={() => handleAddBriefing(post.id)}
+                    >
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+              </CardFooter>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );

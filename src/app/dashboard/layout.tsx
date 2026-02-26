@@ -55,11 +55,10 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider>
-      {/* HIGH-FIDELITY CENTERED VIEWPORT (PORTRAIT LOCK) */}
       <div className="flex min-h-screen w-full bg-slate-100 justify-center overflow-x-hidden bg-gradient-to-br from-slate-200 via-white to-slate-100 md:p-4 lg:p-6">
         <DashboardSidebar />
 
-        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[2.5rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[94vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5 mx-auto">
+        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[2rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[94vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5 mx-auto">
           <header className="flex h-20 items-center justify-between px-6 bg-white/90 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
             <div className="flex items-center gap-2">
               <SidebarTrigger className="h-10 w-10 rounded-xl hover:bg-slate-50 transition-colors" />
@@ -70,7 +69,7 @@ export default function DashboardLayout({
                   className="h-9 w-9 rounded-xl text-slate-400 hover:text-primary transition-all"
                   onClick={() => router.back()}
                 >
-                  <ChevronLeft className="h-4.5 w-4.5" />
+                  <ChevronLeft className="h-5 w-5" />
                 </Button>
               </div>
             </div>
