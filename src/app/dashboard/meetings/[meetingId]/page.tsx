@@ -20,10 +20,8 @@ import {
   Smile,
   Hand,
   ChevronLeft,
-  ChevronRight,
   Send,
   X,
-  Wifi,
   Signal,
   MoreHorizontal,
   Volume2,
@@ -31,7 +29,8 @@ import {
   Eye,
   Info,
   Link2,
-  AlertOctagon
+  AlertOctagon,
+  Loader2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -63,12 +62,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const PARTICIPANTS = [
-  { id: '1', name: 'Samuel O\'Neill', role: 'Global Lead', avatar: 'https://picsum.photos/seed/user1/100/100', isSpeaking: true, signal: 'excellent' },
-  { id: '2', name: 'Evelyn Tan', role: 'Coordinator', avatar: 'https://picsum.photos/seed/user2/100/100', isSpeaking: false, signal: 'good' },
-  { id: '3', name: 'Dr. Thomas Reed', role: 'Elder', avatar: 'https://picsum.photos/seed/user3/100/100', isSpeaking: false, signal: 'excellent' },
-];
-
 export default function InternalBriefingRoom() {
   const { meetingId } = useParams();
   const { user } = useUser();
@@ -86,8 +79,7 @@ export default function InternalBriefingRoom() {
   const [showParticipants, setShowParticipants] = useState(false);
   const [message, setMessage] = useState("");
   const [chatMessages, setChatMessages] = useState([
-    { id: 1, sender: "Samuel O'Neill", text: "Welcome to the briefing room.", time: "09:01" },
-    { id: 2, sender: "Evelyn Tan", text: "Ready for the strategy update.", time: "09:02" }
+    { id: 1, sender: "Command HQ", text: "Secure link established. Waiting for other citizens to join the briefing signal.", time: "Just now" }
   ]);
 
   const [settings, setSettings] = useState({
@@ -121,7 +113,7 @@ export default function InternalBriefingRoom() {
         });
       }
     };
-    getCameraPermission();
+    if (user) getCameraPermission();
 
     return () => {
       if (videoRef.current?.srcObject) {
@@ -129,7 +121,7 @@ export default function InternalBriefingRoom() {
         stream.getTracks().forEach(track => track.stop());
       }
     };
-  }, [toast]);
+  }, [toast, user]);
 
   const toggleMute = () => {
     if (videoRef.current?.srcObject) {
@@ -354,7 +346,7 @@ export default function InternalBriefingRoom() {
       {/* Main Grid */}
       <div className="flex-1 flex overflow-hidden p-8 gap-8">
         <div className="flex-1 relative">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 h-full auto-rows-fr">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full auto-rows-fr">
             {/* Local User Card */}
             <Card className={cn(
               "relative bg-slate-900 border-none rounded-[2.5rem] overflow-hidden group shadow-2xl transition-all duration-500",
@@ -405,44 +397,16 @@ export default function InternalBriefingRoom() {
               </div>
             </Card>
 
-            {/* Remote Participants */}
-            {PARTICIPANTS.map((p) => (
-              <Card key={p.id} className={cn(
-                "relative bg-slate-900 border-none rounded-[2.5rem] overflow-hidden group shadow-2xl transition-all duration-500",
-                p.isSpeaking ? "ring-4 ring-primary shadow-[0_0_30px_rgba(67,85,184,0.3)]" : "ring-1 ring-white/5"
-              )}>
-                <img 
-                  src={`https://picsum.photos/seed/participant${p.id}/1200/800`} 
-                  className="w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-[15s] ease-out" 
-                  alt={p.name}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
-                
-                {p.isSpeaking && <div className="absolute inset-0 bg-primary/5 animate-pulse" />}
-
-                <div className="absolute bottom-6 left-6 right-6 z-30 flex items-center justify-between">
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-3 bg-black/40 backdrop-blur-xl border border-white/10 px-4 py-2 rounded-2xl">
-                      <span className="text-xs font-black text-white uppercase italic tracking-tight">{p.name}</span>
-                      <Separator orientation="vertical" className="h-3 bg-white/20" />
-                      <span className="text-[10px] font-bold text-primary uppercase tracking-widest">{p.role}</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {p.isSpeaking && (
-                      <div className="flex gap-1 items-end h-4 mb-1">
-                        <div className="w-1 bg-primary h-2 animate-pulse" />
-                        <div className="w-1 bg-primary h-4 animate-pulse delay-75" />
-                        <div className="w-1 bg-primary h-3 animate-pulse delay-150" />
-                      </div>
-                    )}
-                    <div className="bg-black/40 backdrop-blur-xl border border-white/10 p-2 rounded-xl">
-                      <Signal className={cn("h-4 w-4", p.signal === 'excellent' ? 'text-emerald-500' : 'text-yellow-500')} />
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            ))}
+            {/* Waiting for Signal State */}
+            <Card className="relative bg-[#0f172a] border-2 border-dashed border-white/5 rounded-[2.5rem] overflow-hidden flex flex-col items-center justify-center space-y-6">
+              <div className="h-24 w-24 rounded-full bg-white/5 flex items-center justify-center animate-pulse">
+                <Signal className="h-10 w-10 text-white/20" />
+              </div>
+              <div className="text-center space-y-2">
+                <h4 className="text-white font-black uppercase italic tracking-tight">Scanning Sector...</h4>
+                <p className="text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em]">Waiting for other citizens to join</p>
+              </div>
+            </Card>
           </div>
 
           {hasCameraPermission === false && (
@@ -500,24 +464,11 @@ export default function InternalBriefingRoom() {
                     </div>
                     <Badge className="bg-primary text-white text-[8px] px-2 py-0">Host</Badge>
                   </div>
-                  {PARTICIPANTS.map((p) => (
-                    <div key={p.id} className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.05] transition-colors border border-transparent hover:border-white/5">
-                      <div className="flex items-center gap-4">
-                        <Avatar className="h-11 w-11 ring-2 ring-white/10">
-                          <AvatarImage src={p.avatar} />
-                          <AvatarFallback>{p.name[0]}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex flex-col">
-                          <span className="text-xs font-black text-white uppercase">{p.name}</span>
-                          <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{p.role}</span>
-                        </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <div className="p-2 rounded-lg bg-white/5"><Mic className="h-3 w-3 text-white/20" /></div>
-                        <div className="p-2 rounded-lg bg-white/5"><VideoIcon className="h-3 w-3 text-white/20" /></div>
-                      </div>
-                    </div>
-                  ))}
+                  
+                  <div className="py-10 text-center space-y-4 opacity-20">
+                    <UsersIcon className="h-10 w-10 mx-auto text-white" />
+                    <p className="text-[10px] font-black uppercase tracking-widest text-white">No other personnel on link</p>
+                  </div>
                 </div>
               )}
             </ScrollArea>

@@ -15,7 +15,7 @@ import {
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, MoreHorizontal, Shield, User, Trash2, Loader2, CheckCircle2, ShieldAlert, Signal } from "lucide-react";
+import { Search, MoreHorizontal, Shield, User, Trash2, Loader2, CheckCircle2, Signal } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
