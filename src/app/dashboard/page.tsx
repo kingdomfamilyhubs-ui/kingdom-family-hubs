@@ -5,13 +5,21 @@ import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck, Shield, X, Loader2 } from "lucide-react";
+import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck, Shield, X, Loader2, Link2, MessageCircle, Facebook } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { collection, doc, query, orderBy, serverTimestamp, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function CommunityFeed() {
   const { user } = useUser();
@@ -46,8 +54,11 @@ export default function CommunityFeed() {
     reader.readAsDataURL(file);
   };
 
-  const submitPost = () => {
-    if (!newPostContent.trim() && !attachedImage) return;
+  const submitPost = (content?: string, media?: string | null) => {
+    const finalContent = content ?? newPostContent;
+    const finalMedia = media ?? attachedImage;
+
+    if (!finalContent.trim() && !finalMedia) return;
     if (!user) return;
 
     const authorName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
@@ -58,18 +69,20 @@ export default function CommunityFeed() {
       author: authorName,
       role: profile?.roleId || (user?.email === "kingdomfamilyhubs@gmail.com" ? "High Command" : "Citizen"),
       avatar: authorPhoto,
-      content: newPostContent,
+      content: finalContent,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-      mediaUrl: attachedImage || null,
+      mediaUrl: finalMedia || null,
       verifiedBy: [],
       briefs: []
     };
 
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
     
-    setNewPostContent("");
-    setAttachedImage(null);
+    if (!content) {
+      setNewPostContent("");
+      setAttachedImage(null);
+    }
     toast({ title: "Intelligence Dispatched", description: "Your tactical report has been broadcast to the grid." });
   };
 
@@ -113,30 +126,39 @@ export default function CommunityFeed() {
     }
   };
 
-  const handleSharePost = async (post: any) => {
-    const shareData = {
-      title: 'Kingdom Family Hub Intel',
-      text: post.content,
-      url: window.location.href,
-    };
+  const handleShareToTimeline = (post: any) => {
+    submitPost(`Shared from ${post.author}:\n\n${post.content}`, post.mediaUrl);
+    toast({ title: "Shared to Timeline", description: "This report has been added to your feed." });
+  };
 
+  const handleCopyLink = async (postId: string) => {
+    const url = `${window.location.origin}/dashboard/post/${postId}`;
     try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-      } else {
-        await navigator.clipboard.writeText(`${post.content}\n\nShared from Kingdom Family Hubs Network`);
-        toast({ title: "Intel Copied", description: "Coordinates and content copied to clipboard." });
-      }
+      await navigator.clipboard.writeText(url);
+      toast({ title: "Link Copied", description: "Direct coordinates saved to clipboard." });
     } catch (err) {
-      // User cancelled
+      toast({ variant: "destructive", title: "Copy Failed", description: "Clipboard access denied." });
     }
   };
 
+  const shareExternally = (platform: 'whatsapp' | 'facebook', post: any) => {
+    const text = `Kingdom Hub Intel from ${post.author}:\n\n${post.content}`;
+    const url = encodeURIComponent(`${window.location.origin}/dashboard/post/${post.id}`);
+    
+    let shareUrl = '';
+    if (platform === 'whatsapp') {
+      shareUrl = `https://wa.me/?text=${encodeURIComponent(text + '\n\n' + window.location.origin)}`;
+    } else {
+      shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+    }
+    window.open(shareUrl, '_blank');
+  };
+
   const formatPostDate = (date: any) => {
-    if (!date) return "Syncing Signal...";
+    if (!date) return "Syncing...";
     try {
       const d = date?.toDate ? date.toDate() : new Date(date);
-      if (isNaN(d.getTime())) return "Syncing Signal...";
+      if (isNaN(d.getTime())) return "Syncing...";
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     } catch (e) {
       return "Active Signal";
@@ -205,7 +227,7 @@ export default function CommunityFeed() {
                   <ImageIcon className="h-3.5 w-3.5 mr-2" />
                   Attach Intel
                 </Button>
-                <Button onClick={submitPost} disabled={!newPostContent.trim() && !attachedImage} className="bg-white text-black hover:bg-slate-100 px-6 rounded-full font-black uppercase tracking-widest text-[10px] h-11 shadow-xl shrink-0 ml-2">
+                <Button onClick={() => submitPost()} disabled={!newPostContent.trim() && !attachedImage} className="bg-white text-black hover:bg-slate-100 px-6 rounded-full font-black uppercase tracking-widest text-[10px] h-11 shadow-xl shrink-0 ml-2">
                   <Send className="h-3.5 w-3.5 mr-2" />
                   Post
                 </Button>
@@ -226,7 +248,7 @@ export default function CommunityFeed() {
           const isVerified = post.verifiedBy?.includes(user?.uid);
           return (
             <Card key={post.id} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl transition-all">
-              <CardHeader className="flex flex-row items-center gap-4 p-6">
+              <CardHeader className="flex flex-row items-center gap-4 p-6 pb-2">
                 <Avatar className="h-12 w-12 ring-2 ring-white/10 shrink-0">
                   <AvatarImage src={post.avatar} className="object-cover" />
                   <AvatarFallback className="bg-primary">{post.author?.[0] || '?'}</AvatarFallback>
@@ -243,8 +265,8 @@ export default function CommunityFeed() {
                   </span>
                 </div>
               </CardHeader>
-              <CardContent className="px-6 py-0">
-                <p className="text-base md:text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium">
+              <CardContent className="px-6 py-4">
+                <p className="text-base text-slate-300 leading-relaxed whitespace-pre-wrap font-medium">
                   {post.content}
                 </p>
                 {post.mediaUrl && (
@@ -269,7 +291,7 @@ export default function CommunityFeed() {
                   </div>
                 )}
               </CardContent>
-              <CardFooter className="px-6 py-6 border-t border-white/5 flex flex-col gap-4 mt-6">
+              <CardFooter className="px-6 py-6 border-t border-white/5 flex flex-col gap-4 mt-2">
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-2">
                     <Button 
@@ -291,9 +313,34 @@ export default function CommunityFeed() {
                       {post.briefs?.length || 0} <span className="hidden sm:inline">Brief</span>
                     </Button>
                   </div>
-                  <Button variant="ghost" size="icon" className="text-slate-400 hover:bg-white/5 rounded-full h-10 w-10" onClick={() => handleSharePost(post)}>
-                    <Share2 className="h-4 w-4" />
-                  </Button>
+                  
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="text-slate-400 hover:text-white hover:bg-white/5 rounded-full h-10 w-10">
+                        <Share2 className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56 rounded-[1.5rem] bg-[#0b0e14] text-white border-white/10 shadow-2xl p-2">
+                      <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-3 py-3">Broadcast Intel</DropdownMenuLabel>
+                      <DropdownMenuItem onClick={() => handleShareToTimeline(post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
+                        <Share2 className="h-4 w-4 text-primary" /> Share to Timeline
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => router.push('/dashboard/communications')} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
+                        <Send className="h-4 w-4 text-primary" /> Send to Inbox
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="bg-white/5 mx-2" />
+                      <DropdownMenuItem onClick={() => shareExternally('whatsapp', post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
+                        <MessageCircle className="h-4 w-4 text-emerald-500" /> WhatsApp
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => shareExternally('facebook', post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
+                        <Facebook className="h-4 w-4 text-blue-500" /> Facebook
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="bg-white/5 mx-2" />
+                      <DropdownMenuItem onClick={() => handleCopyLink(post.id)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
+                        <Link2 className="h-4 w-4 text-slate-400" /> Copy Specific Link
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
 
                 {activeBriefingId === post.id && (

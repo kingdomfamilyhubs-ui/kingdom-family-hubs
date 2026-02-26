@@ -23,7 +23,7 @@
     --border: 135 20% 85%;
     --input: 135 20% 85%;
     --ring: 135 56% 27%;
-    --radius: 1.5rem;
+    --radius: 1rem;
     --sidebar-background: 135 56% 5%;
     --sidebar-foreground: 135 33% 94%;
     --sidebar-primary: 135 56% 27%;
@@ -60,14 +60,15 @@
   @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-xl;
 }
 
-.text-gradient {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-[#1a202c];
-}
-
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Fix for small mobile card padding/alignment */
+.card-content-align {
+  @apply px-6 py-4 md:px-8 md:py-6;
 }

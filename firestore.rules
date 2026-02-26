@@ -8,7 +8,7 @@ service cloud.firestore {
     }
     
     // 2. ABSOLUTE COLLECTION GROUP AUTHORITY
-    // Explicitly authorizes global scans for coordination channels.
+    // Explicitly authorizes global scans for coordination channels across the entire grid.
     match /{path=**}/profile/{document} { allow read, write: if true; }
     match /{path=**}/posts/{document} { allow read, write: if true; }
     match /{path=**}/messages/{document} { allow read, write: if true; }
