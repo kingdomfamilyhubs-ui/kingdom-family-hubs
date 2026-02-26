@@ -136,7 +136,7 @@ export default function HubSectorDashboard() {
             Sector Briefing
           </h3>
           
-          <Card className="rounded-[2rem] border-none bg-slate-50 p-6 overflow-hidden relative">
+          <Card className="rounded-[2rem] border-none bg-slate-50 p-6 overflow-hidden relative shadow-sm">
             <div className="absolute top-0 right-0 p-4 opacity-10"><Info className="h-10 w-10" /></div>
             <div className="space-y-3 relative z-10">
               <p className="text-slate-600 leading-relaxed font-medium text-sm italic">
@@ -164,7 +164,7 @@ export default function HubSectorDashboard() {
               <div className="space-y-3">
                 {members.map((member) => (
                   <div key={member.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50/50 hover:bg-slate-50 transition-colors">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <Avatar className="h-10 w-10 ring-2 ring-white shadow-sm shrink-0">
                         <AvatarImage src={member.photoURL} className="object-cover" />
                         <AvatarFallback className="bg-primary text-white font-bold text-[10px]">{member.fullName?.[0]}</AvatarFallback>
@@ -174,7 +174,7 @@ export default function HubSectorDashboard() {
                         <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">{member.tribe} Tribe</span>
                       </div>
                     </div>
-                    {member.fullName === hub.leaderName && <Badge className="bg-primary text-white text-[8px] px-2 py-0.5 uppercase font-black">Lead</Badge>}
+                    {member.fullName === hub.leaderName && <Badge className="bg-primary text-white text-[8px] px-2 py-0.5 uppercase font-black shrink-0 ml-2">Lead</Badge>}
                   </div>
                 ))}
               </div>

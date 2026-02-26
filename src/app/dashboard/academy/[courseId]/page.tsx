@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -42,35 +41,35 @@ export default function CourseOverview() {
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in">
-      <div className="relative rounded-[4rem] overflow-hidden bg-[#0b0e14] text-white p-12 md:p-20 shadow-2xl">
-        <div className="absolute top-0 right-0 p-20 opacity-5">
-          <Shield className="h-64 w-64" />
+      <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-10 shadow-2xl">
+        <div className="absolute top-0 right-0 p-10 opacity-5">
+          <Shield className="h-48 w-48" />
         </div>
         <div className="relative z-10 space-y-8">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
             <GraduationCap className="h-5 w-5" />
             Academy Module
           </div>
-          <h1 className="text-5xl md:text-8xl font-black italic uppercase leading-none">{course.title}</h1>
-          <p className="text-slate-400 text-lg md:text-xl font-medium max-w-2xl">{course.description}</p>
+          <h1 className="text-4xl md:text-6xl font-black italic uppercase leading-none">{course.title}</h1>
+          <p className="text-slate-400 text-sm md:text-base font-medium max-w-2xl leading-relaxed">{course.description}</p>
           
           <div className="space-y-4 max-w-md">
-            <div className="flex justify-between text-[11px] font-black uppercase tracking-widest">
+            <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
               <span className="text-slate-500">Mastery Progress</span>
               <span className="text-primary">{Math.round(percent)}%</span>
             </div>
-            <Progress value={percent} className="h-3 bg-white/5" />
+            <Progress value={percent} className="h-2 bg-white/5" />
           </div>
         </div>
       </div>
 
       <div className="space-y-8">
-        <h3 className="text-3xl font-black uppercase italic flex items-center gap-3">
-          <Layers className="h-8 w-8 text-primary" />
+        <h3 className="text-2xl font-black uppercase italic flex items-center gap-3">
+          <Layers className="h-6 w-6 text-primary" />
           Lesson Protocol
         </h3>
         
-        <div className="grid gap-6">
+        <div className="grid gap-4">
           {lessons?.map((lesson, idx) => {
             const isCompleted = progress?.completedLessons?.includes(lesson.id);
             const isLocked = idx > 0 && !progress?.completedLessons?.includes(lessons[idx - 1].id);
@@ -78,20 +77,20 @@ export default function CourseOverview() {
             return (
               <Card 
                 key={lesson.id} 
-                className={`rounded-[2.5rem] border-none shadow-xl overflow-hidden transition-all ${isLocked ? 'opacity-50 grayscale' : 'hover:scale-[1.01] cursor-pointer'}`}
+                className={`rounded-3xl border-none shadow-xl overflow-hidden transition-all ${isLocked ? 'opacity-50 grayscale' : 'hover:scale-[1.01] cursor-pointer'}`}
                 onClick={() => !isLocked && router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`)}
               >
-                <CardContent className="p-8 flex items-center justify-between">
-                  <div className="flex items-center gap-6">
-                    <div className={`h-16 w-16 rounded-2xl flex items-center justify-center font-black text-2xl ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-[#0b0e14] text-white'}`}>
-                      {isCompleted ? <CheckCircle2 className="h-8 w-8" /> : idx + 1}
+                <CardContent className="p-6 flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className={`h-12 w-12 rounded-xl flex items-center justify-center font-black text-xl ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-[#0b0e14] text-white'}`}>
+                      {isCompleted ? <CheckCircle2 className="h-6 w-6" /> : idx + 1}
                     </div>
-                    <div>
-                      <h4 className="text-2xl font-black uppercase italic leading-none">{lesson.title}</h4>
-                      <p className="text-slate-500 text-sm font-bold uppercase mt-2">{lesson.duration || "15 mins"} • {lesson.type || "Intel Briefing"}</p>
+                    <div className="min-w-0">
+                      <h4 className="text-lg font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
+                      <p className="text-slate-500 text-[10px] font-bold uppercase mt-1.5">{lesson.duration || "15 mins"} • {lesson.type || "Intel Briefing"}</p>
                     </div>
                   </div>
-                  {isLocked ? <Lock className="h-8 w-8 text-slate-300" /> : <ChevronRight className="h-8 w-8 text-primary" />}
+                  {isLocked ? <Lock className="h-5 w-5 text-slate-300" /> : <ChevronRight className="h-5 w-5 text-primary" />}
                 </CardContent>
               </Card>
             );
