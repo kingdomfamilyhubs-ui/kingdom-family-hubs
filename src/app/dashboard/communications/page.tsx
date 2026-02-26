@@ -102,10 +102,17 @@ export default function SignalHub() {
     if (!user) return;
     try {
       const friendshipId = [user.uid, fromUserId].sort().join("_");
-      await setDoc(doc(firestore, "friendships", friendshipId), {
-        userIds: [user.uid, fromUserId],
-        createdAt: serverTimestamp()
-      }, { merge: true });
+      
+      // Create actual conversation link
+      const convoId = doc(collection(firestore, "conversations")).id;
+      await setDoc(doc(firestore, "conversations", convoId), {
+        id: convoId,
+        participantIds: [user.uid, fromUserId],
+        updatedAt: serverTimestamp(),
+        createdAt: serverTimestamp(),
+        lastMessage: "Secure link established."
+      });
+
       await updateDoc(doc(firestore, "friend_requests", requestId), {
         status: "ACCEPTED"
       });

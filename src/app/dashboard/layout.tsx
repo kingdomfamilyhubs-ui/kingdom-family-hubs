@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 export default function DashboardLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: React.Node;
 }) {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();

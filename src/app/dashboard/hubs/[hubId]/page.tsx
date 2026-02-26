@@ -50,8 +50,19 @@ export default function HubSectorDashboard() {
   
   const { data: members, isLoading: membersLoading } = useCollection(hubMembersQuery);
 
-  if (hubLoading) return <div className="p-20 text-center uppercase font-black text-slate-400 animate-pulse">Scanning Sector Signal...</div>;
-  if (!hub) return <div className="p-20 text-center uppercase font-black text-slate-400">Sector Not Found</div>;
+  if (hubLoading) return (
+    <div className="flex flex-col items-center justify-center py-32 space-y-4">
+      <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      <p className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-400">Scanning Sector Signal...</p>
+    </div>
+  );
+
+  if (!hub) return (
+    <div className="text-center py-32 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+      <Globe className="h-10 w-10 mx-auto text-slate-200 mb-4" />
+      <h3 className="text-lg font-black uppercase italic text-slate-300">Sector Not Found</h3>
+    </div>
+  );
 
   const isMember = profile?.hubId === hub.name;
 
