@@ -132,7 +132,7 @@ export default function ProfilePage() {
 
     setIsUploading(true);
     const reader = new FileReader();
-    reader.onload = async (e) => {
+    reader.onloadend = async (e) => {
       const base64 = e.target?.result as string;
       setPreviewUrl(base64);
       try {
