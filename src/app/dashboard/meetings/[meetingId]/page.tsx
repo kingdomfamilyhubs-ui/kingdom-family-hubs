@@ -98,7 +98,7 @@ export default function InternalBriefingRoom() {
   });
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
+    user ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
@@ -190,7 +190,7 @@ export default function InternalBriefingRoom() {
     if (!message.trim()) return;
     const newMessage = {
       id: chatMessages.length + 1,
-      sender: profile?.username || user?.displayName || "You",
+      sender: profile?.fullName || user?.displayName || "You",
       text: message,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
@@ -208,7 +208,7 @@ export default function InternalBriefingRoom() {
     toast({ title: "Invite Link Copied", description: "Encrypted coordinates saved to clipboard." });
   };
 
-  const currentDisplayName = profile?.username || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+  const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const currentPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
 
   return (

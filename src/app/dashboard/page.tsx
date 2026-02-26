@@ -35,7 +35,7 @@ export default function CommunityFeed() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
+    user ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);

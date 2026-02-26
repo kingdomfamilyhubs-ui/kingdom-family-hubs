@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -25,7 +26,7 @@ export default function PrayerWall() {
   const [formData, setFormData] = useState({ title: "", content: "", type: "STRATEGIC" });
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
+    user ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);

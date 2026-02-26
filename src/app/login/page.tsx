@@ -74,7 +74,6 @@ export default function LoginPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // Ensure recaptcha verifier is cleaned up on unmount
     return () => {
       if (window.recaptchaVerifier) {
         window.recaptchaVerifier.clear();
@@ -109,7 +108,6 @@ export default function LoginPage() {
         setStep("ROLE");
       }
     } catch (e) {
-      // If profile fetch fails, assume it's a new registration flow
       setStep("ROLE");
     }
   };
@@ -129,7 +127,7 @@ export default function LoginPage() {
     } catch (error: any) {
       let message = error.message;
       if (error.code === 'auth/operation-not-allowed') {
-        message = "Authentication provider not enabled. High Command must enable Email/Password in the Firebase Console.";
+        message = "Authentication provider not enabled. Please enable Email/Password in the Firebase Console.";
       }
       toast({ variant: "destructive", title: "Signal Error", description: message });
     } finally {
@@ -145,11 +143,11 @@ export default function LoginPage() {
       setupRecaptcha();
       const result = await signInWithPhoneNumber(auth, phoneNumber, window.recaptchaVerifier);
       setConfirmationResult(result);
-      toast({ title: "OTP Dispatched", description: "Verification signal sent to your device." });
+      toast({ title: "OTP Dispatched" });
     } catch (error: any) {
       let message = error.message;
       if (error.code === 'auth/operation-not-allowed') {
-        message = "Phone Authentication is not enabled. High Command must enable 'Phone' in the Firebase Console.";
+        message = "Phone Authentication is not enabled in the Firebase Console.";
       }
       toast({ variant: "destructive", title: "Signal Error", description: message });
     } finally {
@@ -165,7 +163,7 @@ export default function LoginPage() {
       const result = await confirmationResult.confirm(otp);
       await handleAuthSuccess(result.user.uid);
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Verification Failed", description: "Incorrect OTP signal." });
+      toast({ variant: "destructive", title: "Verification Failed" });
     } finally {
       setLoading(false);
     }
@@ -175,9 +173,9 @@ export default function LoginPage() {
     if (!userId || !firestore || !auth?.currentUser) return;
     setLoading(true);
     try {
+      // CRITICAL: We skip updating Auth's photoURL with long Base64 strings to avoid auth/invalid-profile-attribute
       await updateProfile(auth.currentUser, {
-        displayName: formData.fullName,
-        photoURL: formData.photoBase64 || null
+        displayName: formData.fullName
       });
 
       const userEmail = email || auth.currentUser.email || "";
@@ -230,8 +228,8 @@ export default function LoginPage() {
         return (
           <Tabs defaultValue="email" className="w-full">
             <TabsList className="grid w-full grid-cols-2 bg-white/5 rounded-full p-1 h-12">
-              <TabsTrigger value="email" className="rounded-full font-bold uppercase text-[10px] tracking-widest">Email</TabsTrigger>
-              <TabsTrigger value="phone" className="rounded-full font-bold uppercase text-[10px] tracking-widest">Phone</TabsTrigger>
+              <TabsTrigger value="email" className="rounded-full font-bold uppercase text-[10px]">Email</TabsTrigger>
+              <TabsTrigger value="phone" className="rounded-full font-bold uppercase text-[10px]">Phone</TabsTrigger>
             </TabsList>
             
             <TabsContent value="email" className="mt-8 space-y-6">
@@ -244,7 +242,7 @@ export default function LoginPage() {
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Access Key</Label>
                   <Input type="password" placeholder="••••••••" className="bg-white/5 border-white/10 text-white h-12 rounded-xl" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 </div>
-                <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-full font-black uppercase tracking-widest text-[11px] shadow-xl mt-4">
+                <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-full font-black uppercase text-[11px] shadow-xl mt-4">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (isSignUp ? "Establish Citizenship" : "Establish Link")}
                   <ArrowRight className="h-4 w-4 ml-2" />
                 </Button>
@@ -256,31 +254,28 @@ export default function LoginPage() {
               {!confirmationResult ? (
                 <form onSubmit={handleSendOtp} className="space-y-4">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Phone Number (with country code)</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Phone Number</Label>
                     <div className="relative">
                       <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                      <Input placeholder="+265 888 000 000" className="pl-12 bg-white/5 border-white/10 h-12 rounded-xl text-white" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
+                      <Input placeholder="+265..." className="pl-12 bg-white/5 border-white/10 h-12 rounded-xl text-white" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
                     </div>
                   </div>
-                  <Button type="submit" disabled={loading || !phoneNumber} className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-full font-black uppercase tracking-widest text-[11px] shadow-xl mt-4">
-                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Request Verification Code"}
+                  <Button type="submit" disabled={loading || !phoneNumber} className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-full font-black uppercase text-[11px] shadow-xl mt-4">
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Request OTP"}
                   </Button>
                 </form>
               ) : (
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Verification Code (OTP)</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Verification Code</Label>
                     <div className="relative">
                       <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                       <Input placeholder="Enter 6-digit code" className="pl-12 bg-white/5 border-white/10 h-12 rounded-xl text-white" value={otp} onChange={(e) => setOtp(e.target.value)} required />
                     </div>
                   </div>
-                  <div className="flex flex-col gap-2">
-                    <Button type="submit" disabled={loading || !otp} className="w-full h-14 bg-primary text-white rounded-full font-black uppercase tracking-widest text-[11px] shadow-xl">
-                      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify Identity"}
-                    </Button>
-                    <Button variant="link" className="text-[9px] text-slate-500 uppercase font-bold" onClick={() => setConfirmationResult(null)}>Edit Phone Number</Button>
-                  </div>
+                  <Button type="submit" disabled={loading || !otp} className="w-full h-14 bg-primary text-white rounded-full font-black uppercase text-[11px] shadow-xl">
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify Identity"}
+                  </Button>
                 </form>
               )}
             </TabsContent>
@@ -291,7 +286,7 @@ export default function LoginPage() {
           <div className="space-y-8 animate-fade-in">
             <div className="text-center space-y-2">
               <h2 className="text-2xl font-black uppercase italic">Select Clearance</h2>
-              <p className="text-slate-400 text-xs font-medium">Choose your primary mandate within the grid.</p>
+              <p className="text-slate-400 text-xs font-medium">Choose your mandate.</p>
             </div>
             <RadioGroup defaultValue="member" className="grid grid-cols-2 gap-4" onValueChange={(v) => setFormData({ ...formData, role: v })}>
               <div>
@@ -309,16 +304,13 @@ export default function LoginPage() {
                 </Label>
               </div>
             </RadioGroup>
-            <Button onClick={() => setStep("TRIBE")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-[11px]">Next: Tribe Alignment <ArrowRight className="h-4 w-4 ml-2" /></Button>
+            <Button onClick={() => setStep("TRIBE")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px]">Next Step <ArrowRight className="h-4 w-4 ml-2" /></Button>
           </div>
         );
       case "TRIBE":
         return (
           <div className="space-y-8 animate-fade-in">
-            <div className="text-center space-y-2">
-              <h2 className="text-2xl font-black uppercase italic">Tribe Alignment</h2>
-              <p className="text-slate-400 text-xs font-medium">Align with your spiritual Tribe of War.</p>
-            </div>
+            <div className="text-center space-y-2"><h2 className="text-2xl font-black uppercase italic">Tribe Alignment</h2></div>
             <div className="grid grid-cols-2 gap-4">
               {TRIBES.map((tribe) => (
                 <div key={tribe.id}>
@@ -326,77 +318,51 @@ export default function LoginPage() {
                   <Label htmlFor={tribe.id} className="flex flex-col items-center gap-2 p-4 rounded-2xl border-2 border-white/5 bg-white/5 hover:bg-white/10 peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all h-full text-center">
                     <tribe.icon className="h-6 w-6 text-primary" />
                     <span className="text-[10px] font-black uppercase">{tribe.label}</span>
-                    <span className="text-[8px] text-slate-500 font-medium leading-tight">{tribe.description}</span>
                   </Label>
                 </div>
               ))}
             </div>
-            <Button onClick={() => setStep("PERSONAL")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-[11px]">Next: Personal Dossier <ArrowRight className="h-4 w-4 ml-2" /></Button>
+            <Button onClick={() => setStep("PERSONAL")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px]">Next <ArrowRight className="h-4 w-4 ml-2" /></Button>
           </div>
         );
       case "PERSONAL":
         return (
           <div className="space-y-6 animate-fade-in">
-            <div className="text-center space-y-2">
-              <h2 className="text-2xl font-black uppercase italic">Personal Identification</h2>
-            </div>
+            <div className="text-center space-y-2"><h2 className="text-2xl font-black uppercase italic">Personal Dossier</h2></div>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Full Legal Name</Label>
-                <div className="relative">
-                  <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                  <Input placeholder="Enter full name" className="pl-12 bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Gender</Label>
-                <Select onValueChange={(v) => setFormData({ ...formData, gender: v })}>
-                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Select gender" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="male">Male</SelectItem>
-                    <SelectItem value="female">Female</SelectItem>
-                    <SelectItem value="prefer-not-to-say">Prefer not to say</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Full Name</Label>
+                <Input placeholder="Enter full name" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} />
               </div>
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Date of Birth</Label>
                 <Input type="date" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.dateOfBirth} onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })} />
               </div>
             </div>
-            <Button onClick={() => setStep("LOCATION")} disabled={!formData.fullName || !formData.dateOfBirth} className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-[11px]">Define Coordinates</Button>
+            <Button onClick={() => setStep("LOCATION")} disabled={!formData.fullName} className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px]">Define Location</Button>
           </div>
         );
       case "LOCATION":
         return (
           <div className="space-y-6 animate-fade-in">
-            <div className="text-center space-y-2">
-              <h2 className="text-2xl font-black uppercase italic">Geographic Coordinates</h2>
-            </div>
+            <div className="text-center space-y-2"><h2 className="text-2xl font-black uppercase italic">Coordinates</h2></div>
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <Select onValueChange={(v) => setFormData({ ...formData, region: v })}>
-                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Continent" /></SelectTrigger>
-                  <SelectContent>{CONTINENTS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-                </Select>
-                <Select onValueChange={(v) => setFormData({ ...formData, country: v })}>
-                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Country" /></SelectTrigger>
-                  <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
+              <Select onValueChange={(v) => setFormData({ ...formData, country: v })}>
+                <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Country" /></SelectTrigger>
+                <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+              </Select>
               <Input placeholder="City" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.city} onChange={(e) => setFormData({ ...formData, city: e.target.value })} />
-              <Input placeholder="Street Address" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.street} onChange={(e) => setFormData({ ...formData, street: e.target.value })} />
             </div>
-            <Button onClick={() => setStep("PHOTO")} disabled={!formData.region || !formData.country || !formData.city} className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-[11px]">Identity Capture</Button>
+            <Button onClick={() => setStep("PHOTO")} disabled={!formData.country} className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px]">Capture Identity</Button>
           </div>
         );
       case "PHOTO":
         return (
           <div className="space-y-8 animate-fade-in text-center">
-            <div className="space-y-2"><h2 className="text-2xl font-black uppercase italic">Visual Verification</h2></div>
+            <div className="space-y-2"><h2 className="text-2xl font-black uppercase italic">Visual Sync</h2></div>
             <div className="flex flex-col items-center gap-6">
               <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                <Avatar className="h-40 w-40 rounded-[2.5rem] ring-4 ring-primary/20 shadow-2xl transition-transform group-hover:scale-95">
+                <Avatar className="h-40 w-40 rounded-[2.5rem] ring-4 ring-primary/20 shadow-2xl">
                   <AvatarImage src={formData.photoBase64} className="object-cover" />
                   <AvatarFallback className="bg-white/5 text-slate-500"><Camera className="h-12 w-12" /></AvatarFallback>
                 </Avatar>
@@ -404,14 +370,14 @@ export default function LoginPage() {
               </div>
               <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Click to upload tactical avatar</p>
             </div>
-            <Button onClick={handleFinalSubmit} disabled={loading} className="w-full h-14 bg-primary text-white font-black uppercase rounded-full tracking-widest text-[11px] shadow-xl shadow-primary/20">{loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Globe className="h-4 w-4 mr-2" />} Finalize Citizenship</Button>
+            <Button onClick={handleFinalSubmit} disabled={loading} className="w-full h-14 bg-primary text-white font-black uppercase rounded-full text-[11px] shadow-xl">{loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Finalize Registration"}</Button>
           </div>
         );
       case "COMPLETE":
         return (
           <div className="text-center space-y-8 py-10 animate-fade-in">
             <div className="inline-flex items-center justify-center p-6 bg-emerald-500 rounded-[3rem] shadow-2xl animate-bounce"><CheckCircle2 className="h-16 w-16 text-white" /></div>
-            <div className="space-y-3"><h2 className="text-4xl font-black uppercase italic">Verified</h2><p className="text-slate-400 font-medium">Welcome to the network, Citizen {formData.fullName.split(' ')[0] || 'Member'}.</p></div>
+            <div className="space-y-3"><h2 className="text-4xl font-black uppercase italic">Verified</h2><p className="text-slate-400 font-medium">Welcome to the grid.</p></div>
           </div>
         );
     }
