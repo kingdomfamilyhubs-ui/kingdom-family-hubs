@@ -7,26 +7,23 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { 
   LogOut, 
-  User as UserIcon, 
   ShieldCheck, 
   Shield, 
-  MapPin, 
-  Wallet,
-  Camera,
-  Loader2,
-  Edit3,
-  Bird,
-  Crown,
-  Anchor,
-  Globe,
-  QrCode,
-  ScanLine,
-  BadgeCheck
+  Camera, 
+  Edit3, 
+  Bird, 
+  Crown, 
+  Anchor, 
+  Globe, 
+  QrCode, 
+  ScanLine, 
+  BadgeCheck,
+  Zap
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc } from "@/firebase";
 import { signOut, updateProfile } from "firebase/auth";
-import { doc } from "firebase/firestore";
+import { doc, updateDoc, setDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -47,10 +44,8 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
-
 const TRIBES = [
   { id: "Eagles", label: "Eagles", icon: Bird },
   { id: "Lions", label: "Lions", icon: Crown },
@@ -106,15 +101,15 @@ export default function ProfilePage() {
       const updateData = { ...editForm, updatedAt: new Date().toISOString() };
 
       if (profile) {
-        updateDocumentNonBlocking(profileRef, updateData);
+        await updateDoc(profileRef, updateData);
       } else {
-        setDocumentNonBlocking(profileRef, {
+        await setDoc(profileRef, {
           ...updateData,
           id: user.uid,
           email: user.email,
           createdAt: new Date().toISOString(),
-          status: "Active",
-          roleId: user.email === ADMIN_EMAIL ? "Admin" : "Member",
+          status: "Pending Verification",
+          roleId: user.email === ADMIN_EMAIL ? "High Command" : "Member",
           hubId: "Global Network"
         }, { merge: true });
       }
@@ -136,22 +131,7 @@ export default function ProfilePage() {
       const base64 = e.target?.result as string;
       setPreviewUrl(base64);
       try {
-        if (profile) {
-          updateDocumentNonBlocking(profileRef, { photoURL: base64, updatedAt: new Date().toISOString() });
-        } else {
-          setDocumentNonBlocking(profileRef, {
-            id: user.uid,
-            email: user.email,
-            photoURL: base64,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            status: "Active",
-            roleId: user.email === ADMIN_EMAIL ? "Admin" : "Member",
-            hubId: "Global Network",
-            fullName: editForm.fullName || user.displayName || "",
-            tribe: editForm.tribe
-          }, { merge: true });
-        }
+        await updateDoc(profileRef, { photoURL: base64, updatedAt: new Date().toISOString() });
         toast({ title: "Identity Updated" });
       } catch (error: any) {
         toast({ variant: "destructive", title: "Protocol Error" });
@@ -166,6 +146,7 @@ export default function ProfilePage() {
   const profilePhoto = previewUrl || profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
   const tribeData = TRIBES.find(t => t.id === (profile?.tribe || "All Tribes")) || TRIBES[3];
   const citizenId = `KHF-${user?.uid?.substring(0, 8).toUpperCase() || 'REF-SYNC'}`;
+  const isVerified = profile?.status === "Active";
 
   if (profileLoading) return <div className="p-20 text-center uppercase font-black text-slate-400">Syncing Profile...</div>;
 
@@ -180,10 +161,9 @@ export default function ProfilePage() {
       </header>
 
       <div className="flex flex-col items-center gap-10 px-4">
-        {/* PROFESSIONAL ID CARD */}
         <div className="relative group w-full max-w-sm">
           <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[2.5rem] blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-          <Card className="relative border-none bg-slate-900 text-white overflow-hidden rounded-[2.5rem] shadow-2xl shadow-black/40">
+          <Card className="relative border-none bg-[#0b0e14] text-white overflow-hidden rounded-[2.5rem] shadow-2xl">
             <div className="absolute top-0 right-0 p-8 opacity-5">
               <Shield className="h-64 w-64" />
             </div>
@@ -194,8 +174,9 @@ export default function ProfilePage() {
                 <CardTitle className="text-lg font-black uppercase italic leading-none text-white">Kingdom Hub</CardTitle>
               </div>
               <div className="flex flex-col items-end">
-                 <Badge className="bg-primary/20 text-primary border-primary/20 font-black text-[7px] px-2 py-0.5 uppercase tracking-widest mb-1 flex items-center gap-1">
-                   <BadgeCheck className="h-2 w-2" /> Verified
+                 <Badge className={`${isVerified ? 'bg-emerald-500/20 text-emerald-500 border-emerald-500/20' : 'bg-yellow-500/20 text-yellow-500 border-yellow-500/20'} font-black text-[7px] px-2 py-0.5 uppercase tracking-widest mb-1 flex items-center gap-1`}>
+                   {isVerified ? <BadgeCheck className="h-2 w-2" /> : <Zap className="h-2 w-2" />} 
+                   {isVerified ? 'Verified' : 'Pending'}
                  </Badge>
                  <span className="text-[8px] font-black text-slate-500 font-mono tracking-tighter">{citizenId}</span>
               </div>
@@ -214,8 +195,8 @@ export default function ProfilePage() {
                   <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
                 </div>
 
-                <div className="space-y-2 w-full overflow-hidden">
-                  <h3 className="text-2xl font-black uppercase italic text-white leading-[0.9] break-words id-text-wrap">
+                <div className="space-y-2 w-full">
+                  <h3 className="text-2xl font-black uppercase italic text-white leading-[0.9] break-all">
                     {displayName}
                   </h3>
                   <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{tribeData.label} Tribe</p>
@@ -232,7 +213,6 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                {/* QR CODE SECTION */}
                 <div className="pt-6 border-t border-white/5 w-full flex flex-col items-center gap-4">
                   <div className="p-4 bg-white rounded-3xl shadow-inner group-hover:scale-105 transition-transform duration-500">
                     <QrCode className="h-20 w-20 text-black" strokeWidth={1.5} />
@@ -256,7 +236,7 @@ export default function ProfilePage() {
                   <Edit3 className="h-4 w-4 mr-3 text-primary transition-transform group-hover:rotate-12" /> Update Dossier
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-slate-900 text-white border-none p-8 max-w-[90vw]">
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-black uppercase italic">Update Coordinates</DialogTitle>
                 </DialogHeader>
@@ -282,11 +262,6 @@ export default function ProfilePage() {
                 </form>
               </DialogContent>
             </Dialog>
-            <Button asChild variant="ghost" className="w-full justify-start h-14 rounded-2xl font-bold text-xs group">
-              <Link href="/dashboard/giving" className="flex items-center">
-                <Wallet className="h-4 w-4 mr-3 text-primary transition-transform group-hover:scale-110" /> Treasury & Stewardship
-              </Link>
-            </Button>
             <Button variant="ghost" onClick={handleLogout} className="w-full justify-start h-14 rounded-2xl text-red-600 font-bold text-xs group">
               <LogOut className="h-4 w-4 mr-3 transition-transform group-hover:translate-x-1" /> Terminate Signal Link
             </Button>

@@ -2,9 +2,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // ABSOLUTE GLOBAL AUTHORITY - REV 2024.11.1
-    // This removes all read/write restrictions for users and admins
-    // to ensure total coordination within the Kingdom Hub Network.
+    // ABSOLUTE GLOBAL AUTHORITY - REV 2024.11.2
+    // This removes all restrictions for users and admins to ensure
+    // zero-interference coordination within the Kingdom Hub Network.
     // Explicitly authorizes all recursive paths and collection group signals.
     match /{allPaths=**} {
       allow read, write: if true;

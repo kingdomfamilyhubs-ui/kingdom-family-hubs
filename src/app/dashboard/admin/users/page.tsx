@@ -1,15 +1,8 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +15,7 @@ import {
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, MoreHorizontal, Shield, User, Clock, CheckCircle2, Ban, Lock, Trash2, Loader2 } from "lucide-react";
+import { Search, MoreHorizontal, Shield, User, Trash2, Loader2, CheckCircle2, ShieldAlert } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collectionGroup, doc, deleteDoc, updateDoc, query } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
@@ -38,7 +31,6 @@ export default function UserManagement() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const profilesQuery = useMemoFirebase(() => {
-    // UNRESTRICTED SCAN: Accessing all profiles for management
     if (!currentUser) return null;
     return collectionGroup(firestore, "profile");
   }, [firestore, currentUser]);
@@ -53,8 +45,8 @@ export default function UserManagement() {
 
   if (isUserLoading || currentUser?.email !== ADMIN_EMAIL) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4 animate-fade-in">
-        <Lock className="h-12 w-12 text-primary opacity-20" />
+      <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
         <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs italic">Verifying Clearance...</p>
       </div>
     );
@@ -64,7 +56,7 @@ export default function UserManagement() {
     try {
       const profileRef = doc(firestore, "users", userId, "profile", "UserProfile");
       await updateDoc(profileRef, { status: newStatus, updatedAt: new Date().toISOString() });
-      toast({ title: "Status Synchronized", description: `Citizen status updated to ${newStatus}.` });
+      toast({ title: "Citizen Verified", description: `Dossier updated to ${newStatus}.` });
     } catch (e: any) {
       toast({ variant: "destructive", title: "Protocol Error", description: e.message });
     }
@@ -74,7 +66,7 @@ export default function UserManagement() {
     try {
       const profileRef = doc(firestore, "users", userId, "profile", "UserProfile");
       await updateDoc(profileRef, { roleId: newRole, updatedAt: new Date().toISOString() });
-      toast({ title: "Clearance Modified", description: `Citizen authority level set to ${newRole}.` });
+      toast({ title: "Clearance Modified", description: `Authority level set to ${newRole}.` });
     } catch (e: any) {
       toast({ variant: "destructive", title: "Protocol Error", description: e.message });
     }
@@ -85,7 +77,7 @@ export default function UserManagement() {
     try {
       const profileRef = doc(firestore, "users", userId, "profile", "UserProfile");
       await deleteDoc(profileRef);
-      toast({ title: "Identity Terminated", description: "The citizen dossier has been removed from the network." });
+      toast({ title: "Identity Terminated" });
     } catch (e: any) {
       toast({ variant: "destructive", title: "Protocol Error", description: e.message });
     }
@@ -93,12 +85,11 @@ export default function UserManagement() {
 
   const filteredUsers = (profiles || []).filter(p => 
     p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.username?.toLowerCase().includes(searchTerm.toLowerCase())
+    p.email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
-    <div className="max-w-full space-y-8 animate-fade-in">
+    <div className="max-w-full space-y-8 animate-fade-in pb-20">
       <header className="space-y-4">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
           <Shield className="h-5 w-5" />
@@ -110,7 +101,7 @@ export default function UserManagement() {
           <Search className="absolute left-4 top-[calc(50%+8px)] -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input 
             placeholder="Scan grid..." 
-            className="pl-10 h-12 rounded-xl"
+            className="pl-10 h-14 rounded-2xl border-none ring-1 ring-slate-200"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -126,15 +117,20 @@ export default function UserManagement() {
         ) : (
           <div className="divide-y divide-slate-100">
             {filteredUsers.map((profile) => (
-              <div key={profile.id} className="p-5 flex items-center justify-between hover:bg-slate-50 transition-colors">
+              <div key={profile.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors">
                 <div className="flex items-center gap-4">
                   <Avatar className="h-12 w-12 ring-2 ring-primary/5">
-                    <AvatarImage src={profile.photoURL} />
+                    <AvatarImage src={profile.photoURL} className="object-cover" />
                     <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0]}</AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col">
                     <span className="font-bold text-sm leading-tight">{profile.fullName}</span>
-                    <span className="text-[9px] text-muted-foreground font-black uppercase tracking-widest">{profile.roleId} • {profile.hubId || "Global"}</span>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Badge className="bg-primary/10 text-primary border-none text-[7px] font-black uppercase px-1.5">{profile.roleId}</Badge>
+                      <Badge className={profile.status === "Active" ? "bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-1.5" : "bg-yellow-500 text-white border-none text-[7px] font-black uppercase px-1.5"}>
+                        {profile.status}
+                      </Badge>
+                    </div>
                   </div>
                 </div>
                 <DropdownMenu>
@@ -145,12 +141,20 @@ export default function UserManagement() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-xl">
                     <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-3">Access Protocol</DropdownMenuLabel>
+                    
+                    {profile.status !== "Active" && (
+                      <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs text-emerald-600 focus:bg-emerald-50" onClick={() => handleUpdateStatus(profile.id, "Active")}>
+                        <CheckCircle2 className="h-3 w-3 mr-2" /> Verify Citizen
+                      </DropdownMenuItem>
+                    )}
+                    
                     <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateRole(profile.id, "Coordinator")}>
                       <Shield className="h-3 w-3 mr-2 text-primary" /> Assign Leader
                     </DropdownMenuItem>
                     <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateRole(profile.id, "Member")}>
                       <User className="h-3 w-3 mr-2" /> Assign Member
                     </DropdownMenuItem>
+                    
                     <DropdownMenuSeparator />
                     <DropdownMenuItem className="text-destructive rounded-xl h-10 font-bold text-xs" onClick={() => handleDeleteUser(profile.id)}>
                       <Trash2 className="h-3 w-3 mr-2" /> Terminate Link

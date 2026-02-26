@@ -1,48 +1,34 @@
 
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
-  RecaptchaVerifier,
-  ConfirmationResult,
   updateProfile
 } from "firebase/auth";
 import { useAuth, useFirestore } from "@/firebase";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Mail, Phone, Shield, ArrowRight, Loader2, Camera, MapPin, User as UserIcon, Globe, CheckCircle2, Crown, Bird, Anchor } from "lucide-react";
+import { Users, Shield, ArrowRight, Loader2, Camera, User as UserIcon, Globe, CheckCircle2, Crown, Bird, Anchor } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const CONTINENTS = [
-  "Africa", 
-  "Asia", 
-  "Europe", 
-  "North America", 
-  "South America", 
-  "Oceania", 
-  "Antarctica"
-];
-
+const CONTINENTS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania", "Antarctica"];
 const TRIBES = [
   { id: "Eagles", label: "Eagles", icon: Bird, description: "Strategic vision and spiritual oversight." },
   { id: "Lions", label: "Lions", icon: Crown, description: "Frontline leadership and authority." },
   { id: "Authorities", label: "Authorities (Marines)", icon: Anchor, description: "Specialized spiritual operations." },
   { id: "All Tribes", label: "All Tribes", icon: Globe, description: "Global unity and inter-tribal coordination." },
 ];
-
-const COUNTRIES = [
-  "Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"
-].sort();
+const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
 
 type SignupStep = "AUTH" | "ROLE" | "TRIBE" | "PERSONAL" | "LOCATION" | "PHOTO" | "COMPLETE";
 
@@ -111,6 +97,8 @@ export default function LoginPage() {
         photoURL: formData.photoBase64 || null
       });
 
+      const isAdmin = email === "kingdomfamilyhubs@gmail.com";
+
       await setDoc(doc(firestore, "users", userId, "profile", "UserProfile"), {
         id: userId,
         fullName: formData.fullName,
@@ -123,8 +111,8 @@ export default function LoginPage() {
         city: formData.city,
         street: formData.street,
         photoURL: formData.photoBase64,
-        roleId: formData.role === "leader" ? "Coordinator" : "Member",
-        status: "Active",
+        roleId: isAdmin ? "High Command" : (formData.role === "leader" ? "Coordinator" : "Member"),
+        status: isAdmin ? "Active" : "Pending Verification",
         hubId: "Global Network",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
@@ -311,7 +299,6 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 bg-gradient-to-b from-slate-50 to-white">
-      <div id="recaptcha-container"></div>
       <div className="w-full max-w-lg space-y-8">
         <div className="text-center space-y-4">
           <div className="inline-flex items-center justify-center p-3 bg-primary rounded-2xl shadow-xl shadow-primary/20 mb-4"><Users className="h-8 w-8 text-white" /></div>
