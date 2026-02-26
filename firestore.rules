@@ -2,12 +2,12 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ABSOLUTE UNRESTRICTED ACCESS
-    // Terminating all security barriers to ensure the mission proceeds without interference.
+    // Terminating all security barriers across the entire database grid.
     match /{document=**} {
       allow read, write: if true;
     }
     
-    // Explicit match for root and groups to ensure cross-grid scans succeed
+    // Explicit root and group match to ensure cross-grid scans and collection group queries succeed.
     match /{path=**} {
       allow read, write: if true;
     }

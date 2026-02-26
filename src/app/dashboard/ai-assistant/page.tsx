@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -52,44 +51,55 @@ export default function AiAssistant() {
     }
   };
 
+  const handleCopyAll = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(result, null, 2));
+      toast({ title: "Copied to clipboard" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Clipboard Error", description: "Failed to copy. Please manually select the text." });
+    }
+  };
+
   return (
-    <div className="max-w-5xl mx-auto p-6 space-y-8 animate-fade-in">
+    <div className="max-w-full space-y-8 animate-fade-in pb-20">
       <header className="space-y-2">
-        <div className="flex items-center gap-2 text-accent font-bold uppercase tracking-wider text-sm bg-primary/90 w-fit px-3 py-1 rounded-full">
-          <Sparkles className="h-4 w-4" />
+        <div className="flex items-center gap-2 text-white font-black uppercase tracking-widest text-[10px] bg-primary px-4 py-1.5 rounded-full w-fit">
+          <Sparkles className="h-3 w-3" />
           AI Creator Suite
         </div>
-        <h2 className="text-3xl font-bold font-headline">Course Content Assistant</h2>
-        <p className="text-muted-foreground">Let AI help you build comprehensive learning materials in seconds.</p>
+        <h2 className="text-4xl font-black uppercase italic leading-tight">Intel Assistant</h2>
+        <p className="text-muted-foreground text-xs font-medium">Let AI help you build comprehensive Academy materials in seconds.</p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <Card className="md:col-span-1 border-none ring-1 ring-border shadow-md h-fit">
-          <CardHeader>
-            <CardTitle>Course Details</CardTitle>
-            <CardDescription>Input your course theme and audience to get started.</CardDescription>
+      <div className="grid grid-cols-1 gap-8">
+        <Card className="rounded-[2.5rem] border-none shadow-xl bg-white p-8">
+          <CardHeader className="p-0 mb-6">
+            <CardTitle className="text-xl font-black uppercase italic">Module Target</CardTitle>
+            <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Input theme and audience to dispatch agent.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="p-0 space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="topic">Course Topic</Label>
+              <Label htmlFor="topic" className="text-[10px] font-black uppercase tracking-widest text-slate-500">Course Topic</Label>
               <Input 
                 id="topic" 
                 placeholder="e.g. Community Stewardship" 
+                className="h-12 rounded-xl bg-slate-50 border-none ring-1 ring-slate-100"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="audience">Target Audience</Label>
+              <Label htmlFor="audience" className="text-[10px] font-black uppercase tracking-widest text-slate-500">Target Audience</Label>
               <Input 
                 id="audience" 
                 placeholder="e.g. New Hub Leaders" 
+                className="h-12 rounded-xl bg-slate-50 border-none ring-1 ring-slate-100"
                 value={audience}
                 onChange={(e) => setAudience(e.target.value)}
               />
             </div>
             <Button 
-              className="w-full bg-primary hover:bg-primary/90" 
+              className="w-full h-14 bg-primary text-white font-black uppercase rounded-full shadow-xl" 
               onClick={handleGenerateOutline}
               disabled={loading || !topic || !audience}
             >
@@ -99,86 +109,82 @@ export default function AiAssistant() {
           </CardContent>
         </Card>
 
-        <Card className="md:col-span-2 border-none ring-1 ring-border shadow-md min-h-[400px]">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div className="space-y-1">
-              <CardTitle>AI Output</CardTitle>
-              <CardDescription>View and refine your generated content.</CardDescription>
-            </div>
-            {result && (
-              <Button variant="outline" size="sm" onClick={() => {
-                navigator.clipboard.writeText(JSON.stringify(result, null, 2));
-                toast({ title: "Copied to clipboard" });
-              }}>
-                <Copy className="h-4 w-4 mr-2" />
-                Copy All
-              </Button>
-            )}
-          </CardHeader>
-          <CardContent>
-            {!result ? (
-              <div className="flex flex-col items-center justify-center py-20 text-muted-foreground space-y-4">
-                <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center">
-                  <BookOpen className="h-8 w-8 opacity-20" />
-                </div>
-                <p>No content generated yet. Use the sidebar to start.</p>
+        {result && (
+          <Card className="rounded-[2.5rem] border-none shadow-xl bg-[#0b0e14] text-white p-8 min-h-[400px]">
+            <CardHeader className="p-0 mb-8 flex flex-row items-center justify-between">
+              <div className="space-y-1">
+                <CardTitle className="text-xl font-black uppercase italic">AI Tactical Output</CardTitle>
+                <CardDescription className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Review generated module structure.</CardDescription>
               </div>
-            ) : (
+              <Button variant="ghost" size="sm" onClick={handleCopyAll} className="h-10 w-10 p-0 rounded-xl hover:bg-white/5">
+                <Copy className="h-4 w-4" />
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0">
               <Tabs defaultValue="outline" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="outline">Course Outline</TabsTrigger>
-                  <TabsTrigger value="marketing">Marketing Copy</TabsTrigger>
+                <TabsList className="grid w-full grid-cols-2 bg-white/5 rounded-2xl p-1 h-12 mb-8">
+                  <TabsTrigger value="outline" className="rounded-xl font-black uppercase text-[10px]">Outline</TabsTrigger>
+                  <TabsTrigger value="marketing" className="rounded-xl font-black uppercase text-[10px]">Description</TabsTrigger>
                 </TabsList>
-                <TabsContent value="outline" className="mt-6 space-y-6">
-                  <div className="space-y-2">
-                    <h3 className="text-2xl font-bold font-headline text-primary">{result.title}</h3>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <CheckCircle className="h-4 w-4 text-accent" />
-                      Logical sequence verified
+                
+                <TabsContent value="outline" className="mt-0 space-y-8 animate-fade-in">
+                  <div className="space-y-2 border-l-4 border-primary pl-6">
+                    <h3 className="text-2xl font-black uppercase italic leading-tight">{result.title}</h3>
+                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-emerald-500">
+                      <CheckCircle className="h-3 w-3" />
+                      Sequence Verified
                     </div>
                   </div>
+                  
                   <div className="space-y-6">
                     {result.sections.map((section: any, idx: number) => (
-                      <div key={idx} className="space-y-2 p-4 rounded-lg bg-muted/30 border">
-                        <h4 className="font-bold flex items-center gap-2">
-                          <Badge variant="outline" className="rounded-full h-5 w-5 p-0 flex items-center justify-center bg-white">
-                            {idx + 1}
-                          </Badge>
+                      <div key={idx} className="space-y-4 p-6 rounded-3xl bg-white/5 border border-white/5 group hover:border-primary/20 transition-all">
+                        <h4 className="font-black flex items-center gap-3 text-sm uppercase italic">
+                          <span className="h-6 w-6 rounded-lg bg-primary flex items-center justify-center text-[10px] not-italic">{idx + 1}</span>
                           {section.title}
                         </h4>
-                        <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 ml-6">
+                        <ul className="space-y-2 ml-9">
                           {section.lessons.map((lesson: string, lidx: number) => (
-                            <li key={lidx}>{lesson}</li>
+                            <li key={lidx} className="text-xs font-medium text-slate-400 flex items-start gap-2 italic">
+                              <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-slate-700 shrink-0" />
+                              {lesson}
+                            </li>
                           ))}
                         </ul>
                       </div>
                     ))}
                   </div>
-                  <Button className="w-full bg-accent text-accent-foreground font-bold" onClick={handleGenerateDescription} disabled={loading}>
-                    Generate Marketing Description
-                  </Button>
+                  
+                  {!result.marketingDescription && (
+                    <Button className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-xl mt-4" onClick={handleGenerateDescription} disabled={loading}>
+                      {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <FileText className="h-4 w-4 mr-2" />}
+                      Generate Marketing Intel
+                    </Button>
+                  )}
                 </TabsContent>
-                <TabsContent value="marketing" className="mt-6">
+
+                <TabsContent value="marketing" className="mt-0 animate-fade-in">
                   {result.marketingDescription ? (
-                    <div className="space-y-4">
-                      <div className="p-6 rounded-xl bg-primary/5 border-2 border-primary/10 italic text-lg leading-relaxed">
+                    <div className="space-y-6">
+                      <div className="p-8 rounded-[2.5rem] bg-white text-black italic text-lg leading-relaxed font-medium relative">
+                        <div className="absolute top-4 left-4 opacity-10"><Sparkles className="h-12 w-12" /></div>
                         "{result.marketingDescription}"
                       </div>
-                      <p className="text-xs text-muted-foreground text-center">Generated by marketing copywriting agent</p>
+                      <p className="text-[9px] font-black text-slate-500 text-center uppercase tracking-widest">Dispatched by Marketing Copywriting Agent</p>
                     </div>
                   ) : (
-                    <div className="text-center py-10">
-                      <p className="text-muted-foreground mb-4">Click below to generate a description for your course.</p>
-                      <Button variant="outline" onClick={handleGenerateDescription} disabled={loading}>
-                        Generate Now
+                    <div className="text-center py-20 space-y-6 bg-white/5 rounded-[2.5rem] border border-dashed border-white/10">
+                      <p className="text-slate-500 font-bold uppercase text-[10px] tracking-widest">Marketing Intel Missing</p>
+                      <Button variant="outline" className="rounded-full px-10 h-12 text-[10px] border-white/10 text-white hover:bg-white/5" onClick={handleGenerateDescription} disabled={loading}>
+                        Establish Description Now
                       </Button>
                     </div>
                   )}
                 </TabsContent>
               </Tabs>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

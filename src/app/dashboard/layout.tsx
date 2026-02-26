@@ -58,9 +58,9 @@ export default function DashboardLayout({
       <div className="flex min-h-screen w-full bg-[#f1f5f9] justify-center overflow-x-hidden p-0 md:p-4">
         <DashboardSidebar />
 
-        {/* MOBILE MODE VIEWPORT: Constrained width for high-fidelity phone-first functioning */}
-        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[3.5rem] shadow-[0_0_100px_rgba(0,0,0,0.15)] relative overflow-hidden border-x border-slate-200/50 h-full md:h-[94vh] md:my-auto">
-          <header className="flex h-20 items-center justify-between px-6 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)]">
+        {/* HIGH-FIDELITY MOBILE PORTRAIT VIEWPORT */}
+        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[3.5rem] shadow-[0_0_100px_rgba(0,0,0,0.15)] relative overflow-hidden border-x border-slate-200/50 h-screen md:h-[94vh] md:my-auto">
+          <header className="flex h-20 items-center justify-between px-6 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)] shrink-0">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
               <div className="flex items-center gap-1 ml-2">
@@ -89,13 +89,13 @@ export default function DashboardLayout({
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-white to-slate-50/50 pb-24 scrollbar-hide">
-            <div className="p-4 md:p-6 max-w-full overflow-x-hidden">
+          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-white to-slate-50/50 pb-24 scrollbar-hide overflow-x-hidden">
+            <div className="p-4 md:p-6 max-w-full">
               {children}
             </div>
           </main>
 
-          <div className="sticky bottom-0 left-0 right-0 z-50">
+          <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0">
             <BottomNav />
           </div>
         </SidebarInset>
