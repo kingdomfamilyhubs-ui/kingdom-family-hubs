@@ -118,17 +118,11 @@ export default function InternalBriefingRoom() {
       }
       setIsMuted(false);
       setIsVideoOff(false);
-      toast({ title: "Signal Established", description: "Camera and Microphone are now active." });
     } catch (error) {
       console.error('Error accessing media devices:', error);
       setHasCameraPermission(false);
       setIsMuted(true);
       setIsVideoOff(true);
-      toast({
-        variant: 'destructive',
-        title: 'Media Access Deferred',
-        description: 'Please enable camera and microphone permissions in your browser to broadcast your signal.',
-      });
     }
   };
 
@@ -151,7 +145,7 @@ export default function InternalBriefingRoom() {
         audioTrack.enabled = !audioTrack.enabled;
         setIsMuted(!audioTrack.enabled);
       }
-    } else if (hasCameraPermission === false) {
+    } else {
       initMedia();
     }
   };
@@ -163,7 +157,7 @@ export default function InternalBriefingRoom() {
         videoTrack.enabled = !videoTrack.enabled;
         setIsVideoOff(!videoTrack.enabled);
       }
-    } else if (hasCameraPermission === false) {
+    } else {
       initMedia();
     }
   };
@@ -176,7 +170,7 @@ export default function InternalBriefingRoom() {
           videoRef.current.srcObject = screenStream;
         }
         setIsScreenSharing(true);
-        toast({ title: "Screen Sharing Active", description: "Your terminal output is being broadcast." });
+        toast({ title: "Screen Sharing Active" });
         
         screenStream.getVideoTracks()[0].onended = () => {
           if (videoRef.current && streamRef.current) {
@@ -189,7 +183,6 @@ export default function InternalBriefingRoom() {
           videoRef.current.srcObject = streamRef.current;
         }
         setIsScreenSharing(false);
-        toast({ title: "Screen Sharing Terminated", description: "Broadcast ended." });
       }
     } catch (err) {
       setIsScreenSharing(false);
@@ -198,16 +191,12 @@ export default function InternalBriefingRoom() {
 
   const toggleHandRaise = () => {
     setIsHandRaised(!isHandRaised);
-    toast({
-      title: !isHandRaised ? "Hand Raised" : "Hand Lowered",
-      description: !isHandRaised ? "The moderator has been notified." : "Notification cleared.",
-    });
   };
 
   const sendReaction = (type: string) => {
     toast({
       title: "Reaction Sent",
-      description: `Dispatched ${type} signal to all participants.`,
+      description: `Dispatched ${type} signal.`,
     });
   };
 
@@ -228,13 +217,13 @@ export default function InternalBriefingRoom() {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop());
     }
-    toast({ title: "Signal Terminated", description: "You have left the briefing room." });
+    toast({ title: "Signal Terminated" });
     router.push('/dashboard/meetings');
   };
 
   const copyInviteLink = () => {
     navigator.clipboard.writeText(window.location.href);
-    toast({ title: "Invite Link Copied", description: "Encrypted coordinates saved to clipboard." });
+    toast({ title: "Invite Link Copied" });
   };
 
   const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
@@ -243,237 +232,143 @@ export default function InternalBriefingRoom() {
 
   return (
     <div className="fixed inset-0 z-[100] bg-[#020617] flex flex-col animate-fade-in overflow-hidden font-body">
-      <header className="h-20 px-8 flex items-center justify-between border-b border-white/5 bg-[#0f172a]/80 backdrop-blur-2xl">
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="text-white/40 hover:text-white rounded-xl hover:bg-white/5 transition-all mr-2"
-              onClick={() => router.back()}
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </Button>
-            <div className="bg-primary p-2.5 rounded-xl shadow-lg shadow-primary/20">
-              <ShieldCheck className="h-6 w-6 text-white" />
-            </div>
-          </div>
+      <header className="h-16 md:h-20 px-4 md:px-8 flex items-center justify-between border-b border-white/5 bg-[#0f172a]/80 backdrop-blur-2xl">
+        <div className="flex items-center gap-3 md:gap-6">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="text-white/40 hover:text-white rounded-xl h-9 w-9 md:h-10 md:w-10"
+            onClick={() => router.back()}
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </Button>
           <div className="flex flex-col">
-            <div className="flex items-center gap-3">
-              <span className="text-xl font-black text-white uppercase italic tracking-tighter">Command Briefing</span>
-              <Badge className="bg-red-500 text-white border-none font-black text-[9px] uppercase tracking-widest px-3 py-1">
-                Top Secret
+            <div className="flex items-center gap-2">
+              <span className="text-sm md:text-xl font-black text-white uppercase italic tracking-tighter">Briefing</span>
+              <Badge className="bg-red-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5">
+                SECURE
               </Badge>
             </div>
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mt-0.5">Room ID: {meetingId} • Sector 7-G</span>
+            <span className="text-[7px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">ID: {meetingId}</span>
           </div>
         </div>
         
-        <div className="flex items-center gap-6">
-          <div className="hidden lg:flex items-center gap-4 bg-white/5 rounded-full px-5 py-2 border border-white/5">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-black text-white uppercase tracking-widest">Live Signal</span>
-            </div>
-            <Separator orientation="vertical" className="h-4 bg-white/10" />
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Link</span>
-          </div>
-          
-          <div className="flex items-center gap-2">
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-white/40 hover:text-white rounded-xl hover:bg-white/5 transition-all">
-                  <Settings className="h-5 w-5" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0f172a] text-white border-white/10 p-10 max-w-lg shadow-2xl">
-                <DialogHeader>
-                  <DialogTitle className="text-3xl font-black uppercase italic text-white">Tactical Settings</DialogTitle>
-                  <DialogDescription className="text-slate-400 uppercase tracking-widest text-[10px] font-bold">Configure briefing parameters.</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-8 pt-8">
-                  <div className="space-y-6">
-                    <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.3em] border-b border-white/5 pb-2">Visual Intel</h4>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <Label className="text-sm font-bold flex items-center gap-2">
-                          <Eye className="h-4 w-4 text-primary" />
-                          High-Fidelity Video
-                        </Label>
-                        <p className="text-[10px] text-slate-500">Enable 1080p encrypted broadcast.</p>
-                      </div>
-                      <Switch 
-                        checked={settings.hdVideo} 
-                        onCheckedChange={(val) => setSettings({...settings, hdVideo: val})} 
-                      />
-                    </div>
-                  </div>
-                  <Button className="w-full h-14 bg-white text-black font-black uppercase rounded-2xl tracking-widest text-xs" onClick={() => toast({ title: "Settings Synchronized" })}>
-                    Apply Parameters
-                  </Button>
+        <div className="flex items-center gap-2">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-white/40 h-9 w-9 md:h-10 md:w-10">
+                <Settings className="h-4 w-4 md:h-5 md:w-5" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-[2.5rem] bg-[#0f172a] text-white border-white/10 p-6 md:p-10 max-w-lg shadow-2xl">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-black uppercase italic">Tactical Settings</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-6 pt-4">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-bold flex items-center gap-2">
+                    <Eye className="h-4 w-4 text-primary" />
+                    HD Video
+                  </Label>
+                  <Switch checked={settings.hdVideo} onCheckedChange={(val) => setSettings({...settings, hdVideo: val})} />
                 </div>
-              </DialogContent>
-            </Dialog>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-white/40 hover:text-white rounded-xl hover:bg-white/5 transition-all">
-                  <MoreHorizontal className="h-5 w-5" />
+                <Button className="w-full h-12 bg-white text-black font-black uppercase rounded-xl text-xs" onClick={() => toast({ title: "Updated" })}>
+                  Save Parameters
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64 rounded-3xl bg-[#0f172a] text-white border-white/5 p-2 shadow-2xl">
-                <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-4 py-3">Room Protocols</DropdownMenuLabel>
-                <DropdownMenuItem className="rounded-2xl h-11 font-bold text-xs gap-3 focus:bg-white/5" onClick={() => toast({ title: "Module Info", description: "Accessing sector intelligence..." })}>
-                  <Info className="h-4 w-4 text-primary" /> Room Information
-                </DropdownMenuItem>
-                <DropdownMenuItem className="rounded-2xl h-11 font-bold text-xs gap-3 focus:bg-white/5" onClick={copyInviteLink}>
-                  <Link2 className="h-4 w-4 text-primary" /> Copy Secure Link
-                </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-white/5 mx-2" />
-                <DropdownMenuItem className="rounded-2xl h-11 font-bold text-xs gap-3 text-red-500 focus:bg-red-500/10 focus:text-red-500" onClick={() => toast({ variant: "destructive", title: "Interference Reported" })}>
-                  <AlertOctagon className="h-4 w-4" /> Report Interference
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-white/40 h-9 w-9 md:h-10 md:w-10">
+                <MoreHorizontal className="h-4 w-4 md:h-5 md:w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 rounded-2xl bg-[#0f172a] text-white border-white/5 p-2">
+              <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5" onClick={copyInviteLink}>
+                <Link2 className="h-4 w-4 text-primary" /> Copy Link
+              </DropdownMenuItem>
+              <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs gap-3 text-red-500 focus:bg-red-500/10" onClick={() => toast({ variant: "destructive", title: "Reported" })}>
+                <AlertOctagon className="h-4 w-4" /> Report
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
 
-      <div className="flex-1 flex overflow-hidden p-8 gap-8">
+      <div className="flex-1 flex overflow-hidden p-4 md:p-8 gap-4 md:gap-8 relative">
         <div className="flex-1 relative">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full auto-rows-fr">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 h-full auto-rows-fr">
             <Card className={cn(
-              "relative bg-slate-900 border-none rounded-[2.5rem] overflow-hidden group shadow-2xl transition-all duration-500",
+              "relative bg-slate-900 border-none rounded-[2rem] md:rounded-[2.5rem] overflow-hidden group shadow-2xl transition-all duration-500",
               (!isMuted && !isVideoOff && hasCameraPermission) ? "ring-2 ring-primary/20" : "ring-1 ring-white/5",
               isHandRaised && "ring-4 ring-yellow-500/50"
             )}>
-              <div className="absolute inset-0 bg-[#0f172a]" />
               <video 
                 ref={videoRef} 
-                className={cn(
-                  "w-full h-full object-cover transition-all duration-700 relative z-10",
-                  (isVideoOff || !hasCameraPermission) ? "opacity-0 scale-95" : "opacity-100 scale-100"
-                )} 
-                autoPlay 
-                muted 
-                playsInline
+                className={cn("w-full h-full object-cover transition-all duration-700 relative z-10", (isVideoOff || !hasCameraPermission) ? "opacity-0" : "opacity-100")} 
+                autoPlay muted playsInline
               />
-              
               {(isVideoOff || !hasCameraPermission) && (
                 <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-gradient-to-br from-[#0f172a] to-[#020617]">
-                  <Avatar className="h-32 w-32 ring-8 ring-primary/10 shadow-[0_0_50px_rgba(67,85,184,0.3)]">
+                  <Avatar className="h-20 w-20 md:h-32 md:w-32 ring-4 ring-primary/10">
                     <AvatarImage src={currentPhoto} />
-                    <AvatarFallback className="bg-primary text-white text-4xl font-black">{currentDisplayName[0]}</AvatarFallback>
+                    <AvatarFallback className="bg-primary text-white text-2xl md:text-4xl font-black">{currentDisplayName[0]}</AvatarFallback>
                   </Avatar>
-                  <span className="mt-6 text-[10px] font-black text-white uppercase tracking-[0.4em] opacity-30">
-                    {!hasCameraPermission ? 'Permissions Deferred' : 'Camera Offline'}
-                  </span>
-                  {!hasCameraPermission && (
-                    <Button variant="outline" size="sm" onClick={initMedia} className="mt-4 border-white/10 text-white hover:bg-white/5">
-                      Enable Camera
-                    </Button>
-                  )}
+                  <span className="mt-4 text-[8px] md:text-[10px] font-black text-white uppercase tracking-[0.3em] opacity-30">SIGNAL OFFLINE</span>
                 </div>
               )}
-
-              {isHandRaised && (
-                <div className="absolute top-6 left-6 z-40 bg-yellow-500 text-black p-3 rounded-2xl shadow-xl animate-bounce">
-                  <Hand className="h-6 w-6" />
-                </div>
-              )}
-
-              <div className="absolute bottom-6 left-6 right-6 z-30 flex items-center justify-between">
-                <div className="flex items-center gap-3 bg-black/40 backdrop-blur-xl border border-white/10 px-4 py-2 rounded-2xl">
-                  <Badge className="bg-primary text-white border-none text-[9px] font-black uppercase tracking-widest px-2">You</Badge>
-                  <span className="text-xs font-black text-white uppercase italic tracking-tight">{currentDisplayName}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="bg-black/40 backdrop-blur-xl border border-white/10 p-2 rounded-xl">
-                    {isMuted ? <MicOff className="h-4 w-4 text-red-500" /> : <Mic className="h-4 w-4 text-emerald-500" />}
-                  </div>
-                  <div className="bg-black/40 backdrop-blur-xl border border-white/10 p-2 rounded-xl">
-                    <Signal className="h-4 w-4 text-emerald-500" />
-                  </div>
-                </div>
+              <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2 bg-black/40 backdrop-blur-xl border border-white/10 px-3 py-1.5 rounded-xl">
+                <Badge className="bg-primary text-white border-none text-[7px] font-black uppercase px-1.5">YOU</Badge>
+                <span className="text-[10px] font-black text-white uppercase italic truncate max-w-[100px]">{currentDisplayName}</span>
               </div>
             </Card>
 
-            <Card className="relative bg-[#0f172a] border-2 border-dashed border-white/5 rounded-[2.5rem] overflow-hidden flex flex-col items-center justify-center space-y-6">
-              <div className="h-24 w-24 rounded-full bg-white/5 flex items-center justify-center animate-pulse">
-                <Signal className="h-10 w-10 text-white/20" />
-              </div>
-              <div className="text-center space-y-2">
-                <h4 className="text-white font-black uppercase italic tracking-tight">Scanning Sector...</h4>
-                <p className="text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em]">Waiting for real citizens to join the link</p>
-              </div>
+            <Card className="relative bg-[#0f172a] border-2 border-dashed border-white/5 rounded-[2rem] md:rounded-[2.5rem] flex flex-col items-center justify-center space-y-4 md:space-y-6">
+              <Signal className="h-8 w-8 md:h-10 md:w-10 text-white/10 animate-pulse" />
+              <p className="text-slate-500 text-[8px] md:text-[10px] font-bold uppercase tracking-[0.2em] text-center px-4">Scanning Sector Intelligence...</p>
             </Card>
           </div>
         </div>
 
         {(showChat || showParticipants) && (
-          <Card className="w-[400px] bg-[#0f172a] border-white/5 rounded-[3rem] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-right duration-500">
-            <div className="p-8 border-b border-white/5 flex items-center justify-between bg-[#1e293b]/30">
-              <div className="flex items-center gap-3">
-                {showChat ? <MessageSquare className="h-5 w-5 text-primary" /> : <UsersIcon className="h-5 w-5 text-primary" />}
-                <h3 className="text-sm font-black uppercase tracking-[0.2em] text-white italic">
-                  {showChat ? 'Strategic Comms' : 'Mission Personnel'}
-                </h3>
-              </div>
-              <Button variant="ghost" size="icon" onClick={() => { setShowChat(false); setShowParticipants(false); }} className="rounded-full hover:bg-white/5">
+          <Card className="fixed md:relative inset-y-0 right-0 z-50 w-full md:w-[320px] lg:w-[400px] bg-[#0f172a] border-white/5 rounded-none md:rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-right">
+            <div className="p-6 md:p-8 border-b border-white/5 flex items-center justify-between bg-[#1e293b]/30">
+              <h3 className="text-xs md:text-sm font-black uppercase tracking-[0.2em] text-white italic">
+                {showChat ? 'Comms' : 'Personnel'}
+              </h3>
+              <Button variant="ghost" size="icon" onClick={() => { setShowChat(false); setShowParticipants(false); }} className="rounded-full">
                 <X className="h-5 w-5 text-white/20" />
               </Button>
             </div>
-
-            <ScrollArea className="flex-1 p-8">
+            <ScrollArea className="flex-1 p-6 md:p-8">
               {showChat ? (
-                <div className="space-y-8">
+                <div className="space-y-6">
                   {chatMessages.map((msg) => (
-                    <div key={msg.id} className="space-y-2 group">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase text-primary tracking-widest">{msg.sender}</span>
-                        <span className="text-[9px] font-bold text-white/10">{msg.time}</span>
-                      </div>
-                      <div className="text-sm text-slate-300 leading-relaxed bg-white/[0.03] p-4 rounded-2xl rounded-tl-none border border-white/[0.03] group-hover:border-primary/20 transition-all">
-                        {msg.text}
-                      </div>
+                    <div key={msg.id} className="space-y-1">
+                      <span className="text-[8px] font-black uppercase text-primary">{msg.sender}</span>
+                      <div className="text-xs text-slate-300 leading-relaxed bg-white/[0.03] p-3 rounded-xl border border-white/[0.03]">{msg.text}</div>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                       <Avatar className="h-12 w-12 ring-2 ring-primary">
-                        <AvatarImage src={currentPhoto} />
-                        <AvatarFallback>{currentDisplayName[0]}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col">
-                        <span className="text-[10px] font-black text-white uppercase">{currentDisplayName} (You)</span>
-                        <span className="text-[8px] font-bold text-primary uppercase tracking-widest">{isAdmin ? 'High Command' : 'Citizen'}</span>
-                      </div>
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-primary/10 border border-primary/20">
+                    <Avatar className="h-8 w-8 ring-1 ring-primary"><AvatarImage src={currentPhoto} /></Avatar>
+                    <div className="flex flex-col">
+                      <span className="text-[9px] font-black text-white uppercase">{currentDisplayName}</span>
+                      <span className="text-[7px] font-bold text-primary uppercase">HOST</span>
                     </div>
-                    <Badge className="bg-primary text-white text-[8px] px-2 py-0 uppercase">Host</Badge>
-                  </div>
-                  <div className="py-10 text-center space-y-4 opacity-20">
-                    <UsersIcon className="h-10 w-10 mx-auto text-white" />
-                    <p className="text-[10px] font-black uppercase tracking-widest text-white">No other personnel on link</p>
                   </div>
                 </div>
               )}
             </ScrollArea>
-
             {showChat && (
-              <form onSubmit={handleSendMessage} className="p-8 border-t border-white/5 bg-[#1e293b]/30">
+              <form onSubmit={handleSendMessage} className="p-6 md:p-8 border-t border-white/5 bg-[#1e293b]/30">
                 <div className="relative">
-                  <Input 
-                    placeholder="Type encrypted message..." 
-                    className="bg-white/5 border-white/10 h-14 rounded-2xl focus-visible:ring-primary text-sm pr-16"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                  />
-                  <Button type="submit" size="icon" className="absolute right-2 top-2 h-10 w-10 rounded-xl bg-primary hover:bg-primary/80 shrink-0">
-                    <Send className="h-4 w-4 text-white" />
-                  </Button>
+                  <Input placeholder="Type message..." className="bg-white/5 border-white/10 h-12 rounded-xl text-xs pr-12" value={message} onChange={(e) => setMessage(e.target.value)} />
+                  <Button type="submit" size="icon" className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary"><Send className="h-4 w-4" /></Button>
                 </div>
               </form>
             )}
@@ -481,79 +376,47 @@ export default function InternalBriefingRoom() {
         )}
       </div>
 
-      <footer className="h-28 bg-[#0f172a]/95 backdrop-blur-3xl border-t border-white/5 flex items-center justify-between px-12 relative z-50">
-        <div className="flex items-center gap-6">
-           <div className="flex items-center gap-4">
-              <div className="h-14 w-14 rounded-2xl bg-white/5 border border-white/10 p-1">
-                <Avatar className="h-full w-full rounded-xl">
-                  <AvatarImage src={currentPhoto} />
-                  <AvatarFallback className="bg-primary text-white font-black text-xs">{currentDisplayName[0]}</AvatarFallback>
-                </Avatar>
-              </div>
-              <div className="hidden xl:flex flex-col leading-none">
-                <span className="text-[9px] font-black uppercase tracking-[0.3em] text-primary mb-1">Authenticated Citizen</span>
-                <span className="text-sm font-black text-white uppercase italic">{currentDisplayName}</span>
-              </div>
-           </div>
+      <footer className="h-20 md:h-24 bg-[#0f172a]/95 backdrop-blur-3xl border-t border-white/5 flex items-center justify-between px-4 md:px-8 lg:px-12 relative z-[60]">
+        <div className="hidden md:flex items-center gap-4 min-w-0">
+          <Avatar className="h-10 w-10 md:h-12 md:w-12 rounded-xl ring-1 ring-white/10"><AvatarImage src={currentPhoto} /></Avatar>
+          <div className="flex flex-col leading-none truncate">
+            <span className="text-[8px] font-black uppercase tracking-widest text-primary mb-1">CITIZEN</span>
+            <span className="text-xs font-black text-white uppercase italic truncate max-w-[120px]">{currentDisplayName}</span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-black/40 p-2 rounded-[2rem] border border-white/5">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={toggleMute}
-              className={cn(
-                "h-14 w-14 rounded-2xl transition-all duration-300",
-                isMuted ? 'bg-red-500/20 text-red-500 hover:bg-red-500/30 ring-1 ring-red-500/50' : 'bg-white/5 text-white hover:bg-white/10'
-              )}
-            >
-              {isMuted ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
+        <div className="flex-1 md:flex-none flex items-center justify-center gap-1.5 md:gap-3">
+          <div className="flex items-center gap-1 md:gap-2 bg-black/40 p-1.5 rounded-2xl border border-white/5">
+            <Button variant="ghost" size="icon" onClick={toggleMute} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isMuted ? 'bg-red-500/20 text-red-500 ring-1 ring-red-500/50' : 'bg-white/5 text-white')}>
+              {isMuted ? <MicOff className="h-4 w-4 md:h-5 md:w-5" /> : <Mic className="h-4 w-4 md:h-5 md:w-5" />}
             </Button>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={toggleVideo}
-              className={cn(
-                "h-14 w-14 rounded-2xl transition-all duration-300",
-                isVideoOff ? 'bg-red-500/20 text-red-500 hover:bg-red-500/30 ring-1 ring-red-500/50' : 'bg-white/5 text-white hover:bg-white/10'
-              )}
-            >
-              {isVideoOff ? <VideoOff className="h-6 w-6" /> : <VideoIcon className="h-6 w-6" />}
+            <Button variant="ghost" size="icon" onClick={toggleVideo} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isVideoOff ? 'bg-red-500/20 text-red-500 ring-1 ring-red-500/50' : 'bg-white/5 text-white')}>
+              {isVideoOff ? <VideoOff className="h-4 w-4 md:h-5 md:w-5" /> : <VideoIcon className="h-4 w-4 md:h-5 md:w-5" />}
             </Button>
           </div>
 
-          <Separator orientation="vertical" className="h-10 bg-white/10 mx-2" />
-          
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={toggleScreenShare} className={cn("h-14 w-14 rounded-2xl transition-all", isScreenSharing ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
-              <Monitor className="h-6 w-6" />
+          <div className="flex items-center gap-1 md:gap-2">
+            <Button variant="ghost" size="icon" onClick={toggleScreenShare} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isScreenSharing ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
+              <Monitor className="h-4 w-4 md:h-5 md:w-5" />
             </Button>
-            <Button variant="ghost" size="icon" onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); }} className={cn("h-14 w-14 rounded-2xl transition-all", showParticipants ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
-              <UsersIcon className="h-6 w-6" />
+            <Button variant="ghost" size="icon" onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); }} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", showParticipants ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
+              <UsersIcon className="h-4 w-4 md:h-5 md:w-5" />
             </Button>
-            <Button variant="ghost" size="icon" onClick={() => { setShowChat(!showChat); setShowParticipants(false); }} className={cn("h-14 w-14 rounded-2xl transition-all", showChat ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
-              <MessageSquare className="h-6 w-6" />
+            <Button variant="ghost" size="icon" onClick={() => { setShowChat(!showChat); setShowParticipants(false); }} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", showChat ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
+              <MessageSquare className="h-4 w-4 md:h-5 md:w-5" />
             </Button>
           </div>
           
-          <Separator orientation="vertical" className="h-10 bg-white/10 mx-2" />
-          
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={toggleHandRaise} className={cn("h-14 w-14 rounded-2xl transition-all", isHandRaised ? 'bg-yellow-500 text-black' : 'bg-white/5 text-white')}>
-              <Hand className="h-6 w-6" />
-            </Button>
-            <Button variant="ghost" size="icon" onClick={() => sendReaction('Approval')} className="h-14 w-14 rounded-2xl bg-white/5 text-white hover:bg-white/10">
-              <Smile className="h-6 w-6 opacity-40 hover:opacity-100 transition-opacity" />
+          <div className="hidden sm:flex items-center gap-1 md:gap-2">
+            <Button variant="ghost" size="icon" onClick={toggleHandRaise} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isHandRaised ? 'bg-yellow-500 text-black' : 'bg-white/5 text-white')}>
+              <Hand className="h-4 w-4 md:h-5 md:w-5" />
             </Button>
           </div>
         </div>
 
-        <Button 
-          onClick={handleLeave}
-          className="bg-red-600 hover:bg-red-700 text-white font-black uppercase tracking-widest text-[9px] h-16 px-12 rounded-[1.5rem] flex items-center gap-3 shadow-2xl shadow-red-600/30 border-b-4 border-red-800 active:border-b-0 active:translate-y-1 transition-all"
-        >
-          <PhoneOff className="h-5 w-5" /> Terminate
+        <Button onClick={handleLeave} className="h-12 md:h-14 px-4 md:px-8 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[10px] flex items-center gap-2 shadow-xl ml-2 shrink-0">
+          <PhoneOff className="h-4 w-4" />
+          <span className="hidden sm:inline">LEAVE</span>
         </Button>
       </footer>
     </div>
