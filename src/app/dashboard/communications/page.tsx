@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -5,10 +6,6 @@ import { useRouter } from "next/navigation";
 import { 
   Card, 
   CardContent, 
-  CardHeader, 
-  CardTitle, 
-  CardDescription,
-  CardFooter
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +15,6 @@ import {
   UserPlus, 
   MessageSquare, 
   Check, 
-  Users, 
   Loader2,
   MoreVertical,
   Signal
@@ -32,7 +28,6 @@ import {
   setDoc, 
   serverTimestamp, 
   orderBy, 
-  collectionGroup,
   updateDoc
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
@@ -47,7 +42,6 @@ export default function SignalHub() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("chats");
 
-  // UNRESTRICTED SCAN: Accessing coordination channels
   const conversationsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(
@@ -69,12 +63,12 @@ export default function SignalHub() {
   );
   const { data: friendRequests } = useCollection(requestsQuery);
 
-  const searchUsersQuery = useMemoFirebase(() => {
+  const profilesQuery = useMemoFirebase(() => {
     if (!user) return null;
-    return query(collectionGroup(firestore, "profile"));
+    return query(collection(firestore, "profiles"));
   }, [firestore, user]);
   
-  const { data: allProfiles } = useCollection(searchUsersQuery);
+  const { data: allProfiles } = useCollection(profilesQuery);
 
   const filteredUsers = (allProfiles || []).filter(p => 
     p.id !== user?.uid && 
@@ -101,9 +95,6 @@ export default function SignalHub() {
   const handleAcceptRequest = async (requestId: string, fromUserId: string) => {
     if (!user) return;
     try {
-      const friendshipId = [user.uid, fromUserId].sort().join("_");
-      
-      // Create actual conversation link
       const convoId = doc(collection(firestore, "conversations")).id;
       await setDoc(doc(firestore, "conversations", convoId), {
         id: convoId,

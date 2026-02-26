@@ -100,7 +100,7 @@ export default function LoginPage() {
 
       const isAdmin = email === ADMIN_EMAIL;
 
-      await setDoc(doc(firestore, "users", userId, "profile", "UserProfile"), {
+      await setDoc(doc(firestore, "profiles", userId), {
         id: userId,
         fullName: formData.fullName,
         email: email || auth.currentUser.email || "",

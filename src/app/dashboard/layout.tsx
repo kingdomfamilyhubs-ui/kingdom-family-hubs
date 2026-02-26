@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect } from "react";
@@ -22,7 +23,7 @@ export default function DashboardLayout({
   const router = useRouter();
 
   const profileRef = useMemoFirebase(() =>
-    user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
+    user ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
@@ -48,7 +49,7 @@ export default function DashboardLayout({
 
   if (!user) return null;
 
-  const displayName = profile?.username || user?.displayName || user?.email?.split('@')[0] || "Citizen";
+  const displayName = profile?.username || profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen";
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (

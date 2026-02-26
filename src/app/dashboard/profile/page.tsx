@@ -71,7 +71,7 @@ export default function ProfilePage() {
   });
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
+    user ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   
@@ -197,7 +197,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="space-y-2 w-full">
-                  <h3 className="text-2xl font-black uppercase italic text-white leading-[0.9] break-all">
+                  <h3 className="text-2xl font-black uppercase italic text-white leading-[0.9] break-all id-text-wrap">
                     {displayName}
                   </h3>
                   <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{tribeData.label} Tribe</p>

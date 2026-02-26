@@ -6,8 +6,6 @@ import { useParams, useRouter } from "next/navigation";
 import { 
   Card, 
   CardContent, 
-  CardHeader, 
-  CardFooter 
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +16,6 @@ import {
   Phone, 
   Video, 
   MoreVertical, 
-  ShieldCheck, 
   Image as ImageIcon,
   Paperclip,
   Loader2,
@@ -32,8 +29,7 @@ import {
   orderBy, 
   addDoc, 
   serverTimestamp, 
-  updateDoc,
-  collectionGroup
+  updateDoc
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -60,12 +56,11 @@ export default function DirectMessageRoom() {
   );
   const { data: messages } = useCollection(messagesQuery);
 
-  // Guard allProfilesQuery with user to prevent permission errors
-  const allProfilesQuery = useMemoFirebase(() => 
-    user ? query(collectionGroup(firestore, "profile")) : null, 
+  const profilesQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "profiles")) : null, 
     [firestore, user]
   );
-  const { data: allProfiles } = useCollection(allProfilesQuery);
+  const { data: allProfiles } = useCollection(profilesQuery);
 
   useEffect(() => {
     if (scrollRef.current) {

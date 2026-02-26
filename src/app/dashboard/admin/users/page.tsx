@@ -15,9 +15,9 @@ import {
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, MoreHorizontal, Shield, User, Trash2, Loader2, CheckCircle2, ShieldAlert } from "lucide-react";
+import { Search, MoreHorizontal, Shield, User, Trash2, Loader2, CheckCircle2, ShieldAlert, Signal } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collectionGroup, doc, deleteDoc, updateDoc, query } from "firebase/firestore";
+import { collection, doc, deleteDoc, updateDoc, query } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 
@@ -32,7 +32,7 @@ export default function UserManagement() {
 
   const profilesQuery = useMemoFirebase(() => {
     if (!currentUser) return null;
-    return collectionGroup(firestore, "profile");
+    return query(collection(firestore, "profiles"));
   }, [firestore, currentUser]);
   
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
@@ -54,7 +54,7 @@ export default function UserManagement() {
 
   const handleUpdateStatus = async (userId: string, newStatus: string) => {
     try {
-      const profileRef = doc(firestore, "users", userId, "profile", "UserProfile");
+      const profileRef = doc(firestore, "profiles", userId);
       await updateDoc(profileRef, { status: newStatus, updatedAt: new Date().toISOString() });
       toast({ title: "Citizen Verified", description: `Dossier updated to ${newStatus}.` });
     } catch (e: any) {
@@ -64,7 +64,7 @@ export default function UserManagement() {
 
   const handleUpdateRole = async (userId: string, newRole: string) => {
     try {
-      const profileRef = doc(firestore, "users", userId, "profile", "UserProfile");
+      const profileRef = doc(firestore, "profiles", userId);
       await updateDoc(profileRef, { roleId: newRole, updatedAt: new Date().toISOString() });
       toast({ title: "Clearance Modified", description: `Authority level set to ${newRole}.` });
     } catch (e: any) {
@@ -75,7 +75,7 @@ export default function UserManagement() {
   const handleDeleteUser = async (userId: string) => {
     if (!confirm("Are you sure you want to permanently remove this citizen from the grid?")) return;
     try {
-      const profileRef = doc(firestore, "users", userId, "profile", "UserProfile");
+      const profileRef = doc(firestore, "profiles", userId);
       await deleteDoc(profileRef);
       toast({ title: "Identity Terminated" });
     } catch (e: any) {
@@ -91,11 +91,19 @@ export default function UserManagement() {
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20">
       <header className="space-y-4">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
-          <Shield className="h-5 w-5" />
-          High Command
+        <div className="flex items-center justify-between">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
+              <Shield className="h-5 w-5" />
+              High Command
+            </div>
+            <h2 className="text-4xl font-black italic uppercase leading-none">Citizen Registry</h2>
+          </div>
+          <Badge className="bg-primary/10 text-primary border-none font-black text-[10px] px-3 py-1.5 rounded-full">
+            <Signal className="h-3 w-3 mr-2 inline" />
+            {profiles?.length || 0} Registered
+          </Badge>
         </div>
-        <h2 className="text-4xl font-black italic uppercase leading-none">Citizen Registry</h2>
         
         <div className="relative group pt-4">
           <Search className="absolute left-4 top-[calc(50%+8px)] -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -116,7 +124,12 @@ export default function UserManagement() {
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
-            {filteredUsers.map((profile) => (
+            {filteredUsers.length === 0 ? (
+              <div className="p-20 text-center space-y-4">
+                <User className="h-10 w-10 mx-auto text-slate-200" />
+                <p className="text-[10px] font-black uppercase text-slate-400">No citizens found in this sector.</p>
+              </div>
+            ) : filteredUsers.map((profile) => (
               <div key={profile.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors">
                 <div className="flex items-center gap-4">
                   <Avatar className="h-12 w-12 ring-2 ring-primary/5">
