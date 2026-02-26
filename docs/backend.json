@@ -60,6 +60,20 @@
         "intercessors": { "type": "array", "items": { "type": "string" } },
         "createdAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "A financial stewardship record representing a covenant fulfillment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["TITHE", "SEED", "OFFERING"] },
+        "status": { "type": "string", "enum": ["VERIFIED", "PENDING"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
@@ -75,6 +89,7 @@
     "/friend_requests/{requestId}": { "schema": "object", "description": "Communication link requests." },
     "/friendships/{friendshipId}": { "schema": "object", "description": "Established communication links." },
     "/conversations/{conversationId}": { "schema": "object", "description": "Encrypted conversation metadata." },
-    "/conversations/{conversationId}/messages/{messageId}": { "schema": "object", "description": "Encrypted messages." }
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": "object", "description": "Encrypted messages." },
+    "/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Kingdom Treasury records." }
   }
 }
