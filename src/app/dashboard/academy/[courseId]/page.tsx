@@ -4,7 +4,7 @@
 import React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useCollection, useUser } from "@/firebase";
-import { doc, query, collection, orderBy } from "firebase/firestore";
+import { doc, query, collection } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,17 +21,19 @@ export default function CourseOverview() {
   const courseRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string), [firestore, courseId]);
   const { data: course, isLoading: courseLoading } = useDoc(courseRef);
 
+  // INTEL RECOVERY: Removed orderBy from queries. Firestore excludes documents missing the 'order' field when ordering.
+  // We will now sort in memory to ensure 100% visibility.
   const sectionsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "courses", courseId as string, "sections"), orderBy("order", "asc")), 
+    query(collection(firestore, "courses", courseId as string, "sections")), 
     [firestore, courseId]
   );
-  const { data: sections } = useCollection(sectionsQuery);
+  const { data: rawSections } = useCollection(sectionsQuery);
 
   const lessonsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "courses", courseId as string, "lessons"), orderBy("order", "asc")), 
+    query(collection(firestore, "courses", courseId as string, "lessons")), 
     [firestore, courseId]
   );
-  const { data: lessons } = useCollection(lessonsQuery);
+  const { data: rawLessons } = useCollection(lessonsQuery);
 
   const progressRef = useMemoFirebase(() => 
     doc(firestore, "users", user?.uid || "none", "progress", courseId as string), 
@@ -42,14 +44,18 @@ export default function CourseOverview() {
   if (courseLoading) return <div className="p-20 text-center uppercase font-black">Scanning Intel...</div>;
   if (!course) return <div className="p-20 text-center uppercase font-black">Module Not Found</div>;
 
+  // Memory-based tactical sorting
+  const sections = (rawSections || []).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const lessons = (rawLessons || []).sort((a, b) => (a.order || 0) - (b.order || 0));
+
   const completedCount = progress?.completedLessons?.length || 0;
   const totalCount = lessons?.length || 0;
   const percent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
   const isFullyMastered = percent === 100;
 
   // Identify lessons that don't belong to any existing section
-  const sectionIds = sections?.map(s => s.id) || [];
-  const orphanLessons = lessons?.filter(l => !l.sectionId || !sectionIds.includes(l.sectionId)) || [];
+  const sectionIds = sections.map(s => s.id);
+  const orphanLessons = lessons.filter(l => !l.sectionId || !sectionIds.includes(l.sectionId));
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
@@ -87,8 +93,8 @@ export default function CourseOverview() {
 
       <div className="space-y-12">
         {/* Sections and their Lessons */}
-        {sections?.map((section) => {
-          const sectionLessons = lessons?.filter(l => l.sectionId === section.id) || [];
+        {sections.map((section) => {
+          const sectionLessons = lessons.filter(l => l.sectionId === section.id);
           if (sectionLessons.length === 0) return null;
 
           return (
@@ -127,7 +133,7 @@ export default function CourseOverview() {
           );
         })}
 
-        {/* Fallback for Lessons without Sections */}
+        {/* Fallback for Lessons without Sections or Uncategorized Intel */}
         {orphanLessons.length > 0 && (
           <div className="space-y-6">
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900 opacity-60">
@@ -150,7 +156,7 @@ export default function CourseOverview() {
                         </div>
                         <div className="min-w-0">
                           <h4 className="text-base font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
-                          <p className="text-slate-500 text-[9px] font-bold uppercase mt-1">Direct Entry Intel</p>
+                          <p className="text-slate-500 text-[9px] font-bold uppercase mt-1">Uncategorized Intel</p>
                         </div>
                       </div>
                       <ChevronRight className="h-4 w-4 text-primary shrink-0" />

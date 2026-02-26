@@ -27,7 +27,6 @@ import {
   doc, 
   setDoc, 
   serverTimestamp, 
-  orderBy, 
   updateDoc
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
@@ -42,17 +41,16 @@ export default function SignalHub() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("chats");
 
-  // ABSOLUTE ACCESS: Removed status-based restriction gates.
+  // ABSOLUTE ACCESS: Removed ordering to ensure documents missing 'updatedAt' aren't hidden by permission errors or index requirements.
   const conversationsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(
       collection(firestore, "conversations"),
-      where("participantIds", "array-contains", user.uid),
-      orderBy("updatedAt", "desc")
+      where("participantIds", "array-contains", user.uid)
     );
   }, [firestore, user]);
 
-  const { data: conversations, isLoading: chatsLoading } = useCollection(conversationsQuery);
+  const { data: rawConversations, isLoading: chatsLoading } = useCollection(conversationsQuery);
 
   const requestsQuery = useMemoFirebase(() => 
     user?.uid ? query(
@@ -70,6 +68,13 @@ export default function SignalHub() {
   );
   
   const { data: allProfiles } = useCollection(profilesQuery);
+
+  // Tactical in-memory sorting
+  const conversations = (rawConversations || []).sort((a, b) => {
+    const timeA = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : (a.updatedAt ? new Date(a.updatedAt).getTime() : 0);
+    const timeB = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : (b.updatedAt ? new Date(b.updatedAt).getTime() : 0);
+    return timeB - timeA;
+  });
 
   const filteredUsers = (allProfiles || []).filter(p => 
     p.id !== user?.uid && 
