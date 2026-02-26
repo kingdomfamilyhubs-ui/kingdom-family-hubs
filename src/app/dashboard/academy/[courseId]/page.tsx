@@ -1,14 +1,15 @@
+
 "use client";
 
 import React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useCollection, useUser } from "@/firebase";
-import { doc, query, collection, where, orderBy } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { doc, query, collection, orderBy } from "firebase/firestore";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Play, CheckCircle2, Lock, ChevronRight, GraduationCap, Shield, Layers, Award } from "lucide-react";
+import { CheckCircle2, ChevronRight, GraduationCap, Shield, Layers, Award, FileText } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 
 export default function CourseOverview() {
@@ -46,6 +47,10 @@ export default function CourseOverview() {
   const percent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
   const isFullyMastered = percent === 100;
 
+  // Identify lessons that don't belong to any existing section
+  const sectionIds = sections?.map(s => s.id) || [];
+  const orphanLessons = lessons?.filter(l => !l.sectionId || !sectionIds.includes(l.sectionId)) || [];
+
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
       <div className="relative rounded-[2rem] overflow-hidden bg-[#0b0e14] text-white p-10 shadow-2xl">
@@ -81,6 +86,7 @@ export default function CourseOverview() {
       </div>
 
       <div className="space-y-12">
+        {/* Sections and their Lessons */}
         {sections?.map((section) => {
           const sectionLessons = lessons?.filter(l => l.sectionId === section.id) || [];
           if (sectionLessons.length === 0) return null;
@@ -95,8 +101,6 @@ export default function CourseOverview() {
               <div className="grid gap-4">
                 {sectionLessons.map((lesson, idx) => {
                   const isCompleted = progress?.completedLessons?.includes(lesson.id);
-                  const isLocked = false; // Simplified for MVP unrestricted access as requested
-                  
                   return (
                     <Card 
                       key={lesson.id} 
@@ -110,7 +114,7 @@ export default function CourseOverview() {
                           </div>
                           <div className="min-w-0">
                             <h4 className="text-base font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
-                            <p className="text-slate-500 text-[9px] font-bold uppercase mt-1">{lesson.duration || "15 mins"} • {lesson.hasAssignment ? "Report Required" : "Intel Brief"}</p>
+                            <p className="text-slate-500 text-[9px] font-bold uppercase mt-1">{lesson.duration || "15 mins"} • {lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}</p>
                           </div>
                         </div>
                         <ChevronRight className="h-4 w-4 text-primary shrink-0" />
@@ -122,6 +126,41 @@ export default function CourseOverview() {
             </div>
           );
         })}
+
+        {/* Fallback for Lessons without Sections */}
+        {orphanLessons.length > 0 && (
+          <div className="space-y-6">
+            <h3 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900 opacity-60">
+              <FileText className="h-5 w-5 text-slate-400" />
+              Additional Briefings
+            </h3>
+            <div className="grid gap-4">
+              {orphanLessons.map((lesson, idx) => {
+                const isCompleted = progress?.completedLessons?.includes(lesson.id);
+                return (
+                  <Card 
+                    key={lesson.id} 
+                    className="rounded-[1.5rem] border-none shadow-sm transition-all hover:bg-slate-50 cursor-pointer overflow-hidden border border-slate-100"
+                    onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`)}
+                  >
+                    <CardContent className="p-6 flex items-center justify-between">
+                      <div className="flex items-center gap-4 min-w-0">
+                        <div className={`h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}`}>
+                          {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : idx + 1}
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="text-base font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
+                          <p className="text-slate-500 text-[9px] font-bold uppercase mt-1">Direct Entry Intel</p>
+                        </div>
+                      </div>
+                      <ChevronRight className="h-4 w-4 text-primary shrink-0" />
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle } from "lucide-react";
+import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -362,6 +362,16 @@ export default function AdminAcademyManager() {
       <Dialog open={isEditingLesson} onOpenChange={setIsEditingLesson}>
         <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Lesson Intelligence</DialogTitle></DialogHeader>
+          
+          {(!sections || sections.length === 0) && (
+            <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl flex items-start gap-3 mb-4">
+              <AlertCircle className="h-5 w-5 text-yellow-500 shrink-0" />
+              <p className="text-[10px] font-bold text-yellow-500 uppercase leading-relaxed">
+                Warning: No sections defined for this module. Lessons created without a section will appear under "Additional Briefings" in the course overview.
+              </p>
+            </div>
+          )}
+
           <form onSubmit={handleSaveLesson} className="space-y-4 pt-4">
             <div className="space-y-2">
               <Label className="uppercase text-[10px] font-black text-slate-500">Section Alignment</Label>
