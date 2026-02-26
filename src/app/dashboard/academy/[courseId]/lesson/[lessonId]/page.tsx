@@ -7,10 +7,11 @@ import { doc, updateDoc, arrayUnion, setDoc, getDoc, collection, serverTimestamp
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, CheckCircle2, Play, BookOpen, ShieldCheck, ClipboardList, Send, Loader2 } from "lucide-react";
-import { Textarea } from "@/components/ui/textarea";
+import { ChevronLeft, ChevronRight, CheckCircle2, Play, BookOpen, ShieldCheck, ClipboardList, Send, Loader2, HelpCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 
 export default function LessonPlayer() {
   const { courseId, lessonId } = useParams();
@@ -19,7 +20,7 @@ export default function LessonPlayer() {
   const firestore = useFirestore();
   const { toast } = useToast();
   
-  const [assignmentText, setAssignmentText] = useState("");
+  const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
 
   const lessonRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string, "lessons", lessonId as string), [firestore, courseId, lessonId]);
@@ -56,9 +57,19 @@ export default function LessonPlayer() {
     router.push(`/dashboard/academy/${courseId}`);
   };
 
-  const handleSubmitAssignment = async () => {
-    if (!user || !assignmentText.trim()) return;
+  const handleSubmitQuiz = async () => {
+    if (!user || !lesson.quizQuestions) return;
     setSubmitting(true);
+    
+    const quizResults = lesson.quizQuestions.map((q: any, idx: number) => ({
+      questionIdx: idx,
+      chosenAnswer: answers[idx],
+      isCorrect: answers[idx] === q.correctAnswer
+    }));
+
+    const score = quizResults.filter((r: any) => r.isCorrect).length;
+    const total = lesson.quizQuestions.length;
+
     try {
       const subId = `${user.uid}_${lessonId}`;
       await setDoc(doc(firestore, "submissions", subId), {
@@ -67,11 +78,13 @@ export default function LessonPlayer() {
         courseId,
         lessonId,
         lessonTitle: lesson.title,
-        content: assignmentText,
+        quizResults,
+        score,
+        total,
         status: "PENDING",
         createdAt: serverTimestamp()
       });
-      toast({ title: "Assignment Dispatched", description: "Your report is awaiting review by High Command." });
+      toast({ title: "Quiz Dispatched", description: "Your tactical report is awaiting verification." });
       handleCompleteLesson();
     } catch (e: any) {
       toast({ variant: "destructive", title: "Submission Failed" });
@@ -79,6 +92,8 @@ export default function LessonPlayer() {
       setSubmitting(false);
     }
   };
+
+  const isQuizComplete = lesson.quizQuestions?.length === Object.keys(answers).length;
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
@@ -108,52 +123,57 @@ export default function LessonPlayer() {
         )}
 
         <Card className="rounded-[2rem] border-none shadow-xl bg-white p-8 md:p-12">
-          <CardContent className="p-0 prose prose-slate max-w-none text-base leading-relaxed font-medium text-slate-700 whitespace-pre-wrap">
+          <CardContent className="p-0 prose prose-slate max-w-none text-base leading-relaxed font-medium text-slate-700 whitespace-pre-wrap break-words">
             {lesson.content}
           </CardContent>
         </Card>
 
-        {lesson.hasAssignment && (
-          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 overflow-hidden relative">
+        {lesson.hasQuiz && (
+          <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 overflow-hidden relative">
             <div className="absolute top-0 right-0 p-8 opacity-5">
-              <ClipboardList className="h-32 w-32" />
+              <HelpCircle className="h-32 w-32" />
             </div>
-            <div className="space-y-8 relative z-10">
+            <div className="space-y-10 relative z-10">
               <div className="space-y-3">
-                <h3 className="text-2xl font-black uppercase italic">Mastery Assignment</h3>
-                <p className="text-slate-400 font-medium text-sm italic">"{lesson.assignmentPrompt}"</p>
+                <h3 className="text-3xl font-black uppercase italic">Tactical Quiz</h3>
+                <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Verify your mastery of this protocol.</p>
               </div>
 
               {submission ? (
-                <div className="bg-white/5 border border-white/10 p-6 rounded-2xl space-y-4">
+                <div className="bg-white/5 border border-white/10 p-8 rounded-[2rem] space-y-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase text-slate-500">Submission Status</span>
+                    <span className="text-[10px] font-black uppercase text-slate-500">Mastery Status</span>
                     <Badge className={submission.status === "PENDING" ? "bg-yellow-500 text-white" : "bg-emerald-500 text-white"}>
                       {submission.status}
                     </Badge>
                   </div>
-                  <p className="text-sm italic text-slate-300">"{submission.content}"</p>
-                  {submission.grade && (
-                    <div className="pt-4 border-t border-white/10">
-                      <span className="text-[10px] font-black uppercase text-primary">Result: {submission.grade}</span>
-                    </div>
-                  )}
+                  <div className="text-center space-y-2">
+                    <p className="text-4xl font-black italic">{submission.score} / {submission.total}</p>
+                    <p className="text-[10px] font-black uppercase text-primary">Mastery Score Captured</p>
+                  </div>
                 </div>
               ) : (
-                <div className="space-y-6">
-                  <Textarea 
-                    placeholder="Enter your report coordinates..." 
-                    className="bg-white/5 border-white/10 min-h-[150px] rounded-2xl text-white placeholder:text-slate-600 focus-visible:ring-primary"
-                    value={assignmentText}
-                    onChange={(e) => setAssignmentText(e.target.value)}
-                  />
+                <div className="space-y-12">
+                  {lesson.quizQuestions.map((q: any, qIdx: number) => (
+                    <div key={qIdx} className="space-y-6">
+                      <h4 className="text-lg font-bold italic leading-tight break-words"><span className="text-primary mr-2 not-italic">Q{qIdx+1}.</span> {q.question}</h4>
+                      <RadioGroup onValueChange={(val) => setAnswers({...answers, [qIdx]: parseInt(val)})} className="grid gap-3">
+                        {q.options.map((opt: string, oIdx: number) => (
+                          <div key={oIdx} className="flex items-center space-x-3 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
+                            <RadioGroupItem value={oIdx.toString()} id={`q${qIdx}-o${oIdx}`} className="border-white" />
+                            <Label htmlFor={`q${qIdx}-o${oIdx}`} className="text-sm font-medium cursor-pointer flex-1 break-words">{opt}</Label>
+                          </div>
+                        ))}
+                      </RadioGroup>
+                    </div>
+                  ))}
                   <Button 
-                    className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-xl"
-                    onClick={handleSubmitAssignment}
-                    disabled={submitting || !assignmentText.trim()}
+                    className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl"
+                    onClick={handleSubmitQuiz}
+                    disabled={submitting || !isQuizComplete}
                   >
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
-                    Submit Report
+                    Submit Mastery Report
                   </Button>
                 </div>
               )}
@@ -161,7 +181,7 @@ export default function LessonPlayer() {
           </Card>
         )}
 
-        {!lesson.hasAssignment && (
+        {!lesson.hasQuiz && (
           <Button className="w-full h-16 bg-primary text-white font-black uppercase italic text-lg rounded-full shadow-2xl shadow-primary/30" onClick={handleCompleteLesson}>
             Complete Lesson Protocol
           </Button>

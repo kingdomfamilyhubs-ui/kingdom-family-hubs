@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, BookOpen, Trash2, Edit2, GraduationCap, Layers, X, Loader2, Save, Video, Edit3, CheckCircle2, ClipboardList } from "lucide-react";
+import { Plus, BookOpen, Trash2, Edit2, GraduationCap, Layers, X, Loader2, Save, Video, Edit3, CheckCircle2, ClipboardList, HelpCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -19,13 +19,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
 
+interface QuizQuestion {
+  question: string;
+  options: string[];
+  correctAnswer: number;
+}
+
 export default function AdminAcademyManager() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   
   const [isAddingCourse, setIsAddingCourse] = useState(false);
-  const [isEditingCourse, setIsEditingCourse] = useState(false);
   const [isManagingLessons, setIsManagingLessons] = useState(false);
   const [isEditingLesson, setIsEditingLesson] = useState(false);
   const [isManagingSections, setIsManagingSections] = useState(false);
@@ -41,8 +46,8 @@ export default function AdminAcademyManager() {
     order: 1, 
     videoUrl: "", 
     sectionId: "", 
-    hasAssignment: false, 
-    assignmentPrompt: "" 
+    hasQuiz: false, 
+    quizQuestions: [] as QuizQuestion[]
   });
   const [sectionForm, setSectionForm] = useState({ title: "", order: 1 });
 
@@ -56,7 +61,7 @@ export default function AdminAcademyManager() {
     if (!selectedCourse) return null;
     return query(collection(firestore, "courses", selectedCourse.id, "lessons"), orderBy("order", "asc"));
   }, [firestore, selectedCourse]);
-  const { data: lessons, isLoading: lessonsLoading } = useCollection(lessonsQuery);
+  const { data: lessons } = useCollection(lessonsQuery);
 
   const sectionsQuery = useMemoFirebase(() => {
     if (!selectedCourse) return null;
@@ -84,9 +89,9 @@ export default function AdminAcademyManager() {
       });
       setIsAddingCourse(false);
       setNewCourse({ title: "", description: "", level: "FOUNDATIONAL" });
-      toast({ title: "Course Established", description: "The strategic module has been deployed." });
+      toast({ title: "Course Established" });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Deployment Error", description: err.message });
+      toast({ variant: "destructive", title: "Deployment Error" });
     }
   };
 
@@ -103,7 +108,7 @@ export default function AdminAcademyManager() {
       setSectionForm({ title: "", order: (sections?.length || 0) + 2 });
       toast({ title: "Section Established" });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Protocol Breach", description: err.message });
+      toast({ variant: "destructive", title: "Protocol Breach" });
     }
   };
 
@@ -117,19 +122,35 @@ export default function AdminAcademyManager() {
       await setDoc(lessonRef, {
         ...lessonForm,
         id: lessonId,
-        hasAssignment: !!lessonForm.assignmentPrompt.trim(),
+        hasQuiz: lessonForm.quizQuestions.length > 0,
         updatedAt: serverTimestamp(),
         createdAt: selectedLesson ? selectedLesson.createdAt : serverTimestamp()
       }, { merge: true });
 
       setIsEditingLesson(false);
-      toast({ 
-        title: selectedLesson ? "Intel Synchronized" : "Lesson Dispatched", 
-        description: selectedLesson ? "Tactical updates saved." : "New lesson added to protocol." 
-      });
+      toast({ title: "Intel Synchronized" });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Protocol Breach", description: err.message });
+      toast({ variant: "destructive", title: "Protocol Breach" });
     }
+  };
+
+  const handleAddQuizQuestion = () => {
+    setLessonForm({
+      ...lessonForm,
+      quizQuestions: [...lessonForm.quizQuestions, { question: "", options: ["", "", "", ""], correctAnswer: 0 }]
+    });
+  };
+
+  const updateQuizQuestion = (idx: number, field: string, value: any) => {
+    const updated = [...lessonForm.quizQuestions];
+    (updated[idx] as any)[field] = value;
+    setLessonForm({ ...lessonForm, quizQuestions: updated });
+  };
+
+  const updateQuizOption = (qIdx: number, oIdx: number, value: string) => {
+    const updated = [...lessonForm.quizQuestions];
+    updated[qIdx].options[oIdx] = value;
+    setLessonForm({ ...lessonForm, quizQuestions: updated });
   };
 
   const handleMarkSubmission = async (subId: string, grade: string) => {
@@ -140,7 +161,7 @@ export default function AdminAcademyManager() {
         markedBy: user.uid,
         markedAt: serverTimestamp()
       });
-      toast({ title: "Submission Marked", description: `Result: ${grade}` });
+      toast({ title: "Submission Marked" });
     } catch (err: any) {
       toast({ variant: "destructive", title: "Marking Error" });
     }
@@ -235,7 +256,17 @@ export default function AdminAcademyManager() {
                     <Badge className="bg-yellow-500 text-white border-none text-[8px] font-black uppercase">Pending</Badge>
                   </div>
                   <div className="bg-slate-50 p-4 rounded-2xl italic text-xs leading-relaxed break-words">
-                    "{sub.content}"
+                    <p className="font-black uppercase text-[8px] text-slate-400 mb-2">Quiz Results:</p>
+                    {sub.quizResults ? (
+                      <div className="space-y-1">
+                        {sub.quizResults.map((res: any, rIdx: number) => (
+                          <div key={rIdx} className="flex gap-2">
+                            <span className="font-bold">Q{rIdx+1}:</span>
+                            <span className={res.isCorrect ? "text-emerald-600" : "text-red-600"}>{res.isCorrect ? "Correct" : "Incorrect"}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : `"${sub.content}"`}
                   </div>
                   <div className="flex gap-2">
                     <Button className="flex-1 bg-emerald-500 text-white h-10 rounded-xl text-[9px]" onClick={() => handleMarkSubmission(sub.id, "MASTERED")}>Verify Mastery</Button>
@@ -288,8 +319,8 @@ export default function AdminAcademyManager() {
                   order: (lessons?.length || 0) + 1, 
                   videoUrl: "", 
                   sectionId: sections?.[0]?.id || "", 
-                  hasAssignment: false, 
-                  assignmentPrompt: "" 
+                  hasQuiz: false, 
+                  quizQuestions: [] 
                 }); 
                 setIsEditingLesson(true); 
               }} className="w-full h-12 bg-primary text-white font-black uppercase text-[10px] rounded-full">Dispatch New Lesson</Button>
@@ -298,10 +329,10 @@ export default function AdminAcademyManager() {
                   <div key={lesson.id} className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
                     <div className="flex flex-col min-w-0 pr-4">
                       <span className="text-xs font-bold uppercase italic truncate">{lesson.title}</span>
-                      <span className="text-[8px] text-slate-500 font-bold uppercase">Order {lesson.order} {lesson.hasAssignment && "• Report Required"}</span>
+                      <span className="text-[8px] text-slate-500 font-bold uppercase">Order {lesson.order} {lesson.hasQuiz && "• Quiz Required"}</span>
                     </div>
                     <div className="flex gap-1 shrink-0">
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-white/40" onClick={() => { setSelectedLesson(lesson); setLessonForm({...lesson}); setIsEditingLesson(true); }}><Edit3 className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-white/40" onClick={() => { setSelectedLesson(lesson); setLessonForm({...lesson, quizQuestions: lesson.quizQuestions || []}); setIsEditingLesson(true); }}><Edit3 className="h-4 w-4" /></Button>
                       <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500" onClick={() => deleteDoc(doc(firestore, "courses", selectedCourse.id, "lessons", lesson.id))}><X className="h-4 w-4" /></Button>
                     </div>
                   </div>
@@ -332,19 +363,40 @@ export default function AdminAcademyManager() {
               <div className="space-y-2"><Label className="uppercase text-[10px] font-black text-slate-500">Duration</Label><Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={lessonForm.duration} onChange={(e) => setLessonForm({...lessonForm, duration: e.target.value})} /></div>
               <div className="space-y-2"><Label className="uppercase text-[10px] font-black text-slate-500">Sequence Order</Label><Input type="number" className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={lessonForm.order} onChange={(e) => setLessonForm({...lessonForm, order: parseInt(e.target.value)})} /></div>
             </div>
-            <div className="space-y-2 bg-primary/5 p-4 rounded-2xl border border-primary/10">
-              <Label className="uppercase text-[10px] font-black text-primary flex items-center gap-2">
-                <ClipboardList className="h-3 w-3" />
-                Assignment Prompt (Mastery Protocol)
-              </Label>
-              <Textarea 
-                className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white placeholder:text-slate-600 mt-2" 
-                value={lessonForm.assignmentPrompt} 
-                onChange={(e) => setLessonForm({...lessonForm, assignmentPrompt: e.target.value})} 
-                placeholder="Describe the report or task required from the citizen to prove mastery of this lesson..." 
-              />
-              <p className="text-[8px] font-bold text-slate-500 mt-2 uppercase">Leave blank if no assignment is required for this lesson.</p>
+
+            {/* Quiz Builder */}
+            <div className="space-y-4 bg-primary/5 p-6 rounded-[2rem] border border-primary/10">
+              <div className="flex items-center justify-between">
+                <Label className="uppercase text-[10px] font-black text-primary flex items-center gap-2">
+                  <HelpCircle className="h-3 w-3" />
+                  Tactical Quiz Protocol
+                </Label>
+                <Button type="button" size="sm" onClick={handleAddQuizQuestion} className="h-8 bg-primary/20 text-primary text-[8px] px-3">Add Question</Button>
+              </div>
+              
+              <div className="space-y-6">
+                {lessonForm.quizQuestions.map((q, qIdx) => (
+                  <div key={qIdx} className="space-y-4 p-4 bg-black/20 rounded-2xl relative">
+                    <Button type="button" size="icon" variant="ghost" className="absolute top-2 right-2 h-6 w-6 text-red-500" onClick={() => setLessonForm({...lessonForm, quizQuestions: lessonForm.quizQuestions.filter((_, i) => i !== qIdx)})}><X className="h-3 w-3" /></Button>
+                    <div className="space-y-2">
+                      <Label className="text-[8px] font-black text-slate-500 uppercase">Question {qIdx + 1}</Label>
+                      <Input className="bg-white/5 border-white/10 h-10 text-xs text-white" value={q.question} onChange={(e) => updateQuizQuestion(qIdx, "question", e.target.value)} placeholder="Enter question..." />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {q.options.map((opt, oIdx) => (
+                        <div key={oIdx} className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <input type="radio" checked={q.correctAnswer === oIdx} onChange={() => updateQuizQuestion(qIdx, "correctAnswer", oIdx)} />
+                            <Input className="bg-white/5 border-white/10 h-8 text-[10px] text-white" value={opt} onChange={(e) => updateQuizOption(qIdx, oIdx, e.target.value)} placeholder={`Option ${oIdx + 1}`} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
+
             <div className="space-y-2">
               <Label className="uppercase text-[10px] font-black text-slate-500">Intel Content</Label>
               <Textarea className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white" value={lessonForm.content} onChange={(e) => setLessonForm({...lessonForm, content: e.target.value})} required />

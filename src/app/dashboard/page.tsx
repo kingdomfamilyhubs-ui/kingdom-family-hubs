@@ -85,7 +85,7 @@ export default function CommunityFeed() {
       setNewPostContent("");
       setAttachedImage(null);
     }
-    toast({ title: "Intelligence Dispatched", description: "Tactical report broadcast." });
+    toast({ title: "Intelligence Dispatched" });
   };
 
   const handleVerifyPost = async (postId: string, verifiedBy: string[]) => {
@@ -99,7 +99,7 @@ export default function CommunityFeed() {
       });
       toast({ title: isVerified ? "Signal Rescinded" : "Intel Verified" });
     } catch (e: any) {
-      toast({ variant: "destructive", title: "Sync Failure", description: e.message });
+      toast({ variant: "destructive", title: "Sync Failure" });
     }
   };
 
@@ -121,7 +121,7 @@ export default function CommunityFeed() {
       setActiveBriefingId(null);
       toast({ title: "Briefing Added" });
     } catch (e: any) {
-      toast({ variant: "destructive", title: "Dispatch Error", description: e.message });
+      toast({ variant: "destructive", title: "Dispatch Error" });
     }
   };
 
@@ -178,7 +178,6 @@ export default function CommunityFeed() {
         <p className="text-muted-foreground font-medium text-xs">Global intelligence updates.</p>
       </header>
 
-      {/* Post Creation Card */}
       <Card className="rounded-[2rem] border-none bg-slate-900 text-white overflow-hidden shadow-2xl relative">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
           <Shield className="h-48 w-48" />
@@ -225,7 +224,6 @@ export default function CommunityFeed() {
         </CardContent>
       </Card>
 
-      {/* Posts List */}
       <div className="space-y-6">
         {postsLoading ? (
           <div className="flex flex-col items-center justify-center py-20">
@@ -305,7 +303,7 @@ export default function CommunityFeed() {
                     <DropdownMenuContent align="end" className="w-56 rounded-2xl bg-slate-900 text-white border-white/10 p-2 shadow-2xl">
                       <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-500 px-3 py-3">Broadcast Intel</DropdownMenuLabel>
                       <DropdownMenuItem onClick={() => handleShareToTimeline(post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
-                        <Share2 className="h-4 w-4 text-primary" /> Timeline
+                        <Share2 className="h-4 w-4 text-primary" /> Share to Timeline
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => router.push('/dashboard/communications')} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
                         <Send className="h-4 w-4 text-primary" /> Send to Inbox

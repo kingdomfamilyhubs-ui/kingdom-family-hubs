@@ -120,7 +120,7 @@ export default function ProfilePage() {
       toast({ title: "Dossier Updated" });
       setIsEditing(false);
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Protocol Breach", description: error.message });
+      toast({ variant: "destructive", title: "Protocol Breach" });
     }
   };
 
@@ -211,7 +211,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="space-y-1 w-full overflow-hidden">
-                  <h3 className="text-xl font-black uppercase italic text-white leading-tight break-words px-2">
+                  <h3 className="text-xl font-black uppercase italic text-white leading-tight break-words px-2 id-text-wrap">
                     {displayName}
                   </h3>
                   <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{tribeData.label} Tribe</p>
