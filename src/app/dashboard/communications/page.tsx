@@ -27,7 +27,8 @@ import {
   Clock,
   MoreVertical,
   Signal,
-  CheckCircle2
+  CheckCircle2,
+  Lock
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { 
@@ -57,7 +58,7 @@ export default function SignalHub() {
 
   const isAdmin = user?.email === ADMIN_EMAIL;
 
-  // Total unrestricted access for coordination across the entire grid
+  // Unrestricted access for coordination
   const conversationsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(
@@ -89,7 +90,7 @@ export default function SignalHub() {
 
   const searchUsersQuery = useMemoFirebase(() => {
     if (!user) return null;
-    return query(collectionGroup(firestore, "profile"), orderBy("fullName"));
+    return query(collectionGroup(firestore, "profile"));
   }, [firestore, user]);
   
   const { data: allProfiles } = useCollection(searchUsersQuery);
@@ -148,11 +149,11 @@ export default function SignalHub() {
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24">
       <header className="space-y-4">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
-          <Signal className="h-5 w-5" />
+        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
+          <Signal className="h-4 w-4" />
           Encryption Active
         </div>
-        <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-[#1a202c]">Signal Hub</h2>
+        <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none">Signal Hub</h2>
         <p className="text-muted-foreground text-sm font-medium">Encrypted citizen engagement terminal for tactical coordination.</p>
         
         <div className="relative group pt-4">
@@ -167,17 +168,17 @@ export default function SignalHub() {
       </header>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8">
-        <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex">
-          <TabsTrigger value="chats" className="flex-1 rounded-xl font-black uppercase italic tracking-widest text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
+        <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-14 w-full flex">
+          <TabsTrigger value="chats" className="flex-1 rounded-2xl font-black uppercase italic tracking-widest text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
             Chats
           </TabsTrigger>
-          <TabsTrigger value="requests" className="flex-1 rounded-xl font-black uppercase italic tracking-widest text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm relative">
-            Requests {friendRequests && friendRequests.length > 0 && <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full text-[8px] flex items-center justify-center text-white">{friendRequests.length}</span>}
+          <TabsTrigger value="requests" className="flex-1 rounded-2xl font-black uppercase italic tracking-widest text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm relative">
+            Requests {friendRequests && friendRequests.length > 0 && <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full text-[8px] flex items-center justify-center text-white font-bold">{friendRequests.length}</span>}
           </TabsTrigger>
-          <TabsTrigger value="friends" className="flex-1 rounded-xl font-black uppercase italic tracking-widest text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
+          <TabsTrigger value="friends" className="flex-1 rounded-2xl font-black uppercase italic tracking-widest text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
             Grid
           </TabsTrigger>
-          <TabsTrigger value="search" className="flex-1 rounded-xl font-black uppercase italic tracking-widest text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
+          <TabsTrigger value="search" className="flex-1 rounded-2xl font-black uppercase italic tracking-widest text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
             Recruit
           </TabsTrigger>
         </TabsList>
@@ -188,7 +189,7 @@ export default function SignalHub() {
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
               <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">Scanning Signal...</p>
             </div>
-          ) : (Array.isArray(conversations) && conversations.length > 0) ? (
+          ) : (conversations && conversations.length > 0) ? (
             <div className="space-y-4">
               {conversations.map((convo) => {
                 const pIds = Array.isArray(convo.participantIds) ? convo.participantIds : [];
@@ -198,13 +199,13 @@ export default function SignalHub() {
                 return (
                   <Card 
                     key={convo.id} 
-                    className="rounded-[2rem] border-none shadow-sm hover:bg-slate-50 transition-all cursor-pointer group overflow-hidden bg-white"
+                    className="rounded-[2.5rem] border-none shadow-sm hover:bg-slate-50 transition-all cursor-pointer group overflow-hidden bg-white"
                     onClick={() => router.push(`/dashboard/communications/chat/${convo.id}`)}
                   >
                     <CardContent className="p-6 flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div className="relative">
-                          <Avatar className="h-14 w-14 ring-2 ring-slate-50">
+                          <Avatar className="h-14 w-14 ring-2 ring-slate-50 shadow-md">
                             <AvatarImage src={friendProfile?.photoURL} />
                             <AvatarFallback className="bg-primary text-white font-black text-xs">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
                           </Avatar>
@@ -212,12 +213,12 @@ export default function SignalHub() {
                         </div>
                         <div className="space-y-0.5">
                           <h4 className="text-lg font-black uppercase italic leading-none group-hover:text-primary transition-colors">
-                            {friendProfile?.fullName || "Encrypted"}
+                            {friendProfile?.fullName || "Encrypted Citizen"}
                           </h4>
-                          <p className="text-slate-400 font-bold uppercase text-[8px] tracking-widest flex items-center gap-1">
-                            Active Signal • Sector {friendProfile?.hubId || "Global"}
+                          <p className="text-slate-400 font-bold uppercase text-[8px] tracking-widest flex items-center gap-1 mt-1">
+                            Sector {friendProfile?.hubId || "Global"}
                           </p>
-                          <p className="text-slate-500 font-medium line-clamp-1 mt-1 text-xs">{convo.lastMessage || "Established..."}</p>
+                          <p className="text-slate-500 font-medium line-clamp-1 mt-1.5 text-xs italic">{convo.lastMessage || "Establish connection..."}</p>
                         </div>
                       </div>
                       <MoreVertical className="h-4 w-4 text-slate-300" />
@@ -227,9 +228,10 @@ export default function SignalHub() {
               })}
             </div>
           ) : (
-            <div className="text-center py-20 bg-slate-50 rounded-[2.5rem] border border-dashed border-slate-200">
+            <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
               <MessageSquare className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-              <h3 className="text-xl font-black uppercase italic text-slate-300">No Signal Found</h3>
+              <h3 className="text-xl font-black uppercase italic text-slate-300 tracking-tighter">Signal Clear</h3>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">No active tactical links found.</p>
             </div>
           )}
         </TabsContent>
@@ -238,27 +240,27 @@ export default function SignalHub() {
           {friendRequests && friendRequests.length > 0 ? friendRequests.map((req) => {
             const sender = allProfiles?.find(p => p.id === req.fromUserId);
             return (
-              <Card key={req.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden p-6">
+              <Card key={req.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden p-6">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <Avatar className="h-12 w-12">
+                    <Avatar className="h-14 w-14 shadow-lg ring-2 ring-primary/5">
                       <AvatarImage src={sender?.photoURL} />
-                      <AvatarFallback>{sender?.fullName?.[0]}</AvatarFallback>
+                      <AvatarFallback className="bg-primary text-white font-black">{sender?.fullName?.[0]}</AvatarFallback>
                     </Avatar>
                     <div>
-                      <h4 className="font-black uppercase italic text-sm">{sender?.fullName || "Recruit"}</h4>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Wants to sync links</p>
+                      <h4 className="font-black uppercase italic text-lg leading-none">{sender?.fullName || "Recruit"}</h4>
+                      <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mt-1">Requesting tactical sync</p>
                     </div>
                   </div>
                   <div className="flex gap-2">
                     <Button 
                       size="sm" 
-                      className="h-10 rounded-xl bg-primary text-white"
+                      className="h-11 rounded-2xl bg-primary text-white shadow-lg"
                       onClick={() => handleAcceptRequest(req.id, req.fromUserId)}
                     >
                       <Check className="h-4 w-4 mr-2" /> Accept
                     </Button>
-                    <Button size="sm" variant="ghost" className="h-10 rounded-xl text-red-500">
+                    <Button size="sm" variant="ghost" className="h-11 rounded-2xl text-red-500 hover:bg-red-50 transition-colors">
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
@@ -266,9 +268,9 @@ export default function SignalHub() {
               </Card>
             );
           }) : (
-            <div className="text-center py-20 bg-slate-50 rounded-[2.5rem] border border-dashed border-slate-200">
+            <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
               <Signal className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-              <h3 className="text-xl font-black uppercase italic text-slate-300">No Pending Requests</h3>
+              <h3 className="text-xl font-black uppercase italic text-slate-300">No Pending Signals</h3>
             </div>
           )}
         </TabsContent>
@@ -282,29 +284,29 @@ export default function SignalHub() {
               if (!friend) return null;
 
               return (
-                <Card key={fs.id} className="group rounded-[2rem] border-none shadow-sm bg-white overflow-hidden">
+                <Card key={fs.id} className="group rounded-[2rem] border-none shadow-sm bg-white overflow-hidden hover:shadow-lg transition-all">
                   <CardContent className="p-6 flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <Avatar className="h-12 w-12">
+                      <Avatar className="h-14 w-14 ring-2 ring-primary/5">
                         <AvatarImage src={friend.photoURL} />
                         <AvatarFallback className="bg-primary text-white font-black text-xs">{friend.fullName?.[0]}</AvatarFallback>
                       </Avatar>
                       <div className="space-y-0.5">
-                        <h4 className="text-base font-black uppercase italic leading-none">{friend.fullName}</h4>
-                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{friend.tribe} Tribe</p>
+                        <h4 className="text-lg font-black uppercase italic leading-none">{friend.fullName}</h4>
+                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">{friend.tribe} Alignment</p>
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button onClick={() => startConversation(friend.id)} size="sm" className="h-10 w-10 p-0 rounded-xl bg-slate-900"><MessageSquare className="h-4 w-4" /></Button>
-                      <Button onClick={() => router.push(`/dashboard/communications/call/new?to=${friend.id}&type=video`)} size="sm" variant="outline" className="h-10 w-10 p-0 rounded-xl"><Video className="h-4 w-4" /></Button>
+                      <Button onClick={() => startConversation(friend.id)} size="sm" className="h-12 w-12 p-0 rounded-2xl bg-slate-900 shadow-xl"><MessageSquare className="h-5 w-5" /></Button>
+                      <Button onClick={() => router.push(`/dashboard/communications/call/new?to=${friend.id}&type=video`)} size="sm" variant="outline" className="h-12 w-12 p-0 rounded-2xl border-slate-200"><Video className="h-5 w-5" /></Button>
                     </div>
                   </CardContent>
                 </Card>
               );
             }) : (
-              <div className="text-center py-20 bg-slate-50 rounded-[2.5rem] border border-dashed border-slate-200">
+              <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
                 <Users className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-                <h3 className="text-xl font-black uppercase italic text-slate-300">No Friends in Grid</h3>
+                <h3 className="text-xl font-black uppercase italic text-slate-300">Grid Unpopulated</h3>
               </div>
             )}
           </div>
@@ -313,23 +315,23 @@ export default function SignalHub() {
         <TabsContent value="search" className="animate-fade-in">
           <div className="grid grid-cols-1 gap-6">
             {filteredUsers.map((profile) => (
-              <Card key={profile.id} className="group rounded-[2.5rem] border-none shadow-md bg-[#0b0e14] text-white overflow-hidden">
-                <div className="aspect-video relative">
-                  <img src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/800/600`} className="w-full h-full object-cover opacity-60" alt={profile.fullName} />
+              <Card key={profile.id} className="group rounded-[3rem] border-none shadow-xl bg-[#0b0e14] text-white overflow-hidden">
+                <div className="aspect-[4/3] relative">
+                  <img src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/800/600`} className="w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700" alt={profile.fullName} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] to-transparent" />
-                  <div className="absolute top-4 right-4"><Badge className="bg-primary text-white border-none text-[8px] font-black uppercase">CITIZEN</Badge></div>
+                  <div className="absolute top-6 right-6"><Badge className="bg-primary text-white border-none text-[9px] font-black uppercase px-3 py-1 tracking-widest">CITIZEN</Badge></div>
                 </div>
-                <CardHeader className="p-6">
-                  <CardTitle className="text-2xl font-black italic uppercase leading-none">{profile.fullName}</CardTitle>
-                  <CardDescription className="text-slate-400 font-bold uppercase text-[8px] tracking-widest mt-1">{profile.tribe} Alignment</CardDescription>
+                <CardHeader className="p-8">
+                  <CardTitle className="text-3xl font-black italic uppercase leading-none">{profile.fullName}</CardTitle>
+                  <CardDescription className="text-slate-400 font-bold uppercase text-[9px] tracking-widest mt-2">{profile.tribe} Sector • Hub {profile.hubId || "Global"}</CardDescription>
                 </CardHeader>
-                <CardFooter className="px-6 pb-6 pt-0">
+                <CardFooter className="px-8 pb-8 pt-0">
                   <Button 
                     onClick={() => handleSendRequest(profile.id)}
-                    className="w-full h-12 bg-white text-black font-black uppercase rounded-full text-[10px]"
+                    className="w-full h-14 bg-white text-black font-black uppercase rounded-full tracking-widest text-[10px] shadow-2xl"
                   >
-                    <UserPlus className="h-3 w-3 mr-2" />
-                    Request Link
+                    <UserPlus className="h-4 w-4 mr-2" />
+                    Request Tactical Link
                   </Button>
                 </CardFooter>
               </Card>

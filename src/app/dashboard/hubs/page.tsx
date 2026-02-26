@@ -42,7 +42,6 @@ export default function HubDirectory() {
     meetingInfo: ""
   });
 
-  // Hubs query guarded with user to prevent early permission errors
   const hubsQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "hubs"), orderBy("createdAt", "desc")) : null, 
     [firestore, user]
@@ -102,26 +101,33 @@ export default function HubDirectory() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in">
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-8 bg-[#0b0e14] text-white p-12 md:p-16 rounded-[4rem] shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-[120px] -z-1" />
-        
-        <div className="space-y-4 relative z-10">
-          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
-            <Globe className="h-5 w-5" />
+    <div className="max-w-full space-y-10 animate-fade-in pb-20">
+      <header className="space-y-6">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
+            <Globe className="h-4 w-4" />
             Global Grid
           </div>
-          <h2 className="text-6xl md:text-8xl font-black italic uppercase leading-none">Hub Network</h2>
-          <p className="text-slate-400 text-lg md:text-xl font-medium max-w-xl">Strategic neighborhood gatherings established for local spiritual oversight.</p>
+          <h2 className="text-5xl font-black italic uppercase leading-tight">Hub Network</h2>
+          <p className="text-muted-foreground text-sm font-medium leading-relaxed">Strategic neighborhood gatherings established for local spiritual oversight.</p>
         </div>
         
-        <div className="flex flex-col sm:flex-row gap-4 relative z-10">
+        <div className="flex flex-col gap-4">
+          <div className="relative group">
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
+            <Input 
+              placeholder="Search by city or country..." 
+              className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white/50 backdrop-blur-md pl-12 text-sm focus-visible:ring-primary shadow-sm"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
           {isAdmin && (
             <Dialog open={isAddingHub} onOpenChange={setIsAddingHub}>
               <DialogTrigger asChild>
-                <Button className="bg-white text-black hover:bg-slate-100 h-16 px-12 rounded-full font-black uppercase tracking-widest text-xs shadow-xl">
-                  <Plus className="h-5 w-5 mr-2" />
-                  Establish Hub
+                <Button className="w-full h-14 bg-primary text-white font-black uppercase rounded-2xl tracking-widest text-[10px] shadow-xl shadow-primary/20">
+                  <Plus className="h-4 w-4 mr-2" /> Establish Hub Sector
                 </Button>
               </DialogTrigger>
               <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
@@ -191,85 +197,65 @@ export default function HubDirectory() {
               </DialogContent>
             </Dialog>
           )}
-          
-          <div className="relative group">
-            <Input 
-              placeholder="Filter by city..." 
-              className="bg-white/10 border-white/20 text-white placeholder:text-white/40 pl-14 h-16 w-full md:w-80 rounded-full focus-visible:ring-primary backdrop-blur-md"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 opacity-40 group-focus-within:opacity-100 transition-opacity" />
-          </div>
         </div>
       </header>
 
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-32 space-y-4">
-          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <div className="flex flex-col items-center justify-center py-20 space-y-4">
+          <Loader2 className="h-10 w-10 animate-spin text-primary" />
           <p className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-400">Scanning Hub Signal...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 gap-8">
           {filteredHubs.map((hub) => (
-            <Card key={hub.id} className="border-none bg-[#0b0e14] text-white shadow-2xl hover:scale-[1.01] transition-all duration-500 rounded-[3.5rem] group overflow-hidden relative">
+            <Card key={hub.id} className="border-none bg-[#0b0e14] text-white shadow-2xl hover:scale-[1.01] transition-all duration-500 rounded-[3rem] group overflow-hidden relative">
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
                 <Shield className="h-64 w-64" />
               </div>
 
-              <CardHeader className="flex flex-row items-start justify-between p-12 relative z-10">
-                <div className="space-y-4">
-                  <CardTitle className="text-4xl md:text-5xl font-black uppercase italic group-hover:text-primary transition-colors leading-none">{hub.name}</CardTitle>
-                  <div className="flex items-center text-slate-400 font-black text-xs tracking-[0.2em] uppercase">
-                    <MapPin className="h-4 w-4 mr-2 text-primary" />
+              <CardHeader className="flex flex-row items-start justify-between p-10 relative z-10">
+                <div className="space-y-3">
+                  <CardTitle className="text-3xl font-black uppercase italic group-hover:text-primary transition-colors leading-none tracking-tight">{hub.name}</CardTitle>
+                  <div className="flex items-center text-slate-400 font-black text-[9px] tracking-[0.2em] uppercase">
+                    <MapPin className="h-3 w-3 mr-2 text-primary" />
                     {hub.city}, {hub.country}
                   </div>
                 </div>
-                <Badge className={hub.status === "ACTIVE" ? "bg-primary text-white border-none px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-full" : "bg-white/10 text-slate-400 border-none px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-full"}>
+                <Badge className={hub.status === "ACTIVE" ? "bg-primary text-white border-none px-4 py-1.5 font-black text-[8px] tracking-widest uppercase rounded-full" : "bg-white/10 text-slate-400 border-none px-4 py-1.5 font-black text-[8px] tracking-widest uppercase rounded-full"}>
                   {hub.status || "ESTABLISHING"}
                 </Badge>
               </CardHeader>
 
-              <CardContent className="px-12 pb-12 space-y-10 relative z-10">
-                <div className="grid grid-cols-2 gap-8">
-                  <div className="space-y-2">
-                    <span className="text-[10px] text-slate-500 block uppercase font-black tracking-[0.2em]">Hub Commander</span>
-                    <span className="text-xl font-bold text-white uppercase italic">{hub.leaderName}</span>
+              <CardContent className="px-10 pb-10 space-y-8 relative z-10">
+                <div className="grid grid-cols-2 gap-6">
+                  <div className="space-y-1">
+                    <span className="text-[8px] text-slate-500 block uppercase font-black tracking-[0.2em]">Commander</span>
+                    <span className="text-lg font-bold text-white uppercase italic truncate block">{hub.leaderName}</span>
                   </div>
-                  <div className="space-y-2">
-                    <span className="text-[10px] text-slate-500 block uppercase font-black tracking-[0.2em]">Active Force</span>
-                    <span className="text-xl font-bold text-white uppercase italic">{hub.membersCount || 1} Citizens</span>
+                  <div className="space-y-1">
+                    <span className="text-[8px] text-slate-500 block uppercase font-black tracking-[0.2em]">Active Force</span>
+                    <span className="text-lg font-bold text-white uppercase italic">{hub.membersCount || 1} Citizens</span>
                   </div>
                 </div>
                 
-                <div className="space-y-3 p-8 rounded-[2rem] bg-white/5 border border-white/5 italic font-medium text-slate-300 leading-relaxed relative overflow-hidden">
-                  <span className="text-[10px] text-primary block uppercase font-black tracking-[0.3em] not-italic mb-2">Briefing Intel</span>
+                <div className="space-y-3 p-6 rounded-[2rem] bg-white/5 border border-white/5 italic font-medium text-slate-300 text-sm leading-relaxed">
+                  <span className="text-[8px] text-primary block uppercase font-black tracking-[0.3em] not-italic mb-1">Briefing Intel</span>
                   "{hub.meetingInfo || "Coordinates pending dispatch."}"
                 </div>
 
-                <div className="flex flex-wrap gap-4 pt-4">
+                <div className="flex flex-wrap gap-3 pt-2">
                   <Button 
                     variant="ghost" 
-                    className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] bg-white/5 text-white hover:bg-white/10 border-none"
+                    className="flex-1 h-12 rounded-2xl font-black uppercase tracking-widest text-[9px] bg-white/5 text-white hover:bg-white/10 border-none"
                     onClick={() => handleSignal(hub.email)}
                   >
-                    <Mail className="h-4 w-4 mr-2 text-primary" />
-                    Signal
-                  </Button>
-                  <Button 
-                    variant="ghost" 
-                    className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] bg-white/5 text-white hover:bg-white/10 border-none"
-                    onClick={() => handleCommLink(hub.phone)}
-                  >
-                    <Phone className="h-4 w-4 mr-2 text-primary" />
-                    Comm Link
+                    <Mail className="h-4 w-4 mr-2 text-primary" /> Signal
                   </Button>
                   <Button 
                     onClick={() => router.push(`/dashboard/hubs/${hub.id}`)}
-                    className="flex-[1.5] h-14 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-white/5"
+                    className="flex-[1.5] h-12 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase tracking-widest text-[9px] shadow-xl"
                   >
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                    Hub Access
+                    <ExternalLink className="h-4 w-4 mr-2" /> Hub Access
                   </Button>
                 </div>
               </CardContent>
@@ -279,10 +265,10 @@ export default function HubDirectory() {
       )}
 
       {!isLoading && filteredHubs.length === 0 && (
-        <div className="text-center py-32 bg-[#0b0e14] rounded-[4rem] border-2 border-dashed border-white/5">
-          <Globe className="h-20 w-20 mx-auto text-white/10 mb-6" />
-          <h3 className="text-4xl font-black uppercase italic text-white/40">No Coordinates Found</h3>
-          <p className="text-slate-500 text-lg mt-2 font-medium">Try broadening your scanning parameters or establish a new Hub.</p>
+        <div className="text-center py-24 bg-white/50 backdrop-blur-md rounded-[3rem] border-2 border-dashed border-slate-200">
+          <Globe className="h-16 w-16 mx-auto text-slate-200 mb-4" />
+          <h3 className="text-2xl font-black uppercase italic text-slate-300">No Signal Found</h3>
+          <p className="text-slate-400 text-[10px] mt-2 font-bold uppercase tracking-widest">Broaden scanning parameters.</p>
         </div>
       )}
     </div>

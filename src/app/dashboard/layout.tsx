@@ -6,7 +6,7 @@ import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/s
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { Users, ChevronLeft } from "lucide-react";
+import { Users, ChevronLeft, ShieldCheck } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { doc } from "firebase/firestore";
 import { NotificationsPopover } from "@/components/notifications-popover";
@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 export default function DashboardLayout({
   children,
 }: {
-  children: React.Node;
+  children: React.ReactNode;
 }) {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
@@ -55,42 +55,42 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-[#f1f5f9] justify-center overflow-x-hidden p-0 md:p-4">
+      {/* PROFESSIONAL CENTERED MOBILE VIEWPORT */}
+      <div className="flex min-h-screen w-full bg-[#f8fafc] justify-center overflow-x-hidden md:p-6 lg:p-10">
         <DashboardSidebar />
 
-        {/* HIGH-FIDELITY MOBILE PORTRAIT VIEWPORT */}
-        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[3.5rem] shadow-[0_0_100px_rgba(0,0,0,0.15)] relative overflow-hidden border-x border-slate-200/50 h-screen md:h-[94vh] md:my-auto">
-          <header className="flex h-20 items-center justify-between px-6 bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.02)] shrink-0">
+        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[4rem] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[92vh] md:my-auto transition-all duration-500">
+          <header className="flex h-24 items-center justify-between px-8 bg-white/90 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
             <div className="flex items-center gap-2">
-              <SidebarTrigger />
+              <SidebarTrigger className="h-11 w-11 rounded-2xl hover:bg-slate-50 transition-colors" />
               <div className="flex items-center gap-1 ml-2">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9 rounded-xl text-slate-400"
+                  className="h-10 w-10 rounded-2xl text-slate-400 hover:text-primary transition-all"
                   onClick={() => router.back()}
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-5 w-5" />
                 </Button>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <NotificationsPopover />
               <div
-                className="flex items-center gap-2 pl-2 pr-1 py-1 rounded-2xl bg-slate-50 border border-slate-100 cursor-pointer hover:border-primary/20 transition-all group"
+                className="flex items-center gap-2 p-1.5 rounded-[1.5rem] bg-slate-50 border border-slate-100 cursor-pointer hover:border-primary/20 hover:bg-white hover:shadow-lg transition-all group"
                 onClick={() => router.push('/dashboard/profile')}
               >
-                <Avatar className="h-9 w-9 ring-2 ring-white shadow-md">
-                  <AvatarImage src={profilePhoto} />
-                  <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
+                <Avatar className="h-10 w-10 ring-2 ring-white shadow-sm">
+                  <AvatarImage src={profilePhoto} className="object-cover" />
+                  <AvatarFallback className="bg-primary text-white font-black text-[10px]">{displayName[0]?.toUpperCase()}</AvatarFallback>
                 </Avatar>
               </div>
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-white to-slate-50/50 pb-24 scrollbar-hide overflow-x-hidden">
-            <div className="p-4 md:p-6 max-w-full">
+          <main className="flex-1 overflow-y-auto bg-gradient-to-br from-white via-white to-slate-50/30 pb-32 scrollbar-hide overflow-x-hidden">
+            <div className="p-6 md:p-8 max-w-full animate-fade-in">
               {children}
             </div>
           </main>
