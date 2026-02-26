@@ -105,7 +105,7 @@ export default function HubSectorDashboard() {
             <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-[0.9]">{hub.name}</h1>
             <div className="flex flex-wrap gap-2 text-slate-400 font-bold uppercase text-[8px] tracking-widest">
               <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><MapPin className="h-3 w-3 text-primary" /> {hub.city}</span>
-              <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><Users className="h-3 w-3 text-primary" /> {hub.membersCount || 1} Citizens</span>
+              <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><Users className="h-3 w-3 text-primary" /> {members?.length || hub.membersCount || 1} Citizens</span>
             </div>
           </div>
           
@@ -136,7 +136,7 @@ export default function HubSectorDashboard() {
             Sector Briefing
           </h3>
           
-          <Card className="rounded-3xl border-none bg-slate-50 p-6 overflow-hidden relative">
+          <Card className="rounded-[2rem] border-none bg-slate-50 p-6 overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-10"><Info className="h-10 w-10" /></div>
             <div className="space-y-3 relative z-10">
               <p className="text-slate-600 leading-relaxed font-medium text-sm italic">
@@ -154,7 +154,7 @@ export default function HubSectorDashboard() {
             <Users className="h-4 w-4 text-primary" />
             Sector Roster
           </h3>
-          <Card className="rounded-3xl border-none bg-white shadow-sm border border-slate-100 p-4">
+          <Card className="rounded-[2rem] border-none bg-white shadow-sm border border-slate-100 p-4">
             {membersLoading ? (
               <div className="text-center py-8 opacity-30">
                 <Loader2 className="h-5 w-5 animate-spin mx-auto mb-3" />

@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck, Shield, X, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
-import { collection, doc, query, orderBy, serverTimestamp, updateDoc, arrayUnion, arrayRemove, addDoc } from "firebase/firestore";
+import { collection, doc, query, orderBy, serverTimestamp, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -113,6 +113,25 @@ export default function CommunityFeed() {
     }
   };
 
+  const handleSharePost = async (post: any) => {
+    const shareData = {
+      title: 'Kingdom Family Hub Intel',
+      text: post.content,
+      url: window.location.href,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(`${post.content}\n\nShared from Kingdom Family Hubs Network`);
+        toast({ title: "Intel Copied", description: "Coordinates and content copied to clipboard." });
+      }
+    } catch (err) {
+      // User cancelled
+    }
+  };
+
   const formatPostDate = (date: any) => {
     if (!date) return "Syncing Signal...";
     try {
@@ -128,14 +147,14 @@ export default function CommunityFeed() {
   const currentPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-20">
+    <div className="max-w-full space-y-8 animate-fade-in pb-20">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[10px] uppercase">
           <ShieldCheck className="h-3 w-3" />
           The Network
         </div>
-        <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none">Citizen Feed</h2>
-        <p className="text-muted-foreground font-medium text-sm">Global intelligence and community updates.</p>
+        <h2 className="text-4xl font-black italic uppercase leading-none text-[#1a202c]">Citizen Feed</h2>
+        <p className="text-muted-foreground font-medium text-xs">Global intelligence and community updates.</p>
       </header>
 
       {/* Post Creation Card */}
@@ -149,10 +168,10 @@ export default function CommunityFeed() {
               <AvatarImage src={currentPhoto} className="object-cover" />
               <AvatarFallback className="bg-primary">{currentDisplayName[0]?.toUpperCase()}</AvatarFallback>
             </Avatar>
-            <div className="flex-1 space-y-4">
+            <div className="flex-1 space-y-4 min-w-0">
               <Textarea 
                 placeholder="Share a tactical report..." 
-                className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-0 text-lg placeholder:text-slate-500 text-white rounded-2xl p-4"
+                className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-0 text-base md:text-lg placeholder:text-slate-500 text-white rounded-2xl p-4"
                 value={newPostContent}
                 onChange={(e) => setNewPostContent(e.target.value)}
               />
@@ -186,7 +205,7 @@ export default function CommunityFeed() {
                   <ImageIcon className="h-3.5 w-3.5 mr-2" />
                   Attach Intel
                 </Button>
-                <Button onClick={submitPost} disabled={!newPostContent.trim() && !attachedImage} className="bg-white text-black hover:bg-slate-100 px-6 rounded-full font-black uppercase tracking-widest text-[10px] h-11 shadow-xl">
+                <Button onClick={submitPost} disabled={!newPostContent.trim() && !attachedImage} className="bg-white text-black hover:bg-slate-100 px-6 rounded-full font-black uppercase tracking-widest text-[10px] h-11 shadow-xl shrink-0 ml-2">
                   <Send className="h-3.5 w-3.5 mr-2" />
                   Post
                 </Button>
@@ -206,7 +225,7 @@ export default function CommunityFeed() {
         ) : (posts || []).map((post) => {
           const isVerified = post.verifiedBy?.includes(user?.uid);
           return (
-            <Card key={post.id} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl transition-all hover:scale-[1.01]">
+            <Card key={post.id} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl transition-all">
               <CardHeader className="flex flex-row items-center gap-4 p-6">
                 <Avatar className="h-12 w-12 ring-2 ring-white/10 shrink-0">
                   <AvatarImage src={post.avatar} className="object-cover" />
@@ -225,12 +244,12 @@ export default function CommunityFeed() {
                 </div>
               </CardHeader>
               <CardContent className="px-6 py-0">
-                <p className="text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium">
+                <p className="text-base md:text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium">
                   {post.content}
                 </p>
                 {post.mediaUrl && (
                   <div className="mt-6 rounded-2xl overflow-hidden border border-white/5 shadow-inner relative group">
-                    <img src={post.mediaUrl} alt="Report content" className="w-full object-cover max-h-[400px] transition-transform duration-700 group-hover:scale-105" />
+                    <img src={post.mediaUrl} alt="Report content" className="w-full object-cover max-h-[400px]" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                   </div>
                 )}
@@ -257,22 +276,22 @@ export default function CommunityFeed() {
                       variant="ghost" 
                       size="sm" 
                       onClick={() => handleVerifyPost(post.id, post.verifiedBy || [])}
-                      className={`flex items-center gap-2 rounded-full h-10 px-5 transition-all font-black text-[9px] uppercase tracking-widest ${isVerified ? 'bg-primary text-white' : 'text-slate-400 hover:bg-white/5'}`}
+                      className={`flex items-center gap-2 rounded-full h-10 px-4 md:px-5 transition-all font-black text-[9px] uppercase tracking-widest ${isVerified ? 'bg-primary text-white' : 'text-slate-400 hover:bg-white/5'}`}
                     >
                       <Heart className={`h-4 w-4 ${isVerified ? 'fill-white' : ''}`} />
-                      {post.verifiedBy?.length || 0} Verified
+                      {post.verifiedBy?.length || 0} <span className="hidden sm:inline">Verified</span>
                     </Button>
                     <Button 
                       variant="ghost" 
                       size="sm" 
                       onClick={() => setActiveBriefingId(activeBriefingId === post.id ? null : post.id)}
-                      className={`text-slate-400 hover:bg-white/5 rounded-full h-10 px-5 font-black text-[9px] uppercase tracking-widest ${activeBriefingId === post.id ? 'bg-white/10 text-white' : ''}`}
+                      className={`text-slate-400 hover:bg-white/5 rounded-full h-10 px-4 md:px-5 font-black text-[9px] uppercase tracking-widest ${activeBriefingId === post.id ? 'bg-white/10 text-white' : ''}`}
                     >
                       <MessageSquare className="h-4 w-4 mr-2" />
-                      {post.briefs?.length || 0} Brief
+                      {post.briefs?.length || 0} <span className="hidden sm:inline">Brief</span>
                     </Button>
                   </div>
-                  <Button variant="ghost" size="icon" className="text-slate-400 hover:bg-white/5 rounded-full h-10 w-10">
+                  <Button variant="ghost" size="icon" className="text-slate-400 hover:bg-white/5 rounded-full h-10 w-10" onClick={() => handleSharePost(post)}>
                     <Share2 className="h-4 w-4" />
                   </Button>
                 </div>
