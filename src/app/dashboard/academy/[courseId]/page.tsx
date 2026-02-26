@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, ChevronRight, GraduationCap, Shield, Layers, Award, FileText } from "lucide-react";
+import { CheckCircle2, ChevronRight, GraduationCap, Shield, Layers, Award, FileText, Loader2 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 
 export default function CourseOverview() {
@@ -22,7 +22,7 @@ export default function CourseOverview() {
   const { data: course, isLoading: courseLoading } = useDoc(courseRef);
 
   // INTEL RECOVERY: Removed orderBy from queries. Firestore excludes documents missing the 'order' field when ordering.
-  // We will now sort in memory to ensure 100% visibility.
+  // We will now sort in memory to ensure 100% visibility of all lessons.
   const sectionsQuery = useMemoFirebase(() => 
     query(collection(firestore, "courses", courseId as string, "sections")), 
     [firestore, courseId]
@@ -41,12 +41,18 @@ export default function CourseOverview() {
   );
   const { data: progress } = useDoc(progressRef);
 
-  if (courseLoading) return <div className="p-20 text-center uppercase font-black">Scanning Intel...</div>;
+  if (courseLoading) return (
+    <div className="flex flex-col items-center justify-center py-32">
+      <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-widest">Scanning Signal...</p>
+    </div>
+  );
+
   if (!course) return <div className="p-20 text-center uppercase font-black">Module Not Found</div>;
 
-  // Memory-based tactical sorting
-  const sections = (rawSections || []).sort((a, b) => (a.order || 0) - (b.order || 0));
-  const lessons = (rawLessons || []).sort((a, b) => (a.order || 0) - (b.order || 0));
+  // Memory-based tactical sorting to prevent data loss
+  const sections = (rawSections || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  const lessons = (rawLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
   const completedCount = progress?.completedLessons?.length || 0;
   const totalCount = lessons?.length || 0;
@@ -59,7 +65,7 @@ export default function CourseOverview() {
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
-      <div className="relative rounded-[2rem] overflow-hidden bg-[#0b0e14] text-white p-10 shadow-2xl">
+      <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-10 shadow-2xl">
         <div className="absolute top-0 right-0 p-10 opacity-5">
           <Shield className="h-48 w-48" />
         </div>
@@ -133,11 +139,11 @@ export default function CourseOverview() {
           );
         })}
 
-        {/* Fallback for Lessons without Sections or Uncategorized Intel */}
+        {/* FALLBACK: Orphan Lessons Recovery Sector */}
         {orphanLessons.length > 0 && (
-          <div className="space-y-6">
-            <h3 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900 opacity-60">
-              <FileText className="h-5 w-5 text-slate-400" />
+          <div className="space-y-6 pt-10 border-t border-slate-100">
+            <h3 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-400">
+              <FileText className="h-5 w-5 text-slate-300" />
               Additional Briefings
             </h3>
             <div className="grid gap-4">
@@ -156,7 +162,7 @@ export default function CourseOverview() {
                         </div>
                         <div className="min-w-0">
                           <h4 className="text-base font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
-                          <p className="text-slate-500 text-[9px] font-bold uppercase mt-1">Uncategorized Intel</p>
+                          <p className="text-slate-500 text-[9px] font-bold uppercase mt-1">Direct Module Entry</p>
                         </div>
                       </div>
                       <ChevronRight className="h-4 w-4 text-primary shrink-0" />

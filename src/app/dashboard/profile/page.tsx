@@ -127,7 +127,7 @@ export default function ProfilePage() {
           id: user.uid,
           email: user.email,
           createdAt: new Date().toISOString(),
-          status: checkIsAdmin(user.email, user.phoneNumber) ? "Active" : "Pending Verification",
+          status: checkIsAdmin(user.email, user.phoneNumber) ? "Active" : "Active",
           roleId: checkIsAdmin(user.email, user.phoneNumber) ? "High Command" : "Member",
           hubId: "Global Network"
         }, { merge: true });
@@ -197,7 +197,7 @@ export default function ProfilePage() {
               <div className="flex flex-col items-end">
                  <Badge className={`${isVerified ? 'bg-emerald-500/20 text-emerald-500 border-emerald-500/20' : 'bg-yellow-500/20 text-yellow-500 border-yellow-500/20'} font-black text-[7px] px-2 py-0.5 uppercase tracking-widest mb-1 flex items-center gap-1`}>
                    {isVerified ? <BadgeCheck className="h-2 w-2" /> : <Zap className="h-2 w-2" />} 
-                   {isVerified ? 'Verified' : 'Pending'}
+                   {isVerified ? 'Verified' : 'Active'}
                  </Badge>
                  <span className="text-[8px] font-black text-slate-500 font-mono tracking-tighter">{citizenId}</span>
               </div>

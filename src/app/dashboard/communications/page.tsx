@@ -41,7 +41,7 @@ export default function SignalHub() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("chats");
 
-  // ABSOLUTE ACCESS: Removed ordering to ensure documents missing 'updatedAt' aren't hidden by permission errors or index requirements.
+  // ABSOLUTE ACCESS: Fetch all conversations involving current user.
   const conversationsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(
@@ -69,7 +69,7 @@ export default function SignalHub() {
   
   const { data: allProfiles } = useCollection(profilesQuery);
 
-  // Tactical in-memory sorting
+  // Tactical in-memory sorting to ensure zero blockage from index requirements.
   const conversations = (rawConversations || []).sort((a, b) => {
     const timeA = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : (a.updatedAt ? new Date(a.updatedAt).getTime() : 0);
     const timeB = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : (b.updatedAt ? new Date(b.updatedAt).getTime() : 0);
@@ -183,7 +183,7 @@ export default function SignalHub() {
                           <h4 className="text-sm font-black uppercase italic group-hover:text-primary transition-colors leading-none">
                             {friendProfile?.fullName || "Citizen"}
                           </h4>
-                          <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-1">Sector {friendProfile?.hubId || "Global"}</p>
+                          <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-1">Sector {friendProfile?.city || "Global"}</p>
                         </div>
                       </div>
                       <MoreVertical className="h-4 w-4 text-slate-300" />
@@ -195,7 +195,7 @@ export default function SignalHub() {
           ) : (
             <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
               <MessageSquare className="h-10 w-10 mx-auto text-slate-200 mb-4" />
-              <h3 className="text-lg font-black uppercase italic text-slate-300">Signal Clear</h3>
+              <h3 className="text-lg font-black uppercase italic text-slate-300">Signal Hub Clear</h3>
             </div>
           )}
         </TabsContent>

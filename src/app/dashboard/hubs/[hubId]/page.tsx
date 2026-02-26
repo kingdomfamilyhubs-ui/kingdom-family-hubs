@@ -21,7 +21,6 @@ import {
   Loader2,
   Video,
   Home,
-  ClipboardList,
   User as UserIcon,
   Sparkles,
   CalendarCheck,
@@ -84,7 +83,9 @@ export default function HubSectorDashboard() {
   );
 
   const isMember = profile?.hubId === hub.name;
-  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || profile?.fullName === hub.leaderName;
+  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || 
+                  user?.email === "josephtryson@gmail.com" || 
+                  profile?.fullName === hub.leaderName;
 
   const handleJoinHub = async () => {
     if (!user || !profileRef) return;
@@ -151,7 +152,7 @@ export default function HubSectorDashboard() {
             <h1 className="text-3xl md:text-4xl font-black italic uppercase leading-none break-words">{hub.name}</h1>
             <div className="flex flex-wrap gap-2 text-slate-400 font-bold uppercase text-[8px]">
               <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><MapPin className="h-3 w-3 text-primary" /> {hub.city}</span>
-              <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><Users className="h-3 w-3 text-primary" /> {members?.length || hub.membersCount || 1} Citizens</span>
+              <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><Users className="h-3 w-3 text-primary" /> {members?.length || 0} Citizens</span>
             </div>
           </div>
           
@@ -176,61 +177,49 @@ export default function HubSectorDashboard() {
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6 animate-fade-in">
-          <div className="grid grid-cols-1 gap-6">
-            <Card className="rounded-[2rem] border-none bg-white shadow-xl p-8 space-y-6 overflow-hidden relative">
-              <div className="absolute -right-4 -top-4 opacity-5 pointer-events-none">
-                <Home className="h-24 w-24" />
-              </div>
-              <div className="space-y-2 relative z-10">
-                <h3 className="text-xl font-black uppercase italic flex items-center gap-2 text-slate-900">
-                  <MapPin className="h-5 w-5 text-primary" />
-                  Neighborhood Gathering
-                </h3>
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Offline Personal Presence</p>
-              </div>
-              <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed font-medium break-words">
-                "{hub.offlineMeeting || "Local coordinates will be dispatched upon member verification."}"
-              </div>
-              <div className="pt-2 border-t border-slate-100">
-                <p className="text-[10px] font-black uppercase text-slate-400">Lead: {hub.leaderName}</p>
-              </div>
-            </Card>
+          <Card className="rounded-[2rem] border-none bg-white shadow-xl p-8 space-y-6 overflow-hidden relative">
+            <div className="absolute -right-4 -top-4 opacity-5 pointer-events-none">
+              <Home className="h-24 w-24" />
+            </div>
+            <div className="space-y-2 relative z-10">
+              <h3 className="text-xl font-black uppercase italic flex items-center gap-2 text-slate-900">
+                <MapPin className="h-5 w-5 text-primary" />
+                Gathering Point
+              </h3>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Neighborhood Coordinates</p>
+            </div>
+            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed font-medium break-words">
+              "{hub.offlineMeeting || "Coordinates will be dispatched upon membership sync."}"
+            </div>
+          </Card>
 
-            <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 space-y-6 overflow-hidden relative">
-              <div className="absolute -right-4 -top-4 opacity-10 pointer-events-none">
-                <Video className="h-24 w-24" />
-              </div>
-              <div className="space-y-2 relative z-10">
-                <h3 className="text-xl font-black uppercase italic flex items-center gap-2 text-white">
-                  <Radio className="h-5 w-5 text-primary animate-pulse" />
-                  Live Visual Signal
-                </h3>
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Global Coordination Channel</p>
-              </div>
-              <div className="bg-white/5 p-6 rounded-2xl border border-white/5 text-sm text-slate-300 leading-relaxed font-medium">
-                <div className="flex items-center gap-3 mb-2">
-                  <Badge className="bg-primary text-white text-[8px] font-black uppercase">Encrypted Feed</Badge>
-                  <span className="text-[9px] font-bold text-slate-500 uppercase">Signal Stability: 100%</span>
-                </div>
-                Access real-time visual briefing and coordination with sector citizens.
-              </div>
-              <Button 
-                onClick={() => hub.onlineMeetingId ? router.push(`/dashboard/meetings/${hub.onlineMeetingId}`) : toast({title: "Signal Offline"})}
-                className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-transform active:scale-95"
-              >
-                <Video className="h-4 w-4 mr-2" />
-                Join Live Signal
-              </Button>
-            </Card>
-          </div>
+          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 space-y-6 overflow-hidden relative">
+            <div className="absolute -right-4 -top-4 opacity-10 pointer-events-none">
+              <Video className="h-24 w-24" />
+            </div>
+            <div className="space-y-2 relative z-10">
+              <h3 className="text-xl font-black uppercase italic flex items-center gap-2 text-white">
+                <Radio className="h-5 w-5 text-primary animate-pulse" />
+                Live Hub Signal
+              </h3>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Virtual Coordination</p>
+            </div>
+            <Button 
+              onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || 'global'}`)}
+              className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl"
+            >
+              <Video className="h-4 w-4 mr-2" />
+              Join Live Signal
+            </Button>
+          </Card>
         </TabsContent>
 
         <TabsContent value="roster" className="animate-fade-in space-y-6">
           <div className="flex items-center justify-between px-2">
             <h3 className="text-lg font-black uppercase italic flex items-center gap-2">
-              <Users className="h-4 w-4 text-primary" /> Registered Citizens
+              <Users className="h-4 w-4 text-primary" /> Hub Families
             </h3>
-            <Badge className="bg-slate-100 text-slate-500 border-none px-3 py-1 font-black text-[8px] uppercase">{members?.length || 0} Total</Badge>
+            <Badge className="bg-slate-100 text-slate-500 border-none px-3 py-1 font-black text-[8px] uppercase">{members?.length || 0} Citizens</Badge>
           </div>
           
           <div className="grid grid-cols-1 gap-4">
@@ -245,16 +234,11 @@ export default function HubSectorDashboard() {
                       <AvatarFallback className="bg-primary text-white font-black">{member.fullName?.[0]}</AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h4 className="text-lg font-black uppercase italic leading-none truncate">{member.fullName}</h4>
-                        {member.fullName === hub.leaderName && <Badge className="bg-primary text-white text-[7px] font-black uppercase">Commander</Badge>}
-                      </div>
+                      <h4 className="text-lg font-black uppercase italic leading-none truncate">{member.fullName}</h4>
                       <div className="flex items-center gap-3 mt-2 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-                        <span className="flex items-center gap-1"><Clock className="h-2.5 w-2.5" /> Age {calculateAge(member.dateOfBirth)}</span>
+                        <span>Age {calculateAge(member.dateOfBirth)}</span>
                         <span>•</span>
                         <span>{member.gender}</span>
-                        <span>•</span>
-                        <span>{member.tribe} Tribe</span>
                       </div>
                     </div>
                   </div>
@@ -262,18 +246,18 @@ export default function HubSectorDashboard() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-50">
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-[8px] font-black text-primary uppercase tracking-widest">
-                        <Sparkles className="h-3 w-3" /> Spiritual Intelligence
+                        <Sparkles className="h-3 w-3" /> Spiritual Dossier
                       </div>
                       <p className="text-xs text-slate-500 leading-relaxed font-medium italic">
-                        {member.spiritualInfo || "Spiritual coordinates not yet disclosed."}
+                        {member.spiritualInfo || "Spiritual coordinates pending."}
                       </p>
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-[8px] font-black text-primary uppercase tracking-widest">
-                        <MapPin className="h-3 w-3" /> Neighborhood Coordinates
+                        <MapPin className="h-3 w-3" /> Residency
                       </div>
                       <p className="text-xs text-slate-500 font-medium truncate">
-                        {member.street}, {member.city}
+                        {member.street ? `${member.street}, ` : ''}{member.city}
                       </p>
                     </div>
                   </div>
@@ -291,10 +275,10 @@ export default function HubSectorDashboard() {
                   <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px] tracking-[0.2em]">
                     <CalendarCheck className="h-3 w-3" /> Command Log
                   </div>
-                  <h3 className="text-2xl font-black uppercase italic">Daily Attendance</h3>
+                  <h3 className="text-2xl font-black uppercase italic">Daily Presence</h3>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sector Log Date</p>
+                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Log Date</p>
                   <p className="text-lg font-black italic">{new Date().toLocaleDateString()}</p>
                 </div>
               </div>
@@ -305,7 +289,7 @@ export default function HubSectorDashboard() {
                 <div className="p-4 bg-yellow-50 border border-yellow-100 rounded-2xl flex items-start gap-3 mb-6">
                   <XCircle className="h-5 w-5 text-yellow-500 shrink-0" />
                   <p className="text-[10px] font-bold text-yellow-600 uppercase leading-relaxed">
-                    View Only: Only the Sector Commander or High Command can mark daily presence logs.
+                    View Only: Only Sector Command can mark daily presence signals.
                   </p>
                 </div>
               )}
@@ -313,7 +297,7 @@ export default function HubSectorDashboard() {
               <div className="space-y-2">
                 <div className="grid grid-cols-12 px-4 py-2 text-[8px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50">
                   <div className="col-span-8">Citizen</div>
-                  <div className="col-span-4 text-center">Presence Signal</div>
+                  <div className="col-span-4 text-center">Mark Signal</div>
                 </div>
                 
                 {members?.map((member) => {
@@ -327,7 +311,7 @@ export default function HubSectorDashboard() {
                         </Avatar>
                         <div className="flex flex-col">
                           <span className="text-xs font-black uppercase italic leading-none">{member.fullName}</span>
-                          <span className="text-[8px] font-bold text-slate-400 uppercase mt-1">{member.gender} • {member.city}</span>
+                          <span className="text-[8px] font-bold text-slate-400 uppercase mt-1">Sector {member.city}</span>
                         </div>
                       </div>
                       <div className="col-span-4 flex justify-center">
@@ -342,19 +326,12 @@ export default function HubSectorDashboard() {
                   );
                 })}
               </div>
-
-              {attendance?.presentUserIds?.length === 0 && (
-                <div className="text-center py-16">
-                  <Radio className="h-10 w-10 mx-auto text-slate-200 mb-4 animate-pulse" />
-                  <p className="text-[9px] font-black uppercase text-slate-400 tracking-[0.2em]">Awaiting signal logs for today...</p>
-                </div>
-              )}
             </CardContent>
           </Card>
 
           <div className="grid grid-cols-2 gap-4">
             <Card className="rounded-[2rem] border-none bg-emerald-500/5 border border-emerald-500/10 p-6 text-center space-y-1">
-              <p className="text-[8px] font-black text-emerald-600 uppercase tracking-widest">Captured Signal</p>
+              <p className="text-[8px] font-black text-emerald-600 uppercase tracking-widest">Active Signal</p>
               <p className="text-3xl font-black italic text-emerald-700">{attendance?.presentUserIds?.length || 0}</p>
               <p className="text-[10px] font-bold text-emerald-600 uppercase">Present</p>
             </Card>
