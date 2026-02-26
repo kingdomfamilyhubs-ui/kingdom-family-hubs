@@ -168,10 +168,10 @@ export default function HubDirectory() {
 
               <CardHeader className="flex flex-row items-start justify-between p-8 pb-4 relative z-10">
                 <div className="space-y-2 min-w-0">
-                  <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none truncate pr-4">{hub.name}</CardTitle>
+                  <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none pr-4">{hub.name}</CardTitle>
                   <div className="flex items-center text-slate-400 font-black text-[8px] tracking-[0.2em] uppercase">
                     <MapPin className="h-3 w-3 mr-2 text-primary shrink-0" />
-                    <span className="truncate">{hub.city}, {hub.country}</span>
+                    <span>{hub.city}, {hub.country}</span>
                   </div>
                 </div>
                 <Badge className={hub.status === "ACTIVE" ? "bg-primary text-white border-none px-3 py-1 font-black text-[8px] uppercase shrink-0" : "bg-white/10 text-slate-400 border-none px-3 py-1 font-black text-[8px] uppercase shrink-0"}>

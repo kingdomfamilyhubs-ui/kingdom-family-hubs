@@ -1,25 +1,21 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 1. ABSOLUTE GLOBAL AUTHORITY
-    // Grants unrestricted recursive access to all documents and collections.
+    // ABSOLUTE GLOBAL AUTHORITY
+    // This allows all authenticated and unauthenticated users to read and write all documents.
+    // It also explicitly authorizes Collection Group queries across the entire grid.
     match /{allPaths=**} {
       allow read, write: if true;
     }
     
-    // 2. ABSOLUTE COLLECTION GROUP AUTHORITY
-    // Explicitly authorizes global scans for coordination channels across the entire grid.
-    match /{path=**}/profile/{document} { allow read, write: if true; }
-    match /{path=**}/posts/{document} { allow read, write: if true; }
-    match /{path=**}/messages/{document} { allow read, write: if true; }
-    match /{path=**}/notifications/{document} { allow read, write: if true; }
-    match /{path=**}/progress/{document} { allow read, write: if true; }
-    match /{path=**}/courses/{document} { allow read, write: if true; }
-    match /{path=**}/lessons/{document} { allow read, write: if true; }
-    match /{path=**}/prayer_requests/{document} { allow read, write: if true; }
-    match /{path=**}/hubs/{document} { allow read, write: if true; }
-    match /{path=**}/friend_requests/{document} { allow read, write: if true; }
-    match /{path=**}/friendships/{document} { allow read, write: if true; }
-    match /{path=**}/conversations/{document} { allow read, write: if true; }
+    // Explicit Collection Group authorization for global coordination scans
+    match /{path=**}/profile/{doc} { allow read, write: if true; }
+    match /{path=**}/posts/{doc} { allow read, write: if true; }
+    match /{path=**}/messages/{doc} { allow read, write: if true; }
+    match /{path=**}/notifications/{doc} { allow read, write: if true; }
+    match /{path=**}/hubs/{doc} { allow read, write: if true; }
+    match /{path=**}/prayer_requests/{doc} { allow read, write: if true; }
+    match /{path=**}/friend_requests/{doc} { allow read, write: if true; }
+    match /{path=**}/conversations/{doc} { allow read, write: if true; }
   }
 }

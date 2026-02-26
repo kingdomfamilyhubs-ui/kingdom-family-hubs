@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,6 +26,7 @@ export default function CommunityFeed() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
   const [newPostContent, setNewPostContent] = useState("");
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
   const [activeBriefingId, setActiveBriefingId] = useState<string | null>(null);
@@ -255,7 +257,7 @@ export default function CommunityFeed() {
                 </Avatar>
                 <div className="flex flex-col min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-black text-lg uppercase tracking-tight italic truncate max-w-[150px]">{post.author}</span>
+                    <span className="font-black text-lg uppercase tracking-tight italic">{post.author}</span>
                     <Badge className="text-[8px] font-black uppercase tracking-widest bg-primary text-white border-none px-2 py-0.5 shrink-0">
                       {post.role}
                     </Badge>
@@ -298,7 +300,7 @@ export default function CommunityFeed() {
                       variant="ghost" 
                       size="sm" 
                       onClick={() => handleVerifyPost(post.id, post.verifiedBy || [])}
-                      className={`flex items-center gap-2 rounded-full h-10 px-4 md:px-5 transition-all font-black text-[9px] uppercase tracking-widest ${isVerified ? 'bg-primary text-white' : 'text-slate-400 hover:bg-white/5'}`}
+                      className={`flex items-center gap-2 rounded-full h-10 px-3 md:px-5 transition-all font-black text-[9px] uppercase tracking-widest ${isVerified ? 'bg-primary text-white' : 'text-slate-400 hover:bg-white/5'}`}
                     >
                       <Heart className={`h-4 w-4 ${isVerified ? 'fill-white' : ''}`} />
                       {post.verifiedBy?.length || 0} <span className="hidden sm:inline">Verified</span>
@@ -307,7 +309,7 @@ export default function CommunityFeed() {
                       variant="ghost" 
                       size="sm" 
                       onClick={() => setActiveBriefingId(activeBriefingId === post.id ? null : post.id)}
-                      className={`text-slate-400 hover:bg-white/5 rounded-full h-10 px-4 md:px-5 font-black text-[9px] uppercase tracking-widest ${activeBriefingId === post.id ? 'bg-white/10 text-white' : ''}`}
+                      className={`text-slate-400 hover:bg-white/5 rounded-full h-10 px-3 md:px-5 font-black text-[9px] uppercase tracking-widest ${activeBriefingId === post.id ? 'bg-white/10 text-white' : ''}`}
                     >
                       <MessageSquare className="h-4 w-4 mr-2" />
                       {post.briefs?.length || 0} <span className="hidden sm:inline">Brief</span>

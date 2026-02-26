@@ -42,7 +42,7 @@ export default function HubSectorDashboard() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  // UNRESTRICTED SCAN: Optimized query for global profile matching (Collection Group)
+  // UNRESTRICTED SCAN: Explicitly authorized by global rules
   const hubMembersQuery = useMemoFirebase(() => {
     if (!hub?.name) return null;
     return query(collectionGroup(firestore, "profile"), where("hubId", "==", hub.name));
@@ -170,7 +170,7 @@ export default function HubSectorDashboard() {
                         <AvatarFallback className="bg-primary text-white font-bold text-[10px]">{member.fullName?.[0]}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col min-w-0">
-                        <span className="text-[12px] font-black uppercase italic leading-none truncate max-w-[150px]">{member.fullName}</span>
+                        <span className="text-[12px] font-black uppercase italic leading-none truncate">{member.fullName}</span>
                         <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">{member.tribe} Tribe</span>
                       </div>
                     </div>
