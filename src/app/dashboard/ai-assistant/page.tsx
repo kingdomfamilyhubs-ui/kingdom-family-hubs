@@ -4,12 +4,10 @@ import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Sparkles, Loader2, BookOpen, FileText, CheckCircle, Copy } from "lucide-react";
+import { Sparkles, Loader2, FileText, CheckCircle, Copy } from "lucide-react";
 import { generateCourseOutline } from "@/ai/flows/generate-course-outline";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
-import { generateLessonSummary } from "@/ai/flows/generate-lesson-summary";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -52,6 +50,10 @@ export default function AiAssistant() {
   };
 
   const handleCopyAll = async () => {
+    if (!navigator.clipboard) {
+      toast({ variant: "destructive", title: "Clipboard Error", description: "Your browser has blocked clipboard access. Please manually select and copy the text." });
+      return;
+    }
     try {
       await navigator.clipboard.writeText(JSON.stringify(result, null, 2));
       toast({ title: "Copied to clipboard" });
