@@ -72,3 +72,10 @@
 .card-content-align {
   @apply px-6 py-4 md:px-8 md:py-6;
 }
+
+/* Ensure long text doesn't break ID card layout */
+.id-text-wrap {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  word-break: break-all;
+}
