@@ -179,7 +179,7 @@ export default function UserManagement() {
                   <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-xl">
                     <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-3">Access Protocol</DropdownMenuLabel>
                     
-                    {profile.status !== "Active" && !checkIsAdmin(profile.email, profile.phoneNumber) && (
+                    {(profile.status !== "Active" && !checkIsAdmin(profile.email, profile.phoneNumber)) && (
                       <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs text-emerald-600 focus:bg-emerald-50" onClick={() => handleUpdateStatus(profile.id, "Active")}>
                         <CheckCircle2 className="h-3 w-3 mr-2" /> Verify Citizen
                       </DropdownMenuItem>

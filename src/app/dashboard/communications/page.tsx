@@ -42,6 +42,7 @@ export default function SignalHub() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("chats");
 
+  // ABSOLUTE ACCESS: Removed status-based restriction gates.
   const conversationsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(
@@ -73,7 +74,8 @@ export default function SignalHub() {
   const filteredUsers = (allProfiles || []).filter(p => 
     p.id !== user?.uid && 
     (p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-     p.email?.toLowerCase().includes(searchTerm.toLowerCase()))
+     p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+     p.phoneNumber?.includes(searchTerm))
   );
 
   const handleSendRequest = async (targetUserId: string) => {
@@ -127,7 +129,7 @@ export default function SignalHub() {
         <div className="relative group">
           <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
           <Input 
-            placeholder="Scan Citizen ID..." 
+            placeholder="Scan Citizen ID or Name..." 
             className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-slate-50 pl-12 text-sm focus-visible:ring-primary shadow-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
