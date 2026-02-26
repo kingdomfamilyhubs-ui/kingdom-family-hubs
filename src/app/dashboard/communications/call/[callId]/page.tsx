@@ -11,26 +11,17 @@ import {
   PhoneOff, 
   Monitor, 
   MessageSquare, 
-  Users as UsersIcon, 
-  ShieldCheck, 
-  Settings,
-  Smile,
-  Hand,
-  ChevronLeft,
-  X,
   Signal,
   MoreHorizontal,
-  Volume2,
-  Zap,
-  Eye,
   Lock,
-  Maximize2
+  Maximize2,
+  Settings
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { doc, collectionGroup, query } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
@@ -48,10 +39,9 @@ export default function ProfessionalCallRoom() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(callType === "AUDIO");
-  const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
 
-  const allProfilesQuery = useMemoFirebase(() => query(collectionGroup(firestore, "profile")), [firestore]);
+  const allProfilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
   const { data: allProfiles } = useCollection(allProfilesQuery);
   const targetProfile = allProfiles?.find(p => p.id === targetId);
 
@@ -94,7 +84,6 @@ export default function ProfessionalCallRoom() {
 
   return (
     <div className="fixed inset-0 z-[100] bg-[#020617] flex flex-col animate-fade-in overflow-hidden font-body text-white">
-      {/* Background Layer (Blurred Avatar for Audio Calls) */}
       <div className="absolute inset-0 z-0">
         <img 
           src={targetProfile?.photoURL || `https://picsum.photos/seed/${targetId}/800/800`} 
@@ -104,7 +93,6 @@ export default function ProfessionalCallRoom() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#020617]/80 via-transparent to-[#020617]/95" />
       </div>
 
-      {/* Header */}
       <header className="h-24 px-12 flex items-center justify-between relative z-10 border-b border-white/5 backdrop-blur-md bg-white/5">
         <div className="flex items-center gap-6">
           <div className="bg-primary/20 p-3 rounded-2xl border border-primary/30">
@@ -132,9 +120,7 @@ export default function ProfessionalCallRoom() {
         </div>
       </header>
 
-      {/* Main Signal Display */}
       <main className="flex-1 relative flex items-center justify-center p-12 overflow-hidden">
-        {/* Remote Participant (Main) */}
         <div className="relative w-full max-w-5xl h-full rounded-[4rem] overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.5)] border border-white/5 bg-slate-900 group">
           <img 
             src={targetProfile?.photoURL || `https://picsum.photos/seed/${targetId}/1200/800`} 
@@ -143,7 +129,7 @@ export default function ProfessionalCallRoom() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
           
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center space-y-8 animate-pulse-slow">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center space-y-8">
             {callType === "AUDIO" && (
               <Avatar className="h-48 w-48 ring-8 ring-primary/20 shadow-[0_0_80px_rgba(67,85,184,0.4)]">
                 <AvatarImage src={targetProfile?.photoURL} />
@@ -162,7 +148,6 @@ export default function ProfessionalCallRoom() {
           </div>
         </div>
 
-        {/* Local Participant (PIP) */}
         <div className="absolute bottom-20 right-20 w-80 aspect-[3/4] rounded-[2.5rem] overflow-hidden border-4 border-white/10 shadow-2xl z-20 group hover:scale-105 transition-all cursor-pointer">
           <div className="absolute inset-0 bg-[#0f172a]" />
           <video 
@@ -189,7 +174,6 @@ export default function ProfessionalCallRoom() {
         </div>
       </main>
 
-      {/* Control Bar */}
       <footer className="h-32 px-16 flex items-center justify-between relative z-10 bg-gradient-to-t from-black to-transparent">
         <div className="flex items-center gap-4">
           <div className="flex flex-col leading-none">

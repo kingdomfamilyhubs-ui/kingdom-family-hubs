@@ -25,7 +25,6 @@ import { useUser, useAuth, useFirestore, useDoc } from "@/firebase";
 import { signOut, updateProfile } from "firebase/auth";
 import { doc, updateDoc, setDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import {
@@ -215,7 +214,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="pt-6 border-t border-white/5 w-full flex flex-col items-center gap-4">
-                  <div className="p-4 bg-white rounded-3xl shadow-inner group-hover:scale-105 transition-transform duration-500">
+                  <div className="p-4 bg-white rounded-3xl shadow-inner">
                     <QrCode className="h-20 w-20 text-black" strokeWidth={1.5} />
                   </div>
                   <div className="flex items-center gap-2 text-[8px] font-black text-slate-500 uppercase tracking-widest animate-pulse">

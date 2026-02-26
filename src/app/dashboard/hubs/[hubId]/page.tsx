@@ -4,8 +4,8 @@
 import React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useCollection, useUser } from "@/firebase";
-import { doc, query, collection, where, updateDoc, collectionGroup } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { doc, query, collection, where, updateDoc } from "firebase/firestore";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -17,12 +17,10 @@ import {
   Radio, 
   CheckCircle2, 
   ArrowRight,
-  Info,
   Globe,
   Loader2,
   Video,
-  Home,
-  Map
+  Home
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -41,14 +39,14 @@ export default function HubSectorDashboard() {
   const { data: hub, isLoading: hubLoading } = useDoc(hubRef);
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "users", user.uid, "profile", "UserProfile") : null,
+    user ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
 
   const hubMembersQuery = useMemoFirebase(() => {
     if (!hub?.name) return null;
-    return query(collectionGroup(firestore, "profile"), where("hubId", "==", hub.name));
+    return query(collection(firestore, "profiles"), where("hubId", "==", hub.name));
   }, [firestore, hub?.name]);
   
   const { data: members, isLoading: membersLoading } = useCollection(hubMembersQuery);
@@ -132,7 +130,6 @@ export default function HubSectorDashboard() {
       </div>
 
       <div className="grid grid-cols-1 gap-6">
-        {/* OFFLINE MEETING CARD */}
         <Card className="rounded-[2rem] border-none bg-white shadow-xl p-8 space-y-6 overflow-hidden relative">
           <div className="absolute -right-4 -top-4 opacity-5 pointer-events-none">
             <Home className="h-24 w-24" />
@@ -152,7 +149,6 @@ export default function HubSectorDashboard() {
           </div>
         </Card>
 
-        {/* ONLINE MEETING CARD */}
         <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 space-y-6 overflow-hidden relative">
           <div className="absolute -right-4 -top-4 opacity-10 pointer-events-none">
             <Video className="h-24 w-24" />

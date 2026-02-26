@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Loader2, Edit3, HelpCircle } from "lucide-react";
+import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -62,7 +62,7 @@ export default function AdminAcademyManager() {
     user ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
     [firestore, user]
   );
-  const { data: courses, isLoading } = useCollection(coursesQuery);
+  const { data: courses } = useCollection(coursesQuery);
 
   const lessonsQuery = useMemoFirebase(() => {
     if (!selectedCourse) return null;
@@ -81,7 +81,8 @@ export default function AdminAcademyManager() {
   }, [firestore]);
   const { data: pendingSubmissions } = useCollection(submissionsQuery);
 
-  if (!user || user.email !== ADMIN_EMAIL) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
+  const isAdmin = user?.email === ADMIN_EMAIL;
+  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const handleCreateCourse = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -286,7 +287,6 @@ export default function AdminAcademyManager() {
         </Tabs>
       </header>
 
-      {/* Section Management Dialog */}
       <Dialog open={isManagingSections} onOpenChange={setIsManagingSections}>
         <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
           <DialogHeader>
@@ -309,7 +309,6 @@ export default function AdminAcademyManager() {
         </DialogContent>
       </Dialog>
 
-      {/* Lesson Management Dialog */}
       <Dialog open={isManagingLessons} onOpenChange={setIsManagingLessons}>
         <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] max-h-[90vh] flex flex-col">
           <DialogHeader>
@@ -350,7 +349,6 @@ export default function AdminAcademyManager() {
         </DialogContent>
       </Dialog>
 
-      {/* Lesson Add/Edit Dialog */}
       <Dialog open={isEditingLesson} onOpenChange={setIsEditingLesson}>
         <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Lesson Intelligence</DialogTitle></DialogHeader>
@@ -371,7 +369,6 @@ export default function AdminAcademyManager() {
               <div className="space-y-2"><Label className="uppercase text-[10px] font-black text-slate-500">Sequence Order</Label><Input type="number" className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={lessonForm.order} onChange={(e) => setLessonForm({...lessonForm, order: parseInt(e.target.value)})} /></div>
             </div>
 
-            {/* Quiz Builder */}
             <div className="space-y-4 bg-primary/5 p-6 rounded-[2rem] border border-primary/10">
               <div className="flex items-center justify-between">
                 <Label className="uppercase text-[10px] font-black text-primary flex items-center gap-2">
