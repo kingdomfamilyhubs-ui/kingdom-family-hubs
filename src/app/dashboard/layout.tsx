@@ -55,8 +55,8 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider>
-      {/* HIGH-FIDELITY CENTERED VIEWPORT */}
-      <div className="flex min-h-screen w-full bg-slate-50 justify-center overflow-x-hidden md:p-6 lg:p-10 bg-gradient-to-br from-slate-100 via-white to-slate-200">
+      {/* HIGH-FIDELITY CENTERED VIEWPORT (MOBILE-FIRST PROTOCOL) */}
+      <div className="flex min-h-screen w-full bg-slate-100 justify-center overflow-x-hidden bg-gradient-to-br from-slate-200 via-white to-slate-100 md:p-6 lg:p-10">
         <DashboardSidebar />
 
         <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[4rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.2)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[92vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5 mx-auto">

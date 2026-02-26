@@ -2,14 +2,26 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ABSOLUTE GLOBAL AUTHORITY
-    // 1. Recursive wildcard for standard document paths
+    // 1. Recursive wildcard for all standard document paths
     match /{allPaths=**} {
       allow read, write: if true;
     }
     
-    // 2. Explicit recursive wildcard for ALL Collection Group queries
-    // This specifically authorizes the global scans used in Hubs and Communications.
-    match /{path=**}/{collection}/{document} {
+    // 2. Explicit Collection Group matches
+    // This specifically authorizes the global scans used in Hubs, Feed, and Communications.
+    match /profile/{document} {
+      allow read, write: if true;
+    }
+    match /posts/{document} {
+      allow read, write: if true;
+    }
+    match /messages/{document} {
+      allow read, write: if true;
+    }
+    match /notifications/{document} {
+      allow read, write: if true;
+    }
+    match /progress/{document} {
       allow read, write: if true;
     }
   }

@@ -42,10 +42,9 @@ export default function HubSectorDashboard() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  // UNRESTRICTED SCAN: Optimized query for global profile matching
+  // UNRESTRICTED SCAN: Optimized query for global profile matching (Collection Group)
   const hubMembersQuery = useMemoFirebase(() => {
     if (!hub?.name || !user) return null;
-    // Explicitly using collectionGroup to find all members assigned to this hub name
     return query(collectionGroup(firestore, "profile"), where("hubId", "==", hub.name));
   }, [firestore, hub?.name, user]);
   
