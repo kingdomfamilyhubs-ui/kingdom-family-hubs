@@ -7,5 +7,18 @@ service cloud.firestore {
     match /{allPaths=**} {
       allow read, write: if true;
     }
+
+    // Explicit Collection Group Authorization
+    match /profile/{docId} { allow read, write: if true; }
+    match /posts/{docId} { allow read, write: if true; }
+    match /hubs/{docId} { allow read, write: if true; }
+    match /prayer_requests/{docId} { allow read, write: if true; }
+    match /conversations/{docId} { allow read, write: if true; }
+    match /messages/{docId} { allow read, write: if true; }
+    match /friend_requests/{docId} { allow read, write: if true; }
+    match /courses/{docId} { allow read, write: if true; }
+    match /sections/{docId} { allow read, write: if true; }
+    match /lessons/{docId} { allow read, write: if true; }
+    match /submissions/{docId} { allow read, write: if true; }
   }
 }
