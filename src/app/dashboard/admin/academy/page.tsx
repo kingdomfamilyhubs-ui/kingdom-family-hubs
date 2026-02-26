@@ -24,7 +24,17 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 
-const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["+260961797238", "+0961797238", "0961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\s/g, "");
+    return ADMIN_PHONES.some(p => cleaned.includes(p));
+  }
+  return false;
+};
 
 interface QuizQuestion {
   question: string;
@@ -81,7 +91,7 @@ export default function AdminAcademyManager() {
   }, [firestore]);
   const { data: pendingSubmissions } = useCollection(submissionsQuery);
 
-  const isAdmin = user?.email === ADMIN_EMAIL;
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const handleCreateCourse = async (e: React.FormEvent) => {

@@ -44,7 +44,18 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 
-const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["+260961797238", "+0961797238", "0961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\s/g, "");
+    return ADMIN_PHONES.some(p => cleaned.includes(p));
+  }
+  return false;
+};
+
 const TRIBES = [
   { id: "Eagles", label: "Eagles", icon: Bird },
   { id: "Lions", label: "Lions", icon: Crown },
@@ -107,8 +118,8 @@ export default function ProfilePage() {
           id: user.uid,
           email: user.email,
           createdAt: new Date().toISOString(),
-          status: user.email === ADMIN_EMAIL ? "Active" : "Pending Verification",
-          roleId: user.email === ADMIN_EMAIL ? "High Command" : "Member",
+          status: checkIsAdmin(user.email, user.phoneNumber) ? "Active" : "Pending Verification",
+          roleId: checkIsAdmin(user.email, user.phoneNumber) ? "High Command" : "Member",
           hubId: "Global Network"
         }, { merge: true });
       }
@@ -141,8 +152,9 @@ export default function ProfilePage() {
     reader.readAsDataURL(file);
   };
 
-  const isAdmin = user?.email === ADMIN_EMAIL || profile?.email === ADMIN_EMAIL;
-  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || 
+                  checkIsAdmin(profile?.email, profile?.phoneNumber);
+  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || user?.phoneNumber || "Citizen Admin";
   const profilePhoto = previewUrl || profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
   const tribeData = TRIBES.find(t => t.id === (profile?.tribe || "All Tribes")) || TRIBES[3];
   const citizenId = `KHF-${user?.uid?.substring(0, 8).toUpperCase() || 'REF-SYNC'}`;

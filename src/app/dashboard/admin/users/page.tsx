@@ -21,7 +21,17 @@ import { collection, doc, deleteDoc, updateDoc, query } from "firebase/firestore
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 
-const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["+260961797238", "+0961797238", "0961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\s/g, "");
+    return ADMIN_PHONES.some(p => cleaned.includes(p));
+  }
+  return false;
+};
 
 export default function UserManagement() {
   const { user: currentUser, isUserLoading } = useUser();
@@ -43,7 +53,8 @@ export default function UserManagement() {
   
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
-  const isAdmin = currentUser?.email === ADMIN_EMAIL || adminProfile?.email === ADMIN_EMAIL;
+  const isAdmin = checkIsAdmin(currentUser?.email, currentUser?.phoneNumber) || 
+                  checkIsAdmin(adminProfile?.email, adminProfile?.phoneNumber);
 
   useEffect(() => {
     if (!isUserLoading && currentUser && !isAdmin && adminProfile) {
@@ -153,8 +164,8 @@ export default function UserManagement() {
                     <span className="font-bold text-sm leading-tight truncate">{profile.fullName || profile.phoneNumber}</span>
                     <div className="flex items-center gap-2 mt-1">
                       <Badge className="bg-primary/10 text-primary border-none text-[7px] font-black uppercase px-1.5">{profile.roleId}</Badge>
-                      <Badge className={profile.status === "Active" || profile.email === ADMIN_EMAIL ? "bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-1.5" : "bg-yellow-500 text-white border-none text-[7px] font-black uppercase px-1.5"}>
-                        {profile.email === ADMIN_EMAIL ? "Verified" : profile.status}
+                      <Badge className={profile.status === "Active" || checkIsAdmin(profile.email, profile.phoneNumber) ? "bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-1.5" : "bg-yellow-500 text-white border-none text-[7px] font-black uppercase px-1.5"}>
+                        {checkIsAdmin(profile.email, profile.phoneNumber) ? "Verified" : profile.status}
                       </Badge>
                     </div>
                   </div>
@@ -168,7 +179,7 @@ export default function UserManagement() {
                   <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-xl">
                     <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-3">Access Protocol</DropdownMenuLabel>
                     
-                    {profile.status !== "Active" && profile.email !== ADMIN_EMAIL && (
+                    {profile.status !== "Active" && !checkIsAdmin(profile.email, profile.phoneNumber) && (
                       <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs text-emerald-600 focus:bg-emerald-50" onClick={() => handleUpdateStatus(profile.id, "Active")}>
                         <CheckCircle2 className="h-3 w-3 mr-2" /> Verify Citizen
                       </DropdownMenuItem>
@@ -182,7 +193,7 @@ export default function UserManagement() {
                     </DropdownMenuItem>
                     
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem className="text-destructive rounded-xl h-10 font-bold text-xs disabled:opacity-50" disabled={profile.email === ADMIN_EMAIL} onClick={() => handleDeleteUser(profile.id)}>
+                    <DropdownMenuItem className="text-destructive rounded-xl h-10 font-bold text-xs disabled:opacity-50" disabled={checkIsAdmin(profile.email, profile.phoneNumber)} onClick={() => handleDeleteUser(profile.id)}>
                       <Trash2 className="h-3 w-3 mr-2" /> Terminate Link
                     </DropdownMenuItem>
                   </DropdownMenuContent>

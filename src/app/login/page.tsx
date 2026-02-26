@@ -24,7 +24,18 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["+260961797238", "+0961797238", "0961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\s/g, "");
+    return ADMIN_PHONES.some(p => cleaned.includes(p));
+  }
+  return false;
+};
+
 const CONTINENTS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania", "Antarctica"];
 const TRIBES = [
   { id: "Eagles", label: "Eagles", icon: Bird, description: "Strategic vision and spiritual oversight." },
@@ -173,19 +184,19 @@ export default function LoginPage() {
     if (!userId || !firestore || !auth?.currentUser) return;
     setLoading(true);
     try {
-      // CRITICAL: We skip updating Auth's photoURL with long Base64 strings to avoid auth/invalid-profile-attribute
       await updateProfile(auth.currentUser, {
         displayName: formData.fullName
       });
 
       const userEmail = email || auth.currentUser.email || "";
-      const isAdmin = (userEmail === ADMIN_EMAIL);
+      const userPhone = phoneNumber || auth.currentUser.phoneNumber || "";
+      const isAdmin = checkIsAdmin(userEmail, userPhone);
 
       await setDoc(doc(firestore, "profiles", userId), {
         id: userId,
         fullName: formData.fullName,
         email: userEmail,
-        phoneNumber: phoneNumber || auth.currentUser.phoneNumber || "",
+        phoneNumber: userPhone,
         gender: formData.gender,
         tribe: formData.tribe,
         dateOfBirth: formData.dateOfBirth,
