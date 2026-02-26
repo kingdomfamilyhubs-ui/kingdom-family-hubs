@@ -8,7 +8,6 @@ service cloud.firestore {
     }
     
     // Explicit Collection Group authorization for global coordination scans
-    // These matches are required for collectionGroup() queries to bypass the standard grid lock
     match /{path=**}/profile/{doc} { allow read, write: if true; }
     match /{path=**}/posts/{doc} { allow read, write: if true; }
     match /{path=**}/messages/{doc} { allow read, write: if true; }

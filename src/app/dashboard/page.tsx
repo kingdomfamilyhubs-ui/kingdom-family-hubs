@@ -324,21 +324,21 @@ export default function CommunityFeed() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56 rounded-2xl bg-[#0b0e14] text-white border-white/10 shadow-2xl p-2">
                       <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-3 py-3">Broadcast Intel</DropdownMenuLabel>
-                      <DropdownMenuItem onClick={() => handleShareToTimeline(post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
+                      <DropdownMenuItem onClick={() => handleShareToTimeline(post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
                         <Share2 className="h-4 w-4 text-primary" /> Share to Timeline
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => router.push('/dashboard/communications')} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
+                      <DropdownMenuItem onClick={() => router.push('/dashboard/communications')} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
                         <Send className="h-4 w-4 text-primary" /> Send to Inbox
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className="bg-white/5 mx-2" />
-                      <DropdownMenuItem onClick={() => shareExternally('whatsapp', post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
+                      <DropdownMenuItem onClick={() => shareExternally('whatsapp', post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
                         <MessageCircle className="h-4 w-4 text-emerald-500" /> WhatsApp
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => shareExternally('facebook', post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
+                      <DropdownMenuItem onClick={() => shareExternally('facebook', post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
                         <Facebook className="h-4 w-4 text-blue-500" /> Facebook
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className="bg-white/5 mx-2" />
-                      <DropdownMenuItem onClick={() => handleCopyLink(post.id)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
+                      <DropdownMenuItem onClick={() => handleCopyLink(post.id)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
                         <Link2 className="h-4 w-4 text-slate-400" /> Copy Specific Link
                       </DropdownMenuItem>
                     </DropdownMenuContent>
