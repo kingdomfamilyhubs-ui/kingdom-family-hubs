@@ -13,6 +13,7 @@
         "username": { "type": "string" },
         "gender": { "type": "string" },
         "dateOfBirth": { "type": "string" },
+        "spiritualInfo": { "type": "string" },
         "tribe": { "type": "string" },
         "region": { "type": "string" },
         "country": { "type": "string" },
@@ -45,6 +46,18 @@
         "status": { "type": "string" },
         "creatorId": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "A daily log of citizens present at a Hub gathering.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "hubId": { "type": "string" },
+        "date": { "type": "string" },
+        "presentUserIds": { "type": "array", "items": { "type": "string" } },
+        "updatedAt": { "type": "string", "format": "date-time" }
       }
     },
     "PrayerRequest": {
@@ -82,14 +95,11 @@
   },
   "firestore": {
     "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Global Citizen identification dossier (Flat collection for high performance)." },
-    "/users/{userId}/notifications/{notificationId}": { "schema": "object", "description": "Intelligence signals for specific citizens." },
-    "/users/{userId}/progress/{courseId}": { "schema": "object", "description": "Academy mastery tracking." },
     "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Global Hub Sector registry." },
+    "/hubs/{hubId}/attendance/{recordId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Hub daily attendance logs." },
     "/prayer_requests/{requestId}": { "schema": { "$ref": "#/entities/PrayerRequest" }, "description": "War Room intercession objectives." },
     "/posts/{postId}": { "schema": "object", "description": "Community feed intelligence reports." },
-    "/friend_requests/{requestId}": { "schema": "object", "description": "Communication link requests." },
     "/conversations/{conversationId}": { "schema": "object", "description": "Encrypted conversation metadata." },
-    "/conversations/{conversationId}/messages/{messageId}": { "schema": "object", "description": "Encrypted messages." },
     "/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Kingdom Treasury records." }
   }
 }

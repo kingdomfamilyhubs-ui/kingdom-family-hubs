@@ -18,11 +18,12 @@ import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Shield, ArrowRight, Loader2, Camera, User as UserIcon, Globe, CheckCircle2, Crown, Bird, Anchor, Phone, ShieldCheck } from "lucide-react";
+import { Users, Shield, ArrowRight, Loader2, Camera, User as UserIcon, Globe, CheckCircle2, Crown, Bird, Anchor, Phone, ShieldCheck, MapPin, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Textarea } from "@/components/ui/textarea";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -44,7 +45,7 @@ const TRIBES = [
   { id: "All Tribes", label: "All Tribes", icon: Globe },
 ];
 
-type SignupStep = "AUTH" | "ROLE" | "TRIBE" | "PERSONAL" | "LOCATION" | "PHOTO" | "COMPLETE";
+type SignupStep = "AUTH" | "ROLE" | "TRIBE" | "PERSONAL" | "SPIRITUAL" | "LOCATION" | "PHOTO" | "COMPLETE";
 
 declare global {
   interface Window {
@@ -74,6 +75,7 @@ export default function LoginPage() {
     tribe: "All Tribes",
     gender: "male",
     dateOfBirth: "",
+    spiritualInfo: "",
     region: "",
     country: "",
     city: "",
@@ -191,6 +193,7 @@ export default function LoginPage() {
         gender: formData.gender,
         tribe: formData.tribe,
         dateOfBirth: formData.dateOfBirth,
+        spiritualInfo: formData.spiritualInfo,
         region: formData.region,
         country: formData.country,
         city: formData.city,
@@ -336,12 +339,40 @@ export default function LoginPage() {
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Full Name</Label>
                 <Input placeholder="Enter full name" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} />
               </div>
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Date of Birth</Label>
-                <Input type="date" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.dateOfBirth} onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })} />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Gender</Label>
+                  <Select onValueChange={(v) => setFormData({ ...formData, gender: v })}>
+                    <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Gender" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Date of Birth</Label>
+                  <Input type="date" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.dateOfBirth} onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })} />
+                </div>
               </div>
             </div>
-            <Button onClick={() => setStep("LOCATION")} disabled={!formData.fullName} className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px]">Define Location</Button>
+            <Button onClick={() => setStep("SPIRITUAL")} disabled={!formData.fullName || !formData.dateOfBirth} className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px]">Next <ArrowRight className="h-4 w-4 ml-2" /></Button>
+          </div>
+        );
+      case "SPIRITUAL":
+        return (
+          <div className="space-y-6 animate-fade-in">
+            <div className="text-center space-y-2"><h2 className="text-2xl font-black uppercase italic">Spiritual Intel</h2></div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Ministry Info / Giftings</Label>
+              <Textarea 
+                placeholder="Share your spiritual background, giftings, or current ministry focus..." 
+                className="bg-white/5 border-white/10 min-h-[150px] rounded-xl text-white text-xs leading-relaxed" 
+                value={formData.spiritualInfo} 
+                onChange={(e) => setFormData({ ...formData, spiritualInfo: e.target.value })} 
+              />
+            </div>
+            <Button onClick={() => setStep("LOCATION")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px]">Define Location <ArrowRight className="h-4 w-4 ml-2" /></Button>
           </div>
         );
       case "LOCATION":
@@ -354,8 +385,9 @@ export default function LoginPage() {
                 <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
               </Select>
               <Input placeholder="City" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.city} onChange={(e) => setFormData({ ...formData, city: e.target.value })} />
+              <Input placeholder="Street Address / Neighborhood" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.street} onChange={(e) => setFormData({ ...formData, street: e.target.value })} />
             </div>
-            <Button onClick={() => setStep("PHOTO")} disabled={!formData.country} className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px]">Capture Identity</Button>
+            <Button onClick={() => setStep("PHOTO")} disabled={!formData.country || !formData.city} className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px]">Capture Identity</Button>
           </div>
         );
       case "PHOTO":
@@ -397,7 +429,13 @@ export default function LoginPage() {
           <CardHeader className="p-10 pb-0 relative z-10">{renderStep()}</CardHeader>
           <CardFooter className="p-10 pt-6 relative z-10 flex flex-col gap-4">
             {step === "AUTH" && (<div className="w-full border-t border-white/5 pt-6"><Button variant="link" className="w-full text-slate-400 hover:text-white font-bold uppercase tracking-widest text-[10px]" onClick={() => setIsSignUp(!isSignUp)}>{isSignUp ? "Already a citizen? Login" : "New to the Vision? Apply Now"}</Button></div>)}
-            {step !== "AUTH" && step !== "COMPLETE" && (<div className="w-full flex justify-center gap-2">{["ROLE", "TRIBE", "PERSONAL", "LOCATION", "PHOTO"].map((s, idx) => (<div key={s} className={`h-1 rounded-full transition-all duration-500 ${(["ROLE", "TRIBE", "PERSONAL", "LOCATION", "PHOTO"].indexOf(step) >= idx) ? "w-8 bg-primary" : "w-2 bg-white/10"}`} />))}</div>)}
+            {step !== "AUTH" && step !== "COMPLETE" && (
+              <div className="w-full flex justify-center gap-2">
+                {["ROLE", "TRIBE", "PERSONAL", "SPIRITUAL", "LOCATION", "PHOTO"].map((s, idx) => (
+                  <div key={s} className={`h-1 rounded-full transition-all duration-500 ${(["ROLE", "TRIBE", "PERSONAL", "SPIRITUAL", "LOCATION", "PHOTO"].indexOf(step) >= idx) ? "w-8 bg-primary" : "w-2 bg-white/10"}`} />
+                ))}
+              </div>
+            )}
           </CardFooter>
         </Card>
       </div>

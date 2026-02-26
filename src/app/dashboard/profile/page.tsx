@@ -18,7 +18,9 @@ import {
   QrCode, 
   ScanLine, 
   BadgeCheck,
-  Zap
+  Zap,
+  MapPin,
+  Sparkles
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc } from "@/firebase";
@@ -43,6 +45,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -77,7 +80,10 @@ export default function ProfilePage() {
   const [editForm, setEditForm] = useState({
     fullName: "",
     username: "",
-    tribe: "All Tribes"
+    tribe: "All Tribes",
+    spiritualInfo: "",
+    street: "",
+    city: ""
   });
 
   const profileRef = useMemoFirebase(() => 
@@ -92,7 +98,10 @@ export default function ProfilePage() {
       setEditForm({
         fullName: profile.fullName || "",
         username: profile.username || "",
-        tribe: profile.tribe || "All Tribes"
+        tribe: profile.tribe || "All Tribes",
+        spiritualInfo: profile.spiritualInfo || "",
+        street: profile.street || "",
+        city: profile.city || ""
       });
     }
   }, [profile]);
@@ -248,7 +257,7 @@ export default function ProfilePage() {
                   <Edit3 className="h-4 w-4 mr-3 text-primary transition-transform group-hover:rotate-12" /> Update Dossier
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-black uppercase italic">Update Coordinates</DialogTitle>
                 </DialogHeader>
@@ -267,6 +276,25 @@ export default function ProfilePage() {
                         {TRIBES.map(t => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}
                       </SelectContent>
                     </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500">Ministry & Spiritual Info</Label>
+                    <Textarea 
+                      className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs" 
+                      value={editForm.spiritualInfo} 
+                      onChange={(e) => setEditForm({...editForm, spiritualInfo: e.target.value})} 
+                      placeholder="Share giftings, ministry focus..."
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[10px] font-black text-slate-500">Street</Label>
+                      <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={editForm.street} onChange={(e) => setEditForm({...editForm, street: e.target.value})} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[10px] font-black text-slate-500">City</Label>
+                      <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={editForm.city} onChange={(e) => setEditForm({...editForm, city: e.target.value})} />
+                    </div>
                   </div>
                   <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px] shadow-2xl">
                     Synchronize Coordinates
