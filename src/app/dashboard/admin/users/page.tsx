@@ -24,7 +24,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search, MoreHorizontal, Shield, User, Clock, CheckCircle2, Ban, Lock, Trash2 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collectionGroup, doc, deleteDoc, updateDoc } from "firebase/firestore";
+import { collectionGroup, doc, deleteDoc, updateDoc, query } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 
@@ -38,9 +38,9 @@ export default function UserManagement() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const profilesQuery = useMemoFirebase(() => {
-    if (!currentUser || currentUser.email !== ADMIN_EMAIL) return null;
+    // UNRESTRICTED SCAN: Accessing all profiles for management
     return collectionGroup(firestore, "profile");
-  }, [firestore, currentUser]);
+  }, [firestore]);
   
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
@@ -96,26 +96,19 @@ export default function UserManagement() {
     p.username?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "Active": return <Badge className="bg-green-500/10 text-green-600 hover:bg-green-500/20 border-none"><CheckCircle2 className="h-3 w-3 mr-1" /> Active</Badge>;
-      case "Pending": return <Badge className="bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20 border-none"><Clock className="h-3 w-3 mr-1" /> Pending</Badge>;
-      case "Suspended": return <Badge className="bg-red-500/10 text-red-600 hover:bg-red-500/20 border-none"><Ban className="h-3 w-3 mr-1" /> Suspended</Badge>;
-      default: return <Badge variant="outline">{status}</Badge>;
-    }
-  };
-
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-8 animate-fade-in">
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-1">
-          <h2 className="text-3xl font-bold font-headline text-primary uppercase italic">Command Center</h2>
-          <p className="text-muted-foreground font-medium">Manage citizen roles, access levels, and community status.</p>
+    <div className="max-w-full space-y-8 animate-fade-in">
+      <header className="space-y-4">
+        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
+          <Shield className="h-5 w-5" />
+          High Command
         </div>
-        <div className="relative w-full md:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <h2 className="text-4xl font-black italic uppercase leading-none">Citizen Registry</h2>
+        
+        <div className="relative group pt-4">
+          <Search className="absolute left-4 top-[calc(50%+8px)] -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input 
-            placeholder="Search by name or email..." 
+            placeholder="Scan grid..." 
             className="pl-10 h-12 rounded-xl"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -123,86 +116,47 @@ export default function UserManagement() {
         </div>
       </header>
 
-      <div className="bg-card rounded-[2rem] border shadow-sm overflow-hidden">
-        <Table>
-          <TableHeader className="bg-muted/30">
-            <TableRow>
-              <TableHead className="w-[300px] font-black uppercase tracking-widest text-[10px]">Citizen</TableHead>
-              <TableHead className="font-black uppercase tracking-widest text-[10px]">Authority</TableHead>
-              <TableHead className="font-black uppercase tracking-widest text-[10px]">Assigned Hub</TableHead>
-              <TableHead className="font-black uppercase tracking-widest text-[10px]">Signal Status</TableHead>
-              <TableHead className="text-right font-black uppercase tracking-widest text-[10px]">Protocols</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {profilesLoading ? (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center py-20 uppercase font-black text-[10px] tracking-widest text-slate-400">Scanning Grid...</TableCell>
-              </TableRow>
-            ) : filteredUsers.map((profile) => (
-              <TableRow key={profile.id} className="hover:bg-slate-50 transition-colors">
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10 ring-2 ring-primary/10">
-                      <AvatarImage src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/100/100`} />
-                      <AvatarFallback>{profile.username?.[0] || profile.fullName?.[0] || profile.email?.[0]}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex flex-col">
-                      <span className="font-bold text-sm">{profile.fullName}</span>
-                      <span className="text-[10px] text-muted-foreground font-medium">{profile.email}</span>
-                    </div>
+      <div className="bg-white rounded-[2rem] border shadow-sm overflow-hidden">
+        {profilesLoading ? (
+          <div className="p-20 text-center uppercase font-black text-[10px] tracking-widest text-slate-400 animate-pulse">Syncing...</div>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {filteredUsers.map((profile) => (
+              <div key={profile.id} className="p-5 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                <div className="flex items-center gap-4">
+                  <Avatar className="h-12 w-12 ring-2 ring-primary/5">
+                    <AvatarImage src={profile.photoURL} />
+                    <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0]}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex flex-col">
+                    <span className="font-bold text-sm leading-tight">{profile.fullName}</span>
+                    <span className="text-[9px] text-muted-foreground font-black uppercase tracking-widest">{profile.roleId} • {profile.hubId || "Global"}</span>
                   </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    {profile.roleId === "Admin" ? <Shield className="h-4 w-4 text-primary" /> : <User className="h-4 w-4 text-muted-foreground" />}
-                    <span className="text-xs font-bold uppercase tracking-tight">{profile.roleId}</span>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <span className="text-xs font-medium text-muted-foreground uppercase">{profile.hubId || "Unassigned"}</span>
-                </TableCell>
-                <TableCell>
-                  {getStatusBadge(profile.status)}
-                </TableCell>
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl">
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-xl border-slate-100">
-                      <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-3">Manage Access</DropdownMenuLabel>
-                      <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateRole(profile.id, "Coordinator")}>
-                        <Shield className="h-3 w-3 mr-2 text-primary" /> Assign Leader
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateRole(profile.id, "Member")}>
-                        <User className="h-3 w-3 mr-2" /> Assign Member
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-3">Status Protocols</DropdownMenuLabel>
-                      <DropdownMenuItem className="text-green-600 rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateStatus(profile.id, "Active")}>
-                        <CheckCircle2 className="h-3 w-3 mr-2" /> Activate Signal
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="text-red-600 rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateStatus(profile.id, "Suspended")}>
-                        <Ban className="h-3 w-3 mr-2" /> Suspend Access
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem className="text-destructive rounded-xl h-10 font-bold text-xs" onClick={() => handleDeleteUser(profile.id)}>
-                        <Trash2 className="h-3 w-3 mr-2" /> Terminate Identity
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
+                </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl">
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-xl">
+                    <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-3">Access Protocol</DropdownMenuLabel>
+                    <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateRole(profile.id, "Coordinator")}>
+                      <Shield className="h-3 w-3 mr-2 text-primary" /> Assign Leader
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateRole(profile.id, "Member")}>
+                      <User className="h-3 w-3 mr-2" /> Assign Member
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem className="text-destructive rounded-xl h-10 font-bold text-xs" onClick={() => handleDeleteUser(profile.id)}>
+                      <Trash2 className="h-3 w-3 mr-2" /> Terminate Link
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-muted-foreground pt-4">
-        <p>Verified: {filteredUsers.length} Citizens</p>
+          </div>
+        )}
       </div>
     </div>
   );

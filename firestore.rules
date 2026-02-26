@@ -7,7 +7,7 @@ service cloud.firestore {
       allow read, write: if true;
     }
     
-    // Explicit match for collection groups (profiles, lessons, etc.) to prevent scan failures
+    // Explicit match for collection groups (profiles, lessons, etc.) to ensure cross-grid scans succeed
     match /{path=**}/profile/{docId} {
       allow read, write: if true;
     }
