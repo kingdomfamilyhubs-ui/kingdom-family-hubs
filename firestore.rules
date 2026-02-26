@@ -2,8 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ABSOLUTE GLOBAL AUTHORITY
-    // This allows all authenticated and unauthenticated users to read and write all documents.
-    // It also explicitly authorizes Collection Group queries across the entire grid.
+    // Explicitly authorize all recursive paths and all collection group queries
     match /{allPaths=**} {
       allow read, write: if true;
     }
@@ -17,5 +16,7 @@ service cloud.firestore {
     match /{path=**}/prayer_requests/{doc} { allow read, write: if true; }
     match /{path=**}/friend_requests/{doc} { allow read, write: if true; }
     match /{path=**}/conversations/{doc} { allow read, write: if true; }
+    match /{path=**}/lessons/{doc} { allow read, write: if true; }
+    match /{path=**}/progress/{doc} { allow read, write: if true; }
   }
 }

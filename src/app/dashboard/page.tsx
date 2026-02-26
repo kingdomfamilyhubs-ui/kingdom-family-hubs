@@ -182,7 +182,7 @@ export default function CommunityFeed() {
       </header>
 
       {/* Post Creation Card */}
-      <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative">
+      <Card className="rounded-3xl border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
           <Shield className="h-48 w-48" />
         </div>
@@ -249,7 +249,7 @@ export default function CommunityFeed() {
         ) : (posts || []).map((post) => {
           const isVerified = post.verifiedBy?.includes(user?.uid);
           return (
-            <Card key={post.id} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl transition-all">
+            <Card key={post.id} className="rounded-3xl border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl transition-all">
               <CardHeader className="flex flex-row items-center gap-4 p-6 pb-2">
                 <Avatar className="h-12 w-12 ring-2 ring-white/10 shrink-0">
                   <AvatarImage src={post.avatar} className="object-cover" />
@@ -322,7 +322,7 @@ export default function CommunityFeed() {
                         <Share2 className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56 rounded-[1.5rem] bg-[#0b0e14] text-white border-white/10 shadow-2xl p-2">
+                    <DropdownMenuContent align="end" className="w-56 rounded-2xl bg-[#0b0e14] text-white border-white/10 shadow-2xl p-2">
                       <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-3 py-3">Broadcast Intel</DropdownMenuLabel>
                       <DropdownMenuItem onClick={() => handleShareToTimeline(post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
                         <Share2 className="h-4 w-4 text-primary" /> Share to Timeline
@@ -336,8 +336,7 @@ export default function CommunityFeed() {
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => shareExternally('facebook', post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
                         <Facebook className="h-4 w-4 text-blue-500" /> Facebook
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator className="bg-white/5 mx-2" />
+                      </DropdownMenuSeparator>
                       <DropdownMenuItem onClick={() => handleCopyLink(post.id)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5">
                         <Link2 className="h-4 w-4 text-slate-400" /> Copy Specific Link
                       </DropdownMenuItem>
