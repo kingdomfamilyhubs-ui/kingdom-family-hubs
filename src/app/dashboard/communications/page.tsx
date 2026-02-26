@@ -55,16 +55,14 @@ export default function SignalHub() {
 
   const isAdmin = user?.email === ADMIN_EMAIL;
 
-  // REMOVED RESTRICTIONS: Accessing signals across the entire grid
+  // REMOVED ALL RESTRICTIONS: Accessing signals across the entire grid
   const conversationsQuery = useMemoFirebase(() => {
-    if (!user || !user.uid) return null;
-    
     // Total unrestricted access for coordination
     return query(
       collection(firestore, "conversations"),
       orderBy("updatedAt", "desc")
     );
-  }, [firestore, user]);
+  }, [firestore]);
 
   const { data: conversations, isLoading: chatsLoading } = useCollection(conversationsQuery);
 
@@ -88,9 +86,8 @@ export default function SignalHub() {
   const { data: friendships } = useCollection(friendshipsQuery);
 
   const searchUsersQuery = useMemoFirebase(() => {
-    if (!user?.uid) return null;
     return query(collectionGroup(firestore, "profile"), orderBy("fullName"));
-  }, [firestore, user]);
+  }, [firestore]);
   
   const { data: allProfiles } = useCollection(searchUsersQuery);
 

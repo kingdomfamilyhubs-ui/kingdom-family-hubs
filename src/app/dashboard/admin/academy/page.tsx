@@ -31,15 +31,15 @@ export default function AdminAcademyManager() {
   const [newLesson, setNewLesson] = useState({ title: "", content: "", duration: "15 mins", order: 1 });
 
   const coursesQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
-    [firestore, user]
+    query(collection(firestore, "courses"), orderBy("createdAt", "desc")), 
+    [firestore]
   );
   const { data: courses, isLoading } = useCollection(coursesQuery);
 
   const lessonsQuery = useMemoFirebase(() => {
-    if (!selectedCourse || !user) return null;
+    if (!selectedCourse) return null;
     return query(collection(firestore, "courses", selectedCourse.id, "lessons"), orderBy("order", "asc"));
-  }, [firestore, selectedCourse, user]);
+  }, [firestore, selectedCourse]);
   const { data: lessons, isLoading: lessonsLoading } = useCollection(lessonsQuery);
 
   if (!user || user.email !== ADMIN_EMAIL) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;

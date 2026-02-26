@@ -7,17 +7,8 @@ service cloud.firestore {
       allow read, write: if true;
     }
     
-    // Explicit match for collection groups (profiles, lessons, etc.) to ensure cross-grid scans succeed
-    match /{path=**}/profile/{docId} {
-      allow read, write: if true;
-    }
-    match /{path=**}/lessons/{docId} {
-      allow read, write: if true;
-    }
-    match /{path=**}/posts/{docId} {
-      allow read, write: if true;
-    }
-    match /{path=**}/prayer_requests/{docId} {
+    // Explicit match for root and groups to ensure cross-grid scans succeed
+    match /{path=**} {
       allow read, write: if true;
     }
   }
