@@ -40,7 +40,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useUser, useDoc, useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import {
@@ -62,6 +61,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
+  return false;
+};
+
 export default function InternalBriefingRoom() {
   const { meetingId } = useParams();
   const { user } = useUser();
@@ -70,8 +81,8 @@ export default function InternalBriefingRoom() {
   const { toast } = useToast();
   
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isMuted, setIsMuted] = useState(false);
-  const [isVideoOff, setIsVideoOff] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const [isVideoOff, setIsVideoOff] = useState(true);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [isHandRaised, setIsHandRaised] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -95,25 +106,43 @@ export default function InternalBriefingRoom() {
   );
   const { data: profile } = useDoc(profileRef);
 
+  const initMedia = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      setHasCameraPermission(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+      setIsMuted(false);
+      setIsVideoOff(false);
+      toast({ title: "Signal Established", description: "Camera and Microphone are now active." });
+    } catch (error) {
+      console.error('Error accessing media devices:', error);
+      setHasCameraPermission(false);
+      toast({
+        variant: 'destructive',
+        title: 'Media Access Deferred',
+        description: 'You have joined as a listener. Enable camera/mic permissions to broadcast your signal.',
+      });
+    }
+  };
+
   useEffect(() => {
-    const getCameraPermission = async () => {
+    // Attempt non-blocking initialization on mount
+    const tryInit = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
         setHasCameraPermission(true);
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
-      } catch (error) {
-        console.error('Error accessing media devices:', error);
+        setIsMuted(false);
+        setIsVideoOff(false);
+      } catch (e) {
         setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Media Access Denied',
-          description: 'Please enable camera and microphone permissions to join the briefing.',
-        });
       }
     };
-    if (user) getCameraPermission();
+    if (user) tryInit();
 
     return () => {
       if (videoRef.current?.srcObject) {
@@ -121,17 +150,15 @@ export default function InternalBriefingRoom() {
         stream.getTracks().forEach(track => track.stop());
       }
     };
-  }, [toast, user]);
+  }, [user]);
 
   const toggleMute = () => {
     if (videoRef.current?.srcObject) {
       const stream = videoRef.current.srcObject as MediaStream;
       stream.getAudioTracks().forEach(track => track.enabled = !track.enabled);
       setIsMuted(!isMuted);
-      toast({
-        title: !isMuted ? "Microphone Deactivated" : "Microphone Active",
-        description: !isMuted ? "Your audio signal is now muted." : "Your audio signal is now live.",
-      });
+    } else if (hasCameraPermission === false) {
+      initMedia();
     }
   };
 
@@ -140,10 +167,8 @@ export default function InternalBriefingRoom() {
       const stream = videoRef.current.srcObject as MediaStream;
       stream.getVideoTracks().forEach(track => track.enabled = !track.enabled);
       setIsVideoOff(!isVideoOff);
-      toast({
-        title: !isVideoOff ? "Visual Feed Cut" : "Visual Feed Established",
-        description: !isVideoOff ? "Your video signal has been terminated." : "Your video signal is now live.",
-      });
+    } else if (hasCameraPermission === false) {
+      initMedia();
     }
   };
 
@@ -202,10 +227,10 @@ export default function InternalBriefingRoom() {
 
   const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const currentPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || checkIsAdmin(profile?.email, profile?.phoneNumber);
 
   return (
     <div className="fixed inset-0 z-[100] bg-[#020617] flex flex-col animate-fade-in overflow-hidden font-body">
-      {/* Header Info */}
       <header className="h-20 px-8 flex items-center justify-between border-b border-white/5 bg-[#0f172a]/80 backdrop-blur-2xl">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
@@ -239,7 +264,7 @@ export default function InternalBriefingRoom() {
               <span className="text-[10px] font-black text-white uppercase tracking-widest">Live Signal</span>
             </div>
             <Separator orientation="vertical" className="h-4 bg-white/10" />
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">00:45:12</span>
+            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Link</span>
           </div>
           
           <div className="flex items-center gap-2">
@@ -252,7 +277,7 @@ export default function InternalBriefingRoom() {
               <DialogContent className="rounded-[2.5rem] bg-[#0f172a] text-white border-white/10 p-10 max-w-lg shadow-2xl">
                 <DialogHeader>
                   <DialogTitle className="text-3xl font-black uppercase italic text-white">Tactical Settings</DialogTitle>
-                  <DialogDescription className="text-slate-400 uppercase tracking-widest text-[10px] font-bold">Configure your briefing terminal parameters.</DialogDescription>
+                  <DialogDescription className="text-slate-400 uppercase tracking-widest text-[10px] font-bold">Configure briefing parameters.</DialogDescription>
                 </DialogHeader>
                 <div className="space-y-8 pt-8">
                   <div className="space-y-6">
@@ -270,45 +295,7 @@ export default function InternalBriefingRoom() {
                         onCheckedChange={(val) => setSettings({...settings, hdVideo: val})} 
                       />
                     </div>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <Label className="text-sm font-bold flex items-center gap-2">
-                          <Zap className="h-4 w-4 text-primary" />
-                          Background Concealment
-                        </Label>
-                        <p className="text-[10px] text-slate-500">Apply AI-driven background blur.</p>
-                      </div>
-                      <Switch 
-                        checked={settings.backgroundBlur} 
-                        onCheckedChange={(val) => setSettings({...settings, backgroundBlur: val})} 
-                      />
-                    </div>
                   </div>
-
-                  <div className="space-y-6">
-                    <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.3em] border-b border-white/5 pb-2">Audio Frequency</h4>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <Label className="text-sm font-bold flex items-center gap-2">
-                          <Volume2 className="h-4 w-4 text-primary" />
-                          Noise Suppression
-                        </Label>
-                        <p className="text-[10px] text-slate-500">Filter background interference.</p>
-                      </div>
-                      <Switch 
-                        checked={settings.noiseSuppression} 
-                        onCheckedChange={(val) => setSettings({...settings, noiseSuppression: val})} 
-                      />
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-4">
-                    <ShieldCheck className="h-8 w-8 text-primary opacity-50" />
-                    <p className="text-[10px] font-medium text-slate-400 italic leading-relaxed">
-                      All settings are synchronized with your global profile coordinates.
-                    </p>
-                  </div>
-
                   <Button className="w-full h-14 bg-white text-black font-black uppercase rounded-2xl tracking-widest text-xs" onClick={() => toast({ title: "Settings Synchronized" })}>
                     Apply Parameters
                   </Button>
@@ -325,17 +312,14 @@ export default function InternalBriefingRoom() {
               <DropdownMenuContent align="end" className="w-64 rounded-3xl bg-[#0f172a] text-white border-white/5 p-2 shadow-2xl">
                 <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-4 py-3">Room Protocols</DropdownMenuLabel>
                 <DropdownMenuItem className="rounded-2xl h-11 font-bold text-xs gap-3 focus:bg-white/5" onClick={() => toast({ title: "Module Info", description: "Accessing sector intelligence..." })}>
-                  <Info className="h-4 w-4 text-primary" />
-                  Room Information
+                  <Info className="h-4 w-4 text-primary" /> Room Information
                 </DropdownMenuItem>
                 <DropdownMenuItem className="rounded-2xl h-11 font-bold text-xs gap-3 focus:bg-white/5" onClick={copyInviteLink}>
-                  <Link2 className="h-4 w-4 text-primary" />
-                  Copy Secure Link
+                  <Link2 className="h-4 w-4 text-primary" /> Copy Secure Link
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-white/5 mx-2" />
-                <DropdownMenuItem className="rounded-2xl h-11 font-bold text-xs gap-3 text-red-500 focus:bg-red-500/10 focus:text-red-500" onClick={() => toast({ variant: "destructive", title: "Interference Reported", description: "Technical teams dispatched." })}>
-                  <AlertOctagon className="h-4 w-4" />
-                  Report Interference
+                <DropdownMenuItem className="rounded-2xl h-11 font-bold text-xs gap-3 text-red-500 focus:bg-red-500/10 focus:text-red-500" onClick={() => toast({ variant: "destructive", title: "Interference Reported" })}>
+                  <AlertOctagon className="h-4 w-4" /> Report Interference
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -343,11 +327,9 @@ export default function InternalBriefingRoom() {
         </div>
       </header>
 
-      {/* Main Grid */}
       <div className="flex-1 flex overflow-hidden p-8 gap-8">
         <div className="flex-1 relative">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full auto-rows-fr">
-            {/* Local User Card */}
             <Card className={cn(
               "relative bg-slate-900 border-none rounded-[2.5rem] overflow-hidden group shadow-2xl transition-all duration-500",
               (!isMuted && !isVideoOff) ? "ring-2 ring-primary/20" : "ring-1 ring-white/5",
@@ -371,7 +353,7 @@ export default function InternalBriefingRoom() {
                     <AvatarImage src={currentPhoto} />
                     <AvatarFallback className="bg-primary text-white text-4xl font-black">{currentDisplayName[0]}</AvatarFallback>
                   </Avatar>
-                  <span className="mt-6 text-xs font-black text-white uppercase tracking-[0.4em] opacity-30">Camera Offline</span>
+                  <span className="mt-6 text-[10px] font-black text-white uppercase tracking-[0.4em] opacity-30">Camera Offline</span>
                 </div>
               )}
 
@@ -397,29 +379,18 @@ export default function InternalBriefingRoom() {
               </div>
             </Card>
 
-            {/* Waiting for Signal State */}
             <Card className="relative bg-[#0f172a] border-2 border-dashed border-white/5 rounded-[2.5rem] overflow-hidden flex flex-col items-center justify-center space-y-6">
               <div className="h-24 w-24 rounded-full bg-white/5 flex items-center justify-center animate-pulse">
                 <Signal className="h-10 w-10 text-white/20" />
               </div>
               <div className="text-center space-y-2">
                 <h4 className="text-white font-black uppercase italic tracking-tight">Scanning Sector...</h4>
-                <p className="text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em]">Waiting for other citizens to join</p>
+                <p className="text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em]">Waiting for real citizens to join the link</p>
               </div>
             </Card>
           </div>
-
-          {hasCameraPermission === false && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#020617]/90 backdrop-blur-sm z-[100] rounded-[2.5rem]">
-              <Alert variant="destructive" className="max-w-md bg-red-500/10 border-red-500/20 text-red-500">
-                <AlertTitle className="font-black uppercase italic tracking-tighter text-2xl mb-2">Protocol Interrupted</AlertTitle>
-                <AlertDescription className="text-sm font-medium">Please enable camera and microphone access in your browser settings to re-establish the connection.</AlertDescription>
-              </Alert>
-            </div>
-          )}
         </div>
 
-        {/* Side Panels */}
         {(showChat || showParticipants) && (
           <Card className="w-[400px] bg-[#0f172a] border-white/5 rounded-[3rem] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-right duration-500">
             <div className="p-8 border-b border-white/5 flex items-center justify-between bg-[#1e293b]/30">
@@ -458,13 +429,12 @@ export default function InternalBriefingRoom() {
                         <AvatarFallback>{currentDisplayName[0]}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col">
-                        <span className="text-xs font-black text-white uppercase">{currentDisplayName} (You)</span>
-                        <span className="text-[9px] font-bold text-primary uppercase tracking-widest">Administrator</span>
+                        <span className="text-[10px] font-black text-white uppercase">{currentDisplayName} (You)</span>
+                        <span className="text-[8px] font-bold text-primary uppercase tracking-widest">{isAdmin ? 'High Command' : 'Citizen'}</span>
                       </div>
                     </div>
-                    <Badge className="bg-primary text-white text-[8px] px-2 py-0">Host</Badge>
+                    <Badge className="bg-primary text-white text-[8px] px-2 py-0 uppercase">Host</Badge>
                   </div>
-                  
                   <div className="py-10 text-center space-y-4 opacity-20">
                     <UsersIcon className="h-10 w-10 mx-auto text-white" />
                     <p className="text-[10px] font-black uppercase tracking-widest text-white">No other personnel on link</p>
@@ -492,18 +462,17 @@ export default function InternalBriefingRoom() {
         )}
       </div>
 
-      {/* Tactical Control Bar */}
       <footer className="h-28 bg-[#0f172a]/95 backdrop-blur-3xl border-t border-white/5 flex items-center justify-between px-12 relative z-50">
         <div className="flex items-center gap-6">
            <div className="flex items-center gap-4">
               <div className="h-14 w-14 rounded-2xl bg-white/5 border border-white/10 p-1">
                 <Avatar className="h-full w-full rounded-xl">
                   <AvatarImage src={currentPhoto} />
-                  <AvatarFallback>{currentDisplayName[0]}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-white font-black text-xs">{currentDisplayName[0]}</AvatarFallback>
                 </Avatar>
               </div>
               <div className="hidden xl:flex flex-col leading-none">
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary mb-1">Authenticated Citizen</span>
+                <span className="text-[9px] font-black uppercase tracking-[0.3em] text-primary mb-1">Authenticated Citizen</span>
                 <span className="text-sm font-black text-white uppercase italic">{currentDisplayName}</span>
               </div>
            </div>
@@ -538,37 +507,13 @@ export default function InternalBriefingRoom() {
           <Separator orientation="vertical" className="h-10 bg-white/10 mx-2" />
           
           <div className="flex items-center gap-2">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={toggleScreenShare}
-              className={cn(
-                "h-14 w-14 rounded-2xl transition-all",
-                isScreenSharing ? 'bg-primary text-white shadow-lg shadow-primary/30' : 'bg-white/5 text-white hover:bg-white/10'
-              )}
-            >
+            <Button variant="ghost" size="icon" onClick={toggleScreenShare} className={cn("h-14 w-14 rounded-2xl transition-all", isScreenSharing ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
               <Monitor className="h-6 w-6" />
             </Button>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); }}
-              className={cn(
-                "h-14 w-14 rounded-2xl transition-all",
-                showParticipants ? 'bg-primary text-white shadow-lg shadow-primary/30' : 'bg-white/5 text-white hover:bg-white/10'
-              )}
-            >
+            <Button variant="ghost" size="icon" onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); }} className={cn("h-14 w-14 rounded-2xl transition-all", showParticipants ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
               <UsersIcon className="h-6 w-6" />
             </Button>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => { setShowChat(!showChat); setShowParticipants(false); }}
-              className={cn(
-                "h-14 w-14 rounded-2xl transition-all",
-                showChat ? 'bg-primary text-white shadow-lg shadow-primary/30' : 'bg-white/5 text-white hover:bg-white/10'
-              )}
-            >
+            <Button variant="ghost" size="icon" onClick={() => { setShowChat(!showChat); setShowParticipants(false); }} className={cn("h-14 w-14 rounded-2xl transition-all", showChat ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
               <MessageSquare className="h-6 w-6" />
             </Button>
           </div>
@@ -576,34 +521,20 @@ export default function InternalBriefingRoom() {
           <Separator orientation="vertical" className="h-10 bg-white/10 mx-2" />
           
           <div className="flex items-center gap-2">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={toggleHandRaise}
-              className={cn(
-                "h-14 w-14 rounded-2xl transition-all",
-                isHandRaised ? 'bg-yellow-500 text-black shadow-lg shadow-yellow-500/30' : 'bg-white/5 text-white hover:bg-white/10'
-              )}
-            >
+            <Button variant="ghost" size="icon" onClick={toggleHandRaise} className={cn("h-14 w-14 rounded-2xl transition-all", isHandRaised ? 'bg-yellow-500 text-black' : 'bg-white/5 text-white')}>
               <Hand className="h-6 w-6" />
             </Button>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => sendReaction('Approval')}
-              className="h-14 w-14 rounded-2xl bg-white/5 text-white hover:bg-white/10 group"
-            >
-              <Smile className="h-6 w-6 opacity-40 group-hover:opacity-100 transition-opacity" />
+            <Button variant="ghost" size="icon" onClick={() => sendReaction('Approval')} className="h-14 w-14 rounded-2xl bg-white/5 text-white hover:bg-white/10">
+              <Smile className="h-6 w-6 opacity-40 hover:opacity-100 transition-opacity" />
             </Button>
           </div>
         </div>
 
         <Button 
           onClick={handleLeave}
-          className="bg-red-600 hover:bg-red-700 text-white font-black uppercase tracking-widest text-[10px] h-16 px-12 rounded-[1.5rem] flex items-center gap-3 shadow-2xl shadow-red-600/30 border-b-4 border-red-800 active:border-b-0 active:translate-y-1 transition-all"
+          className="bg-red-600 hover:bg-red-700 text-white font-black uppercase tracking-widest text-[9px] h-16 px-12 rounded-[1.5rem] flex items-center gap-3 shadow-2xl shadow-red-600/30 border-b-4 border-red-800 active:border-b-0 active:translate-y-1 transition-all"
         >
-          <PhoneOff className="h-5 w-5" />
-          Terminate
+          <PhoneOff className="h-5 w-5" /> Terminate
         </Button>
       </footer>
     </div>
