@@ -56,10 +56,10 @@ export default function DashboardLayout({
   return (
     <SidebarProvider>
       {/* PROFESSIONAL CENTERED MOBILE VIEWPORT */}
-      <div className="flex min-h-screen w-full bg-[#f8fafc] justify-center overflow-x-hidden md:p-6 lg:p-10">
+      <div className="flex min-h-screen w-full bg-[#f8fafc] justify-center overflow-x-hidden md:p-6 lg:p-10 bg-gradient-to-br from-slate-50 via-white to-slate-100">
         <DashboardSidebar />
 
-        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[4rem] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[92vh] md:my-auto transition-all duration-500">
+        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[4rem] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[92vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5">
           <header className="flex h-24 items-center justify-between px-8 bg-white/90 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
             <div className="flex items-center gap-2">
               <SidebarTrigger className="h-11 w-11 rounded-2xl hover:bg-slate-50 transition-colors" />

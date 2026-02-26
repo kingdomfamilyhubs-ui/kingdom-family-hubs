@@ -3,11 +3,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // ABSOLUTE GLOBAL AUTHORITY
     // Terminating all security barriers across the entire database grid.
+    // Explicitly authorizing all standard paths and collection group queries.
     match /{allPaths=**} {
       allow read, write: if true;
     }
     
-    // EXPLICIT COLLECTION GROUP AUTHORIZATION
+    // Explicit Collection Group Authorization
     // Required for global scans (profiles, hubs, coordination signals)
     match /{path=**}/profile/{doc} {
       allow read, write: if true;
