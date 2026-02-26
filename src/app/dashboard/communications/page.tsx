@@ -58,6 +58,7 @@ export default function SignalHub() {
   // Total unrestricted access for coordination across the entire grid
   const conversationsQuery = useMemoFirebase(() => {
     if (!user) return null;
+    // Admin sees all signals, citizens see their assigned links
     return query(
       collection(firestore, "conversations"),
       orderBy("updatedAt", "desc")
