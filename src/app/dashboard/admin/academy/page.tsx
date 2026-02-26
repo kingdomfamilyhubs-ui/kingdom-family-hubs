@@ -181,7 +181,7 @@ export default function AdminAcademyManager() {
           <GraduationCap className="h-5 w-5" />
           Academy Command
         </div>
-        <h2 className="text-4xl font-black italic uppercase leading-none">Command Terminal</h2>
+        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Command Terminal</h2>
         
         <Tabs defaultValue="courses" className="w-full">
           <TabsList className="grid w-full grid-cols-2 bg-slate-100 rounded-2xl h-14 p-1">
