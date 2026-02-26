@@ -16,7 +16,6 @@ import {
   PhoneOff, 
   ShieldCheck, 
   Settings,
-  Smile,
   Hand,
   ChevronLeft,
   Send,
@@ -24,10 +23,8 @@ import {
   Signal,
   MoreHorizontal,
   Eye,
-  Info,
   Link2,
-  AlertOctagon,
-  Loader2
+  AlertOctagon
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -37,12 +34,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useUser, useDoc, useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -53,8 +48,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -193,13 +186,6 @@ export default function InternalBriefingRoom() {
     setIsHandRaised(!isHandRaised);
   };
 
-  const sendReaction = (type: string) => {
-    toast({
-      title: "Reaction Sent",
-      description: `Dispatched ${type} signal.`,
-    });
-  };
-
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim()) return;
@@ -228,35 +214,34 @@ export default function InternalBriefingRoom() {
 
   const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const currentPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || checkIsAdmin(profile?.email, profile?.phoneNumber);
 
   return (
     <div className="fixed inset-0 z-[100] bg-[#020617] flex flex-col animate-fade-in overflow-hidden font-body">
       <header className="h-16 md:h-20 px-4 md:px-8 flex items-center justify-between border-b border-white/5 bg-[#0f172a]/80 backdrop-blur-2xl">
-        <div className="flex items-center gap-3 md:gap-6">
+        <div className="flex items-center gap-2 md:gap-6">
           <Button 
             variant="ghost" 
             size="icon" 
-            className="text-white/40 hover:text-white rounded-xl h-9 w-9 md:h-10 md:w-10"
+            className="text-white/40 hover:text-white rounded-xl h-9 w-9"
             onClick={() => router.back()}
           >
             <ChevronLeft className="h-5 w-5" />
           </Button>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="text-sm md:text-xl font-black text-white uppercase italic tracking-tighter">Briefing</span>
-              <Badge className="bg-red-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5">
+              <span className="text-xs md:text-xl font-black text-white uppercase italic tracking-tighter">Briefing</span>
+              <Badge className="bg-red-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-1.5 py-0.5">
                 SECURE
               </Badge>
             </div>
-            <span className="text-[7px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">ID: {meetingId}</span>
+            <span className="text-[7px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 truncate max-w-[80px] md:max-w-none">ID: {meetingId}</span>
           </div>
         </div>
         
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 md:gap-2">
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-white/40 h-9 w-9 md:h-10 md:w-10">
+              <Button variant="ghost" size="icon" className="text-white/40 h-9 w-9">
                 <Settings className="h-4 w-4 md:h-5 md:w-5" />
               </Button>
             </DialogTrigger>
@@ -281,7 +266,7 @@ export default function InternalBriefingRoom() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-white/40 h-9 w-9 md:h-10 md:w-10">
+              <Button variant="ghost" size="icon" className="text-white/40 h-9 w-9">
                 <MoreHorizontal className="h-4 w-4 md:h-5 md:w-5" />
               </Button>
             </DropdownMenuTrigger>
@@ -319,9 +304,9 @@ export default function InternalBriefingRoom() {
                   <span className="mt-4 text-[8px] md:text-[10px] font-black text-white uppercase tracking-[0.3em] opacity-30">SIGNAL OFFLINE</span>
                 </div>
               )}
-              <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2 bg-black/40 backdrop-blur-xl border border-white/10 px-3 py-1.5 rounded-xl">
-                <Badge className="bg-primary text-white border-none text-[7px] font-black uppercase px-1.5">YOU</Badge>
-                <span className="text-[10px] font-black text-white uppercase italic truncate max-w-[100px]">{currentDisplayName}</span>
+              <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2 bg-black/40 backdrop-blur-xl border border-white/10 px-2 py-1.5 rounded-xl max-w-[140px] md:max-w-[200px]">
+                <Badge className="bg-primary text-white border-none text-[7px] font-black uppercase px-1.5 shrink-0">YOU</Badge>
+                <span className="text-[9px] md:text-[10px] font-black text-white uppercase italic truncate">{currentDisplayName}</span>
               </div>
             </Card>
 
@@ -333,7 +318,7 @@ export default function InternalBriefingRoom() {
         </div>
 
         {(showChat || showParticipants) && (
-          <Card className="fixed md:relative inset-y-0 right-0 z-50 w-full md:w-[320px] lg:w-[400px] bg-[#0f172a] border-white/5 rounded-none md:rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-right">
+          <Card className="fixed md:relative inset-y-0 right-0 z-[100] w-full md:w-[320px] lg:w-[400px] bg-[#0f172a] border-white/5 rounded-none md:rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-right">
             <div className="p-6 md:p-8 border-b border-white/5 flex items-center justify-between bg-[#1e293b]/30">
               <h3 className="text-xs md:text-sm font-black uppercase tracking-[0.2em] text-white italic">
                 {showChat ? 'Comms' : 'Personnel'}
@@ -376,17 +361,17 @@ export default function InternalBriefingRoom() {
         )}
       </div>
 
-      <footer className="h-20 md:h-24 bg-[#0f172a]/95 backdrop-blur-3xl border-t border-white/5 flex items-center justify-between px-4 md:px-8 lg:px-12 relative z-[60]">
-        <div className="hidden md:flex items-center gap-4 min-w-0">
-          <Avatar className="h-10 w-10 md:h-12 md:w-12 rounded-xl ring-1 ring-white/10"><AvatarImage src={currentPhoto} /></Avatar>
+      <footer className="h-20 md:h-24 bg-[#0f172a]/95 backdrop-blur-3xl border-t border-white/5 flex items-center justify-between px-3 md:px-12 relative z-[60]">
+        <div className="hidden lg:flex items-center gap-4 min-w-0">
+          <Avatar className="h-10 w-10 rounded-xl ring-1 ring-white/10"><AvatarImage src={currentPhoto} /></Avatar>
           <div className="flex flex-col leading-none truncate">
             <span className="text-[8px] font-black uppercase tracking-widest text-primary mb-1">CITIZEN</span>
             <span className="text-xs font-black text-white uppercase italic truncate max-w-[120px]">{currentDisplayName}</span>
           </div>
         </div>
 
-        <div className="flex-1 md:flex-none flex items-center justify-center gap-1.5 md:gap-3">
-          <div className="flex items-center gap-1 md:gap-2 bg-black/40 p-1.5 rounded-2xl border border-white/5">
+        <div className="flex-1 flex items-center justify-center gap-1 md:gap-3">
+          <div className="flex items-center gap-1 bg-black/40 p-1 rounded-2xl border border-white/5">
             <Button variant="ghost" size="icon" onClick={toggleMute} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isMuted ? 'bg-red-500/20 text-red-500 ring-1 ring-red-500/50' : 'bg-white/5 text-white')}>
               {isMuted ? <MicOff className="h-4 w-4 md:h-5 md:w-5" /> : <Mic className="h-4 w-4 md:h-5 md:w-5" />}
             </Button>
@@ -395,9 +380,12 @@ export default function InternalBriefingRoom() {
             </Button>
           </div>
 
-          <div className="flex items-center gap-1 md:gap-2">
+          <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={toggleScreenShare} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isScreenSharing ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
               <Monitor className="h-4 w-4 md:h-5 md:w-5" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={toggleHandRaise} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isHandRaised ? 'bg-yellow-500 text-black' : 'bg-white/5 text-white')}>
+              <Hand className="h-4 w-4 md:h-5 md:w-5" />
             </Button>
             <Button variant="ghost" size="icon" onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); }} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", showParticipants ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
               <UsersIcon className="h-4 w-4 md:h-5 md:w-5" />
@@ -407,17 +395,11 @@ export default function InternalBriefingRoom() {
             </Button>
           </div>
           
-          <div className="hidden sm:flex items-center gap-1 md:gap-2">
-            <Button variant="ghost" size="icon" onClick={toggleHandRaise} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isHandRaised ? 'bg-yellow-500 text-black' : 'bg-white/5 text-white')}>
-              <Hand className="h-4 w-4 md:h-5 md:w-5" />
-            </Button>
-          </div>
+          <Button onClick={handleLeave} className="h-10 md:h-14 px-3 md:px-8 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[10px] flex items-center gap-1.5 shadow-xl shrink-0">
+            <PhoneOff className="h-4 w-4" />
+            <span className="hidden sm:inline">END</span>
+          </Button>
         </div>
-
-        <Button onClick={handleLeave} className="h-12 md:h-14 px-4 md:px-8 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[10px] flex items-center gap-2 shadow-xl ml-2 shrink-0">
-          <PhoneOff className="h-4 w-4" />
-          <span className="hidden sm:inline">LEAVE</span>
-        </Button>
       </footer>
     </div>
   );

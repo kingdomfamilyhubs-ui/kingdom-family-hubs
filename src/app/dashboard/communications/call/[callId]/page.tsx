@@ -14,7 +14,6 @@ import {
   Signal,
   MoreHorizontal,
   Lock,
-  Maximize2,
   Settings
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +23,6 @@ import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebas
 import { collection, query } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { Separator } from "@/components/ui/separator";
 
 export default function ProfessionalCallRoom() {
   const { callId } = useParams();
@@ -123,14 +121,14 @@ export default function ProfessionalCallRoom() {
       </div>
 
       <header className="h-16 md:h-24 px-4 md:px-12 flex items-center justify-between relative z-10 border-b border-white/5 backdrop-blur-md bg-white/5">
-        <div className="flex items-center gap-3 md:gap-6">
-          <div className="bg-primary/20 p-2 md:p-3 rounded-xl md:rounded-2xl border border-primary/30">
+        <div className="flex items-center gap-2 md:gap-6">
+          <div className="bg-primary/20 p-1.5 md:p-3 rounded-xl md:rounded-2xl border border-primary/30">
             <Lock className="h-4 w-4 md:h-6 md:w-6 text-primary" />
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="text-sm md:text-2xl font-black uppercase italic tracking-tighter">Tactical Link</span>
-              <Badge className="bg-red-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 md:px-3">LIVE</Badge>
+              <span className="text-xs md:text-2xl font-black uppercase italic tracking-tighter">Tactical Link</span>
+              <Badge className="bg-red-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-1.5 md:px-3">LIVE</Badge>
             </div>
             <div className="flex items-center gap-2 text-[8px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest">
               <Signal className="h-2.5 w-2.5 text-emerald-500" />
@@ -139,11 +137,9 @@ export default function ProfessionalCallRoom() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="h-9 w-9 md:h-12 md:w-12 rounded-xl text-white/40">
-            <Settings className="h-4 w-4 md:h-5 md:w-5" />
-          </Button>
-        </div>
+        <Button variant="ghost" size="icon" className="h-9 w-9 md:h-12 md:w-12 rounded-xl text-white/40">
+          <Settings className="h-4 w-4 md:h-5 md:w-5" />
+        </Button>
       </header>
 
       <main className="flex-1 relative flex items-center justify-center p-4 md:p-12 overflow-hidden">
@@ -163,13 +159,13 @@ export default function ProfessionalCallRoom() {
               </Avatar>
             )}
             <div className="text-center space-y-1 md:space-y-2 px-4">
-              <h3 className="text-2xl md:text-5xl font-black uppercase italic tracking-tighter truncate max-w-[300px] md:max-w-none">{targetProfile?.fullName || "Recruit"}</h3>
-              <p className="text-primary font-black uppercase tracking-[0.2em] md:tracking-[0.4em] text-[8px] md:text-xs">{targetProfile?.tribe} Tribe Sector</p>
+              <h3 className="text-xl md:text-5xl font-black uppercase italic tracking-tighter truncate max-w-[200px] md:max-w-none">{targetProfile?.fullName || "Recruit"}</h3>
+              <p className="text-primary font-black uppercase tracking-[0.2em] md:tracking-[0.4em] text-[7px] md:text-xs">{targetProfile?.tribe || 'All'} Tribe Sector</p>
             </div>
           </div>
         </div>
 
-        <div className="absolute bottom-10 right-4 md:bottom-20 md:right-20 w-32 md:w-80 aspect-[3/4] rounded-2xl md:rounded-[2.5rem] overflow-hidden border-2 md:border-4 border-white/10 shadow-2xl z-20">
+        <div className="absolute bottom-6 right-4 md:bottom-20 md:right-20 w-24 md:w-80 aspect-[3/4] rounded-2xl md:rounded-[2.5rem] overflow-hidden border-2 md:border-4 border-white/10 shadow-2xl z-20">
           <div className="absolute inset-0 bg-[#0f172a]" />
           <video 
             ref={videoRef} 
@@ -178,55 +174,55 @@ export default function ProfessionalCallRoom() {
           />
           {isVideoOff && (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-800">
-              <Avatar className="h-10 w-10 md:h-20 md:w-20"><AvatarFallback className="bg-primary text-xs md:text-2xl font-black">YOU</AvatarFallback></Avatar>
+              <Avatar className="h-8 w-8 md:h-20 md:w-20"><AvatarFallback className="bg-primary text-[8px] md:text-2xl font-black">YOU</AvatarFallback></Avatar>
             </div>
           )}
         </div>
       </main>
 
-      <footer className="h-24 md:h-32 px-4 md:px-16 flex items-center justify-between relative z-10 bg-gradient-to-t from-black to-transparent">
+      <footer className="h-20 md:h-32 px-3 md:px-16 flex items-center justify-between relative z-10 bg-gradient-to-t from-black to-transparent">
         <div className="hidden lg:flex flex-col leading-none">
           <span className="text-[9px] font-black text-primary uppercase tracking-[0.3em] mb-1">SIGNAL STATUS</span>
           <span className="text-sm font-black uppercase italic">SECURE LINK</span>
         </div>
 
-        <div className="flex-1 md:flex-none flex items-center justify-center gap-2 md:gap-4 p-2 md:p-3 bg-white/5 backdrop-blur-3xl rounded-2xl md:rounded-[2.5rem] border border-white/10 shadow-2xl">
-          <Button 
-            variant="ghost" size="icon" onClick={toggleMute}
-            className={cn("h-12 w-12 md:h-16 md:w-16 rounded-xl md:rounded-[1.5rem] transition-all", isMuted ? "bg-red-500/20 text-red-500" : "bg-white/10 text-white")}
-          >
-            {isMuted ? <MicOff className="h-5 w-5 md:h-6 md:w-6" /> : <Mic className="h-5 w-5 md:h-6 md:w-6" />}
-          </Button>
-          <Button 
-            variant="ghost" size="icon" onClick={toggleVideo} disabled={callType === "AUDIO"}
-            className={cn("h-12 w-12 md:h-16 md:w-16 rounded-xl md:rounded-[1.5rem] transition-all", isVideoOff ? "bg-red-500/20 text-red-500" : "bg-white/10 text-white")}
-          >
-            {isVideoOff ? <VideoOff className="h-5 w-5 md:h-6 md:w-6" /> : <VideoIcon className="h-5 w-5 md:h-6 md:w-6" />}
-          </Button>
+        <div className="flex-1 flex items-center justify-center gap-1 md:gap-4">
+          <div className="flex items-center gap-1 bg-white/5 backdrop-blur-3xl rounded-2xl border border-white/10 p-1">
+            <Button 
+              variant="ghost" size="icon" onClick={toggleMute}
+              className={cn("h-10 w-10 md:h-16 md:w-16 rounded-xl transition-all", isMuted ? "bg-red-500/20 text-red-500" : "bg-white/10 text-white")}
+            >
+              {isMuted ? <MicOff className="h-4 w-4 md:h-6 md:w-6" /> : <Mic className="h-4 w-4 md:h-6 md:w-6" />}
+            </Button>
+            <Button 
+              variant="ghost" size="icon" onClick={toggleVideo} disabled={callType === "AUDIO"}
+              className={cn("h-10 w-10 md:h-16 md:w-16 rounded-xl transition-all", isVideoOff ? "bg-red-500/20 text-red-500" : "bg-white/10 text-white")}
+            >
+              {isVideoOff ? <VideoOff className="h-4 w-4 md:h-6 md:w-6" /> : <VideoIcon className="h-4 w-4 md:h-6 md:w-6" />}
+            </Button>
+          </div>
           
-          <Separator orientation="vertical" className="h-8 md:h-10 bg-white/10 mx-1 md:mx-2" />
-
-          <Button variant="ghost" size="icon" className="h-12 w-12 md:h-16 md:w-16 rounded-xl md:rounded-[1.5rem] bg-white/10">
-            <Monitor className="h-5 w-5 md:h-6 md:w-6" />
-          </Button>
-          <Button variant="ghost" size="icon" className="h-12 w-12 md:h-16 md:w-16 rounded-xl md:rounded-[1.5rem] bg-white/10">
-            <MessageSquare className="h-5 w-5 md:h-6 md:w-6" />
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" className="h-10 w-10 md:h-16 md:w-16 rounded-xl bg-white/10">
+              <Monitor className="h-4 w-4 md:h-6 md:w-6" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-10 w-10 md:h-16 md:w-16 rounded-xl bg-white/10">
+              <MessageSquare className="h-4 w-4 md:h-6 md:w-6" />
+            </Button>
+          </div>
           
           <Button 
             onClick={handleEndCall}
-            className="h-12 md:h-16 px-4 md:px-10 rounded-xl md:rounded-[1.5rem] bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[9px] md:text-xs flex items-center gap-2 shadow-2xl"
+            className="h-10 md:h-16 px-3 md:px-10 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[10px] flex items-center gap-1.5 shadow-2xl shrink-0"
           >
             <PhoneOff className="h-4 w-4 md:h-5 md:w-5" />
             <span className="hidden sm:inline">END</span>
           </Button>
         </div>
 
-        <div className="hidden lg:flex items-center gap-4">
-          <Button variant="ghost" size="icon" className="h-12 w-12 rounded-2xl bg-white/5 text-white/40">
-            <MoreHorizontal className="h-5 w-5" />
-          </Button>
-        </div>
+        <Button variant="ghost" size="icon" className="hidden lg:flex h-12 w-12 rounded-2xl bg-white/5 text-white/40">
+          <MoreHorizontal className="h-5 w-5" />
+        </Button>
       </footer>
     </div>
   );
