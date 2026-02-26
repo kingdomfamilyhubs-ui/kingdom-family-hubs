@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -5,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Users, Globe, Plus, Mail, ExternalLink, Shield, Search, Loader2 } from "lucide-react";
+import { MapPin, Users, Globe, Plus, Mail, ExternalLink, Shield, Search, Loader2, Video, Home } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -22,6 +23,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 const ADMIN_EMAIL = "kingdomfamilyhubs@gmail.com";
 
@@ -39,7 +41,8 @@ export default function HubDirectory() {
     leaderName: "",
     email: "",
     phone: "",
-    meetingInfo: ""
+    offlineMeeting: "",
+    onlineMeetingId: ""
   });
 
   const hubsQuery = useMemoFirebase(() => 
@@ -63,14 +66,14 @@ export default function HubDirectory() {
     addDocumentNonBlocking(collection(firestore, "hubs"), {
       ...newHub,
       membersCount: 1,
-      status: "ESTABLISHING",
+      status: "ACTIVE",
       createdAt: serverTimestamp(),
       creatorId: user.uid
     });
 
     toast({
-      title: "Establishment Signal Sent",
-      description: "Your Hub coordinates have been added to the global grid."
+      title: "Sector Coordinates Established",
+      description: "Tactical Hub coordinates have been added to the global grid."
     });
     setIsAddingHub(false);
     setNewHub({
@@ -80,7 +83,8 @@ export default function HubDirectory() {
       leaderName: "",
       email: "",
       phone: "",
-      meetingInfo: ""
+      offlineMeeting: "",
+      onlineMeetingId: ""
     });
   };
 
@@ -100,7 +104,7 @@ export default function HubDirectory() {
             <Globe className="h-4 w-4" />
             Global Grid
           </div>
-          <h2 className="text-5xl font-black italic uppercase leading-tight text-[#1a202c]">Hub Network</h2>
+          <h2 className="text-5xl font-black italic uppercase leading-none text-slate-900">Hub Network</h2>
           <p className="text-muted-foreground text-xs font-medium leading-relaxed">Strategic neighborhood gatherings for local oversight.</p>
         </div>
         
@@ -108,7 +112,7 @@ export default function HubDirectory() {
           <div className="relative group">
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
             <Input 
-              placeholder="Search by city..." 
+              placeholder="Scan by city..." 
               className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white/50 backdrop-blur-md pl-12 text-sm focus-visible:ring-primary shadow-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -122,7 +126,7 @@ export default function HubDirectory() {
                   <Plus className="h-4 w-4 mr-2" /> Establish Sector
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-lg">
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-lg max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle className="text-3xl font-black uppercase italic">Establish Coordinates</DialogTitle>
                 </DialogHeader>
@@ -140,8 +144,16 @@ export default function HubDirectory() {
                     <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={newHub.country} onChange={(e) => setNewHub({...newHub, country: e.target.value})} required />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Leader Name</Label>
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Commander (Lead)</Label>
                     <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={newHub.leaderName} onChange={(e) => setNewHub({...newHub, leaderName: e.target.value})} required />
+                  </div>
+                  <div className="space-y-2 md:col-span-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Offline Neighborhood Coordinates</Label>
+                    <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[80px]" placeholder="Meeting address and time..." value={newHub.offlineMeeting} onChange={(e) => setNewHub({...newHub, offlineMeeting: e.target.value})} />
+                  </div>
+                  <div className="space-y-2 md:col-span-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Online Signal ID</Label>
+                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="e.g. HUB-ROOM-001" value={newHub.onlineMeetingId} onChange={(e) => setNewHub({...newHub, onlineMeetingId: e.target.value})} />
                   </div>
                   <DialogFooter className="md:col-span-2 pt-4">
                     <Button type="submit" className="w-full h-12 bg-white text-black font-black uppercase rounded-full">Deploy Coordinates</Button>
@@ -161,17 +173,19 @@ export default function HubDirectory() {
       ) : (
         <div className="grid grid-cols-1 gap-6">
           {filteredHubs.map((hub) => (
-            <Card key={hub.id} className="border-none bg-[#0b0e14] text-white shadow-2xl rounded-[2rem] group overflow-hidden relative">
+            <Card key={hub.id} className="border-none bg-[#0b0e14] text-white shadow-2xl rounded-[2rem] group overflow-hidden relative transition-all hover:scale-[1.01]">
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
                 <Shield className="h-64 w-64" />
               </div>
 
               <CardHeader className="flex flex-row items-start justify-between p-8 pb-4 relative z-10">
-                <div className="space-y-2 min-w-0">
-                  <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none pr-4">{hub.name}</CardTitle>
+                <div className="space-y-2 min-w-0 flex-1">
+                  <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none pr-4 break-words">
+                    {hub.name}
+                  </CardTitle>
                   <div className="flex items-center text-slate-400 font-black text-[8px] tracking-[0.2em] uppercase">
                     <MapPin className="h-3 w-3 mr-2 text-primary shrink-0" />
-                    <span>{hub.city}, {hub.country}</span>
+                    <span className="truncate">{hub.city}, {hub.country}</span>
                   </div>
                 </div>
                 <Badge className={hub.status === "ACTIVE" ? "bg-primary text-white border-none px-3 py-1 font-black text-[8px] uppercase shrink-0" : "bg-white/10 text-slate-400 border-none px-3 py-1 font-black text-[8px] uppercase shrink-0"}>
@@ -181,17 +195,28 @@ export default function HubDirectory() {
 
               <CardContent className="px-8 pb-8 space-y-6 relative z-10">
                 <div className="grid grid-cols-2 gap-4 border-t border-white/5 pt-4">
-                  <div className="space-y-1">
+                  <div className="space-y-1 min-w-0">
                     <span className="text-[8px] text-slate-500 block uppercase font-black">Commander</span>
                     <span className="text-sm font-bold text-white uppercase italic truncate block">{hub.leaderName}</span>
                   </div>
-                  <div className="space-y-1">
+                  <div className="space-y-1 text-right">
                     <span className="text-[8px] text-slate-500 block uppercase font-black">Force</span>
                     <span className="text-sm font-bold text-white uppercase italic">{hub.membersCount || 1} Citizens</span>
                   </div>
                 </div>
+
+                <div className="flex flex-col gap-2 pt-2">
+                  <div className="flex items-center gap-3 text-[9px] font-bold text-slate-400 uppercase">
+                    <Home className="h-3.5 w-3.5 text-primary" />
+                    <span className="truncate">Offline Gathering Active</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-[9px] font-bold text-slate-400 uppercase">
+                    <Video className="h-3.5 w-3.5 text-primary" />
+                    <span className="truncate">Live Visual Signal Ready</span>
+                  </div>
+                </div>
                 
-                <div className="flex gap-3">
+                <div className="flex gap-3 pt-2">
                   <Button variant="ghost" className="flex-1 h-11 rounded-xl bg-white/5 text-white hover:bg-white/10 font-black uppercase text-[9px]" onClick={() => handleSignal(hub.email)}>
                     <Mail className="h-4 w-4 mr-2 text-primary" /> Signal
                   </Button>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
@@ -19,7 +20,8 @@ import {
   Anchor,
   Globe,
   QrCode,
-  ScanLine
+  ScanLine,
+  BadgeCheck
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc } from "@/firebase";
@@ -192,7 +194,9 @@ export default function ProfilePage() {
                 <CardTitle className="text-lg font-black uppercase italic leading-none text-white">Kingdom Hub</CardTitle>
               </div>
               <div className="flex flex-col items-end">
-                 <Badge className="bg-primary/20 text-primary border-primary/20 font-black text-[7px] px-2 py-0.5 uppercase tracking-widest mb-1">Active</Badge>
+                 <Badge className="bg-primary/20 text-primary border-primary/20 font-black text-[7px] px-2 py-0.5 uppercase tracking-widest mb-1 flex items-center gap-1">
+                   <BadgeCheck className="h-2 w-2" /> Verified
+                 </Badge>
                  <span className="text-[8px] font-black text-slate-500 font-mono">{citizenId}</span>
               </div>
             </CardHeader>
@@ -200,7 +204,7 @@ export default function ProfilePage() {
             <CardContent className="p-6 space-y-6 relative z-10">
               <div className="flex flex-col items-center text-center space-y-4">
                 <div className="relative cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                  <Avatar className="h-32 w-32 rounded-2xl ring-4 ring-white/5 shadow-2xl">
+                  <Avatar className="h-32 w-32 rounded-2xl ring-4 ring-white/5 shadow-2xl overflow-hidden">
                     <AvatarImage src={profilePhoto} className="object-cover" />
                     <AvatarFallback className="bg-primary text-white text-3xl font-black">{displayName[0]}</AvatarFallback>
                   </Avatar>
@@ -218,11 +222,11 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="w-full grid grid-cols-2 gap-2 border-t border-white/5 pt-6">
-                  <div className="text-left space-y-0.5">
+                  <div className="text-left space-y-0.5 min-w-0">
                     <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest block">Clearance</span>
-                    <p className="text-[9px] font-bold text-white uppercase">{profile?.roleId || "Member"}</p>
+                    <p className="text-[9px] font-bold text-white uppercase truncate">{profile?.roleId || "Member"}</p>
                   </div>
-                  <div className="text-right space-y-0.5">
+                  <div className="text-right space-y-0.5 min-w-0">
                     <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest block">Sector</span>
                     <p className="text-[9px] font-bold text-white uppercase truncate">{profile?.hubId || "Global"}</p>
                   </div>
@@ -230,7 +234,7 @@ export default function ProfilePage() {
 
                 {/* QR CODE SECTION */}
                 <div className="pt-4 border-t border-white/5 w-full flex flex-col items-center gap-3">
-                  <div className="p-3 bg-white rounded-2xl shadow-inner">
+                  <div className="p-3 bg-white rounded-2xl shadow-inner group-hover:scale-105 transition-transform duration-500">
                     <QrCode className="h-16 w-16 text-black" strokeWidth={1.5} />
                   </div>
                   <div className="flex items-center gap-2 text-[7px] font-black text-slate-500 uppercase tracking-widest animate-pulse">
@@ -248,11 +252,11 @@ export default function ProfilePage() {
           <div className="space-y-2">
             <Dialog open={isEditing} onOpenChange={setIsEditing}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="w-full justify-start h-12 rounded-xl font-bold text-xs bg-slate-50 border-none">
-                  <Edit3 className="h-4 w-4 mr-3 text-primary" /> Edit Dossier
+                <Button variant="outline" className="w-full justify-start h-12 rounded-xl font-bold text-xs bg-slate-50 border-none group">
+                  <Edit3 className="h-4 w-4 mr-3 text-primary transition-transform group-hover:rotate-12" /> Edit Dossier
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2rem] bg-slate-900 text-white border-none p-8 max-w-[90vw]">
+              <DialogContent className="rounded-[2.5rem] bg-slate-900 text-white border-none p-8 max-w-[90vw]">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-black uppercase italic">Update Dossier</DialogTitle>
                 </DialogHeader>
@@ -262,7 +266,7 @@ export default function ProfilePage() {
                     <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={editForm.fullName} onChange={(e) => setEditForm({...editForm, fullName: e.target.value})} required />
                   </div>
                   <div className="space-y-2">
-                    <Label className="uppercase text-[10px] font-black text-slate-500">Tribe</Label>
+                    <Label className="uppercase text-[10px] font-black text-slate-500">Tribe Alignment</Label>
                     <Select onValueChange={(v) => setEditForm({...editForm, tribe: v})} defaultValue={editForm.tribe}>
                       <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white">
                         <SelectValue placeholder="Select Tribe" />
@@ -272,19 +276,19 @@ export default function ProfilePage() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <Button type="submit" className="w-full h-12 bg-white text-black font-black uppercase rounded-full text-xs">
-                    Synchronize
+                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px] shadow-2xl">
+                    Synchronize Coordinates
                   </Button>
                 </form>
               </DialogContent>
             </Dialog>
-            <Button asChild variant="ghost" className="w-full justify-start h-12 rounded-xl font-bold text-xs">
+            <Button asChild variant="ghost" className="w-full justify-start h-12 rounded-xl font-bold text-xs group">
               <Link href="/dashboard/giving" className="flex items-center">
-                <Wallet className="h-4 w-4 mr-3 text-primary" /> Stewardship
+                <Wallet className="h-4 w-4 mr-3 text-primary transition-transform group-hover:scale-110" /> Stewardship
               </Link>
             </Button>
-            <Button variant="ghost" onClick={handleLogout} className="w-full justify-start h-12 rounded-xl text-red-600 font-bold text-xs">
-              <LogOut className="h-4 w-4 mr-3" /> Terminate Link
+            <Button variant="ghost" onClick={handleLogout} className="w-full justify-start h-12 rounded-xl text-red-600 font-bold text-xs group">
+              <LogOut className="h-4 w-4 mr-3 transition-transform group-hover:translate-x-1" /> Terminate Link
             </Button>
           </div>
         </Card>

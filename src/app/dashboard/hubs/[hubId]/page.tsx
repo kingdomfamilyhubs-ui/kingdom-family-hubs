@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -18,7 +19,10 @@ import {
   ArrowRight,
   Info,
   Globe,
-  Loader2
+  Loader2,
+  Video,
+  Home,
+  Map
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -79,6 +83,14 @@ export default function HubSectorDashboard() {
     }
   };
 
+  const handleJoinLive = () => {
+    if (hub.onlineMeetingId) {
+      router.push(`/dashboard/meetings/${hub.onlineMeetingId}`);
+    } else {
+      toast({ title: "Signal Offline", description: "This sector has not deployed a live signal ID." });
+    }
+  };
+
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
       <header className="flex items-center justify-between">
@@ -90,7 +102,7 @@ export default function HubSectorDashboard() {
         </Badge>
       </header>
 
-      <div className="relative rounded-3xl overflow-hidden bg-slate-900 text-white p-8 shadow-2xl">
+      <div className="relative rounded-[2rem] overflow-hidden bg-slate-900 text-white p-8 shadow-2xl">
         <div className="absolute top-0 right-0 p-8 opacity-5">
           <Shield className="h-40 w-40" />
         </div>
@@ -99,7 +111,7 @@ export default function HubSectorDashboard() {
             <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px]">
               <Globe className="h-3.5 w-3.5" /> Sector Briefing
             </div>
-            <h1 className="text-3xl font-black italic uppercase leading-none break-words">{hub.name}</h1>
+            <h1 className="text-3xl md:text-4xl font-black italic uppercase leading-none break-words">{hub.name}</h1>
             <div className="flex flex-wrap gap-2 text-slate-400 font-bold uppercase text-[8px]">
               <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><MapPin className="h-3 w-3 text-primary" /> {hub.city}</span>
               <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><Users className="h-3 w-3 text-primary" /> {members?.length || hub.membersCount || 1} Citizens</span>
@@ -119,53 +131,92 @@ export default function HubSectorDashboard() {
         </div>
       </div>
 
-      <div className="space-y-8">
-        <div className="space-y-4">
-          <h3 className="text-lg font-black uppercase italic flex items-center gap-2">
-            <Radio className="h-4 w-4 text-primary" /> Information
-          </h3>
-          <Card className="rounded-3xl border-none bg-slate-50 p-6 shadow-sm">
-            <p className="text-slate-600 leading-relaxed font-medium text-sm italic break-words">
-              "{hub.meetingInfo || "Coordinates available upon verification."}"
-            </p>
-            <div className="pt-3 border-t border-slate-200 mt-3">
-              <p className="text-[9px] font-black uppercase text-slate-400">Lead: {hub.leaderName}</p>
-            </div>
-          </Card>
-        </div>
+      <div className="grid grid-cols-1 gap-6">
+        {/* OFFLINE MEETING CARD */}
+        <Card className="rounded-[2rem] border-none bg-white shadow-xl p-8 space-y-6 overflow-hidden relative">
+          <div className="absolute -right-4 -top-4 opacity-5 pointer-events-none">
+            <Home className="h-24 w-24" />
+          </div>
+          <div className="space-y-2 relative z-10">
+            <h3 className="text-xl font-black uppercase italic flex items-center gap-2 text-slate-900">
+              <MapPin className="h-5 w-5 text-primary" />
+              Neighborhood Gathering
+            </h3>
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Offline Personal Presence</p>
+          </div>
+          <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 italic text-sm text-slate-600 leading-relaxed font-medium break-words">
+            "{hub.offlineMeeting || "Local coordinates will be dispatched upon member verification."}"
+          </div>
+          <div className="pt-2 border-t border-slate-100">
+            <p className="text-[10px] font-black uppercase text-slate-400">Lead: {hub.leaderName}</p>
+          </div>
+        </Card>
 
-        <div className="space-y-4">
-          <h3 className="text-lg font-black uppercase italic flex items-center gap-2">
-            <Users className="h-4 w-4 text-primary" /> Roster
-          </h3>
-          <Card className="rounded-3xl border-none bg-white shadow-sm border border-slate-100 p-4">
-            {membersLoading ? (
-              <div className="text-center py-8 opacity-30">
-                <Loader2 className="h-5 w-5 animate-spin mx-auto" />
-              </div>
-            ) : (members && members.length > 0) ? (
-              <div className="space-y-3">
-                {members.map((member) => (
-                  <div key={member.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50/50">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Avatar className="h-10 w-10 shadow-sm shrink-0">
-                        <AvatarImage src={member.photoURL} className="object-cover" />
-                        <AvatarFallback className="bg-primary text-white font-bold text-[10px]">{member.fullName?.[0]}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-black uppercase italic leading-none truncate">{member.fullName}</span>
-                        <span className="text-[8px] font-black text-slate-400 uppercase mt-1">{member.tribe} Tribe</span>
-                      </div>
+        {/* ONLINE MEETING CARD */}
+        <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 space-y-6 overflow-hidden relative">
+          <div className="absolute -right-4 -top-4 opacity-10 pointer-events-none">
+            <Video className="h-24 w-24" />
+          </div>
+          <div className="space-y-2 relative z-10">
+            <h3 className="text-xl font-black uppercase italic flex items-center gap-2 text-white">
+              <Radio className="h-5 w-5 text-primary animate-pulse" />
+              Live Visual Signal
+            </h3>
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Global Coordination Channel</p>
+          </div>
+          <div className="bg-white/5 p-6 rounded-2xl border border-white/5 text-sm text-slate-300 leading-relaxed font-medium">
+            <div className="flex items-center gap-3 mb-2">
+              <Badge className="bg-primary text-white text-[8px] font-black uppercase">Encrypted Feed</Badge>
+              <span className="text-[9px] font-bold text-slate-500 uppercase">Signal Stability: 100%</span>
+            </div>
+            Access real-time visual briefing and coordination with sector citizens.
+          </div>
+          <Button 
+            onClick={handleJoinLive}
+            className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-transform active:scale-95"
+          >
+            <Video className="h-4 w-4 mr-2" />
+            Join Live Signal
+          </Button>
+        </Card>
+      </div>
+
+      <div className="space-y-4 pt-4">
+        <h3 className="text-lg font-black uppercase italic flex items-center gap-2 px-2">
+          <Users className="h-4 w-4 text-primary" /> Roster
+        </h3>
+        <Card className="rounded-[2rem] border-none bg-white shadow-sm border border-slate-100 p-4">
+          {membersLoading ? (
+            <div className="text-center py-8 opacity-30">
+              <Loader2 className="h-5 w-5 animate-spin mx-auto" />
+            </div>
+          ) : (members && members.length > 0) ? (
+            <div className="space-y-3">
+              {members.map((member) => (
+                <div key={member.id} className="flex items-center justify-between p-4 rounded-2xl bg-slate-50/50 group hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <Avatar className="h-12 w-12 shadow-sm shrink-0 border-2 border-white ring-1 ring-slate-200">
+                      <AvatarImage src={member.photoURL} className="object-cover" />
+                      <AvatarFallback className="bg-primary text-white font-bold text-xs">{member.fullName?.[0]}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-sm font-black uppercase italic leading-none truncate">{member.fullName}</span>
+                      <span className="text-[9px] font-black text-slate-400 uppercase mt-1.5">{member.tribe} Tribe</span>
                     </div>
-                    {member.fullName === hub.leaderName && <Badge className="bg-primary text-white text-[7px] uppercase font-black ml-2">Lead</Badge>}
                   </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-center py-10 text-[9px] font-black uppercase text-slate-400">Scanning local grid...</p>
-            )}
-          </Card>
-        </div>
+                  {member.fullName === hub.leaderName && (
+                    <Badge className="bg-primary text-white text-[7px] uppercase font-black ml-2 px-2 py-0.5">Commander</Badge>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16">
+              <Users className="h-8 w-8 mx-auto text-slate-200 mb-3" />
+              <p className="text-[9px] font-black uppercase text-slate-400 tracking-[0.2em]">Scanning local grid...</p>
+            </div>
+          )}
+        </Card>
       </div>
     </div>
   );
