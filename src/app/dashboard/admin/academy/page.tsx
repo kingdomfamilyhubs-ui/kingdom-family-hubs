@@ -44,6 +44,7 @@ interface QuizQuestion {
 
 /**
  * Tactical preview component for displaying lessons directly on course cards.
+ * Optimized for professional mobile scrolling.
  */
 function CourseLessonsPreview({ courseId, firestore }: { courseId: string, firestore: any }) {
   const lessonsQuery = useMemoFirebase(() => 
@@ -52,9 +53,10 @@ function CourseLessonsPreview({ courseId, firestore }: { courseId: string, fires
   );
   const { data: rawLessons, isLoading } = useCollection(lessonsQuery);
 
-  if (isLoading) return <div className="h-32 flex items-center justify-center opacity-20"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
+  if (isLoading) return <div className="h-40 flex items-center justify-center opacity-20"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
+  
   if (!rawLessons || rawLessons.length === 0) return (
-    <div className="h-32 flex items-center justify-center text-[8px] font-black uppercase text-slate-600 italic border border-dashed border-white/5 rounded-2xl">
+    <div className="h-40 flex items-center justify-center text-[8px] font-black uppercase text-slate-600 italic border border-dashed border-white/5 rounded-[1.5rem] mt-4">
       No protocols dispatched
     </div>
   );
@@ -62,20 +64,20 @@ function CourseLessonsPreview({ courseId, firestore }: { courseId: string, fires
   const lessons = [...rawLessons].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
   return (
-    <div className="space-y-2 mt-4">
+    <div className="space-y-3 mt-6">
       <div className="flex items-center justify-between px-1">
-        <span className="text-[8px] font-black uppercase tracking-widest text-slate-500">Protocol Roster</span>
-        <span className="text-[8px] font-black text-primary">{lessons.length} Modules</span>
+        <span className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-500">Protocol Roster</span>
+        <span className="text-[8px] font-black text-primary px-2 py-0.5 bg-primary/10 rounded-full">{lessons.length} Modules</span>
       </div>
-      <ScrollArea className="h-32 pr-2 border-t border-white/5 pt-3">
-        <div className="space-y-2">
-          {lessons.map((l) => (
-            <div key={l.id} className="p-3 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors">
+      <ScrollArea className="h-40 pr-2 border-t border-white/5 pt-4">
+        <div className="space-y-2 pb-2">
+          {lessons.map((l, idx) => (
+            <div key={l.id} className="p-4 rounded-[1.2rem] bg-white/[0.03] border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors">
               <div className="flex flex-col min-w-0 pr-4">
                 <span className="text-[10px] font-black uppercase italic truncate text-white/80">{l.title}</span>
-                <span className="text-[7px] font-bold uppercase text-slate-500">Order {l.order} {l.hasQuiz && "• QUIZ"}</span>
+                <span className="text-[7px] font-bold uppercase text-slate-500 mt-0.5">Order {l.order || idx + 1} {l.hasQuiz && "• QUIZ"}</span>
               </div>
-              <Badge className="bg-primary/20 text-primary border-none text-[6px] font-black h-4 shrink-0">{l.duration}</Badge>
+              <Badge className="bg-primary/20 text-primary border-none text-[6px] font-black h-4 shrink-0 px-1.5">{l.duration}</Badge>
             </div>
           ))}
         </div>
@@ -258,7 +260,7 @@ export default function AdminAcademyManager() {
                   Establish New Module
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-black uppercase italic">New Course Dispatch</DialogTitle>
                 </DialogHeader>
@@ -276,9 +278,9 @@ export default function AdminAcademyManager() {
               </DialogContent>
             </Dialog>
 
-            <div className="grid grid-cols-1 gap-6">
+            <div className="grid grid-cols-1 gap-8">
               {courses?.map((course) => (
-                <Card key={course.id} className="group overflow-hidden border-none shadow-xl bg-[#0b0e14] text-white rounded-[2rem] flex flex-col transition-all hover:scale-[1.01]">
+                <Card key={course.id} className="group overflow-hidden border-none shadow-xl bg-[#0b0e14] text-white rounded-[2.5rem] flex flex-col transition-all hover:scale-[1.01]">
                   <CardHeader className="p-8 pb-4">
                     <div className="flex justify-between items-start mb-2">
                       <Badge className="bg-primary text-white uppercase font-black text-[8px] px-2 py-0.5">{course.level}</Badge>
@@ -289,19 +291,20 @@ export default function AdminAcademyManager() {
                     <CardTitle className="text-xl font-black uppercase italic leading-tight truncate">{course.title}</CardTitle>
                   </CardHeader>
                   <CardContent className="px-8 pb-8 flex flex-col gap-6">
+                    {/* SCROLLABLE ADMIN PREVIEW */}
                     <CourseLessonsPreview courseId={course.id} firestore={firestore} />
 
-                    <div className="grid grid-cols-2 gap-3 pt-4 border-t border-white/5">
+                    <div className="grid grid-cols-2 gap-3 pt-6 border-t border-white/5">
                       <Button 
                         variant="outline" 
-                        className="bg-white/5 text-white border-white/10 rounded-xl h-11 font-bold uppercase text-[9px] hover:bg-white/10 transition-colors" 
+                        className="bg-white/5 text-white border-white/10 rounded-2xl h-12 font-bold uppercase text-[9px] hover:bg-white/10 transition-colors" 
                         onClick={() => { setSelectedCourse(course); setIsManagingSections(true); }}
                       >
                         <Layers className="h-3.5 w-3.5 mr-2 text-primary" />
                         Sections
                       </Button>
                       <Button 
-                        className="bg-white text-black rounded-xl h-11 font-black uppercase text-[9px] hover:bg-slate-100 transition-colors" 
+                        className="bg-white text-black rounded-2xl h-12 font-black uppercase text-[9px] hover:bg-slate-100 transition-colors" 
                         onClick={() => { setSelectedCourse(course); setIsManagingLessons(true); }}
                       >
                         <BookOpen className="h-3.5 w-3.5 mr-2" />
@@ -376,7 +379,7 @@ export default function AdminAcademyManager() {
         </DialogContent>
       </Dialog>
 
-      {/* LESSON PROTOCOL LIST - HIGH FIDELITY MOBILE OPTIMIZED (MATCHES SCREENSHOT) */}
+      {/* LESSON PROTOCOL LIST - SCROLLABLE DIALOG OPTIMIZATION */}
       <Dialog open={isManagingLessons} onOpenChange={setIsManagingLessons}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] max-h-[90vh] flex flex-col overflow-hidden">
           <DialogHeader className="mb-6">
@@ -384,7 +387,6 @@ export default function AdminAcademyManager() {
           </DialogHeader>
           
           <div className="flex flex-col gap-8 flex-1 min-h-0">
-            {/* STICKY TOP BUTTON */}
             <Button 
               onClick={() => { 
                 setSelectedLesson(null); 
@@ -405,7 +407,6 @@ export default function AdminAcademyManager() {
               Dispatch New Lesson
             </Button>
             
-            {/* SCROLLABLE LESSON LIST */}
             <ScrollArea className="flex-1 pr-4 -mr-4">
               <div className="space-y-4 pb-10">
                 {currentLessons?.map((lesson) => (
