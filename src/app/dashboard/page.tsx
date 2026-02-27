@@ -7,10 +7,38 @@ import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageSquare, Share2, Image as ImageIcon, Send, ShieldCheck, Shield, X, Loader2, Link2, MessageCircle, Facebook } from "lucide-react";
+import { 
+  Heart, 
+  MessageSquare, 
+  Share2, 
+  Image as ImageIcon, 
+  Video as VideoIcon,
+  Send, 
+  ShieldCheck, 
+  Shield, 
+  X, 
+  Loader2, 
+  Link2, 
+  MessageCircle, 
+  Facebook,
+  Edit3,
+  Trash2,
+  MoreVertical,
+  CheckCircle2
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
-import { collection, doc, query, orderBy, serverTimestamp, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { 
+  collection, 
+  doc, 
+  query, 
+  orderBy, 
+  serverTimestamp, 
+  updateDoc, 
+  arrayUnion, 
+  arrayRemove,
+  deleteDoc
+} from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -22,16 +50,48 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
+  return false;
+};
 
 export default function CommunityFeed() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
+  
   const [newPostContent, setNewPostContent] = useState("");
-  const [attachedImage, setAttachedImage] = useState<string | null>(null);
+  const [attachedMedia, setAttachedMedia] = useState<{ url: string, type: 'IMAGE' | 'VIDEO' } | null>(null);
   const [activeBriefingId, setActiveBriefingId] = useState<string | null>(null);
   const [briefingText, setBriefingText] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Editing state
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [editingContent, setEditingContent] = useState("");
+  
+  // Deletion state
+  const [postToDelete, setPostToDelete] = useState<string | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const profileRef = useMemoFirebase(() => 
@@ -40,53 +100,93 @@ export default function CommunityFeed() {
   );
   const { data: profile } = useDoc(profileRef);
 
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || checkIsAdmin(profile?.email, profile?.phoneNumber);
+
   const postsQuery = useMemoFirebase(() => 
     query(collection(firestore, "posts"), orderBy("createdAt", "desc")), 
     [firestore]
   );
   const { data: posts, isLoading: postsLoading } = useCollection(postsQuery);
 
-  const handleImageAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const isVideo = file.type.startsWith('video/');
+    const isImage = file.type.startsWith('image/');
+
+    if (!isVideo && !isImage) {
+      toast({ variant: "destructive", title: "Format Error", description: "Only images and videos are supported." });
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (event) => {
-      setAttachedImage(event.target?.result as string);
+      setAttachedMedia({
+        url: event.target?.result as string,
+        type: isVideo ? 'VIDEO' : 'IMAGE'
+      });
     };
     reader.readAsDataURL(file);
   };
 
-  const submitPost = (content?: string, media?: string | null) => {
-    const finalContent = content ?? newPostContent;
-    const finalMedia = media ?? attachedImage;
-
-    if (!finalContent.trim() && !finalMedia) return;
+  const submitPost = async () => {
+    if (!newPostContent.trim() && !attachedMedia) return;
     if (!user) return;
 
+    setIsSubmitting(true);
     const authorName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
     const authorPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
     
     const postData = {
       userId: user.uid,
       author: authorName,
-      role: profile?.roleId || (user?.email === "kingdomfamilyhubs@gmail.com" ? "High Command" : "Citizen"),
+      role: profile?.roleId || (isAdmin ? "High Command" : "Citizen"),
       avatar: authorPhoto,
-      content: finalContent,
+      content: newPostContent,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-      mediaUrl: finalMedia || null,
+      mediaUrl: attachedMedia?.type === 'IMAGE' ? attachedMedia.url : null,
+      videoUrl: attachedMedia?.type === 'VIDEO' ? attachedMedia.url : null,
       verifiedBy: [],
       briefs: []
     };
 
-    addDocumentNonBlocking(collection(firestore, "posts"), postData);
-    
-    if (!content) {
+    try {
+      await addDocumentNonBlocking(collection(firestore, "posts"), postData);
       setNewPostContent("");
-      setAttachedImage(null);
+      setAttachedMedia(null);
+      toast({ title: "Intelligence Dispatched" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Transmission Failed" });
+    } finally {
+      setIsSubmitting(false);
     }
-    toast({ title: "Intelligence Dispatched" });
+  };
+
+  const handleUpdatePost = async () => {
+    if (!editingPostId || !editingContent.trim()) return;
+    try {
+      await updateDoc(doc(firestore, "posts", editingPostId), {
+        content: editingContent,
+        updatedAt: serverTimestamp()
+      });
+      setEditingPostId(null);
+      toast({ title: "Intelligence Corrected" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Update Failed" });
+    }
+  };
+
+  const handleDeletePost = async () => {
+    if (!postToDelete) return;
+    try {
+      await deleteDoc(doc(firestore, "posts", postToDelete));
+      setPostToDelete(null);
+      toast({ title: "Signal Terminated" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Deletion Failed" });
+    }
   };
 
   const handleVerifyPost = async (postId: string, verifiedBy: string[]) => {
@@ -126,34 +226,6 @@ export default function CommunityFeed() {
     }
   };
 
-  const handleShareToTimeline = (post: any) => {
-    submitPost(`Shared from ${post.author}:\n\n${post.content}`, post.mediaUrl);
-    toast({ title: "Shared to Timeline" });
-  };
-
-  const handleCopyLink = async (postId: string) => {
-    const url = `${window.location.origin}/dashboard/post/${postId}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      toast({ title: "Link Copied" });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Copy Failed" });
-    }
-  };
-
-  const shareExternally = (platform: 'whatsapp' | 'facebook', post: any) => {
-    const text = `Kingdom Hub Intel from ${post.author}:\n\n${post.content}`;
-    const url = encodeURIComponent(`${window.location.origin}/dashboard/post/${post.id}`);
-    
-    let shareUrl = '';
-    if (platform === 'whatsapp') {
-      shareUrl = `https://wa.me/?text=${encodeURIComponent(text + '\n\n' + window.location.origin)}`;
-    } else {
-      shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
-    }
-    window.open(shareUrl, '_blank');
-  };
-
   const formatPostDate = (date: any) => {
     if (!date) return "Syncing...";
     try {
@@ -176,9 +248,10 @@ export default function CommunityFeed() {
           The Network
         </div>
         <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Citizen Feed</h2>
-        <p className="text-muted-foreground font-medium text-xs">Global intelligence updates.</p>
+        <p className="text-muted-foreground font-medium text-xs">Global intelligence and multi-media updates.</p>
       </header>
 
+      {/* DISPATCH TERMINAL */}
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
           <Shield className="h-48 w-48" />
@@ -191,33 +264,39 @@ export default function CommunityFeed() {
             </Avatar>
             <div className="flex-1 space-y-4 min-w-0">
               <Textarea 
-                placeholder="Share tactical report..." 
+                placeholder="Share tactical report (Images/Video)..." 
                 className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-0 text-base placeholder:text-slate-500 text-white rounded-2xl p-4"
                 value={newPostContent}
                 onChange={(e) => setNewPostContent(e.target.value)}
               />
               
-              {attachedImage && (
-                <div className="relative rounded-2xl overflow-hidden border border-white/10 aspect-video">
-                  <img src={attachedImage} className="w-full h-full object-cover" alt="Preview" />
-                  <button onClick={() => setAttachedImage(null)} className="absolute top-3 right-3 p-1.5 bg-black/60 rounded-full">
+              {attachedMedia && (
+                <div className="relative rounded-2xl overflow-hidden border border-white/10 aspect-video bg-black/20">
+                  {attachedMedia.type === 'IMAGE' ? (
+                    <img src={attachedMedia.url} className="w-full h-full object-cover" alt="Preview" />
+                  ) : (
+                    <video src={attachedMedia.url} className="w-full h-full object-cover" controls />
+                  )}
+                  <button onClick={() => setAttachedMedia(null)} className="absolute top-3 right-3 p-1.5 bg-black/60 rounded-full z-20">
                     <X className="h-3.5 w-3.5 text-white" />
                   </button>
                 </div>
               )}
 
               <div className="flex justify-between items-center pt-4 border-t border-white/10">
-                <input type="file" ref={fileInputRef} onChange={handleImageAttach} className="hidden" accept="image/*" />
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="text-slate-400 hover:text-white rounded-full px-4 font-bold uppercase text-[9px]"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <ImageIcon className="h-3.5 w-3.5 mr-2" /> Attach
-                </Button>
-                <Button onClick={() => submitPost()} disabled={!newPostContent.trim() && !attachedImage} className="bg-white text-black px-6 rounded-full font-black uppercase text-[10px] h-11">
-                  <Send className="h-3.5 w-3.5 mr-2" /> Post
+                <input type="file" ref={fileInputRef} onChange={handleFileAttach} className="hidden" accept="image/*,video/*" />
+                <div className="flex gap-2">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-slate-400 hover:text-white rounded-full px-4 font-bold uppercase text-[9px]"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <ImageIcon className="h-3.5 w-3.5 mr-2" /> Media
+                  </Button>
+                </div>
+                <Button onClick={submitPost} disabled={isSubmitting || (!newPostContent.trim() && !attachedMedia)} className="bg-white text-black px-6 rounded-full font-black uppercase text-[10px] h-11">
+                  {isSubmitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><Send className="h-3.5 w-3.5 mr-2" /> Dispatch</>}
                 </Button>
               </div>
             </div>
@@ -225,6 +304,7 @@ export default function CommunityFeed() {
         </CardContent>
       </Card>
 
+      {/* INTELLIGENCE GRID */}
       <div className="space-y-6">
         {postsLoading ? (
           <div className="flex flex-col items-center justify-center py-20">
@@ -233,6 +313,9 @@ export default function CommunityFeed() {
           </div>
         ) : (posts || []).map((post) => {
           const isVerified = post.verifiedBy?.includes(user?.uid);
+          const isOwner = user?.uid === post.userId;
+          const canManage = isOwner || isAdmin;
+
           return (
             <Card key={post.id} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl">
               <CardHeader className="flex flex-row items-center gap-4 p-6 pb-2">
@@ -247,14 +330,56 @@ export default function CommunityFeed() {
                   </div>
                   <span className="text-[9px] font-black text-slate-500 uppercase mt-1">{formatPostDate(post.createdAt)}</span>
                 </div>
+                
+                {canManage && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="text-slate-500 hover:text-white rounded-full">
+                        <MoreVertical className="h-5 w-5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48 bg-[#0b0e14] border-white/10 text-white rounded-2xl">
+                      {isOwner && (
+                        <DropdownMenuItem onClick={() => { setEditingPostId(post.id); setEditingContent(post.content); }} className="focus:bg-white/10 cursor-pointer">
+                          <Edit3 className="h-4 w-4 mr-2 text-primary" /> Edit Report
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer">
+                        <Trash2 className="h-4 w-4 mr-2" /> Terminate Signal
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
               </CardHeader>
+
               <CardContent className="px-6 py-4">
-                <p className="text-sm md:text-base text-slate-300 leading-relaxed whitespace-pre-wrap font-medium break-words">
-                  {post.content}
-                </p>
+                {editingPostId === post.id ? (
+                  <div className="space-y-4 animate-in slide-in-from-top-2">
+                    <Textarea 
+                      className="bg-white/5 border-white/10 text-white rounded-xl min-h-[100px]"
+                      value={editingContent}
+                      onChange={(e) => setEditingContent(e.target.value)}
+                    />
+                    <div className="flex gap-2">
+                      <Button onClick={handleUpdatePost} className="bg-primary text-white text-[10px] h-9 px-4 rounded-full">Sync Changes</Button>
+                      <Button onClick={() => setEditingPostId(null)} variant="ghost" className="text-[10px] h-9 px-4 rounded-full text-slate-400">Cancel</Button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm md:text-base text-slate-300 leading-relaxed whitespace-pre-wrap font-medium break-words">
+                    {post.content}
+                  </p>
+                )}
+
                 {post.mediaUrl && (
-                  <div className="mt-6 rounded-2xl overflow-hidden border border-white/5 relative">
-                    <img src={post.mediaUrl} alt="Report content" className="w-full object-cover max-h-[400px]" />
+                  <div className="mt-6 rounded-2xl overflow-hidden border border-white/5 relative bg-black/20">
+                    <img src={post.mediaUrl} alt="Report content" className="w-full object-cover max-h-[500px]" />
+                  </div>
+                )}
+
+                {post.videoUrl && (
+                  <div className="mt-6 rounded-2xl overflow-hidden border border-white/5 relative bg-black/20 aspect-video">
+                    <video src={post.videoUrl} className="w-full h-full object-cover" controls />
                   </div>
                 )}
 
@@ -272,6 +397,7 @@ export default function CommunityFeed() {
                   </div>
                 )}
               </CardContent>
+
               <CardFooter className="px-6 py-6 border-t border-white/5 flex flex-col gap-4">
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-2">
@@ -303,22 +429,12 @@ export default function CommunityFeed() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56 rounded-2xl bg-[#0b0e14] text-white border-white/10 p-2 shadow-2xl">
                       <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-500 px-3 py-3">Broadcast Intel</DropdownMenuLabel>
-                      <DropdownMenuItem onClick={() => handleShareToTimeline(post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
-                        <Share2 className="h-4 w-4 text-primary" /> Share to Timeline
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => router.push('/dashboard/communications')} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
+                      <DropdownMenuItem onClick={() => router.push('/dashboard/communications')} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/10 cursor-pointer">
                         <Send className="h-4 w-4 text-primary" /> Send to Inbox
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className="bg-white/5 mx-2" />
-                      <DropdownMenuItem onClick={() => shareExternally('whatsapp', post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
+                      <DropdownMenuItem onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(post.content + '\n\nShared via Kingdom Hub')}`, '_blank')} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/10 cursor-pointer">
                         <MessageCircle className="h-4 w-4 text-emerald-500" /> WhatsApp
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => shareExternally('facebook', post)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
-                        <Facebook className="h-4 w-4 text-blue-500" /> Facebook
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator className="bg-white/5 mx-2" />
-                      <DropdownMenuItem onClick={() => handleCopyLink(post.id)} className="rounded-xl h-11 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
-                        <Link2 className="h-4 w-4 text-slate-400" /> Copy Specific Link
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -342,6 +458,22 @@ export default function CommunityFeed() {
           );
         })}
       </div>
+
+      {/* DELETE CONFIRMATION */}
+      <AlertDialog open={!!postToDelete} onOpenChange={(open) => !open && setPostToDelete(null)}>
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              This will permanently remove this intelligence report from the grid. This action cannot be rescinded.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400 hover:bg-white/10 hover:text-white">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full">Terminate Protocol</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
