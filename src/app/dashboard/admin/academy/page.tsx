@@ -374,14 +374,14 @@ export default function AdminAcademyManager() {
         </DialogContent>
       </Dialog>
 
-      {/* LESSON PROTOCOL LIST - SCROLLABLE DIALOG OPTIMIZATION */}
+      {/* LESSON PROTOCOL LIST - HIGH-FIDELITY MOBILE SCROLLING OPTIMIZATION */}
       <Dialog open={isManagingLessons} onOpenChange={setIsManagingLessons}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] max-h-[90vh] flex flex-col overflow-hidden">
-          <DialogHeader className="mb-6">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] h-[85vh] max-h-[85vh] flex flex-col overflow-hidden">
+          <DialogHeader className="shrink-0 mb-6">
             <DialogTitle className="text-3xl font-black uppercase italic text-center tracking-tight">Lesson Protocol</DialogTitle>
           </DialogHeader>
           
-          <div className="flex flex-col gap-8 flex-1 min-h-0">
+          <div className="flex flex-col gap-8 flex-1 min-h-0 overflow-hidden">
             <Button 
               onClick={() => { 
                 setSelectedLesson(null); 
@@ -402,13 +402,22 @@ export default function AdminAcademyManager() {
               Dispatch New Lesson
             </Button>
             
+            {/* CONSTRAINED SCROLL AREA FOR PROTOCOL ROSTER */}
             <ScrollArea className="flex-1 pr-4 -mr-4">
-              <div className="space-y-4 pb-10">
+              <div className="space-y-4 pb-20">
                 {currentLessons?.map((lesson) => (
                   <div 
                     key={lesson.id} 
                     className="p-6 rounded-[1.5rem] bg-white/[0.03] border border-white/5 flex items-center justify-between group hover:bg-white/10 transition-all cursor-pointer"
-                    onClick={() => { setSelectedLesson(lesson); setLessonForm({...lesson, quizQuestions: lesson.quizQuestions || []}); setIsEditingLesson(true); }}
+                    onClick={() => { 
+                      setSelectedLesson(lesson); 
+                      setLessonForm({
+                        ...lesson, 
+                        quizQuestions: lesson.quizQuestions || [],
+                        sectionId: lesson.sectionId || sections?.[0]?.id || ""
+                      }); 
+                      setIsEditingLesson(true); 
+                    }}
                   >
                     <div className="flex flex-col min-w-0 pr-4">
                       <h4 className="text-sm font-black uppercase italic leading-tight text-white mb-2 break-words">
@@ -440,13 +449,13 @@ export default function AdminAcademyManager() {
 
       {/* EDITING/NEW LESSON FORM - SCROLLABLE OPTIMIZATION */}
       <Dialog open={isEditingLesson} onOpenChange={setIsEditingLesson}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] max-h-[95vh] flex flex-col overflow-hidden">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] h-[90vh] max-h-[90vh] flex flex-col overflow-hidden">
           <DialogHeader className="shrink-0 mb-4">
             <DialogTitle className="text-2xl font-black uppercase italic">{selectedLesson ? 'Synchronize Intel' : 'New Intelligence Dispatch'}</DialogTitle>
           </DialogHeader>
           
           <ScrollArea className="flex-1 pr-4 -mr-4">
-            <div className="pb-10 space-y-8">
+            <div className="pb-20 space-y-8">
               {(!sections || sections.length === 0) && (
                 <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl flex items-start gap-3 my-4">
                   <AlertCircle className="h-5 w-5 text-yellow-500 shrink-0" />
@@ -460,7 +469,7 @@ export default function AdminAcademyManager() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Section Alignment</Label>
-                    <Select onValueChange={(v) => setLessonForm({...lessonForm, sectionId: v})} defaultValue={lessonForm.sectionId}>
+                    <Select onValueChange={(v) => setLessonForm({...lessonForm, sectionId: v})} value={lessonForm.sectionId}>
                       <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Select Section" /></SelectTrigger>
                       <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
                         {sections?.map(s => <SelectItem key={s.id} value={s.id} className="uppercase font-bold text-[10px]">{s.title}</SelectItem>)}
