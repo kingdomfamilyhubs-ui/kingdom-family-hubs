@@ -75,6 +75,17 @@ export default function AccountabilitySector() {
     }
   };
 
+  const formatLogDate = (date: any) => {
+    if (!date) return "Syncing...";
+    try {
+      const d = date?.toDate ? date.toDate() : new Date(date);
+      if (isNaN(d.getTime())) return "Active Signal";
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch (e) {
+      return "Active Signal";
+    }
+  };
+
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24">
       <header className="space-y-4 px-2">
@@ -89,7 +100,6 @@ export default function AccountabilitySector() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* LOGS SECTOR */}
         <div className="lg:col-span-8 space-y-8">
           <div className="flex items-center justify-between px-2">
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
@@ -148,7 +158,7 @@ export default function AccountabilitySector() {
                     </div>
                     <div className="flex flex-col items-end gap-1">
                       <Badge className="bg-emerald-500/10 text-emerald-500 border-none font-black text-[8px] uppercase tracking-widest">VERIFIED</Badge>
-                      <span className="text-[7px] text-slate-400 font-bold uppercase">{log.createdAt ? new Date(log.createdAt?.toDate ? log.createdAt.toDate() : log.createdAt).toLocaleDateString() : 'Syncing'}</span>
+                      <span className="text-[7px] text-slate-400 font-bold uppercase">{formatLogDate(log.createdAt)}</span>
                     </div>
                   </div>
                   <div className="mt-6 p-6 rounded-2xl bg-slate-50 italic text-sm text-slate-600 leading-relaxed border border-slate-100">
@@ -160,7 +170,6 @@ export default function AccountabilitySector() {
           </div>
         </div>
 
-        {/* PARTNERS SECTOR */}
         <div className="lg:col-span-4 space-y-8">
           <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 space-y-8">
             <div className="space-y-2">

@@ -124,6 +124,17 @@ export default function StewardshipPage() {
     setAmount("");
   };
 
+  const formatTxDate = (date: any) => {
+    if (!date) return "Syncing...";
+    try {
+      const d = date?.toDate ? date.toDate() : new Date(date);
+      if (isNaN(d.getTime())) return "Active Link";
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch (e) {
+      return "Active Link";
+    }
+  };
+
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Steward";
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
   const citizenId = `KHF-${user?.uid?.substring(0, 8).toUpperCase() || 'REF-SYNC'}`;
@@ -141,16 +152,13 @@ export default function StewardshipPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-5 space-y-8">
-          {/* ATM / VISA STYLE CARD */}
           <div className="relative group perspective-1000">
             <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[2rem] blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
             <Card className="relative border-none bg-gradient-to-br from-[#0b0e14] via-[#1a202c] to-[#0b0e14] text-white overflow-hidden rounded-[2rem] shadow-2xl h-[300px] flex flex-col justify-between p-8 border border-white/5">
-              {/* Card Watermark */}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
                 <Shield className="h-64 w-64" />
               </div>
 
-              {/* Top Row: Chip & Contactless */}
               <div className="flex justify-between items-start relative z-10">
                 <div className="space-y-4">
                   <div className="w-12 h-9 bg-gradient-to-br from-yellow-200 via-yellow-500 to-yellow-600 rounded-md relative overflow-hidden shadow-inner ring-1 ring-white/20">
@@ -171,14 +179,12 @@ export default function StewardshipPage() {
                 </div>
               </div>
 
-              {/* Middle Row: Citizen ID */}
               <div className="relative z-10 py-4">
                 <p className="text-2xl font-mono tracking-[0.25em] text-white/90 drop-shadow-lg uppercase">
                   {citizenId.match(/.{1,4}/g)?.join(' ') || citizenId}
                 </p>
               </div>
 
-              {/* Bottom Row: Name & Avatar */}
               <div className="flex justify-between items-end relative z-10">
                 <div className="space-y-1 max-w-[70%]">
                   <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest block">Kingdom Steward</span>
@@ -253,7 +259,7 @@ export default function StewardshipPage() {
                             {transactions.map((tx) => (
                               <TableRow key={tx.id} className="border-slate-50 hover:bg-slate-50 transition-colors">
                                 <TableCell className="text-xs font-bold text-slate-600">
-                                  {tx.createdAt ? new Date(tx.createdAt?.toDate ? tx.createdAt.toDate() : tx.createdAt).toLocaleDateString() : 'Syncing'}
+                                  {formatTxDate(tx.createdAt)}
                                 </TableCell>
                                 <TableCell>
                                   <Badge className="bg-primary/5 text-primary border-none font-black text-[8px] uppercase tracking-widest px-2 py-0.5">
@@ -407,7 +413,7 @@ export default function StewardshipPage() {
                         <div>
                           <p className="font-black uppercase italic text-slate-900 leading-none text-sm">{tx.type}</p>
                           <p className="text-[9px] font-bold text-slate-400 mt-1.5 uppercase tracking-widest">
-                            {tx.createdAt ? new Date(tx.createdAt?.toDate ? tx.createdAt.toDate() : tx.createdAt).toLocaleDateString() : 'Syncing'}
+                            {formatTxDate(tx.createdAt)}
                           </p>
                         </div>
                       </div>

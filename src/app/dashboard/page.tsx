@@ -111,7 +111,6 @@ export default function CommunityFeed() {
       return;
     }
 
-    // PROTOCOL: Firestore limit is 1MB. Base64 overhead means we cap at 800KB.
     if (file.size > 800000) {
       toast({ 
         variant: "destructive", 
@@ -153,7 +152,6 @@ export default function CommunityFeed() {
       briefs: []
     };
 
-    // NON-BLOCKING MUTATION PROTOCOL
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
     
     setNewPostContent("");
@@ -214,11 +212,11 @@ export default function CommunityFeed() {
   };
 
   const formatPostDate = (date: any) => {
-    if (!date) return "Syncing...";
+    if (!date) return "Dispatching...";
     try {
       const d = date?.toDate ? date.toDate() : new Date(date);
       if (isNaN(d.getTime())) return "Active Signal";
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     } catch (e) {
       return "Active Signal";
     }
@@ -238,7 +236,6 @@ export default function CommunityFeed() {
         <p className="text-muted-foreground font-medium text-xs">Global intelligence and multi-media updates.</p>
       </header>
 
-      {/* DISPATCH TERMINAL */}
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
           <Shield className="h-48 w-48" />
@@ -291,7 +288,6 @@ export default function CommunityFeed() {
         </CardContent>
       </Card>
 
-      {/* INTELLIGENCE GRID */}
       <div className="space-y-6">
         {postsLoading ? (
           <div className="flex flex-col items-center justify-center py-20">
@@ -376,7 +372,9 @@ export default function CommunityFeed() {
                       <div key={bIdx} className="bg-white/5 p-4 rounded-2xl space-y-1">
                         <div className="flex justify-between items-center">
                           <span className="text-[9px] font-black text-primary uppercase">{brief.author}</span>
-                          <span className="text-[8px] text-slate-500 font-bold">{new Date(brief.createdAt).toLocaleDateString()}</span>
+                          <span className="text-[8px] text-slate-500 font-bold">
+                            {brief.createdAt ? new Date(brief.createdAt).toLocaleDateString() : 'Active'}
+                          </span>
                         </div>
                         <p className="text-xs text-slate-400 font-medium break-words">{brief.text}</p>
                       </div>
@@ -446,7 +444,6 @@ export default function CommunityFeed() {
         })}
       </div>
 
-      {/* DELETE CONFIRMATION */}
       <AlertDialog open={!!postToDelete} onOpenChange={(open) => !open && setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
           <AlertDialogHeader>

@@ -46,6 +46,17 @@ export function NotificationsPopover() {
     }
   };
 
+  const formatNotifyTime = (date: any) => {
+    if (!date) return "Just now";
+    try {
+      const d = date?.toDate ? date.toDate() : new Date(date);
+      if (isNaN(d.getTime())) return "Recently";
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      return "Recently";
+    }
+  };
+
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -97,7 +108,7 @@ export function NotificationsPopover() {
                         {n.message}
                       </p>
                       <p className="text-[9px] font-black text-slate-300 uppercase tracking-tight pt-1">
-                        {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {formatNotifyTime(n.createdAt)}
                       </p>
                     </div>
                   </div>

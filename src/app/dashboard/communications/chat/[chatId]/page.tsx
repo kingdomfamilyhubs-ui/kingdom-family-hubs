@@ -104,6 +104,28 @@ export default function DirectMessageRoom() {
     router.push(`/dashboard/communications/call/${chatId}?type=${type.toLowerCase()}&to=${friendId}`);
   };
 
+  const formatMsgTime = (date: any) => {
+    if (!date) return "Sending...";
+    try {
+      const d = date?.toDate ? date.toDate() : new Date(date);
+      if (isNaN(d.getTime())) return "Active Signal";
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      return "Active Signal";
+    }
+  };
+
+  const formatEstablishedDate = (date: any) => {
+    if (!date) return "Just now";
+    try {
+      const d = date?.toDate ? date.toDate() : new Date(date);
+      if (isNaN(d.getTime())) return "Recently";
+      return d.toLocaleDateString();
+    } catch (e) {
+      return "Recently";
+    }
+  };
+
   return (
     <div className="max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col animate-fade-in">
       <header className="flex items-center justify-between p-6 bg-white border-b border-slate-100 rounded-t-[3rem] shadow-sm">
@@ -149,7 +171,7 @@ export default function DirectMessageRoom() {
               <Lock className="h-4 w-4 text-emerald-500" />
               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">End-to-End Encrypted Signal</span>
             </div>
-            <p className="text-[9px] font-bold text-slate-300 uppercase tracking-[0.2em]">Established {conversation?.updatedAt ? new Date(conversation.updatedAt).toLocaleDateString() : 'Just now'}</p>
+            <p className="text-[9px] font-bold text-slate-300 uppercase tracking-[0.2em]">Established {formatEstablishedDate(conversation?.updatedAt)}</p>
           </div>
 
           {messages?.map((msg, idx) => {
@@ -160,7 +182,7 @@ export default function DirectMessageRoom() {
                   <div className={`p-5 rounded-[2rem] shadow-sm relative ${isMe ? 'bg-slate-900 text-white rounded-br-none' : 'bg-white text-slate-900 rounded-bl-none border border-slate-100'}`}>
                     <p className="text-sm font-medium leading-relaxed">{msg.text}</p>
                     <span className={`text-[8px] font-bold uppercase tracking-tighter mt-2 block opacity-40 ${isMe ? 'text-right' : 'text-left'}`}>
-                      {msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pending'}
+                      {formatMsgTime(msg.createdAt)}
                     </span>
                   </div>
                 </div>

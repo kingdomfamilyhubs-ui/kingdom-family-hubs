@@ -78,6 +78,17 @@ export default function PrayerWall() {
     toast({ title: "Intelligence Dispatched", description: "Strategic request mobilized to the network." });
   };
 
+  const formatRequestDate = (date: any) => {
+    if (!date) return "Mobilizing...";
+    try {
+      const d = date?.toDate ? date.toDate() : new Date(date);
+      if (isNaN(d.getTime())) return "Active Link";
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch (e) {
+      return "Active Link";
+    }
+  };
+
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24">
       <header className="flex flex-col gap-6 px-2">
@@ -146,7 +157,7 @@ export default function PrayerWall() {
                   </Badge>
                   <div className="flex items-center text-[10px] font-black text-slate-500 uppercase">
                     <Clock className="h-3 w-3 mr-2 shrink-0" />
-                    {req.createdAt ? new Date(req.createdAt).toLocaleDateString() : 'Active'}
+                    {formatRequestDate(req.createdAt)}
                   </div>
                 </CardHeader>
 
