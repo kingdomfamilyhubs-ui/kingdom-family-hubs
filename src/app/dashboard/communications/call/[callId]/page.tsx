@@ -14,7 +14,8 @@ import {
   Signal,
   MoreHorizontal,
   Lock,
-  Settings
+  Settings,
+  Clock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -126,13 +127,17 @@ export default function ProfessionalCallRoom() {
             <Lock className="h-4 w-4 md:h-6 md:w-6 text-primary" />
           </div>
           <div className="flex flex-col">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 md:gap-3">
               <span className="text-xs md:text-2xl font-black uppercase italic tracking-tighter">Tactical Link</span>
-              <Badge className="bg-red-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-1.5 md:px-3">LIVE</Badge>
+              <Badge className="bg-red-600 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5 animate-pulse">LIVE</Badge>
+              <div className="hidden sm:flex items-center gap-1.5 ml-2 px-3 py-1 bg-emerald-500/10 rounded-full border border-emerald-500/20">
+                <Clock className="h-3 w-3 text-emerald-500" />
+                <span className="text-[10px] md:text-sm font-black text-emerald-500 font-mono tracking-widest">{formatTime(callDuration)}</span>
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-[8px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest">
+            <div className="flex items-center gap-2 text-[8px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">
               <Signal className="h-2.5 w-2.5 text-emerald-500" />
-              {formatTime(callDuration)}
+              Secure Encrypted Feed <span className="sm:hidden ml-2 font-mono text-emerald-500">{formatTime(callDuration)}</span>
             </div>
           </div>
         </div>

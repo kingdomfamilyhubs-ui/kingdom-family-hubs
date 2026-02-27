@@ -23,7 +23,8 @@ import {
   MoreHorizontal,
   Eye,
   Link2,
-  AlertOctagon
+  AlertOctagon,
+  Clock
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -68,6 +69,7 @@ export default function InternalBriefingRoom() {
   const [showChat, setShowChat] = useState(false);
   const [showParticipants, setShowParticipants] = useState(false);
   const [message, setMessage] = useState("");
+  const [callDuration, setCallDuration] = useState(0);
   const [chatMessages, setChatMessages] = useState([
     { id: 1, sender: "Command HQ", text: "Secure link established. Waiting for other citizens to join the briefing signal.", time: "Just now" }
   ]);
@@ -84,6 +86,17 @@ export default function InternalBriefingRoom() {
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
+
+  useEffect(() => {
+    const timer = setInterval(() => setCallDuration(d => d + 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const formatTime = (s: number) => {
+    const mins = Math.floor(s / 60);
+    const secs = s % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
 
   const initMedia = async () => {
     try {
@@ -217,11 +230,15 @@ export default function InternalBriefingRoom() {
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
               <span className="text-xs md:text-xl font-black text-white uppercase italic tracking-tighter">Briefing</span>
-              <Badge className="bg-red-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-1.5 py-0.5">
-                SECURE
+              <Badge className="bg-red-600 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5 animate-pulse">
+                LIVE
               </Badge>
+              <div className="flex items-center gap-1.5 ml-2 px-3 py-1 bg-white/5 rounded-full border border-white/5">
+                <Clock className="h-3 w-3 text-emerald-500" />
+                <span className="text-[10px] md:text-xs font-black text-emerald-500 font-mono tracking-widest">{formatTime(callDuration)}</span>
+              </div>
             </div>
-            <span className="text-[7px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 truncate max-w-[80px] md:max-w-none">ID: {meetingId}</span>
+            <span className="text-[7px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 truncate max-w-[80px] md:max-w-none mt-0.5">ID: {meetingId}</span>
           </div>
         </div>
         
