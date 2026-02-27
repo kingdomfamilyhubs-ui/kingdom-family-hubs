@@ -176,6 +176,19 @@
         "content": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "SupportSignal": {
+      "title": "SupportSignal",
+      "description": "A technical or ministerial assistance request dispatched to High Command.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
@@ -191,6 +204,7 @@
     "/church_programs/{programId}": { "schema": { "$ref": "#/entities/ChurchProgram" }, "description": "Global church initiatives." },
     "/program_alignments/{alignmentId}": { "schema": { "$ref": "#/entities/ProgramAlignment" }, "description": "Citizen initiative alignments." },
     "/calendar_events/{eventId}": { "schema": { "$ref": "#/entities/CalendarEvent" }, "description": "Global church schedule events." },
-    "/accountability_logs/{logId}": { "schema": { "$ref": "#/entities/AccountabilityLog" }, "description": "Leadership oversight records." }
+    "/accountability_logs/{logId}": { "schema": { "$ref": "#/entities/AccountabilityLog" }, "description": "Leadership oversight records." },
+    "/support_signals/{signalId}": { "schema": { "$ref": "#/entities/SupportSignal" }, "description": "Citizen assistance requests." }
   }
 }

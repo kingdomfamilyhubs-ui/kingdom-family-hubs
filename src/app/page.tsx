@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Users, Shield } from "lucide-react";
@@ -124,9 +125,9 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="flex flex-wrap justify-center gap-8 sm:gap-12 text-[10px] sm:text-[11px] font-black tracking-[0.3em] uppercase text-slate-500">
-            <Link href="#" className="hover:text-primary transition-colors">Privacy</Link>
-            <Link href="#" className="hover:text-primary transition-colors">Terms</Link>
-            <Link href="#" className="hover:text-primary transition-colors">Support</Link>
+            <Link href="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-primary transition-colors">Terms</Link>
+            <Link href="/support" className="hover:text-primary transition-colors">Support</Link>
           </div>
           <p className="text-[10px] font-black text-slate-600 uppercase tracking-[0.4em] text-center">
             © 2024 KINGDOM FAMILY HUBS NETWORK
