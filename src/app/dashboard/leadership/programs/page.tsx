@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -234,7 +233,7 @@ export default function ChurchPrograms() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px) font-black uppercase text-slate-500 tracking-widest">Frequency</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Frequency</Label>
                     <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.frequency} onChange={(e) => setForm({...form, frequency: e.target.value})} placeholder="e.g. Annual" />
                   </div>
                 </div>

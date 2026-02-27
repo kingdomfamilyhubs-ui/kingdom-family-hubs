@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -71,9 +70,14 @@ export default function SignalHub() {
 
   // Tactical in-memory sorting to ensure zero blockage from index requirements.
   const conversations = (rawConversations || []).sort((a, b) => {
-    const timeA = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : (a.updatedAt ? new Date(a.updatedAt).getTime() : 0);
-    const timeB = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : (b.updatedAt ? new Date(b.updatedAt).getTime() : 0);
-    return timeB - timeA;
+    const getTime = (obj: any) => {
+      if (!obj) return 0;
+      if (obj.toMillis) return obj.toMillis();
+      if (obj.seconds) return obj.seconds * 1000;
+      const d = new Date(obj);
+      return isNaN(d.getTime()) ? 0 : d.getTime();
+    };
+    return getTime(b.updatedAt) - getTime(a.updatedAt);
   });
 
   const filteredUsers = (allProfiles || []).filter(p => 

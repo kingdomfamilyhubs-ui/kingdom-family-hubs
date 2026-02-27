@@ -468,7 +468,7 @@ export default function AdminAcademyManager() {
                     <div key={qIdx} className="space-y-4 p-6 bg-black/40 rounded-3xl relative border border-white/5">
                       <Button type="button" size="icon" variant="ghost" className="absolute top-4 right-4 h-8 w-8 text-red-500 rounded-full" onClick={() => setLessonForm({...lessonForm, quizQuestions: lessonForm.quizQuestions.filter((_, i) => i !== qIdx)})}><X className="h-4 w-4" /></Button>
                       <div className="space-y-2">
-                        <Label className="text-[9px] font-black text-slate-500 uppercase">Question {qIdx + 1}</Label>
+                        <Label className="text-[10px] font-black text-slate-500 uppercase">Question {qIdx + 1}</Label>
                         <Input className="bg-white/5 border-white/10 h-11 text-xs text-white rounded-xl" value={q.question} onChange={(e) => updateQuizQuestion(qIdx, "question", e.target.value)} />
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
