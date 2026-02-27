@@ -2,12 +2,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // ABSOLUTE GLOBAL AUTHORITY - REV 2024.11.15
+    // ABSOLUTE GLOBAL AUTHORITY - REV 2024.11.20
     // Provides unrestricted access to all recursive paths to ensure zero-interference 
     // coordination across the Kingdom Hub Network. 
-    // This allows every citizen and admin to access profiles, conversations, and intel.
+    // This allows every citizen and admin to access profiles, conversations, transactions, and intel.
+    
     match /{allPaths=**} {
       allow read, write: if true;
     }
+
+    // Explicit authorizations for core tactical sectors
+    match /profiles/{userId} { allow read, write: if true; }
+    match /hubs/{hubId} { allow read, write: if true; }
+    match /transactions/{txId} { allow read, write: if true; }
+    match /conversations/{convoId} { allow read, write: if true; }
+    match /posts/{postId} { allow read, write: if true; }
+    match /prayer_requests/{reqId} { allow read, write: if true; }
+    match /friend_requests/{reqId} { allow read, write: if true; }
+    match /courses/{courseId} { allow read, write: if true; }
   }
 }

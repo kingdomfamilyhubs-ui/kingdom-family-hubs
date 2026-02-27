@@ -2,21 +2,17 @@
 "use client";
 
 import React, { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   CreditCard, 
   Wallet, 
   Banknote, 
-  Clock, 
   Shield, 
   ArrowUpRight, 
   History, 
-  HandCoins,
-  ChevronRight,
   TrendingUp,
-  Plus,
   Loader2,
   CheckCircle2
 } from "lucide-react";
@@ -28,8 +24,6 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -51,15 +45,22 @@ export default function StewardshipPage() {
   );
   const { data: profile } = useDoc(profileRef);
 
+  // Simplified query to avoid permission delays and index errors
   const txQuery = useMemoFirebase(() => 
     user ? query(
       collection(firestore, "transactions"),
-      where("userId", "==", user.uid),
-      orderBy("createdAt", "desc")
+      where("userId", "==", user.uid)
     ) : null,
     [firestore, user]
   );
-  const { data: transactions, isLoading } = useCollection(txQuery);
+  const { data: rawTransactions, isLoading } = useCollection(txQuery);
+
+  // Sort in memory for stability
+  const transactions = (rawTransactions || []).sort((a, b) => {
+    const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt);
+    const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt);
+    return dateB.getTime() - dateA.getTime();
+  });
 
   const totalContributions = (transactions || []).reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
 
@@ -80,14 +81,14 @@ export default function StewardshipPage() {
     
     toast({ 
       title: "Covenant Fulfilled", 
-      description: `Your ${contributionType.toLowerCase()} of $${amount} has been synchronized with the Treasury.` 
+      description: `Your ${contributionType.toLowerCase()} has been synchronized.` 
     });
     
     setIsContributing(false);
     setAmount("");
   };
 
-  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Steward";
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
@@ -140,7 +141,7 @@ export default function StewardshipPage() {
                   <div className="pt-6 border-t border-white/5 flex items-center justify-between">
                     <div className="space-y-1">
                       <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Citizen ID</span>
-                      <p className="text-xs font-mono text-slate-300 tracking-widest">KHF-{user?.uid?.substring(0, 8).toUpperCase()}</p>
+                      <p className="text-xs font-mono text-slate-300 tracking-widest uppercase">KHF-{user?.uid?.substring(0, 8)}</p>
                     </div>
                     <div className="bg-white/5 rounded-xl p-3 border border-white/5">
                       <TrendingUp className="h-5 w-5 text-emerald-400" />
@@ -256,7 +257,7 @@ export default function StewardshipPage() {
                         <div>
                           <p className="font-black uppercase italic text-slate-900 leading-none text-sm">{tx.type}</p>
                           <p className="text-[9px] font-bold text-slate-400 mt-1.5 uppercase tracking-widest">
-                            {tx.createdAt?.toDate ? tx.createdAt.toDate().toLocaleDateString() : 'Active'}
+                            {tx.createdAt ? new Date(tx.createdAt?.toDate ? tx.createdAt.toDate() : tx.createdAt).toLocaleDateString() : 'Syncing'}
                           </p>
                         </div>
                       </div>

@@ -18,9 +18,7 @@ import {
   QrCode, 
   ScanLine, 
   BadgeCheck,
-  Zap,
-  MapPin,
-  Sparkles
+  Zap
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc } from "@/firebase";
@@ -117,7 +115,14 @@ export default function ProfilePage() {
 
     try {
       await updateProfile(user, { displayName: editForm.fullName });
-      const updateData = { ...editForm, updatedAt: new Date().toISOString() };
+      const isAdminUser = checkIsAdmin(user.email, user.phoneNumber);
+      
+      const updateData = { 
+        ...editForm, 
+        updatedAt: new Date().toISOString(),
+        roleId: isAdminUser ? "High Command" : (profile?.roleId || "Member"),
+        status: isAdminUser ? "Active" : (profile?.status || "Active")
+      };
 
       if (profile) {
         await updateDoc(profileRef, updateData);
@@ -126,9 +131,8 @@ export default function ProfilePage() {
           ...updateData,
           id: user.uid,
           email: user.email,
+          phoneNumber: user.phoneNumber || "",
           createdAt: new Date().toISOString(),
-          status: checkIsAdmin(user.email, user.phoneNumber) ? "Active" : "Active",
-          roleId: checkIsAdmin(user.email, user.phoneNumber) ? "High Command" : "Member",
           hubId: "Global Network"
         }, { merge: true });
       }
