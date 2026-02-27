@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -25,7 +24,6 @@ import {
   Link2,
   AlertOctagon,
   Clock,
-  CircleStop,
   Square
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -205,10 +203,6 @@ export default function InternalBriefingRoom() {
     }
   };
 
-  const toggleHandRaise = () => {
-    setIsHandRaised(!isHandRaised);
-  };
-
   const startRecording = () => {
     if (!streamRef.current) return;
     
@@ -235,7 +229,7 @@ export default function InternalBriefingRoom() {
         a.click();
         window.URL.revokeObjectURL(url);
         document.body.removeChild(a);
-        toast({ title: "Session Archive Saved", description: "Protocol recording has been saved." });
+        toast({ title: "Session Archive Saved" });
       };
 
       recorder.start();

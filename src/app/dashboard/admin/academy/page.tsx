@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -44,7 +43,6 @@ interface QuizQuestion {
 
 /**
  * Tactical preview component for displaying lessons directly on course cards.
- * Uses a constrained scroll area to fit professional card layouts.
  */
 function CourseLessonsPreview({ courseId, firestore }: { courseId: string, firestore: any }) {
   const lessonsQuery = useMemoFirebase(() => 
@@ -218,20 +216,6 @@ export default function AdminAcademyManager() {
     setLessonForm({ ...lessonForm, quizQuestions: updated });
   };
 
-  const handleMarkSubmission = async (subId: string, grade: string) => {
-    try {
-      await updateDoc(doc(firestore, "submissions", subId), {
-        status: "GRADED",
-        grade,
-        markedBy: user.uid,
-        markedAt: serverTimestamp()
-      });
-      toast({ title: "Submission Marked" });
-    } catch (err: any) {
-      toast({ variant: "destructive", title: "Marking Error" });
-    }
-  };
-
   return (
     <div className="max-w-full space-y-8 pb-20 animate-fade-in overflow-x-hidden">
       <header className="space-y-4">
@@ -344,10 +328,6 @@ export default function AdminAcademyManager() {
                       </div>
                     ) : `"${sub.content}"`}
                   </div>
-                  <div className="flex gap-2">
-                    <Button className="flex-1 bg-emerald-500 text-white h-10 rounded-xl text-[9px]" onClick={() => handleMarkSubmission(sub.id, "MASTERED")}>Verify Mastery</Button>
-                    <Button variant="outline" className="flex-1 h-10 rounded-xl text-[9px]" onClick={() => handleMarkSubmission(sub.id, "REVISE")}>Request Revision</Button>
-                  </div>
                 </Card>
               ))
             )}
@@ -378,165 +358,136 @@ export default function AdminAcademyManager() {
         </DialogContent>
       </Dialog>
 
-      {/* LESSON PROTOCOL LIST - HIGH-FIDELITY MOBILE SCROLLING OPTIMIZATION */}
+      {/* LESSON PROTOCOL LIST */}
       <Dialog open={isManagingLessons} onOpenChange={setIsManagingLessons}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] h-[85vh] max-h-[85vh] flex flex-col overflow-hidden">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] h-[85vh] flex flex-col">
           <DialogHeader className="shrink-0 mb-6">
             <DialogTitle className="text-3xl font-black uppercase italic text-center tracking-tight">Lesson Protocol</DialogTitle>
           </DialogHeader>
           
-          <div className="flex flex-col gap-8 flex-1 min-h-0 overflow-hidden">
-            <Button 
-              onClick={() => { 
-                setSelectedLesson(null); 
-                setLessonForm({ 
-                  title: "", 
-                  content: "", 
-                  duration: "15 mins", 
-                  order: (currentLessons?.length || 0) + 1, 
-                  videoUrl: "", 
-                  sectionId: sections?.[0]?.id || "", 
-                  hasQuiz: false, 
-                  quizQuestions: [] 
-                }); 
-                setIsEditingLesson(true); 
-              }} 
-              className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black uppercase italic tracking-widest text-xs rounded-[1.2rem] shadow-2xl shrink-0 transition-transform active:scale-95"
-            >
-              Dispatch New Lesson
-            </Button>
-            
-            {/* CONSTRAINED SCROLL AREA FOR PROTOCOL ROSTER */}
-            <ScrollArea className="flex-1 pr-4 -mr-4">
-              <div className="space-y-4 pb-20">
-                {currentLessons?.map((lesson) => (
-                  <div 
-                    key={lesson.id} 
-                    className="p-6 rounded-[1.5rem] bg-white/[0.03] border border-white/5 flex items-center justify-between group hover:bg-white/10 transition-all cursor-pointer"
-                    onClick={() => { 
-                      setSelectedLesson(lesson); 
-                      setLessonForm({
-                        ...lesson, 
-                        quizQuestions: lesson.quizQuestions || [],
-                        sectionId: lesson.sectionId || sections?.[0]?.id || ""
-                      }); 
-                      setIsEditingLesson(true); 
-                    }}
-                  >
-                    <div className="flex flex-col min-w-0 pr-4">
-                      <h4 className="text-sm font-black uppercase italic leading-tight text-white mb-2 break-words">
-                        {lesson.title}
-                      </h4>
-                      <div className="flex items-center gap-3">
-                        <span className="text-[9px] text-slate-500 font-black uppercase tracking-widest">Order {lesson.order}</span>
-                        {lesson.hasQuiz && (
-                          <Badge className="bg-emerald-500/20 text-emerald-500 border-none text-[7px] font-black h-4 px-2 tracking-tighter">QUIZ</Badge>
-                        )}
-                      </div>
-                    </div>
-                    <Button variant="ghost" size="icon" className="h-10 w-10 text-white/40 hover:text-white shrink-0 rounded-full">
-                      <Edit3 className="h-5 w-5" />
-                    </Button>
+          <Button 
+            onClick={() => { 
+              setSelectedLesson(null); 
+              setLessonForm({ 
+                title: "", 
+                content: "", 
+                duration: "15 mins", 
+                order: (currentLessons?.length || 0) + 1, 
+                videoUrl: "", 
+                sectionId: sections?.[0]?.id || "", 
+                hasQuiz: false, 
+                quizQuestions: [] 
+              }); 
+              setIsEditingLesson(true); 
+            }} 
+            className="w-full h-16 bg-primary text-white font-black uppercase italic tracking-widest text-xs rounded-xl shadow-2xl shrink-0 mb-6"
+          >
+            Dispatch New Lesson
+          </Button>
+          
+          <ScrollArea className="flex-1">
+            <div className="space-y-4 pb-20">
+              {currentLessons?.map((lesson) => (
+                <div 
+                  key={lesson.id} 
+                  className="p-6 rounded-[1.5rem] bg-white/[0.03] border border-white/5 flex items-center justify-between group hover:bg-white/10 transition-all cursor-pointer"
+                  onClick={() => { 
+                    setSelectedLesson(lesson); 
+                    setLessonForm({
+                      ...lesson, 
+                      quizQuestions: lesson.quizQuestions || [],
+                      sectionId: lesson.sectionId || sections?.[0]?.id || ""
+                    }); 
+                    setIsEditingLesson(true); 
+                  }}
+                >
+                  <div className="flex flex-col min-w-0 pr-4">
+                    <h4 className="text-sm font-black uppercase italic leading-tight text-white mb-2 break-words">
+                      {lesson.title}
+                    </h4>
+                    <span className="text-[9px] text-slate-500 font-black uppercase tracking-widest">Order {lesson.order}</span>
                   </div>
-                ))}
-                {(!currentLessons || currentLessons.length === 0) && (
-                  <div className="text-center py-20 opacity-20 flex flex-col items-center gap-4">
-                    <BookOpen className="h-12 w-12" />
-                    <span className="text-[10px] font-black uppercase tracking-[0.3em]">Grid Clear</span>
-                  </div>
-                )}
-              </div>
-            </ScrollArea>
-          </div>
+                  <Button variant="ghost" size="icon" className="h-10 w-10 text-white/40 hover:text-white shrink-0 rounded-full">
+                    <Edit3 className="h-5 w-5" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
 
-      {/* EDITING/NEW LESSON FORM - SCROLLABLE OPTIMIZATION */}
+      {/* EDITING FORM */}
       <Dialog open={isEditingLesson} onOpenChange={setIsEditingLesson}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] h-[90vh] max-h-[90vh] flex flex-col overflow-hidden">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] h-[90vh] flex flex-col">
           <DialogHeader className="shrink-0 mb-4">
             <DialogTitle className="text-2xl font-black uppercase italic">{selectedLesson ? 'Synchronize Intel' : 'New Intelligence Dispatch'}</DialogTitle>
           </DialogHeader>
           
-          <ScrollArea className="flex-1 pr-4 -mr-4">
-            <div className="pb-20 space-y-8">
-              {(!sections || sections.length === 0) && (
-                <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl flex items-start gap-3 my-4">
-                  <AlertCircle className="h-5 w-5 text-yellow-500 shrink-0" />
-                  <p className="text-[10px] font-bold text-yellow-500 uppercase leading-relaxed">
-                    Warning: No sections defined for this module.
-                  </p>
-                </div>
-              )}
+          <ScrollArea className="flex-1">
+            <form onSubmit={handleSaveLesson} className="space-y-6 pb-20">
+              <div className="space-y-2">
+                <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Section Alignment</Label>
+                <Select onValueChange={(v) => setLessonForm({...lessonForm, sectionId: v})} value={lessonForm.sectionId}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Select Section" /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                    {sections?.map(s => <SelectItem key={s.id} value={s.id} className="uppercase font-bold text-[10px]">{s.title}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div className="space-y-2">
+                <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Lesson Title</Label>
+                <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={lessonForm.title} onChange={(e) => setLessonForm({...lessonForm, title: e.target.value})} required />
+              </div>
 
-              <form onSubmit={handleSaveLesson} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Section Alignment</Label>
-                    <Select onValueChange={(v) => setLessonForm({...lessonForm, sectionId: v})} value={lessonForm.sectionId}>
-                      <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Select Section" /></SelectTrigger>
-                      <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                        {sections?.map(s => <SelectItem key={s.id} value={s.id} className="uppercase font-bold text-[10px]">{s.title}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Lesson Title</Label>
-                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={lessonForm.title} onChange={(e) => setLessonForm({...lessonForm, title: e.target.value})} required />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Duration</Label>
-                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={lessonForm.duration} onChange={(e) => setLessonForm({...lessonForm, duration: e.target.value})} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Sequence Order</Label>
-                    <Input type="number" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={lessonForm.order} onChange={(e) => setLessonForm({...lessonForm, order: parseInt(e.target.value)})} />
-                  </div>
-                </div>
-
+              <div className="grid grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Intel Content</Label>
-                  <Textarea className="bg-white/5 border-white/10 min-h-[250px] rounded-2xl text-white p-6" value={lessonForm.content} onChange={(e) => setLessonForm({...lessonForm, content: e.target.value})} required />
+                  <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Duration</Label>
+                  <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={lessonForm.duration} onChange={(e) => setLessonForm({...lessonForm, duration: e.target.value})} />
                 </div>
+                <div className="space-y-2">
+                  <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Sequence Order</Label>
+                  <Input type="number" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={lessonForm.order} onChange={(e) => setLessonForm({...lessonForm, order: parseInt(e.target.value)})} />
+                </div>
+              </div>
 
-                <div className="space-y-4 bg-primary/5 p-8 rounded-[2.5rem] border border-primary/10">
-                  <div className="flex items-center justify-between">
-                    <Label className="uppercase text-[10px] font-black text-primary flex items-center gap-2">
-                      <HelpCircle className="h-4 w-4" />
-                      Tactical Quiz
-                    </Label>
-                    <Button type="button" size="sm" onClick={handleAddQuizQuestion} className="h-9 bg-primary text-white text-[9px] px-4 rounded-full">Add Question</Button>
-                  </div>
-                  
-                  <div className="space-y-6">
-                    {lessonForm.quizQuestions.map((q, qIdx) => (
-                      <div key={qIdx} className="space-y-4 p-6 bg-black/40 rounded-3xl relative border border-white/5">
-                        <Button type="button" size="icon" variant="ghost" className="absolute top-4 right-4 h-8 w-8 text-red-500 rounded-full" onClick={() => setLessonForm({...lessonForm, quizQuestions: lessonForm.quizQuestions.filter((_, i) => i !== qIdx)})}><X className="h-4 w-4" /></Button>
-                        <div className="space-y-2">
-                          <Label className="text-[9px] font-black text-slate-500 uppercase">Question {qIdx + 1}</Label>
-                          <Input className="bg-white/5 border-white/10 h-11 text-xs text-white rounded-xl" value={q.question} onChange={(e) => updateQuizQuestion(qIdx, "question", e.target.value)} />
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {q.options.map((opt, oIdx) => (
-                            <div key={oIdx} className="flex items-center gap-3 bg-white/5 p-3 rounded-xl">
-                              <input type="radio" checked={q.correctAnswer === oIdx} onChange={() => updateQuizQuestion(qIdx, "correctAnswer", oIdx)} className="h-4 w-4 accent-primary" />
-                              <Input className="bg-transparent border-none h-8 text-[10px] text-white p-0" value={opt} onChange={(e) => updateQuizOption(qIdx, oIdx, e.target.value)} placeholder={`Option ${oIdx + 1}`} />
-                            </div>
-                          ))}
-                        </div>
+              <div className="space-y-2">
+                <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Intel Content</Label>
+                <Textarea className="bg-white/5 border-white/10 min-h-[250px] rounded-2xl text-white p-6" value={lessonForm.content} onChange={(e) => setLessonForm({...lessonForm, content: e.target.value})} required />
+              </div>
+
+              <div className="space-y-4 bg-primary/5 p-8 rounded-[2.5rem] border border-primary/10">
+                <div className="flex items-center justify-between">
+                  <Label className="uppercase text-[10px] font-black text-primary">Tactical Quiz</Label>
+                  <Button type="button" size="sm" onClick={handleAddQuizQuestion} className="h-9 bg-primary text-white text-[9px] px-4 rounded-full">Add Question</Button>
+                </div>
+                
+                <div className="space-y-6">
+                  {lessonForm.quizQuestions.map((q, qIdx) => (
+                    <div key={qIdx} className="space-y-4 p-6 bg-black/40 rounded-3xl relative border border-white/5">
+                      <Button type="button" size="icon" variant="ghost" className="absolute top-4 right-4 h-8 w-8 text-red-500 rounded-full" onClick={() => setLessonForm({...lessonForm, quizQuestions: lessonForm.quizQuestions.filter((_, i) => i !== qIdx)})}><X className="h-4 w-4" /></Button>
+                      <div className="space-y-2">
+                        <Label className="text-[9px] font-black text-slate-500 uppercase">Question {qIdx + 1}</Label>
+                        <Input className="bg-white/5 border-white/10 h-11 text-xs text-white rounded-xl" value={q.question} onChange={(e) => updateQuizQuestion(qIdx, "question", e.target.value)} />
                       </div>
-                    ))}
-                  </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {q.options.map((opt, oIdx) => (
+                          <div key={oIdx} className="flex items-center gap-3 bg-white/5 p-3 rounded-xl">
+                            <input type="radio" checked={q.correctAnswer === oIdx} onChange={() => updateQuizQuestion(qIdx, "correctAnswer", oIdx)} className="h-4 w-4 accent-primary" />
+                            <Input className="bg-transparent border-none h-8 text-[10px] text-white p-0" value={opt} onChange={(e) => updateQuizOption(qIdx, oIdx, e.target.value)} placeholder={`Option ${oIdx + 1}`} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
+              </div>
 
-                <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                  {selectedLesson ? 'Update Protocol' : 'Deploy Protocol'}
-                </Button>
-              </form>
-            </div>
+              <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                {selectedLesson ? 'Update Protocol' : 'Deploy Protocol'}
+              </Button>
+            </form>
           </ScrollArea>
         </DialogContent>
       </Dialog>

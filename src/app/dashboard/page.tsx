@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -176,12 +175,12 @@ export default function CommunityFeed() {
       return;
     }
 
-    // PROTOCOL: Signal Limit (1MB) to prevent browser memory crushing
-    if (file.size > 1000000) {
+    // PROTOCOL: Signal Limit (800KB) to prevent document size breach
+    if (file.size > 800000) {
       toast({ 
         variant: "destructive", 
         title: "Signal Overload", 
-        description: "Media exceeds tactical limit (1MB). Please compress for secure dispatch." 
+        description: "Media exceeds tactical limit (800KB). Please compress for secure dispatch." 
       });
       return;
     }
@@ -281,7 +280,6 @@ export default function CommunityFeed() {
   const formatPostDate = (date: any) => {
     if (!date) return "Dispatching...";
     try {
-      // PROTOCOL: Robust handling of Firestore Timestamps
       const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
       if (isNaN(d.getTime())) return "Active Signal";
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -304,7 +302,6 @@ export default function CommunityFeed() {
         <p className="text-muted-foreground font-medium text-xs">Global intelligence and multi-media updates.</p>
       </header>
 
-      {/* LIVE HUB BROADCAST SECTOR */}
       <LiveHubSignals />
 
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative">
@@ -319,7 +316,7 @@ export default function CommunityFeed() {
             </Avatar>
             <div className="flex-1 space-y-4 min-w-0">
               <Textarea 
-                placeholder="Share tactical report (Max 1MB)..." 
+                placeholder="Share tactical report (Max 800KB)..." 
                 className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-0 text-base placeholder:text-slate-500 text-white rounded-2xl p-4"
                 value={newPostContent}
                 onChange={(e) => setNewPostContent(e.target.value)}

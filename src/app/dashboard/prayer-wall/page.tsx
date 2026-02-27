@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -81,7 +80,7 @@ export default function PrayerWall() {
   const formatRequestDate = (date: any) => {
     if (!date) return "Mobilizing...";
     try {
-      const d = date?.toDate ? date.toDate() : new Date(date);
+      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
       if (isNaN(d.getTime())) return "Active Link";
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     } catch (e) {

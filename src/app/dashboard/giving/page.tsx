@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -91,8 +90,8 @@ export default function StewardshipPage() {
   const { data: rawTransactions, isLoading } = useCollection(txQuery);
 
   const transactions = (rawTransactions || []).sort((a, b) => {
-    const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : (a.createdAt ? new Date(a.createdAt) : new Date(0));
-    const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : (b.createdAt ? new Date(b.createdAt) : new Date(0));
+    const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : (a.createdAt?.seconds ? new Date(a.createdAt.seconds * 1000) : new Date(a.createdAt || 0));
+    const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : (b.createdAt?.seconds ? new Date(b.createdAt.seconds * 1000) : new Date(b.createdAt || 0));
     return dateB.getTime() - dateA.getTime();
   });
 
@@ -127,7 +126,7 @@ export default function StewardshipPage() {
   const formatTxDate = (date: any) => {
     if (!date) return "Syncing...";
     try {
-      const d = date?.toDate ? date.toDate() : new Date(date);
+      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
       if (isNaN(d.getTime())) return "Active Link";
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     } catch (e) {
@@ -152,68 +151,64 @@ export default function StewardshipPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-5 space-y-8">
-          <div className="relative group perspective-1000">
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[2rem] blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
-            <Card className="relative border-none bg-gradient-to-br from-[#0b0e14] via-[#1a202c] to-[#0b0e14] text-white overflow-hidden rounded-[2rem] shadow-2xl h-[300px] flex flex-col justify-between p-8 border border-white/5">
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
-                <Shield className="h-64 w-64" />
-              </div>
+          <Card className="relative border-none bg-gradient-to-br from-[#0b0e14] via-[#1a202c] to-[#0b0e14] text-white overflow-hidden rounded-[2rem] shadow-2xl h-[300px] flex flex-col justify-between p-8 border border-white/5">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
+              <Shield className="h-64 w-64" />
+            </div>
 
-              <div className="flex justify-between items-start relative z-10">
-                <div className="space-y-4">
-                  <div className="w-12 h-9 bg-gradient-to-br from-yellow-200 via-yellow-500 to-yellow-600 rounded-md relative overflow-hidden shadow-inner ring-1 ring-white/20">
-                    <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-0.5 opacity-30">
-                      {[...Array(9)].map((_, i) => <div key={i} className="border border-black/20" />)}
-                    </div>
+            <div className="flex justify-between items-start relative z-10">
+              <div className="space-y-4">
+                <div className="w-12 h-9 bg-gradient-to-br from-yellow-200 via-yellow-500 to-yellow-600 rounded-md relative overflow-hidden shadow-inner ring-1 ring-white/20">
+                  <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-0.5 opacity-30">
+                    {[...Array(9)].map((_, i) => <div key={i} className="border border-black/20" />)}
                   </div>
-                  <Wifi className="h-6 w-6 text-white/20 rotate-90" />
                 </div>
-                <div className="text-right">
-                  <div className="flex items-center gap-2 justify-end">
-                    <span className="text-[10px] font-black italic text-primary uppercase tracking-tighter">Family Hub</span>
-                    <div className="h-6 w-6 bg-primary rounded-lg flex items-center justify-center">
-                      <Zap className="h-3 w-3 text-white fill-white" />
-                    </div>
-                  </div>
-                  <p className="text-[7px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1">Stewardship Priority</p>
-                </div>
+                <Wifi className="h-6 w-6 text-white/20 rotate-90" />
               </div>
+              <div className="text-right">
+                <div className="flex items-center gap-2 justify-end">
+                  <span className="text-[10px] font-black italic text-primary uppercase tracking-tighter">Family Hub</span>
+                  <div className="h-6 w-6 bg-primary rounded-lg flex items-center justify-center">
+                    <Zap className="h-3 w-3 text-white fill-white" />
+                  </div>
+                </div>
+                <p className="text-[7px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1">Stewardship Priority</p>
+              </div>
+            </div>
 
-              <div className="relative z-10 py-4">
-                <p className="text-2xl font-mono tracking-[0.25em] text-white/90 drop-shadow-lg uppercase">
-                  {citizenId.match(/.{1,4}/g)?.join(' ') || citizenId}
-                </p>
-              </div>
+            <div className="relative z-10 py-4">
+              <p className="text-2xl font-mono tracking-[0.25em] text-white/90 drop-shadow-lg uppercase">
+                {citizenId.match(/.{1,4}/g)?.join(' ') || citizenId}
+              </p>
+            </div>
 
-              <div className="flex justify-between items-end relative z-10">
-                <div className="space-y-1 max-w-[70%]">
-                  <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest block">Kingdom Steward</span>
-                  <p className="text-lg font-black uppercase italic text-white leading-none truncate drop-shadow-md">{displayName}</p>
-                  <div className="flex gap-4 mt-2">
-                    <div className="space-y-0.5">
-                      <span className="text-[6px] text-slate-500 font-black uppercase">Valid Thru</span>
-                      <p className="text-[10px] font-bold">ETERNAL</p>
-                    </div>
-                    <div className="space-y-0.5">
-                      <span className="text-[6px] text-slate-500 font-black uppercase">Status</span>
-                      <p className="text-[10px] font-bold text-emerald-400">ACTIVE</p>
-                    </div>
+            <div className="flex justify-between items-end relative z-10">
+              <div className="space-y-1 max-w-[70%]">
+                <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest block">Kingdom Steward</span>
+                <p className="text-lg font-black uppercase italic text-white leading-none truncate drop-shadow-md">{displayName}</p>
+                <div className="flex gap-4 mt-2">
+                  <div className="space-y-0.5">
+                    <span className="text-[6px] text-slate-500 font-black uppercase">Valid Thru</span>
+                    <p className="text-[10px] font-bold">ETERNAL</p>
                   </div>
-                </div>
-                
-                <div className="relative">
-                  <div className="absolute -inset-1.5 bg-primary/30 rounded-2xl blur-md animate-pulse"></div>
-                  <Avatar className="h-20 w-20 rounded-2xl border-2 border-white/20 shadow-2xl relative z-10 overflow-hidden ring-4 ring-[#1a202c]">
-                    <AvatarImage src={profilePhoto} className="object-cover" />
-                    <AvatarFallback className="bg-primary text-white font-black text-2xl">{displayName[0]}</AvatarFallback>
-                  </Avatar>
-                  <div className="absolute -bottom-2 -right-2 bg-emerald-500 h-6 w-6 rounded-full border-4 border-[#1a202c] flex items-center justify-center z-20 shadow-lg">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-white" />
+                  <div className="space-y-0.5">
+                    <span className="text-[6px] text-slate-500 font-black uppercase">Status</span>
+                    <p className="text-[10px] font-bold text-emerald-400">ACTIVE</p>
                   </div>
                 </div>
               </div>
-            </Card>
-          </div>
+              
+              <div className="relative">
+                <Avatar className="h-20 w-20 rounded-2xl border-2 border-white/20 shadow-2xl relative z-10 overflow-hidden ring-4 ring-[#1a202c]">
+                  <AvatarImage src={profilePhoto} className="object-cover" />
+                  <AvatarFallback className="bg-primary text-white font-black text-2xl">{displayName[0]}</AvatarFallback>
+                </Avatar>
+                <div className="absolute -bottom-2 -right-2 bg-emerald-500 h-6 w-6 rounded-full border-4 border-[#1a202c] flex items-center justify-center z-20 shadow-lg">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-white" />
+                </div>
+              </div>
+            </div>
+          </Card>
 
           <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-8">
             <h3 className="font-black uppercase text-[10px] tracking-widest text-slate-400">Resource Statistics</h3>
@@ -280,10 +275,6 @@ export default function StewardshipPage() {
                         </Table>
                       )}
                     </ScrollArea>
-                  </div>
-                  <div className="pt-6 border-t border-slate-50 mt-auto flex justify-between items-center">
-                    <p className="text-[9px] font-black uppercase text-slate-400">Steward: {displayName}</p>
-                    <p className="text-[9px] font-black uppercase text-primary">Kingdom Family Hubs Network</p>
                   </div>
                 </DialogContent>
               </Dialog>
