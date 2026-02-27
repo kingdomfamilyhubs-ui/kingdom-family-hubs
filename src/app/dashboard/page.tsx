@@ -176,11 +176,12 @@ export default function CommunityFeed() {
       return;
     }
 
-    if (file.size > 800000) {
+    // PROTOCOL: Signal Limit (1MB) to prevent browser memory crushing
+    if (file.size > 1000000) {
       toast({ 
         variant: "destructive", 
         title: "Signal Overload", 
-        description: "Media exceeds tactical limit (800KB). Please compress for secure dispatch." 
+        description: "Media exceeds tactical limit (1MB). Please compress for secure dispatch." 
       });
       return;
     }
@@ -217,6 +218,7 @@ export default function CommunityFeed() {
       briefs: []
     };
 
+    // OPTIMIZATION: Non-blocking write to prevent feed lag
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
     
     setNewPostContent("");
@@ -279,7 +281,8 @@ export default function CommunityFeed() {
   const formatPostDate = (date: any) => {
     if (!date) return "Dispatching...";
     try {
-      const d = date?.toDate ? date.toDate() : new Date(date);
+      // PROTOCOL: Robust handling of Firestore Timestamps
+      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
       if (isNaN(d.getTime())) return "Active Signal";
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     } catch (e) {
@@ -316,7 +319,7 @@ export default function CommunityFeed() {
             </Avatar>
             <div className="flex-1 space-y-4 min-w-0">
               <Textarea 
-                placeholder="Share tactical report (Max 800KB)..." 
+                placeholder="Share tactical report (Max 1MB)..." 
                 className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-0 text-base placeholder:text-slate-500 text-white rounded-2xl p-4"
                 value={newPostContent}
                 onChange={(e) => setNewPostContent(e.target.value)}

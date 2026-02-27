@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -27,12 +28,12 @@ export default function AiAssistant() {
       toast({ title: "Outline Generated!", description: "AI has created a logical structure for your course." });
     } catch (error: any) {
       console.error("AI Generation Error Signal:", error);
-      // Surface the actual error message for better diagnostics
+      // PROTOCOL: Surface detailed telemetry for troubleshooting
       const errorMessage = error?.message || "The AI service encountered an internal conflict.";
       toast({ 
         variant: "destructive", 
         title: "Generation failed", 
-        description: `Signal Error: ${errorMessage}. Ensure GOOGLE_GENAI_API_KEY is active in your deployment.` 
+        description: `Signal Error: ${errorMessage}. Ensure your API key is active.` 
       });
     } finally {
       setLoading(false);
