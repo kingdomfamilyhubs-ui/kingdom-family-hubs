@@ -59,15 +59,26 @@ export default function ProfessionalCallRoom() {
           video: callType === "VIDEO", 
           audio: true 
         });
+
+        // Explicitly force all tracks to be enabled upon signal ignition
+        stream.getTracks().forEach(track => {
+          track.enabled = true;
+        });
+
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
+
+        // Synchronize UI state with active hardware
+        setIsMuted(false);
+        if (callType === "VIDEO") setIsVideoOff(false);
+
       } catch (e) {
         toast({ 
           variant: "destructive", 
           title: "Signal Error", 
-          description: "Media access required." 
+          description: "Media access required. Please allow camera and mic permissions." 
         });
       }
     };

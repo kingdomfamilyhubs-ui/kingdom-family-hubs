@@ -109,18 +109,33 @@ export default function InternalBriefingRoom() {
         video: true, 
         audio: true 
       });
+      
+      // Explicitly force all tracks to be enabled upon signal ignition
+      stream.getTracks().forEach(track => {
+        track.enabled = true;
+      });
+
       streamRef.current = stream;
       setHasCameraPermission(true);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
       }
+      
+      // Synchronize UI state with active hardware
       setIsMuted(false);
       setIsVideoOff(false);
+      
+      toast({ title: "Signal Active", description: "Camera and Microphone activated." });
     } catch (error) {
       console.error('Error accessing media devices:', error);
       setHasCameraPermission(false);
       setIsMuted(true);
       setIsVideoOff(true);
+      toast({ 
+        variant: "destructive", 
+        title: "Signal Blocked", 
+        description: "Please allow camera and mic access in your browser settings." 
+      });
     }
   };
 
