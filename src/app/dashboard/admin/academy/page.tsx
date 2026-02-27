@@ -42,6 +42,10 @@ interface QuizQuestion {
   correctAnswer: number;
 }
 
+/**
+ * Tactical preview component for displaying lessons directly on course cards.
+ * Uses a constrained scroll area to fit professional card layouts.
+ */
 function CourseLessonsPreview({ courseId, firestore }: { courseId: string, firestore: any }) {
   const lessonsQuery = useMemoFirebase(() => 
     query(collection(firestore, "courses", courseId, "lessons")),
@@ -49,10 +53,10 @@ function CourseLessonsPreview({ courseId, firestore }: { courseId: string, fires
   );
   const { data: rawLessons, isLoading } = useCollection(lessonsQuery);
 
-  if (isLoading) return <div className="h-40 flex items-center justify-center opacity-20"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
+  if (isLoading) return <div className="h-48 flex items-center justify-center opacity-20"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
   
   if (!rawLessons || rawLessons.length === 0) return (
-    <div className="h-40 flex items-center justify-center text-[8px] font-black uppercase text-slate-600 italic border border-dashed border-white/5 rounded-[1.5rem] mt-4">
+    <div className="h-48 flex items-center justify-center text-[8px] font-black uppercase text-slate-600 italic border border-dashed border-white/5 rounded-[1.5rem] mt-4">
       No protocols dispatched
     </div>
   );
@@ -65,8 +69,8 @@ function CourseLessonsPreview({ courseId, firestore }: { courseId: string, fires
         <span className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-500">Protocol Roster</span>
         <span className="text-[8px] font-black text-primary px-2 py-0.5 bg-primary/10 rounded-full">{lessons.length} Modules</span>
       </div>
-      <ScrollArea className="h-40 pr-2 border-t border-white/5 pt-4">
-        <div className="space-y-2 pb-2">
+      <ScrollArea className="h-48 pr-2 border-t border-white/5 pt-4">
+        <div className="space-y-2 pb-4">
           {lessons.map((l, idx) => (
             <div key={l.id} className="p-4 rounded-[1.2rem] bg-white/[0.03] border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors">
               <div className="flex flex-col min-w-0 pr-4">
