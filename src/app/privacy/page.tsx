@@ -67,7 +67,7 @@ export default function PrivacyProtocol() {
 
         <footer className="pt-10 border-t border-white/5">
           <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-600 text-center">
-            Last Signal Update: October 2024
+            Last Signal Update: January 2025
           </p>
         </footer>
       </main>

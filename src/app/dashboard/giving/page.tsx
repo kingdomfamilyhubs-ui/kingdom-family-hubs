@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -90,9 +91,14 @@ export default function StewardshipPage() {
   const { data: rawTransactions, isLoading } = useCollection(txQuery);
 
   const transactions = (rawTransactions || []).sort((a, b) => {
-    const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : (a.createdAt?.seconds ? new Date(a.createdAt.seconds * 1000) : new Date(a.createdAt || 0));
-    const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : (b.createdAt?.seconds ? new Date(b.createdAt.seconds * 1000) : new Date(b.createdAt || 0));
-    return dateB.getTime() - dateA.getTime();
+    const getTime = (obj: any) => {
+      if (!obj) return 0;
+      if (obj.toMillis) return obj.toMillis();
+      if (obj.seconds) return obj.seconds * 1000;
+      const d = new Date(obj);
+      return isNaN(d.getTime()) ? 0 : d.getTime();
+    };
+    return getTime(b.createdAt) - getTime(a.createdAt);
   });
 
   const handleFulfillCovenant = (e: React.FormEvent) => {
@@ -335,7 +341,7 @@ export default function StewardshipPage() {
                 <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 group hover:scale-[1.02] transition-all cursor-pointer shadow-2xl relative overflow-hidden">
                   <div className="absolute top-0 right-0 p-4 opacity-10"><TrendingUp className="h-20 w-20" /></div>
                   <CardHeader className="p-0 mb-6">
-                    <Badge className="bg-primary text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest">Strategic</Badge>
+                    <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest">Strategic</Badge>
                     <CardTitle className="text-3xl font-black uppercase italic leading-none">Seed Offering</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 space-y-6">

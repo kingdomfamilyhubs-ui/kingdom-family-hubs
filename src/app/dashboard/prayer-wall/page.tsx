@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -38,7 +39,7 @@ export default function PrayerWall() {
 
   const handlePray = async (requestId: string, currentIntercessors: string[]) => {
     if (!user) return;
-    const hasPrayed = currentIntercessors?.includes(user.uid);
+    const hasPrayed = (currentIntercessors || []).includes(user.uid);
     const requestRef = doc(firestore, "prayer_requests", requestId);
 
     try {
@@ -143,7 +144,7 @@ export default function PrayerWall() {
       ) : (
         <div className="grid grid-cols-1 gap-8">
           {requests?.map((req) => {
-            const hasPrayed = req.intercessors?.includes(user?.uid);
+            const hasPrayed = (req.intercessors || []).includes(user?.uid);
             return (
               <Card key={req.id} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl flex flex-col relative group">
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">

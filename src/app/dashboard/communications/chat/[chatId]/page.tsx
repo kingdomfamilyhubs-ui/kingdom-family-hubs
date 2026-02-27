@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -106,7 +107,6 @@ export default function DirectMessageRoom() {
   const formatMsgTime = (date: any) => {
     if (!date) return "Sending...";
     try {
-      // Tactical Date Recovery: Handle Firestore Timestamp, serialized objects, or strings.
       const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
       if (isNaN(d.getTime())) return "Active Signal";
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });

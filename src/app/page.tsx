@@ -130,7 +130,7 @@ export default function LandingPage() {
             <Link href="/support" className="hover:text-primary transition-colors">Support</Link>
           </div>
           <p className="text-[10px] font-black text-slate-600 uppercase tracking-[0.4em] text-center">
-            © 2024 KINGDOM FAMILY HUBS NETWORK
+            © 2025 KINGDOM FAMILY HUBS NETWORK
           </p>
         </div>
       </footer>

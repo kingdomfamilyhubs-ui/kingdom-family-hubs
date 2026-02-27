@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -101,10 +102,6 @@ export default function InternalBriefingRoom() {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  /**
-   * AUTONOMOUS SIGNAL HANDSHAKE
-   * Forces camera and microphone activation immediately upon mounting.
-   */
   const initMedia = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -112,7 +109,6 @@ export default function InternalBriefingRoom() {
         audio: true 
       });
       
-      // Explicitly force all tracks to be enabled upon signal ignition
       stream.getTracks().forEach(track => {
         track.enabled = true;
       });
@@ -123,28 +119,24 @@ export default function InternalBriefingRoom() {
         videoRef.current.srcObject = stream;
       }
       
-      // Force ON state in the UI
       setIsMuted(false);
       setIsVideoOff(false);
       
       toast({ title: "Signal Active", description: "Identity verified. Transmission active." });
     } catch (error) {
-      console.error('Error accessing media devices:', error);
       setHasCameraPermission(false);
       setIsMuted(true);
       setIsVideoOff(true);
       toast({ 
         variant: "destructive", 
         title: "Signal Blocked", 
-        description: "Protocol requires manual hardware override in browser settings." 
+        description: "Manual hardware override required in browser settings." 
       });
     }
   };
 
   useEffect(() => {
-    // Immediate ignition
     initMedia();
-
     return () => {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
@@ -205,19 +197,13 @@ export default function InternalBriefingRoom() {
 
   const startRecording = () => {
     if (!streamRef.current) return;
-    
     recordedChunksRef.current = [];
     const options = { mimeType: 'video/webm; codecs=vp9,opus' };
-    
     try {
       const recorder = new MediaRecorder(streamRef.current, options);
-      
       recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          recordedChunksRef.current.push(event.data);
-        }
+        if (event.data.size > 0) recordedChunksRef.current.push(event.data);
       };
-
       recorder.onstop = () => {
         const blob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
         const url = URL.createObjectURL(blob);
@@ -231,7 +217,6 @@ export default function InternalBriefingRoom() {
         document.body.removeChild(a);
         toast({ title: "Session Archive Saved" });
       };
-
       recorder.start();
       mediaRecorderRef.current = recorder;
       setIsRecording(true);
