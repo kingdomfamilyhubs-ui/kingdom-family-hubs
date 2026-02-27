@@ -1,0 +1,265 @@
+
+"use client";
+
+import React, { useState } from "react";
+import { useUser, useFirestore, useCollection } from "@/firebase";
+import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where } from "firebase/firestore";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Plus, 
+  Trash2, 
+  Crown, 
+  X, 
+  CheckCircle2, 
+  XCircle, 
+  Loader2, 
+  Users, 
+  Sparkles,
+  Search,
+  Bird,
+  Flame,
+  Shield,
+  BookOpen
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useMemoFirebase } from "@/firebase/provider";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
+  return false;
+};
+
+const OFFICE_ICONS: any = {
+  APOSTLE: Crown,
+  PROPHET: Bird,
+  EVANGELIST: Flame,
+  PASTOR: Shield,
+  TEACHER: BookOpen
+};
+
+export default function AdminMentorshipManager() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  
+  const [isAddingProgram, setIsAddingProgram] = useState(false);
+  const [newProgram, setNewProgram] = useState({ title: "", description: "", office: "APOSTLE", duration: "12 Weeks" });
+
+  const programsQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "mentorship_programs"), orderBy("createdAt", "desc")) : null, 
+    [firestore, user]
+  );
+  const { data: programs } = useCollection(programsQuery);
+
+  const appsQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "mentorship_applications"), where("status", "==", "PENDING")) : null,
+    [firestore, user]
+  );
+  const { data: applications } = useCollection(appsQuery);
+
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
+  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
+
+  const handleCreateProgram = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const programId = doc(collection(firestore, "mentorship_programs")).id;
+      await setDoc(doc(firestore, "mentorship_programs", programId), {
+        ...newProgram,
+        id: programId,
+        mentorId: user.uid,
+        mentorName: user.displayName || "High Command",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      setIsAddingProgram(false);
+      setNewProgram({ title: "", description: "", office: "APOSTLE", duration: "12 Weeks" });
+      toast({ title: "Mentorship Track Established" });
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Deployment Error" });
+    }
+  };
+
+  const handleUpdateAppStatus = async (appId: string, newStatus: string) => {
+    try {
+      await updateDoc(doc(firestore, "mentorship_applications", appId), {
+        status: newStatus,
+        updatedAt: serverTimestamp(),
+        markedBy: user.uid
+      });
+      toast({ title: `Application ${newStatus.toLowerCase()}` });
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Protocol Error" });
+    }
+  };
+
+  return (
+    <div className="max-w-full space-y-10 animate-fade-in pb-24">
+      <header className="space-y-4">
+        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
+          <Crown className="h-5 w-5" />
+          Mantle Command
+        </div>
+        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Mentorship Terminal</h2>
+        
+        <Tabs defaultValue="applications" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 bg-slate-100 rounded-2xl h-14 p-1">
+            <TabsTrigger value="applications" className="rounded-xl font-black uppercase italic text-[10px] relative">
+              Applications
+              {applications && applications.length > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[8px] font-black">{applications.length}</span>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="tracks" className="rounded-xl font-black uppercase italic text-[10px]">Mentorship Tracks</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="applications" className="mt-8 space-y-6">
+            {!applications || applications.length === 0 ? (
+              <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+                <Users className="h-10 w-10 mx-auto text-slate-200 mb-4" />
+                <h3 className="text-lg font-black uppercase italic text-slate-300">All applications verified.</h3>
+              </div>
+            ) : (
+              <div className="grid gap-6">
+                {applications.map((app) => (
+                  <Card key={app.id} className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group">
+                    <CardHeader className="p-8 pb-4">
+                      <div className="flex justify-between items-start">
+                        <div className="flex items-center gap-4">
+                          <Avatar className="h-12 w-12 ring-2 ring-primary/10">
+                            <AvatarFallback className="bg-primary text-white font-black">{app.userName[0]}</AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <h4 className="text-lg font-black uppercase italic leading-none">{app.userName}</h4>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Applying for: {app.office}</p>
+                          </div>
+                        </div>
+                        <Badge className="bg-yellow-500 text-white border-none font-black text-[8px] uppercase">Pending Review</Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="px-8 pb-8 space-y-6">
+                      <div className="bg-slate-50 p-6 rounded-2xl italic text-sm text-slate-600 leading-relaxed border border-slate-100">
+                        "{app.intent}"
+                      </div>
+                      <div className="flex gap-3">
+                        <Button 
+                          className="flex-1 bg-primary text-white h-12 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-lg"
+                          onClick={() => handleUpdateAppStatus(app.id, "APPROVED")}
+                        >
+                          <CheckCircle2 className="h-4 w-4 mr-2" /> Align Mantle
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          className="flex-1 h-12 rounded-xl text-[9px] font-black uppercase tracking-widest border-slate-200"
+                          onClick={() => handleUpdateAppStatus(app.id, "REJECTED")}
+                        >
+                          <XCircle className="h-4 w-4 mr-2" /> Deny Alignment
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="tracks" className="mt-8 space-y-8">
+            <Dialog open={isAddingProgram} onOpenChange={setIsAddingProgram}>
+              <DialogTrigger asChild>
+                <Button className="w-full h-14 bg-primary text-white font-black uppercase tracking-widest text-[10px] rounded-2xl shadow-xl">
+                  <Plus className="h-4 w-4 mr-2" /> Establish Mentorship Track
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                <DialogHeader>
+                  <DialogTitle className="text-3xl font-black uppercase italic">New Track Protocol</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleCreateProgram} className="space-y-6 pt-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Office Alignment</Label>
+                    <Select onValueChange={(v) => setNewProgram({...newProgram, office: v})} defaultValue={newProgram.office}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                        <SelectValue placeholder="Select Office" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="APOSTLE">Apostle</SelectItem>
+                        <SelectItem value="PROPHET">Prophet</SelectItem>
+                        <SelectItem value="EVANGELIST">Evangelist</SelectItem>
+                        <SelectItem value="PASTOR">Pastor</SelectItem>
+                        <SelectItem value="TEACHER">Teacher</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Track Title</Label>
+                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newProgram.title} onChange={(e) => setNewProgram({...newProgram, title: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Duration</Label>
+                    <Input placeholder="e.g. 12 Weeks" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newProgram.duration} onChange={(e) => setNewProgram({...newProgram, duration: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Track Intelligence</Label>
+                    <Textarea required className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" value={newProgram.description} onChange={(e) => setNewProgram({...newProgram, description: e.target.value})} />
+                  </div>
+                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Deploy Track</Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+
+            <div className="grid gap-6">
+              {programs?.map((track) => (
+                <Card key={track.id} className="rounded-[2.5rem] border-none shadow-xl bg-[#0b0e14] text-white overflow-hidden group">
+                  <CardHeader className="p-8 pb-4 flex flex-row justify-between items-start">
+                    <div className="space-y-2">
+                      <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase">{track.office}</Badge>
+                      <CardTitle className="text-xl font-black uppercase italic leading-tight group-hover:text-primary transition-colors">{track.title}</CardTitle>
+                    </div>
+                    <Button variant="ghost" size="icon" className="text-red-500 h-10 w-10 rounded-full" onClick={() => deleteDoc(doc(firestore, "mentorship_programs", track.id))}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </CardHeader>
+                  <CardContent className="px-8 pb-8">
+                    <p className="text-slate-400 text-xs italic leading-relaxed line-clamp-3 mb-6">"{track.description}"</p>
+                    <div className="flex items-center gap-4 text-[10px] font-black uppercase text-slate-500 border-t border-white/5 pt-6">
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="h-3.5 w-3.5 text-primary" />
+                        {track.duration}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Users className="h-3.5 w-3.5 text-primary" />
+                        Active Intel
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+      </header>
+    </div>
+  );
+}

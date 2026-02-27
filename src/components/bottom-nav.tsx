@@ -1,15 +1,16 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, MessageSquare, Shield, GraduationCap, User } from "lucide-react";
+import { Home, MessageSquare, Shield, GraduationCap, User, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
   { label: "HOME", href: "/dashboard", icon: Home },
   { label: "CONNECT", href: "/dashboard/hubs", icon: MessageSquare },
   { label: "WAR ROOM", href: "/dashboard/prayer-wall", icon: Shield },
-  { label: "ACADEMY", href: "/dashboard/academy", icon: GraduationCap },
+  { label: "MANTLE", href: "/dashboard/mentorship", icon: Sparkles },
   { label: "PROFILE", href: "/dashboard/profile", icon: User },
 ];
 

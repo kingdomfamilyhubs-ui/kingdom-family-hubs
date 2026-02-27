@@ -17,6 +17,7 @@ import {
   Settings,
   Users,
   MessageCircle,
+  Crown,
 } from "lucide-react";
 
 import {
@@ -42,6 +43,7 @@ const navItems = [
   { icon: LayoutDashboard, label: "Citizen Feed", href: "/dashboard" },
   { icon: MessageCircle, label: "Signal Hub", href: "/dashboard/communications" },
   { icon: Shield, label: "The War Room", href: "/dashboard/prayer-wall" },
+  { icon: Crown, label: "Mentorship Hub", href: "/dashboard/mentorship" },
   { icon: BookOpen, label: "The Academy", href: "/dashboard/academy" },
   { icon: Globe, label: "Hub Network", href: "/dashboard/hubs" },
   { icon: Radio, label: "Briefing Room", href: "/dashboard/meetings" },
@@ -55,6 +57,7 @@ const toolItems = [
 const adminItems = [
   { icon: ShieldCheck, label: "Citizen Registry", href: "/dashboard/admin/users" },
   { icon: Settings, label: "Module Command", href: "/dashboard/admin/academy" },
+  { icon: Crown, label: "Mentorship Command", href: "/dashboard/admin/mentorship" },
 ];
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];

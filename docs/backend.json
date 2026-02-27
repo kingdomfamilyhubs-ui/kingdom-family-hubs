@@ -89,18 +89,46 @@
         "status": { "type": "string", "enum": ["VERIFIED", "PENDING"] },
         "createdAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "MentorshipProgram": {
+      "title": "MentorshipProgram",
+      "description": "A strategic training track aligned with one of the Five-Fold offices.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "office": { "type": "string", "enum": ["APOSTLE", "PROPHET", "EVANGELIST", "PASTOR", "TEACHER"] },
+        "description": { "type": "string" },
+        "mentorId": { "type": "string" },
+        "mentorName": { "type": "string" },
+        "duration": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "MentorshipApplication": {
+      "title": "MentorshipApplication",
+      "description": "A citizen's request for alignment with a specific mentorship track.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "programId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "intent": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
     "providers": ["password", "phone", "anonymous"]
   },
   "firestore": {
-    "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Global Citizen identification dossier (Flat collection for high performance)." },
+    "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Global Citizen identification dossier." },
     "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Global Hub Sector registry." },
-    "/hubs/{hubId}/attendance/{recordId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Hub daily attendance logs." },
     "/prayer_requests/{requestId}": { "schema": { "$ref": "#/entities/PrayerRequest" }, "description": "War Room intercession objectives." },
-    "/posts/{postId}": { "schema": "object", "description": "Community feed intelligence reports." },
-    "/conversations/{conversationId}": { "schema": "object", "description": "Encrypted conversation metadata." },
-    "/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Kingdom Treasury records." }
+    "/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Kingdom Treasury records." },
+    "/mentorship_programs/{programId}": { "schema": { "$ref": "#/entities/MentorshipProgram" }, "description": "Five-Fold training tracks." },
+    "/mentorship_applications/{appId}": { "schema": { "$ref": "#/entities/MentorshipApplication" }, "description": "Mantle alignment requests." }
   }
 }

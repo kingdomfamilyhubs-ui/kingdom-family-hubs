@@ -19,5 +19,7 @@ service cloud.firestore {
     match /prayer_requests/{reqId} { allow read, write: if true; }
     match /friend_requests/{reqId} { allow read, write: if true; }
     match /courses/{courseId} { allow read, write: if true; }
+    match /mentorship_programs/{id} { allow read, write: if true; }
+    match /mentorship_applications/{id} { allow read, write: if true; }
   }
 }
