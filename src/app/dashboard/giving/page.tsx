@@ -17,8 +17,11 @@ import {
   CheckCircle2,
   Globe,
   FileText,
-  Search
+  Search,
+  Wifi,
+  Zap
 } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, serverTimestamp, doc } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
@@ -125,6 +128,8 @@ export default function StewardshipPage() {
   };
 
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Steward";
+  const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
+  const citizenId = `KHF-${user?.uid?.substring(0, 8).toUpperCase() || 'REF-SYNC'}`;
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
@@ -139,52 +144,71 @@ export default function StewardshipPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-5 space-y-8">
-          <div className="relative group">
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[3rem] blur opacity-25"></div>
-            <Card className="relative border-none bg-[#0b0e14] text-white overflow-hidden rounded-[3rem] shadow-2xl">
-              <div className="absolute top-0 right-0 p-8 opacity-10">
-                <Shield className="h-48 w-48" />
+          {/* ATM / VISA STYLE CARD */}
+          <div className="relative group perspective-1000">
+            <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[2rem] blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
+            <Card className="relative border-none bg-gradient-to-br from-[#0b0e14] via-[#1a202c] to-[#0b0e14] text-white overflow-hidden rounded-[2rem] shadow-2xl h-[300px] flex flex-col justify-between p-8 border border-white/5">
+              {/* Card Watermark */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
+                <Shield className="h-64 w-64" />
               </div>
-              
-              <CardHeader className="p-10 pb-4 border-b border-white/5 relative z-10">
-                <div className="flex justify-between items-center">
-                  <div className="space-y-1">
-                    <span className="text-[8px] font-black tracking-[0.4em] text-primary uppercase">Financial ID</span>
-                    <CardTitle className="text-2xl font-black uppercase italic leading-none tracking-tight text-white">Kingdom Stewardship</CardTitle>
-                  </div>
-                  <CreditCard className="h-8 w-8 text-primary/50" />
-                </div>
-              </CardHeader>
 
-              <CardContent className="p-10 space-y-12 relative z-10">
-                <div className="space-y-2">
-                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block">Account Holder</span>
-                  <p className="text-2xl font-black uppercase italic text-white leading-none truncate">{displayName}</p>
-                </div>
-
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <div className="space-y-1">
-                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Covenant Status</span>
-                      <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] px-3 py-1 uppercase tracking-widest block">In Standing</Badge>
-                    </div>
-                    <div className="text-right space-y-1">
-                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Rank</span>
-                      <p className="text-sm font-bold text-primary uppercase">Global Steward</p>
+              {/* Top Row: Chip & Contactless */}
+              <div className="flex justify-between items-start relative z-10">
+                <div className="space-y-4">
+                  <div className="w-12 h-9 bg-gradient-to-br from-yellow-200 via-yellow-500 to-yellow-600 rounded-md relative overflow-hidden shadow-inner">
+                    <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-0.5 opacity-30">
+                      {[...Array(9)].map((_, i) => <div key={i} className="border border-black/20" />)}
                     </div>
                   </div>
-
-                  <div className="pt-6 border-t border-white/5 flex items-center justify-between">
-                    <div className="space-y-1">
-                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Citizen ID</span>
-                      <p className="text-xs font-mono text-slate-300 tracking-widest uppercase">KHF-{user?.uid?.substring(0, 8)}</p>
+                  <Wifi className="h-6 w-6 text-white/20 rotate-90" />
+                </div>
+                <div className="text-right">
+                  <div className="flex items-center gap-2 justify-end">
+                    <span className="text-[10px] font-black italic text-primary uppercase tracking-tighter">Family Hub</span>
+                    <div className="h-6 w-6 bg-primary rounded-lg flex items-center justify-center">
+                      <Zap className="h-3 w-3 text-white fill-white" />
                     </div>
-                    <div className="bg-white/5 rounded-xl p-3 border border-white/5">
-                      <TrendingUp className="h-5 w-5 text-emerald-400" />
+                  </div>
+                  <p className="text-[7px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1">Stewardship Priority</p>
+                </div>
+              </div>
+
+              {/* Middle Row: Citizen ID */}
+              <div className="relative z-10 py-4">
+                <p className="text-2xl font-mono tracking-[0.25em] text-white/90 drop-shadow-lg uppercase">
+                  {citizenId.match(/.{1,4}/g)?.join(' ') || citizenId}
+                </p>
+              </div>
+
+              {/* Bottom Row: Name & Avatar */}
+              <div className="flex justify-between items-end relative z-10">
+                <div className="space-y-1 max-w-[70%]">
+                  <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest block">Kingdom Steward</span>
+                  <p className="text-lg font-black uppercase italic text-white leading-none truncate drop-shadow-md">{displayName}</p>
+                  <div className="flex gap-4 mt-2">
+                    <div className="space-y-0.5">
+                      <span className="text-[6px] text-slate-500 font-black uppercase">Valid Thru</span>
+                      <p className="text-[10px] font-bold">ETERNAL</p>
+                    </div>
+                    <div className="space-y-0.5">
+                      <span className="text-[6px] text-slate-500 font-black uppercase">Status</span>
+                      <p className="text-[10px] font-bold text-emerald-400">ACTIVE</p>
                     </div>
                   </div>
                 </div>
-              </CardContent>
+                
+                <div className="relative">
+                  <div className="absolute -inset-1 bg-primary/20 rounded-xl blur-sm animate-pulse"></div>
+                  <Avatar className="h-16 w-16 rounded-xl border-2 border-white/10 shadow-2xl relative z-10">
+                    <AvatarImage src={profilePhoto} className="object-cover" />
+                    <AvatarFallback className="bg-primary text-white font-black text-xl">{displayName[0]}</AvatarFallback>
+                  </Avatar>
+                  <div className="absolute -bottom-2 -right-2 bg-emerald-500 h-5 w-5 rounded-full border-4 border-[#1a202c] flex items-center justify-center z-20">
+                    <CheckCircle2 className="h-3 w-3 text-white" />
+                  </div>
+                </div>
+              </div>
             </Card>
           </div>
 
