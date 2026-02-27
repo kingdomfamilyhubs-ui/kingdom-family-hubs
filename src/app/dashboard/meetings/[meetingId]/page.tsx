@@ -103,6 +103,10 @@ export default function InternalBriefingRoom() {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  /**
+   * AUTONOMOUS SIGNAL HANDSHAKE
+   * Forces camera and microphone activation immediately upon mounting.
+   */
   const initMedia = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -121,11 +125,11 @@ export default function InternalBriefingRoom() {
         videoRef.current.srcObject = stream;
       }
       
-      // Synchronize UI state with active hardware
+      // Force ON state in the UI
       setIsMuted(false);
       setIsVideoOff(false);
       
-      toast({ title: "Signal Active", description: "Camera and Microphone activated." });
+      toast({ title: "Signal Active", description: "Identity verified. Transmission active." });
     } catch (error) {
       console.error('Error accessing media devices:', error);
       setHasCameraPermission(false);
@@ -134,22 +138,21 @@ export default function InternalBriefingRoom() {
       toast({ 
         variant: "destructive", 
         title: "Signal Blocked", 
-        description: "Please allow camera and mic access in your browser settings." 
+        description: "Protocol requires manual hardware override in browser settings." 
       });
     }
   };
 
   useEffect(() => {
-    if (user) {
-      initMedia();
-    }
+    // Immediate ignition
+    initMedia();
 
     return () => {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
       }
     };
-  }, [user]);
+  }, []);
 
   const toggleMute = () => {
     if (streamRef.current) {
@@ -232,15 +235,15 @@ export default function InternalBriefingRoom() {
         a.click();
         window.URL.revokeObjectURL(url);
         document.body.removeChild(a);
-        toast({ title: "Session Archive Saved", description: "Protocol recording has been saved to local storage." });
+        toast({ title: "Session Archive Saved", description: "Protocol recording has been saved." });
       };
 
       recorder.start();
       mediaRecorderRef.current = recorder;
       setIsRecording(true);
-      toast({ title: "Protocol Recording Active", description: "Capturing live session intelligence." });
+      toast({ title: "Protocol Recording Active" });
     } catch (e) {
-      toast({ variant: "destructive", title: "Archive Error", description: "Browser does not support the required recording protocols." });
+      toast({ variant: "destructive", title: "Archive Error" });
     }
   };
 

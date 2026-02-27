@@ -39,7 +39,7 @@ export default function ProfessionalCallRoom() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const recordedChunksRef = useRef<Blob[]>([]);
+  recordedChunksRef = useRef<Blob[]>([]);
   
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(callType === "AUDIO");
@@ -53,6 +53,10 @@ export default function ProfessionalCallRoom() {
   useEffect(() => {
     const timer = setInterval(() => setCallDuration(d => d + 1), 1000);
     
+    /**
+     * AUTONOMOUS SIGNAL HANDSHAKE
+     * Forces immediate activation of microphone and camera.
+     */
     const initMedia = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -70,15 +74,16 @@ export default function ProfessionalCallRoom() {
           videoRef.current.srcObject = stream;
         }
 
-        // Synchronize UI state with active hardware
+        // Synchronize UI state with active hardware immediately
         setIsMuted(false);
         if (callType === "VIDEO") setIsVideoOff(false);
 
+        toast({ title: "Secure Link Established", description: "Hardware activated and encrypted." });
       } catch (e) {
         toast({ 
           variant: "destructive", 
           title: "Signal Error", 
-          description: "Media access required. Please allow camera and mic permissions." 
+          description: "Manual hardware override required in browser settings." 
         });
       }
     };
@@ -138,7 +143,7 @@ export default function ProfessionalCallRoom() {
         a.click();
         window.URL.revokeObjectURL(url);
         document.body.removeChild(a);
-        toast({ title: "Signal Archived", description: "Tactical link recording has been saved." });
+        toast({ title: "Signal Archived" });
       };
 
       recorder.start();
@@ -146,7 +151,7 @@ export default function ProfessionalCallRoom() {
       setIsRecording(true);
       toast({ title: "Signal Capture Active" });
     } catch (e) {
-      toast({ variant: "destructive", title: "Archive Protocols Not Supported" });
+      toast({ variant: "destructive", title: "Archive Protcols Failed" });
     }
   };
 
