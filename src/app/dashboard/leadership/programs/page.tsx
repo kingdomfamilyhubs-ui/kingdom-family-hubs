@@ -68,7 +68,7 @@ export default function ChurchPrograms() {
   
   const [isManaging, setIsManaging] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [selectedProgram, setSelectedOffice] = useState<any>(null);
+  const [selectedProgram, setSelectedProgram] = useState<any>(null);
   const [form, setForm] = useState({
     title: "",
     phase: "RECRUIT",
@@ -116,7 +116,7 @@ export default function ChurchPrograms() {
 
       toast({ title: selectedProgram ? "Program Synchronized" : "Program Established" });
       setIsEditing(false);
-      setSelectedOffice(null);
+      setSelectedProgram(null);
       setForm({ title: "", phase: "RECRUIT", frequency: "Annual", focus: "", description: "", image: "" });
     } catch (err) {
       toast({ variant: "destructive", title: "Deployment Error" });
@@ -160,7 +160,7 @@ export default function ChurchPrograms() {
   };
 
   const openEdit = (program: any) => {
-    setSelectedOffice(program);
+    setSelectedProgram(program);
     setForm({
       title: program.title,
       phase: program.phase,
@@ -202,7 +202,7 @@ export default function ChurchPrograms() {
 
       {isManaging && (
         <div className="px-2 animate-in fade-in slide-in-from-top-4 duration-500">
-          <Dialog open={isEditing} onOpenChange={(val) => { setIsEditing(val); if(!val) setSelectedOffice(null); }}>
+          <Dialog open={isEditing} onOpenChange={(val) => { setIsEditing(val); if(!val) setSelectedProgram(null); }}>
             <DialogTrigger asChild>
               <Button className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-2xl tracking-widest text-xs">
                 <Plus className="h-5 w-5 mr-2" />
@@ -234,7 +234,7 @@ export default function ChurchPrograms() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Frequency</Label>
+                    <Label className="text-[10px) font-black uppercase text-slate-500 tracking-widest">Frequency</Label>
                     <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.frequency} onChange={(e) => setForm({...form, frequency: e.target.value})} placeholder="e.g. Annual" />
                   </div>
                 </div>

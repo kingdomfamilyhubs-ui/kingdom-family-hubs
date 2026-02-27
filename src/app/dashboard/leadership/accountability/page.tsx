@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -19,8 +20,8 @@ import {
   Loader2
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { collection, query, orderBy, serverTimestamp, doc, addDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -33,6 +34,13 @@ export default function AccountabilitySector() {
   const { toast } = useToast();
   const [isReporting, setIsReporting] = useState(false);
   const [report, setReport] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
 
   const reportsQuery = useMemoFirebase(() => 
     query(collection(firestore, "accountability_logs"), orderBy("createdAt", "desc")),
@@ -44,10 +52,27 @@ export default function AccountabilitySector() {
     e.preventDefault();
     if (!user || !report.trim()) return;
 
-    // Tactical Dispatch
-    toast({ title: "Report Logged", description: "Oversight data synchronized with High Command." });
-    setIsReporting(false);
-    setReport("");
+    setSubmitting(true);
+    try {
+      const authorName = profile?.fullName || user.displayName || "Citizen Admin";
+      const authorRole = profile?.roleId || "Member";
+      
+      await addDoc(collection(firestore, "accountability_logs"), {
+        userId: user.uid,
+        userName: authorName,
+        role: authorRole,
+        content: report,
+        createdAt: serverTimestamp()
+      });
+
+      toast({ title: "Report Logged", description: "Oversight data synchronized with High Command." });
+      setIsReporting(false);
+      setReport("");
+    } catch (err) {
+      toast({ variant: "destructive", title: "Sync Failure" });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -92,8 +117,8 @@ export default function AccountabilitySector() {
                       onChange={(e) => setReport(e.target.value)}
                     />
                   </div>
-                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                    Dispatch to Command
+                  <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                    {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Dispatch to Command"}
                   </Button>
                 </form>
               </DialogContent>
@@ -102,7 +127,7 @@ export default function AccountabilitySector() {
 
           <div className="space-y-4">
             {isLoading ? (
-              <div className="text-center py-20 opacity-30"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>
+              <div className="text-center py-20 opacity-30"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></div>
             ) : (!logs || logs.length === 0) ? (
               <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
                 <Shield className="h-10 w-10 mx-auto text-slate-200 mb-4" />
@@ -121,7 +146,10 @@ export default function AccountabilitySector() {
                         <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{log.role || "Mandate Holder"}</p>
                       </div>
                     </div>
-                    <Badge className="bg-emerald-500/10 text-emerald-500 border-none font-black text-[8px] uppercase tracking-widest">VERIFIED</Badge>
+                    <div className="flex flex-col items-end gap-1">
+                      <Badge className="bg-emerald-500/10 text-emerald-500 border-none font-black text-[8px] uppercase tracking-widest">VERIFIED</Badge>
+                      <span className="text-[7px] text-slate-400 font-bold uppercase">{log.createdAt ? new Date(log.createdAt?.toDate ? log.createdAt.toDate() : log.createdAt).toLocaleDateString() : 'Syncing'}</span>
+                    </div>
                   </div>
                   <div className="mt-6 p-6 rounded-2xl bg-slate-50 italic text-sm text-slate-600 leading-relaxed border border-slate-100">
                     "{log.content}"

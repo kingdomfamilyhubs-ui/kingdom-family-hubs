@@ -163,6 +163,19 @@
         "endTime": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "AccountabilityLog": {
+      "title": "AccountabilityLog",
+      "description": "A strategic oversight report submitted by a mandate holder.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "role": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
@@ -177,6 +190,7 @@
     "/mentorship_applications/{appId}": { "schema": { "$ref": "#/entities/MentorshipApplication" }, "description": "Mantle alignment requests." },
     "/church_programs/{programId}": { "schema": { "$ref": "#/entities/ChurchProgram" }, "description": "Global church initiatives." },
     "/program_alignments/{alignmentId}": { "schema": { "$ref": "#/entities/ProgramAlignment" }, "description": "Citizen initiative alignments." },
-    "/calendar_events/{eventId}": { "schema": { "$ref": "#/entities/CalendarEvent" }, "description": "Global church schedule events." }
+    "/calendar_events/{eventId}": { "schema": { "$ref": "#/entities/CalendarEvent" }, "description": "Global church schedule events." },
+    "/accountability_logs/{logId}": { "schema": { "$ref": "#/entities/AccountabilityLog" }, "description": "Leadership oversight records." }
   }
 }
