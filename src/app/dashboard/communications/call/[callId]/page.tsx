@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -60,6 +59,7 @@ export default function ProfessionalCallRoom() {
           audio: true 
         });
 
+        // AUTONOMOUS SIGNAL HANDSHAKE: Force ignition of all tracks
         stream.getTracks().forEach(track => {
           track.enabled = true;
         });

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -176,6 +175,7 @@ export default function CommunityFeed() {
       return;
     }
 
+    // SIGNAL CAPACITY PROTOCOL: 800KB Limit to prevent browser crash
     if (file.size > 800000) {
       toast({ 
         variant: "destructive", 
@@ -217,6 +217,7 @@ export default function CommunityFeed() {
       briefs: []
     };
 
+    // NON-BLOCKING INTELLIGENCE DISPATCH
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
     
     setNewPostContent("");
@@ -279,6 +280,7 @@ export default function CommunityFeed() {
   const formatPostDate = (date: any) => {
     if (!date) return "Dispatching...";
     try {
+      // HIGH-FIDELITY CHRONOS PROTOCOL
       const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
       if (isNaN(d.getTime())) return "Active Signal";
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -109,6 +108,7 @@ export default function InternalBriefingRoom() {
         audio: true 
       });
       
+      // AUTONOMOUS SIGNAL HANDSHAKE: Force ignition of tracks
       stream.getTracks().forEach(track => {
         track.enabled = true;
       });
