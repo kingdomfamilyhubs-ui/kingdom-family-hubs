@@ -25,8 +25,13 @@ export default function AiAssistant() {
       const outline = await generateCourseOutline({ topic, targetAudience: audience });
       setResult(outline);
       toast({ title: "Outline Generated!", description: "AI has created a logical structure for your course." });
-    } catch (error) {
-      toast({ variant: "destructive", title: "Generation failed", description: "There was an error with the AI service." });
+    } catch (error: any) {
+      console.error("AI Generation Error:", error);
+      toast({ 
+        variant: "destructive", 
+        title: "Generation failed", 
+        description: "There was an error with the AI service. Ensure your API keys are configured." 
+      });
     } finally {
       setLoading(false);
     }
@@ -42,7 +47,8 @@ export default function AiAssistant() {
       });
       setResult({ ...result, marketingDescription: desc.description });
       toast({ title: "Description Added!", description: "An engaging marketing description has been created." });
-    } catch (error) {
+    } catch (error: any) {
+      console.error("AI Description Error:", error);
       toast({ variant: "destructive", title: "Description failed", description: "Could not generate marketing copy." });
     } finally {
       setLoading(false);
