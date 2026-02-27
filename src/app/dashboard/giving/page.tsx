@@ -15,7 +15,9 @@ import {
   TrendingUp,
   Loader2,
   CheckCircle2,
-  Globe
+  Globe,
+  FileText,
+  Search
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, serverTimestamp, doc } from "firebase/firestore";
@@ -28,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,6 +41,15 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 const CURRENCIES = [
   { code: "USD", symbol: "$", label: "US Dollar" },
@@ -58,6 +70,7 @@ export default function StewardshipPage() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [isContributing, setIsContributing] = useState(false);
+  const [isDossierOpen, setIsDossierOpen] = useState(false);
   const [contributionType, setContributionType] = useState<"TITHE" | "SEED" | "OFFERING">("TITHE");
   const [amount, setAmount] = useState("");
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
@@ -78,8 +91,8 @@ export default function StewardshipPage() {
   const { data: rawTransactions, isLoading } = useCollection(txQuery);
 
   const transactions = (rawTransactions || []).sort((a, b) => {
-    const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt);
-    const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt);
+    const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : (a.createdAt ? new Date(a.createdAt) : new Date(0));
+    const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : (b.createdAt ? new Date(b.createdAt) : new Date(0));
     return dateB.getTime() - dateA.getTime();
   });
 
@@ -183,10 +196,71 @@ export default function StewardshipPage() {
                 <Badge variant="secondary" className="font-black text-[10px] uppercase">{transactions?.length || 0} Records</Badge>
               </div>
               <p className="text-[10px] text-slate-400 italic">Historical records are archived in local currency symbols below.</p>
-              <Button className="w-full h-14 bg-slate-950 text-white rounded-full font-black uppercase tracking-widest text-[10px] mt-4 shadow-xl">
-                <ArrowUpRight className="h-4 w-4 mr-2" />
-                View Full Dossier
-              </Button>
+              
+              <Dialog open={isDossierOpen} onOpenChange={setIsDossierOpen}>
+                <DialogTrigger asChild>
+                  <Button className="w-full h-14 bg-slate-950 text-white rounded-full font-black uppercase tracking-widest text-[10px] mt-4 shadow-xl">
+                    <FileText className="h-4 w-4 mr-2" />
+                    View Full Dossier
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-4xl rounded-[2.5rem] bg-white p-8 max-h-[90vh] overflow-hidden flex flex-col">
+                  <DialogHeader className="pb-6 border-b border-slate-50">
+                    <div className="flex items-center gap-3 text-primary font-black uppercase tracking-widest text-[10px]">
+                      <FileText className="h-4 w-4" /> Stewardship Archive
+                    </div>
+                    <DialogTitle className="text-3xl font-black uppercase italic text-slate-900 mt-2">Financial Dossier</DialogTitle>
+                    <DialogDescription className="text-slate-500 font-medium">A comprehensive log of your Kingdom fulfillment protocols.</DialogDescription>
+                  </DialogHeader>
+                  
+                  <div className="flex-1 overflow-hidden mt-6">
+                    <ScrollArea className="h-full pr-4">
+                      {transactions.length === 0 ? (
+                        <div className="text-center py-20 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+                          <p className="text-[10px] font-black uppercase text-slate-400">No archived signals found.</p>
+                        </div>
+                      ) : (
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="border-slate-50 hover:bg-transparent">
+                              <TableHead className="text-[10px] font-black uppercase text-slate-400">Date</TableHead>
+                              <TableHead className="text-[10px] font-black uppercase text-slate-400">Protocol</TableHead>
+                              <TableHead className="text-right text-[10px] font-black uppercase text-slate-400">Resource Amount</TableHead>
+                              <TableHead className="text-right text-[10px] font-black uppercase text-slate-400">Status</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {transactions.map((tx) => (
+                              <TableRow key={tx.id} className="border-slate-50 hover:bg-slate-50 transition-colors">
+                                <TableCell className="text-xs font-bold text-slate-600">
+                                  {tx.createdAt ? new Date(tx.createdAt?.toDate ? tx.createdAt.toDate() : tx.createdAt).toLocaleDateString() : 'Syncing'}
+                                </TableCell>
+                                <TableCell>
+                                  <Badge className="bg-primary/5 text-primary border-none font-black text-[8px] uppercase tracking-widest px-2 py-0.5">
+                                    {tx.type}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell className="text-right font-black text-slate-900">
+                                  {tx.currencySymbol || "$"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                </TableCell>
+                                <TableCell className="text-right">
+                                  <div className="flex items-center justify-end gap-1 text-[8px] font-black text-emerald-500 uppercase">
+                                    <CheckCircle2 className="h-2.5 w-2.5" /> VERIFIED
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      )}
+                    </ScrollArea>
+                  </div>
+                  <div className="pt-6 border-t border-slate-50 mt-auto flex justify-between items-center">
+                    <p className="text-[9px] font-black uppercase text-slate-400">Steward: {displayName}</p>
+                    <p className="text-[9px] font-black uppercase text-primary">Kingdom Family Hubs Network</p>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
           </Card>
         </div>
@@ -304,7 +378,7 @@ export default function StewardshipPage() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {transactions.map((tx) => (
+                  {transactions.slice(0, 5).map((tx) => (
                     <div key={tx.id} className="flex items-center justify-between p-6 rounded-[2rem] bg-slate-50 border border-slate-100 group hover:border-primary/20 transition-all">
                       <div className="flex items-center gap-4">
                         <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
@@ -327,6 +401,11 @@ export default function StewardshipPage() {
                       </div>
                     </div>
                   ))}
+                  {transactions.length > 5 && (
+                    <Button variant="ghost" onClick={() => setIsDossierOpen(true)} className="w-full text-[9px] font-black uppercase text-slate-400 hover:text-primary">
+                      + {transactions.length - 5} More Archived Signals
+                    </Button>
+                  )}
                 </div>
               )}
             </CardContent>
