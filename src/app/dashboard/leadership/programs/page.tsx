@@ -20,11 +20,12 @@ import {
   Trash2,
   Loader2,
   X,
-  Settings
+  Settings,
+  CheckCircle2
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, setDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { collection, query, orderBy, doc, setDoc, deleteDoc, serverTimestamp, where } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -77,11 +78,23 @@ export default function ChurchPrograms() {
     image: ""
   });
 
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
+
   const programsQuery = useMemoFirebase(() => 
     query(collection(firestore, "church_programs"), orderBy("createdAt", "desc")),
     [firestore]
   );
   const { data: programs, isLoading } = useCollection(programsQuery);
+
+  const alignmentsQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "program_alignments"), where("userId", "==", user.uid)) : null,
+    [firestore, user]
+  );
+  const { data: userAlignments } = useCollection(alignmentsQuery);
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
 
@@ -117,6 +130,32 @@ export default function ChurchPrograms() {
       toast({ title: "Program Terminated" });
     } catch (err) {
       toast({ variant: "destructive", title: "Protocol Error" });
+    }
+  };
+
+  const handleAlignWithProgram = async (program: any) => {
+    if (!user) return;
+    
+    const alignmentId = `${user.uid}_${program.id}`;
+    const alignmentRef = doc(firestore, "program_alignments", alignmentId);
+    
+    try {
+      await setDoc(alignmentRef, {
+        id: alignmentId,
+        userId: user.uid,
+        userName: profile?.fullName || user.displayName || "Citizen",
+        programId: program.id,
+        programTitle: program.title,
+        status: "ALIGNED",
+        createdAt: serverTimestamp()
+      }, { merge: true });
+
+      toast({ 
+        title: "Alignment Synchronized", 
+        description: `You are now strategically aligned with ${program.title}.` 
+      });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Alignment Failed" });
     }
   };
 
@@ -231,48 +270,62 @@ export default function ChurchPrograms() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 px-2">
-          {programs.map((program) => (
-            <Card key={program.id} className="group rounded-[3rem] border-none shadow-2xl bg-[#0b0e14] text-white overflow-hidden flex flex-col transition-all hover:scale-[1.02] relative">
-              {isManaging && (
-                <div className="absolute top-4 left-4 z-30 flex gap-2">
-                  <Button size="icon" className="h-10 w-10 bg-white/10 backdrop-blur-md rounded-full hover:bg-primary transition-colors" onClick={() => openEdit(program)}>
-                    <Edit3 className="h-4 w-4" />
-                  </Button>
-                  <Button size="icon" className="h-10 w-10 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-500 transition-colors" onClick={() => handleDeleteProgram(program.id)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              )}
-              
-              <div className="aspect-[4/3] relative overflow-hidden">
-                <img 
-                  src={program.image || `https://picsum.photos/seed/${program.id}/800/600`} 
-                  alt={program.title} 
-                  className="object-cover w-full h-full opacity-60 group-hover:opacity-100 transition-opacity" 
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
-                <div className="absolute top-6 right-6">
-                  <Badge className="bg-primary text-white border-none font-black text-[8px] px-3 py-1 uppercase tracking-widest">{program.phase}</Badge>
-                </div>
-              </div>
-              
-              <CardContent className="p-8 space-y-6 relative z-10 flex-1 flex flex-col">
-                <div className="space-y-2">
-                  <h4 className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none truncate">{program.title}</h4>
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{program.focus} • {program.frequency}</p>
+          {programs.map((program) => {
+            const isAligned = userAlignments?.some(a => a.programId === program.id);
+            
+            return (
+              <Card key={program.id} className="group rounded-[3rem] border-none shadow-2xl bg-[#0b0e14] text-white overflow-hidden flex flex-col transition-all hover:scale-[1.02] relative">
+                {isManaging && (
+                  <div className="absolute top-4 left-4 z-30 flex gap-2">
+                    <Button size="icon" className="h-10 w-10 bg-white/10 backdrop-blur-md rounded-full hover:bg-primary transition-colors" onClick={() => openEdit(program)}>
+                      <Edit3 className="h-4 w-4" />
+                    </Button>
+                    <Button size="icon" className="h-10 w-10 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-500 transition-colors" onClick={() => handleDeleteProgram(program.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+                
+                <div className="aspect-[4/3] relative overflow-hidden">
+                  <img 
+                    src={program.image || `https://picsum.photos/seed/${program.id}/800/600`} 
+                    alt={program.title} 
+                    className="object-cover w-full h-full opacity-60 group-hover:opacity-100 transition-opacity" 
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
+                  <div className="absolute top-6 right-6">
+                    <Badge className="bg-primary text-white border-none font-black text-[8px] px-3 py-1 uppercase tracking-widest">{program.phase}</Badge>
+                  </div>
                 </div>
                 
-                <p className="text-slate-400 text-xs font-medium leading-relaxed italic line-clamp-3">"{program.description}"</p>
-                
-                <div className="mt-auto pt-6 border-t border-white/5">
-                  <Button className="w-full h-12 bg-white text-black hover:bg-slate-100 rounded-xl font-black uppercase text-[10px] transition-all">
-                    Align with Program
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                <CardContent className="p-8 space-y-6 relative z-10 flex-1 flex flex-col">
+                  <div className="space-y-2">
+                    <h4 className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none truncate">{program.title}</h4>
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{program.focus} • {program.frequency}</p>
+                  </div>
+                  
+                  <p className="text-slate-400 text-xs font-medium leading-relaxed italic line-clamp-3">"{program.description}"</p>
+                  
+                  <div className="mt-auto pt-6 border-t border-white/5">
+                    {isAligned ? (
+                      <div className="w-full h-12 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center gap-3">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                        <span className="text-emerald-500 font-black uppercase text-[10px] tracking-widest">Strategically Aligned</span>
+                      </div>
+                    ) : (
+                      <Button 
+                        onClick={() => handleAlignWithProgram(program)}
+                        className="w-full h-12 bg-white text-black hover:bg-slate-100 rounded-xl font-black uppercase text-[10px] transition-all"
+                      >
+                        Align with Program
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
 

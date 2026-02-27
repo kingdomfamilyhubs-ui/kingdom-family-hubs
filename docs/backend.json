@@ -133,6 +133,20 @@
         "image": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "ProgramAlignment": {
+      "title": "ProgramAlignment",
+      "description": "A citizen's alignment with a church-wide initiative.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "programId": { "type": "string" },
+        "programTitle": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "status": { "type": "string", "enum": ["ALIGNED", "COMPLETED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
@@ -145,6 +159,7 @@
     "/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Kingdom Treasury records." },
     "/mentorship_programs/{programId}": { "schema": { "$ref": "#/entities/MentorshipProgram" }, "description": "Five-Fold training tracks." },
     "/mentorship_applications/{appId}": { "schema": { "$ref": "#/entities/MentorshipApplication" }, "description": "Mantle alignment requests." },
-    "/church_programs/{programId}": { "schema": { "$ref": "#/entities/ChurchProgram" }, "description": "Global church initiatives." }
+    "/church_programs/{programId}": { "schema": { "$ref": "#/entities/ChurchProgram" }, "description": "Global church initiatives." },
+    "/program_alignments/{alignmentId}": { "schema": { "$ref": "#/entities/ProgramAlignment" }, "description": "Citizen initiative alignments." }
   }
 }
