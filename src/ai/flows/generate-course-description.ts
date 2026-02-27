@@ -10,8 +10,6 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const maxDuration = 60;
-
 const GenerateCourseDescriptionInputSchema = z.object({
   courseTitle: z.string().describe('The title of the course.'),
   courseOutline: z.string().describe('A detailed outline of the course content.'),
