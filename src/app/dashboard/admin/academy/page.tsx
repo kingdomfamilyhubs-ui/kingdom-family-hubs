@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -47,17 +46,19 @@ interface QuizQuestion {
  */
 function CourseLessonsPreview({ courseId, firestore }: { courseId: string, firestore: any }) {
   const lessonsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "courses", courseId, "lessons"), orderBy("order", "asc")),
+    query(collection(firestore, "courses", courseId, "lessons")),
     [firestore, courseId]
   );
-  const { data: lessons, isLoading } = useCollection(lessonsQuery);
+  const { data: rawLessons, isLoading } = useCollection(lessonsQuery);
 
   if (isLoading) return <div className="h-32 flex items-center justify-center opacity-20"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
-  if (!lessons || lessons.length === 0) return (
+  if (!rawLessons || rawLessons.length === 0) return (
     <div className="h-32 flex items-center justify-center text-[8px] font-black uppercase text-slate-600 italic border border-dashed border-white/5 rounded-2xl">
       No protocols dispatched
     </div>
   );
+
+  const lessons = [...rawLessons].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
   return (
     <div className="space-y-2">
@@ -69,11 +70,11 @@ function CourseLessonsPreview({ courseId, firestore }: { courseId: string, fires
         <div className="space-y-2">
           {lessons.map((l) => (
             <div key={l.id} className="p-3 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors">
-              <div className="flex flex-col min-w-0">
-                <span className="text-[10px] font-black uppercase italic truncate text-white/80 max-w-[120px]">{l.title}</span>
-                <span className="text-[7px] font-bold uppercase text-slate-500">Protocol {l.order} {l.hasQuiz && "• Quiz Required"}</span>
+              <div className="flex flex-col min-w-0 pr-4">
+                <span className="text-[10px] font-black uppercase italic truncate text-white/80">{l.title}</span>
+                <span className="text-[7px] font-bold uppercase text-slate-500">Protocol {l.order} {l.hasQuiz && "• Quiz"}</span>
               </div>
-              <Badge className="bg-primary/20 text-primary border-none text-[6px] font-black h-4">{l.duration}</Badge>
+              <Badge className="bg-primary/20 text-primary border-none text-[6px] font-black h-4 shrink-0">{l.duration}</Badge>
             </div>
           ))}
         </div>
@@ -116,15 +117,15 @@ export default function AdminAcademyManager() {
 
   const lessonsQuery = useMemoFirebase(() => {
     if (!selectedCourse) return null;
-    return query(collection(firestore, "courses", selectedCourse.id, "lessons"), orderBy("order", "asc"));
+    return query(collection(firestore, "courses", selectedCourse.id, "lessons"));
   }, [firestore, selectedCourse]);
-  const { data: currentLessons } = useCollection(lessonsQuery);
+  const { data: rawCurrentLessons } = useCollection(lessonsQuery);
 
   const sectionsQuery = useMemoFirebase(() => {
     if (!selectedCourse) return null;
-    return query(collection(firestore, "courses", selectedCourse.id, "sections"), orderBy("order", "asc"));
+    return query(collection(firestore, "courses", selectedCourse.id, "sections"));
   }, [firestore, selectedCourse]);
-  const { data: sections } = useCollection(sectionsQuery);
+  const { data: rawSections } = useCollection(sectionsQuery);
 
   const submissionsQuery = useMemoFirebase(() => {
     return query(collection(firestore, "submissions"), where("status", "==", "PENDING"));
@@ -133,6 +134,9 @@ export default function AdminAcademyManager() {
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
+
+  const currentLessons = (rawCurrentLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  const sections = (rawSections || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
   const handleCreateCourse = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -226,7 +230,7 @@ export default function AdminAcademyManager() {
   };
 
   return (
-    <div className="max-w-full space-y-8 pb-20 animate-fade-in">
+    <div className="max-w-full space-y-8 pb-20 animate-fade-in overflow-x-hidden">
       <header className="space-y-4">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
           <GraduationCap className="h-5 w-5" />
@@ -271,6 +275,7 @@ export default function AdminAcademyManager() {
               </DialogContent>
             </Dialog>
 
+            {/* Scrollable grid for courses to handle large rosters on mobile */}
             <div className="grid grid-cols-1 gap-6">
               {courses?.map((course) => (
                 <Card key={course.id} className="group overflow-hidden border-none shadow-xl bg-[#0b0e14] text-white rounded-[2rem] flex flex-col transition-all hover:scale-[1.01]">
@@ -284,7 +289,7 @@ export default function AdminAcademyManager() {
                     <CardTitle className="text-xl font-black uppercase italic leading-tight truncate">{course.title}</CardTitle>
                   </CardHeader>
                   <CardContent className="px-8 pb-8 flex flex-col gap-6">
-                    {/* Lessons Preview Sector */}
+                    {/* Professional Lesson Preview Sector with Fixed Height Scroll */}
                     <CourseLessonsPreview courseId={course.id} firestore={firestore} />
 
                     <div className="grid grid-cols-2 gap-3 pt-4 border-t border-white/5">
@@ -349,6 +354,7 @@ export default function AdminAcademyManager() {
         </Tabs>
       </header>
 
+      {/* Dialogs remain functionally identical but with internal ScrollAreas for high-density content */}
       <Dialog open={isManagingSections} onOpenChange={setIsManagingSections}>
         <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
           <DialogHeader>

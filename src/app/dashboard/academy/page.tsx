@@ -5,11 +5,54 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2 } from "lucide-react";
+import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, ListTree } from "lucide-react";
 import { useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
+/**
+ * Tactical preview component for displaying lessons directly on course cards.
+ */
+function ModuleProtocolPreview({ courseId, firestore }: { courseId: string, firestore: any }) {
+  const lessonsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "courses", courseId, "lessons")),
+    [firestore, courseId]
+  );
+  const { data: rawLessons, isLoading } = useCollection(lessonsQuery);
+
+  if (isLoading) return <div className="h-32 flex items-center justify-center opacity-20"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
+  if (!rawLessons || rawLessons.length === 0) return (
+    <div className="h-32 flex items-center justify-center text-[8px] font-black uppercase text-slate-600 italic border border-dashed border-white/5 rounded-2xl">
+      No protocols dispatched
+    </div>
+  );
+
+  const lessons = [...rawLessons].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+
+  return (
+    <div className="space-y-2 mt-4">
+      <div className="flex items-center justify-between px-1">
+        <span className="text-[8px] font-black uppercase tracking-widest text-slate-500">Module Briefing</span>
+        <span className="text-[8px] font-black text-primary">{lessons.length} Protocols</span>
+      </div>
+      <ScrollArea className="h-32 pr-2 border-t border-white/5 pt-3">
+        <div className="space-y-2">
+          {lessons.map((l, idx) => (
+            <div key={l.id} className="p-3 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors">
+              <div className="flex flex-col min-w-0 pr-4">
+                <span className="text-[10px] font-black uppercase italic truncate text-white/80">{l.title}</span>
+                <span className="text-[7px] font-bold uppercase text-slate-500">Intel {idx + 1}</span>
+              </div>
+              <Badge className="bg-primary/20 text-primary border-none text-[6px] font-black h-4 shrink-0">{l.duration || '15m'}</Badge>
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}
 
 export default function AcademyBrowser() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -30,14 +73,14 @@ export default function AcademyBrowser() {
   );
 
   return (
-    <div className="max-w-full space-y-12 animate-fade-in pb-20">
+    <div className="max-w-full space-y-12 animate-fade-in pb-20 overflow-x-hidden">
       <header className="flex flex-col gap-8 px-2">
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
             <GraduationCap className="h-4 w-4" />
             Strategic Training
           </div>
-          <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none">The Academy</h2>
+          <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">The Academy</h2>
           <p className="text-muted-foreground text-sm font-medium leading-relaxed">Equipping citizens for spiritual oversight and transformation.</p>
         </div>
         <div className="relative group">
@@ -85,8 +128,11 @@ export default function AcademyBrowser() {
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="px-8 py-4 space-y-4 relative z-10">
-                <div className="flex items-center justify-between text-[9px] font-black uppercase text-slate-500 border-t border-white/5 pt-4">
+              <CardContent className="px-8 py-0 space-y-4 relative z-10">
+                {/* Scrollable Lesson Preview for Students */}
+                <ModuleProtocolPreview courseId={course.id} firestore={firestore} />
+                
+                <div className="flex items-center justify-between text-[9px] font-black uppercase text-slate-500 border-t border-white/5 pt-4 pb-4">
                   <div className="flex items-center gap-2">
                     <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
                     {course.duration || "6 Weeks"}
