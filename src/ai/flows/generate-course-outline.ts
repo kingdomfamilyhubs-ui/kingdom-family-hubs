@@ -10,6 +10,8 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
+export const maxDuration = 60; // Extend timeout for long-running AI generation
+
 const GenerateCourseOutlineInputSchema = z.object({
   topic: z.string().describe('The main topic or subject of the course.'),
   targetAudience: z
@@ -66,6 +68,7 @@ const generateCourseOutlineFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    if (!output) throw new Error('AI failed to generate a valid outline.');
+    return output;
   }
 );

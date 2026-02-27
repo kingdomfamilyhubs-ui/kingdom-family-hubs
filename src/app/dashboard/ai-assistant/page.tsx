@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sparkles, Loader2, FileText, CheckCircle, Copy } from "lucide-react";
+import { Sparkles, Loader2, FileText, CheckCircle, Copy, AlertTriangle } from "lucide-react";
 import { generateCourseOutline } from "@/ai/flows/generate-course-outline";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import { useToast } from "@/hooks/use-toast";
@@ -26,11 +26,11 @@ export default function AiAssistant() {
       setResult(outline);
       toast({ title: "Outline Generated!", description: "AI has created a logical structure for your course." });
     } catch (error: any) {
-      console.error("AI Generation Error:", error);
+      console.error("AI Generation Error Signal:", error);
       toast({ 
         variant: "destructive", 
         title: "Generation failed", 
-        description: "There was an error with the AI service. Ensure your API keys are configured." 
+        description: error.message || "There was an error with the AI service. Ensure your API keys are configured." 
       });
     } finally {
       setLoading(false);
@@ -48,7 +48,7 @@ export default function AiAssistant() {
       setResult({ ...result, marketingDescription: desc.description });
       toast({ title: "Description Added!", description: "An engaging marketing description has been created." });
     } catch (error: any) {
-      console.error("AI Description Error:", error);
+      console.error("AI Description Error Signal:", error);
       toast({ variant: "destructive", title: "Description failed", description: "Could not generate marketing copy." });
     } finally {
       setLoading(false);
