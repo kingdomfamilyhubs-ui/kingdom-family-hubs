@@ -52,10 +52,6 @@ export default function ProfessionalCallRoom() {
   useEffect(() => {
     const timer = setInterval(() => setCallDuration(d => d + 1), 1000);
     
-    /**
-     * AUTONOMOUS SIGNAL HANDSHAKE
-     * Forces immediate activation of microphone and camera.
-     */
     const initMedia = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -63,7 +59,6 @@ export default function ProfessionalCallRoom() {
           audio: true 
         });
 
-        // Explicitly force all tracks to be enabled upon signal ignition
         stream.getTracks().forEach(track => {
           track.enabled = true;
         });
@@ -73,7 +68,6 @@ export default function ProfessionalCallRoom() {
           videoRef.current.srcObject = stream;
         }
 
-        // Synchronize UI state with active hardware immediately
         setIsMuted(false);
         if (callType === "VIDEO") setIsVideoOff(false);
 

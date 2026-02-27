@@ -175,7 +175,6 @@ export default function CommunityFeed() {
       return;
     }
 
-    // PROTOCOL: Signal Limit (800KB) to prevent document size breach
     if (file.size > 800000) {
       toast({ 
         variant: "destructive", 
@@ -217,7 +216,6 @@ export default function CommunityFeed() {
       briefs: []
     };
 
-    // OPTIMIZATION: Non-blocking write to prevent feed lag
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
     
     setNewPostContent("");
