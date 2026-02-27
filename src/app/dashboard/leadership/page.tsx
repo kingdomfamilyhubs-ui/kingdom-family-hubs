@@ -2,7 +2,7 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -63,7 +63,7 @@ const SECTORS = [
   {
     title: "Command Calendar",
     description: "Yearly programs, meetings, and briefings.",
-    href: "/dashboard/meetings",
+    href: "/dashboard/leadership/calendar",
     icon: Calendar,
     status: "ACTIVE"
   },
@@ -111,7 +111,7 @@ export default function LeadershipHub() {
                 <p.icon className="h-5 w-5 text-white" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-lg font-black uppercase italic italic leading-none">{p.id}. {p.title}</h4>
+                <h4 className="text-lg font-black uppercase italic leading-none">{p.id}. {p.title}</h4>
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tight leading-relaxed">{p.description}</p>
               </div>
             </div>
@@ -161,7 +161,7 @@ export default function LeadershipHub() {
           </div>
           <div className="relative z-10 space-y-8">
             <div className="space-y-4">
-              <Badge className="bg-white/20 text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest">Global Mandate</pk-badge>
+              <Badge className="bg-white/20 text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest">Global Mandate</Badge>
               <h3 className="text-4xl font-black uppercase italic leading-[0.9]">Territorial Oversight</h3>
               <p className="text-white/70 text-base font-medium leading-relaxed italic">
                 "Our mission is to establish the Kingdom grid through localized oversight, peer-to-peer accountability, and tactical spiritual training."
