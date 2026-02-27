@@ -23,7 +23,9 @@ import {
   Home,
   Sparkles,
   CalendarCheck,
-  XCircle
+  XCircle,
+  VideoOff,
+  Signal
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -37,6 +39,7 @@ export default function HubSectorDashboard() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
+  const [togglingLive, setTogglingLive] = useState(false);
 
   const today = new Date().toISOString().split('T')[0];
 
@@ -98,6 +101,26 @@ export default function HubSectorDashboard() {
     }
   };
 
+  const handleToggleLiveSignal = async () => {
+    if (!isAdmin || !hubRef) return;
+    setTogglingLive(true);
+    try {
+      const newStatus = !hub.isLive;
+      await updateDoc(hubRef, {
+        isLive: newStatus,
+        lastLiveAt: newStatus ? serverTimestamp() : hub.lastLiveAt || null
+      });
+      toast({ 
+        title: newStatus ? "Broadcast Active" : "Signal Terminated", 
+        description: newStatus ? "Your Hub is now visible on the global feed." : "Broadcast signal has been cut." 
+      });
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Protocol Breach" });
+    } finally {
+      setTogglingLive(false);
+    }
+  };
+
   const toggleAttendance = async (memberId: string) => {
     if (!attendanceRef || !isAdmin) return;
     const currentPresent = attendance?.presentUserIds || [];
@@ -154,16 +177,29 @@ export default function HubSectorDashboard() {
             </div>
           </div>
           
-          {isMember ? (
-            <div className="bg-emerald-500/10 border border-emerald-500/20 p-5 rounded-2xl flex items-center gap-3">
-              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-              <p className="text-emerald-500 font-black uppercase text-[9px] tracking-widest">Active Force Member</p>
-            </div>
-          ) : (
-            <Button onClick={handleJoinHub} className="w-full h-14 rounded-full bg-primary text-white font-black uppercase text-[10px]">
-              Join This Hub Sector <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          )}
+          <div className="flex flex-col gap-3">
+            {isMember ? (
+              <div className="bg-emerald-500/10 border border-emerald-500/20 p-5 rounded-2xl flex items-center gap-3">
+                <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                <p className="text-emerald-500 font-black uppercase text-[9px] tracking-widest">Active Force Member</p>
+              </div>
+            ) : (
+              <Button onClick={handleJoinHub} className="w-full h-14 rounded-full bg-primary text-white font-black uppercase text-[10px]">
+                Join This Hub Sector <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            )}
+
+            {isAdmin && (
+              <Button 
+                onClick={handleToggleLiveSignal}
+                disabled={togglingLive}
+                className={`w-full h-14 rounded-full font-black uppercase text-[10px] shadow-2xl transition-all ${hub.isLive ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}`}
+              >
+                {togglingLive ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : hub.isLive ? <VideoOff className="h-4 w-4 mr-2" /> : <Video className="h-4 w-4 mr-2" />}
+                {hub.isLive ? 'Terminate Global Signal' : 'Activate Live Broadcast'}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -175,6 +211,21 @@ export default function HubSectorDashboard() {
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6 animate-fade-in">
+          {hub.isLive && (
+            <Card className="rounded-[2rem] border-none bg-red-600 text-white p-6 animate-pulse flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 bg-white/20 rounded-xl flex items-center justify-center">
+                  <Signal className="h-5 w-5 text-white" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-black uppercase tracking-widest">Global Broadcast Active</span>
+                  <span className="text-[8px] font-bold uppercase opacity-60">Visible to all citizens</span>
+                </div>
+              </div>
+              <Badge className="bg-white text-red-600 font-black text-[8px] uppercase px-3 py-1">Streaming</Badge>
+            </Card>
+          )}
+
           <Card className="rounded-[2rem] border-none bg-white shadow-xl p-8 space-y-6 overflow-hidden relative">
             <div className="absolute -right-4 -top-4 opacity-5 pointer-events-none">
               <Home className="h-24 w-24" />

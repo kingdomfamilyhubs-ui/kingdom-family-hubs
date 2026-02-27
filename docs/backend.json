@@ -44,6 +44,8 @@
         "onlineMeetingId": { "type": "string" },
         "membersCount": { "type": "number" },
         "status": { "type": "string" },
+        "isLive": { "type": "boolean" },
+        "lastLiveAt": { "type": "string", "format": "date-time" },
         "creatorId": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       }

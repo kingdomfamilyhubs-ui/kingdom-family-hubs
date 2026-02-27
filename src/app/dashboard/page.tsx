@@ -21,7 +21,10 @@ import {
   Edit3, 
   Trash2,
   MoreVertical,
-  AlertTriangle
+  Radio,
+  Video,
+  ChevronRight,
+  Users
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
@@ -32,7 +35,8 @@ import {
   orderBy, 
   serverTimestamp, 
   arrayUnion, 
-  arrayRemove
+  arrayRemove,
+  where
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -66,6 +70,67 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   }
   return false;
 };
+
+/**
+ * Tactical component to display active Hub signals at the top of the feed.
+ */
+function LiveHubSignals() {
+  const firestore = useFirestore();
+  const router = useRouter();
+  
+  const liveHubsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "hubs"), where("isLive", "==", true)),
+    [firestore]
+  );
+  const { data: liveHubs } = useCollection(liveHubsQuery);
+
+  if (!liveHubs || liveHubs.length === 0) return null;
+
+  return (
+    <div className="space-y-4 mb-10">
+      <div className="flex items-center justify-between px-2">
+        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
+          <Radio className="h-3 w-3 animate-pulse" />
+          Active Hub Signals
+        </div>
+        <Badge className="bg-red-600 text-white text-[8px] font-black uppercase animate-pulse border-none">Live Grid</Badge>
+      </div>
+      
+      <div className="grid grid-cols-1 gap-4">
+        {liveHubs.map((hub) => (
+          <Card key={hub.id} className="rounded-[2rem] border-none bg-primary text-white shadow-xl overflow-hidden relative group">
+            <div className="absolute top-0 right-0 p-6 opacity-10">
+              <Radio className="h-20 w-20" />
+            </div>
+            <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+              <div className="flex items-center gap-5">
+                <div className="h-16 w-16 rounded-[1.5rem] bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center relative">
+                  <Video className="h-8 w-8 text-white" />
+                  <div className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full border-2 border-primary animate-ping" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="text-xl font-black uppercase italic leading-none">{hub.name}</h4>
+                  <div className="flex items-center gap-3 text-[10px] font-bold text-white/60 uppercase">
+                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {hub.membersCount || 1} Citizens</span>
+                    <span>•</span>
+                    <span>{hub.city} Sector</span>
+                  </div>
+                </div>
+              </div>
+              <Button 
+                onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}`)}
+                className="w-full md:w-auto h-14 px-8 bg-white text-primary font-black uppercase text-[10px] rounded-2xl shadow-2xl hover:bg-slate-100"
+              >
+                Join Briefing
+                <ChevronRight className="h-4 w-4 ml-2" />
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function CommunityFeed() {
   const { user } = useUser();
@@ -235,6 +300,9 @@ export default function CommunityFeed() {
         <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Citizen Feed</h2>
         <p className="text-muted-foreground font-medium text-xs">Global intelligence and multi-media updates.</p>
       </header>
+
+      {/* LIVE HUB BROADCAST SECTOR */}
+      <LiveHubSignals />
 
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
