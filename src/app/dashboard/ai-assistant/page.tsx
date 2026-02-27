@@ -27,10 +27,12 @@ export default function AiAssistant() {
       toast({ title: "Outline Generated!", description: "AI has created a logical structure for your course." });
     } catch (error: any) {
       console.error("AI Generation Error Signal:", error);
+      // Log more details for debugging
+      const errorMessage = error?.message || "Internal Service Error";
       toast({ 
         variant: "destructive", 
         title: "Generation failed", 
-        description: error.message || "There was an error with the AI service. Ensure your API keys are configured." 
+        description: `Error: ${errorMessage}. Ensure GOOGLE_GENAI_API_KEY is set in your .env file.` 
       });
     } finally {
       setLoading(false);
