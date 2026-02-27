@@ -147,6 +147,22 @@
         "status": { "type": "string", "enum": ["ALIGNED", "COMPLETED"] },
         "createdAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "A specific scheduled event on the GIFGC global timeline.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "type": { "type": "string", "enum": ["GLOBAL", "MINISTRY", "DEPLOY", "LOCAL"] },
+        "description": { "type": "string" },
+        "location": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
@@ -160,6 +176,7 @@
     "/mentorship_programs/{programId}": { "schema": { "$ref": "#/entities/MentorshipProgram" }, "description": "Five-Fold training tracks." },
     "/mentorship_applications/{appId}": { "schema": { "$ref": "#/entities/MentorshipApplication" }, "description": "Mantle alignment requests." },
     "/church_programs/{programId}": { "schema": { "$ref": "#/entities/ChurchProgram" }, "description": "Global church initiatives." },
-    "/program_alignments/{alignmentId}": { "schema": { "$ref": "#/entities/ProgramAlignment" }, "description": "Citizen initiative alignments." }
+    "/program_alignments/{alignmentId}": { "schema": { "$ref": "#/entities/ProgramAlignment" }, "description": "Citizen initiative alignments." },
+    "/calendar_events/{eventId}": { "schema": { "$ref": "#/entities/CalendarEvent" }, "description": "Global church schedule events." }
   }
 }

@@ -21,5 +21,8 @@ service cloud.firestore {
     match /courses/{courseId} { allow read, write: if true; }
     match /mentorship_programs/{id} { allow read, write: if true; }
     match /mentorship_applications/{id} { allow read, write: if true; }
+    match /church_programs/{id} { allow read, write: if true; }
+    match /program_alignments/{id} { allow read, write: if true; }
+    match /calendar_events/{id} { allow read, write: if true; }
   }
 }

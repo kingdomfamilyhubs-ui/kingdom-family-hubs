@@ -11,7 +11,6 @@ import {
   Clock, 
   MapPin, 
   Users, 
-  Video, 
   Plus, 
   Shield, 
   Globe,
@@ -19,50 +18,158 @@ import {
   ChevronRight,
   Flame,
   Music,
-  Star
+  Star,
+  Trash2,
+  Edit3,
+  X,
+  CalendarCheck
 } from "lucide-react";
+import { useUser, useFirestore, useCollection } from "@/firebase";
+import { collection, query, orderBy, doc, setDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-const YEARLY_PROGRAMS = [
-  {
-    title: "Global Mandate Conference",
-    date: "July 12 - 15",
-    type: "GLOBAL",
-    description: "Annual gathering for territorial alignment and mantle impartation.",
-    icon: Flame
-  },
-  {
-    title: "Prophetic Rehearsals",
-    date: "Every Tuesday",
-    type: "MINISTRY",
-    description: "Equipping the Identify team for spiritual precision.",
-    icon: Music
-  },
-  {
-    title: "Leadership Deployment",
-    date: "December 05",
-    type: "DEPLOY",
-    description: "Official commissioning of new Hub Sector commanders.",
-    icon: Star
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
   }
-];
+  return false;
+};
+
+const EVENT_ICONS: any = {
+  GLOBAL: Flame,
+  MINISTRY: Music,
+  DEPLOY: Star,
+  LOCAL: Globe
+};
 
 export default function GlobalCalendar() {
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const { user } = useUser();
+  const firestore = useFirestore();
   const { toast } = useToast();
+  
+  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [isManaging, setIsManaging] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<any>(null);
+  const [form, setForm] = useState({
+    title: "",
+    date: new Date().toISOString().split('T')[0],
+    type: "GLOBAL",
+    description: "",
+    location: "Global Grid"
+  });
 
-  const handleRegister = (title: string) => {
-    toast({ title: "Registration Synchronized", description: `You are aligned for ${title}.` });
+  const eventsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "calendar_events"), orderBy("date", "asc")),
+    [firestore]
+  );
+  const { data: events, isLoading } = useCollection(eventsQuery);
+
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
+
+  const handleSaveEvent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+
+    try {
+      const eventId = selectedEvent ? selectedEvent.id : doc(collection(firestore, "calendar_events")).id;
+      const eventRef = doc(firestore, "calendar_events", eventId);
+      
+      await setDoc(eventRef, {
+        ...form,
+        id: eventId,
+        createdAt: selectedEvent ? selectedEvent.createdAt : serverTimestamp(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      toast({ title: selectedEvent ? "Event Corrected" : "Event Dispatched" });
+      setIsEditing(false);
+      setSelectedEvent(null);
+      setForm({
+        title: "",
+        date: new Date().toISOString().split('T')[0],
+        type: "GLOBAL",
+        description: "",
+        location: "Global Grid"
+      });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Protocol Breach" });
+    }
   };
 
+  const handleDeleteEvent = async (id: string) => {
+    if (!confirm("Terminate this event signal permanently?")) return;
+    try {
+      await deleteDoc(doc(firestore, "calendar_events", id));
+      toast({ title: "Signal Terminated" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Deletion Failed" });
+    }
+  };
+
+  const openEdit = (event: any) => {
+    setSelectedEvent(event);
+    setForm({
+      title: event.title,
+      date: event.date,
+      type: event.type,
+      description: event.description,
+      location: event.location
+    });
+    setIsEditing(true);
+  };
+
+  // Filter events for the selected day
+  const selectedDateString = date?.toISOString().split('T')[0];
+  const filteredEvents = events?.filter(e => e.date === selectedDateString) || [];
+  const upcomingEvents = events?.filter(e => e.date >= new Date().toISOString().split('T')[0]) || [];
+
   return (
-    <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-24">
-      <header className="space-y-4">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-          <CalendarIcon className="h-4 w-4" />
-          Command Calendar
+    <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
+      <header className="space-y-4 px-2">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
+              <CalendarIcon className="h-4 w-4" />
+              Command Calendar
+            </div>
+            <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Global Schedule</h2>
+          </div>
+          
+          {isAdmin && (
+            <Button 
+              variant="outline" 
+              className={`h-12 rounded-xl font-black uppercase text-[10px] gap-2 border-2 ${isManaging ? 'bg-primary text-white border-primary' : 'text-slate-400 border-slate-200'}`}
+              onClick={() => setIsManaging(!isManaging)}
+            >
+              <CalendarCheck className="h-4 w-4" />
+              {isManaging ? "Close Terminal" : "Event Command"}
+            </Button>
+          )}
         </div>
-        <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Yearly Programs</h2>
         <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">
           Coordinate with the global GIFGC schedule. Align your local Hub with church-wide initiatives and mandate cycles.
         </p>
@@ -70,10 +177,10 @@ export default function GlobalCalendar() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* CALENDAR SECTOR */}
-        <div className="lg:col-span-4 space-y-8">
+        <div className="lg:col-span-5 space-y-8">
           <Card className="rounded-[3rem] border-none bg-white shadow-2xl p-8 overflow-hidden">
             <div className="space-y-6">
-              <h3 className="text-2xl font-black uppercase italic text-primary leading-none">Global Schedule</h3>
+              <h3 className="text-2xl font-black uppercase italic text-primary leading-none">Grid Interface</h3>
               <Calendar
                 mode="single"
                 selected={date}
@@ -90,57 +197,149 @@ export default function GlobalCalendar() {
             </div>
           </Card>
 
-          <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 relative overflow-hidden shadow-2xl group">
-            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
-              <Shield className="h-32 w-32" />
+          {isManaging && isAdmin && (
+            <div className="animate-in fade-in slide-in-from-top-4 duration-500">
+              <Dialog open={isEditing} onOpenChange={(val) => { setIsEditing(val); if(!val) setSelectedEvent(null); }}>
+                <DialogTrigger asChild>
+                  <Button className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-2xl tracking-widest text-xs">
+                    <Plus className="h-5 w-5 mr-2" />
+                    Dispatch New Event
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle className="text-3xl font-black uppercase italic">
+                      {selectedEvent ? 'Correct Signal' : 'Schedule Dispatch'}
+                    </DialogTitle>
+                  </DialogHeader>
+                  <form onSubmit={handleSaveEvent} className="space-y-6 pt-6">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Event Title</Label>
+                      <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={(e) => setForm({...form, title: e.target.value})} required />
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Date</Label>
+                        <Input type="date" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.date} onChange={(e) => setForm({...form, date: e.target.value})} required />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Type</Label>
+                        <Select onValueChange={(v) => setForm({...form, type: v})} defaultValue={form.type}>
+                          <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                            <SelectValue placeholder="Type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="GLOBAL">GLOBAL</SelectItem>
+                            <SelectItem value="MINISTRY">MINISTRY</SelectItem>
+                            <SelectItem value="DEPLOY">DEPLOY</SelectItem>
+                            <SelectItem value="LOCAL">LOCAL</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Intelligence Details</Label>
+                      <Textarea className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} required />
+                    </div>
+
+                    <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                      {selectedEvent ? 'Update Signal' : 'Dispatch Event'}
+                    </Button>
+                  </form>
+                </DialogContent>
+              </Dialog>
             </div>
-            <div className="relative z-10 space-y-6">
-              <h4 className="text-2xl font-black uppercase italic italic leading-none">Schedule Signal</h4>
-              <p className="text-slate-400 text-sm font-medium leading-relaxed italic">
-                Need to add a regional briefing to the global grid?
-              </p>
-              <Button className="w-full h-14 bg-white text-black font-black uppercase text-[10px] rounded-2xl shadow-xl">
-                Request Slot
-              </Button>
-            </div>
-          </Card>
+          )}
         </div>
 
-        {/* PROGRAMS SECTOR */}
-        <div className="lg:col-span-8 space-y-8">
-          <h3 className="text-2xl font-black uppercase italic flex items-center gap-3">
-            <Globe className="h-6 w-6 text-primary" />
-            Church-Wide Initiatives
-          </h3>
+        {/* EVENTS SECTOR */}
+        <div className="lg:col-span-7 space-y-8">
+          <div className="flex items-center justify-between px-2">
+            <h3 className="text-2xl font-black uppercase italic flex items-center gap-3">
+              <Globe className="h-6 w-6 text-primary" />
+              {date ? date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : 'Upcoming Signals'}
+            </h3>
+            <Badge className="bg-slate-100 text-slate-500 border-none font-black text-[10px] uppercase px-3 py-1">
+              {filteredEvents.length} Active
+            </Badge>
+          </div>
           
           <div className="grid gap-6">
-            {YEARLY_PROGRAMS.map((program) => (
-              <Card key={program.title} className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group hover:scale-[1.01] transition-all">
-                <CardContent className="p-8 flex flex-col md:flex-row md:items-center justify-between gap-8">
-                  <div className="flex items-start gap-6">
-                    <div className="h-16 w-16 rounded-[1.5rem] bg-slate-900 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
-                      <program.icon className="h-8 w-8" />
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-3">
-                        <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black uppercase tracking-widest px-2 py-0.5">{program.type}</Badge>
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{program.date}</span>
+            {isLoading ? (
+              <div className="py-20 text-center opacity-30"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>
+            ) : filteredEvents.length === 0 ? (
+              <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+                <p className="text-[10px] font-black uppercase text-slate-400">No events scheduled for this coordinate.</p>
+              </div>
+            ) : (
+              filteredEvents.map((event) => {
+                const Icon = EVENT_ICONS[event.type] || Globe;
+                return (
+                  <Card key={event.id} className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group hover:scale-[1.01] transition-all relative">
+                    {isManaging && isAdmin && (
+                      <div className="absolute top-4 right-4 z-30 flex gap-2">
+                        <Button size="icon" variant="ghost" className="h-9 w-9 bg-slate-100 rounded-full hover:bg-primary hover:text-white transition-colors" onClick={() => openEdit(event)}>
+                          <Edit3 className="h-4 w-4" />
+                        </Button>
+                        <Button size="icon" variant="ghost" className="h-9 w-9 bg-slate-100 rounded-full hover:bg-red-500 hover:text-white transition-colors" onClick={() => handleDeleteEvent(event.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
-                      <h4 className="text-2xl font-black uppercase italic text-slate-900 leading-none">{program.title}</h4>
-                      <p className="text-slate-500 text-sm font-medium leading-relaxed italic line-clamp-2">"{program.description}"</p>
-                    </div>
-                  </div>
-                  <Button 
-                    className="h-14 px-8 bg-slate-900 text-white rounded-2xl font-black uppercase text-[10px] hover:bg-primary transition-colors whitespace-nowrap"
-                    onClick={() => handleRegister(program.title)}
-                  >
-                    Align Now
-                    <ChevronRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+                    )}
+                    <CardContent className="p-8 flex flex-col md:flex-row md:items-center justify-between gap-8">
+                      <div className="flex items-start gap-6">
+                        <div className="h-16 w-16 rounded-[1.5rem] bg-slate-900 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
+                          <Icon className="h-8 w-8" />
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-3">
+                            <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black uppercase tracking-widest px-2 py-0.5">{event.type}</Badge>
+                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{event.location || 'Global Grid'}</span>
+                          </div>
+                          <h4 className="text-2xl font-black uppercase italic text-slate-900 leading-none">{event.title}</h4>
+                          <p className="text-slate-500 text-sm font-medium leading-relaxed italic line-clamp-2">"{event.description}"</p>
+                        </div>
+                      </div>
+                      <Button 
+                        className="h-14 px-8 bg-slate-900 text-white rounded-2xl font-black uppercase text-[10px] hover:bg-primary transition-colors whitespace-nowrap"
+                        onClick={() => toast({ title: "Aligned", description: "Event coordinates saved." })}
+                      >
+                        Align Now
+                        <ChevronRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    </CardContent>
+                  </Card>
+                );
+              })
+            )}
           </div>
+
+          {/* UPCOMING GLOBAL SIGNALS */}
+          {filteredEvents.length === 0 && upcomingEvents.length > 0 && (
+            <div className="space-y-6 pt-10 border-t border-slate-100">
+              <h3 className="text-lg font-black uppercase italic text-slate-400 px-2">Upcoming Global Signals</h3>
+              <div className="grid gap-4">
+                {upcomingEvents.slice(0, 3).map((event) => (
+                  <div key={event.id} className="flex items-center justify-between p-6 rounded-2xl bg-white shadow-sm border border-slate-50">
+                    <div className="flex items-center gap-4">
+                      <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400">
+                        <CalendarIcon className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="font-black uppercase italic text-sm text-slate-900">{event.title}</p>
+                        <p className="text-[9px] font-bold text-slate-400 uppercase">{new Date(event.date).toLocaleDateString()}</p>
+                      </div>
+                    </div>
+                    <Button variant="ghost" className="text-primary font-black uppercase text-[10px]" onClick={() => setDate(new Date(event.date))}>
+                      View
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
