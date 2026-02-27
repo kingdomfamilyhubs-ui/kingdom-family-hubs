@@ -18,6 +18,9 @@ import {
   Users,
   MessageCircle,
   Crown,
+  LayoutGrid,
+  Calendar,
+  Target
 } from "lucide-react";
 
 import {
@@ -41,13 +44,20 @@ import { doc } from "firebase/firestore";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Citizen Feed", href: "/dashboard" },
+  { icon: Target, label: "Leadership Hub", href: "/dashboard/leadership" },
   { icon: MessageCircle, label: "Signal Hub", href: "/dashboard/communications" },
   { icon: Shield, label: "The War Room", href: "/dashboard/prayer-wall" },
-  { icon: Crown, label: "Mentorship Hub", href: "/dashboard/mentorship" },
   { icon: BookOpen, label: "The Academy", href: "/dashboard/academy" },
   { icon: Globe, label: "Hub Network", href: "/dashboard/hubs" },
   { icon: Radio, label: "Briefing Room", href: "/dashboard/meetings" },
   { icon: Wallet, label: "Stewardship", href: "/dashboard/giving" },
+];
+
+const leadershipItems = [
+  { icon: Crown, label: "Mantle Alignment", href: "/dashboard/mentorship" },
+  { icon: ShieldCheck, label: "Accountability", href: "/dashboard/leadership/accountability" },
+  { icon: Calendar, label: "Global Calendar", href: "/dashboard/leadership/calendar" },
+  { icon: LayoutGrid, label: "Church Programs", href: "/dashboard/leadership/programs" },
 ];
 
 const toolItems = [
@@ -119,7 +129,7 @@ export function DashboardSidebar() {
               FAMILY HUB
             </span>
             <span className="text-[9px] font-black tracking-[0.4em] text-primary uppercase mt-1.5">
-              THE MANDATE
+              GIFGC MANDATE
             </span>
           </div>
         </Link>
@@ -139,6 +149,33 @@ export function DashboardSidebar() {
                     isActive={pathname === item.href}
                     tooltip={item.label}
                     className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-primary/10 group transition-all"
+                  >
+                    <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
+                      <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
+                      <span className="font-bold text-sm tracking-tight">{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator className="bg-white/5 my-6 mx-2" />
+
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[10px] font-black tracking-[0.25em] text-primary uppercase mb-4 px-2">
+            Leadership Command
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {leadershipItems.map((item) => (
+                <SidebarMenuItem key={item.href} className="mb-2">
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === item.href}
+                    tooltip={item.label}
+                    className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white group transition-all"
                   >
                     <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
                       <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
