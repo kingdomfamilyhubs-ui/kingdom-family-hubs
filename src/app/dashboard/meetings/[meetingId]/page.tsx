@@ -248,6 +248,8 @@ export default function InternalBriefingRoom() {
     }
   };
 
+  const toggleHandRaise = () => setIsHandRaised(!isHandRaised);
+
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim()) return;

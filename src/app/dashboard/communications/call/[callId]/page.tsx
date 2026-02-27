@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -39,7 +38,7 @@ export default function ProfessionalCallRoom() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  recordedChunksRef = useRef<Blob[]>([]);
+  const recordedChunksRef = useRef<Blob[]>([]);
   
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(callType === "AUDIO");
@@ -151,7 +150,7 @@ export default function ProfessionalCallRoom() {
       setIsRecording(true);
       toast({ title: "Signal Capture Active" });
     } catch (e) {
-      toast({ variant: "destructive", title: "Archive Protcols Failed" });
+      toast({ variant: "destructive", title: "Archive Protocols Failed" });
     }
   };
 
