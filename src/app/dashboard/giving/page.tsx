@@ -14,10 +14,11 @@ import {
   History, 
   TrendingUp,
   Loader2,
-  CheckCircle2
+  CheckCircle2,
+  Globe
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, where, orderBy, serverTimestamp, doc } from "firebase/firestore";
+import { collection, query, where, serverTimestamp, doc } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -30,6 +31,27 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+
+const CURRENCIES = [
+  { code: "USD", symbol: "$", label: "US Dollar" },
+  { code: "ZMW", symbol: "K", label: "Zambian Kwacha" },
+  { code: "GYD", symbol: "G$", label: "Guyanese Dollar" },
+  { code: "MWK", symbol: "MK", label: "Malawian Kwacha" },
+  { code: "ZAR", symbol: "R", label: "South African Rand" },
+  { code: "NGN", symbol: "₦", label: "Nigerian Naira" },
+  { code: "KES", symbol: "KSh", label: "Kenyan Shilling" },
+  { code: "GHS", symbol: "GH₵", label: "Ghanaian Cedi" },
+  { code: "GBP", symbol: "£", label: "British Pound" },
+  { code: "CAD", symbol: "C$", label: "Canadian Dollar" },
+  { code: "EUR", symbol: "€", label: "Euro" },
+];
 
 export default function StewardshipPage() {
   const { user } = useUser();
@@ -38,6 +60,7 @@ export default function StewardshipPage() {
   const [isContributing, setIsContributing] = useState(false);
   const [contributionType, setContributionType] = useState<"TITHE" | "SEED" | "OFFERING">("TITHE");
   const [amount, setAmount] = useState("");
+  const [selectedCurrency, setSelectedCurrency] = useState("USD");
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -45,7 +68,6 @@ export default function StewardshipPage() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  // Simplified query to avoid permission delays and index errors
   const txQuery = useMemoFirebase(() => 
     user ? query(
       collection(firestore, "transactions"),
@@ -55,23 +77,24 @@ export default function StewardshipPage() {
   );
   const { data: rawTransactions, isLoading } = useCollection(txQuery);
 
-  // Sort in memory for stability
   const transactions = (rawTransactions || []).sort((a, b) => {
     const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt);
     const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt);
     return dateB.getTime() - dateA.getTime();
   });
 
-  const totalContributions = (transactions || []).reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
-
   const handleFulfillCovenant = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !amount) return;
+
+    const currencyData = CURRENCIES.find(c => c.code === selectedCurrency);
 
     const txData = {
       userId: user.uid,
       userName: profile?.fullName || user.displayName || "Citizen Steward",
       amount: parseFloat(amount),
+      currency: selectedCurrency,
+      currencySymbol: currencyData?.symbol || "$",
       type: contributionType,
       status: "VERIFIED",
       createdAt: serverTimestamp()
@@ -81,7 +104,7 @@ export default function StewardshipPage() {
     
     toast({ 
       title: "Covenant Fulfilled", 
-      description: `Your ${contributionType.toLowerCase()} has been synchronized.` 
+      description: `Your ${contributionType.toLowerCase()} of ${currencyData?.symbol}${amount} has been synchronized.` 
     });
     
     setIsContributing(false);
@@ -98,13 +121,13 @@ export default function StewardshipPage() {
           Financial Command
         </div>
         <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">The Treasury</h2>
-        <p className="text-muted-foreground text-sm font-medium max-w-2xl leading-relaxed">Manage your Kingdom covenant through tithes, offerings, and strategic resource allocation.</p>
+        <p className="text-muted-foreground text-sm font-medium max-w-2xl leading-relaxed">Manage your Kingdom covenant through tithes and strategic resource allocation in your local currency.</p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-5 space-y-8">
-          <div className="relative group perspective-1000">
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[3rem] blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
+          <div className="relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-primary to-emerald-500 rounded-[3rem] blur opacity-25"></div>
             <Card className="relative border-none bg-[#0b0e14] text-white overflow-hidden rounded-[3rem] shadow-2xl">
               <div className="absolute top-0 right-0 p-8 opacity-10">
                 <Shield className="h-48 w-48" />
@@ -156,14 +179,11 @@ export default function StewardshipPage() {
             <h3 className="font-black uppercase text-[10px] tracking-widest text-slate-400">Resource Statistics</h3>
             <div className="space-y-6">
               <div className="flex justify-between items-center">
-                <span className="text-sm font-bold text-slate-600">Total Contributions</span>
-                <span className="text-xl font-black text-primary">${totalContributions.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-              </div>
-              <div className="flex justify-between items-center">
                 <span className="text-sm font-bold text-slate-600">Active Signals</span>
                 <Badge variant="secondary" className="font-black text-[10px] uppercase">{transactions?.length || 0} Records</Badge>
               </div>
-              <Button className="w-full h-14 bg-slate-950 text-white rounded-full font-black uppercase tracking-widest text-[10px] mt-4 shadow-xl active:scale-95 transition-transform">
+              <p className="text-[10px] text-slate-400 italic">Historical records are archived in local currency symbols below.</p>
+              <Button className="w-full h-14 bg-slate-950 text-white rounded-full font-black uppercase tracking-widest text-[10px] mt-4 shadow-xl">
                 <ArrowUpRight className="h-4 w-4 mr-2" />
                 View Full Dossier
               </Button>
@@ -193,8 +213,26 @@ export default function StewardshipPage() {
                 </DialogHeader>
                 <form onSubmit={handleFulfillCovenant} className="space-y-6 pt-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Amount (USD)</Label>
-                    <Input type="number" placeholder="0.00" className="bg-white/5 border-white/10 h-14 rounded-2xl text-white text-lg font-black" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Currency Alignment</Label>
+                    <Select onValueChange={setSelectedCurrency} defaultValue={selectedCurrency}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-14 rounded-2xl text-white">
+                        <SelectValue placeholder="Select Currency" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CURRENCIES.map(c => (
+                          <SelectItem key={c.code} value={c.code}>{c.label} ({c.code})</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Amount</Label>
+                    <div className="relative">
+                      <div className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-primary">
+                        {CURRENCIES.find(c => c.code === selectedCurrency)?.symbol}
+                      </div>
+                      <Input type="number" placeholder="0.00" className="bg-white/5 border-white/10 h-14 rounded-2xl text-white text-lg font-black pl-12" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+                    </div>
                   </div>
                   <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Dispatch</Button>
                 </form>
@@ -221,8 +259,26 @@ export default function StewardshipPage() {
                 </DialogHeader>
                 <form onSubmit={handleFulfillCovenant} className="space-y-6 pt-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Amount (USD)</Label>
-                    <Input type="number" placeholder="0.00" className="bg-white/5 border-white/10 h-14 rounded-2xl text-white text-lg font-black" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Currency Alignment</Label>
+                    <Select onValueChange={setSelectedCurrency} defaultValue={selectedCurrency}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-14 rounded-2xl text-white">
+                        <SelectValue placeholder="Select Currency" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CURRENCIES.map(c => (
+                          <SelectItem key={c.code} value={c.code}>{c.label} ({c.code})</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Amount</Label>
+                    <div className="relative">
+                      <div className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-primary">
+                        {CURRENCIES.find(c => c.code === selectedCurrency)?.symbol}
+                      </div>
+                      <Input type="number" placeholder="0.00" className="bg-white/5 border-white/10 h-14 rounded-2xl text-white text-lg font-black pl-12" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+                    </div>
                   </div>
                   <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Dispatch</Button>
                 </form>
@@ -262,7 +318,9 @@ export default function StewardshipPage() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-black text-primary leading-none text-lg">${Number(tx.amount).toFixed(2)}</p>
+                        <p className="font-black text-primary leading-none text-lg">
+                          {tx.currencySymbol || "$"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        </p>
                         <Badge variant="ghost" className="text-[8px] text-emerald-500 font-black uppercase mt-1 p-0 flex items-center justify-end gap-1">
                           <CheckCircle2 className="h-2 w-2" /> Verified
                         </Badge>
