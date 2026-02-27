@@ -27,12 +27,12 @@ export default function AiAssistant() {
       toast({ title: "Outline Generated!", description: "AI has created a logical structure for your course." });
     } catch (error: any) {
       console.error("AI Generation Error Signal:", error);
-      // Log more details for debugging
-      const errorMessage = error?.message || "Internal Service Error";
+      // Surface the actual error message for better diagnostics
+      const errorMessage = error?.message || "The AI service encountered an internal conflict.";
       toast({ 
         variant: "destructive", 
         title: "Generation failed", 
-        description: `Error: ${errorMessage}. Ensure GOOGLE_GENAI_API_KEY is set in your .env file.` 
+        description: `Signal Error: ${errorMessage}. Ensure GOOGLE_GENAI_API_KEY is active in your deployment.` 
       });
     } finally {
       setLoading(false);
@@ -51,7 +51,12 @@ export default function AiAssistant() {
       toast({ title: "Description Added!", description: "An engaging marketing description has been created." });
     } catch (error: any) {
       console.error("AI Description Error Signal:", error);
-      toast({ variant: "destructive", title: "Description failed", description: "Could not generate marketing copy." });
+      const errorMessage = error?.message || "Failed to reach description agent.";
+      toast({ 
+        variant: "destructive", 
+        title: "Description failed", 
+        description: errorMessage 
+      });
     } finally {
       setLoading(false);
     }
