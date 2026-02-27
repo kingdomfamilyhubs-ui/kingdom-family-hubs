@@ -15,7 +15,8 @@ import {
   MoreHorizontal,
   Lock,
   Settings,
-  Clock
+  Clock,
+  Square
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -37,10 +38,13 @@ export default function ProfessionalCallRoom() {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
   
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(callType === "AUDIO");
   const [callDuration, setCallDuration] = useState(0);
+  const [isRecording, setIsRecording] = useState(false);
 
   const allProfilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
   const { data: allProfiles } = useCollection(allProfilesQuery);
@@ -97,6 +101,51 @@ export default function ProfessionalCallRoom() {
     }
   };
 
+  const startRecording = () => {
+    if (!streamRef.current) return;
+    
+    recordedChunksRef.current = [];
+    const options = { mimeType: 'video/webm; codecs=vp9,opus' };
+    
+    try {
+      const recorder = new MediaRecorder(streamRef.current, options);
+      
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          recordedChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const timestamp = new Date().toISOString().split('T')[0];
+        a.href = url;
+        a.download = `TACTICAL-LINK-${callId}-${timestamp}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        toast({ title: "Signal Archived", description: "Tactical link recording has been saved." });
+      };
+
+      recorder.start();
+      mediaRecorderRef.current = recorder;
+      setIsRecording(true);
+      toast({ title: "Signal Capture Active" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Archive Protocols Not Supported" });
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+    }
+  };
+
   const formatTime = (s: number) => {
     const mins = Math.floor(s / 60);
     const secs = s % 60;
@@ -104,6 +153,7 @@ export default function ProfessionalCallRoom() {
   };
 
   const handleEndCall = () => {
+    if (isRecording) stopRecording();
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop());
     }
@@ -130,6 +180,9 @@ export default function ProfessionalCallRoom() {
             <div className="flex items-center gap-2 md:gap-3">
               <span className="text-xs md:text-2xl font-black uppercase italic tracking-tighter">Tactical Link</span>
               <Badge className="bg-red-600 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5 animate-pulse">LIVE</Badge>
+              {isRecording && (
+                <Badge className="bg-emerald-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5 animate-pulse">REC</Badge>
+              )}
               <div className="hidden sm:flex items-center gap-1.5 ml-2 px-3 py-1 bg-emerald-500/10 rounded-full border border-emerald-500/20">
                 <Clock className="h-3 w-3 text-emerald-500" />
                 <span className="text-[10px] md:text-sm font-black text-emerald-500 font-mono tracking-widest">{formatTime(callDuration)}</span>
@@ -210,6 +263,13 @@ export default function ProfessionalCallRoom() {
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-10 w-10 md:h-16 md:w-16 rounded-xl bg-white/10">
               <Monitor className="h-4 w-4 md:h-6 md:w-6" />
+            </Button>
+            <Button 
+              variant="ghost" size="icon" 
+              onClick={isRecording ? stopRecording : startRecording}
+              className={cn("h-10 w-10 md:h-16 md:w-16 rounded-xl transition-all", isRecording ? "bg-red-600 text-white" : "bg-white/10 text-white")}
+            >
+              {isRecording ? <Square className="h-4 w-4 md:h-6 md:w-6 fill-white" /> : <div className="h-3 w-3 md:h-5 md:w-5 rounded-full bg-red-500" />}
             </Button>
             <Button variant="ghost" size="icon" className="h-10 w-10 md:h-16 md:w-16 rounded-xl bg-white/10">
               <MessageSquare className="h-4 w-4 md:h-6 md:w-6" />

@@ -24,7 +24,9 @@ import {
   Eye,
   Link2,
   AlertOctagon,
-  Clock
+  Clock,
+  CircleStop,
+  Square
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -60,11 +62,14 @@ export default function InternalBriefingRoom() {
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
   
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [isHandRaised, setIsHandRaised] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [showChat, setShowChat] = useState(false);
   const [showParticipants, setShowParticipants] = useState(false);
@@ -186,6 +191,51 @@ export default function InternalBriefingRoom() {
     setIsHandRaised(!isHandRaised);
   };
 
+  const startRecording = () => {
+    if (!streamRef.current) return;
+    
+    recordedChunksRef.current = [];
+    const options = { mimeType: 'video/webm; codecs=vp9,opus' };
+    
+    try {
+      const recorder = new MediaRecorder(streamRef.current, options);
+      
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          recordedChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const timestamp = new Date().toISOString().split('T')[0];
+        a.href = url;
+        a.download = `HUB-SESSION-${meetingId}-${timestamp}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        toast({ title: "Session Archive Saved", description: "Protocol recording has been saved to local storage." });
+      };
+
+      recorder.start();
+      mediaRecorderRef.current = recorder;
+      setIsRecording(true);
+      toast({ title: "Protocol Recording Active", description: "Capturing live session intelligence." });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Archive Error", description: "Browser does not support the required recording protocols." });
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+    }
+  };
+
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim()) return;
@@ -200,6 +250,7 @@ export default function InternalBriefingRoom() {
   };
 
   const handleLeave = () => {
+    if (isRecording) stopRecording();
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop());
     }
@@ -233,6 +284,11 @@ export default function InternalBriefingRoom() {
               <Badge className="bg-red-600 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5 animate-pulse">
                 LIVE
               </Badge>
+              {isRecording && (
+                <Badge className="bg-emerald-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5 ml-2">
+                  REC
+                </Badge>
+              )}
               <div className="flex items-center gap-1.5 ml-2 px-3 py-1 bg-white/5 rounded-full border border-white/5">
                 <Clock className="h-3 w-3 text-emerald-500" />
                 <span className="text-[10px] md:text-xs font-black text-emerald-500 font-mono tracking-widest">{formatTime(callDuration)}</span>
@@ -387,6 +443,13 @@ export default function InternalBriefingRoom() {
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={toggleScreenShare} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isScreenSharing ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
               <Monitor className="h-4 w-4 md:h-5 md:w-5" />
+            </Button>
+            <Button 
+              variant="ghost" size="icon" 
+              onClick={isRecording ? stopRecording : startRecording} 
+              className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl transition-all", isRecording ? 'bg-red-600 text-white animate-pulse' : 'bg-white/5 text-white')}
+            >
+              {isRecording ? <Square className="h-4 w-4 fill-white" /> : <div className="h-3 w-3 rounded-full bg-red-500" />}
             </Button>
             <Button variant="ghost" size="icon" onClick={toggleHandRaise} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isHandRaised ? 'bg-yellow-500 text-black' : 'bg-white/5 text-white')}>
               <Hand className="h-4 w-4 md:h-5 md:w-5" />
