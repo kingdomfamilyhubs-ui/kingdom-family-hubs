@@ -18,25 +18,22 @@ import {
   X, 
   Loader2, 
   MessageCircle, 
-  Edit3,
+  Edit3, 
   Trash2,
   MoreVertical,
-  Camera
+  AlertTriangle
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
 import { 
   collection, 
   doc, 
   query, 
   orderBy, 
   serverTimestamp, 
-  updateDoc, 
   arrayUnion, 
-  arrayRemove,
-  deleteDoc
+  arrayRemove
 } from "firebase/firestore";
-import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import {
@@ -114,6 +111,16 @@ export default function CommunityFeed() {
       return;
     }
 
+    // PROTOCOL: Firestore limit is 1MB. Base64 overhead means we cap at 800KB.
+    if (file.size > 800000) {
+      toast({ 
+        variant: "destructive", 
+        title: "Signal Overload", 
+        description: "Media exceeds tactical limit (800KB). Please compress for secure dispatch." 
+      });
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (event) => {
       setAttachedMedia({
@@ -124,7 +131,7 @@ export default function CommunityFeed() {
     reader.readAsDataURL(file);
   };
 
-  const submitPost = async () => {
+  const submitPost = () => {
     if (!newPostContent.trim() && !attachedMedia) return;
     if (!user) return;
 
@@ -146,78 +153,64 @@ export default function CommunityFeed() {
       briefs: []
     };
 
-    try {
-      await addDocumentNonBlocking(collection(firestore, "posts"), postData);
-      setNewPostContent("");
-      setAttachedMedia(null);
-      toast({ title: "Intelligence Dispatched" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Transmission Failed" });
-    } finally {
-      setIsSubmitting(false);
-    }
+    // NON-BLOCKING MUTATION PROTOCOL
+    addDocumentNonBlocking(collection(firestore, "posts"), postData);
+    
+    setNewPostContent("");
+    setAttachedMedia(null);
+    setIsSubmitting(false);
+    toast({ title: "Intelligence Dispatched" });
   };
 
-  const handleUpdatePost = async () => {
+  const handleUpdatePost = () => {
     if (!editingPostId || !editingContent.trim()) return;
-    try {
-      await updateDoc(doc(firestore, "posts", editingPostId), {
-        content: editingContent,
-        updatedAt: serverTimestamp()
-      });
-      setEditingPostId(null);
-      toast({ title: "Intelligence Corrected" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Update Failed" });
-    }
+    const postRef = doc(firestore, "posts", editingPostId);
+    
+    updateDocumentNonBlocking(postRef, {
+      content: editingContent,
+      updatedAt: serverTimestamp()
+    });
+
+    setEditingPostId(null);
+    toast({ title: "Intelligence Corrected" });
   };
 
-  const handleDeletePost = async () => {
+  const handleDeletePost = () => {
     if (!postToDelete) return;
-    try {
-      await deleteDoc(doc(firestore, "posts", postToDelete));
-      setPostToDelete(null);
-      toast({ title: "Signal Terminated" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Deletion Failed" });
-    }
+    deleteDocumentNonBlocking(doc(firestore, "posts", postToDelete));
+    setPostToDelete(null);
+    toast({ title: "Signal Terminated" });
   };
 
-  const handleVerifyPost = async (postId: string, verifiedBy: string[]) => {
+  const handleVerifyPost = (postId: string, verifiedBy: string[]) => {
     if (!user) return;
-    const isVerified = verifiedBy?.includes(user.uid);
+    const isVerified = (verifiedBy || []).includes(user.uid);
     const postRef = doc(firestore, "posts", postId);
     
-    try {
-      await updateDoc(postRef, {
-        verifiedBy: isVerified ? arrayRemove(user.uid) : arrayUnion(user.uid)
-      });
-      toast({ title: isVerified ? "Signal Rescinded" : "Intel Verified" });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Sync Failure" });
-    }
+    updateDocumentNonBlocking(postRef, {
+      verifiedBy: isVerified ? arrayRemove(user.uid) : arrayUnion(user.uid)
+    });
+
+    toast({ title: isVerified ? "Signal Rescinded" : "Intel Verified" });
   };
 
-  const handleAddBriefing = async (postId: string) => {
+  const handleAddBriefing = (postId: string) => {
     if (!user || !briefingText.trim()) return;
     const postRef = doc(firestore, "posts", postId);
     const authorName = profile?.fullName || user?.displayName || "Citizen";
 
-    try {
-      await updateDoc(postRef, {
-        briefs: arrayUnion({
-          userId: user.uid,
-          author: authorName,
-          text: briefingText,
-          createdAt: new Date().toISOString()
-        })
-      });
-      setBriefingText("");
-      setActiveBriefingId(null);
-      toast({ title: "Briefing Added" });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Dispatch Error" });
-    }
+    updateDocumentNonBlocking(postRef, {
+      briefs: arrayUnion({
+        userId: user.uid,
+        author: authorName,
+        text: briefingText,
+        createdAt: new Date().toISOString()
+      })
+    });
+
+    setBriefingText("");
+    setActiveBriefingId(null);
+    toast({ title: "Briefing Added" });
   };
 
   const formatPostDate = (date: any) => {
@@ -258,7 +251,7 @@ export default function CommunityFeed() {
             </Avatar>
             <div className="flex-1 space-y-4 min-w-0">
               <Textarea 
-                placeholder="Share tactical report (Images/Video)..." 
+                placeholder="Share tactical report (Max 800KB)..." 
                 className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-0 text-base placeholder:text-slate-500 text-white rounded-2xl p-4"
                 value={newPostContent}
                 onChange={(e) => setNewPostContent(e.target.value)}
@@ -306,7 +299,7 @@ export default function CommunityFeed() {
             <p className="text-[10px] font-black uppercase text-slate-500 mt-4">Scanning Grid...</p>
           </div>
         ) : (posts || []).map((post) => {
-          const isVerified = post.verifiedBy?.includes(user?.uid);
+          const isVerified = (post.verifiedBy || []).includes(user?.uid);
           const isOwner = user?.uid === post.userId;
           const canManage = isOwner || isAdmin;
 
@@ -377,7 +370,7 @@ export default function CommunityFeed() {
                   </div>
                 )}
 
-                {post.briefs?.length > 0 && (
+                {(post.briefs || []).length > 0 && (
                   <div className="mt-6 space-y-3 pt-6 border-t border-white/5">
                     {post.briefs.map((brief: any, bIdx: number) => (
                       <div key={bIdx} className="bg-white/5 p-4 rounded-2xl space-y-1">
@@ -402,7 +395,7 @@ export default function CommunityFeed() {
                       className={`rounded-full h-10 px-4 font-black text-[9px] uppercase ${isVerified ? 'bg-primary text-white' : 'text-slate-400 hover:bg-white/5'}`}
                     >
                       <Heart className={`h-4 w-4 mr-2 ${isVerified ? 'fill-white' : ''}`} />
-                      {post.verifiedBy?.length || 0} Verify
+                      {(post.verifiedBy || []).length} Verify
                     </Button>
                     <Button 
                       variant="ghost" 
@@ -411,7 +404,7 @@ export default function CommunityFeed() {
                       className={`text-slate-400 hover:bg-white/5 rounded-full h-10 px-4 font-black text-[9px] uppercase ${activeBriefingId === post.id ? 'bg-white/10 text-white' : ''}`}
                     >
                       <MessageSquare className="h-4 w-4 mr-2" />
-                      {post.briefs?.length || 0} Brief
+                      {(post.briefs || []).length} Brief
                     </Button>
                   </div>
                   
