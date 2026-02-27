@@ -12,19 +12,16 @@ import {
   MessageSquare, 
   Share2, 
   Image as ImageIcon, 
-  Video as VideoIcon,
   Send, 
   ShieldCheck, 
   Shield, 
   X, 
   Loader2, 
-  Link2, 
   MessageCircle, 
-  Facebook,
   Edit3,
   Trash2,
   MoreVertical,
-  CheckCircle2
+  Camera
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -85,11 +82,8 @@ export default function CommunityFeed() {
   const [briefingText, setBriefingText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   
-  // Editing state
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [editingContent, setEditingContent] = useState("");
-  
-  // Deletion state
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -338,14 +332,14 @@ export default function CommunityFeed() {
                         <MoreVertical className="h-5 w-5" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48 bg-[#0b0e14] border-white/10 text-white rounded-2xl">
+                    <DropdownMenuContent align="end" className="w-48 bg-[#0b0e14] border-white/10 text-white rounded-2xl p-2 shadow-2xl">
                       {isOwner && (
-                        <DropdownMenuItem onClick={() => { setEditingPostId(post.id); setEditingContent(post.content); }} className="focus:bg-white/10 cursor-pointer">
-                          <Edit3 className="h-4 w-4 mr-2 text-primary" /> Edit Report
+                        <DropdownMenuItem onClick={() => { setEditingPostId(post.id); setEditingContent(post.content); }} className="focus:bg-white/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3">
+                          <Edit3 className="h-4 w-4 text-primary" /> Edit Report
                         </DropdownMenuItem>
                       )}
-                      <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer">
-                        <Trash2 className="h-4 w-4 mr-2" /> Terminate Signal
+                      <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3">
+                        <Trash2 className="h-4 w-4" /> Terminate Signal
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

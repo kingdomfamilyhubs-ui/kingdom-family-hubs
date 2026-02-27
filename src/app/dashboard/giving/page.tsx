@@ -6,20 +6,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
-  CreditCard, 
   Wallet, 
   Banknote, 
   Shield, 
-  ArrowUpRight, 
   History, 
   TrendingUp,
   Loader2,
   CheckCircle2,
-  Globe,
   FileText,
-  Search,
   Wifi,
-  Zap
+  Zap,
+  ChevronRight
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
@@ -156,7 +153,7 @@ export default function StewardshipPage() {
               {/* Top Row: Chip & Contactless */}
               <div className="flex justify-between items-start relative z-10">
                 <div className="space-y-4">
-                  <div className="w-12 h-9 bg-gradient-to-br from-yellow-200 via-yellow-500 to-yellow-600 rounded-md relative overflow-hidden shadow-inner">
+                  <div className="w-12 h-9 bg-gradient-to-br from-yellow-200 via-yellow-500 to-yellow-600 rounded-md relative overflow-hidden shadow-inner ring-1 ring-white/20">
                     <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-0.5 opacity-30">
                       {[...Array(9)].map((_, i) => <div key={i} className="border border-black/20" />)}
                     </div>
@@ -199,13 +196,13 @@ export default function StewardshipPage() {
                 </div>
                 
                 <div className="relative">
-                  <div className="absolute -inset-1 bg-primary/20 rounded-xl blur-sm animate-pulse"></div>
-                  <Avatar className="h-16 w-16 rounded-xl border-2 border-white/10 shadow-2xl relative z-10">
+                  <div className="absolute -inset-1.5 bg-primary/30 rounded-2xl blur-md animate-pulse"></div>
+                  <Avatar className="h-20 w-20 rounded-2xl border-2 border-white/20 shadow-2xl relative z-10 overflow-hidden ring-4 ring-[#1a202c]">
                     <AvatarImage src={profilePhoto} className="object-cover" />
-                    <AvatarFallback className="bg-primary text-white font-black text-xl">{displayName[0]}</AvatarFallback>
+                    <AvatarFallback className="bg-primary text-white font-black text-2xl">{displayName[0]}</AvatarFallback>
                   </Avatar>
-                  <div className="absolute -bottom-2 -right-2 bg-emerald-500 h-5 w-5 rounded-full border-4 border-[#1a202c] flex items-center justify-center z-20">
-                    <CheckCircle2 className="h-3 w-3 text-white" />
+                  <div className="absolute -bottom-2 -right-2 bg-emerald-500 h-6 w-6 rounded-full border-4 border-[#1a202c] flex items-center justify-center z-20 shadow-lg">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-white" />
                   </div>
                 </div>
               </div>
@@ -219,12 +216,11 @@ export default function StewardshipPage() {
                 <span className="text-sm font-bold text-slate-600">Active Signals</span>
                 <Badge variant="secondary" className="font-black text-[10px] uppercase">{transactions?.length || 0} Records</Badge>
               </div>
-              <p className="text-[10px] text-slate-400 italic">Historical records are archived in local currency symbols below.</p>
               
               <Dialog open={isDossierOpen} onOpenChange={setIsDossierOpen}>
                 <DialogTrigger asChild>
-                  <Button className="w-full h-14 bg-slate-950 text-white rounded-full font-black uppercase tracking-widest text-[10px] mt-4 shadow-xl">
-                    <FileText className="h-4 w-4 mr-2" />
+                  <Button className="w-full h-14 bg-slate-950 text-white rounded-full font-black uppercase tracking-widest text-[10px] mt-4 shadow-xl group">
+                    <FileText className="h-4 w-4 mr-2 transition-transform group-hover:scale-110" />
                     View Full Dossier
                   </Button>
                 </DialogTrigger>
@@ -426,8 +422,8 @@ export default function StewardshipPage() {
                     </div>
                   ))}
                   {transactions.length > 5 && (
-                    <Button variant="ghost" onClick={() => setIsDossierOpen(true)} className="w-full text-[9px] font-black uppercase text-slate-400 hover:text-primary">
-                      + {transactions.length - 5} More Archived Signals
+                    <Button variant="ghost" onClick={() => setIsDossierOpen(true)} className="w-full text-[9px] font-black uppercase text-slate-400 hover:text-primary flex items-center justify-center gap-2">
+                      + {transactions.length - 5} More Archived Signals <ChevronRight className="h-3 w-3" />
                     </Button>
                   )}
                 </div>

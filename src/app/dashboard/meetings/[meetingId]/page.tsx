@@ -14,7 +14,6 @@ import {
   MessageSquare, 
   Users as UsersIcon, 
   PhoneOff, 
-  ShieldCheck, 
   Settings,
   Hand,
   ChevronLeft,
@@ -50,18 +49,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
-const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
-
-const checkIsAdmin = (email?: string | null, phone?: string | null) => {
-  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
-  if (phone) {
-    const cleaned = phone.replace(/\D/g, "");
-    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
-  }
-  return false;
-};
 
 export default function InternalBriefingRoom() {
   const { meetingId } = useParams();

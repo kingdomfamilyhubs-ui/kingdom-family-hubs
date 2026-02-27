@@ -21,11 +21,9 @@ import {
   Loader2,
   Video,
   Home,
-  User as UserIcon,
   Sparkles,
   CalendarCheck,
-  XCircle,
-  Clock
+  XCircle
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
