@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,89 +14,270 @@ import {
   Shield, 
   Sparkles,
   ArrowRight,
-  Globe
+  Globe,
+  Plus,
+  Edit3,
+  Trash2,
+  Loader2,
+  X,
+  Settings
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useUser, useFirestore, useCollection } from "@/firebase";
+import { collection, query, orderBy, doc, setDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-const PROGRAMS = [
-  {
-    title: "Global Mandate Conference",
-    phase: "DEPLOY",
-    frequency: "Annual",
-    focus: "Strategic Impartation",
-    description: "The primary coordinate for yearly church-wide alignment and apostolic activation.",
-    image: "https://picsum.photos/seed/gifgc1/800/600"
-  },
-  {
-    title: "The Identify Project",
-    phase: "IDENTIFY",
-    frequency: "Continuous",
-    focus: "Gifting Discernment",
-    description: "Systematic screening of every citizen to ensure alignment with their native tribe.",
-    image: "https://picsum.photos/seed/gifgc2/800/600"
-  },
-  {
-    title: "Hub Expansion Initiative",
-    phase: "RECRUIT",
-    frequency: "Quarterly",
-    focus: "Grid Growth",
-    description: "Establishing new neighborhood sectors in unmapped territories.",
-    image: "https://picsum.photos/seed/gifgc3/800/600"
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
   }
-];
+  return false;
+};
+
+const PHASES = ["RECRUIT", "IDENTIFY", "EQUIP", "DEPLOY"];
 
 export default function ChurchPrograms() {
   const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  
+  const [isManaging, setIsManaging] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [selectedProgram, setSelectedOffice] = useState<any>(null);
+  const [form, setForm] = useState({
+    title: "",
+    phase: "RECRUIT",
+    frequency: "Annual",
+    focus: "",
+    description: "",
+    image: ""
+  });
+
+  const programsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "church_programs"), orderBy("createdAt", "desc")),
+    [firestore]
+  );
+  const { data: programs, isLoading } = useCollection(programsQuery);
+
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
+
+  const handleSaveProgram = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+
+    try {
+      const programId = selectedProgram ? selectedProgram.id : doc(collection(firestore, "church_programs")).id;
+      const programRef = doc(firestore, "church_programs", programId);
+      
+      await setDoc(programRef, {
+        ...form,
+        id: programId,
+        image: form.image || `https://picsum.photos/seed/${programId}/800/600`,
+        createdAt: selectedProgram ? selectedProgram.createdAt : serverTimestamp(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      toast({ title: selectedProgram ? "Program Synchronized" : "Program Established" });
+      setIsEditing(false);
+      setSelectedOffice(null);
+      setForm({ title: "", phase: "RECRUIT", frequency: "Annual", focus: "", description: "", image: "" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Deployment Error" });
+    }
+  };
+
+  const handleDeleteProgram = async (id: string) => {
+    if (!confirm("Terminate this program protocol permanently?")) return;
+    try {
+      await deleteDoc(doc(firestore, "church_programs", id));
+      toast({ title: "Program Terminated" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Protocol Error" });
+    }
+  };
+
+  const openEdit = (program: any) => {
+    setSelectedOffice(program);
+    setForm({
+      title: program.title,
+      phase: program.phase,
+      frequency: program.frequency,
+      focus: program.focus,
+      description: program.description,
+      image: program.image
+    });
+    setIsEditing(true);
+  };
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
       <header className="space-y-4 px-2">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-          <LayoutGrid className="h-4 w-4" />
-          GIFGC Network
+        <div className="flex items-center justify-between">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
+              <LayoutGrid className="h-4 w-4" />
+              GIFGC Network
+            </div>
+            <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Church Programs</h2>
+          </div>
+          
+          {isAdmin && (
+            <Button 
+              variant="outline" 
+              className={`h-12 rounded-xl font-black uppercase text-[10px] gap-2 border-2 ${isManaging ? 'bg-primary text-white border-primary' : 'text-slate-400 border-slate-200'}`}
+              onClick={() => setIsManaging(!isManaging)}
+            >
+              <Settings className="h-4 w-4" />
+              {isManaging ? "Close Terminal" : "Program Command"}
+            </Button>
+          )}
         </div>
-        <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Church Programs</h2>
         <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">
           Core church-wide initiatives designed to mobilize and sustain the Global Mandate grid.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {PROGRAMS.map((program) => (
-          <Card key={program.title} className="group rounded-[3rem] border-none shadow-2xl bg-[#0b0e14] text-white overflow-hidden flex flex-col transition-all hover:scale-[1.02]">
-            <div className="aspect-[4/3] relative overflow-hidden">
-              <img 
-                src={program.image} 
-                alt={program.title} 
-                className="object-cover w-full h-full opacity-60 group-hover:opacity-100 transition-opacity" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
-              <div className="absolute top-6 right-6">
-                <Badge className="bg-primary text-white border-none font-black text-[8px] px-3 py-1 uppercase">{program.phase}</Badge>
-              </div>
-            </div>
-            
-            <CardContent className="p-8 space-y-6 relative z-10 flex-1 flex flex-col">
-              <div className="space-y-2">
-                <h4 className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none truncate">{program.title}</h4>
-                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{program.focus} • {program.frequency}</p>
-              </div>
-              
-              <p className="text-slate-400 text-xs font-medium leading-relaxed italic line-clamp-3">"{program.description}"</p>
-              
-              <div className="mt-auto pt-6 border-t border-white/5">
-                <Button className="w-full h-12 bg-white text-black hover:bg-slate-100 rounded-xl font-black uppercase text-[10px] transition-all">
-                  Align with Program
-                  <ArrowRight className="ml-2 h-4 w-4" />
+      {isManaging && (
+        <div className="px-2 animate-in fade-in slide-in-from-top-4 duration-500">
+          <Dialog open={isEditing} onOpenChange={(val) => { setIsEditing(val); if(!val) setSelectedOffice(null); }}>
+            <DialogTrigger asChild>
+              <Button className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-2xl tracking-widest text-xs">
+                <Plus className="h-5 w-5 mr-2" />
+                Establish New Global Initiative
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="text-3xl font-black uppercase italic">
+                  {selectedProgram ? 'Synchronize Initiative' : 'Initiative Dispatch'}
+                </DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSaveProgram} className="space-y-6 pt-6">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Program Title</Label>
+                  <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={(e) => setForm({...form, title: e.target.value})} required />
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Core Phase</Label>
+                    <Select onValueChange={(v) => setForm({...form, phase: v})} defaultValue={form.phase}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                        <SelectValue placeholder="Phase" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PHASES.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Frequency</Label>
+                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.frequency} onChange={(e) => setForm({...form, frequency: e.target.value})} placeholder="e.g. Annual" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Focus</Label>
+                  <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.focus} onChange={(e) => setForm({...form, focus: e.target.value})} placeholder="e.g. Territorial Impartation" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Description</Label>
+                  <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white text-xs p-4" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} required />
+                </div>
+
+                <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                  {selectedProgram ? 'Update Protocol' : 'Deploy Initiative'}
                 </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+      )}
+
+      {isLoading ? (
+        <div className="flex flex-col items-center justify-center py-32">
+          <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
+          <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.3em]">Scanning Network...</p>
+        </div>
+      ) : (!programs || programs.length === 0) ? (
+        <div className="text-center py-32 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+          <Globe className="h-12 w-12 mx-auto text-slate-200 mb-4" />
+          <h3 className="text-lg font-black uppercase italic text-slate-300">No active programs found.</h3>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 px-2">
+          {programs.map((program) => (
+            <Card key={program.id} className="group rounded-[3rem] border-none shadow-2xl bg-[#0b0e14] text-white overflow-hidden flex flex-col transition-all hover:scale-[1.02] relative">
+              {isManaging && (
+                <div className="absolute top-4 left-4 z-30 flex gap-2">
+                  <Button size="icon" className="h-10 w-10 bg-white/10 backdrop-blur-md rounded-full hover:bg-primary transition-colors" onClick={() => openEdit(program)}>
+                    <Edit3 className="h-4 w-4" />
+                  </Button>
+                  <Button size="icon" className="h-10 w-10 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-500 transition-colors" onClick={() => handleDeleteProgram(program.id)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
+              
+              <div className="aspect-[4/3] relative overflow-hidden">
+                <img 
+                  src={program.image || `https://picsum.photos/seed/${program.id}/800/600`} 
+                  alt={program.title} 
+                  className="object-cover w-full h-full opacity-60 group-hover:opacity-100 transition-opacity" 
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
+                <div className="absolute top-6 right-6">
+                  <Badge className="bg-primary text-white border-none font-black text-[8px] px-3 py-1 uppercase tracking-widest">{program.phase}</Badge>
+                </div>
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+              
+              <CardContent className="p-8 space-y-6 relative z-10 flex-1 flex flex-col">
+                <div className="space-y-2">
+                  <h4 className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none truncate">{program.title}</h4>
+                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{program.focus} • {program.frequency}</p>
+                </div>
+                
+                <p className="text-slate-400 text-xs font-medium leading-relaxed italic line-clamp-3">"{program.description}"</p>
+                
+                <div className="mt-auto pt-6 border-t border-white/5">
+                  <Button className="w-full h-12 bg-white text-black hover:bg-slate-100 rounded-xl font-black uppercase text-[10px] transition-all">
+                    Align with Program
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
       {/* FOOTER CALL TO ACTION */}
-      <Card className="rounded-[3rem] border-none bg-white shadow-xl p-12 overflow-hidden relative">
+      <Card className="rounded-[3rem] border-none bg-white shadow-xl p-12 overflow-hidden relative mx-2">
         <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
           <Globe className="h-48 w-48" />
         </div>

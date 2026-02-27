@@ -118,6 +118,21 @@
         "intent": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "ChurchProgram": {
+      "title": "ChurchProgram",
+      "description": "A church-wide initiative or program for the global network.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "phase": { "type": "string", "enum": ["RECRUIT", "IDENTIFY", "EQUIP", "DEPLOY"] },
+        "frequency": { "type": "string" },
+        "focus": { "type": "string" },
+        "description": { "type": "string" },
+        "image": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
@@ -129,6 +144,7 @@
     "/prayer_requests/{requestId}": { "schema": { "$ref": "#/entities/PrayerRequest" }, "description": "War Room intercession objectives." },
     "/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Kingdom Treasury records." },
     "/mentorship_programs/{programId}": { "schema": { "$ref": "#/entities/MentorshipProgram" }, "description": "Five-Fold training tracks." },
-    "/mentorship_applications/{appId}": { "schema": { "$ref": "#/entities/MentorshipApplication" }, "description": "Mantle alignment requests." }
+    "/mentorship_applications/{appId}": { "schema": { "$ref": "#/entities/MentorshipApplication" }, "description": "Mantle alignment requests." },
+    "/church_programs/{programId}": { "schema": { "$ref": "#/entities/ChurchProgram" }, "description": "Global church initiatives." }
   }
 }
