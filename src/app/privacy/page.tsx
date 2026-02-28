@@ -1,9 +1,7 @@
-
 "use client";
 
 import React from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { Shield, ChevronLeft, ShieldCheck, Lock, Eye } from "lucide-react";
 
 export default function PrivacyProtocol() {
