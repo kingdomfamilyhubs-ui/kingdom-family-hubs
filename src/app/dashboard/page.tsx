@@ -446,7 +446,7 @@ export default function CommunityFeed() {
                         <div className="flex justify-between items-center">
                           <span className="text-[9px] font-black text-primary uppercase">{brief.author}</span>
                           <span className="text-[8px] text-slate-500 font-bold">
-                            {brief.createdAt ? new Date(brief.createdAt).toLocaleDateString() : 'Active'}
+                            {formatSignalDate(brief.createdAt)}
                           </span>
                         </div>
                         <p className="text-xs text-slate-400 font-medium break-words">{brief.text}</p>

@@ -129,7 +129,7 @@ export default function LessonPlayer() {
           </CardContent>
         </Card>
 
-        {lesson.hasQuiz && (
+        {lesson.hasQuiz && lesson.quizQuestions?.length > 0 && (
           <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 overflow-hidden relative">
             <div className="absolute top-0 right-0 p-8 opacity-5">
               <HelpCircle className="h-32 w-32" />
@@ -159,8 +159,7 @@ export default function LessonPlayer() {
                     <div key={qIdx} className="space-y-6">
                       <h4 className="text-lg font-bold italic leading-tight break-words"><span className="text-primary mr-2 not-italic">Q{qIdx+1}.</span> {q.question}</h4>
                       <RadioGroup onValueChange={(val) => setAnswers({...answers, [qIdx]: parseInt(val)})} className="grid gap-3">
-                        {q.options.map((opt: string, oIdx: number) => {
-                          if (!opt || opt.trim() === "") return null;
+                        {q.options.filter((opt: string) => opt && opt.trim() !== "").map((opt: string, oIdx: number) => {
                           return (
                             <div key={oIdx} className="flex items-center space-x-3 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
                               <RadioGroupItem value={oIdx.toString()} id={`q${qIdx}-o${oIdx}`} className="border-white" />
@@ -172,7 +171,7 @@ export default function LessonPlayer() {
                     </div>
                   ))}
                   <Button 
-                    className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl"
+                    className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl"
                     onClick={handleSubmitQuiz}
                     disabled={submitting || !isQuizComplete}
                   >

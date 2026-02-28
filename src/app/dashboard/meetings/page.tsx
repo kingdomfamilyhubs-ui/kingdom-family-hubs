@@ -2,14 +2,16 @@
 "use client";
 
 import React, { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar as CalendarIcon, Clock, Users, Video, MapPin, Plus, ExternalLink, Radio, Shield } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Users, Video, Plus, Radio, Shield } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
-import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { useUser, useFirestore } from "@/firebase";
+import { collection, serverTimestamp } from "firebase/firestore";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const MEETINGS = [
   {
@@ -43,6 +45,8 @@ const MEETINGS = [
 
 export default function MeetingsPage() {
   const [date, setDate] = useState<Date | undefined>(new Date());
+  const { user } = useUser();
+  const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
 
@@ -54,11 +58,24 @@ export default function MeetingsPage() {
     router.push(`/dashboard/meetings/${meetingId}`);
   };
 
-  const handleSignalSupport = () => {
-    toast({
-      title: "Support Signal Dispatched",
-      description: "The Sector Lead has been notified. Tactical support is incoming.",
-    });
+  const handleSignalSupport = async () => {
+    if (!user) return;
+    try {
+      await addDocumentNonBlocking(collection(firestore, "support_signals"), {
+        userId: user.uid,
+        email: user.email || "anonymous@hub.net",
+        subject: "Tactical Briefing Interference",
+        message: "Citizen requested immediate tactical support from the Briefing Room terminal.",
+        status: "PENDING",
+        createdAt: serverTimestamp()
+      });
+      toast({
+        title: "Support Signal Dispatched",
+        description: "High Command has been notified. Tactical support is incoming.",
+      });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Signal Blocked", description: "Communication interference detected." });
+    }
   };
 
   const handleScheduleBriefing = () => {
