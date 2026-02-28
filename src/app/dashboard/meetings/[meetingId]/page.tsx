@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -108,7 +109,6 @@ export default function InternalBriefingRoom() {
         audio: true 
       });
       
-      // AUTONOMOUS SIGNAL HANDSHAKE: Force ignition of tracks
       stream.getTracks().forEach(track => {
         track.enabled = true;
       });
@@ -233,7 +233,14 @@ export default function InternalBriefingRoom() {
     }
   };
 
-  const toggleHandRaise = () => setIsHandRaised(!isHandRaised);
+  const toggleHandRaise = () => {
+    const newState = !isHandRaised;
+    setIsHandRaised(newState);
+    toast({ 
+      title: newState ? "Signal Raised" : "Signal Lowered", 
+      description: newState ? "High Command notified of your request to speak." : "Request rescinded." 
+    });
+  };
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();

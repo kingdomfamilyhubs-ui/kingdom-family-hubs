@@ -4,8 +4,6 @@
  * @fileOverview An AI agent that generates a detailed course outline based on a topic and target audience.
  *
  * - generateCourseOutline - A function that handles the course outline generation process.
- * - GenerateCourseOutlineInput - The input type for the generateCourseOutline function.
- * - GenerateCourseOutlineOutput - The return type for the generateCourseOutline function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -17,9 +15,6 @@ const GenerateCourseOutlineInputSchema = z.object({
     .string()
     .describe('The intended audience for whom the course is designed.'),
 });
-export type GenerateCourseOutlineInput = z.infer<
-  typeof GenerateCourseOutlineInputSchema
->;
 
 const GenerateCourseOutlineOutputSchema = z.object({
   title: z.string().describe('The suggested title for the course.'),
@@ -34,15 +29,6 @@ const GenerateCourseOutlineOutputSchema = z.object({
     )
     .describe('A list of sections, each containing lessons, for the course.'),
 });
-export type GenerateCourseOutlineOutput = z.infer<
-  typeof GenerateCourseOutlineOutputSchema
->;
-
-export async function generateCourseOutline(
-  input: GenerateCourseOutlineInput
-): Promise<GenerateCourseOutlineOutput> {
-  return generateCourseOutlineFlow(input);
-}
 
 const prompt = ai.definePrompt({
   name: 'generateCourseOutlinePrompt',
@@ -71,3 +57,9 @@ const generateCourseOutlineFlow = ai.defineFlow(
     return output;
   }
 );
+
+export async function generateCourseOutline(
+  input: z.infer<typeof GenerateCourseOutlineInputSchema>
+): Promise<z.infer<typeof GenerateCourseOutlineOutputSchema>> {
+  return generateCourseOutlineFlow(input);
+}

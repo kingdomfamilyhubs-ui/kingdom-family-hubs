@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -64,6 +65,23 @@ const CURRENCIES = [
   { code: "EUR", symbol: "€", label: "Euro" },
 ];
 
+/** Robust date formatter for consistent grid intelligence */
+const formatSignalDate = (date: any) => {
+  if (!date) return "Dispatching...";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Active Signal";
+    return d.toLocaleString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit' 
+    });
+  } catch (e) {
+    return "Active Signal";
+  }
+};
+
 export default function StewardshipPage() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -128,34 +146,22 @@ export default function StewardshipPage() {
     setAmount("");
   };
 
-  const formatTxDate = (date: any) => {
-    if (!date) return "Syncing...";
-    try {
-      // HIGH-FIDELITY CHRONOS PROTOCOL
-      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-      if (isNaN(d.getTime())) return "Active Link";
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    } catch (e) {
-      return "Active Link";
-    }
-  };
-
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Steward";
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
   const citizenId = `KHF-${user?.uid?.substring(0, 8).toUpperCase() || 'REF-SYNC'}`;
 
   return (
-    <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
-      <header className="space-y-4">
+    <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20 overflow-x-hidden">
+      <header className="space-y-4 px-2">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
           <Wallet className="h-4 w-4" />
           Financial Command
         </div>
-        <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">The Treasury</h2>
+        <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900 truncate">The Treasury</h2>
         <p className="text-muted-foreground text-sm font-medium max-w-2xl leading-relaxed">Manage your Kingdom covenant through tithes and strategic resource allocation in your local currency.</p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
         <div className="lg:col-span-5 space-y-8">
           <Card className="relative border-none bg-gradient-to-br from-[#0b0e14] via-[#1a202c] to-[#0b0e14] text-white overflow-hidden rounded-[2rem] shadow-2xl h-[300px] flex flex-col justify-between p-8 border border-white/5">
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
@@ -171,25 +177,25 @@ export default function StewardshipPage() {
                 </div>
                 <Wifi className="h-6 w-6 text-white/20 rotate-90" />
               </div>
-              <div className="text-right">
+              <div className="text-right min-w-0">
                 <div className="flex items-center gap-2 justify-end">
-                  <span className="text-[10px] font-black italic text-primary uppercase tracking-tighter">Family Hub</span>
-                  <div className="h-6 w-6 bg-primary rounded-lg flex items-center justify-center">
+                  <span className="text-[10px] font-black italic text-primary uppercase tracking-tighter truncate">Family Hub</span>
+                  <div className="h-6 w-6 bg-primary rounded-lg flex items-center justify-center shrink-0">
                     <Zap className="h-3 w-3 text-white fill-white" />
                   </div>
                 </div>
-                <p className="text-[7px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1">Stewardship Priority</p>
+                <p className="text-[7px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1 truncate">Stewardship Priority</p>
               </div>
             </div>
 
             <div className="relative z-10 py-4">
-              <p className="text-2xl font-mono tracking-[0.25em] text-white/90 drop-shadow-lg uppercase">
+              <p className="text-2xl font-mono tracking-[0.25em] text-white/90 drop-shadow-lg uppercase truncate">
                 {citizenId.match(/.{1,4}/g)?.join(' ') || citizenId}
               </p>
             </div>
 
-            <div className="flex justify-between items-end relative z-10">
-              <div className="space-y-1 max-w-[70%]">
+            <div className="flex justify-between items-end relative z-10 gap-4">
+              <div className="space-y-1 min-w-0 flex-1">
                 <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest block">Kingdom Steward</span>
                 <p className="text-lg font-black uppercase italic text-white leading-none truncate drop-shadow-md">{displayName}</p>
                 <div className="flex gap-4 mt-2">
@@ -204,7 +210,7 @@ export default function StewardshipPage() {
                 </div>
               </div>
               
-              <div className="relative">
+              <div className="relative shrink-0">
                 <Avatar className="h-20 w-20 rounded-2xl border-2 border-white/20 shadow-2xl relative z-10 overflow-hidden ring-4 ring-[#1a202c]">
                   <AvatarImage src={profilePhoto} className="object-cover" />
                   <AvatarFallback className="bg-primary text-white font-black text-2xl">{displayName[0]}</AvatarFallback>
@@ -259,15 +265,15 @@ export default function StewardshipPage() {
                           <TableBody>
                             {transactions.map((tx) => (
                               <TableRow key={tx.id} className="border-slate-50 hover:bg-slate-50 transition-colors">
-                                <TableCell className="text-xs font-bold text-slate-600">
-                                  {formatTxDate(tx.createdAt)}
+                                <TableCell className="text-xs font-bold text-slate-600 truncate max-w-[100px]">
+                                  {formatSignalDate(tx.createdAt)}
                                 </TableCell>
                                 <TableCell>
                                   <Badge className="bg-primary/5 text-primary border-none font-black text-[8px] uppercase tracking-widest px-2 py-0.5">
                                     {tx.type}
                                   </Badge>
                                 </TableCell>
-                                <TableCell className="text-right font-black text-slate-900">
+                                <TableCell className="text-right font-black text-slate-900 truncate">
                                   {tx.currencySymbol || "$"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                 </TableCell>
                                 <TableCell className="text-right">
@@ -403,19 +409,19 @@ export default function StewardshipPage() {
                 <div className="space-y-4">
                   {transactions.slice(0, 5).map((tx) => (
                     <div key={tx.id} className="flex items-center justify-between p-6 rounded-[2rem] bg-slate-50 border border-slate-100 group hover:border-primary/20 transition-all">
-                      <div className="flex items-center gap-4">
-                        <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
+                      <div className="flex items-center gap-4 min-w-0">
+                        <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 shrink-0">
                           <Banknote className="h-5 w-5 text-primary" />
                         </div>
-                        <div>
-                          <p className="font-black uppercase italic text-slate-900 leading-none text-sm">{tx.type}</p>
-                          <p className="text-[9px] font-bold text-slate-400 mt-1.5 uppercase tracking-widest">
-                            {formatTxDate(tx.createdAt)}
+                        <div className="min-w-0">
+                          <p className="font-black uppercase italic text-slate-900 leading-none text-sm truncate">{tx.type}</p>
+                          <p className="text-[9px] font-bold text-slate-400 mt-1.5 uppercase tracking-widest truncate">
+                            {formatSignalDate(tx.createdAt)}
                           </p>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <p className="font-black text-primary leading-none text-lg">
+                      <div className="text-right shrink-0">
+                        <p className="font-black text-primary leading-none text-lg truncate">
                           {tx.currencySymbol || "$"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </p>
                         <Badge variant="ghost" className="text-[8px] text-emerald-500 font-black uppercase mt-1 p-0 flex items-center justify-end gap-1">

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -17,6 +18,23 @@ import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+
+/** Robust date formatter for consistent grid intelligence */
+const formatSignalDate = (date: any) => {
+  if (!date) return "Dispatching...";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Active Signal";
+    return d.toLocaleString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit' 
+    });
+  } catch (e) {
+    return "Active Signal";
+  }
+};
 
 /**
  * Tactical component to display active Hub sessions as live intercession signals.
@@ -50,14 +68,14 @@ function LiveIntercessionSignals() {
               <Radio className="h-20 w-20" />
             </div>
             <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-              <div className="flex items-center gap-5">
-                <div className="h-16 w-16 rounded-[1.5rem] bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center relative">
+              <div className="flex items-center gap-5 min-w-0">
+                <div className="h-16 w-16 rounded-[1.5rem] bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center relative shrink-0">
                   <Video className="h-8 w-8 text-white" />
                   <div className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full border-2 border-primary animate-ping" />
                 </div>
-                <div className="space-y-1">
-                  <h4 className="text-xl font-black uppercase italic leading-none">{hub.name}</h4>
-                  <p className="text-[10px] font-bold text-white/60 uppercase">Join the global prayer chain now.</p>
+                <div className="space-y-1 min-w-0">
+                  <h4 className="text-xl font-black uppercase italic leading-none truncate">{hub.name}</h4>
+                  <p className="text-[10px] font-bold text-white/60 uppercase truncate">Join the global prayer chain now.</p>
                 </div>
               </div>
               <Button 
@@ -136,26 +154,15 @@ export default function PrayerWall() {
     toast({ title: "Intelligence Dispatched", description: "Strategic request mobilized to the network." });
   };
 
-  const formatRequestDate = (date: any) => {
-    if (!date) return "Mobilizing...";
-    try {
-      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-      if (isNaN(d.getTime())) return "Active Link";
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    } catch (e) {
-      return "Active Link";
-    }
-  };
-
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24">
       <header className="flex flex-col gap-6 px-2">
-        <div className="space-y-3">
+        <div className="space-y-3 min-w-0">
           <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[10px] uppercase">
             <Shield className="h-4 w-4" />
             Intercession Engine
           </div>
-          <h2 className="text-5xl font-black italic uppercase leading-none text-[#1a202c]">The War Room</h2>
+          <h2 className="text-5xl font-black italic uppercase leading-none text-[#1a202c] truncate">The War Room</h2>
           <p className="text-muted-foreground text-xs font-medium leading-relaxed">Coordinate global intercession and victories.</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -202,7 +209,7 @@ export default function PrayerWall() {
           <p className="text-[10px] font-black uppercase text-slate-400 mt-4">Scanning Grid...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-8">
+        <div className="grid grid-cols-1 gap-8 px-2">
           {requests?.map((req) => {
             const hasPrayed = (req.intercessors || []).includes(user?.uid);
             return (
@@ -215,15 +222,15 @@ export default function PrayerWall() {
                   <Badge className={req.type === "VICTORY" ? "bg-emerald-500 text-white border-none text-[8px] uppercase px-3 py-1" : "bg-primary text-white border-none text-[8px] uppercase px-3 py-1"}>
                     {req.type}
                   </Badge>
-                  <div className="flex items-center text-[10px] font-black text-slate-500 uppercase">
+                  <div className="flex items-center text-[10px] font-black text-slate-500 uppercase truncate max-w-[150px]">
                     <Clock className="h-3 w-3 mr-2 shrink-0" />
-                    {formatRequestDate(req.createdAt)}
+                    {formatSignalDate(req.createdAt)}
                   </div>
                 </CardHeader>
 
                 <CardContent className="flex-1 space-y-4 px-8 relative z-10">
-                  <h3 className="text-3xl font-black italic uppercase leading-none group-hover:text-primary transition-colors pr-2">{req.title}</h3>
-                  <p className="text-slate-400 font-medium leading-relaxed italic text-base">"{req.content}"</p>
+                  <h3 className="text-3xl font-black italic uppercase leading-none group-hover:text-primary transition-colors pr-2 truncate">{req.title}</h3>
+                  <p className="text-slate-400 font-medium leading-relaxed italic text-base break-words">"{req.content}"</p>
                   <div className="flex items-center gap-2 pt-4 border-t border-white/5">
                     <Avatar className="h-8 w-8 ring-2 ring-white/10 shrink-0">
                       <AvatarFallback className="text-[8px] font-black bg-white/5">{req.author?.[0]}</AvatarFallback>

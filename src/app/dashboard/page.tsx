@@ -71,6 +71,23 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   return false;
 };
 
+/** Robust date formatter for consistent grid intelligence */
+const formatSignalDate = (date: any) => {
+  if (!date) return "Dispatching...";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Active Signal";
+    return d.toLocaleString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit' 
+    });
+  } catch (e) {
+    return "Active Signal";
+  }
+};
+
 /**
  * Tactical component to display active Hub signals at the top of the feed.
  */
@@ -103,17 +120,17 @@ function LiveHubSignals() {
               <Radio className="h-20 w-20" />
             </div>
             <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-              <div className="flex items-center gap-5">
-                <div className="h-16 w-16 rounded-[1.5rem] bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center relative">
+              <div className="flex items-center gap-5 min-w-0">
+                <div className="h-16 w-16 rounded-[1.5rem] bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center relative shrink-0">
                   <Video className="h-8 w-8 text-white" />
                   <div className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full border-2 border-primary animate-ping" />
                 </div>
-                <div className="space-y-1">
-                  <h4 className="text-xl font-black uppercase italic leading-none">{hub.name}</h4>
-                  <div className="flex items-center gap-3 text-[10px] font-bold text-white/60 uppercase">
-                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {hub.membersCount || 1} Citizens</span>
+                <div className="space-y-1 min-w-0">
+                  <h4 className="text-xl font-black uppercase italic leading-none truncate">{hub.name}</h4>
+                  <div className="flex items-center gap-3 text-[10px] font-bold text-white/60 uppercase truncate">
+                    <span className="flex items-center gap-1 shrink-0"><Users className="h-3 w-3" /> {hub.membersCount || 1}</span>
                     <span>•</span>
-                    <span>{hub.city} Sector</span>
+                    <span className="truncate">{hub.city} Sector</span>
                   </div>
                 </div>
               </div>
@@ -176,7 +193,6 @@ export default function CommunityFeed() {
       return;
     }
 
-    // SIGNAL CAPACITY PROTOCOL: 800KB Limit
     if (file.size > 800000) {
       toast({ 
         variant: "destructive", 
@@ -277,24 +293,12 @@ export default function CommunityFeed() {
     toast({ title: "Briefing Added" });
   };
 
-  const formatPostDate = (date: any) => {
-    if (!date) return "Dispatching...";
-    try {
-      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-      if (isNaN(d.getTime())) return "Active Signal";
-      // Standardized Chronos Formatting for 2025 Cycle
-      return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    } catch (e) {
-      return "Active Signal";
-    }
-  };
-
   const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
   const currentPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-col gap-2 px-2">
         <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[10px] uppercase">
           <ShieldCheck className="h-3 w-3" />
           The Network
@@ -305,7 +309,7 @@ export default function CommunityFeed() {
 
       <LiveHubSignals />
 
-      <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative">
+      <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative mx-2">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
           <Shield className="h-48 w-48" />
         </div>
@@ -357,7 +361,7 @@ export default function CommunityFeed() {
         </CardContent>
       </Card>
 
-      <div className="space-y-6">
+      <div className="space-y-6 px-2">
         {postsLoading ? (
           <div className="flex flex-col items-center justify-center py-20">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -380,7 +384,7 @@ export default function CommunityFeed() {
                     <span className="font-black text-lg uppercase italic truncate max-w-[150px]">{post.author}</span>
                     <Badge className="text-[8px] font-black uppercase tracking-widest bg-primary text-white border-none px-2 py-0.5 shrink-0">{post.role}</Badge>
                   </div>
-                  <span className="text-[9px] font-black text-slate-500 uppercase mt-1">{formatPostDate(post.createdAt)}</span>
+                  <span className="text-[9px] font-black text-slate-500 uppercase mt-1">{formatSignalDate(post.createdAt)}</span>
                 </div>
                 
                 {canManage && (

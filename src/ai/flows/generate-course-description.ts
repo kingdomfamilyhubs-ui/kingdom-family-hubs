@@ -4,8 +4,6 @@
  * @fileOverview A Genkit flow to generate an engaging and concise course description.
  *
  * - generateCourseDescription - A function that handles the course description generation process.
- * - GenerateCourseDescriptionInput - The input type for the generateCourseDescription function.
- * - GenerateCourseDescriptionOutput - The return type for the generateCourseDescription function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -15,22 +13,10 @@ const GenerateCourseDescriptionInputSchema = z.object({
   courseTitle: z.string().describe('The title of the course.'),
   courseOutline: z.string().describe('A detailed outline of the course content.'),
 });
-export type GenerateCourseDescriptionInput = z.infer<
-  typeof GenerateCourseDescriptionInputSchema
->;
 
 const GenerateCourseDescriptionOutputSchema = z.object({
   description: z.string().describe('An engaging and concise course description.'),
 });
-export type GenerateCourseDescriptionOutput = z.infer<
-  typeof GenerateCourseDescriptionOutputSchema
->;
-
-export async function generateCourseDescription(
-  input: GenerateCourseDescriptionInput
-): Promise<GenerateCourseDescriptionOutput> {
-  return generateCourseDescriptionFlow(input);
-}
 
 const generateCourseDescriptionPrompt = ai.definePrompt({
   name: 'generateCourseDescriptionPrompt',
@@ -61,3 +47,9 @@ const generateCourseDescriptionFlow = ai.defineFlow(
     return output;
   }
 );
+
+export async function generateCourseDescription(
+  input: z.infer<typeof GenerateCourseDescriptionInputSchema>
+): Promise<z.infer<typeof GenerateCourseDescriptionOutputSchema>> {
+  return generateCourseDescriptionFlow(input);
+}

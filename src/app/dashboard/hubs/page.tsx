@@ -62,16 +62,6 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
 function GlobalHubMap({ hubs }: { hubs: any[] }) {
   const { toast } = useToast();
   const [selectedHub, setSelectedHub] = useState<any>(null);
-  const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
-
-  useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        () => console.warn("Location signal blocked.")
-      );
-    }
-  }, []);
 
   const getMarkerPos = (id: string) => {
     const charCodeSum = id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
@@ -101,7 +91,6 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
   };
 
   const calculateSimulatedETA = (hubId: string) => {
-    // Simulated tactical routing calculation
     const seed = hubId.length;
     const hours = (seed % 12) + 1;
     const mins = (seed * 7) % 60;
@@ -109,7 +98,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
   };
 
   return (
-    <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] overflow-hidden relative shadow-2xl h-[650px]">
+    <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] overflow-hidden relative shadow-2xl h-[650px] animate-fade-in">
       <div className="absolute inset-0 opacity-20">
         <svg viewBox="0 0 1000 500" className="w-full h-full fill-slate-700">
           <path d="M150,150 L280,120 L320,180 L280,250 L200,220 Z" />
@@ -127,7 +116,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
           <Globe className="h-4 w-4 animate-pulse" />
           Live Global Grid
         </div>
-        <h3 className="text-white text-3xl font-black uppercase italic">Tactical Mapping</h3>
+        <h3 className="text-white text-3xl font-black uppercase italic leading-none">Tactical Mapping</h3>
         <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest">Select a Sector for Live Directions</p>
       </div>
 
@@ -152,26 +141,28 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
       </div>
 
       {selectedHub && (
-        <div className="absolute bottom-10 left-10 right-10 md:left-auto md:w-[400px] z-30 animate-in slide-in-from-bottom-10 duration-500">
+        <div className="absolute bottom-10 left-6 right-6 md:left-auto md:right-10 md:w-[400px] z-30 animate-in slide-in-from-bottom-10 duration-500">
           <Card className="rounded-[2.5rem] bg-white text-black shadow-2xl border-none overflow-hidden">
             <CardHeader className="p-6 pb-2 relative">
-              <button onClick={() => setSelectedHub(null)} className="absolute top-4 right-4 p-2 bg-slate-100 rounded-full"><Plus className="h-4 w-4 rotate-45" /></button>
+              <button onClick={() => setSelectedHub(null)} className="absolute top-4 right-4 p-2 bg-slate-100 rounded-full hover:bg-slate-200 transition-colors">
+                <Plus className="h-4 w-4 rotate-45" />
+              </button>
               <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black uppercase mb-2">{selectedHub.status}</Badge>
-              <CardTitle className="text-2xl font-black uppercase italic leading-none">{selectedHub.name}</CardTitle>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">{selectedHub.city}, {selectedHub.country}</p>
+              <CardTitle className="text-2xl font-black uppercase italic leading-none truncate pr-8">{selectedHub.name}</CardTitle>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 truncate">{selectedHub.city}, {selectedHub.country}</p>
             </CardHeader>
             <CardContent className="p-6 pt-4 space-y-6">
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-slate-50 p-4 rounded-2xl flex items-center gap-3">
-                  <Clock className="h-5 w-5 text-primary" />
-                  <div className="flex flex-col">
+                <div className="bg-slate-50 p-4 rounded-2xl flex items-center gap-3 min-w-0">
+                  <Clock className="h-5 w-5 text-primary shrink-0" />
+                  <div className="flex flex-col min-w-0">
                     <span className="text-[8px] font-black text-slate-400 uppercase">Est. Arrival</span>
-                    <span className="text-xs font-black italic">{calculateSimulatedETA(selectedHub.id)}</span>
+                    <span className="text-xs font-black italic truncate">{calculateSimulatedETA(selectedHub.id)}</span>
                   </div>
                 </div>
-                <div className="bg-slate-50 p-4 rounded-2xl flex items-center gap-3">
-                  <Phone className="h-5 w-5 text-primary" />
-                  <div className="flex flex-col">
+                <div className="bg-slate-50 p-4 rounded-2xl flex items-center gap-3 min-w-0">
+                  <Phone className="h-5 w-5 text-primary shrink-0" />
+                  <div className="flex flex-col min-w-0">
                     <span className="text-[8px] font-black text-slate-400 uppercase">Commander</span>
                     <span className="text-xs font-black italic truncate">{selectedHub.phone || "Signal Only"}</span>
                   </div>
@@ -181,7 +172,9 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
                 <div className="flex items-center gap-2 text-[9px] font-black text-slate-400 uppercase tracking-widest">
                   <Navigation className="h-3 w-3 text-primary" /> Tactical Route Intelligence
                 </div>
-                <p className="text-[11px] text-slate-600 leading-relaxed font-medium italic">"Follow major highways toward {selectedHub.city}. Neighborhood coordinates verified at: {selectedHub.offlineMeeting || 'Local Grid'}."</p>
+                <p className="text-[11px] text-slate-600 leading-relaxed font-medium italic line-clamp-3">
+                  "Follow major highways toward {selectedHub.city}. Neighborhood coordinates verified at: {selectedHub.offlineMeeting || 'Local Grid'}."
+                </p>
               </div>
               <div className="flex gap-2">
                 <Button onClick={() => handleNavigate(selectedHub)} className="flex-1 h-14 bg-black text-white rounded-2xl font-black uppercase text-[10px]">
@@ -196,7 +189,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
         </div>
       )}
 
-      <div className="absolute top-10 right-10 flex flex-col gap-3">
+      <div className="absolute top-10 right-10 hidden md:flex flex-col gap-3">
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-5 rounded-2xl shadow-2xl">
           <div className="flex items-center gap-3 mb-2">
             <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
@@ -260,14 +253,8 @@ export default function HubDirectory() {
     });
     setIsAddingHub(false);
     setNewHub({
-      name: "",
-      city: "",
-      country: "",
-      leaderName: "",
-      email: "",
-      phone: "",
-      offlineMeeting: "",
-      onlineMeetingId: ""
+      name: "", city: "", country: "", leaderName: "",
+      email: "", phone: "", offlineMeeting: "", onlineMeetingId: ""
     });
   };
 
@@ -283,13 +270,13 @@ export default function HubDirectory() {
     <div className="max-w-full space-y-10 animate-fade-in pb-20 overflow-x-hidden">
       <header className="space-y-6 px-2">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2">
+          <div className="space-y-2 min-w-0">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <Globe className="h-4 w-4" />
               Global Grid
             </div>
-            <h2 className="text-5xl font-black italic uppercase leading-none text-slate-900">Hub Network</h2>
-            <p className="text-muted-foreground text-xs font-medium leading-relaxed">Strategic neighborhood gatherings for local oversight.</p>
+            <h2 className="text-5xl font-black italic uppercase leading-none text-slate-900 truncate">Hub Network</h2>
+            <p className="text-muted-foreground text-xs font-medium leading-relaxed truncate">Strategic neighborhood gatherings for local oversight.</p>
           </div>
           
           <Tabs value={viewMode} onValueChange={setViewViewMode} className="w-full md:w-auto">
@@ -382,10 +369,10 @@ export default function HubDirectory() {
 
               <CardHeader className="flex flex-row items-start justify-between p-8 pb-4 relative z-10">
                 <div className="space-y-2 min-w-0 flex-1">
-                  <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none pr-4 break-words">
+                  <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none pr-4 break-words truncate">
                     {hub.name}
                   </CardTitle>
-                  <div className="flex items-center text-slate-400 font-black text-[8px] tracking-[0.2em] uppercase">
+                  <div className="flex items-center text-slate-400 font-black text-[8px] tracking-[0.2em] uppercase min-w-0">
                     <MapPin className="h-3 w-3 mr-2 text-primary shrink-0" />
                     <span className="truncate">{hub.city}, {hub.country}</span>
                   </div>
@@ -401,19 +388,19 @@ export default function HubDirectory() {
                     <span className="text-[8px] text-slate-500 block uppercase font-black">Commander</span>
                     <span className="text-sm font-bold text-white uppercase italic truncate block">{hub.leaderName}</span>
                   </div>
-                  <div className="space-y-1 text-right">
+                  <div className="space-y-1 text-right min-w-0">
                     <span className="text-[8px] text-slate-500 block uppercase font-black">Force</span>
-                    <span className="text-sm font-bold text-white uppercase italic">{hub.membersCount || 1} Citizens</span>
+                    <span className="text-sm font-bold text-white uppercase italic truncate block">{hub.membersCount || 1} Citizens</span>
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-2 pt-2">
-                  <div className="flex items-center gap-3 text-[9px] font-bold text-slate-400 uppercase">
-                    <Home className="h-3.5 w-3.5 text-primary" />
+                  <div className="flex items-center gap-3 text-[9px] font-bold text-slate-400 uppercase min-w-0">
+                    <Home className="h-3.5 w-3.5 text-primary shrink-0" />
                     <span className="truncate">Offline Gathering Active</span>
                   </div>
-                  <div className="flex items-center gap-3 text-[9px] font-bold text-slate-400 uppercase">
-                    <Video className="h-3.5 w-3.5 text-primary" />
+                  <div className="flex items-center gap-3 text-[9px] font-bold text-slate-400 uppercase min-w-0">
+                    <Video className="h-3.5 w-3.5 text-primary shrink-0" />
                     <span className="truncate">Live Visual Signal Ready</span>
                   </div>
                 </div>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -49,6 +50,23 @@ const SECTORS = [
   { title: "Global Programs", description: "Church-wide initiatives.", href: "/dashboard/leadership/programs", icon: LayoutGrid, status: "SYNCED" }
 ];
 
+/** Robust date formatter for consistent grid intelligence */
+const formatSignalDate = (date: any) => {
+  if (!date) return "Dispatching...";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Active Signal";
+    return d.toLocaleString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit' 
+    });
+  } catch (e) {
+    return "Active Signal";
+  }
+};
+
 function MandateLog() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -86,17 +104,6 @@ function MandateLog() {
     toast({ title: "Mandate Dispatched", description: "Intelligence synchronized with the leadership grid." });
   };
 
-  const formatTime = (date: any) => {
-    if (!date) return "Syncing...";
-    try {
-      const d = date?.toDate ? date.toDate() : new Date(date);
-      if (isNaN(d.getTime())) return "Active Signal";
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    } catch (e) {
-      return "Active Signal";
-    }
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between px-2">
@@ -110,10 +117,10 @@ function MandateLog() {
       {isAdmin && (
         <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6">
           <div className="flex gap-4">
-            <Avatar className="h-10 w-10 ring-2 ring-primary/10">
+            <Avatar className="h-10 w-10 ring-2 ring-primary/10 shrink-0">
               <AvatarFallback className="bg-primary text-white font-black text-xs">HQ</AvatarFallback>
             </Avatar>
-            <div className="flex-1 space-y-4">
+            <div className="flex-1 space-y-4 min-w-0">
               <Textarea 
                 placeholder="Dispatch a strategic mandate..." 
                 className="resize-none min-h-[80px] bg-slate-50 border-none focus-visible:ring-1 focus-visible:ring-primary rounded-xl text-sm p-4"
@@ -140,23 +147,23 @@ function MandateLog() {
           </div>
         ) : mandates.map((post) => (
           <Card key={post.id} className="rounded-[2rem] border-none shadow-sm bg-white p-6 border border-slate-50 group hover:shadow-md transition-all">
-            <div className="flex justify-between items-start mb-4">
-              <div className="flex items-center gap-3">
-                <Avatar className="h-9 w-9">
+            <div className="flex justify-between items-start mb-4 gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <Avatar className="h-9 w-9 shrink-0">
                   <AvatarImage src={post.avatar} />
                   <AvatarFallback className="bg-primary text-white font-black text-xs">{post.author[0]}</AvatarFallback>
                 </Avatar>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-black uppercase italic text-xs text-slate-900">{post.author}</span>
-                    <Badge className="bg-primary/5 text-primary border-none text-[7px] font-black">{post.role}</Badge>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-black uppercase italic text-xs text-slate-900 truncate">{post.author}</span>
+                    <Badge className="bg-primary/5 text-primary border-none text-[7px] font-black shrink-0">{post.role}</Badge>
                   </div>
-                  <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{formatTime(post.createdAt)}</span>
+                  <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest truncate block">{formatSignalDate(post.createdAt)}</span>
                 </div>
               </div>
-              <Shield className="h-4 w-4 text-slate-200" />
+              <Shield className="h-4 w-4 text-slate-200 shrink-0" />
             </div>
-            <p className="text-sm text-slate-600 leading-relaxed font-medium italic border-l-2 border-primary/20 pl-4">
+            <p className="text-sm text-slate-600 leading-relaxed font-medium italic border-l-2 border-primary/20 pl-4 break-words">
               "{post.content}"
             </p>
           </Card>
@@ -191,14 +198,14 @@ export default function LeadershipHub() {
           <Shield className="h-4 w-4" />
           GIFGC High Command
         </div>
-        <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Leadership Hub</h2>
+        <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900 truncate">Leadership Hub</h2>
         <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">
           Identifying, equipping, and deploying people into their God-given purpose and earthly assignment.
         </p>
       </header>
 
-      <div className="space-y-6">
-        <div className="flex items-center justify-between px-2">
+      <div className="space-y-6 px-2">
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
             <Radio className="h-3 w-3 animate-pulse" />
             Active Briefing Signals
@@ -231,23 +238,23 @@ export default function LeadershipHub() {
             {liveBriefings.map((brief) => (
               <Card key={brief.id} className="rounded-[2.5rem] border-none bg-primary text-white shadow-xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden group">
                 <div className="absolute top-0 right-0 p-6 opacity-10"><Radio className="h-20 w-20" /></div>
-                <div className="flex items-center gap-5 relative z-10">
-                  <div className="h-16 w-16 rounded-[1.5rem] bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center relative">
+                <div className="flex items-center gap-5 relative z-10 min-w-0">
+                  <div className="h-16 w-16 rounded-[1.5rem] bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center relative shrink-0">
                     <Video className="h-8 w-8 text-white" />
                     <div className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full border-2 border-primary animate-ping" />
                   </div>
-                  <div className="space-y-1">
-                    <h4 className="text-xl font-black uppercase italic leading-none">{brief.name} Briefing</h4>
-                    <div className="flex items-center gap-3 text-[10px] font-bold text-white/60 uppercase">
-                      <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {brief.membersCount || 1} Citizens</span>
+                  <div className="space-y-1 min-w-0">
+                    <h4 className="text-xl font-black uppercase italic leading-none truncate">{brief.name} Briefing</h4>
+                    <div className="flex items-center gap-3 text-[10px] font-bold text-white/60 uppercase truncate">
+                      <span className="flex items-center gap-1 shrink-0"><Users className="h-3 w-3" /> {brief.membersCount || 1}</span>
                       <span>•</span>
-                      <span>{brief.city} Sector</span>
+                      <span className="truncate">{brief.city} Sector</span>
                     </div>
                   </div>
                 </div>
                 <Button 
                   onClick={() => router.push(`/dashboard/meetings/${brief.onlineMeetingId || brief.id}`)}
-                  className="w-full md:w-auto h-14 px-8 bg-white text-primary font-black uppercase text-[10px] rounded-2xl shadow-2xl relative z-10"
+                  className="w-full md:w-auto h-14 px-8 bg-white text-primary font-black uppercase text-[10px] rounded-2xl shadow-2xl relative z-10 shrink-0"
                 >
                   Enter Briefing Room
                   <ChevronRight className="h-4 w-4 ml-2" />
@@ -258,22 +265,22 @@ export default function LeadershipHub() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 px-2">
         {PRINCIPLES.map((p) => (
           <Card key={p.id} className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><p.icon className="h-16 w-16" /></div>
             <div className="relative z-10 space-y-3">
               <div className={`h-10 w-10 rounded-xl ${p.color} flex items-center justify-center`}><p.icon className="h-5 w-5 text-white" /></div>
               <div className="space-y-1">
-                <h4 className="text-lg font-black uppercase italic leading-none">{p.id}. {p.title}</h4>
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tight leading-relaxed">{p.description}</p>
+                <h4 className="text-lg font-black uppercase italic leading-none truncate">{p.id}. {p.title}</h4>
+                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tight leading-relaxed line-clamp-2">{p.description}</p>
               </div>
             </div>
           </Card>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 px-2">
         <div className="space-y-8">
           <div className="flex items-center justify-between px-2">
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
@@ -285,23 +292,23 @@ export default function LeadershipHub() {
             {SECTORS.map((sector) => (
               <Card 
                 key={sector.title} 
-                className="rounded-[2rem] border-none shadow-xl bg-white hover:bg-slate-50 transition-all cursor-pointer group"
+                className="rounded-[2rem] border-none shadow-xl bg-white hover:bg-slate-50 transition-all cursor-pointer group overflow-hidden"
                 onClick={() => router.push(sector.href)}
               >
-                <CardContent className="p-6 flex items-center justify-between">
-                  <div className="flex items-center gap-5">
-                    <div className="h-14 w-14 rounded-2xl bg-slate-900 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                <CardContent className="p-6 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-5 min-w-0">
+                    <div className="h-14 w-14 rounded-2xl bg-slate-900 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0">
                       <sector.icon className="h-6 w-6" />
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="font-black uppercase italic text-slate-900 leading-none">{sector.title}</h4>
-                        <Badge className="bg-primary/10 text-primary border-none text-[7px] font-black">{sector.status}</Badge>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <h4 className="font-black uppercase italic text-slate-900 leading-none truncate">{sector.title}</h4>
+                        <Badge className="bg-primary/10 text-primary border-none text-[7px] font-black shrink-0">{sector.status}</Badge>
                       </div>
-                      <p className="text-slate-400 text-[10px] font-bold uppercase mt-1.5">{sector.description}</p>
+                      <p className="text-slate-400 text-[10px] font-bold uppercase mt-1.5 truncate">{sector.description}</p>
                     </div>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-slate-200 group-hover:text-primary transition-colors" />
+                  <ChevronRight className="h-5 w-5 text-slate-200 group-hover:text-primary transition-colors shrink-0" />
                 </CardContent>
               </Card>
             ))}

@@ -108,7 +108,7 @@ export default function LessonPlayer() {
       </header>
 
       <div className="space-y-8">
-        <div className="space-y-4">
+        <div className="space-y-4 min-w-0">
           <h1 className="text-4xl md:text-6xl font-black italic uppercase leading-none break-words">{lesson.title}</h1>
           <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">{lesson.duration || "15 mins"} Intel Briefing</p>
         </div>
