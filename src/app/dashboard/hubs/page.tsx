@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Users, Globe, Plus, Mail, ExternalLink, Shield, Search, Loader2, Video, Home } from "lucide-react";
+import { MapPin, Users, Globe, Plus, Mail, ExternalLink, Shield, Search, Loader2, Video, Home, LayoutGrid, Map as MapIcon } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -37,6 +38,77 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   return false;
 };
 
+/**
+ * High-fidelity tactical map visualization for global hub establishmnent.
+ */
+function GlobalHubMap({ hubs }: { hubs: any[] }) {
+  // Semi-random deterministic positions for markers since we don't have exact Lat/Long
+  const getMarkerPos = (id: string) => {
+    const charCodeSum = id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    return {
+      x: 10 + (charCodeSum % 80), // 10% to 90%
+      y: 20 + ((charCodeSum * 7) % 60) // 20% to 80%
+    };
+  };
+
+  return (
+    <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] overflow-hidden relative shadow-2xl h-[500px]">
+      <div className="absolute inset-0 opacity-20">
+        <svg viewBox="0 0 1000 500" className="w-full h-full fill-slate-700">
+          <path d="M150,100 Q200,50 300,100 T500,150 T700,100 T900,150 V400 H100 Z" opacity="0.3" />
+          <circle cx="200" cy="150" r="2" />
+          <circle cx="400" cy="250" r="2" />
+          <circle cx="600" cy="180" r="2" />
+          <circle cx="800" cy="300" r="2" />
+          <path d="M0,0 L1000,0 L1000,500 L0,500 Z" fill="none" stroke="white" strokeWidth="0.1" strokeDasharray="5,5" />
+        </svg>
+      </div>
+      
+      <div className="absolute top-8 left-8 z-10">
+        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px] mb-2">
+          <Globe className="h-3 w-3 animate-pulse" />
+          Live Global Grid
+        </div>
+        <h3 className="text-white text-2xl font-black uppercase italic">Established Sectors</h3>
+      </div>
+
+      <div className="relative w-full h-full">
+        {hubs.map((hub) => {
+          const pos = getMarkerPos(hub.id);
+          return (
+            <div 
+              key={hub.id} 
+              className="absolute group"
+              style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+            >
+              <div className="relative flex items-center justify-center">
+                <div className="h-4 w-4 bg-primary rounded-full animate-ping absolute opacity-40" />
+                <div className="h-2.5 w-2.5 bg-primary rounded-full relative z-10 border-2 border-white/50" />
+                
+                <div className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 bg-white text-black p-3 rounded-2xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-2xl">
+                  <p className="text-[10px] font-black uppercase italic leading-none">{hub.name}</p>
+                  <p className="text-[8px] font-bold text-slate-500 uppercase mt-1">{hub.city}, {hub.country}</p>
+                  <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100">
+                    <Users className="h-2 w-2 text-primary" />
+                    <span className="text-[7px] font-black">{hub.membersCount || 1} Citizens</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="absolute bottom-8 right-8 bg-white/5 backdrop-blur-md border border-white/10 p-4 rounded-2xl">
+        <div className="flex items-center gap-3">
+          <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
+          <span className="text-[8px] font-black text-white uppercase tracking-widest">Active Hub Coordinate</span>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 export default function HubDirectory() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -44,6 +116,7 @@ export default function HubDirectory() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddingHub, setIsAddingHub] = useState(false);
+  const [viewMode, setViewViewMode] = useState("grid");
   const [newHub, setNewHub] = useState({
     name: "",
     city: "",
@@ -109,20 +182,33 @@ export default function HubDirectory() {
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20">
       <header className="space-y-6 px-2">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-            <Globe className="h-4 w-4" />
-            Global Grid
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
+              <Globe className="h-4 w-4" />
+              Global Grid
+            </div>
+            <h2 className="text-5xl font-black italic uppercase leading-none text-slate-900">Hub Network</h2>
+            <p className="text-muted-foreground text-xs font-medium leading-relaxed">Strategic neighborhood gatherings for local oversight.</p>
           </div>
-          <h2 className="text-5xl font-black italic uppercase leading-none text-slate-900">Hub Network</h2>
-          <p className="text-muted-foreground text-xs font-medium leading-relaxed">Strategic neighborhood gatherings for local oversight.</p>
+          
+          <Tabs value={viewMode} onValueChange={setViewViewMode} className="w-full md:w-auto">
+            <TabsList className="bg-slate-100 p-1 rounded-2xl h-12">
+              <TabsTrigger value="grid" className="rounded-xl font-black uppercase italic text-[9px] gap-2 px-4">
+                <LayoutGrid className="h-3.5 w-3.5" /> Sector Grid
+              </TabsTrigger>
+              <TabsTrigger value="map" className="rounded-xl font-black uppercase italic text-[9px] gap-2 px-4">
+                <MapIcon className="h-3.5 w-3.5" /> Global Mapping
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
         
         <div className="flex flex-col gap-4">
           <div className="relative group">
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
             <Input 
-              placeholder="Scan by city..." 
+              placeholder="Scan by city or country..." 
               className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white/50 backdrop-blur-md pl-12 text-sm focus-visible:ring-primary shadow-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -180,6 +266,8 @@ export default function HubDirectory() {
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
           <p className="text-[10px] font-black uppercase text-slate-400">Scanning Grid...</p>
         </div>
+      ) : viewMode === "map" ? (
+        <GlobalHubMap hubs={filteredHubs} />
       ) : (
         <div className="grid grid-cols-1 gap-6">
           {filteredHubs.map((hub) => (
