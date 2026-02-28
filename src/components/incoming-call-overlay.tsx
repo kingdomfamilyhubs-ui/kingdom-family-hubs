@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Phone, PhoneOff, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,11 +19,13 @@ import {
 /**
  * Global listener for incoming calls.
  * Displays a full-screen WhatsApp-style prompt.
+ * Includes Ringtone and Vibration.
  */
 export function IncomingCallOverlay() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const ringtoneAudioRef = useRef<HTMLAudioElement>(null);
 
   const incomingQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -36,6 +38,36 @@ export function IncomingCallOverlay() {
 
   const { data: incomingCalls } = useCollection(incomingQuery);
   const activeCall = incomingCalls?.[0];
+
+  // Ringtone and Vibration Logic
+  useEffect(() => {
+    if (activeCall) {
+      // Play Ringtone
+      if (ringtoneAudioRef.current) {
+        ringtoneAudioRef.current.play().catch(() => {
+          // Blocked until interaction, but usually clicking "Answer" or the overlay is enough
+        });
+      }
+
+      // Start Vibration Pattern
+      const vibrateInterval = setInterval(() => {
+        if ("vibrate" in navigator) {
+          navigator.vibrate([500, 500]);
+        }
+      }, 1000);
+
+      return () => {
+        clearInterval(vibrateInterval);
+        if (ringtoneAudioRef.current) {
+          ringtoneAudioRef.current.pause();
+          ringtoneAudioRef.current.currentTime = 0;
+        }
+        if ("vibrate" in navigator) {
+          navigator.vibrate(0); // Stop vibration
+        }
+      };
+    }
+  }, [activeCall]);
 
   if (!activeCall) return null;
 
@@ -58,6 +90,9 @@ export function IncomingCallOverlay() {
 
   return (
     <div className="fixed inset-0 z-[200] bg-[#075E54] flex flex-col items-center justify-between py-24 px-8 text-white animate-in fade-in duration-500">
+      {/* Incoming Ringtone */}
+      <audio ref={ringtoneAudioRef} src="https://assets.mixkit.co/active_storage/sfx/1359/1359-preview.mp3" loop />
+
       <div className="flex flex-col items-center text-center space-y-4">
         <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/60">Incoming Call Signal</span>
         <h2 className="text-4xl font-black uppercase italic tracking-tighter">{activeCall.callerName}</h2>

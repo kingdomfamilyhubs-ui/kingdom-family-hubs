@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 /**
  * WhatsApp Clone Call Interface
  * Handles Ringing, Connecting, Connected, and Missed Call states.
+ * Includes Outgoing Ringing Sound.
  */
 export default function WhatsAppCallClone() {
   const { callId } = useParams();
@@ -43,6 +44,7 @@ export default function WhatsAppCallClone() {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const outgoingAudioRef = useRef<HTMLAudioElement>(null);
   
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(callType === "AUDIO");
@@ -75,7 +77,6 @@ export default function WhatsAppCallClone() {
 
     // Ringing Timeout (30 seconds)
     const timeout = setTimeout(async () => {
-      // Check current status via firestore logic
       if (status === "RINGING") {
         handleMissedCall();
       }
@@ -84,7 +85,19 @@ export default function WhatsAppCallClone() {
     return () => clearTimeout(timeout);
   }, [user, isIncoming, targetId]);
 
-  // 2. Listen for Status Changes
+  // 2. Outgoing Audio Logic
+  useEffect(() => {
+    if (status === "RINGING" && !isIncoming && outgoingAudioRef.current) {
+      outgoingAudioRef.current.play().catch(() => {
+        // Autoplay policy might block until user interaction
+      });
+    } else if (outgoingAudioRef.current) {
+      outgoingAudioRef.current.pause();
+      outgoingAudioRef.current.currentTime = 0;
+    }
+  }, [status, isIncoming]);
+
+  // 3. Listen for Status Changes
   useEffect(() => {
     if (!callData) return;
     setStatus(callData.status);
@@ -96,7 +109,7 @@ export default function WhatsAppCallClone() {
     }
   }, [callData]);
 
-  // 3. Timer for active call
+  // 4. Timer for active call
   useEffect(() => {
     let interval: any;
     if (status === "CONNECTED") {
@@ -197,6 +210,9 @@ export default function WhatsAppCallClone() {
 
   return (
     <div className="fixed inset-0 z-[100] bg-[#075E54] flex flex-col animate-fade-in overflow-hidden font-body text-white">
+      {/* Outgoing Ring Sound */}
+      <audio ref={outgoingAudioRef} src="https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3" loop />
+
       {/* WhatsApp Blur Background */}
       <div className="absolute inset-0 z-0">
         <img 
