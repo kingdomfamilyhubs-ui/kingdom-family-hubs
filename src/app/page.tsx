@@ -43,7 +43,7 @@ export default function LandingPage() {
               <h1 className="text-5xl sm:text-7xl md:text-[11rem] leading-[0.8] font-headline font-black uppercase tracking-tighter text-white">
                 Your First
               </h1>
-              <h1 className="text-5xl sm:text-7xl md:text-[11rem] leading-[0.8] font-headline font-black italic uppercase tracking-tighter text-primary">
+              <h1 className="text-5xl sm:text-7xl md:text-[11rem] font-headline font-black italic uppercase tracking-tighter text-primary">
                 Ministry
               </h1>
               <h1 className="text-5xl sm:text-7xl md:text-[11rem] leading-[0.8] font-headline font-black uppercase tracking-tighter text-white/20">

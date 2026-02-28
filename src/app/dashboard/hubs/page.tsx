@@ -23,7 +23,9 @@ import {
   Navigation,
   Phone,
   Clock,
-  ChevronRight
+  ChevronRight,
+  Navigation2,
+  Signal
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc } from "firebase/firestore";
@@ -57,11 +59,12 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
 };
 
 /**
- * High-fidelity tactical worldwide mapping visualization with navigation.
+ * High-fidelity tactical worldwide mapping visualization with INTERNAL navigation.
  */
 function GlobalHubMap({ hubs }: { hubs: any[] }) {
   const { toast } = useToast();
   const [selectedHub, setSelectedHub] = useState<any>(null);
+  const [showNav, setShowNav] = useState(false);
 
   const getMarkerPos = (id: string) => {
     const charCodeSum = id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
@@ -81,13 +84,6 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
       x: zone.x[0] + (hash % (zone.x[1] - zone.x[0])),
       y: zone.y[0] + ((hash * 7) % (zone.y[1] - zone.y[0]))
     };
-  };
-
-  const handleNavigate = (hub: any) => {
-    const query = encodeURIComponent(`${hub.offlineMeeting || hub.city + ' ' + hub.country}`);
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${query}`;
-    window.open(url, '_blank');
-    toast({ title: "Navigation Dispatched", description: "Google Maps live routing active." });
   };
 
   const calculateSimulatedETA = (hubId: string) => {
@@ -117,7 +113,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
           Live Global Grid
         </div>
         <h3 className="text-white text-3xl font-black uppercase italic leading-none">Tactical Mapping</h3>
-        <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest">Select a Sector for Live Directions</p>
+        <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest">Select a Sector for Internal Mission Path</p>
       </div>
 
       <div className="relative w-full h-full">
@@ -168,36 +164,54 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
                   </div>
                 </div>
               </div>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-[9px] font-black text-slate-400 uppercase tracking-widest">
-                  <Navigation className="h-3 w-3 text-primary" /> Tactical Route Intelligence
-                </div>
-                <p className="text-[11px] text-slate-600 leading-relaxed font-medium italic line-clamp-3">
-                  "Follow major highways toward {selectedHub.city}. Neighborhood coordinates verified at: {selectedHub.offlineMeeting || 'Local Grid'}."
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button onClick={() => handleNavigate(selectedHub)} className="flex-1 h-14 bg-black text-white rounded-2xl font-black uppercase text-[10px]">
-                  Live Directions <ExternalLink className="ml-2 h-4 w-4" />
-                </Button>
-                <Button variant="outline" onClick={() => window.location.href=`tel:${selectedHub.phone}`} className="h-14 w-14 rounded-2xl border-2">
-                  <Phone className="h-5 w-5" />
-                </Button>
-              </div>
+              
+              <Dialog open={showNav} onOpenChange={setShowNav}>
+                <DialogTrigger asChild>
+                  <Button className="w-full h-14 bg-black text-white rounded-2xl font-black uppercase text-[10px]">
+                    Internal Mission Path <Navigation2 className="ml-2 h-4 w-4" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                  <DialogHeader>
+                    <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] mb-2">
+                      <Navigation className="h-4 w-4" />
+                      Tactical Dispatch
+                    </div>
+                    <DialogTitle className="text-3xl font-black uppercase italic">Mission Path</DialogTitle>
+                    <DialogDescription className="text-slate-400 font-medium pt-2">
+                      Internal navigation intelligence for {selectedHub.name}.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-8 pt-6">
+                    <div className="bg-white/5 border border-white/10 p-6 rounded-2xl space-y-4">
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center font-black text-[10px]">1</div>
+                        <span className="text-[10px] font-black uppercase text-slate-500">Target Coordinates</span>
+                      </div>
+                      <p className="text-sm font-medium italic leading-relaxed pl-11">
+                        "{selectedHub.offlineMeeting || `Locate the primary gathering sector in ${selectedHub.city}.`}"
+                      </p>
+                    </div>
+                    <div className="bg-white/5 border border-white/10 p-6 rounded-2xl space-y-4 opacity-50">
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center font-black text-[10px]">2</div>
+                        <span className="text-[10px] font-black uppercase text-slate-500">Contact Protocol</span>
+                      </div>
+                      <p className="text-sm font-medium italic leading-relaxed pl-11">
+                        Signal the Hub Commander at: <span className="text-primary not-italic font-black">{selectedHub.phone || "Signal Encrypted"}</span>
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 text-emerald-500 bg-emerald-500/10 p-4 rounded-xl">
+                      <Signal className="h-4 w-4 animate-pulse" />
+                      <span className="text-[10px] font-black uppercase tracking-widest">Signal Verified • Destination Secure</span>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </CardContent>
           </Card>
         </div>
       )}
-
-      <div className="absolute top-10 right-10 hidden md:flex flex-col gap-3">
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-5 rounded-2xl shadow-2xl">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
-            <span className="text-[10px] font-black text-white uppercase tracking-widest">Global Grid Active</span>
-          </div>
-          <p className="text-[8px] font-bold text-slate-500 uppercase leading-relaxed">Real-time coordinates detected <br /> across the GIFGC network.</p>
-        </div>
-      </div>
     </Card>
   );
 }
@@ -360,7 +374,7 @@ export default function HubDirectory() {
       ) : viewMode === "map" ? (
         <GlobalHubMap hubs={filteredHubs} />
       ) : (
-        <div className="grid grid-cols-1 gap-6">
+        <div className="grid grid-cols-1 gap-6 px-2">
           {filteredHubs.map((hub) => (
             <Card key={hub.id} className="border-none bg-[#0b0e14] text-white shadow-2xl rounded-[2rem] group overflow-hidden relative transition-all hover:scale-[1.01]">
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
