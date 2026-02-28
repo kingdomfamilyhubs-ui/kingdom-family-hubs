@@ -123,7 +123,7 @@ export default function LessonPlayer() {
           </div>
         )}
 
-        <Card className="rounded-[2rem] border-none shadow-xl bg-white p-8 md:p-12">
+        <Card className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 md:p-12">
           <CardContent className="p-0 prose prose-slate max-w-none text-base leading-relaxed font-medium text-slate-700 whitespace-pre-wrap break-words">
             {lesson.content}
           </CardContent>
