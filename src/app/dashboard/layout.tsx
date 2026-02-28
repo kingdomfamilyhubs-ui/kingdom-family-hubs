@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { doc } from "firebase/firestore";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { Button } from "@/components/ui/button";
+import { IncomingCallOverlay } from "@/components/incoming-call-overlay";
 
 export default function DashboardLayout({
   children,
@@ -58,6 +59,9 @@ export default function DashboardLayout({
         <DashboardSidebar />
 
         <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[2.5rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[94vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5 mx-auto">
+          {/* Global Signal Listeners */}
+          <IncomingCallOverlay />
+          
           <header className="flex h-20 items-center justify-between px-6 bg-white/90 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
             <div className="flex items-center gap-2">
               <SidebarTrigger className="h-10 w-10 rounded-xl hover:bg-slate-50 transition-colors" />

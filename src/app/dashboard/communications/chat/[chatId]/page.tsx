@@ -101,7 +101,9 @@ export default function DirectMessageRoom() {
   };
 
   const handleCall = (type: "AUDIO" | "VIDEO") => {
-    router.push(`/dashboard/communications/call/${chatId}?type=${type.toLowerCase()}&to=${friendId}`);
+    if (!friendId) return;
+    const callId = doc(collection(firestore, "calls")).id;
+    router.push(`/dashboard/communications/call/${callId}?to=${friendId}&type=${type.toLowerCase()}`);
   };
 
   const formatMsgTime = (date: any) => {
@@ -176,6 +178,18 @@ export default function DirectMessageRoom() {
 
           {messages?.map((msg, idx) => {
             const isMe = msg.senderId === user?.uid;
+            const isSystem = msg.type === "SYSTEM";
+
+            if (isSystem) {
+              return (
+                <div key={msg.id} className="flex justify-center">
+                  <Badge className="bg-slate-100 text-slate-400 border-none font-bold uppercase text-[8px] py-1 px-3 rounded-full">
+                    {msg.text} • {formatMsgTime(msg.createdAt)}
+                  </Badge>
+                </div>
+              );
+            }
+
             return (
               <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2`}>
                 <div className={`max-w-[70%] space-y-2`}>
