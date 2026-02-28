@@ -7,20 +7,79 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, Plus, Users, Clock, CheckCircle2, Shield, Loader2 } from "lucide-react";
+import { Heart, Plus, Users, Clock, CheckCircle2, Shield, Loader2, Radio, Video, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, where } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
+
+/**
+ * Tactical component to display active Hub sessions as live intercession signals.
+ */
+function LiveIntercessionSignals() {
+  const firestore = useFirestore();
+  const router = useRouter();
+  
+  const liveHubsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "hubs"), where("isLive", "==", true)),
+    [firestore]
+  );
+  const { data: liveHubs } = useCollection(liveHubsQuery);
+
+  if (!liveHubs || liveHubs.length === 0) return null;
+
+  return (
+    <div className="space-y-4 mb-10">
+      <div className="flex items-center justify-between px-2">
+        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
+          <Radio className="h-3 w-3 animate-pulse" />
+          Active Intercession Signals
+        </div>
+        <Badge className="bg-red-600 text-white text-[8px] font-black uppercase animate-pulse border-none">War Room Live</Badge>
+      </div>
+      
+      <div className="grid grid-cols-1 gap-4">
+        {liveHubs.map((hub) => (
+          <Card key={hub.id} className="rounded-[2rem] border-none bg-primary text-white shadow-xl overflow-hidden relative group">
+            <div className="absolute top-0 right-0 p-6 opacity-10">
+              <Radio className="h-20 w-20" />
+            </div>
+            <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+              <div className="flex items-center gap-5">
+                <div className="h-16 w-16 rounded-[1.5rem] bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center relative">
+                  <Video className="h-8 w-8 text-white" />
+                  <div className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full border-2 border-primary animate-ping" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="text-xl font-black uppercase italic leading-none">{hub.name}</h4>
+                  <p className="text-[10px] font-bold text-white/60 uppercase">Join the global prayer chain now.</p>
+                </div>
+              </div>
+              <Button 
+                onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}`)}
+                className="w-full md:w-auto h-14 px-8 bg-white text-primary font-black uppercase text-[10px] rounded-2xl shadow-2xl hover:bg-slate-100"
+              >
+                Join Intercession
+                <ChevronRight className="h-4 w-4 ml-2" />
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function PrayerWall() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const router = useRouter();
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [formData, setFormData] = useState({ title: "", content: "", type: "STRATEGIC" });
@@ -135,6 +194,8 @@ export default function PrayerWall() {
           </DialogContent>
         </Dialog>
       </header>
+
+      <LiveIntercessionSignals />
 
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20">
