@@ -19,7 +19,7 @@ import {
 /**
  * Global listener for incoming calls.
  * Displays a full-screen WhatsApp-style prompt.
- * Includes Ringtone and Vibration.
+ * Updated with Professional Digital Ringtones.
  */
 export function IncomingCallOverlay() {
   const { user } = useUser();
@@ -42,11 +42,9 @@ export function IncomingCallOverlay() {
   // Ringtone and Vibration Logic
   useEffect(() => {
     if (activeCall) {
-      // Play Ringtone
+      // Play Professional Ringtone
       if (ringtoneAudioRef.current) {
-        ringtoneAudioRef.current.play().catch(() => {
-          // Blocked until interaction, but usually clicking "Answer" or the overlay is enough
-        });
+        ringtoneAudioRef.current.play().catch(() => {});
       }
 
       // Start Vibration Pattern
@@ -63,7 +61,7 @@ export function IncomingCallOverlay() {
           ringtoneAudioRef.current.currentTime = 0;
         }
         if ("vibrate" in navigator) {
-          navigator.vibrate(0); // Stop vibration
+          navigator.vibrate(0);
         }
       };
     }
@@ -90,8 +88,8 @@ export function IncomingCallOverlay() {
 
   return (
     <div className="fixed inset-0 z-[200] bg-[#075E54] flex flex-col items-center justify-between py-24 px-8 text-white animate-in fade-in duration-500">
-      {/* Incoming Ringtone */}
-      <audio ref={ringtoneAudioRef} src="https://assets.mixkit.co/active_storage/sfx/1359/1359-preview.mp3" loop />
+      {/* Professional Digital Ringtone */}
+      <audio ref={ringtoneAudioRef} src="https://assets.mixkit.co/active_storage/sfx/1358/1358-preview.mp3" loop />
 
       <div className="flex flex-col items-center text-center space-y-4">
         <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/60">Incoming Call Signal</span>

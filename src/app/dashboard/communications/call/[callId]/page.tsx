@@ -39,7 +39,8 @@ const servers = {
 };
 
 /**
- * WhatsApp Clone Call Interface with Full WebRTC Signaling
+ * Professional WhatsApp Clone Call Interface with Full WebRTC Signaling
+ * Optimized for 2025 Institutional Grid.
  */
 export default function WhatsAppCallClone() {
   const { callId } = useParams();
@@ -110,6 +111,11 @@ export default function WhatsAppCallClone() {
         updatedAt: serverTimestamp()
       });
 
+      // Start Professional Waiting Audio
+      if (outgoingAudioRef.current) {
+        outgoingAudioRef.current.play().catch(() => {});
+      }
+
       // Ringing Timeout (30 seconds)
       ringingTimeoutRef.current = setTimeout(() => {
         handleMissedCall();
@@ -123,15 +129,20 @@ export default function WhatsAppCallClone() {
     };
   }, [user, isIncoming, targetId]);
 
-  // 3. Audio/Visual Handshake Logic
+  // 3. Status Change Logic
   useEffect(() => {
     if (!callData) return;
     setStatus(callData.status);
 
     if (callData.status === "CONNECTED") {
+      // Clear Ringing Protocols
       if (ringingTimeoutRef.current) {
         clearTimeout(ringingTimeoutRef.current);
         ringingTimeoutRef.current = null;
+      }
+      if (outgoingAudioRef.current) {
+        outgoingAudioRef.current.pause();
+        outgoingAudioRef.current.currentTime = 0;
       }
       initMedia();
     } else if (["REJECTED", "ENDED", "MISSED"].includes(callData.status)) {
@@ -147,25 +158,18 @@ export default function WhatsAppCallClone() {
       const data = snapshot.data();
       if (!data) return;
 
-      // Caller listens for answer
       if (!isIncoming && data.answer && !pc.current?.currentRemoteDescription) {
         const answerDescription = new RTCSessionDescription(data.answer);
         pc.current?.setRemoteDescription(answerDescription);
       }
-
-      // Receiver listens for offer
-      if (isIncoming && data.offer && !pc.current?.localDescription) {
-        // Handled in initMedia for receiver
-      }
     });
 
-    // Exchange ICE Candidates
     const candidatesCol = collection(callRef, isIncoming ? "callerCandidates" : "receiverCandidates");
     const unsubIce = onSnapshot(candidatesCol, (snapshot) => {
       snapshot.docChanges().forEach((change) => {
         if (change.type === "added") {
           const candidate = new RTCIceCandidate(change.doc.data());
-          pc.current?.addIceCandidate(candidate);
+          pc.current?.addIceCandidate(candidate).catch(() => {});
         }
       });
     });
@@ -193,7 +197,6 @@ export default function WhatsAppCallClone() {
       });
 
       if (isIncoming) {
-        // Receiver logic
         const snapshot = await getDoc(callRef);
         const data = snapshot.data();
         if (data?.offer) {
@@ -205,7 +208,6 @@ export default function WhatsAppCallClone() {
           });
         }
       } else {
-        // Caller logic
         const offerDescription = await pc.current?.createOffer();
         await pc.current?.setLocalDescription(offerDescription);
         await updateDoc(callRef, { 
@@ -213,7 +215,6 @@ export default function WhatsAppCallClone() {
         });
       }
 
-      // Send local ICE candidates to Firestore
       pc.current!.onicecandidate = (event) => {
         if (event.candidate) {
           const colName = isIncoming ? "receiverCandidates" : "callerCandidates";
@@ -305,7 +306,8 @@ export default function WhatsAppCallClone() {
 
   return (
     <div className="fixed inset-0 z-[100] bg-[#075E54] flex flex-col animate-fade-in overflow-hidden font-body text-white">
-      <audio ref={outgoingAudioRef} src="https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3" loop />
+      {/* Professional Digital Pulse (Waiting for Answer) */}
+      <audio ref={outgoingAudioRef} src="https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3" loop />
 
       <div className="absolute inset-0 z-0">
         <img src={targetPhoto} className="w-full h-full object-cover opacity-40 blur-[100px] scale-125" alt="" />
