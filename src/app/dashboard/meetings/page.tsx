@@ -130,7 +130,7 @@ export default function MeetingsPage() {
                         <span className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Commanded by {meeting.host}</span>
                       </div>
                       <CardTitle className="text-4xl font-black uppercase italic group-hover:text-primary transition-colors leading-none">{meeting.title}</CardTitle>
-                      <div className="flex flex-wrap gap-8 text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
+                      <div className="flex wrap gap-8 text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
                         <div className="flex items-center gap-2">
                           <Clock className="h-4 w-4 text-primary" />
                           {meeting.time}
