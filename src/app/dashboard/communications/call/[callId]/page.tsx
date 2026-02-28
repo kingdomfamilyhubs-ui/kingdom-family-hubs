@@ -196,7 +196,7 @@ export default function ProfessionalCallRoom() {
               )}
               <div className="hidden sm:flex items-center gap-1.5 ml-2 px-3 py-1 bg-emerald-500/10 rounded-full border border-emerald-500/20">
                 <Clock className="h-3 w-3 text-emerald-500" />
-                <span className="text-[10px] md:text-sm font-black text-emerald-500 font-mono tracking-widest">{formatTime(callDuration)}</span>
+                <span className="text-[10px] md:sm font-black text-emerald-500 font-mono tracking-widest">{formatTime(callDuration)}</span>
               </div>
             </div>
             <div className="flex items-center gap-2 text-[8px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">
