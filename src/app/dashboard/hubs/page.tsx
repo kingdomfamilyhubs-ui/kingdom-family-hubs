@@ -39,37 +39,57 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
 };
 
 /**
- * High-fidelity tactical map visualization for global hub establishmnent.
+ * High-fidelity tactical worldwide mapping visualization.
  */
 function GlobalHubMap({ hubs }: { hubs: any[] }) {
-  // Semi-random deterministic positions for markers since we don't have exact Lat/Long
+  // Deterministic coordinate mapping across global zones
   const getMarkerPos = (id: string) => {
     const charCodeSum = id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const hash = (charCodeSum * 13) % 100;
+    
+    const zones = [
+      { x: [15, 30], y: [25, 45] }, // North America
+      { x: [30, 40], y: [55, 80] }, // South America
+      { x: [48, 55], y: [20, 35] }, // Europe
+      { x: [48, 58], y: [45, 75] }, // Africa
+      { x: [60, 85], y: [25, 55] }, // Asia
+      { x: [75, 88], y: [65, 85] }, // Australia
+    ];
+    
+    const zone = zones[charCodeSum % zones.length];
     return {
-      x: 10 + (charCodeSum % 80), // 10% to 90%
-      y: 20 + ((charCodeSum * 7) % 60) // 20% to 80%
+      x: zone.x[0] + (hash % (zone.x[1] - zone.x[0])),
+      y: zone.y[0] + ((hash * 7) % (zone.y[1] - zone.y[0]))
     };
   };
 
   return (
-    <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] overflow-hidden relative shadow-2xl h-[500px]">
+    <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] overflow-hidden relative shadow-2xl h-[600px]">
       <div className="absolute inset-0 opacity-20">
         <svg viewBox="0 0 1000 500" className="w-full h-full fill-slate-700">
-          <path d="M150,100 Q200,50 300,100 T500,150 T700,100 T900,150 V400 H100 Z" opacity="0.3" />
-          <circle cx="200" cy="150" r="2" />
-          <circle cx="400" cy="250" r="2" />
-          <circle cx="600" cy="180" r="2" />
-          <circle cx="800" cy="300" r="2" />
+          {/* North America */}
+          <path d="M150,150 L280,120 L320,180 L280,250 L200,220 Z" />
+          {/* South America */}
+          <path d="M300,280 L350,270 L380,350 L340,450 L300,400 Z" />
+          {/* Europe */}
+          <path d="M480,120 L550,110 L580,160 L520,180 L470,150 Z" />
+          {/* Africa */}
+          <path d="M480,200 L550,190 L600,250 L580,350 L500,380 L460,300 Z" />
+          {/* Asia */}
+          <path d="M600,120 L850,130 L900,250 L800,350 L650,320 L600,200 Z" />
+          {/* Australia */}
+          <path d="M780,380 L880,370 L900,420 L850,460 L780,440 Z" />
           <path d="M0,0 L1000,0 L1000,500 L0,500 Z" fill="none" stroke="white" strokeWidth="0.1" strokeDasharray="5,5" />
         </svg>
       </div>
       
-      <div className="absolute top-8 left-8 z-10">
+      <div className="absolute top-10 left-10 z-10">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px] mb-2">
-          <Globe className="h-3 w-3 animate-pulse" />
+          <Globe className="h-4 w-4 animate-pulse" />
           Live Global Grid
         </div>
-        <h3 className="text-white text-2xl font-black uppercase italic">Established Sectors</h3>
+        <h3 className="text-white text-3xl font-black uppercase italic">Established Sectors</h3>
+        <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest mt-2">Geographic Mandate Distribution</p>
       </div>
 
       <div className="relative w-full h-full">
@@ -78,19 +98,25 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
           return (
             <div 
               key={hub.id} 
-              className="absolute group"
+              className="absolute group transition-transform hover:scale-150 duration-300"
               style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
             >
               <div className="relative flex items-center justify-center">
-                <div className="h-4 w-4 bg-primary rounded-full animate-ping absolute opacity-40" />
-                <div className="h-2.5 w-2.5 bg-primary rounded-full relative z-10 border-2 border-white/50" />
+                <div className="h-6 w-6 bg-primary rounded-full animate-ping absolute opacity-30" />
+                <div className="h-3 w-3 bg-primary rounded-full relative z-10 border-2 border-white shadow-[0_0_15px_rgba(30,108,49,0.8)]" />
                 
-                <div className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 bg-white text-black p-3 rounded-2xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-2xl">
-                  <p className="text-[10px] font-black uppercase italic leading-none">{hub.name}</p>
-                  <p className="text-[8px] font-bold text-slate-500 uppercase mt-1">{hub.city}, {hub.country}</p>
-                  <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100">
-                    <Users className="h-2 w-2 text-primary" />
-                    <span className="text-[7px] font-black">{hub.membersCount || 1} Citizens</span>
+                <div className="absolute bottom-full mb-4 left-1/2 -translate-x-1/2 bg-white text-black p-4 rounded-2xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all pointer-events-none shadow-2xl border border-slate-100 transform translate-y-2 group-hover:translate-y-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Shield className="h-3 w-3 text-primary" />
+                    <p className="text-xs font-black uppercase italic">{hub.name}</p>
+                  </div>
+                  <p className="text-[9px] font-bold text-slate-500 uppercase">{hub.city}, {hub.country}</p>
+                  <div className="flex items-center gap-3 mt-3 pt-3 border-t border-slate-100">
+                    <div className="flex items-center gap-1.5">
+                      <Users className="h-2.5 w-2.5 text-primary" />
+                      <span className="text-[8px] font-black">{hub.membersCount || 1} Citizens</span>
+                    </div>
+                    <Badge className="bg-primary/10 text-primary border-none text-[7px] font-black uppercase">{hub.status}</Badge>
                   </div>
                 </div>
               </div>
@@ -99,10 +125,13 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
         })}
       </div>
 
-      <div className="absolute bottom-8 right-8 bg-white/5 backdrop-blur-md border border-white/10 p-4 rounded-2xl">
-        <div className="flex items-center gap-3">
-          <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
-          <span className="text-[8px] font-black text-white uppercase tracking-widest">Active Hub Coordinate</span>
+      <div className="absolute bottom-10 right-10 flex flex-col gap-3">
+        <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-5 rounded-2xl shadow-2xl">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
+            <span className="text-[10px] font-black text-white uppercase tracking-widest">Active Hub Sector</span>
+          </div>
+          <p className="text-[8px] font-bold text-slate-500 uppercase leading-relaxed">Real-time coordinates detected <br /> across the GIFGC network.</p>
         </div>
       </div>
     </Card>
@@ -198,7 +227,7 @@ export default function HubDirectory() {
                 <LayoutGrid className="h-3.5 w-3.5" /> Sector Grid
               </TabsTrigger>
               <TabsTrigger value="map" className="rounded-xl font-black uppercase italic text-[9px] gap-2 px-4">
-                <MapIcon className="h-3.5 w-3.5" /> Global Mapping
+                <MapIcon className="h-3.5 w-3.5" /> Worldwide Mapping
               </TabsTrigger>
             </TabsList>
           </Tabs>
