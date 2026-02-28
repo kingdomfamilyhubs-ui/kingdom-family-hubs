@@ -158,12 +158,15 @@ export default function LessonPlayer() {
                     <div key={qIdx} className="space-y-6">
                       <h4 className="text-lg font-bold italic leading-tight break-words"><span className="text-primary mr-2 not-italic">Q{qIdx+1}.</span> {q.question}</h4>
                       <RadioGroup onValueChange={(val) => setAnswers({...answers, [qIdx]: parseInt(val)})} className="grid gap-3">
-                        {q.options.filter((opt: string) => opt && opt.trim() !== "").map((opt: string, oIdx: number) => (
-                          <div key={oIdx} className="flex items-center space-x-3 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
-                            <RadioGroupItem value={oIdx.toString()} id={`q${qIdx}-o${oIdx}`} className="border-white" />
-                            <Label htmlFor={`q${qIdx}-o${oIdx}`} className="text-sm font-medium cursor-pointer flex-1 break-words">{opt}</Label>
-                          </div>
-                        ))}
+                        {q.options.map((opt: string, oIdx: number) => {
+                          if (!opt || opt.trim() === "") return null;
+                          return (
+                            <div key={oIdx} className="flex items-center space-x-3 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
+                              <RadioGroupItem value={oIdx.toString()} id={`q${qIdx}-o${oIdx}`} className="border-white" />
+                              <Label htmlFor={`q${qIdx}-o${oIdx}`} className="text-sm font-medium cursor-pointer flex-1 break-words">{opt}</Label>
+                            </div>
+                          );
+                        })}
                       </RadioGroup>
                     </div>
                   ))}

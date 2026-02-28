@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -50,9 +49,6 @@ const SECTORS = [
   { title: "Global Programs", description: "Church-wide initiatives.", href: "/dashboard/leadership/programs", icon: LayoutGrid, status: "SYNCED" }
 ];
 
-/**
- * Tactical component for the specialized Leadership Post feed.
- */
 function MandateLog() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -92,8 +88,13 @@ function MandateLog() {
 
   const formatTime = (date: any) => {
     if (!date) return "Syncing...";
-    const d = date?.toDate ? date.toDate() : new Date(date);
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    try {
+      const d = date?.toDate ? date.toDate() : new Date(date);
+      if (isNaN(d.getTime())) return "Active Signal";
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      return "Active Signal";
+    }
   };
 
   return (
@@ -132,7 +133,7 @@ function MandateLog() {
 
       <div className="space-y-4">
         {isLoading ? (
-          <div className="py-10 text-center opacity-20"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>
+          <div className="py-10 text-center opacity-20"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></div>
         ) : (!mandates || mandates.length === 0) ? (
           <div className="text-center py-12 bg-slate-50 rounded-[2rem] border border-dashed border-slate-200">
             <p className="text-[10px] font-black uppercase text-slate-400">No active mandates in this sector.</p>
@@ -196,7 +197,6 @@ export default function LeadershipHub() {
         </p>
       </header>
 
-      {/* LIVE COMMAND BRIEFINGS (ZOOM-LIKE) */}
       <div className="space-y-6">
         <div className="flex items-center justify-between px-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
@@ -258,7 +258,6 @@ export default function LeadershipHub() {
         )}
       </div>
 
-      {/* CORE PRINCIPLES GRID */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {PRINCIPLES.map((p) => (
           <Card key={p.id} className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
@@ -275,7 +274,6 @@ export default function LeadershipHub() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-        {/* TACTICAL SECTORS */}
         <div className="space-y-8">
           <div className="flex items-center justify-between px-2">
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
@@ -310,7 +308,6 @@ export default function LeadershipHub() {
           </div>
         </div>
 
-        {/* MANDATE LOG (POSTS) */}
         <MandateLog />
       </div>
 
