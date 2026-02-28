@@ -222,7 +222,7 @@ export default function HubDirectory() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddingHub, setIsAddingHub] = useState(false);
-  const [viewMode, setViewViewMode] = useState("map");
+  const [viewMode, setViewMode] = useState("map");
   const [newHub, setNewHub] = useState({
     name: "",
     city: "",
@@ -292,7 +292,7 @@ export default function HubDirectory() {
             <p className="text-muted-foreground text-xs font-medium leading-relaxed truncate">Strategic neighborhood gatherings for local oversight.</p>
           </div>
           
-          <Tabs value={viewMode} onValueChange={setViewViewMode} className="w-full md:w-auto">
+          <Tabs value={viewMode} onValueChange={setViewMode} className="w-full md:w-auto">
             <TabsList className="bg-slate-100 p-1 rounded-2xl h-12">
               <TabsTrigger value="grid" className="rounded-xl font-black uppercase italic text-[9px] gap-2 px-4">
                 <LayoutGrid className="h-3.5 w-3.5" /> Sector Grid

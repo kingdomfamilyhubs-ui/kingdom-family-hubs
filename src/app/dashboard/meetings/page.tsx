@@ -58,24 +58,20 @@ export default function MeetingsPage() {
     router.push(`/dashboard/meetings/${meetingId}`);
   };
 
-  const handleSignalSupport = async () => {
+  const handleSignalSupport = () => {
     if (!user) return;
-    try {
-      await addDocumentNonBlocking(collection(firestore, "support_signals"), {
-        userId: user.uid,
-        email: user.email || "anonymous@hub.net",
-        subject: "Tactical Briefing Interference",
-        message: "Citizen requested immediate tactical support from the Briefing Room terminal.",
-        status: "PENDING",
-        createdAt: serverTimestamp()
-      });
-      toast({
-        title: "Support Signal Dispatched",
-        description: "High Command has been notified. Tactical support is incoming.",
-      });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Signal Blocked", description: "Communication interference detected." });
-    }
+    addDocumentNonBlocking(collection(firestore, "support_signals"), {
+      userId: user.uid,
+      email: user.email || "anonymous@hub.net",
+      subject: "Tactical Briefing Interference",
+      message: "Citizen requested immediate tactical support from the Briefing Room terminal.",
+      status: "PENDING",
+      createdAt: serverTimestamp()
+    });
+    toast({
+      title: "Support Signal Dispatched",
+      description: "High Command has been notified. Tactical support is incoming.",
+    });
   };
 
   const handleScheduleBriefing = () => {

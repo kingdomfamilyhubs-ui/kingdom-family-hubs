@@ -39,18 +39,18 @@ export function IncomingCallOverlay() {
 
   if (!activeCall) return null;
 
-  const handleAnswer = async () => {
+  const handleAnswer = () => {
     const callRef = doc(firestore, "calls", activeCall.id);
-    await updateDoc(callRef, { 
+    updateDoc(callRef, { 
       status: "CONNECTED", 
       updatedAt: serverTimestamp() 
     });
     router.push(`/dashboard/communications/call/${activeCall.id}?incoming=true&to=${activeCall.callerId}&type=${activeCall.type}`);
   };
 
-  const handleDecline = async () => {
+  const handleDecline = () => {
     const callRef = doc(firestore, "calls", activeCall.id);
-    await updateDoc(callRef, { 
+    updateDoc(callRef, { 
       status: "REJECTED", 
       updatedAt: serverTimestamp() 
     });
@@ -59,7 +59,7 @@ export function IncomingCallOverlay() {
   return (
     <div className="fixed inset-0 z-[200] bg-[#075E54] flex flex-col items-center justify-between py-24 px-8 text-white animate-in fade-in duration-500">
       <div className="flex flex-col items-center text-center space-y-4">
-        <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/60">Incoming WhatsApp Call</span>
+        <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/60">Incoming Call Signal</span>
         <h2 className="text-4xl font-black uppercase italic tracking-tighter">{activeCall.callerName}</h2>
         <span className="text-sm font-medium opacity-80">GIFGC Secure Signal</span>
       </div>

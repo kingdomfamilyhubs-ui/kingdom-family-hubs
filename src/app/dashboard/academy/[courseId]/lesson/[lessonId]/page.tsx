@@ -42,14 +42,14 @@ export default function LessonPlayer() {
     const progressSnap = await getDoc(progressRef);
     
     if (!progressSnap.exists()) {
-      await setDoc(progressRef, {
+      setDoc(progressRef, {
         userId: user.uid,
         courseId,
         completedLessons: [lessonId],
         isCompleted: false
       });
     } else {
-      await updateDoc(progressRef, {
+      updateDoc(progressRef, {
         completedLessons: arrayUnion(lessonId)
       });
     }
@@ -112,16 +112,6 @@ export default function LessonPlayer() {
           <h1 className="text-4xl md:text-6xl font-black italic uppercase leading-none break-words">{lesson.title}</h1>
           <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">{lesson.duration || "15 mins"} Intel Briefing</p>
         </div>
-
-        {lesson.videoUrl && (
-          <div className="aspect-video bg-[#0b0e14] rounded-[2rem] overflow-hidden shadow-2xl flex items-center justify-center relative group">
-            <Play className="h-16 w-16 text-white opacity-20 group-hover:opacity-40 transition-opacity cursor-pointer" />
-            <div className="absolute bottom-6 left-6 flex items-center gap-3">
-               <Badge className="bg-red-600 border-none px-2 font-black text-[8px] uppercase tracking-widest animate-pulse">Live Signal</Badge>
-               <span className="text-white/40 text-[9px] font-bold uppercase">Encrypted Feed</span>
-            </div>
-          </div>
-        )}
 
         <Card className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 md:p-12">
           <CardContent className="p-0 prose prose-slate max-w-none text-base leading-relaxed font-medium text-slate-700 whitespace-pre-wrap break-words">

@@ -10,8 +10,7 @@ import {
   VideoOff, 
   PhoneOff, 
   Volume2,
-  Lock,
-  Phone
+  Lock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -76,14 +75,10 @@ export default function WhatsAppCallClone() {
 
     // Ringing Timeout (30 seconds)
     const timeout = setTimeout(async () => {
-      const currentCall = await (await doc(firestore, "calls", callId as string)).id; 
-      // Status check via local state since we want to act if still ringing
-      setStatus((prev) => {
-        if (prev === "RINGING") {
-          handleMissedCall();
-        }
-        return prev;
-      });
+      // Check current status via firestore logic
+      if (status === "RINGING") {
+        handleMissedCall();
+      }
     }, 30000);
 
     return () => clearTimeout(timeout);
@@ -125,13 +120,13 @@ export default function WhatsAppCallClone() {
     }
   };
 
-  const handleMissedCall = async () => {
+  const handleMissedCall = () => {
     if (!callRef || !user) return;
-    await updateDoc(callRef, { status: "MISSED", updatedAt: serverTimestamp() });
+    updateDoc(callRef, { status: "MISSED", updatedAt: serverTimestamp() });
     
     // Log to chat
     const chatId = [user.uid, targetId].sort().join("_");
-    await addDoc(collection(firestore, "conversations", chatId, "messages"), {
+    addDoc(collection(firestore, "conversations", chatId, "messages"), {
       senderId: user.uid,
       text: `Missed ${callType.toLowerCase()} call`,
       type: "SYSTEM",
@@ -139,7 +134,7 @@ export default function WhatsAppCallClone() {
     });
 
     // Notify receiver
-    await addDoc(collection(firestore, "users", targetId!, "notifications"), {
+    addDoc(collection(firestore, "users", targetId!, "notifications"), {
       title: "Missed Call",
       message: `You missed a ${callType.toLowerCase()} call from ${user.displayName || 'a citizen'}.`,
       type: "ALERT",
@@ -150,9 +145,9 @@ export default function WhatsAppCallClone() {
     terminateSession();
   };
 
-  const handleEndCall = async () => {
+  const handleEndCall = () => {
     if (callRef) {
-      await updateDoc(callRef, { status: "ENDED", updatedAt: serverTimestamp() });
+      updateDoc(callRef, { status: "ENDED", updatedAt: serverTimestamp() });
     }
     terminateSession();
   };
@@ -234,11 +229,11 @@ export default function WhatsAppCallClone() {
           </div>
         ) : (
           <div className="absolute inset-0 z-0 bg-black">
-             <img src={targetPhoto} className="w-full h-full object-cover opacity-90" alt="" />
+             <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover" />
           </div>
         )}
 
-        {/* Local Video Preview */}
+        {/* Local Video Preview (PiP) */}
         {callType === "VIDEO" && status === "CONNECTED" && !isVideoOff && (
           <div className="absolute bottom-32 right-6 w-32 aspect-[3/4] bg-black rounded-2xl overflow-hidden shadow-2xl border-2 border-white/10 z-20">
             <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover mirror" />
