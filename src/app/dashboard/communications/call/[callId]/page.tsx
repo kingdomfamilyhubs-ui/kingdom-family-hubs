@@ -10,7 +10,8 @@ import {
   VideoOff, 
   PhoneOff, 
   Volume2,
-  Lock
+  Lock,
+  Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,15 +22,24 @@ import {
   updateDoc, 
   serverTimestamp, 
   collection,
-  addDoc
+  addDoc,
+  onSnapshot,
+  getDoc
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
+const servers = {
+  iceServers: [
+    {
+      urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"],
+    },
+  ],
+  iceCandidatePoolSize: 10,
+};
+
 /**
- * WhatsApp Clone Call Interface
- * Handles Ringing, Connecting, Connected, and Missed Call states.
- * Includes Outgoing Ringing Sound.
+ * WhatsApp Clone Call Interface with Full WebRTC Signaling
  */
 export default function WhatsAppCallClone() {
   const { callId } = useParams();
@@ -38,85 +48,133 @@ export default function WhatsAppCallClone() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  
   const targetId = searchParams.get("to");
   const callType = searchParams.get("type")?.toUpperCase() || "VIDEO";
   const isIncoming = searchParams.get("incoming") === "true";
 
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
+  const localVideoRef = useRef<HTMLVideoElement>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement>(null);
+  const pc = useRef<RTCPeerConnection | null>(null);
+  const localStream = useRef<MediaStream | null>(null);
+  const remoteStream = useRef<MediaStream | null>(null);
   const outgoingAudioRef = useRef<HTMLAudioElement>(null);
+  const ringingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(callType === "AUDIO");
   const [isSpeakerOn, setIsSpeakerOn] = useState(true);
   const [callDuration, setCallDuration] = useState(0);
   const [status, setStatus] = useState<string>("RINGING");
+  const [remoteStreamActive, setRemoteStreamActive] = useState(false);
 
-  // Call Document State
   const callRef = useMemoFirebase(() => doc(firestore, "calls", callId as string), [firestore, callId]);
   const { data: callData } = useDoc(callRef);
 
-  // Target Profile Data
   const targetProfileRef = useMemoFirebase(() => targetId ? doc(firestore, "profiles", targetId) : null, [firestore, targetId]);
   const { data: targetProfile } = useDoc(targetProfileRef);
 
-  // 1. Initialize Call in Firestore (If Caller)
+  // 1. Initialize Peer Connection
   useEffect(() => {
-    if (!user || isIncoming || !targetId) return;
+    pc.current = new RTCPeerConnection(servers);
+    remoteStream.current = new MediaStream();
 
-    setDoc(callRef, {
-      id: callId,
-      callerId: user.uid,
-      callerName: user.displayName || "Citizen",
-      receiverId: targetId,
-      status: "RINGING",
-      type: callType,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-
-    // Ringing Timeout (30 seconds)
-    const timeout = setTimeout(async () => {
-      if (status === "RINGING") {
-        handleMissedCall();
+    pc.current.ontrack = (event) => {
+      event.streams[0].getTracks().forEach((track) => {
+        remoteStream.current?.addTrack(track);
+      });
+      setRemoteStreamActive(true);
+      if (remoteVideoRef.current) {
+        remoteVideoRef.current.srcObject = remoteStream.current;
       }
-    }, 30000);
+    };
 
-    return () => clearTimeout(timeout);
+    return () => {
+      terminateSession();
+    };
+  }, []);
+
+  // 2. Initialize Call (If Caller)
+  useEffect(() => {
+    if (!user || isIncoming || !targetId || !callRef) return;
+
+    const startCall = async () => {
+      await setDoc(callRef, {
+        id: callId,
+        callerId: user.uid,
+        callerName: user.displayName || "Citizen",
+        receiverId: targetId,
+        status: "RINGING",
+        type: callType,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+
+      // Ringing Timeout (30 seconds)
+      ringingTimeoutRef.current = setTimeout(() => {
+        handleMissedCall();
+      }, 30000);
+    };
+
+    startCall();
+
+    return () => {
+      if (ringingTimeoutRef.current) clearTimeout(ringingTimeoutRef.current);
+    };
   }, [user, isIncoming, targetId]);
 
-  // 2. Outgoing Audio Logic
-  useEffect(() => {
-    if (status === "RINGING" && !isIncoming && outgoingAudioRef.current) {
-      outgoingAudioRef.current.play().catch(() => {
-        // Autoplay policy might block until user interaction
-      });
-    } else if (outgoingAudioRef.current) {
-      outgoingAudioRef.current.pause();
-      outgoingAudioRef.current.currentTime = 0;
-    }
-  }, [status, isIncoming]);
-
-  // 3. Listen for Status Changes
+  // 3. Audio/Visual Handshake Logic
   useEffect(() => {
     if (!callData) return;
     setStatus(callData.status);
 
     if (callData.status === "CONNECTED") {
+      if (ringingTimeoutRef.current) {
+        clearTimeout(ringingTimeoutRef.current);
+        ringingTimeoutRef.current = null;
+      }
       initMedia();
-    } else if (callData.status === "REJECTED" || callData.status === "ENDED" || callData.status === "MISSED") {
+    } else if (["REJECTED", "ENDED", "MISSED"].includes(callData.status)) {
       terminateSession();
     }
   }, [callData]);
 
-  // 4. Timer for active call
+  // 4. Signaling Listeners
   useEffect(() => {
-    let interval: any;
-    if (status === "CONNECTED") {
-      interval = setInterval(() => setCallDuration(d => d + 1), 1000);
-    }
-    return () => clearInterval(interval);
-  }, [status]);
+    if (!callRef || !pc.current) return;
+
+    const unsub = onSnapshot(callRef, async (snapshot) => {
+      const data = snapshot.data();
+      if (!data) return;
+
+      // Caller listens for answer
+      if (!isIncoming && data.answer && !pc.current?.currentRemoteDescription) {
+        const answerDescription = new RTCSessionDescription(data.answer);
+        pc.current?.setRemoteDescription(answerDescription);
+      }
+
+      // Receiver listens for offer
+      if (isIncoming && data.offer && !pc.current?.localDescription) {
+        // Handled in initMedia for receiver
+      }
+    });
+
+    // Exchange ICE Candidates
+    const candidatesCol = collection(callRef, isIncoming ? "callerCandidates" : "receiverCandidates");
+    const unsubIce = onSnapshot(candidatesCol, (snapshot) => {
+      snapshot.docChanges().forEach((change) => {
+        if (change.type === "added") {
+          const candidate = new RTCIceCandidate(change.doc.data());
+          pc.current?.addIceCandidate(candidate);
+        }
+      });
+    });
+
+    return () => {
+      unsub();
+      unsubIce();
+    };
+  }, [callRef, isIncoming]);
 
   const initMedia = async () => {
     try {
@@ -124,20 +182,54 @@ export default function WhatsAppCallClone() {
         video: callType === "VIDEO", 
         audio: true 
       });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
+      localStream.current = stream;
+      
+      if (localVideoRef.current) {
+        localVideoRef.current.srcObject = stream;
       }
+
+      stream.getTracks().forEach((track) => {
+        pc.current?.addTrack(track, stream);
+      });
+
+      if (isIncoming) {
+        // Receiver logic
+        const snapshot = await getDoc(callRef);
+        const data = snapshot.data();
+        if (data?.offer) {
+          await pc.current?.setRemoteDescription(new RTCSessionDescription(data.offer));
+          const answerDescription = await pc.current?.createAnswer();
+          await pc.current?.setLocalDescription(answerDescription);
+          await updateDoc(callRef, { 
+            answer: { type: answerDescription?.type, sdp: answerDescription?.sdp } 
+          });
+        }
+      } else {
+        // Caller logic
+        const offerDescription = await pc.current?.createOffer();
+        await pc.current?.setLocalDescription(offerDescription);
+        await updateDoc(callRef, { 
+          offer: { type: offerDescription?.type, sdp: offerDescription?.sdp } 
+        });
+      }
+
+      // Send local ICE candidates to Firestore
+      pc.current!.onicecandidate = (event) => {
+        if (event.candidate) {
+          const colName = isIncoming ? "receiverCandidates" : "callerCandidates";
+          addDoc(collection(callRef, colName), event.candidate.toJSON());
+        }
+      };
+
     } catch (e) {
       toast({ variant: "destructive", title: "Hardware Access Denied" });
     }
   };
 
   const handleMissedCall = () => {
-    if (!callRef || !user) return;
+    if (!callRef || !user || status === "CONNECTED") return;
     updateDoc(callRef, { status: "MISSED", updatedAt: serverTimestamp() });
     
-    // Log to chat
     const chatId = [user.uid, targetId].sort().join("_");
     addDoc(collection(firestore, "conversations", chatId, "messages"), {
       senderId: user.uid,
@@ -146,7 +238,6 @@ export default function WhatsAppCallClone() {
       createdAt: serverTimestamp()
     });
 
-    // Notify receiver
     addDoc(collection(firestore, "users", targetId!, "notifications"), {
       title: "Missed Call",
       message: `You missed a ${callType.toLowerCase()} call from ${user.displayName || 'a citizen'}.`,
@@ -166,15 +257,18 @@ export default function WhatsAppCallClone() {
   };
 
   const terminateSession = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
+    if (localStream.current) {
+      localStream.current.getTracks().forEach(track => track.stop());
+    }
+    if (pc.current) {
+      pc.current.close();
     }
     router.back();
   };
 
   const toggleMute = () => {
-    if (streamRef.current) {
-      const track = streamRef.current.getAudioTracks()[0];
+    if (localStream.current) {
+      const track = localStream.current.getAudioTracks()[0];
       if (track) {
         track.enabled = !track.enabled;
         setIsMuted(!track.enabled);
@@ -183,14 +277,22 @@ export default function WhatsAppCallClone() {
   };
 
   const toggleVideo = () => {
-    if (streamRef.current && callType === "VIDEO") {
-      const track = streamRef.current.getVideoTracks()[0];
+    if (localStream.current && callType === "VIDEO") {
+      const track = localStream.current.getVideoTracks()[0];
       if (track) {
         track.enabled = !track.enabled;
         setIsVideoOff(!track.enabled);
       }
     }
   };
+
+  useEffect(() => {
+    let interval: any;
+    if (status === "CONNECTED") {
+      interval = setInterval(() => setCallDuration(d => d + 1), 1000);
+    }
+    return () => clearInterval(interval);
+  }, [status]);
 
   const formatTime = (s: number) => {
     const mins = Math.floor(s / 60);
@@ -201,42 +303,27 @@ export default function WhatsAppCallClone() {
   const targetName = targetProfile?.fullName || "Citizen";
   const targetPhoto = targetProfile?.photoURL || `https://picsum.photos/seed/${targetId}/400/400`;
 
-  const getStatusText = () => {
-    if (status === "RINGING") return "Ringing...";
-    if (status === "CONNECTING") return "Connecting...";
-    if (status === "CONNECTED") return formatTime(callDuration);
-    return "Disconnected";
-  };
-
   return (
     <div className="fixed inset-0 z-[100] bg-[#075E54] flex flex-col animate-fade-in overflow-hidden font-body text-white">
-      {/* Outgoing Ring Sound */}
       <audio ref={outgoingAudioRef} src="https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3" loop />
 
-      {/* WhatsApp Blur Background */}
       <div className="absolute inset-0 z-0">
-        <img 
-          src={targetPhoto} 
-          className="w-full h-full object-cover opacity-40 blur-[100px] scale-125"
-          alt=""
-        />
+        <img src={targetPhoto} className="w-full h-full object-cover opacity-40 blur-[100px] scale-125" alt="" />
         <div className="absolute inset-0 bg-black/20" />
       </div>
 
-      {/* Header */}
       <header className="relative z-10 px-6 pt-12 pb-4 flex flex-col items-center text-center space-y-2">
         <div className="flex items-center gap-1 text-[10px] font-medium opacity-80 uppercase tracking-widest">
           <Lock className="h-3 w-3" /> End-to-end encrypted
         </div>
         <h2 className="text-3xl font-black uppercase italic tracking-tighter">{targetName}</h2>
         <span className="text-sm font-medium opacity-90 animate-pulse">
-          {getStatusText()}
+          {status === "RINGING" ? "Ringing..." : status === "CONNECTED" ? (remoteStreamActive ? formatTime(callDuration) : "Connecting...") : "Ending..."}
         </span>
       </header>
 
-      {/* Main Content */}
       <main className="flex-1 relative z-10 flex flex-col items-center justify-center p-8">
-        {(callType === "AUDIO" || isVideoOff || status !== "CONNECTED") ? (
+        {(!remoteStreamActive || isVideoOff) ? (
           <div className="relative animate-in zoom-in-95 duration-500">
             <Avatar className="h-48 w-48 border-4 border-white/10 shadow-2xl">
               <AvatarImage src={targetPhoto} className="object-cover" />
@@ -245,19 +332,27 @@ export default function WhatsAppCallClone() {
           </div>
         ) : (
           <div className="absolute inset-0 z-0 bg-black">
-             <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover" />
+             <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
           </div>
         )}
 
-        {/* Local Video Preview (PiP) */}
-        {callType === "VIDEO" && status === "CONNECTED" && !isVideoOff && (
-          <div className="absolute bottom-32 right-6 w-32 aspect-[3/4] bg-black rounded-2xl overflow-hidden shadow-2xl border-2 border-white/10 z-20">
-            <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover mirror" />
+        {status === "CONNECTED" && (
+          <div className={cn(
+            "absolute transition-all duration-500 overflow-hidden shadow-2xl border-2 border-white/10 z-20 bg-black",
+            remoteStreamActive ? "bottom-32 right-6 w-32 aspect-[3/4] rounded-2xl" : "inset-0 rounded-none"
+          )}>
+            <video ref={localVideoRef} autoPlay muted playsInline className="w-full h-full object-cover mirror" />
+            {isVideoOff && (
+              <div className="absolute inset-0 flex items-center justify-center bg-[#075E54]">
+                <Avatar className="h-16 w-16">
+                  <AvatarFallback className="bg-[#128C7E]">{user?.displayName?.[0]}</AvatarFallback>
+                </Avatar>
+              </div>
+            )}
           </div>
         )}
       </main>
 
-      {/* WhatsApp Style Controls */}
       <footer className="relative z-20 pb-16 px-8">
         <div className="max-w-sm mx-auto bg-black/30 backdrop-blur-2xl rounded-[2.5rem] p-4 flex items-center justify-between border border-white/5 shadow-2xl">
           <Button 
