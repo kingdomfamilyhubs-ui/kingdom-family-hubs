@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -289,7 +288,7 @@ export default function ProfessionalCallRoom() {
           
           <Button 
             onClick={handleEndCall}
-            className="h-10 md:h-16 px-3 md:px-10 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[10px] flex items-center gap-1.5 shadow-2xl shrink-0"
+            className="h-10 md:h-14 px-3 md:px-10 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[10px] flex items-center gap-1.5 shadow-2xl shrink-0"
           >
             <PhoneOff className="h-4 w-4 md:h-5 md:w-5" />
             <span className="hidden sm:inline">END</span>
