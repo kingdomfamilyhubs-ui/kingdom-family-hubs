@@ -1,0 +1,183 @@
+
+"use client";
+
+import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Shield, 
+  Target, 
+  Zap, 
+  Flame, 
+  Globe, 
+  Users, 
+  Rocket, 
+  Anchor, 
+  Crown,
+  ChevronRight,
+  Sparkles,
+  ArrowUpRight,
+  Milestone
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+
+export default function ChurchMandatePage() {
+  const router = useRouter();
+
+  return (
+    <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
+      {/* HEADER: INSTITUTIONAL BRANDING */}
+      <header className="space-y-4 px-2">
+        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
+          <Shield className="h-4 w-4" />
+          Growing In Faith Global Church
+        </div>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-2">
+            <h2 className="text-5xl md:text-8xl font-black italic uppercase leading-none text-slate-900">
+              The Mandate
+            </h2>
+            <div className="flex items-center gap-3">
+              <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full">
+                Prophetic Ministry
+              </Badge>
+              <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Signal Verified • 2025 Cycle</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* VISION: THE PRIMARY COORDINATE */}
+      <section className="px-2">
+        <Card className="rounded-[4rem] border-none bg-primary text-white p-12 md:p-20 relative overflow-hidden shadow-2xl group transition-transform hover:scale-[1.01]">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+            <Zap className="h-[500px] w-[500px]" />
+          </div>
+          <div className="relative z-10 space-y-8">
+            <div className="space-y-4">
+              <Badge className="bg-white/20 text-white border-none px-4 py-1.5 font-black text-[10px] uppercase tracking-widest">Global Vision</Badge>
+              <h3 className="text-5xl md:text-8xl font-black uppercase italic leading-[0.85] tracking-tighter">
+                Transforming <br /> <span className="text-accent">Non-Extinct</span> <br /> Into Existence
+              </h3>
+            </div>
+            <p className="text-white/70 text-lg md:text-2xl font-medium leading-relaxed italic max-w-2xl">
+              "We are called to manifest the realities of the Kingdom in territories where the spiritual signal has grown faint, restoring life and purpose to every dead coordinate."
+            </p>
+          </div>
+        </Card>
+      </section>
+
+      {/* MISSION & PURPOSE GRID */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 px-2">
+        {/* MISSION SECTOR */}
+        <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 space-y-10 shadow-2xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-8 opacity-5">
+            <Target className="h-32 w-32" />
+          </div>
+          <div className="space-y-2 relative z-10">
+            <h4 className="text-3xl font-black uppercase italic text-primary leading-none">Mission Protocol</h4>
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Save • Equip • Deploy</p>
+          </div>
+          
+          <div className="space-y-6 relative z-10">
+            <div className="flex gap-6 items-start">
+              <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">01</div>
+              <div className="space-y-1">
+                <span className="text-lg font-black uppercase italic">Save</span>
+                <p className="text-xs text-slate-400 font-medium">Rescuing citizens from the kingdom of darkness into light.</p>
+              </div>
+            </div>
+            <div className="flex gap-6 items-start">
+              <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">02</div>
+              <div className="space-y-1">
+                <span className="text-lg font-black uppercase italic">Equip</span>
+                <p className="text-xs text-slate-400 font-medium">Training and arming the body through Academy protocols.</p>
+              </div>
+            </div>
+            <div className="flex gap-6 items-start">
+              <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">03</div>
+              <div className="space-y-1">
+                <span className="text-lg font-black uppercase italic">Deploy</span>
+                <p className="text-xs text-slate-400 font-medium">Dispatching into God-given purpose here on earth.</p>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        {/* PURPOSE SECTOR */}
+        <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-10 flex flex-col justify-between group">
+          <div className="space-y-6">
+            <div className="h-16 w-16 rounded-[1.5rem] bg-slate-50 flex items-center justify-center text-primary border border-slate-100 group-hover:scale-110 transition-transform">
+              <Users className="h-8 w-8" />
+            </div>
+            <div className="space-y-4">
+              <h4 className="text-4xl font-black uppercase italic text-slate-900 leading-none">The Purpose</h4>
+              <p className="text-slate-500 text-lg font-medium leading-relaxed italic border-l-4 border-primary pl-6">
+                "To help believers and Christians discover exactly <span className="text-primary font-bold not-italic">who and what</span> they are in Christ Jesus."
+              </p>
+            </div>
+          </div>
+          <div className="pt-6">
+            <Button 
+              className="w-full h-14 bg-slate-900 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest"
+              onClick={() => router.push('/dashboard/academy')}
+            >
+              Enter Training Ground
+              <ArrowUpRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+        </Card>
+      </div>
+
+      {/* THE ASSIGNMENT: COLONIZATION PROTOCOL */}
+      <section className="px-2">
+        <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-12 md:p-20 relative overflow-hidden shadow-2xl">
+          <div className="absolute bottom-0 right-0 p-12 opacity-5">
+            <Crown className="h-[400px] w-[400px]" />
+          </div>
+          <div className="max-w-4xl space-y-12 relative z-10">
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <Globe className="h-6 w-6 text-primary animate-pulse" />
+                <Badge className="bg-primary/20 text-primary border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">Primary Assignment</Badge>
+              </div>
+              <h3 className="text-4xl md:text-7xl font-black uppercase italic leading-[0.9] tracking-tighter">
+                Transform Generations <br /> Into <span className="text-primary">Leaders</span>
+              </h3>
+            </div>
+
+            <p className="text-slate-400 text-xl md:text-2xl font-medium leading-relaxed italic">
+              "Our objective is to raise a force that will <span className="text-white font-black not-italic">DOMINATE, GOVERN, AND COLONIZE</span> the earth with Kingdom principles, values, leadership, lifestyle, and culture."
+            </p>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 border-t border-white/5">
+              {[
+                { label: "Principles", icon: Anchor },
+                { label: "Values", icon: Shield },
+                { label: "Leadership", icon: Crown },
+                { label: "Culture", icon: Sparkles }
+              ].map((item) => (
+                <div key={item.label} className="flex flex-col items-center gap-3 p-6 rounded-[2rem] bg-white/5 border border-white/5">
+                  <item.icon className="h-6 w-6 text-primary" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{item.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      </section>
+
+      {/* FOOTER: THE PROPHETIC SEAL */}
+      <footer className="text-center space-y-6 pt-10">
+        <div className="inline-flex items-center gap-4 px-8 py-3 bg-slate-100 rounded-full border border-slate-200">
+          <Flame className="h-5 w-5 text-primary" />
+          <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">Prophetic Mandate Authenticated</span>
+        </div>
+        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+          Growing In Faith Global Church © 2025 • All Rights Reserved
+        </p>
+      </footer>
+    </div>
+  );
+}

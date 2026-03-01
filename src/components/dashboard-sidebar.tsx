@@ -20,7 +20,8 @@ import {
   Crown,
   LayoutGrid,
   Calendar,
-  Target
+  Target,
+  ScrollText
 } from "lucide-react";
 
 import {
@@ -45,6 +46,7 @@ import { doc } from "firebase/firestore";
 const navItems = [
   { icon: LayoutDashboard, label: "Citizen Feed", href: "/dashboard" },
   { icon: Target, label: "Leadership Hub", href: "/dashboard/leadership" },
+  { icon: ScrollText, label: "The Mandate", href: "/dashboard/mandate" },
   { icon: MessageCircle, label: "Signal Hub", href: "/dashboard/communications" },
   { icon: Shield, label: "The War Room", href: "/dashboard/prayer-wall" },
   { icon: BookOpen, label: "The Academy", href: "/dashboard/academy" },
