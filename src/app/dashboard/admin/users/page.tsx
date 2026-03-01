@@ -30,6 +30,9 @@ import {
   Heart,
   Send,
   Edit3,
+  Users,
+  Activity,
+  AlertCircle
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
@@ -62,6 +65,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent } from "@/components/ui/card";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -289,14 +293,19 @@ export default function ChurchRegisterTerminal() {
   };
 
   // TACTICAL SORTING: Automated Alphabetical Alignment (A-Z)
-  const filteredUsers = (profiles || [])
-    .filter(p => 
-      p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.phoneNumber?.includes(searchTerm) ||
-      p.tribe?.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    .sort((a, b) => (a.fullName || "").localeCompare(b.fullName || ""));
+  const sortedProfiles = [...(profiles || [])].sort((a, b) => (a.fullName || "").localeCompare(b.fullName || ""));
+  
+  const filteredUsers = sortedProfiles.filter(p => 
+    p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.phoneNumber?.includes(searchTerm) ||
+    p.tribe?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // LIVE TELEMETRY CALCULATIONS
+  const totalCitizens = profiles?.length || 0;
+  const presentCount = attendance?.presentUserIds?.length || 0;
+  const absentCount = totalCitizens - presentCount;
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
@@ -368,6 +377,42 @@ export default function ChurchRegisterTerminal() {
               </DialogContent>
             </Dialog>
           </div>
+        </div>
+
+        {/* COMMAND TELEMETRY CARDS */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Card className="rounded-3xl border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+              <Users className="h-16 w-16" />
+            </div>
+            <div className="relative z-10 space-y-1">
+              <span className="text-[8px] font-black uppercase tracking-[0.3em] text-primary">Live Citizen Grid</span>
+              <h4 className="text-4xl font-black italic leading-none">{totalCitizens}</h4>
+              <p className="text-[9px] font-bold text-slate-500 uppercase">Enrolled Personnel</p>
+            </div>
+          </Card>
+          
+          <Card className="rounded-3xl border-none bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 p-6 shadow-xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+              <Activity className="h-16 w-16" />
+            </div>
+            <div className="relative z-10 space-y-1">
+              <span className="text-[8px] font-black uppercase tracking-[0.3em] text-emerald-600">Signal Active</span>
+              <h4 className="text-4xl font-black italic leading-none">{presentCount}</h4>
+              <p className="text-[9px] font-bold text-emerald-600/60 uppercase">Today's Presence</p>
+            </div>
+          </Card>
+
+          <Card className="rounded-3xl border-none bg-red-500/10 border border-red-500/20 text-red-500 p-6 shadow-xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+              <AlertCircle className="h-16 w-16" />
+            </div>
+            <div className="relative z-10 space-y-1">
+              <span className="text-[8px] font-black uppercase tracking-[0.3em] text-red-600">Signal Missing</span>
+              <h4 className="text-4xl font-black italic leading-none">{absentCount}</h4>
+              <p className="text-[9px] font-bold text-red-600/60 uppercase">Action Required</p>
+            </div>
+          </Card>
         </div>
         
         <Tabs value={activeView} onValueChange={setActiveTab} className="w-full">

@@ -26,7 +26,9 @@ import {
   XCircle,
   VideoOff,
   Signal,
-  Wifi
+  Wifi,
+  Activity,
+  AlertCircle
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -161,6 +163,11 @@ export default function HubSectorDashboard() {
     return age;
   };
 
+  // SECTOR TELEMETRY CALCULATIONS
+  const totalHubMembers = members?.length || 0;
+  const presentCount = attendance?.presentUserIds?.length || 0;
+  const absentCount = totalHubMembers - presentCount;
+
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
       <header className="flex items-center justify-between px-2">
@@ -184,7 +191,7 @@ export default function HubSectorDashboard() {
             <h1 className="text-4xl md:text-6xl font-black italic uppercase leading-none break-words">{hub.name}</h1>
             <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
               <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0"><MapPin className="h-3.5 w-3.5 text-primary shrink-0" /> <span className="truncate">{hub.city}</span></span>
-              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0"><Users className="h-3.5 w-3.5 text-primary shrink-0" /> <span className="truncate">{members?.length || 0} Citizens</span></span>
+              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0"><Users className="h-3.5 w-3.5 text-primary shrink-0" /> <span className="truncate">{totalHubMembers} Citizens</span></span>
               {hub.isLive && (
                 <span className="flex items-center gap-2 bg-red-600/20 text-red-500 px-4 py-2 rounded-full animate-pulse border border-red-500/20">
                   <Wifi className="h-3.5 w-3.5 shrink-0" /> LIVE BROADCAST
@@ -288,7 +295,7 @@ export default function HubSectorDashboard() {
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
               <Users className="h-5 w-5 text-primary" /> Sector Personnel
             </h3>
-            <Badge className="bg-slate-100 text-slate-500 border-none px-4 py-1.5 font-black text-[10px] uppercase rounded-full shrink-0">{members?.length || 0} Citizens</Badge>
+            <Badge className="bg-slate-100 text-slate-500 border-none px-4 py-1.5 font-black text-[10px] uppercase rounded-full shrink-0">{totalHubMembers} Citizens</Badge>
           </div>
           
           <div className="grid grid-cols-1 gap-6">
@@ -340,6 +347,40 @@ export default function HubSectorDashboard() {
         </TabsContent>
 
         <TabsContent value="attendance" className="animate-fade-in space-y-8">
+          {/* SECTOR TELEMETRY STATS */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                <Users className="h-16 w-16" />
+              </div>
+              <div className="relative z-10 space-y-1">
+                <span className="text-[8px] font-black uppercase tracking-[0.3em] text-primary">Sector Force</span>
+                <h4 className="text-4xl font-black italic leading-none">{totalHubMembers}</h4>
+                <p className="text-[9px] font-bold text-slate-500 uppercase">Aligned Citizens</p>
+              </div>
+            </Card>
+            <Card className="rounded-[2rem] border-none bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 p-6 shadow-xl relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <Activity className="h-16 w-16" />
+              </div>
+              <div className="relative z-10 space-y-1">
+                <span className="text-[8px] font-black uppercase tracking-[0.3em] text-emerald-600">Signal Active</span>
+                <h4 className="text-4xl font-black italic leading-none">{presentCount}</h4>
+                <p className="text-[9px] font-bold text-emerald-600/60 uppercase">Verified Present</p>
+              </div>
+            </Card>
+            <Card className="rounded-[2rem] border-none bg-red-500/10 border border-red-500/20 text-red-500 p-6 shadow-xl relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <AlertCircle className="h-16 w-16" />
+              </div>
+              <div className="relative z-10 space-y-1">
+                <span className="text-[8px] font-black uppercase tracking-[0.3em] text-red-600">Signal Missing</span>
+                <h4 className="text-4xl font-black italic leading-none">{absentCount}</h4>
+                <p className="text-[9px] font-bold text-red-600/60 uppercase">Absent Personnel</p>
+              </div>
+            </Card>
+          </div>
+
           <Card className="rounded-[3rem] border-none bg-white shadow-2xl overflow-hidden">
             <div className="bg-[#0b0e14] p-10 text-white">
               <div className="flex items-center justify-between min-w-0">
@@ -400,19 +441,6 @@ export default function HubSectorDashboard() {
               </div>
             </CardContent>
           </Card>
-
-          <div className="grid grid-cols-2 gap-6">
-            <Card className="rounded-[2.5rem] border-none bg-emerald-500/5 border border-emerald-500/10 p-8 text-center space-y-2">
-              <p className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em]">Signal Active</p>
-              <p className="text-5xl font-black italic text-emerald-700">{attendance?.presentUserIds?.length || 0}</p>
-              <p className="text-xs font-bold text-emerald-600/60 uppercase">Present</p>
-            </Card>
-            <Card className="rounded-[2.5rem] border-none bg-red-500/5 border border-red-500/10 p-8 text-center space-y-2">
-              <p className="text-[10px] font-black text-red-600 uppercase tracking-[0.2em]">Signal Missing</p>
-              <p className="text-5xl font-black italic text-red-700">{(members?.length || 0) - (attendance?.presentUserIds?.length || 0)}</p>
-              <p className="text-xs font-bold text-red-600/60 uppercase">Absent</p>
-            </Card>
-          </div>
         </TabsContent>
       </Tabs>
     </div>
