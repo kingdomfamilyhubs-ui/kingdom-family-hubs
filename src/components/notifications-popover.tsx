@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -8,7 +7,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { Bell, Check, Info, AlertTriangle, ShieldAlert, Trash2 } from "lucide-react";
+import { Bell, Check, Info, ShieldAlert, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUser, useFirestore, useCollection } from "@/firebase";
@@ -60,7 +59,7 @@ export function NotificationsPopover() {
   const formatNotifyTime = (date: any) => {
     if (!date) return "Just now";
     try {
-      const d = date?.toDate ? date.toDate() : new Date(date);
+      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
       if (isNaN(d.getTime())) return "Recently";
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } catch (e) {

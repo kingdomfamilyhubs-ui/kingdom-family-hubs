@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -39,8 +38,8 @@ const servers = {
 };
 
 /**
- * Professional WhatsApp Clone Call Interface with Full WebRTC Signaling
- * Optimized for 2025 Institutional Grid.
+ * High-Fidelity WhatsApp Clone Call Interface with Full WebRTC Signaling.
+ * Features professional waiting sounds and persistent encrypted links.
  */
 export default function WhatsAppCallClone() {
   const { callId } = useParams();
@@ -116,7 +115,7 @@ export default function WhatsAppCallClone() {
         updatedAt: serverTimestamp()
       });
 
-      // Start Professional Waiting Audio
+      // Start Professional Digital Pulse Waiting Audio
       if (outgoingAudioRef.current) {
         outgoingAudioRef.current.play().catch(() => {});
       }
@@ -311,7 +310,7 @@ export default function WhatsAppCallClone() {
 
   return (
     <div className="fixed inset-0 z-[100] bg-[#075E54] flex flex-col animate-fade-in overflow-hidden font-body text-white">
-      {/* Professional Digital Pulse (Waiting for Answer) */}
+      {/* Professional Digital Pulse Waiting Audio */}
       <audio ref={outgoingAudioRef} src="https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3" loop />
 
       <div className="absolute inset-0 z-0">

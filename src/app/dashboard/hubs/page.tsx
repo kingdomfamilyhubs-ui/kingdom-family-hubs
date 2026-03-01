@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -23,7 +22,6 @@ import {
   Navigation,
   Phone,
   Clock,
-  ChevronRight,
   Navigation2,
   Signal
 } from "lucide-react";

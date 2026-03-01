@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -59,7 +58,7 @@ export default function DashboardLayout({
         <DashboardSidebar />
 
         <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[2.5rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[94vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5 mx-auto">
-          {/* Global Signal Listeners */}
+          {/* Global Signal Listeners - WhatsApp Style Incoming Call Prompt */}
           <IncomingCallOverlay />
           
           <header className="flex h-20 items-center justify-between px-6 bg-white/90 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, MessageSquare, Shield, GraduationCap, User, Sparkles } from "lucide-react";
+import { Home, MessageSquare, Shield, User, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [

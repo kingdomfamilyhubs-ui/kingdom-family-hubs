@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useRef } from "react";
@@ -43,7 +42,7 @@ export function IncomingCallOverlay() {
     if (activeCall) {
       document.body.style.overflow = "hidden";
       
-      // Ignite Professional Worship Instrumental Ringtone
+      // Ignite Professional Worship Instrumental Ringtone (Melodic Piano)
       if (ringtoneAudioRef.current) {
         ringtoneAudioRef.current.volume = 1.0;
         ringtoneAudioRef.current.play().catch((e) => {
@@ -93,7 +92,7 @@ export function IncomingCallOverlay() {
 
   return (
     <div className="absolute inset-0 z-[200] bg-[#075E54] flex flex-col items-center justify-between py-24 px-8 text-white animate-in fade-in duration-500 overflow-hidden">
-      {/* High-Fidelity Worship Instrumental Ringtone */}
+      {/* High-Fidelity Worship Instrumental Ringtone: Spiritual Awakening Piano */}
       <audio 
         ref={ringtoneAudioRef} 
         src="https://assets.mixkit.co/music/preview/mixkit-spiritual-awakening-134.mp3" 
