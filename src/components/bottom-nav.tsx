@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -8,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const tabs = [
   { label: "HOME", href: "/dashboard", icon: Home },
-  { label: "CONNECT", href: "/dashboard/hubs", icon: MessageSquare },
+  { label: "HUBS", href: "/dashboard/hubs", icon: MessageSquare },
   { label: "WAR ROOM", href: "/dashboard/prayer-wall", icon: Shield },
   { label: "MANTLE", href: "/dashboard/mentorship", icon: Sparkles },
   { label: "PROFILE", href: "/dashboard/profile", icon: User },
