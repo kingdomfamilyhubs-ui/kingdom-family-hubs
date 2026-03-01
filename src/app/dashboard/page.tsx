@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -134,7 +135,7 @@ function LiveHubSignals() {
                 </div>
               </div>
               <Button 
-                onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}`)}
+                onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}?title=${encodeURIComponent(hub.name + ' Briefing')}`, { scroll: false })}
                 className="w-full md:w-auto h-14 px-8 bg-white text-primary font-black uppercase text-[10px] rounded-2xl shadow-2xl hover:bg-slate-100"
               >
                 Join Briefing

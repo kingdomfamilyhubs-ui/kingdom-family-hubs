@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -272,7 +273,7 @@ export default function HubSectorDashboard() {
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Virtual Briefing Room</p>
               </div>
               <Button 
-                onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || 'global'}`)}
+                onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || 'global'}?title=${encodeURIComponent(hub.name + ' Gathering')}`, { scroll: false })}
                 className="w-full h-16 bg-white text-black font-black uppercase rounded-2xl shadow-2xl hover:bg-slate-100"
               >
                 <Video className="h-5 w-5 mr-3" />

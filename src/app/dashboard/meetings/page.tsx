@@ -24,12 +24,12 @@ export default function MeetingsPage() {
     setDate(new Date());
   }, []);
 
-  const handleEnterRoom = (meetingId: string) => {
+  const handleEnterRoom = (meetingId: string, title: string) => {
     toast({
       title: "Establishing Secure Link",
-      description: "Connecting to the encrypted briefing room...",
+      description: `Connecting to ${title}...`,
     });
-    router.push(`/dashboard/meetings/${meetingId}`, { scroll: false });
+    router.push(`/dashboard/meetings/${meetingId}?title=${encodeURIComponent(title)}`, { scroll: false });
   };
 
   const handleSignalSupport = () => {
@@ -140,7 +140,7 @@ export default function MeetingsPage() {
                     </div>
                     <Button 
                       className="shrink-0 h-16 px-12 rounded-full bg-white text-black font-black uppercase tracking-widest text-xs shadow-xl shadow-white/5"
-                      onClick={() => handleEnterRoom(meeting.id)}
+                      onClick={() => handleEnterRoom(meeting.id, meeting.title)}
                     >
                       <Video className="h-4 w-4 mr-2" />
                       Enter Room

@@ -53,11 +53,15 @@ const formatSignalDate = (date: any) => {
 
 /**
  * Global 24/7 Prayer Line terminal.
- * A permanent strategic coordinate for continuous intercession.
  */
 function GlobalWarRoomTerminal({ tribe }: { tribe?: string }) {
   const router = useRouter();
   const GLOBAL_SIGNAL_ID = "GLOBAL-WAR-ROOM-247";
+
+  const handleJoin = (type: 'WARFARE' | 'COURTS') => {
+    const title = type === 'WARFARE' ? 'Strategic Warfare' : 'Courts of Heaven';
+    router.push(`/dashboard/meetings/${GLOBAL_SIGNAL_ID}?title=${encodeURIComponent(title)}`, { scroll: false });
+  };
 
   return (
     <Card className="rounded-[2.5rem] border-none bg-red-950 text-white shadow-2xl overflow-hidden relative group mb-10 border-2 border-red-900/50">
@@ -96,14 +100,14 @@ function GlobalWarRoomTerminal({ tribe }: { tribe?: string }) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Button 
-            onClick={() => router.push(`/dashboard/meetings/${GLOBAL_SIGNAL_ID}`)}
+            onClick={() => handleJoin('WARFARE')}
             className="h-20 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-black uppercase italic text-sm shadow-2xl flex items-center justify-center gap-4 transition-all hover:scale-[1.02]"
           >
             <Swords className="h-6 w-6" />
             Wage Warfare
           </Button>
           <Button 
-            onClick={() => router.push(`/dashboard/meetings/${GLOBAL_SIGNAL_ID}`)}
+            onClick={() => handleJoin('COURTS')}
             className="h-20 bg-white text-red-950 hover:bg-slate-100 rounded-2xl font-black uppercase italic text-sm shadow-2xl flex items-center justify-center gap-4 transition-all hover:scale-[1.02]"
           >
             <Gavel className="h-6 w-6" />
@@ -158,7 +162,7 @@ function LiveIntercessionSignals() {
                 </div>
               </div>
               <Button 
-                onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}`)}
+                onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}?title=${encodeURIComponent(hub.name + ' Intercession')}`, { scroll: false })}
                 className="w-full md:w-auto h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100"
               >
                 Join Intercession

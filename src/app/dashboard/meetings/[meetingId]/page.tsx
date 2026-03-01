@@ -1,8 +1,8 @@
 
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import React, { useEffect, useRef, useState, Suspense } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { 
@@ -52,8 +52,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export default function InternalBriefingRoom() {
+function BriefingRoomContent() {
   const { meetingId } = useParams();
+  const searchParams = useSearchParams();
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
@@ -84,6 +85,9 @@ export default function InternalBriefingRoom() {
     backgroundBlur: false,
     autoGainControl: true,
   });
+
+  // Signal Intelligence: Extract the dynamic title from parameters
+  const sessionTitle = searchParams.get("title") || "Secure Briefing";
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -290,16 +294,18 @@ export default function InternalBriefingRoom() {
           </Button>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="text-xs md:text-xl font-black text-white uppercase italic tracking-tighter">Briefing</span>
-              <Badge className="bg-red-600 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5 animate-pulse">
+              <span className="text-xs md:text-xl font-black text-white uppercase italic tracking-tighter truncate max-w-[120px] md:max-w-[300px]">
+                {sessionTitle}
+              </span>
+              <Badge className="bg-red-600 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5 animate-pulse shrink-0">
                 LIVE
               </Badge>
               {isRecording && (
-                <Badge className="bg-emerald-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5 ml-2">
+                <Badge className="bg-emerald-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5 ml-2 shrink-0">
                   REC
                 </Badge>
               )}
-              <div className="flex items-center gap-1.5 ml-2 px-3 py-1 bg-white/5 rounded-full border border-white/5">
+              <div className="hidden sm:flex items-center gap-1.5 ml-2 px-3 py-1 bg-white/5 rounded-full border border-white/5 shrink-0">
                 <Clock className="h-3 w-3 text-emerald-500" />
                 <span className="text-[10px] md:text-xs font-black text-emerald-500 font-mono tracking-widest">{formatTime(callDuration)}</span>
               </div>
@@ -340,11 +346,11 @@ export default function InternalBriefingRoom() {
                 <MoreHorizontal className="h-4 w-4 md:h-5 md:w-5" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 rounded-2xl bg-[#0f172a] text-white border-white/5 p-2">
-              <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5" onClick={copyInviteLink}>
+            <DropdownMenuContent align="end" className="w-56 rounded-2xl bg-[#0f172a] text-white border-white/5 p-2 shadow-2xl">
+              <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer" onClick={copyInviteLink}>
                 <Link2 className="h-4 w-4 text-primary" /> Copy Link
               </DropdownMenuItem>
-              <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs gap-3 text-red-500 focus:bg-red-500/10" onClick={() => toast({ variant: "destructive", title: "Reported" })}>
+              <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs gap-3 text-red-500 focus:bg-red-500/10 cursor-pointer" onClick={() => toast({ variant: "destructive", title: "Reported" })}>
                 <AlertOctagon className="h-4 w-4" /> Report
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -422,7 +428,7 @@ export default function InternalBriefingRoom() {
             {showChat && (
               <form onSubmit={handleSendMessage} className="p-6 md:p-8 border-t border-white/5 bg-[#1e293b]/30">
                 <div className="relative">
-                  <Input placeholder="Type message..." className="bg-white/5 border-white/10 h-12 rounded-xl text-xs pr-12" value={message} onChange={(e) => setMessage(e.target.value)} />
+                  <Input placeholder="Type message..." className="bg-white/5 border-white/10 h-12 rounded-xl text-xs pr-12 text-white" value={message} onChange={(e) => setMessage(e.target.value)} />
                   <Button type="submit" size="icon" className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary"><Send className="h-4 w-4" /></Button>
                 </div>
               </form>
@@ -479,5 +485,13 @@ export default function InternalBriefingRoom() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function InternalBriefingRoom() {
+  return (
+    <Suspense fallback={<div className="fixed inset-0 bg-[#020617] flex items-center justify-center text-white uppercase font-black tracking-widest">Igniting Signal...</div>}>
+      <BriefingRoomContent />
+    </Suspense>
   );
 }
