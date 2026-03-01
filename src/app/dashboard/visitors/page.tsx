@@ -19,7 +19,8 @@ import {
   BookOpen,
   Loader2,
   Calendar,
-  Lock
+  Lock,
+  FileText
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { doc, collection, query, where, setDoc, serverTimestamp, updateDoc } from "firebase/firestore";
@@ -107,6 +108,41 @@ export default function VisitorPortal() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleDownloadCertificate = () => {
+    if (!activeApp || !profile) return;
+    
+    const content = `
+GROWING IN FAITH GLOBAL CHURCH
+CERTIFIED VISITOR DOSSIER
+
+CITIZEN NAME: ${profile.fullName || "Visitor"}
+VISITOR ID: ${activeApp.id}
+VISIT CATEGORY: ${activeApp.type}
+VISIT DAY: ${activeApp.visitDay}
+VERIFIED DATE: ${activeApp.visitDate}
+
+This certifies that the above individual has successfully 
+completed the mandatory orientation protocol and is 
+authorized to enter the GIFGC global grid coordinates.
+
+Prophetic Mandate Synchronized | Cycle 2026
+    `;
+    
+    const blob = new Blob([content.trim()], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `GIFGC-CERTIFICATE-${activeApp.id}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast({ 
+      title: "Dossier Downloaded", 
+      description: "Tactical verification certificate captured." 
+    });
   };
 
   const currentDisplayName = profile?.fullName || user?.displayName || "Visitor";
@@ -292,7 +328,14 @@ export default function VisitorPortal() {
                 <h4 className="text-xl font-black uppercase italic">Certified Visitor</h4>
                 <p className="text-xs text-slate-500 font-medium italic">"You have successfully cleared the Orientation Protocol and are certified to visit the GIFGC Global Grid."</p>
               </div>
-              <Button variant="outline" className="w-full h-12 rounded-xl text-[10px] font-black uppercase tracking-widest border-2">Download Certificate</Button>
+              <Button 
+                variant="outline" 
+                className="w-full h-12 rounded-xl text-[10px] font-black uppercase tracking-widest border-2 gap-2"
+                onClick={handleDownloadCertificate}
+              >
+                <FileText className="h-4 w-4" />
+                Download Certificate
+              </Button>
             </Card>
           </div>
         </section>
