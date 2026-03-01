@@ -505,6 +505,7 @@ export default function ChurchRegisterTerminal() {
         )}
       </div>
 
+      {/* EDITING FORM */}
       <Dialog open={isEditing} onOpenChange={(val) => { setIsEditing(val); if(!val) resetForm(); }}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -542,6 +543,7 @@ export default function ChurchRegisterTerminal() {
         </DialogContent>
       </Dialog>
 
+      {/* DETAIL VIEW */}
       <Dialog open={isViewingDossier} onOpenChange={(val) => { setIsViewingDossier(val); if(!val) resetForm(); }}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader className="flex flex-col items-center text-center space-y-4">

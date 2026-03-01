@@ -77,7 +77,7 @@ export default function LandingPage() {
         {/* Establish Your Hub Card - HIGH CONTRAST WHITE INVERSION */}
         <section className="w-full max-w-4xl mx-auto animate-fade-in px-4" style={{ animationDelay: '0.4s' }}>
           <div className="bg-white rounded-[4rem] p-12 sm:p-20 relative overflow-hidden border border-white/10 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.5)]">
-            {/* Shield Watermark - Dark Version */}
+            {/* Shield Watermark */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.03] pointer-events-none">
               <Shield className="w-[300px] h-[300px] sm:w-[500px] sm:h-[500px]" color="#0b0e14" strokeWidth={1} />
             </div>
