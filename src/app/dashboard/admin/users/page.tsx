@@ -288,12 +288,15 @@ export default function ChurchRegisterTerminal() {
     setIsEditing(true);
   };
 
-  const filteredUsers = (profiles || []).filter(p => 
-    p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.phoneNumber?.includes(searchTerm) ||
-    p.tribe?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // TACTICAL SORTING: Automated Alphabetical Alignment (A-Z)
+  const filteredUsers = (profiles || [])
+    .filter(p => 
+      p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.phoneNumber?.includes(searchTerm) ||
+      p.tribe?.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    .sort((a, b) => (a.fullName || "").localeCompare(b.fullName || ""));
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
