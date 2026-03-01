@@ -75,6 +75,15 @@ export default function WhatsAppCallClone() {
   const targetProfileRef = useMemoFirebase(() => targetId ? doc(firestore, "profiles", targetId) : null, [firestore, targetId]);
   const { data: targetProfile } = useDoc(targetProfileRef);
 
+  // Body Scroll Lock & Cleanup
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+      terminateSession();
+    };
+  }, []);
+
   // 1. Initialize Peer Connection
   useEffect(() => {
     pc.current = new RTCPeerConnection(servers);
@@ -88,10 +97,6 @@ export default function WhatsAppCallClone() {
       if (remoteVideoRef.current) {
         remoteVideoRef.current.srcObject = remoteStream.current;
       }
-    };
-
-    return () => {
-      terminateSession();
     };
   }, []);
 

@@ -29,7 +29,7 @@ export default function MeetingsPage() {
       title: "Establishing Secure Link",
       description: "Connecting to the encrypted briefing room...",
     });
-    router.push(`/dashboard/meetings/${meetingId}`);
+    router.push(`/dashboard/meetings/${meetingId}`, { scroll: false });
   };
 
   const handleSignalSupport = () => {

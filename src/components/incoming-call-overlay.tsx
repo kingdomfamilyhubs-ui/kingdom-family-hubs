@@ -18,8 +18,8 @@ import {
 
 /**
  * Global listener for incoming calls.
- * Displays a full-screen WhatsApp-style prompt.
- * Updated with Professional Digital Ringtones.
+ * Displays an absolute WhatsApp-style prompt within the institutional frame.
+ * Updated with Professional Digital Ringtones and Body Scroll Lock.
  */
 export function IncomingCallOverlay() {
   const { user } = useUser();
@@ -39,9 +39,11 @@ export function IncomingCallOverlay() {
   const { data: incomingCalls } = useCollection(incomingQuery);
   const activeCall = incomingCalls?.[0];
 
-  // Ringtone and Vibration Logic
+  // Ringtone, Vibration, and Body Scroll Lock
   useEffect(() => {
     if (activeCall) {
+      document.body.style.overflow = "hidden";
+      
       // Play Professional Ringtone
       if (ringtoneAudioRef.current) {
         ringtoneAudioRef.current.play().catch(() => {});
@@ -55,6 +57,7 @@ export function IncomingCallOverlay() {
       }, 1000);
 
       return () => {
+        document.body.style.overflow = "";
         clearInterval(vibrateInterval);
         if (ringtoneAudioRef.current) {
           ringtoneAudioRef.current.pause();
@@ -75,7 +78,7 @@ export function IncomingCallOverlay() {
       status: "CONNECTED", 
       updatedAt: serverTimestamp() 
     });
-    router.push(`/dashboard/communications/call/${activeCall.id}?incoming=true&to=${activeCall.callerId}&type=${activeCall.type}`);
+    router.push(`/dashboard/communications/call/${activeCall.id}?incoming=true&to=${activeCall.callerId}&type=${activeCall.type}`, { scroll: false });
   };
 
   const handleDecline = () => {
@@ -87,7 +90,7 @@ export function IncomingCallOverlay() {
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-[#075E54] flex flex-col items-center justify-between py-24 px-8 text-white animate-in fade-in duration-500">
+    <div className="absolute inset-0 z-[200] bg-[#075E54] flex flex-col items-center justify-between py-24 px-8 text-white animate-in fade-in duration-500">
       {/* Professional Digital Ringtone */}
       <audio ref={ringtoneAudioRef} src="https://assets.mixkit.co/active_storage/sfx/1358/1358-preview.mp3" loop />
 

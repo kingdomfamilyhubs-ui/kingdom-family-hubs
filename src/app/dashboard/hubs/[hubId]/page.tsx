@@ -254,7 +254,7 @@ export default function HubSectorDashboard() {
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Virtual Coordination</p>
             </div>
             <Button 
-              onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || 'global'}`)}
+              onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || 'global'}`, { scroll: false })}
               className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl"
             >
               <Video className="h-4 w-4 mr-2" />

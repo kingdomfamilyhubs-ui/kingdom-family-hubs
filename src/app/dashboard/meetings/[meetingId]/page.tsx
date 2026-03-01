@@ -92,8 +92,12 @@ export default function InternalBriefingRoom() {
   const { data: profile } = useDoc(profileRef);
 
   useEffect(() => {
+    document.body.style.overflow = "hidden";
     const timer = setInterval(() => setCallDuration(d => d + 1), 1000);
-    return () => clearInterval(timer);
+    return () => {
+      document.body.style.overflow = "";
+      clearInterval(timer);
+    };
   }, []);
 
   const formatTime = (s: number) => {

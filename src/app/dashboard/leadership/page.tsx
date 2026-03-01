@@ -187,7 +187,7 @@ export default function LeadershipHub() {
 
   const handleStartBriefing = () => {
     const meetingId = `BRIEF-${Math.random().toString(36).substring(7).toUpperCase()}`;
-    router.push(`/dashboard/meetings/${meetingId}`);
+    router.push(`/dashboard/meetings/${meetingId}`, { scroll: false });
     toast({ title: "Briefing Signal Established", description: "Secure link activated. Invite citizens to join." });
   };
 
@@ -253,7 +253,7 @@ export default function LeadershipHub() {
                   </div>
                 </div>
                 <Button 
-                  onClick={() => router.push(`/dashboard/meetings/${brief.onlineMeetingId || brief.id}`)}
+                  onClick={() => router.push(`/dashboard/meetings/${brief.onlineMeetingId || brief.id}`, { scroll: false })}
                   className="w-full md:w-auto h-14 px-8 bg-white text-primary font-black uppercase text-[10px] rounded-2xl shadow-2xl relative z-10 shrink-0"
                 >
                   Enter Briefing Room

@@ -100,7 +100,7 @@ export default function DirectMessageRoom() {
   const handleCall = (type: "AUDIO" | "VIDEO") => {
     if (!friendId) return;
     const callId = doc(collection(firestore, "calls")).id;
-    router.push(`/dashboard/communications/call/${callId}?to=${friendId}&type=${type.toLowerCase()}`);
+    router.push(`/dashboard/communications/call/${callId}?to=${friendId}&type=${type.toLowerCase()}`, { scroll: false });
   };
 
   const formatMsgTime = (date: any) => {
