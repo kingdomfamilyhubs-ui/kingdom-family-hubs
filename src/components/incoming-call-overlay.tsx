@@ -45,9 +45,11 @@ export function IncomingCallOverlay() {
       document.body.style.overflow = "hidden";
       
       // Ignite Professional Digital Ringtone
+      // We use a high-fidelity modern digital signal designed for mobile terminals
       if (ringtoneAudioRef.current) {
+        ringtoneAudioRef.current.volume = 1.0;
         ringtoneAudioRef.current.play().catch((e) => {
-          console.warn("Acoustic Signal Autoplay Blocked:", e);
+          console.warn("Acoustic Signal Autoplay Blocked. User interaction required.", e);
         });
       }
 
@@ -103,12 +105,12 @@ export function IncomingCallOverlay() {
 
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40 pointer-events-none" />
 
-      <div className="flex flex-col items-center text-center space-y-4 relative z-10">
-        <div className="flex items-center gap-2 mb-2">
+      <div className="flex flex-col items-center text-center space-y-4 relative z-10 w-full max-w-xs">
+        <div className="flex items-center justify-center gap-2 mb-2">
           <div className="h-1.5 w-1.5 bg-emerald-400 rounded-full animate-pulse" />
           <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/80">Incoming Secure Signal</span>
         </div>
-        <h2 className="text-4xl md:text-5xl font-black uppercase italic tracking-tighter drop-shadow-lg truncate max-w-full">
+        <h2 className="text-4xl md:text-5xl font-black uppercase italic tracking-tighter drop-shadow-lg truncate w-full">
           {activeCall.callerName}
         </h2>
         <span className="text-sm font-medium opacity-80 uppercase tracking-widest">GIFGC Network Call</span>
