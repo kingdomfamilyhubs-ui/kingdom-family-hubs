@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +25,8 @@ import {
   CalendarCheck
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, setDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, orderBy, doc, serverTimestamp } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -70,17 +71,23 @@ export default function GlobalCalendar() {
   const firestore = useFirestore();
   const { toast } = useToast();
   
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<Date | undefined>(undefined);
   const [isManaging, setIsManaging] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
   const [form, setForm] = useState({
     title: "",
-    date: new Date().toISOString().split('T')[0],
+    date: "",
     type: "GLOBAL",
     description: "",
     location: "Global Grid"
   });
+
+  // Hydration protection
+  useEffect(() => {
+    setDate(new Date());
+    setForm(prev => ({ ...prev, date: new Date().toISOString().split('T')[0] }));
+  }, []);
 
   const eventsQuery = useMemoFirebase(() => 
     query(collection(firestore, "calendar_events"), orderBy("date", "asc")),
@@ -90,44 +97,36 @@ export default function GlobalCalendar() {
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
 
-  const handleSaveEvent = async (e: React.FormEvent) => {
+  const handleSaveEvent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin) return;
 
-    try {
-      const eventId = selectedEvent ? selectedEvent.id : doc(collection(firestore, "calendar_events")).id;
-      const eventRef = doc(firestore, "calendar_events", eventId);
-      
-      await setDoc(eventRef, {
-        ...form,
-        id: eventId,
-        createdAt: selectedEvent ? selectedEvent.createdAt : serverTimestamp(),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+    const eventId = selectedEvent ? selectedEvent.id : doc(collection(firestore, "calendar_events")).id;
+    const eventRef = doc(firestore, "calendar_events", eventId);
+    
+    setDocumentNonBlocking(eventRef, {
+      ...form,
+      id: eventId,
+      createdAt: selectedEvent ? selectedEvent.createdAt : serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
 
-      toast({ title: selectedEvent ? "Event Corrected" : "Event Dispatched" });
-      setIsEditing(false);
-      setSelectedEvent(null);
-      setForm({
-        title: "",
-        date: new Date().toISOString().split('T')[0],
-        type: "GLOBAL",
-        description: "",
-        location: "Global Grid"
-      });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Protocol Breach" });
-    }
+    toast({ title: selectedEvent ? "Event Corrected" : "Event Dispatched" });
+    setIsEditing(false);
+    setSelectedEvent(null);
+    setForm({
+      title: "",
+      date: new Date().toISOString().split('T')[0],
+      type: "GLOBAL",
+      description: "",
+      location: "Global Grid"
+    });
   };
 
-  const handleDeleteEvent = async (id: string) => {
+  const handleDeleteEvent = (id: string) => {
     if (!confirm("Terminate this event signal permanently?")) return;
-    try {
-      await deleteDoc(doc(firestore, "calendar_events", id));
-      toast({ title: "Signal Terminated" });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Deletion Failed" });
-    }
+    deleteDocumentNonBlocking(doc(firestore, "calendar_events", id));
+    toast({ title: "Signal Terminated" });
   };
 
   const openEdit = (event: any) => {
@@ -142,7 +141,6 @@ export default function GlobalCalendar() {
     setIsEditing(true);
   };
 
-  // Filter events for the selected day
   const selectedDateString = date?.toISOString().split('T')[0];
   const filteredEvents = events?.filter(e => e.date === selectedDateString) || [];
   const upcomingEvents = events?.filter(e => e.date >= new Date().toISOString().split('T')[0]) || [];
@@ -176,7 +174,6 @@ export default function GlobalCalendar() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* CALENDAR SECTOR */}
         <div className="lg:col-span-5 space-y-8">
           <Card className="rounded-[3rem] border-none bg-white shadow-2xl p-8 overflow-hidden">
             <div className="space-y-6">
@@ -254,7 +251,6 @@ export default function GlobalCalendar() {
           )}
         </div>
 
-        {/* EVENTS SECTOR */}
         <div className="lg:col-span-7 space-y-8">
           <div className="flex items-center justify-between px-2">
             <h3 className="text-2xl font-black uppercase italic flex items-center gap-3">
@@ -316,7 +312,6 @@ export default function GlobalCalendar() {
             )}
           </div>
 
-          {/* UPCOMING GLOBAL SIGNALS */}
           {filteredEvents.length === 0 && upcomingEvents.length > 0 && (
             <div className="space-y-6 pt-10 border-t border-slate-100">
               <h3 className="text-lg font-black uppercase italic text-slate-400 px-2">Upcoming Global Signals</h3>

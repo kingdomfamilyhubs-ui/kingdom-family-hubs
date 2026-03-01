@@ -27,10 +27,9 @@ import {
   collection, 
   query, 
   orderBy, 
-  addDoc, 
   serverTimestamp, 
-  updateDoc
 } from "firebase/firestore";
+import { addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -82,22 +81,20 @@ export default function DirectMessageRoom() {
     e.preventDefault();
     if (!newMessage.trim() || !user || !convoRef) return;
 
-    try {
-      const msgData = {
-        senderId: user.uid,
-        text: newMessage,
-        type: "TEXT",
-        createdAt: serverTimestamp()
-      };
-      await addDoc(collection(firestore, "conversations", chatId as string, "messages"), msgData);
-      await updateDoc(convoRef, { 
-        lastMessage: newMessage,
-        updatedAt: serverTimestamp()
-      });
-      setNewMessage("");
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Transmission Failed", description: e.message });
-    }
+    const msgData = {
+      senderId: user.uid,
+      text: newMessage,
+      type: "TEXT",
+      createdAt: serverTimestamp()
+    };
+    
+    addDocumentNonBlocking(collection(firestore, "conversations", chatId as string, "messages"), msgData);
+    updateDocumentNonBlocking(convoRef, { 
+      lastMessage: newMessage,
+      updatedAt: serverTimestamp()
+    });
+    
+    setNewMessage("");
   };
 
   const handleCall = (type: "AUDIO" | "VIDEO") => {
@@ -118,7 +115,7 @@ export default function DirectMessageRoom() {
   };
 
   const formatEstablishedDate = (date: any) => {
-    if (!date) return "Just now";
+    if (!date) return "Establishment Syncing";
     try {
       const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
       if (isNaN(d.getTime())) return "Recently";

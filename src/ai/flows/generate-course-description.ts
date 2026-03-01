@@ -13,10 +13,12 @@ const GenerateCourseDescriptionInputSchema = z.object({
   courseTitle: z.string().describe('The title of the course.'),
   courseOutline: z.string().describe('A detailed outline of the course content.'),
 });
+export type GenerateCourseDescriptionInput = z.infer<typeof GenerateCourseDescriptionInputSchema>;
 
 const GenerateCourseDescriptionOutputSchema = z.object({
   description: z.string().describe('An engaging and concise course description.'),
 });
+export type GenerateCourseDescriptionOutput = z.infer<typeof GenerateCourseDescriptionOutputSchema>;
 
 const generateCourseDescriptionPrompt = ai.definePrompt({
   name: 'generateCourseDescriptionPrompt',
@@ -49,7 +51,7 @@ const generateCourseDescriptionFlow = ai.defineFlow(
 );
 
 export async function generateCourseDescription(
-  input: z.infer<typeof GenerateCourseDescriptionInputSchema>
-): Promise<z.infer<typeof GenerateCourseDescriptionOutputSchema>> {
+  input: GenerateCourseDescriptionInput
+): Promise<GenerateCourseDescriptionOutput> {
   return generateCourseDescriptionFlow(input);
 }

@@ -1,10 +1,10 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar as CalendarIcon, Clock, Users, Video, Plus, Radio, Shield } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Users, Video, Plus, Radio, Shield, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
@@ -13,42 +13,16 @@ import { useUser, useFirestore } from "@/firebase";
 import { collection, serverTimestamp } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
-const MEETINGS = [
-  {
-    id: "briefing-001",
-    title: "Global Mandate Briefing",
-    type: "VIRTUAL",
-    date: new Date(),
-    time: "09:00 AM - 10:30 AM",
-    participants: 124,
-    host: "Global Hub HQ",
-  },
-  {
-    id: "strategy-002",
-    title: "Regional Strategy Council",
-    type: "VIRTUAL",
-    date: new Date(new Date().setDate(new Date().getDate() + 1)),
-    time: "02:00 PM - 03:30 PM",
-    participants: 45,
-    host: "European Sector",
-  },
-  {
-    id: "orientation-003",
-    title: "New Citizen Orientation",
-    type: "HYBRID",
-    date: new Date(new Date().setDate(new Date().getDate() + 3)),
-    time: "11:00 AM - 12:00 PM",
-    participants: 88,
-    host: "Academy Dept",
-  }
-];
-
 export default function MeetingsPage() {
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<Date | undefined>(undefined);
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
+
+  useEffect(() => {
+    setDate(new Date());
+  }, []);
 
   const handleEnterRoom = (meetingId: string) => {
     toast({
@@ -80,6 +54,29 @@ export default function MeetingsPage() {
       description: "Requesting slot from High Command... Status: Pending.",
     });
   };
+
+  const MEETINGS = [
+    {
+      id: "briefing-001",
+      title: "Global Mandate Briefing",
+      type: "VIRTUAL",
+      date: new Date(),
+      time: "09:00 AM - 10:30 AM",
+      participants: 124,
+      host: "Global Hub HQ",
+    },
+    {
+      id: "strategy-002",
+      title: "Regional Strategy Council",
+      type: "VIRTUAL",
+      date: new Date(new Date().setDate(new Date().getDate() + 1)),
+      time: "02:00 PM - 03:30 PM",
+      participants: 45,
+      host: "European Sector",
+    }
+  ];
+
+  if (!date) return <div className="p-20 text-center"><Loader2 className="animate-spin h-8 w-8 mx-auto" /></div>;
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-10 animate-fade-in">
