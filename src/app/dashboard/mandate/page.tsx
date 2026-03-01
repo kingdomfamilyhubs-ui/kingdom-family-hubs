@@ -42,7 +42,7 @@ export default function ChurchMandatePage() {
               <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full">
                 Prophetic Ministry
               </Badge>
-              <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Signal Verified • 2025 Cycle</span>
+              <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Signal Verified • 2026 Cycle</span>
             </div>
           </div>
         </div>
@@ -175,7 +175,7 @@ export default function ChurchMandatePage() {
           <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500 truncate">Prophetic Mandate Authenticated</span>
         </div>
         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-4">
-          Growing In Faith Global Church © 2025 • All Rights Reserved
+          Growing In Faith Global Church © 2026 • All Rights Reserved
         </p>
       </footer>
     </div>
