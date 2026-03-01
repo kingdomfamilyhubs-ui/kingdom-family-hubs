@@ -28,10 +28,15 @@ import {
   MapPin,
   Mail,
   Phone,
-  LayoutGrid
+  LayoutGrid,
+  Plus,
+  UserPlus,
+  Globe,
+  Sparkles,
+  ChevronRight
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, doc, deleteDoc, updateDoc, query } from "firebase/firestore";
+import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import {
@@ -43,6 +48,24 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -56,12 +79,33 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   return false;
 };
 
+const TRIBES = ["Eagles", "Lions", "Authorities", "All Tribes"];
+const ROLES = [
+  { id: "Member", label: "Member" },
+  { id: "Coordinator", label: "Sector Commander" },
+  { id: "High Command", label: "High Command" }
+];
+
 export default function UserManagement() {
   const { user: currentUser, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
+  const [isEnrolling, setIsEnrolling] = useState(false);
+  const [enrollmentLoading, setEnrollmentLoading] = useState(false);
+
+  const [newMember, setNewMember] = useState({
+    fullName: "",
+    email: "",
+    phoneNumber: "",
+    tribe: "All Tribes",
+    roleId: "Member",
+    gender: "Male",
+    city: "",
+    country: "Zambia",
+    spiritualInfo: ""
+  });
 
   const profileRef = useMemoFirebase(() => 
     currentUser ? doc(firestore, "profiles", currentUser.uid) : null,
@@ -129,6 +173,43 @@ export default function UserManagement() {
     }
   };
 
+  const handleEnrollMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEnrollmentLoading(true);
+    try {
+      const citizenId = `CIT-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+      const newDocRef = doc(firestore, "profiles", citizenId);
+      
+      await setDoc(newDocRef, {
+        ...newMember,
+        id: citizenId,
+        status: "Active",
+        hubId: "Global Network",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        enrolledBy: currentUser?.uid
+      });
+
+      toast({ title: "Citizen Enrolled", description: `${newMember.fullName} has been added to the GIFGC grid.` });
+      setIsEnrolling(false);
+      setNewMember({
+        fullName: "",
+        email: "",
+        phoneNumber: "",
+        tribe: "All Tribes",
+        roleId: "Member",
+        gender: "Male",
+        city: "",
+        country: "Zambia",
+        spiritualInfo: ""
+      });
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Enrollment Failed", description: err.message });
+    } finally {
+      setEnrollmentLoading(false);
+    }
+  };
+
   const filteredUsers = (profiles || []).filter(p => 
     p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -138,7 +219,7 @@ export default function UserManagement() {
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
-      <header className="space-y-4 px-2">
+      <header className="space-y-6 px-2">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
@@ -148,20 +229,112 @@ export default function UserManagement() {
             <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none">Membership List</h2>
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mt-2">Growing In Faith Global Church Grid</p>
           </div>
-          <Badge className="bg-primary/10 text-primary border-none font-black text-[10px] px-4 py-2 rounded-full w-fit">
-            <Signal className="h-3 w-3 mr-2 inline" />
-            {profiles?.length || 0} Citizens Enrolled
-          </Badge>
+          
+          <Dialog open={isEnrolling} onOpenChange={setIsEnrolling}>
+            <DialogTrigger asChild>
+              <Button className="h-14 px-8 rounded-2xl bg-primary text-white font-black uppercase text-[10px] tracking-widest shadow-2xl transition-all hover:scale-[1.02]">
+                <UserPlus className="h-4 w-4 mr-2" />
+                Enroll New Citizen
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2">
+                  <UserPlus className="h-4 w-4" />
+                  Enrollment Protocol
+                </div>
+                <DialogTitle className="text-3xl font-black uppercase italic">New Citizen Dossier</DialogTitle>
+                <DialogDescription className="text-slate-400 font-medium">
+                  Manually establish coordinates for a new church member within the global grid.
+                </DialogDescription>
+              </DialogHeader>
+              
+              <form onSubmit={handleEnrollMember} className="space-y-8 pt-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Full Legal Name</Label>
+                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newMember.fullName} onChange={(e) => setNewMember({...newMember, fullName: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Contact Email</Label>
+                    <Input type="email" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newMember.email} onChange={(e) => setNewMember({...newMember, email: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Signal (Phone)</Label>
+                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newMember.phoneNumber} onChange={(e) => setNewMember({...newMember, phoneNumber: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Tribe Alignment</Label>
+                    <Select onValueChange={(v) => setNewMember({...newMember, tribe: v})} defaultValue={newMember.tribe}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                        <SelectValue placeholder="Select Tribe" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                        {TRIBES.map(t => <SelectItem key={t} value={t} className="uppercase font-bold text-[10px]">{t}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Mandate Clearance</Label>
+                    <Select onValueChange={(v) => setNewMember({...newMember, roleId: v})} defaultValue={newMember.roleId}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                        <SelectValue placeholder="Select Role" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                        {ROLES.map(r => <SelectItem key={r.id} value={r.id} className="uppercase font-bold text-[10px]">{r.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Gender</Label>
+                    <Select onValueChange={(v) => setNewMember({...newMember, gender: v})} defaultValue={newMember.gender}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                        <SelectValue placeholder="Select Gender" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                        <SelectItem value="Male" className="uppercase font-bold text-[10px]">MALE</SelectItem>
+                        <SelectItem value="Female" className="uppercase font-bold text-[10px]">FEMALE</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">City</Label>
+                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newMember.city} onChange={(e) => setNewMember({...newMember, city: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Country</Label>
+                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newMember.country} onChange={(e) => setNewMember({...newMember, country: e.target.value})} />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Spiritual Intel / Giftings</Label>
+                  <Textarea className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs" value={newMember.spiritualInfo} onChange={(e) => setNewMember({...newMember, spiritualInfo: e.target.value})} placeholder="Describe ministry focus, giftings, etc." />
+                </div>
+
+                <Button type="submit" disabled={enrollmentLoading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all active:scale-95">
+                  {enrollmentLoading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <CheckCircle2 className="h-5 w-5 mr-2" />}
+                  Finalize Enrollment
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
         
-        <div className="relative group pt-4">
-          <Search className="absolute left-4 top-[calc(50%+8px)] -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
-          <Input 
-            placeholder="Scan membership (name, email, phone, tribe)..." 
-            className="pl-10 h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white/50 backdrop-blur-sm focus-visible:ring-primary shadow-sm"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+        <div className="flex flex-col md:flex-row gap-4 items-center">
+          <div className="relative group flex-1 w-full">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
+            <Input 
+              placeholder="Scan membership (name, email, phone, tribe)..." 
+              className="pl-10 h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <Badge className="bg-primary/10 text-primary border-none font-black text-[10px] px-6 h-14 rounded-2xl flex items-center justify-center shrink-0">
+            <Signal className="h-3 w-3 mr-2" />
+            {profiles?.length || 0} Citizens Enrolled
+          </Badge>
         </div>
       </header>
 
@@ -205,7 +378,7 @@ export default function UserManagement() {
                               <Avatar className="h-12 w-12 ring-2 ring-primary/5 shadow-sm group-hover:scale-105 transition-transform">
                                 <AvatarImage src={profile.photoURL} className="object-cover" />
                                 <AvatarFallback className="bg-primary text-white font-black text-xs">
-                                  {profile.fullName?.[0] || profile.phoneNumber?.[0]}
+                                  {profile.fullName?.[0] || profile.phoneNumber?.[0] || 'C'}
                                 </AvatarFallback>
                               </Avatar>
                               <div className="flex flex-col min-w-0">
@@ -242,8 +415,8 @@ export default function UserManagement() {
 
                           <TableCell>
                             <div className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase italic">
-                              <MapPin className="h-3 w-3 text-primary" />
-                              {profile.hubId || "Global Network"}
+                              <MapPin className="h-3.5 w-3.5 text-primary" />
+                              <span className="truncate max-w-[120px]">{profile.hubId || "Global Network"}</span>
                             </div>
                           </TableCell>
 
