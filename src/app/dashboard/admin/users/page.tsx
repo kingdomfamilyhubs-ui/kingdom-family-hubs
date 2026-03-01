@@ -304,7 +304,7 @@ export default function ChurchRegisterTerminal() {
               <Shield className="h-5 w-5" />
               Institutional Command
             </div>
-            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none">Church Register</h2>
+            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Church Register</h2>
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mt-2">Maturity, Stewardship & Presence Log</p>
           </div>
           
@@ -385,7 +385,7 @@ export default function ChurchRegisterTerminal() {
         </div>
       </header>
 
-      <div className="bg-white rounded-[2.5rem] border shadow-2xl overflow-hidden mx-2">
+      <div className="bg-[#0b0e14] text-white rounded-[2.5rem] shadow-2xl overflow-hidden mx-2 border-none">
         {profilesLoading ? (
           <div className="p-32 text-center flex flex-col items-center gap-4">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -395,19 +395,19 @@ export default function ChurchRegisterTerminal() {
           <div className="overflow-x-auto w-full">
             <div className="min-w-[1200px]">
               <Table>
-                <TableHeader className="bg-slate-50/50">
-                  <TableRow className="hover:bg-transparent border-slate-100">
-                    <TableHead className="w-[300px] text-[10px] font-black uppercase tracking-widest text-slate-400 py-6 pl-8">Citizen Identity</TableHead>
-                    <TableHead className="w-[220px] text-[10px] font-black uppercase tracking-widest text-slate-400">Maturity Status</TableHead>
-                    <TableHead className="w-[120px] text-[10px] font-black uppercase tracking-widest text-slate-400">Attendance</TableHead>
-                    <TableHead className="w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-400">Recommendations</TableHead>
-                    <TableHead className="w-[250px] text-[10px] font-black uppercase tracking-widest text-slate-400">Giving (W/M/A)</TableHead>
-                    <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-400 pr-8">Protocol</TableHead>
+                <TableHeader className="bg-white/5">
+                  <TableRow className="hover:bg-transparent border-white/5">
+                    <TableHead className="w-[300px] text-[10px] font-black uppercase tracking-widest text-slate-500 py-6 pl-8">Citizen Identity</TableHead>
+                    <TableHead className="w-[220px] text-[10px] font-black uppercase tracking-widest text-slate-500">Maturity Status</TableHead>
+                    <TableHead className="w-[120px] text-[10px] font-black uppercase tracking-widest text-slate-500">Attendance</TableHead>
+                    <TableHead className="w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-500">Recommendations</TableHead>
+                    <TableHead className="w-[250px] text-[10px] font-black uppercase tracking-widest text-slate-500">Giving (W/M/A)</TableHead>
+                    <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-500 pr-8">Protocol</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredUsers.length === 0 ? (
-                    <TableRow><TableCell colSpan={6} className="h-64 text-center text-[10px] font-black uppercase text-slate-400">No citizens detected.</TableCell></TableRow>
+                    <TableRow className="border-none"><TableCell colSpan={6} className="h-64 text-center text-[10px] font-black uppercase text-slate-600">No citizens detected in the current grid sector.</TableCell></TableRow>
                   ) : (
                     filteredUsers.map((profile) => {
                       const giving = calculateGiving(profile.id);
@@ -415,27 +415,27 @@ export default function ChurchRegisterTerminal() {
                       const recCourse = getRecommendedCourse(profile);
                       
                       return (
-                        <TableRow key={profile.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
+                        <TableRow key={profile.id} className="hover:bg-white/[0.02] transition-colors border-white/5">
                           <TableCell className="py-5 pl-8">
                             <div className="flex items-center gap-4 min-w-0 cursor-pointer group" onClick={() => { setSelectedMember(profile); setIsViewingDossier(true); }}>
-                              <Avatar className="h-12 w-12 ring-2 ring-primary/5 shadow-sm shrink-0 group-hover:ring-primary/20 transition-all">
+                              <Avatar className="h-12 w-12 ring-2 ring-primary/20 shadow-sm shrink-0 group-hover:ring-primary/40 transition-all">
                                 <AvatarImage src={profile.photoURL} className="object-cover" />
                                 <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0] || 'C'}</AvatarFallback>
                               </Avatar>
                               <div className="flex flex-col min-w-0">
-                                <span className="font-black uppercase italic text-sm text-slate-900 truncate group-hover:text-primary transition-colors">{profile.fullName}</span>
-                                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest truncate">{profile.tribe} Sector</span>
+                                <span className="font-black uppercase italic text-sm text-white truncate group-hover:text-primary transition-colors">{profile.fullName}</span>
+                                <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest truncate">{profile.tribe} Sector</span>
                               </div>
                             </div>
                           </TableCell>
                           
                           <TableCell>
                             <div className="flex items-center gap-1.5 whitespace-nowrap">
-                              {profile.isNewCreation && <Badge className="bg-blue-500 text-white text-[7px] font-black uppercase px-2 shrink-0">New Faith</Badge>}
-                              <Badge className={`${profile.waterBaptized ? 'bg-emerald-500' : 'bg-slate-200 text-slate-400'} text-white text-[7px] font-black uppercase px-2 shrink-0`}>
+                              {profile.isNewCreation && <Badge className="bg-blue-600 text-white text-[7px] font-black uppercase px-2 shrink-0 border-none">New Faith</Badge>}
+                              <Badge className={`${profile.waterBaptized ? 'bg-emerald-600' : 'bg-white/5 text-slate-500'} text-white text-[7px] font-black uppercase px-2 shrink-0 border-none`}>
                                 <Droplets className="h-2 w-2 mr-1" /> Water
                               </Badge>
-                              <Badge className={`${profile.spiritBaptized ? 'bg-amber-500' : 'bg-slate-200 text-slate-400'} text-white text-[7px] font-black uppercase px-2 shrink-0`}>
+                              <Badge className={`${profile.spiritBaptized ? 'bg-amber-600' : 'bg-white/5 text-slate-500'} text-white text-[7px] font-black uppercase px-2 shrink-0 border-none`}>
                                 <Zap className="h-2 w-2 mr-1" /> Spirit
                               </Badge>
                             </div>
@@ -446,10 +446,10 @@ export default function ChurchRegisterTerminal() {
                               <Checkbox 
                                 checked={isPresent} 
                                 onCheckedChange={() => toggleGlobalAttendance(profile.id)}
-                                className="h-6 w-6 rounded-lg"
+                                className="h-6 w-6 rounded-lg border-white/20 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                               />
                             ) : (
-                              <Badge className={isPresent ? "bg-emerald-500 text-white text-[7px] font-black" : "bg-red-500 text-white text-[7px] font-black"}>
+                              <Badge className={isPresent ? "bg-emerald-600 text-white text-[7px] font-black border-none" : "bg-red-600 text-white text-[7px] font-black border-none"}>
                                 {isPresent ? "PRESENT" : "ABSENT"}
                               </Badge>
                             )}
@@ -464,8 +464,8 @@ export default function ChurchRegisterTerminal() {
 
                           <TableCell>
                             <div className="grid grid-cols-3 gap-3 min-w-[180px]">
-                              <div className="flex flex-col"><span className="text-slate-400 uppercase text-[7px] font-black">W</span> <span className="text-[9px] font-black truncate">${giving.weekly}</span></div>
-                              <div className="flex flex-col"><span className="text-slate-400 uppercase text-[7px] font-black">M</span> <span className="text-[9px] font-black truncate">${giving.monthly}</span></div>
+                              <div className="flex flex-col"><span className="text-slate-600 uppercase text-[7px] font-black">W</span> <span className="text-[9px] font-black truncate text-white">${giving.weekly}</span></div>
+                              <div className="flex flex-col"><span className="text-slate-600 uppercase text-[7px] font-black">M</span> <span className="text-[9px] font-black truncate text-white">${giving.monthly}</span></div>
                               <div className="flex flex-col text-primary"><span className="text-primary/40 uppercase text-[7px] font-black">A</span> <span className="text-[9px] font-black truncate">${giving.annual}</span></div>
                             </div>
                           </TableCell>
@@ -473,22 +473,22 @@ export default function ChurchRegisterTerminal() {
                           <TableCell className="text-right pr-8">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100 transition-all">
-                                  <MoreHorizontal className="h-5 w-5 text-slate-400" />
+                                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5 transition-all">
+                                  <MoreHorizontal className="h-5 w-5 text-slate-500" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-64 rounded-2xl p-2 shadow-2xl border-slate-100 bg-white">
-                                <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 py-3">Register Protocol</DropdownMenuLabel>
-                                <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer" onClick={() => openEdit(profile)}>
+                              <DropdownMenuContent align="end" className="w-64 rounded-2xl p-2 shadow-2xl border-white/10 bg-[#0b0e14] text-white">
+                                <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-3 py-3">Register Protocol</DropdownMenuLabel>
+                                <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer hover:bg-white/5 focus:bg-white/5" onClick={() => openEdit(profile)}>
                                   <Edit3 className="h-4 w-4 text-primary" /> Manage Dossier
                                 </DropdownMenuItem>
                                 {!isPresent && (
-                                  <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer text-red-600" onClick={() => dispatchFollowUp(profile)}>
+                                  <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer text-red-500 hover:bg-red-500/10 focus:bg-red-500/10" onClick={() => dispatchFollowUp(profile)}>
                                     <Send className="h-4 w-4" /> Dispatch Follow-up
                                   </DropdownMenuItem>
                                 )}
-                                <DropdownMenuSeparator className="bg-slate-50 mx-2" />
-                                <DropdownMenuItem className="text-destructive rounded-xl h-11 font-bold text-xs cursor-pointer gap-3" onClick={() => handleDeleteMember(profile.id)}>
+                                <DropdownMenuSeparator className="bg-white/5 mx-2" />
+                                <DropdownMenuItem className="text-destructive rounded-xl h-11 font-bold text-xs cursor-pointer gap-3 hover:bg-red-500/10 focus:bg-red-500/10" onClick={() => handleDeleteMember(profile.id)}>
                                   <Trash2 className="h-4 w-4" /> Terminate Link
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
@@ -530,9 +530,9 @@ export default function ChurchRegisterTerminal() {
             <div className="space-y-4 bg-white/5 p-6 rounded-3xl">
               <h4 className="text-xs font-black uppercase italic text-primary">Maturity Status</h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="flex items-center space-x-2"><Checkbox id="edit-nc" checked={memberForm.isNewCreation} onCheckedChange={(v) => setMemberForm({...memberForm, isNewCreation: !!v})} /><Label htmlFor="edit-nc" className="text-[10px] font-bold uppercase">New Creation</Label></div>
-                <div className="flex items-center space-x-2"><Checkbox id="edit-wb" checked={memberForm.waterBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, waterBaptized: !!v})} /><Label htmlFor="edit-wb" className="text-[10px] font-bold uppercase">Water Baptized</Label></div>
-                <div className="flex items-center space-x-2"><Checkbox id="edit-sb" checked={memberForm.spiritBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, spiritBaptized: !!v})} /><Label htmlFor="edit-sb" className="text-[10px] font-bold uppercase">Spirit Baptized</Label></div>
+                <div className="flex items-center space-x-2"><Checkbox id="edit-nc" checked={memberForm.isNewCreation} onCheckedChange={(v) => setMemberForm({...memberForm, isNewCreation: !!v})} className="border-white" /><Label htmlFor="edit-nc" className="text-[10px] font-bold uppercase">New Creation</Label></div>
+                <div className="flex items-center space-x-2"><Checkbox id="edit-wb" checked={memberForm.waterBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, waterBaptized: !!v})} className="border-white" /><Label htmlFor="edit-wb" className="text-[10px] font-bold uppercase">Water Baptized</Label></div>
+                <div className="flex items-center space-x-2"><Checkbox id="edit-sb" checked={memberForm.spiritBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, spiritBaptized: !!v})} className="border-white" /><Label htmlFor="edit-sb" className="text-[10px] font-bold uppercase">Spirit Baptized</Label></div>
               </div>
             </div>
             <Button type="submit" disabled={enrollmentLoading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
@@ -542,7 +542,7 @@ export default function ChurchRegisterTerminal() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
+      <Dialog open={isViewingDossier} onOpenChange={(val) => { setIsViewingDossier(val); if(!val) resetForm(); }}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader className="flex flex-col items-center text-center space-y-4">
             <Avatar className="h-32 w-32 rounded-[2.5rem] ring-4 ring-primary/20">
