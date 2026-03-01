@@ -28,10 +28,12 @@ import {
   Edit3,
   Layers,
   XCircle,
-  ShieldAlert
+  ShieldAlert,
+  Wifi,
+  Sparkles
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, deleteDoc, updateDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, query, orderBy, doc, deleteDoc, updateDoc, serverTimestamp, setDoc, writeBatch } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -88,6 +90,7 @@ export default function VisitorCommand() {
   const [isManagingTraining, setIsManagingTraining] = useState(false);
   const [isManagingCurriculum, setIsManagingCurriculum] = useState(false);
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
+  const [isDeployingDefaults, setIsDeployingDefaults] = useState(false);
   
   const [moduleForm, setModuleForm] = useState({ title: "", description: "", order: 1 });
 
@@ -116,6 +119,30 @@ export default function VisitorCommand() {
   const wednesdayCount = (apps || []).filter(app => app.visitDay === "Wednesday").length;
   const fridayCount = (apps || []).filter(app => app.visitDay === "Friday").length;
   const internationalCount = (apps || []).filter(app => app.type === "INTERNATIONAL").length;
+
+  const handleEstablishDefaultSignal = async () => {
+    setIsDeployingDefaults(true);
+    try {
+      const defaults = [
+        { id: "mod-01", title: "Institutional Vision", description: "Alignment with the 'Transforming Non-Extinct into Existence' mandate.", order: 1 },
+        { id: "mod-02", title: "Grid Culture", description: "Understanding the Kingdom Family Hub architecture and operations.", order: 2 },
+        { id: "mod-03", title: "Territorial Safety", description: "Mandatory briefing on institutional conduct and secure mission paths.", order: 3 },
+      ];
+
+      for (const mod of defaults) {
+        await setDoc(doc(firestore, "visitor_curriculum", mod.id), {
+          ...mod,
+          createdAt: serverTimestamp()
+        });
+      }
+
+      toast({ title: "Signal Established", description: "Standard orientation modules have been deployed to the grid." });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Establishment Failed" });
+    } finally {
+      setIsDeployingDefaults(false);
+    }
+  };
 
   const handleDelete = async () => {
     if (!postToDelete) return;
@@ -215,22 +242,41 @@ export default function VisitorCommand() {
                 <DialogTitle className="text-3xl font-black uppercase italic">Orientation Engine</DialogTitle>
               </DialogHeader>
               <div className="flex-1 overflow-hidden flex flex-col gap-8 pt-6">
+                
+                {(!curriculum || curriculum.length === 0) && (
+                  <div className="p-8 rounded-[2rem] bg-primary/5 border border-dashed border-primary/20 text-center space-y-4">
+                    <p className="text-[10px] font-black uppercase text-primary tracking-widest">Orientation Signal Missing</p>
+                    <Button 
+                      onClick={handleEstablishDefaultSignal} 
+                      disabled={isDeployingDefaults}
+                      className="bg-primary text-white h-10 px-6 rounded-full text-[9px] font-black uppercase"
+                    >
+                      {isDeployingDefaults ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <Wifi className="h-3 w-3 mr-2" />}
+                      Establish Default Signal
+                    </Button>
+                  </div>
+                )}
+
                 <form onSubmit={handleSaveModule} className="space-y-4 bg-white/5 p-6 rounded-[2rem] border border-white/5">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Input required placeholder="Title" className="bg-white/5 border-white/10 h-11 text-white text-xs" value={moduleForm.title} onChange={(e) => setModuleForm({...moduleForm, title: e.target.value})} />
-                    <Input type="number" required placeholder="Order" className="bg-white/5 border-white/10 h-11 text-white text-xs" value={moduleForm.order} onChange={(e) => setModuleForm({...moduleForm, order: parseInt(e.target.value)})} />
+                    <Input required placeholder="Briefing Title" className="bg-white/5 border-white/10 h-11 text-white text-xs" value={moduleForm.title} onChange={(e) => setModuleForm({...moduleForm, title: e.target.value})} />
+                    <Input type="number" required placeholder="Sequence" className="bg-white/5 border-white/10 h-11 text-white text-xs" value={moduleForm.order} onChange={(e) => setModuleForm({...moduleForm, order: parseInt(e.target.value)})} />
                   </div>
-                  <Textarea required placeholder="Description" className="bg-white/5 border-white/10 min-h-[80px] text-white text-xs" value={moduleForm.description} onChange={(e) => setModuleForm({...moduleForm, description: e.target.value})} />
-                  <Button type="submit" className="w-full bg-primary text-white h-11 rounded-xl text-[10px] font-black uppercase">Establish Module</Button>
+                  <Textarea required placeholder="Tactical Intelligence Details" className="bg-white/5 border-white/10 min-h-[80px] text-white text-xs" value={moduleForm.description} onChange={(e) => setModuleForm({...moduleForm, description: e.target.value})} />
+                  <Button type="submit" className="w-full bg-white text-black h-11 rounded-xl text-[10px] font-black uppercase">Establish Module</Button>
                 </form>
+                
                 <ScrollArea className="flex-1 pr-4">
                   <div className="space-y-3">
                     {curriculum?.map((module) => (
                       <div key={module.id} className="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between group">
                         <div className="min-w-0 flex-1 pr-4">
                           <p className="text-xs font-black uppercase italic truncate">{module.title}</p>
+                          <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">Protocol Sequence: {module.order}</p>
                         </div>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500" onClick={() => handleDeleteModule(module.id)}><Trash2 className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10 rounded-full" onClick={() => handleDeleteModule(module.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     ))}
                   </div>
@@ -297,21 +343,23 @@ export default function VisitorCommand() {
                     <TableCell className="text-right pr-8">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5"><MoreHorizontal className="h-5 w-5 text-slate-500" /></Button>
+                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5 transition-all">
+                            <MoreHorizontal className="h-5 w-5 text-slate-500" />
+                          </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48 bg-[#0b0e14] border-white/10 text-white rounded-2xl p-2 shadow-2xl">
                           {app.status === "PENDING" && (
-                            <DropdownMenuItem onClick={() => handleUpdateStatus(app.id, "TRAINING")} className="rounded-xl h-10 font-bold text-xs gap-3 text-emerald-500 focus:bg-white/5">
+                            <DropdownMenuItem onClick={() => handleUpdateStatus(app.id, "TRAINING")} className="rounded-xl h-10 font-bold text-xs gap-3 text-emerald-500 focus:bg-white/5 cursor-pointer">
                               <CheckCircle2 className="h-4 w-4" /> Approve Signal
                             </DropdownMenuItem>
                           )}
                           {app.status === "PENDING" && (
-                            <DropdownMenuItem onClick={() => handleUpdateStatus(app.id, "DENIED")} className="rounded-xl h-10 font-bold text-xs gap-3 text-red-500 focus:bg-white/5">
+                            <DropdownMenuItem onClick={() => handleUpdateStatus(app.id, "DENIED")} className="rounded-xl h-10 font-bold text-xs gap-3 text-red-500 focus:bg-white/5 cursor-pointer">
                               <XCircle className="h-4 w-4" /> Reject Signal
                             </DropdownMenuItem>
                           )}
-                          {app.status !== "PENDING" && app.status !== "DENIED" && (
-                            <DropdownMenuItem onClick={() => { setSelectedVisitor(app); setIsManagingTraining(true); }} className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5">
+                          {(app.status === "TRAINING" || app.status === "CERTIFIED") && (
+                            <DropdownMenuItem onClick={() => { setSelectedVisitor(app); setIsManagingTraining(true); }} className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
                               <BookOpen className="h-4 w-4 text-primary" /> Manage Orientation
                             </DropdownMenuItem>
                           )}
@@ -336,10 +384,17 @@ export default function VisitorCommand() {
             <DialogTitle className="text-2xl font-black uppercase italic">Orientation Control</DialogTitle>
           </DialogHeader>
           <div className="space-y-6 pt-6">
-            <div className="flex items-center justify-between"><span className="text-[10px] font-black uppercase text-slate-500">Progress</span><Badge className="bg-primary/20 text-primary border-none">{selectedVisitor?.trainingProgress || 0}%</Badge></div>
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-black uppercase text-slate-500">Mastery Progress</span>
+              <Badge className="bg-primary/20 text-primary border-none font-black">{selectedVisitor?.trainingProgress || 0}%</Badge>
+            </div>
             <div className="grid grid-cols-1 gap-3">
-              <Button onClick={() => handleUpdateTraining(selectedVisitor.id, 100)} className="h-12 bg-primary text-white rounded-xl font-black uppercase text-[10px]">Certify Visitor</Button>
-              <Button onClick={() => handleUpdateTraining(selectedVisitor.id, 0)} variant="ghost" className="h-12 text-red-500 font-bold uppercase text-[10px]">Reset Protocol</Button>
+              <Button onClick={() => handleUpdateTraining(selectedVisitor.id, 100)} className="h-12 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-lg">
+                <CheckCircle2 className="h-4 w-4 mr-2" /> Certify Visitor
+              </Button>
+              <Button onClick={() => handleUpdateTraining(selectedVisitor.id, 0)} variant="outline" className="h-12 border-white/10 text-red-500 font-black uppercase text-[10px] hover:bg-red-500/10">
+                <Zap className="h-4 w-4 mr-2" /> Reset Protocol
+              </Button>
             </div>
           </div>
         </DialogContent>
@@ -349,11 +404,11 @@ export default function VisitorCommand() {
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-2xl font-black uppercase italic">Terminate Signal?</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-400">Permanently remove this visitor application.</AlertDialogDescription>
+            <AlertDialogDescription className="text-slate-400">Permanently remove this visitor application dossier. This action is mathematical and irreversible.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 rounded-full">Confirm Deletion</AlertDialogAction>
+            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700 rounded-full text-white font-black uppercase text-[10px]">Confirm Deletion</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
