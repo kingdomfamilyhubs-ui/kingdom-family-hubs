@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -32,6 +31,18 @@ import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
+
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
+  return false;
+};
 
 export default function HubSectorDashboard() {
   const { hubId } = useParams();
@@ -85,9 +96,7 @@ export default function HubSectorDashboard() {
   );
 
   const isMember = profile?.hubId === hub.name;
-  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || 
-                  user?.email === "josephtryson@gmail.com" || 
-                  profile?.fullName === hub.leaderName;
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.fullName === hub.leaderName;
 
   const handleJoinHub = async () => {
     if (!user || !profileRef) return;
