@@ -152,7 +152,6 @@ function InstitutionalCertificate({ visitor, onClose }: { visitor: any, onClose:
                   <div className="flex gap-0.5 mt-1">
                     {[...Array(5)].map((_, i) => <Star key={i} className="h-2 w-2 fill-[#d4af37] text-[#d4af37]" />)}
                   </div>
-                  {/* Decorative Wreath (CSS) */}
                   <div className="absolute inset-0 rounded-full border-t-2 border-[#d4af37]/20 border-l-2 rotate-45" />
                 </div>
               </div>
@@ -315,23 +314,39 @@ export default function VisitorPortal() {
   };
 
   const handleAdvanceTraining = async () => {
-    if (!activeApp || !curriculum || curriculum.length === 0) return;
+    if (!activeApp) return;
+    
+    if (!curriculum || curriculum.length === 0) {
+      toast({ 
+        variant: "destructive", 
+        title: "Briefing Signal Missing", 
+        description: "Orientation modules have not yet been established by High Command." 
+      });
+      return;
+    }
+
     setSubmitting(true);
     try {
       const totalModules = curriculum.length;
       const stepValue = 100 / totalModules;
       const currentProgress = activeApp.trainingProgress || 0;
-      const newProgress = Math.min(currentProgress + stepValue, 100);
-      const isFinished = Math.round(newProgress) >= 100;
+      
+      let newProgress = Math.round(currentProgress + stepValue);
+      if (newProgress > 100) newProgress = 100;
+      
+      const isFinished = newProgress >= 100;
       
       await updateDoc(doc(firestore, "visitor_applications", activeApp.id), {
-        trainingProgress: Math.round(newProgress),
+        trainingProgress: newProgress,
         status: isFinished ? "CERTIFIED" : "TRAINING",
         certifiedAt: isFinished ? serverTimestamp() : null,
         updatedAt: serverTimestamp()
       });
       
-      toast({ title: isFinished ? "Certification Mastered" : "Signal Synchronized" });
+      toast({ 
+        title: isFinished ? "Certification Mastered" : "Signal Synchronized",
+        description: isFinished ? "Visitor status upgraded to Certified." : `Protocol progress: ${newProgress}%`
+      });
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });
     } finally {
