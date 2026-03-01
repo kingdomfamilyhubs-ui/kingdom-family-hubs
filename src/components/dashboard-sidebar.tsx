@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import Link from "next/navigation";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
@@ -21,7 +21,8 @@ import {
   LayoutGrid,
   Calendar,
   Target,
-  ScrollText
+  ScrollText,
+  UserPlus
 } from "lucide-react";
 
 import {
@@ -47,6 +48,7 @@ const navItems = [
   { icon: LayoutDashboard, label: "Citizen Feed", href: "/dashboard" },
   { icon: Target, label: "Leadership Hub", href: "/dashboard/leadership" },
   { icon: ScrollText, label: "The Mandate", href: "/dashboard/mandate" },
+  { icon: UserPlus, label: "Visitor Portal", href: "/dashboard/visitors" },
   { icon: MessageCircle, label: "Signal Hub", href: "/dashboard/communications" },
   { icon: Shield, label: "The War Room", href: "/dashboard/prayer-wall" },
   { icon: BookOpen, label: "The Academy", href: "/dashboard/academy" },
@@ -62,12 +64,9 @@ const leadershipItems = [
   { icon: LayoutGrid, label: "Church Programs", href: "/dashboard/leadership/programs" },
 ];
 
-const toolItems = [
-  { icon: Sparkles, label: "Intelligence AI", href: "/dashboard/ai-assistant" },
-];
-
 const adminItems = [
   { icon: ShieldCheck, label: "Citizen Registry", href: "/dashboard/admin/users" },
+  { icon: UserPlus, label: "Visitor Command", href: "/dashboard/admin/visitors" },
   { icon: Settings, label: "Module Command", href: "/dashboard/admin/academy" },
   { icon: Crown, label: "Mentorship Command", href: "/dashboard/admin/mentorship" },
 ];
@@ -172,33 +171,6 @@ export function DashboardSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {leadershipItems.map((item) => (
-                <SidebarMenuItem key={item.href} className="mb-2">
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                    className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white group transition-all"
-                  >
-                    <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
-                      <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
-                      <span className="font-bold text-sm tracking-tight">{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarSeparator className="bg-white/5 my-6 mx-2" />
-
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] font-black tracking-[0.25em] text-white/30 uppercase mb-4 px-2">
-            Citizen Support
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {toolItems.map((item) => (
                 <SidebarMenuItem key={item.href} className="mb-2">
                   <SidebarMenuButton
                     asChild

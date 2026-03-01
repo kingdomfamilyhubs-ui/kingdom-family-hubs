@@ -32,6 +32,23 @@
       },
       "required": ["id", "fullName", "roleId", "status", "createdAt", "updatedAt"]
     },
+    "VisitorApplication": {
+      "title": "VisitorApplication",
+      "description": "A visitor's request to enter the GIFGC grid.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "type": { "type": "string", "enum": ["LOCAL", "INTERNATIONAL"] },
+        "status": { "type": "string", "enum": ["PENDING", "TRAINING", "CERTIFIED", "DENIED"] },
+        "trainingProgress": { "type": "number" },
+        "visitDate": { "type": "string" },
+        "visitDay": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "Hub": {
       "title": "Hub",
       "description": "A strategic neighborhood gathering established for local spiritual oversight.",
@@ -81,121 +98,6 @@
         "intercessors": { "type": "array", "items": { "type": "string" } },
         "createdAt": { "type": "string", "format": "date-time" }
       }
-    },
-    "Transaction": {
-      "title": "Transaction",
-      "description": "A financial stewardship record representing a covenant fulfillment.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "userName": { "type": "string" },
-        "amount": { "type": "number" },
-        "currency": { "type": "string" },
-        "type": { "type": "string", "enum": ["TITHE", "SEED", "OFFERING"] },
-        "status": { "type": "string", "enum": ["VERIFIED", "PENDING"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "MentorshipProgram": {
-      "title": "MentorshipProgram",
-      "description": "A strategic training track aligned with one of the Five-Fold offices.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "office": { "type": "string", "enum": ["APOSTLE", "PROPHET", "EVANGELIST", "PASTOR", "TEACHER"] },
-        "description": { "type": "string" },
-        "mentorId": { "type": "string" },
-        "mentorName": { "type": "string" },
-        "duration": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "MentorshipApplication": {
-      "title": "MentorshipApplication",
-      "description": "A citizen's request for alignment with a specific mentorship track.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "programId": { "type": "string" },
-        "userId": { "type": "string" },
-        "userName": { "type": "string" },
-        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
-        "intent": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "ChurchProgram": {
-      "title": "ChurchProgram",
-      "description": "A church-wide initiative or program for the global network.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "phase": { "type": "string", "enum": ["RECRUIT", "IDENTIFY", "EQUIP", "DEPLOY"] },
-        "frequency": { "type": "string" },
-        "focus": { "type": "string" },
-        "description": { "type": "string" },
-        "image": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "ProgramAlignment": {
-      "title": "ProgramAlignment",
-      "description": "A citizen's alignment with a church-wide initiative.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "programId": { "type": "string" },
-        "programTitle": { "type": "string" },
-        "userId": { "type": "string" },
-        "userName": { "type": "string" },
-        "status": { "type": "string", "enum": ["ALIGNED", "COMPLETED"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "CalendarEvent": {
-      "title": "CalendarEvent",
-      "description": "A specific scheduled event on the GIFGC global timeline.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "date": { "type": "string", "format": "date" },
-        "type": { "type": "string", "enum": ["GLOBAL", "MINISTRY", "DEPLOY", "LOCAL"] },
-        "description": { "type": "string" },
-        "location": { "type": "string" },
-        "startTime": { "type": "string" },
-        "endTime": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "AccountabilityLog": {
-      "title": "AccountabilityLog",
-      "description": "A strategic oversight report submitted by a mandate holder.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "userName": { "type": "string" },
-        "role": { "type": "string" },
-        "content": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "SupportSignal": {
-      "title": "SupportSignal",
-      "description": "A technical or ministerial assistance request dispatched to High Command.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "email": { "type": "string", "format": "email" },
-        "subject": { "type": "string" },
-        "message": { "type": "string" },
-        "status": { "type": "string", "enum": ["PENDING", "RESOLVED"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
     }
   },
   "auth": {
@@ -203,6 +105,7 @@
   },
   "firestore": {
     "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Global Citizen identification dossier." },
+    "/visitor_applications/{appId}": { "schema": { "$ref": "#/entities/VisitorApplication" }, "description": "Visitor entry logs and training tracking." },
     "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Global Hub Sector registry." },
     "/global_attendance/{date}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Global church service register." },
     "/prayer_requests/{requestId}": { "schema": { "$ref": "#/entities/PrayerRequest" }, "description": "War Room intercession objectives." },

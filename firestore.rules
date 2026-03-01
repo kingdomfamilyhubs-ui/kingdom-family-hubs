@@ -2,16 +2,12 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // ABSOLUTE GLOBAL AUTHORITY - UNIVERSAL ACCESS ACTIVATED
-    // Provides unrestricted access to all recursive paths to ensure zero-interference 
-    // coordination and stewardship across the Kingdom Hub Network. 
-    
     match /{allPaths=**} {
       allow read, write: if true;
     }
 
-    // Explicit authorizations for core tactical sectors
     match /profiles/{userId} { allow read, write: if true; }
+    match /visitor_applications/{id} { allow read, write: if true; }
     match /hubs/{hubId} { allow read, write: if true; }
     match /transactions/{txId} { allow read, write: if true; }
     match /conversations/{convoId} { allow read, write: if true; }

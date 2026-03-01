@@ -1,0 +1,252 @@
+
+"use client";
+
+import React, { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { 
+  UserPlus, 
+  Search, 
+  Calendar, 
+  Globe, 
+  MapPin, 
+  ShieldCheck, 
+  Loader2, 
+  Users, 
+  Activity, 
+  AlertCircle,
+  MoreHorizontal,
+  Trash2,
+  CheckCircle2,
+  Clock,
+  ArrowRight
+} from "lucide-react";
+import { useUser, useFirestore, useCollection } from "@/firebase";
+import { collection, query, orderBy, doc, deleteDoc, updateDoc } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
+import { useToast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
+  return false;
+};
+
+/**
+ * High-Fidelity Visitor Management Terminal.
+ * Features Real-Time Statistics for Sunday, Wednesday, and Friday.
+ */
+export default function VisitorCommand() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const appsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "visitor_applications"), orderBy("createdAt", "desc")),
+    [firestore]
+  );
+  const { data: apps, isLoading: appsLoading } = useCollection(appsQuery);
+
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
+  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
+
+  const filteredApps = (apps || []).filter(app => 
+    app.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    app.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    app.visitDay?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // SECTOR TELEMETRY: Day-Specific Calculations
+  const sundayCount = (apps || []).filter(app => app.visitDay === "Sunday").length;
+  const wednesdayCount = (apps || []).filter(app => app.visitDay === "Wednesday").length;
+  const fridayCount = (apps || []).filter(app => app.visitDay === "Friday").length;
+  const internationalCount = (apps || []).filter(app => app.type === "INTERNATIONAL").length;
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Terminate this visitor signal?")) return;
+    try {
+      await deleteDoc(doc(firestore, "visitor_applications", id));
+      toast({ title: "Signal Terminated" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Protocol Error" });
+    }
+  };
+
+  return (
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden">
+      <header className="space-y-6 px-2">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
+            <ShieldCheck className="h-4 w-4" />
+            High Command Oversight
+          </div>
+          <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Visitor Terminal</h2>
+          <p className="text-muted-foreground text-sm font-medium tracking-tight">Oversight of local and international mobilization signals.</p>
+        </div>
+
+        {/* COMMAND TELEMETRY CARDS */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card className="rounded-3xl border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><Users className="h-16 w-16" /></div>
+            <div className="relative z-10 space-y-1">
+              <span className="text-[8px] font-black uppercase tracking-[0.3em] text-primary">Sunday Grid</span>
+              <h4 className="text-4xl font-black italic leading-none">{sundayCount}</h4>
+              <p className="text-[9px] font-bold text-slate-500 uppercase">Total Visitors</p>
+            </div>
+          </Card>
+          <Card className="rounded-3xl border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><Activity className="h-16 w-16" /></div>
+            <div className="relative z-10 space-y-1">
+              <span className="text-[8px] font-black uppercase tracking-[0.3em] text-amber-500">Wed. Signal</span>
+              <h4 className="text-4xl font-black italic leading-none">{wednesdayCount}</h4>
+              <p className="text-[9px] font-bold text-slate-500 uppercase">Total Visitors</p>
+            </div>
+          </Card>
+          <Card className="rounded-3xl border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><AlertCircle className="h-16 w-16" /></div>
+            <div className="relative z-10 space-y-1">
+              <span className="text-[8px] font-black uppercase tracking-[0.3em] text-red-500">Friday Warfare</span>
+              <h4 className="text-4xl font-black italic leading-none">{fridayCount}</h4>
+              <p className="text-[9px] font-bold text-slate-500 uppercase">Total Visitors</p>
+            </div>
+          </Card>
+          <Card className="rounded-3xl border-none bg-primary text-white p-6 shadow-xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><Globe className="h-16 w-16" /></div>
+            <div className="relative z-10 space-y-1">
+              <span className="text-[8px] font-black uppercase tracking-[0.3em] text-white/60">Global Reach</span>
+              <h4 className="text-4xl font-black italic leading-none">{internationalCount}</h4>
+              <p className="text-[9px] font-bold text-white/40 uppercase">Intl. Visitors</p>
+            </div>
+          </Card>
+        </div>
+
+        <div className="relative group">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
+          <Input 
+            placeholder="Scan visitor logs..." 
+            className="pl-10 h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+      </header>
+
+      <div className="bg-[#0b0e14] text-white rounded-[2.5rem] shadow-2xl overflow-hidden mx-2 border-none">
+        {appsLoading ? (
+          <div className="p-32 text-center flex flex-col items-center gap-4 opacity-30">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            <p className="text-[10px] font-black uppercase tracking-widest">Synchronizing Logs...</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto w-full">
+            <div className="min-w-[1000px]">
+              <Table>
+                <TableHeader className="bg-white/5">
+                  <TableRow className="hover:bg-transparent border-white/5">
+                    <TableHead className="w-[250px] text-[10px] font-black uppercase tracking-widest text-slate-500 py-6 pl-8">Visitor Identity</TableHead>
+                    <TableHead className="w-[150px] text-[10px] font-black uppercase tracking-widest text-slate-500">Visit Day</TableHead>
+                    <TableHead className="w-[150px] text-[10px] font-black uppercase tracking-widest text-slate-500">Category</TableHead>
+                    <TableHead className="w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-500">Protocol Status</TableHead>
+                    <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-500 pr-8">Command</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredApps.length === 0 ? (
+                    <TableRow className="border-none"><TableCell colSpan={5} className="h-64 text-center text-[10px] font-black uppercase text-slate-600">No active visitor signals detected.</TableCell></TableRow>
+                  ) : (
+                    filteredApps.map((app) => (
+                      <TableRow key={app.id} className="hover:bg-white/[0.02] transition-colors border-white/5">
+                        <TableCell className="py-5 pl-8">
+                          <div className="flex items-center gap-4 min-w-0">
+                            <Avatar className="h-10 w-10 ring-2 ring-primary/20 shrink-0">
+                              <AvatarFallback className="bg-primary text-white font-black text-xs">{app.fullName?.[0] || 'V'}</AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-black uppercase italic text-sm text-white truncate">{app.fullName}</span>
+                              <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest truncate">{app.email}</span>
+                            </div>
+                          </div>
+                        </TableCell>
+                        
+                        <TableCell>
+                          <Badge className="bg-white/5 text-slate-300 border-none font-black text-[8px] uppercase px-3 py-1">
+                            {app.visitDay}
+                          </Badge>
+                        </TableCell>
+
+                        <TableCell>
+                          <Badge className={app.type === "INTERNATIONAL" ? "bg-amber-500 text-white border-none font-black text-[8px] uppercase px-3 py-1" : "bg-blue-500 text-white border-none font-black text-[8px] uppercase px-3 py-1"}>
+                            {app.type}
+                          </Badge>
+                        </TableCell>
+
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            {app.status === "CERTIFIED" ? (
+                              <Badge className="bg-emerald-600 text-white border-none font-black text-[8px] uppercase px-3 py-1">
+                                <ShieldCheck className="h-3 w-3 mr-1" /> CERTIFIED
+                              </Badge>
+                            ) : (
+                              <Badge className="bg-yellow-500 text-white border-none font-black text-[8px] uppercase px-3 py-1">
+                                <Clock className="h-3 w-3 mr-1" /> TRAINING
+                              </Badge>
+                            )}
+                          </div>
+                        </TableCell>
+
+                        <TableCell className="text-right pr-8">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5 transition-all">
+                                <MoreHorizontal className="h-5 w-5 text-slate-500" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-56 bg-[#0b0e14] border-white/10 text-white rounded-2xl p-2 shadow-2xl">
+                              <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-500 px-3 py-3">Visitor Protocol</DropdownMenuLabel>
+                              <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
+                                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Verify Pass
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator className="bg-white/5 mx-2" />
+                              <DropdownMenuItem onClick={() => handleDelete(app.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3">
+                                <Trash2 className="h-4 w-4" /> Terminate Log
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
