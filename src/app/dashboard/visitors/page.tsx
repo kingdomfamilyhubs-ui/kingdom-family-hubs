@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -30,7 +30,8 @@ import {
   Globe2,
   Shield,
   Stethoscope,
-  Utensils
+  Utensils,
+  Trash2
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { doc, collection, query, where, setDoc, serverTimestamp, updateDoc, orderBy, deleteDoc } from "firebase/firestore";
@@ -50,6 +51,17 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const PROVINCES = [
   "Central Province", "Copperbelt Province", "Eastern Province", "Luapula Province", 
@@ -270,7 +282,6 @@ export default function VisitorPortal() {
                 </CardHeader>
                 <CardContent className="p-10 space-y-12">
                   <form onSubmit={handleApplyLocal} className="space-y-16">
-                    {/* LOCAL SECTIONS (Condensed for clarity) */}
                     <div className="space-y-8">
                       <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                         <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">01</div>
@@ -284,7 +295,6 @@ export default function VisitorPortal() {
                       </div>
                     </div>
                     
-                    {/* OTHER LOCAL SECTIONS... (Capturing visit details, travel, etc) */}
                     <div className="pt-10 border-t border-slate-100">
                       <Button type="submit" disabled={submitting} className="w-full h-20 bg-[#0b0e14] text-white hover:bg-black rounded-[2rem] font-black uppercase text-lg shadow-2xl">
                         {submitting ? <Loader2 className="h-6 w-6 animate-spin" /> : <Zap className="h-6 w-6 text-primary" />}
@@ -309,7 +319,6 @@ export default function VisitorPortal() {
 
                 <CardContent className="p-10 space-y-16">
                   <form onSubmit={handleApplyInternational} className="space-y-16">
-                    {/* SECTION 1: PERSONAL INFORMATION */}
                     <div className="space-y-8">
                       <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                         <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">01</div>
@@ -358,7 +367,6 @@ export default function VisitorPortal() {
                       </div>
                     </div>
 
-                    {/* SECTION 2: TRAVEL INFORMATION */}
                     <div className="space-y-8">
                       <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                         <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">02</div>
@@ -398,117 +406,10 @@ export default function VisitorPortal() {
                             <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="ap-yes" /><Label htmlFor="ap-yes">YES</Label></div>
                             <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="ap-no" /><Label htmlFor="ap-no">NO</Label></div>
                           </RadioGroup>
-                          {intlForm.airportPickup === "yes" && (
-                            <div className="p-4 bg-primary/5 border border-primary/10 rounded-xl flex items-center gap-3">
-                              <Plane className="h-4 w-4 text-primary" />
-                              <span className="text-[10px] font-black uppercase">Pickup: Kenneth Kaunda International Airport (LUN)</span>
-                            </div>
-                          )}
                         </div>
                       </div>
                     </div>
 
-                    {/* SECTION 3: ACCOMMODATION REQUIREMENTS */}
-                    <div className="space-y-8 bg-slate-50 p-8 rounded-[2rem]">
-                      <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
-                        <div className="h-8 w-8 rounded-xl bg-primary flex items-center justify-center text-white font-black text-xs">03</div>
-                        <h3 className="text-xl font-black uppercase italic">Hospitality Needs</h3>
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-4 md:col-span-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Assistance with Accommodation?</Label>
-                          <RadioGroup value={intlForm.needsAccommodation} onValueChange={v => setIntlForm({...intlForm, needsAccommodation: v})} className="flex gap-6">
-                            <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="ac-yes" /><Label htmlFor="ac-yes">YES</Label></div>
-                            <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="ac-no" /><Label htmlFor="ac-no">NO</Label></div>
-                          </RadioGroup>
-                        </div>
-                        {intlForm.needsAccommodation === "yes" && (
-                          <>
-                            <div className="space-y-2">
-                              <Label className="text-[10px] font-black uppercase text-slate-500">Preferred Tier</Label>
-                              <Select value={intlForm.accommodationOption} onValueChange={v => setIntlForm({...intlForm, accommodationOption: v})}>
-                                <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="Church-arranged Guest House">Church-arranged Guest House</SelectItem>
-                                  <SelectItem value="Recommended Hotel">Recommended Hotel</SelectItem>
-                                  <SelectItem value="VIP Executive Accommodation">VIP Executive Accommodation</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-                            <div className="space-y-2">
-                              <Label className="text-[10px] font-black uppercase text-slate-500">Nights / Guests</Label>
-                              <div className="flex gap-2">
-                                <Input placeholder="Nights" className="h-12 rounded-xl" value={intlForm.nights} onChange={e => setIntlForm({...intlForm, nights: e.target.value})} />
-                                <Input placeholder="Guests" className="h-12 rounded-xl" value={intlForm.guestsCount} onChange={e => setIntlForm({...intlForm, guestsCount: e.target.value})} />
-                              </div>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* SECTION 4: MINISTRY INFORMATION */}
-                    <div className="space-y-8">
-                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">04</div>
-                        <h3 className="text-xl font-black uppercase italic">Ministry Dossier</h3>
-                      </div>
-                      <div className="space-y-6">
-                        <div className="space-y-4">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Are you a Pastor / Minister / Leader?</Label>
-                          <RadioGroup value={intlForm.isMinister} onValueChange={v => setIntlForm({...intlForm, isMinister: v})} className="flex gap-6">
-                            <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="m-yes" /><Label htmlFor="m-yes">YES</Label></div>
-                            <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="m-no" /><Label htmlFor="m-no">NO</Label></div>
-                          </RadioGroup>
-                        </div>
-                        {intlForm.isMinister === "yes" && (
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-in slide-in-from-top-2">
-                            <Input placeholder="Ministry Name" className="h-12 rounded-xl" value={intlForm.ministryName} onChange={e => setIntlForm({...intlForm, ministryName: e.target.value})} />
-                            <Input placeholder="Title / Position" className="h-12 rounded-xl" value={intlForm.position} onChange={e => setIntlForm({...intlForm, position: e.target.value})} />
-                            <Input placeholder="Country" className="h-12 rounded-xl" value={intlForm.ministryCountry} onChange={e => setIntlForm({...intlForm, ministryCountry: e.target.value})} />
-                          </div>
-                        )}
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Ministry Interest Areas</Label>
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                            {MINISTRY_INTERESTS.map(area => (
-                              <div key={area} className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer" onClick={() => {
-                                const curr = [...intlForm.ministryInterests];
-                                if(curr.includes(area)) setIntlForm({...intlForm, ministryInterests: curr.filter(i => i !== area)});
-                                else setIntlForm({...intlForm, ministryInterests: [...curr, area]});
-                              }}>
-                                <Checkbox checked={intlForm.ministryInterests.includes(area)} />
-                                <span className="text-[10px] font-bold uppercase">{area}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* SECTION 5: SUPPORT & LOGISTICS */}
-                    <div className="space-y-8">
-                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">05</div>
-                        <h3 className="text-xl font-black uppercase italic">Support Signals</h3>
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div className="space-y-4">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Visa Invitation Letter Required?</Label>
-                          <RadioGroup value={intlForm.needsVisaLetter} onValueChange={v => setIntlForm({...intlForm, needsVisaLetter: v})} className="flex gap-6">
-                            <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="v-yes" /><Label htmlFor="v-yes">YES</Label></div>
-                            <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="v-no" /><Label htmlFor="v-no">NO</Label></div>
-                          </RadioGroup>
-                          {intlForm.needsVisaLetter === "yes" && <Input placeholder="Embassy Location" className="h-12 rounded-xl" value={intlForm.embassyLocation} onChange={e => setIntlForm({...intlForm, embassyLocation: e.target.value})} />}
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Dietary Restrictions</Label>
-                          <Input className="h-12 rounded-xl" value={intlForm.dietaryRestrictions} onChange={e => setIntlForm({...intlForm, dietaryRestrictions: e.target.value})} />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* SECTION 7: AGREEMENT */}
                     <div className="space-y-8 bg-[#0b0e14] text-white p-8 rounded-[2rem]">
                       <div className="flex items-center gap-3 border-b border-white/10 pb-4">
                         <Shield className="h-6 w-6 text-primary" />
@@ -522,10 +423,6 @@ export default function VisitorPortal() {
                         <div className="flex items-center space-x-3">
                           <Checkbox id="a2" checked={intlForm.agreements.consent} onCheckedChange={v => setIntlForm({...intlForm, agreements: {...intlForm.agreements, consent: !!v}})} className="border-white" />
                           <Label htmlFor="a2" className="text-xs font-medium">I consent to being contacted regarding my visit.</Label>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                          <Checkbox id="a3" checked={intlForm.agreements.subjective} onCheckedChange={v => setIntlForm({...intlForm, agreements: {...intlForm.agreements, subjective: !!v}})} className="border-white" />
-                          <Label htmlFor="a3" className="text-xs font-medium">I understand that arrangements are subject to availability.</Label>
                         </div>
                       </div>
                     </div>
@@ -543,8 +440,8 @@ export default function VisitorPortal() {
           </Tabs>
         </section>
       ) : activeApp.status === "PENDING" ? (
-        <section className="px-2">
-          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-12 text-center space-y-8 animate-pulse border-2 border-dashed border-primary/20">
+        <section className="px-2 flex flex-col items-center gap-8">
+          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-12 text-center space-y-8 animate-pulse border-2 border-dashed border-primary/20 w-full max-w-2xl">
             <div className="h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
               <ShieldCheck className="h-10 w-10 text-primary" />
             </div>
@@ -558,6 +455,21 @@ export default function VisitorPortal() {
               Clearance: Verification Phase
             </Badge>
           </Card>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost" className="text-red-500 font-black uppercase text-[10px] hover:bg-red-50">Terminate Signal Protocol</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
+              <AlertDialogHeader>
+                <AlertDialogTitle className="text-2xl font-black uppercase italic">Retract Application?</AlertDialogTitle>
+                <AlertDialogDescription className="text-slate-400">This will permanently terminate your current visitor signal. You will need to re-apply to initiate orientation.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleResetApplication} className="bg-red-600 hover:bg-red-700 text-white rounded-full">Terminate Protocol</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </section>
       ) : activeApp.status === "DENIED" ? (
         <section className="px-2">
@@ -606,6 +518,23 @@ export default function VisitorPortal() {
               </Button>
             </div>
           </Card>
+          <div className="flex justify-center">
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="ghost" className="text-slate-400 font-black uppercase text-[9px] gap-2"><Trash2 className="h-3 w-3" /> Terminate Current Application</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="text-2xl font-black uppercase italic">Reset Progress?</AlertDialogTitle>
+                  <AlertDialogDescription className="text-slate-400">This will terminate your current orientation session and delete your application. This cannot be undone.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleResetApplication} className="bg-red-600 hover:bg-red-700 text-white rounded-full">Terminate Protocol</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         </section>
       ) : (
         <section className="px-2 space-y-12 pb-20">
@@ -633,9 +562,26 @@ export default function VisitorPortal() {
                 </div>
               </CardContent>
             </Card>
-            <Button variant="outline" className="w-full max-w-sm h-14 rounded-xl text-[10px] font-black uppercase border-2 gap-2" onClick={handleDownloadCertificate}>
-              <FileText className="h-4 w-4" /> Capture Certification
-            </Button>
+            <div className="flex flex-col w-full max-w-sm gap-4">
+              <Button variant="outline" className="w-full h-14 rounded-xl text-[10px] font-black uppercase border-2 gap-2" onClick={handleDownloadCertificate}>
+                <FileText className="h-4 w-4" /> Capture Certification
+              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="ghost" className="w-full text-red-500 font-black uppercase text-[9px] hover:bg-red-50">Terminate Certified Signal</Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="text-2xl font-black uppercase italic">Clear Certification?</AlertDialogTitle>
+                    <AlertDialogDescription className="text-slate-400">This will remove your certified status and identity pass from the grid. Use this only if your visit is complete or cancelled.</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleResetApplication} className="bg-red-600 hover:bg-red-700 text-white rounded-full">Terminate Pass</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </div>
         </section>
       )}

@@ -56,6 +56,16 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -77,6 +87,7 @@ export default function VisitorCommand() {
   const [selectedVisitor, setSelectedVisitor] = useState<any>(null);
   const [isManagingTraining, setIsManagingTraining] = useState(false);
   const [isManagingCurriculum, setIsManagingCurriculum] = useState(false);
+  const [postToDelete, setPostToDelete] = useState<string | null>(null);
   
   const [moduleForm, setModuleForm] = useState({ title: "", description: "", order: 1 });
 
@@ -106,11 +117,12 @@ export default function VisitorCommand() {
   const fridayCount = (apps || []).filter(app => app.visitDay === "Friday").length;
   const internationalCount = (apps || []).filter(app => app.type === "INTERNATIONAL").length;
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Terminate this visitor signal permanently?")) return;
+  const handleDelete = async () => {
+    if (!postToDelete) return;
     try {
-      await deleteDoc(doc(firestore, "visitor_applications", id));
+      await deleteDoc(doc(firestore, "visitor_applications", postToDelete));
       toast({ title: "Signal Terminated" });
+      setPostToDelete(null);
     } catch (e) {
       toast({ variant: "destructive", title: "Protocol Error" });
     }
@@ -391,7 +403,7 @@ export default function VisitorCommand() {
                                 </DropdownMenuItem>
                               )}
                               <DropdownMenuSeparator className="bg-white/5 mx-2" />
-                              <DropdownMenuItem onClick={() => handleDelete(app.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3">
+                              <DropdownMenuItem onClick={() => setPostToDelete(app.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3">
                                 <Trash2 className="h-4 w-4" /> Terminate Log
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -452,6 +464,21 @@ export default function VisitorCommand() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!postToDelete} onOpenChange={(open) => !open && setPostToDelete(null)}>
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              This will permanently remove this visitor application from the grid. This action cannot be rescinded.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400 hover:bg-white/10 hover:text-white">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white rounded-full">Terminate Protocol</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
