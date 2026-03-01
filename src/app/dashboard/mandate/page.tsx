@@ -17,10 +17,31 @@ import {
   ChevronRight,
   Sparkles,
   ArrowUpRight,
-  Milestone
+  Milestone,
+  Clock,
+  Calendar,
+  Radio,
+  BookOpen,
+  Sword,
+  Home
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const DAILY_PROGRAMS = [
+  { time: "05:00 AM", title: "Strategic Prayer Signal", type: "PRAYER", icon: Flame, description: "Global intercession to saturate the grid." },
+  { time: "08:00 AM", title: "Intelligence Briefing", type: "TRAINING", icon: BookOpen, description: "Daily Academy protocols and word impartation." },
+  { time: "12:00 PM", title: "Mid-Day Decree", type: "MANDATE", icon: Zap, description: "Prophetic declarations for territorial dominance." },
+  { time: "07:00 PM", title: "Family Altar Protocol", type: "HUB", icon: Home, description: "Localized hub prayer and family oversight." }
+];
+
+const WEEKLY_PROGRAMS = [
+  { day: "Monday", title: "Leadership Briefing", focus: "Strategy", icon: Target },
+  { day: "Wednesday", title: "Mid-Week Impartation", focus: "Equipment", icon: Zap },
+  { day: "Friday", title: "Strategic Warfare", focus: "Intercession", icon: Sword },
+  { day: "Sunday", title: "Global Grid Gathering", focus: "Deployment", icon: Globe }
+];
 
 export default function ChurchMandatePage() {
   const router = useRouter();
@@ -56,7 +77,7 @@ export default function ChurchMandatePage() {
           </div>
           <div className="relative z-10 space-y-8">
             <div className="space-y-4">
-              <Badge className="bg-white/20 text-white border-none px-4 py-1.5 font-black text-[10px] uppercase tracking-widest">Global Vision</Badge>
+              <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">Global Vision</Badge>
               <h3 className="text-4xl md:text-8xl font-black uppercase italic leading-[0.85] tracking-tighter break-words">
                 Transforming <br /> <span className="text-accent">Non-Extinct</span> <br /> Into Existence
               </h3>
@@ -66,6 +87,67 @@ export default function ChurchMandatePage() {
             </p>
           </div>
         </Card>
+      </section>
+
+      {/* TACTICAL PROGRAMS: DAILY & WEEKLY */}
+      <section className="px-2 space-y-8">
+        <div className="flex items-center gap-3 px-2">
+          <Calendar className="h-6 w-6 text-primary" />
+          <h3 className="text-3xl font-black uppercase italic text-slate-900">Program Protocols</h3>
+        </div>
+
+        <Tabs defaultValue="daily" className="w-full">
+          <TabsList className="bg-slate-100 p-1.5 rounded-[2rem] h-16 w-full md:w-fit flex mb-8">
+            <TabsTrigger value="daily" className="flex-1 md:w-48 rounded-[1.5rem] font-black uppercase italic text-xs data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
+              Daily Pulse
+            </TabsTrigger>
+            <TabsTrigger value="weekly" className="flex-1 md:w-48 rounded-[1.5rem] font-black uppercase italic text-xs data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
+              Weekly Cycle
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="daily" className="animate-fade-in space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {DAILY_PROGRAMS.map((prog, idx) => (
+                <Card key={idx} className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 group hover:bg-[#0b0e14] hover:text-white transition-all duration-500">
+                  <div className="flex justify-between items-start mb-6">
+                    <div className="h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                      <prog.icon className="h-7 w-7 text-primary" />
+                    </div>
+                    <Badge className="bg-primary/10 text-primary border-none font-black text-[8px] uppercase px-3 py-1 group-hover:bg-primary group-hover:text-white">{prog.type}</Badge>
+                  </div>
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 group-hover:text-primary transition-colors">{prog.time}</span>
+                    <h4 className="text-2xl font-black uppercase italic leading-none group-hover:text-white truncate">{prog.title}</h4>
+                    <p className="text-xs text-slate-500 font-medium italic leading-relaxed group-hover:text-slate-400 break-words">"{prog.description}"</p>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="weekly" className="animate-fade-in space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              {WEEKLY_PROGRAMS.map((prog, idx) => (
+                <Card key={idx} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 shadow-2xl relative overflow-hidden group hover:scale-[1.02] transition-all">
+                  <div className="absolute -right-4 -top-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <prog.icon className="h-32 w-32" />
+                  </div>
+                  <div className="relative z-10 space-y-6">
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-black uppercase text-primary tracking-widest">{prog.day}</span>
+                      <h4 className="text-xl font-black uppercase italic leading-none truncate">{prog.title}</h4>
+                    </div>
+                    <div className="pt-4 border-t border-white/5 flex items-center justify-between">
+                      <span className="text-[8px] font-black uppercase text-slate-500">Target Focus</span>
+                      <Badge className="bg-white/5 text-white border-none font-black text-[7px] uppercase">{prog.focus}</Badge>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
       </section>
 
       {/* MISSION & PURPOSE GRID */}
