@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -23,7 +24,8 @@ import {
   Phone,
   Clock,
   Navigation2,
-  Signal
+  Signal,
+  Wifi
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc } from "firebase/firestore";
@@ -126,7 +128,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
             >
               <div className="relative flex items-center justify-center cursor-pointer">
                 <div className={`h-6 w-6 bg-primary rounded-full animate-ping absolute ${isSelected ? 'opacity-60 scale-150' : 'opacity-20'}`} />
-                <div className={`h-4 w-4 rounded-full relative z-10 border-2 border-white shadow-[0_0_15px_rgba(30,108,49,0.8)] transition-all ${isSelected ? 'bg-white' : 'bg-primary'}`} />
+                <div className={`h-4 w-4 rounded-full relative z-10 border-2 border-white shadow-[0_0_15px_rgba(30,108,49,0.8)] transition-all ${isSelected ? 'bg-white' : 'bg-primary'} ${hub.isLive ? 'shadow-[0_0_20px_#ef4444]' : ''}`} />
               </div>
             </div>
           );
@@ -140,7 +142,12 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
               <button onClick={() => setSelectedHub(null)} className="absolute top-4 right-4 p-2 bg-slate-100 rounded-full hover:bg-slate-200 transition-colors">
                 <Plus className="h-4 w-4 rotate-45" />
               </button>
-              <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black uppercase mb-2">{selectedHub.status}</Badge>
+              <div className="flex items-center gap-2 mb-2">
+                <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black uppercase">{selectedHub.status}</Badge>
+                {selectedHub.isLive && (
+                  <Badge className="bg-red-600 text-white border-none text-[8px] font-black uppercase animate-pulse">LIVE NOW</Badge>
+                )}
+              </div>
               <CardTitle className="text-2xl font-black uppercase italic leading-none truncate pr-8">{selectedHub.name}</CardTitle>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 truncate">{selectedHub.city}, {selectedHub.country}</p>
             </CardHeader>
@@ -254,6 +261,7 @@ export default function HubDirectory() {
       ...newHub,
       membersCount: 1,
       status: "ACTIVE",
+      isLive: false,
       createdAt: serverTimestamp(),
       creatorId: user.uid
     });
@@ -380,9 +388,14 @@ export default function HubDirectory() {
 
               <CardHeader className="flex flex-row items-start justify-between p-8 pb-4 relative z-10">
                 <div className="space-y-2 min-w-0 flex-1">
-                  <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none pr-4 truncate">
-                    {hub.name}
-                  </CardTitle>
+                  <div className="flex items-center gap-2">
+                    <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none pr-4 truncate">
+                      {hub.name}
+                    </CardTitle>
+                    {hub.isLive && (
+                      <Badge className="bg-red-600 text-white border-none text-[7px] font-black uppercase animate-pulse shrink-0">LIVE</Badge>
+                    )}
+                  </div>
                   <div className="flex items-center text-slate-400 font-black text-[8px] tracking-[0.2em] uppercase min-w-0">
                     <MapPin className="h-3 w-3 mr-2 text-primary shrink-0" />
                     <span className="truncate">{hub.city}, {hub.country}</span>
@@ -412,7 +425,7 @@ export default function HubDirectory() {
                   </div>
                   <div className="flex items-center gap-3 text-[9px] font-bold text-slate-400 uppercase min-w-0">
                     <Video className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span className="truncate">Live Visual Signal Ready</span>
+                    <span className={`truncate ${hub.isLive ? 'text-red-500 animate-pulse' : ''}`}>{hub.isLive ? 'Live Visual Signal Active' : 'Live Visual Signal Ready'}</span>
                   </div>
                 </div>
                 
