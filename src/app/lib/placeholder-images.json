@@ -2,46 +2,34 @@
 {
   "placeholderImages": [
     {
-      "id": "community-gathering",
-      "description": "A group of diverse people laughing and talking in a community garden.",
-      "imageUrl": "https://picsum.photos/seed/familyhub1/800/600",
-      "imageHint": "community gathering"
+      "id": "leadership-vision",
+      "description": "A high-altitude view of a sunrise over mountains, representing strategic leadership and vision.",
+      "imageUrl": "https://picsum.photos/seed/leadership77/1200/800",
+      "imageHint": "leadership vision"
     },
     {
-      "id": "online-learning",
-      "description": "A person sitting with a laptop and notebook, engaged in an online course.",
-      "imageUrl": "https://picsum.photos/seed/learninghub2/800/600",
-      "imageHint": "online learning"
+      "id": "strategic-prayer",
+      "description": "Atmospheric light streaming into a quiet space, representing focused intercession.",
+      "imageUrl": "https://picsum.photos/seed/prayer99/1200/800",
+      "imageHint": "strategic prayer"
     },
     {
-      "id": "prayer-hands",
-      "description": "Close-up of hands held together in a gesture of prayer or reflection.",
-      "imageUrl": "https://picsum.photos/seed/prayer3/800/600",
-      "imageHint": "prayer hands"
+      "id": "tactical-training",
+      "description": "A professional blueprint or map layout, representing Academy equipment and instruction.",
+      "imageUrl": "https://picsum.photos/seed/training44/1200/800",
+      "imageHint": "tactical blueprint"
     },
     {
-      "id": "meeting-virtual",
-      "description": "A screen showing multiple people in a video conference call.",
-      "imageUrl": "https://picsum.photos/seed/meeting4/800/600",
-      "imageHint": "video conference"
+      "id": "global-deployment",
+      "description": "A detailed view of a globe with digital coordinates, representing territorial deployment.",
+      "imageUrl": "https://picsum.photos/seed/deploy22/1200/800",
+      "imageHint": "global mission"
     },
     {
-      "id": "family-hub",
-      "description": "A cozy living room setting where a small group of people are meeting.",
-      "imageUrl": "https://picsum.photos/seed/hub5/800/600",
-      "imageHint": "home meeting"
-    },
-    {
-      "id": "avatar-1",
-      "description": "Profile picture of a smiling community member.",
-      "imageUrl": "https://picsum.photos/seed/user1/100/100",
-      "imageHint": "person face"
-    },
-    {
-      "id": "avatar-2",
-      "description": "Profile picture of an administrative coordinator.",
-      "imageUrl": "https://picsum.photos/seed/user2/100/100",
-      "imageHint": "person face"
+      "id": "community-oversight",
+      "description": "Diverse individuals gathered around a table in a high-tech environment.",
+      "imageUrl": "https://picsum.photos/seed/hub88/1200/800",
+      "imageHint": "community oversight"
     }
   ]
 }

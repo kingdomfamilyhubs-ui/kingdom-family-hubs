@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -59,6 +60,19 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
 
 const PHASES = ["RECRUIT", "IDENTIFY", "EQUIP", "DEPLOY"];
 
+/**
+ * Intelligent banner selector for Church Initiatives.
+ */
+function getProgramThematicBanner(phase: string, id: string) {
+  switch (phase) {
+    case "RECRUIT": return `https://picsum.photos/seed/recruit_${id}/1200/800`;
+    case "IDENTIFY": return `https://picsum.photos/seed/identify_${id}/1200/800`;
+    case "EQUIP": return `https://picsum.photos/seed/equip_${id}/1200/800`;
+    case "DEPLOY": return `https://picsum.photos/seed/deploy_${id}/1200/800`;
+    default: return `https://picsum.photos/seed/${id}/1200/800`;
+  }
+}
+
 export default function ChurchPrograms() {
   const router = useRouter();
   const { user } = useUser();
@@ -108,7 +122,7 @@ export default function ChurchPrograms() {
       await setDoc(programRef, {
         ...form,
         id: programId,
-        image: form.image || `https://picsum.photos/seed/${programId}/800/600`,
+        image: form.image || getProgramThematicBanner(form.phase, programId),
         createdAt: selectedProgram ? selectedProgram.createdAt : serverTimestamp(),
         updatedAt: serverTimestamp()
       }, { merge: true });
@@ -285,11 +299,12 @@ export default function ChurchPrograms() {
                   </div>
                 )}
                 
-                <div className="aspect-[4/3] relative overflow-hidden">
+                <div className="aspect-[4/3] relative overflow-hidden bg-slate-950">
                   <img 
-                    src={program.image || `https://picsum.photos/seed/${program.id}/800/600`} 
+                    src={program.image || getProgramThematicBanner(program.phase, program.id)} 
                     alt={program.title} 
-                    className="object-cover w-full h-full opacity-60 group-hover:opacity-100 transition-opacity" 
+                    className="object-cover w-full h-full opacity-50 group-hover:opacity-80 transition-opacity duration-700" 
+                    data-ai-hint="thematic program banner"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
                   <div className="absolute top-6 right-6">

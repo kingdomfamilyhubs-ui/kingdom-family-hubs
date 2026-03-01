@@ -15,7 +15,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 /**
  * Tactical preview component for displaying lessons directly on course cards.
- * Optimized for high-fidelity mobile scrolling.
  */
 function ModuleProtocolPreview({ courseId, firestore }: { courseId: string, firestore: any }) {
   const lessonsQuery = useMemoFirebase(() => 
@@ -55,6 +54,22 @@ function ModuleProtocolPreview({ courseId, firestore }: { courseId: string, fire
       </ScrollArea>
     </div>
   );
+}
+
+/**
+ * Intelligent image selector for professional thematic alignment.
+ */
+function getThematicBanner(title: string, id: string) {
+  const t = title.toLowerCase();
+  if (t.includes("leadership") || t.includes("oversight") || t.includes("governance")) 
+    return `https://picsum.photos/seed/lead_${id}/1200/800`;
+  if (t.includes("prayer") || t.includes("intercession") || t.includes("warfare")) 
+    return `https://picsum.photos/seed/prayer_${id}/1200/800`;
+  if (t.includes("foundation") || t.includes("protocol") || t.includes("basic")) 
+    return `https://picsum.photos/seed/training_${id}/1200/800`;
+  if (t.includes("deploy") || t.includes("mission") || t.includes("global")) 
+    return `https://picsum.photos/seed/deploy_${id}/1200/800`;
+  return `https://picsum.photos/seed/${id}/1200/800`;
 }
 
 export default function AcademyBrowser() {
@@ -110,18 +125,19 @@ export default function AcademyBrowser() {
                  <Shield className="h-64 w-64" />
               </div>
               
-              <div className="aspect-[16/9] relative overflow-hidden z-10">
+              <div className="aspect-[16/9] relative overflow-hidden z-10 bg-slate-950">
                 <img 
-                  src={course.thumbnailUrl || `https://picsum.photos/seed/${course.id}/800/600`} 
+                  src={course.thumbnailUrl || getThematicBanner(course.title, course.id)} 
                   alt={course.title}
-                  className="object-cover w-full h-full opacity-80 group-hover:opacity-100 transition-opacity"
+                  className="object-cover w-full h-full opacity-60 group-hover:opacity-90 transition-opacity duration-700"
+                  data-ai-hint="thematic academy banner"
                 />
                 <div className="absolute top-4 right-4">
                   <Badge className="bg-primary text-white border-none px-3 py-1 font-black text-[8px] uppercase">
                     {course.level || "TIER 1"}
                   </Badge>
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/20 to-transparent" />
               </div>
 
               <CardHeader className="p-8 pb-2 relative z-10">
@@ -132,7 +148,6 @@ export default function AcademyBrowser() {
               </CardHeader>
 
               <CardContent className="px-8 py-0 space-y-4 relative z-10">
-                {/* HIGH-FIDELITY SCROLLABLE PREVIEW */}
                 <ModuleProtocolPreview courseId={course.id} firestore={firestore} />
                 
                 <div className="flex items-center justify-between text-[9px] font-black uppercase text-slate-500 border-t border-white/5 pt-6 pb-6">
