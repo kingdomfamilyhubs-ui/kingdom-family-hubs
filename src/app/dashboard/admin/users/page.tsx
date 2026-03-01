@@ -543,7 +543,7 @@ export default function ChurchRegisterTerminal() {
       </Dialog>
 
       <Dialog open={isViewingDossier} onOpenChange={(val) => { setIsViewingDossier(val); if(!val) resetForm(); }}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-lg shadow-2xl">
           <DialogHeader className="flex flex-col items-center text-center space-y-4">
             <Avatar className="h-32 w-32 rounded-[2.5rem] ring-4 ring-primary/20">
               <AvatarImage src={selectedMember?.photoURL} />
