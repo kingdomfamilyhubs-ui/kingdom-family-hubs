@@ -59,7 +59,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/table";
+} from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
