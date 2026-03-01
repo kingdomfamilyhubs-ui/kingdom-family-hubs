@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +26,11 @@ import {
   AlertCircle,
   Globe2,
   Shield,
-  Trash2
+  Trash2,
+  Printer,
+  ChevronLeft,
+  X,
+  Star
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { doc, collection, query, where, setDoc, serverTimestamp, updateDoc, orderBy, deleteDoc } from "firebase/firestore";
@@ -57,6 +61,133 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+
+/**
+ * High-Fidelity Visitor Certificate Component
+ * Replicates the dark/gold aesthetic from the provided design.
+ */
+function InstitutionalCertificate({ visitor, onClose }: { visitor: any, onClose: () => void }) {
+  const printRef = useRef<HTMLDivElement>(null);
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const formattedDate = visitor.certifiedAt?.toDate 
+    ? visitor.certifiedAt.toDate().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })
+    : new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  return (
+    <div className="fixed inset-0 z-[200] bg-black/90 flex items-center justify-center p-4 md:p-10 animate-fade-in print:p-0 print:bg-white">
+      <div className="absolute top-6 right-6 flex gap-4 print:hidden">
+        <Button onClick={handlePrint} className="bg-white text-black h-12 px-6 rounded-full font-black uppercase text-[10px]">
+          <Printer className="h-4 w-4 mr-2" /> Print Protocol
+        </Button>
+        <Button onClick={onClose} variant="ghost" className="text-white h-12 w-12 rounded-full bg-white/10 p-0">
+          <X className="h-6 w-6" />
+        </Button>
+      </div>
+
+      <div 
+        ref={printRef}
+        className="w-full max-w-5xl aspect-[1.414/1] bg-[#1a1a1a] rounded-lg shadow-2xl relative overflow-hidden border-[12px] border-[#2a2a2a] print:rounded-none print:border-none print:shadow-none"
+      >
+        {/* SWEEPING GOLD GRADIENT SHAPES */}
+        <div className="absolute -left-[10%] -top-[20%] w-[60%] h-[140%] bg-gradient-to-br from-[#d4af37] via-[#f9e27d] to-[#b8860b] rotate-[15deg] opacity-90 blur-[1px]" 
+             style={{ clipPath: 'ellipse(50% 80% at 20% 50%)' }} />
+        <div className="absolute -left-[8%] -top-[15%] w-[55%] h-[130%] bg-[#1a1a1a] rotate-[15deg]" 
+             style={{ clipPath: 'ellipse(50% 80% at 20% 50%)' }} />
+        <div className="absolute -left-[6%] -top-[10%] w-[50%] h-[120%] bg-gradient-to-br from-[#d4af37] via-[#f9e27d] to-[#b8860b] rotate-[15deg] opacity-40" 
+             style={{ clipPath: 'ellipse(50% 80% at 20% 50%)' }} />
+
+        <div className="absolute -right-[5%] top-0 w-[30%] h-[40%] bg-gradient-to-bl from-[#d4af37] via-[#f9e27d] to-[#b8860b] opacity-80" 
+             style={{ clipPath: 'polygon(100% 0, 0 0, 100% 100%)' }} />
+        <div className="absolute -right-[4%] top-0 w-[28%] h-[38%] bg-[#1a1a1a]" 
+             style={{ clipPath: 'polygon(100% 0, 0 0, 100% 100%)' }} />
+
+        {/* GOLD BORDER FRAME */}
+        <div className="absolute inset-8 border border-[#d4af37]/40 pointer-events-none" />
+
+        {/* CONTENT SECTOR */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-20 py-12 z-10">
+          <div className="space-y-1 mb-8">
+            <h1 className="text-5xl md:text-7xl font-black text-white uppercase tracking-tighter leading-none italic">
+              Certificate
+            </h1>
+            <h2 className="text-xl md:text-2xl font-bold text-[#d4af37] uppercase tracking-[0.4em] border-t border-[#d4af37]/30 pt-2">
+              Of Certification
+            </h2>
+          </div>
+
+          <div className="space-y-10 w-full">
+            <p className="text-[#d4af37] font-black uppercase tracking-[0.3em] text-[10px] md:text-xs">
+              Proudly Presented To
+            </p>
+            
+            <h3 className="text-5xl md:text-7xl font-serif italic text-white drop-shadow-md py-4 border-b-2 border-[#d4af37]/20 max-w-2xl mx-auto truncate">
+              {visitor.fullName}
+            </h3>
+
+            <div className="max-w-xl mx-auto space-y-6">
+              <p className="text-slate-400 text-xs md:text-sm leading-relaxed font-medium italic">
+                In recognition of successful completion of the Institutional Orientation Protocol. 
+                This citizen is now verified as a Certified Visitor for the 2026 Global Mandate cycle at 
+                Growing In Faith Global Church, Lusaka Sector.
+              </p>
+            </div>
+          </div>
+
+          {/* BOTTOM SECTOR: SEAL & SIGNATURE */}
+          <div className="absolute bottom-16 left-16 right-16 flex items-end justify-between">
+            {/* BEST AWARD SEAL */}
+            <div className="relative group">
+              <div className="h-32 w-32 rounded-full bg-gradient-to-br from-[#d4af37] via-[#f9e27d] to-[#b8860b] p-1 shadow-2xl">
+                <div className="h-full w-full rounded-full bg-[#1a1a1a] flex flex-col items-center justify-center border-4 border-[#d4af37]/30 relative">
+                  <div className="flex gap-0.5 mb-1">
+                    {[...Array(5)].map((_, i) => <Star key={i} className="h-2 w-2 fill-[#d4af37] text-[#d4af37]" />)}
+                  </div>
+                  <span className="text-[10px] font-black text-[#d4af37] uppercase leading-none">Best</span>
+                  <span className="text-[10px] font-black text-white uppercase leading-none">Award</span>
+                  <div className="flex gap-0.5 mt-1">
+                    {[...Array(5)].map((_, i) => <Star key={i} className="h-2 w-2 fill-[#d4af37] text-[#d4af37]" />)}
+                  </div>
+                  {/* Decorative Wreath (CSS) */}
+                  <div className="absolute inset-0 rounded-full border-t-2 border-[#d4af37]/20 border-l-2 rotate-45" />
+                </div>
+              </div>
+            </div>
+
+            <div className="text-right space-y-4">
+              <div className="space-y-1">
+                <div className="w-48 h-px bg-[#d4af37]/40 mb-2 ml-auto" />
+                <p className="text-[#d4af37] font-black uppercase text-[8px] tracking-widest">Authorized Signature</p>
+                <p className="text-white font-black italic text-[10px] uppercase">High Command • GIFGC</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-slate-500 font-bold uppercase text-[7px] tracking-widest">Verification ID: {visitor.id}</p>
+                <p className="text-slate-500 font-bold uppercase text-[7px] tracking-widest">Issue Date: {formattedDate}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* WATERMARK */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.02] pointer-events-none">
+          <Shield className="h-[600px] w-[600px] text-white" />
+        </div>
+      </div>
+
+      <style jsx global>{`
+        @media print {
+          body * { visibility: hidden; }
+          .print-area, .print-area * { visibility: visible; }
+          .print-area { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+        }
+      `}</style>
+    </div>
+  );
+}
 
 const PROVINCES = [
   "Central Province", "Copperbelt Province", "Eastern Province", "Luapula Province", 
@@ -77,22 +208,13 @@ const INTEREST_AREAS = [
   { id: "prayer", label: "Prayer Team" }
 ];
 
-const MINISTRY_INTERESTS = [
-  "Leadership Development",
-  "Deliverance Ministry",
-  "Prophetic Ministry",
-  "Family & Marriage",
-  "Youth Ministry",
-  "Media / Broadcasting",
-  "Other"
-];
-
 export default function VisitorPortal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [submitting, setSubmitting] = useState(false);
   const [visitorType, setVisitorType] = useState<"LOCAL" | "INTERNATIONAL">("LOCAL");
+  const [showCertificate, setShowCertificate] = useState(false);
   
   const [localForm, setLocalForm] = useState({
     fullName: "", gender: "male", dob: "", maritalStatus: "single", otherMaritalStatus: "",
@@ -152,7 +274,8 @@ export default function VisitorPortal() {
         status: "PENDING",
         trainingProgress: 0,
         createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
+        updatedAt: serverTimestamp(),
+        visitDay: new Date(localForm.visitDate).toLocaleDateString('en-US', { weekday: 'long' })
       });
       toast({ title: "Local Dossier Dispatched" });
     } catch (e) {
@@ -180,7 +303,8 @@ export default function VisitorPortal() {
         status: "PENDING",
         trainingProgress: 0,
         createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
+        updatedAt: serverTimestamp(),
+        visitDay: new Date(intlForm.arrivalDate).toLocaleDateString('en-US', { weekday: 'long' })
       });
       toast({ title: "International Protocol Active" });
     } catch (e) {
@@ -213,18 +337,6 @@ export default function VisitorPortal() {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const handleDownloadCertificate = () => {
-    if (!activeApp) return;
-    const content = `GROWING IN FAITH GLOBAL CHURCH\nCERTIFIED VISITOR DOSSIER\n\nNAME: ${activeApp.fullName}\nID: ${activeApp.id}\nTYPE: ${activeApp.type}\nVERIFIED: ${new Date().toLocaleDateString()}\n\nInstitutional Authorization granted for 2026 Mandate Cycle.`;
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `GIFGC-CERT-${activeApp.id}.txt`;
-    link.click();
-    toast({ title: "Dossier Captured" });
   };
 
   const handleResetApplication = async () => {
@@ -262,6 +374,10 @@ export default function VisitorPortal() {
         </p>
       </header>
 
+      {showCertificate && activeApp && (
+        <InstitutionalCertificate visitor={activeApp} onClose={() => setShowCertificate(false)} />
+      )}
+
       {!activeApp ? (
         <section className="px-2 pb-20 space-y-8">
           <Tabs value={visitorType} onValueChange={(v: any) => setVisitorType(v)} className="w-full">
@@ -278,7 +394,6 @@ export default function VisitorPortal() {
                 </CardHeader>
                 <CardContent className="p-10 space-y-16">
                   <form onSubmit={handleApplyLocal} className="space-y-16">
-                    {/* Form Sections (Identity, Location, Visit, Support, Spiritual, Connection) */}
                     <div className="space-y-8">
                       <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                         <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">01</div>
@@ -347,7 +462,7 @@ export default function VisitorPortal() {
                       </div>
                     </div>
 
-                    <Button type="submit" disabled={submitting} className="w-full h-16 md:h-20 bg-[#0b0e14] text-white hover:bg-black rounded-[2rem] font-black uppercase text-sm md:text-lg shadow-2xl px-4 py-2">
+                    <Button type="submit" disabled={submitting} className="w-full h-16 bg-[#0b0e14] text-white hover:bg-black rounded-[2rem] font-black uppercase text-sm shadow-2xl px-4 py-2">
                       {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Zap className="h-5 w-5 text-primary mr-2" />}
                       <span className="truncate">Dispatch Dossier</span>
                     </Button>
@@ -368,7 +483,6 @@ export default function VisitorPortal() {
 
                 <CardContent className="p-10 space-y-16">
                   <form onSubmit={handleApplyInternational} className="space-y-16">
-                    {/* International Form Sections */}
                     <div className="space-y-8">
                       <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                         <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">01</div>
@@ -394,7 +508,7 @@ export default function VisitorPortal() {
                       </div>
                     </div>
 
-                    <Button type="submit" disabled={submitting} className="w-full h-16 md:h-24 bg-primary text-white hover:bg-black rounded-[2rem] font-black uppercase text-sm md:text-xl shadow-2xl px-4">
+                    <Button type="submit" disabled={submitting} className="w-full h-16 bg-primary text-white hover:bg-black rounded-[2rem] font-black uppercase text-sm shadow-2xl px-4">
                       {submitting ? <Loader2 className="h-6 w-6 animate-spin mr-2" /> : <Globe2 className="h-6 w-6 text-white mr-2" />}
                       <span className="truncate">Dispatch Registration</span>
                     </Button>
@@ -411,7 +525,7 @@ export default function VisitorPortal() {
               <ShieldCheck className="h-10 w-10 text-primary" />
             </div>
             <div className="space-y-3">
-              <h3 className="text-2xl md:text-3xl font-black uppercase italic text-slate-900">Vetting Signal Active</h3>
+              <h3 className="text-2xl font-black uppercase italic text-slate-900">Vetting Signal Active</h3>
               <p className="text-slate-500 text-sm font-medium italic max-w-md mx-auto">
                 "High Command is currently vetting your {activeApp.type} connection signal. Verification pending."
               </p>
@@ -525,7 +639,11 @@ export default function VisitorPortal() {
               </CardContent>
             </Card>
             <div className="flex flex-col w-full max-w-sm gap-4">
-              <Button variant="outline" className="w-full h-14 rounded-xl text-[10px] font-black uppercase border-2 gap-2 tracking-tight" onClick={handleDownloadCertificate}>
+              <Button 
+                variant="outline" 
+                className="w-full h-14 rounded-xl text-[10px] font-black uppercase border-2 gap-2 tracking-tight" 
+                onClick={() => setShowCertificate(true)}
+              >
                 <FileText className="h-4 w-4 shrink-0" /> Capture Dossier
               </Button>
               <AlertDialog>
