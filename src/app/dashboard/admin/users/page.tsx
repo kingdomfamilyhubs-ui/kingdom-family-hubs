@@ -42,7 +42,10 @@ import {
   AlertCircle,
   CalendarCheck,
   Heart,
-  Send
+  Send,
+  Edit3,
+  ExternalLink,
+  Info
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, getDocs, where } from "firebase/firestore";
@@ -104,12 +107,15 @@ export default function ChurchRegisterTerminal() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [isEnrolling, setIsEnrolling] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isViewingDossier, setIsViewingDossier] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<any>(null);
   const [enrollmentLoading, setEnrollmentLoading] = useState(false);
   const [activeView, setActiveTab] = useState("members");
 
   const today = new Date().toISOString().split('T')[0];
 
-  const [newMember, setNewMember] = useState({
+  const [memberForm, setMemberForm] = useState({
     fullName: "",
     email: "",
     phoneNumber: "",
@@ -221,7 +227,7 @@ export default function ChurchRegisterTerminal() {
     try {
       const citizenId = `CIT-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
       await setDoc(doc(firestore, "profiles", citizenId), {
-        ...newMember,
+        ...memberForm,
         id: citizenId,
         status: "Active",
         hubId: "Global Network",
@@ -232,16 +238,75 @@ export default function ChurchRegisterTerminal() {
 
       toast({ title: "Citizen Enrolled" });
       setIsEnrolling(false);
-      setNewMember({
-        fullName: "", email: "", phoneNumber: "", tribe: "All Tribes", roleId: "Member",
-        gender: "Male", city: "", country: "Zambia", spiritualInfo: "",
-        isNewCreation: true, waterBaptized: false, spiritBaptized: false, completedCourses: []
-      });
+      resetForm();
     } catch (err: any) {
       toast({ variant: "destructive", title: "Enrollment Failed" });
     } finally {
       setEnrollmentLoading(false);
     }
+  };
+
+  const handleUpdateMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedMember) return;
+    setEnrollmentLoading(true);
+    try {
+      await updateDoc(doc(firestore, "profiles", selectedMember.id), {
+        ...memberForm,
+        updatedAt: new Date().toISOString()
+      });
+      toast({ title: "Dossier Synchronized" });
+      setIsEditing(false);
+      resetForm();
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Update Failed" });
+    } finally {
+      setEnrollmentLoading(false);
+    }
+  };
+
+  const handleDeleteMember = async (id: string) => {
+    if (!confirm("Are you sure you want to terminate this citizen link? This action cannot be reversed.")) return;
+    try {
+      await deleteDoc(doc(firestore, "profiles", id));
+      toast({ title: "Link Terminated", description: "Citizen record has been purged from the registry." });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Termination Error" });
+    }
+  };
+
+  const resetForm = () => {
+    setMemberForm({
+      fullName: "", email: "", phoneNumber: "", tribe: "All Tribes", roleId: "Member",
+      gender: "Male", city: "", country: "Zambia", spiritualInfo: "",
+      isNewCreation: true, waterBaptized: false, spiritBaptized: false, completedCourses: []
+    });
+    setSelectedMember(null);
+  };
+
+  const openEdit = (member: any) => {
+    setSelectedMember(member);
+    setMemberForm({
+      fullName: member.fullName || "",
+      email: member.email || "",
+      phoneNumber: member.phoneNumber || "",
+      tribe: member.tribe || "All Tribes",
+      roleId: member.roleId || "Member",
+      gender: member.gender || "Male",
+      city: member.city || "",
+      country: member.country || "Zambia",
+      spiritualInfo: member.spiritualInfo || "",
+      isNewCreation: !!member.isNewCreation,
+      waterBaptized: !!member.waterBaptized,
+      spiritBaptized: !!member.spiritBaptized,
+      completedCourses: member.completedCourses || []
+    });
+    setIsEditing(true);
+  };
+
+  const openDossier = (member: any) => {
+    setSelectedMember(member);
+    setIsViewingDossier(true);
   };
 
   const filteredUsers = (profiles || []).filter(p => 
@@ -265,7 +330,7 @@ export default function ChurchRegisterTerminal() {
           </div>
           
           <div className="flex gap-3">
-            <Dialog open={isEnrolling} onOpenChange={setIsEnrolling}>
+            <Dialog open={isEnrolling} onOpenChange={(val) => { setIsEnrolling(val); if(!val) resetForm(); }}>
               <DialogTrigger asChild>
                 <Button className="h-14 px-8 rounded-2xl bg-primary text-white font-black uppercase text-[10px] tracking-widest shadow-2xl transition-all hover:scale-[1.02]">
                   <UserPlus className="h-4 w-4 mr-2" />
@@ -279,16 +344,16 @@ export default function ChurchRegisterTerminal() {
                 </DialogHeader>
                 <form onSubmit={handleEnrollMember} className="space-y-8 pt-8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Full Name</Label><Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newMember.fullName} onChange={(e) => setNewMember({...newMember, fullName: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Signal (Phone)</Label><Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newMember.phoneNumber} onChange={(e) => setNewMember({...newMember, phoneNumber: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Full Name</Label><Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={memberForm.fullName} onChange={(e) => setMemberForm({...memberForm, fullName: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Signal (Phone)</Label><Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={memberForm.phoneNumber} onChange={(e) => setMemberForm({...memberForm, phoneNumber: e.target.value})} /></div>
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Tribe Alignment</Label>
-                      <Select onValueChange={(v) => setNewMember({...newMember, tribe: v})} defaultValue={newMember.tribe}>
+                      <Select onValueChange={(v) => setMemberForm({...memberForm, tribe: v})} defaultValue={memberForm.tribe}>
                         <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Tribe" /></SelectTrigger>
                         <SelectContent className="bg-[#0b0e14] border-white/10 text-white">{TRIBES.map(t => <SelectItem key={t} value={t} className="uppercase font-bold text-[10px]">{t}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Mandate Role</Label>
-                      <Select onValueChange={(v) => setNewMember({...newMember, roleId: v})} defaultValue={newMember.roleId}>
+                      <Select onValueChange={(v) => setMemberForm({...memberForm, roleId: v})} defaultValue={memberForm.roleId}>
                         <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Role" /></SelectTrigger>
                         <SelectContent className="bg-[#0b0e14] border-white/10 text-white">{ROLES.map(r => <SelectItem key={r.id} value={r.id} className="uppercase font-bold text-[10px]">{r.label}</SelectItem>)}</SelectContent>
                       </Select>
@@ -299,15 +364,15 @@ export default function ChurchRegisterTerminal() {
                     <h4 className="text-xs font-black uppercase italic text-primary">Spiritual Maturity</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="flex items-center space-x-2">
-                        <Checkbox id="nc" checked={newMember.isNewCreation} onCheckedChange={(v) => setNewMember({...newMember, isNewCreation: !!v})} className="border-white" />
+                        <Checkbox id="nc" checked={memberForm.isNewCreation} onCheckedChange={(v) => setMemberForm({...memberForm, isNewCreation: !!v})} className="border-white" />
                         <Label htmlFor="nc" className="text-[10px] font-bold uppercase">New Creation</Label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Checkbox id="wb" checked={newMember.waterBaptized} onCheckedChange={(v) => setNewMember({...newMember, waterBaptized: !!v})} className="border-white" />
+                        <Checkbox id="wb" checked={memberForm.waterBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, waterBaptized: !!v})} className="border-white" />
                         <Label htmlFor="wb" className="text-[10px] font-bold uppercase">Water Baptized</Label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Checkbox id="sb" checked={newMember.spiritBaptized} onCheckedChange={(v) => setNewMember({...newMember, spiritBaptized: !!v})} className="border-white" />
+                        <Checkbox id="sb" checked={memberForm.spiritBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, spiritBaptized: !!v})} className="border-white" />
                         <Label htmlFor="sb" className="text-[10px] font-bold uppercase">Spirit Baptized</Label>
                       </div>
                     </div>
@@ -373,13 +438,13 @@ export default function ChurchRegisterTerminal() {
                       return (
                         <TableRow key={profile.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
                           <TableCell className="py-5 pl-8">
-                            <div className="flex items-center gap-4 min-w-0">
-                              <Avatar className="h-12 w-12 ring-2 ring-primary/5 shadow-sm shrink-0">
+                            <div className="flex items-center gap-4 min-w-0 cursor-pointer group" onClick={() => openDossier(profile)}>
+                              <Avatar className="h-12 w-12 ring-2 ring-primary/5 shadow-sm shrink-0 group-hover:ring-primary/20 transition-all">
                                 <AvatarImage src={profile.photoURL} className="object-cover" />
                                 <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0] || 'C'}</AvatarFallback>
                               </Avatar>
                               <div className="flex flex-col min-w-0">
-                                <span className="font-black uppercase italic text-sm text-slate-900 truncate">{profile.fullName}</span>
+                                <span className="font-black uppercase italic text-sm text-slate-900 truncate group-hover:text-primary transition-colors">{profile.fullName}</span>
                                 <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest truncate">{profile.tribe} Sector</span>
                               </div>
                             </div>
@@ -439,11 +504,17 @@ export default function ChurchRegisterTerminal() {
                               <DropdownMenuContent align="end" className="w-64 rounded-2xl p-2 shadow-2xl border-slate-100 bg-white">
                                 <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 py-3">Register Protocol</DropdownMenuLabel>
                                 
+                                <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer" onClick={() => openEdit(profile)}>
+                                  <Edit3 className="h-4 w-4 text-primary" /> Manage Dossier
+                                </DropdownMenuItem>
+
                                 {!isPresent && (
                                   <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer text-red-600" onClick={() => dispatchFollowUp(profile)}>
                                     <Send className="h-4 w-4" /> Dispatch Follow-up Signal
                                   </DropdownMenuItem>
                                 )}
+
+                                <DropdownMenuSeparator className="bg-slate-50 mx-2" />
 
                                 <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer" onClick={() => updateDoc(doc(firestore, "profiles", profile.id), { waterBaptized: !profile.waterBaptized })}>
                                   <Droplets className="h-4 w-4 text-blue-500" /> Toggle Water Baptism
@@ -455,7 +526,7 @@ export default function ChurchRegisterTerminal() {
                                   <Heart className="h-4 w-4 text-red-500" /> Toggle New Creation
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator className="bg-slate-50 mx-2" />
-                                <DropdownMenuItem className="text-destructive rounded-xl h-11 font-bold text-xs cursor-pointer gap-3" onClick={() => deleteDoc(doc(firestore, "profiles", profile.id))}>
+                                <DropdownMenuItem className="text-destructive rounded-xl h-11 font-bold text-xs cursor-pointer gap-3" onClick={() => handleDeleteMember(profile.id)}>
                                   <Trash2 className="h-4 w-4" /> Terminate Link
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
@@ -471,6 +542,135 @@ export default function ChurchRegisterTerminal() {
           </ScrollArea>
         )}
       </div>
+
+      {/* EDITING / MANAGEMENT DIALOG */}
+      <Dialog open={isEditing} onOpenChange={(val) => { setIsEditing(val); if(!val) resetForm(); }}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+          <DialogHeader>
+            <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2 tracking-widest">
+              <Edit3 className="h-4 w-4" /> Dossier Management
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic">Edit Citizen Coordinates</DialogTitle>
+            <DialogDescription className="text-slate-400">Modify identity and spiritual maturity for {selectedMember?.fullName}.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleUpdateMember} className="space-y-8 pt-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Full Name</Label><Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={memberForm.fullName} onChange={(e) => setMemberForm({...memberForm, fullName: e.target.value})} /></div>
+              <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Email Link</Label><Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={memberForm.email} onChange={(e) => setMemberForm({...memberForm, email: e.target.value})} /></div>
+              <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Tribe Alignment</Label>
+                <Select onValueChange={(v) => setMemberForm({...memberForm, tribe: v})} value={memberForm.tribe}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Tribe" /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] border-white/10 text-white">{TRIBES.map(t => <SelectItem key={t} value={t} className="uppercase font-bold text-[10px]">{t}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Mandate Role</Label>
+                <Select onValueChange={(v) => setMemberForm({...memberForm, roleId: v})} value={memberForm.roleId}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Role" /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] border-white/10 text-white">{ROLES.map(r => <SelectItem key={r.id} value={r.id} className="uppercase font-bold text-[10px]">{r.label}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500">Spiritual Intelligence</Label>
+              <Textarea className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" value={memberForm.spiritualInfo} onChange={(e) => setMemberForm({...memberForm, spiritualInfo: e.target.value})} />
+            </div>
+
+            <div className="space-y-4 bg-white/5 p-6 rounded-3xl border border-white/5">
+              <h4 className="text-xs font-black uppercase italic text-primary">Maturity Protocols</h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="edit-nc" checked={memberForm.isNewCreation} onCheckedChange={(v) => setMemberForm({...memberForm, isNewCreation: !!v})} className="border-white" />
+                  <Label htmlFor="edit-nc" className="text-[10px] font-bold uppercase">New Creation</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="edit-wb" checked={memberForm.waterBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, waterBaptized: !!v})} className="border-white" />
+                  <Label htmlFor="edit-wb" className="text-[10px] font-bold uppercase">Water Baptized</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="edit-sb" checked={memberForm.spiritBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, spiritBaptized: !!v})} className="border-white" />
+                  <Label htmlFor="edit-sb" className="text-[10px] font-bold uppercase">Spirit Baptized</Label>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-4">
+              <Button type="button" variant="ghost" className="flex-1 h-14 rounded-full font-black uppercase text-slate-500" onClick={() => setIsEditing(false)}>Cancel</Button>
+              <Button type="submit" disabled={enrollmentLoading} className="flex-[2] h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                {enrollmentLoading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <CheckCircle2 className="h-5 w-5 mr-2" />}
+                Sync Dossier
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* DETAIL DOSSIER VIEW */}
+      <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-lg overflow-hidden shadow-2xl">
+          <div className="relative h-48 bg-gradient-to-br from-primary to-emerald-900">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none">
+              <Shield className="h-64 w-64" />
+            </div>
+            <Button variant="ghost" size="icon" className="absolute top-4 right-4 text-white/40 hover:text-white" onClick={() => setIsViewingDossier(false)}>
+              <Signal className="h-5 w-5 rotate-45" />
+            </Button>
+          </div>
+          
+          <div className="px-10 pb-10 -mt-16 relative z-10 space-y-8">
+            <div className="flex flex-col items-center text-center space-y-4">
+              <Avatar className="h-32 w-32 rounded-[2.5rem] ring-8 ring-[#0b0e14] shadow-2xl border-4 border-white/5">
+                <AvatarImage src={selectedMember?.photoURL} className="object-cover" />
+                <AvatarFallback className="bg-primary text-white text-4xl font-black">{selectedMember?.fullName?.[0]}</AvatarFallback>
+              </Avatar>
+              <div className="space-y-1">
+                <h3 className="text-3xl font-black uppercase italic leading-none">{selectedMember?.fullName}</h3>
+                <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{selectedMember?.tribe} Sector • {selectedMember?.roleId}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-white/5 p-4 rounded-2xl space-y-1 border border-white/5">
+                <span className="text-[8px] font-black text-slate-500 uppercase">Contact Signal</span>
+                <p className="text-xs font-bold truncate">{selectedMember?.phoneNumber || 'No Signal'}</p>
+              </div>
+              <div className="bg-white/5 p-4 rounded-2xl space-y-1 border border-white/5">
+                <span className="text-[8px] font-black text-slate-500 uppercase">Location Hub</span>
+                <p className="text-xs font-bold truncate">{selectedMember?.city || 'Global Network'}</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-widest">
+                <Sparkles className="h-4 w-4" /> Spiritual Intelligence
+              </div>
+              <p className="text-sm text-slate-400 leading-relaxed font-medium italic bg-white/5 p-6 rounded-2xl border border-white/5">
+                "{selectedMember?.spiritualInfo || "Spiritual coordinates pending synchronization with High Command."}"
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-widest">
+                <Zap className="h-4 w-4" /> Maturity Protocols
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Badge className={`${selectedMember?.isNewCreation ? 'bg-blue-500' : 'bg-white/5 text-slate-600'} text-[8px] font-black uppercase py-1 px-3 border-none`}>New Faith</Badge>
+                <Badge className={`${selectedMember?.waterBaptized ? 'bg-emerald-500' : 'bg-white/5 text-slate-600'} text-[8px] font-black uppercase py-1 px-3 border-none`}>Water Baptized</Badge>
+                <Badge className={`${selectedMember?.spiritBaptized ? 'bg-amber-500' : 'bg-white/5 text-slate-600'} text-[8px] font-black uppercase py-1 px-3 border-none`}>Spirit Baptized</Badge>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-white/5 flex gap-3">
+              <Button className="flex-1 h-12 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl" onClick={() => { setIsViewingDossier(false); openEdit(selectedMember); }}>
+                <Edit3 className="h-4 w-4 mr-2" /> Edit Dossier
+              </Button>
+              <Button variant="ghost" className="h-12 w-12 rounded-xl bg-white/5 text-white" onClick={() => router.push(`/dashboard/communications/chat/${[currentUser?.uid, selectedMember?.id].sort().join('_')}`)}>
+                <Send className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
