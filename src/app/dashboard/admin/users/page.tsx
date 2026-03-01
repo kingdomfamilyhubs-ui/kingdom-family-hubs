@@ -41,10 +41,11 @@ import {
   History,
   AlertCircle,
   CalendarCheck,
-  Heart
+  Heart,
+  Send
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, where } from "firebase/firestore";
+import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, getDocs, where } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import {
@@ -155,9 +156,18 @@ export default function ChurchRegisterTerminal() {
     const sum = (txs: any[]) => txs.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
 
     return {
-      weekly: sum(userTx.filter(tx => new Date(tx.createdAt?.seconds ? tx.createdAt.seconds * 1000 : tx.createdAt) >= startOfWeek)),
-      monthly: sum(userTx.filter(tx => new Date(tx.createdAt?.seconds ? tx.createdAt.seconds * 1000 : tx.createdAt) >= startOfMonth)),
-      annual: sum(userTx.filter(tx => new Date(tx.createdAt?.seconds ? tx.createdAt.seconds * 1000 : tx.createdAt) >= startOfYear)),
+      weekly: sum(userTx.filter(tx => {
+        const d = tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt);
+        return d >= startOfWeek;
+      })),
+      monthly: sum(userTx.filter(tx => {
+        const d = tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt);
+        return d >= startOfMonth;
+      })),
+      annual: sum(userTx.filter(tx => {
+        const d = tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt);
+        return d >= startOfYear;
+      })),
     };
   };
 
@@ -187,6 +197,21 @@ export default function ChurchRegisterTerminal() {
       toast({ title: isPresent ? "Presence Rescinded" : "Presence Logged" });
     } catch (e: any) {
       toast({ variant: "destructive", title: "Sync Failure" });
+    }
+  };
+
+  const dispatchFollowUp = async (profile: any) => {
+    try {
+      await addDoc(collection(firestore, "users", profile.id, "notifications"), {
+        title: "Missed Encounter",
+        message: `We missed your presence at today's global service. High Command is standing by for a tactical follow-up. How can we support you?`,
+        type: "ALERT",
+        read: false,
+        createdAt: serverTimestamp()
+      });
+      toast({ title: "Follow-up Dispatched", description: `Signal sent to ${profile.fullName}.` });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Signal Failed", description: "Follow-up requires an active user profile link." });
     }
   };
 
@@ -413,6 +438,13 @@ export default function ChurchRegisterTerminal() {
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-64 rounded-2xl p-2 shadow-2xl border-slate-100 bg-white">
                                 <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 py-3">Register Protocol</DropdownMenuLabel>
+                                
+                                {!isPresent && (
+                                  <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer text-red-600" onClick={() => dispatchFollowUp(profile)}>
+                                    <Send className="h-4 w-4" /> Dispatch Follow-up Signal
+                                  </DropdownMenuItem>
+                                )}
+
                                 <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer" onClick={() => updateDoc(doc(firestore, "profiles", profile.id), { waterBaptized: !profile.waterBaptized })}>
                                   <Droplets className="h-4 w-4 text-blue-500" /> Toggle Water Baptism
                                 </DropdownMenuItem>
