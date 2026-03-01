@@ -299,13 +299,13 @@ export default function ChurchRegisterTerminal() {
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
       <header className="space-y-6 px-2">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1">
+          <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
-              <Shield className="h-5 w-5" />
+              <Shield className="h-5 w-5 shrink-0" />
               Institutional Command
             </div>
-            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Church Register</h2>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mt-2">Maturity, Stewardship & Presence Log</p>
+            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900 break-words">Church Register</h2>
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mt-2 break-words">Maturity, Stewardship & Presence Log</p>
           </div>
           
           <div className="flex gap-3">
@@ -318,7 +318,7 @@ export default function ChurchRegisterTerminal() {
               </DialogTrigger>
               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle className="text-3xl font-black uppercase italic">New Citizen Dossier</DialogTitle>
+                  <DialogTitle className="text-3xl font-black uppercase italic break-words">New Citizen Dossier</DialogTitle>
                   <DialogDescription className="text-slate-400">Capture identity and spiritual maturity coordinates.</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleEnrollMember} className="space-y-8 pt-8">
@@ -344,15 +344,15 @@ export default function ChurchRegisterTerminal() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="flex items-center space-x-2">
                         <Checkbox id="nc" checked={memberForm.isNewCreation} onCheckedChange={(v) => setMemberForm({...memberForm, isNewCreation: !!v})} className="border-white" />
-                        <Label htmlFor="nc" className="text-[10px] font-bold uppercase">New Creation</Label>
+                        <Label htmlFor="nc" className="text-[10px] font-bold uppercase cursor-pointer">New Creation</Label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Checkbox id="wb" checked={memberForm.waterBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, waterBaptized: !!v})} className="border-white" />
-                        <Label htmlFor="wb" className="text-[10px] font-bold uppercase">Water Baptized</Label>
+                        <Label htmlFor="wb" className="text-[10px] font-bold uppercase cursor-pointer">Water Baptized</Label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Checkbox id="sb" checked={memberForm.spiritBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, spiritBaptized: !!v})} className="border-white" />
-                        <Label htmlFor="sb" className="text-[10px] font-bold uppercase">Spirit Baptized</Label>
+                        <Label htmlFor="sb" className="text-[10px] font-bold uppercase cursor-pointer">Spirit Baptized</Label>
                       </div>
                     </div>
                   </div>
@@ -430,7 +430,7 @@ export default function ChurchRegisterTerminal() {
                           </TableCell>
                           
                           <TableCell>
-                            <div className="flex items-center gap-1.5 whitespace-nowrap">
+                            <div className="flex items-center gap-1.5 whitespace-nowrap overflow-hidden">
                               {profile.isNewCreation && <Badge className="bg-blue-600 text-white text-[7px] font-black uppercase px-2 shrink-0 border-none">New Faith</Badge>}
                               <Badge className={`${profile.waterBaptized ? 'bg-emerald-600' : 'bg-white/5 text-slate-500'} text-white text-[7px] font-black uppercase px-2 shrink-0 border-none`}>
                                 <Droplets className="h-2 w-2 mr-1" /> Water
@@ -463,7 +463,7 @@ export default function ChurchRegisterTerminal() {
                           </TableCell>
 
                           <TableCell>
-                            <div className="grid grid-cols-3 gap-3 min-w-[180px]">
+                            <div className="grid grid-cols-3 gap-3 min-w-[180px] overflow-hidden">
                               <div className="flex flex-col"><span className="text-slate-600 uppercase text-[7px] font-black">W</span> <span className="text-[9px] font-black truncate text-white">${giving.weekly}</span></div>
                               <div className="flex flex-col"><span className="text-slate-600 uppercase text-[7px] font-black">M</span> <span className="text-[9px] font-black truncate text-white">${giving.monthly}</span></div>
                               <div className="flex flex-col text-primary"><span className="text-primary/40 uppercase text-[7px] font-black">A</span> <span className="text-[9px] font-black truncate">${giving.annual}</span></div>
@@ -509,7 +509,7 @@ export default function ChurchRegisterTerminal() {
       <Dialog open={isEditing} onOpenChange={(val) => { setIsEditing(val); if(!val) resetForm(); }}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-3xl font-black uppercase italic">Edit Citizen Dossier</DialogTitle>
+            <DialogTitle className="text-3xl font-black uppercase italic break-words">Edit Citizen Dossier</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleUpdateMember} className="space-y-8 pt-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -531,9 +531,9 @@ export default function ChurchRegisterTerminal() {
             <div className="space-y-4 bg-white/5 p-6 rounded-3xl">
               <h4 className="text-xs font-black uppercase italic text-primary">Maturity Status</h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="flex items-center space-x-2"><Checkbox id="edit-nc" checked={memberForm.isNewCreation} onCheckedChange={(v) => setMemberForm({...memberForm, isNewCreation: !!v})} className="border-white" /><Label htmlFor="edit-nc" className="text-[10px] font-bold uppercase">New Creation</Label></div>
-                <div className="flex items-center space-x-2"><Checkbox id="edit-wb" checked={memberForm.waterBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, waterBaptized: !!v})} className="border-white" /><Label htmlFor="edit-wb" className="text-[10px] font-bold uppercase">Water Baptized</Label></div>
-                <div className="flex items-center space-x-2"><Checkbox id="edit-sb" checked={memberForm.spiritBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, spiritBaptized: !!v})} className="border-white" /><Label htmlFor="edit-sb" className="text-[10px] font-bold uppercase">Spirit Baptized</Label></div>
+                <div className="flex items-center space-x-2"><Checkbox id="edit-nc" checked={memberForm.isNewCreation} onCheckedChange={(v) => setMemberForm({...memberForm, isNewCreation: !!v})} className="border-white" /><Label htmlFor="edit-nc" className="text-[10px] font-bold uppercase cursor-pointer">New Creation</Label></div>
+                <div className="flex items-center space-x-2"><Checkbox id="edit-wb" checked={memberForm.waterBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, waterBaptized: !!v})} className="border-white" /><Label htmlFor="edit-wb" className="text-[10px] font-bold uppercase cursor-pointer">Water Baptized</Label></div>
+                <div className="flex items-center space-x-2"><Checkbox id="edit-sb" checked={memberForm.spiritBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, spiritBaptized: !!v})} className="border-white" /><Label htmlFor="edit-sb" className="text-[10px] font-bold uppercase cursor-pointer">Spirit Baptized</Label></div>
               </div>
             </div>
             <Button type="submit" disabled={enrollmentLoading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
@@ -545,27 +545,27 @@ export default function ChurchRegisterTerminal() {
 
       {/* DETAIL VIEW */}
       <Dialog open={isViewingDossier} onOpenChange={(val) => { setIsViewingDossier(val); if(!val) resetForm(); }}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader className="flex flex-col items-center text-center space-y-4">
             <Avatar className="h-32 w-32 rounded-[2.5rem] ring-4 ring-primary/20">
               <AvatarImage src={selectedMember?.photoURL} />
               <AvatarFallback className="bg-primary text-4xl font-black">{selectedMember?.fullName?.[0]}</AvatarFallback>
             </Avatar>
-            <div className="space-y-1">
-              <DialogTitle className="text-3xl font-black uppercase italic leading-none">{selectedMember?.fullName}</DialogTitle>
-              <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{selectedMember?.tribe} Sector • {selectedMember?.roleId}</p>
+            <div className="space-y-1 w-full px-4">
+              <DialogTitle className="text-3xl font-black uppercase italic leading-none break-words w-full">{selectedMember?.fullName}</DialogTitle>
+              <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em] break-words">{selectedMember?.tribe} Sector • {selectedMember?.roleId}</p>
             </div>
           </DialogHeader>
           <div className="space-y-6 pt-6">
             <div className="bg-white/5 p-6 rounded-2xl space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1"><span className="text-[8px] font-black text-slate-500 uppercase">Email Link</span><p className="text-xs truncate">{selectedMember?.email || 'N/A'}</p></div>
-                <div className="space-y-1"><span className="text-[8px] font-black text-slate-500 uppercase">Contact Signal</span><p className="text-xs">{selectedMember?.phoneNumber || 'N/A'}</p></div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1 min-w-0"><span className="text-[8px] font-black text-slate-500 uppercase">Email Link</span><p className="text-xs break-all">{selectedMember?.email || 'N/A'}</p></div>
+                <div className="space-y-1 min-w-0"><span className="text-[8px] font-black text-slate-500 uppercase">Contact Signal</span><p className="text-xs break-all">{selectedMember?.phoneNumber || 'N/A'}</p></div>
               </div>
-              <div className="space-y-1"><span className="text-[8px] font-black text-slate-500 uppercase">Location Hub</span><p className="text-xs italic">{selectedMember?.city || 'Global Network'}</p></div>
+              <div className="space-y-1"><span className="text-[8px] font-black text-slate-500 uppercase">Location Hub</span><p className="text-xs italic break-words">{selectedMember?.city || 'Global Network'}</p></div>
             </div>
-            <div className="space-y-2"><span className="text-[8px] font-black text-primary uppercase tracking-widest">Spiritual Dossier</span><p className="text-sm italic text-slate-400 leading-relaxed">"{selectedMember?.spiritualInfo || "Spiritual coordinates pending sync."}"</p></div>
-            <Button className="w-full h-12 bg-white text-black font-black uppercase text-[10px] rounded-xl" onClick={() => { setIsViewingDossier(false); openEdit(selectedMember); }}>Manage Coordinates</Button>
+            <div className="space-y-2"><span className="text-[8px] font-black text-primary uppercase tracking-widest">Spiritual Dossier</span><p className="text-sm italic text-slate-400 leading-relaxed break-words">"{selectedMember?.spiritualInfo || "Spiritual coordinates pending sync."}"</p></div>
+            <Button className="w-full h-12 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl" onClick={() => { setIsViewingDossier(false); openEdit(selectedMember); }}>Manage Coordinates</Button>
           </div>
         </DialogContent>
       </Dialog>
