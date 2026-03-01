@@ -349,15 +349,15 @@ export default function ChurchRegisterTerminal() {
           </div>
         ) : (
           <ScrollArea className="w-full">
-            <div className="min-w-[1400px]">
+            <div className="min-w-[1200px]">
               <Table>
                 <TableHeader className="bg-slate-50/50">
                   <TableRow className="hover:bg-transparent border-slate-100">
-                    <TableHead className="w-[250px] text-[10px] font-black uppercase tracking-widest text-slate-400 py-6 pl-8">Citizen Identity</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-400">Maturity Status</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-400">Attendance Flag</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-400">Recommendations</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-400">Kingdom Giving (W/M/A)</TableHead>
+                    <TableHead className="w-[300px] text-[10px] font-black uppercase tracking-widest text-slate-400 py-6 pl-8">Citizen Identity</TableHead>
+                    <TableHead className="w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-400">Maturity Status</TableHead>
+                    <TableHead className="w-[120px] text-[10px] font-black uppercase tracking-widest text-slate-400">Attendance</TableHead>
+                    <TableHead className="w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-400">Recommendations</TableHead>
+                    <TableHead className="w-[250px] text-[10px] font-black uppercase tracking-widest text-slate-400">Giving (W/M/A)</TableHead>
                     <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-400 pr-8">Protocol</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -373,25 +373,25 @@ export default function ChurchRegisterTerminal() {
                       return (
                         <TableRow key={profile.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
                           <TableCell className="py-5 pl-8">
-                            <div className="flex items-center gap-4">
-                              <Avatar className="h-12 w-12 ring-2 ring-primary/5 shadow-sm">
-                                <AvatarImage src={profile.photoURL} />
+                            <div className="flex items-center gap-4 min-w-0">
+                              <Avatar className="h-12 w-12 ring-2 ring-primary/5 shadow-sm shrink-0">
+                                <AvatarImage src={profile.photoURL} className="object-cover" />
                                 <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0] || 'C'}</AvatarFallback>
                               </Avatar>
                               <div className="flex flex-col min-w-0">
                                 <span className="font-black uppercase italic text-sm text-slate-900 truncate">{profile.fullName}</span>
-                                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{profile.tribe} Sector</span>
+                                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest truncate">{profile.tribe} Sector</span>
                               </div>
                             </div>
                           </TableCell>
                           
                           <TableCell>
-                            <div className="flex flex-wrap gap-1.5">
-                              {profile.isNewCreation && <Badge className="bg-blue-500 text-white text-[7px] font-black uppercase">New Creation</Badge>}
-                              <Badge className={`${profile.waterBaptized ? 'bg-emerald-500' : 'bg-slate-200 text-slate-400'} text-white text-[7px] font-black uppercase px-2`}>
+                            <div className="flex flex-wrap gap-1.5 min-w-[180px]">
+                              {profile.isNewCreation && <Badge className="bg-blue-500 text-white text-[7px] font-black uppercase shrink-0">New Faith</Badge>}
+                              <Badge className={`${profile.waterBaptized ? 'bg-emerald-500' : 'bg-slate-200 text-slate-400'} text-white text-[7px] font-black uppercase px-2 shrink-0`}>
                                 <Droplets className="h-2 w-2 mr-1" /> Water
                               </Badge>
-                              <Badge className={`${profile.spiritBaptized ? 'bg-amber-500' : 'bg-slate-200 text-slate-400'} text-white text-[7px] font-black uppercase px-2`}>
+                              <Badge className={`${profile.spiritBaptized ? 'bg-amber-500' : 'bg-slate-200 text-slate-400'} text-white text-[7px] font-black uppercase px-2 shrink-0`}>
                                 <Zap className="h-2 w-2 mr-1" /> Spirit
                               </Badge>
                             </div>
@@ -405,27 +405,27 @@ export default function ChurchRegisterTerminal() {
                                 className="h-6 w-6 rounded-lg"
                               />
                             ) : (
-                              <div className="flex flex-col gap-1">
+                              <div className="flex flex-col gap-1 min-w-[80px]">
                                 <Badge className={isPresent ? "bg-emerald-500 text-white text-[7px] font-black" : "bg-red-500 text-white text-[7px] font-black"}>
                                   {isPresent ? "PRESENT" : "ABSENT"}
                                 </Badge>
-                                {!isPresent && <span className="text-[7px] font-black text-red-600 uppercase italic animate-pulse">Follow-up Required</span>}
+                                {!isPresent && <span className="text-[7px] font-black text-red-600 uppercase italic animate-pulse truncate">Follow-up</span>}
                               </div>
                             )}
                           </TableCell>
 
                           <TableCell>
-                            <div className="flex items-center gap-2 text-[10px] font-bold text-primary italic">
-                              <BookOpen className="h-3 w-3" />
-                              {recCourse}
+                            <div className="flex items-center gap-2 text-[10px] font-bold text-primary italic truncate min-w-[150px]">
+                              <BookOpen className="h-3 w-3 shrink-0" />
+                              <span className="truncate">{recCourse}</span>
                             </div>
                           </TableCell>
 
                           <TableCell>
-                            <div className="flex gap-4 text-[9px] font-black">
-                              <div className="flex flex-col"><span className="text-slate-400 uppercase text-[7px]">Weekly</span> ${giving.weekly}</div>
-                              <div className="flex flex-col"><span className="text-slate-400 uppercase text-[7px]">Monthly</span> ${giving.monthly}</div>
-                              <div className="flex flex-col text-primary"><span className="text-primary/40 uppercase text-[7px]">Annual</span> ${giving.annual}</div>
+                            <div className="grid grid-cols-3 gap-3 min-w-[200px]">
+                              <div className="flex flex-col"><span className="text-slate-400 uppercase text-[7px] font-black">W</span> <span className="text-[9px] font-black truncate">${giving.weekly}</span></div>
+                              <div className="flex flex-col"><span className="text-slate-400 uppercase text-[7px] font-black">M</span> <span className="text-[9px] font-black truncate">${giving.monthly}</span></div>
+                              <div className="flex flex-col text-primary"><span className="text-primary/40 uppercase text-[7px] font-black">A</span> <span className="text-[9px] font-black truncate">${giving.annual}</span></div>
                             </div>
                           </TableCell>
 

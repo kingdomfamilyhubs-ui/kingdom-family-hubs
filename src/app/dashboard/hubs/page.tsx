@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -191,7 +192,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
                         <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center font-black text-[10px]">1</div>
                         <span className="text-[10px] font-black uppercase text-slate-500">Target Coordinates</span>
                       </div>
-                      <p className="text-sm font-medium italic leading-relaxed pl-11">
+                      <p className="text-sm font-medium italic leading-relaxed pl-11 break-words">
                         "{selectedHub.offlineMeeting || `Locate the primary gathering sector in ${selectedHub.city}.`}"
                       </p>
                     </div>
@@ -200,7 +201,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
                         <div className="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center font-black text-[10px]">2</div>
                         <span className="text-[10px] font-black uppercase text-slate-500">Contact Protocol</span>
                       </div>
-                      <p className="text-sm font-medium italic leading-relaxed pl-11">
+                      <p className="text-sm font-medium italic leading-relaxed pl-11 break-words">
                         Signal the Hub Commander at: <span className="text-primary not-italic font-black">{selectedHub.phone || "Signal Encrypted"}</span>
                       </p>
                     </div>
@@ -288,7 +289,7 @@ export default function HubDirectory() {
     <div className="max-w-full space-y-10 animate-fade-in pb-20 overflow-x-hidden">
       <header className="space-y-6 px-2">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2 min-w-0">
+          <div className="space-y-2 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <Globe className="h-4 w-4" />
               Global Grid
@@ -297,13 +298,13 @@ export default function HubDirectory() {
             <p className="text-muted-foreground text-xs font-medium leading-relaxed truncate">Strategic neighborhood gatherings for local oversight.</p>
           </div>
           
-          <Tabs value={viewMode} onValueChange={setViewMode} className="w-full md:w-auto">
+          <Tabs value={viewMode} onValueChange={setViewMode} className="w-full md:w-auto shrink-0">
             <TabsList className="bg-slate-100 p-1 rounded-2xl h-12">
               <TabsTrigger value="grid" className="rounded-xl font-black uppercase italic text-[9px] gap-2 px-4">
                 <LayoutGrid className="h-3.5 w-3.5" /> Sector Grid
               </TabsTrigger>
               <TabsTrigger value="map" className="rounded-xl font-black uppercase italic text-[9px] gap-2 px-4">
-                <MapIcon className="h-3.5 w-3.5" /> Worldwide Mapping
+                <MapIcon className="h-3.5 w-3.5" /> Mapping
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -349,8 +350,8 @@ export default function HubDirectory() {
                     <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={newHub.leaderName} onChange={(e) => setNewHub({...newHub, leaderName: e.target.value})} required />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Offline Neighborhood Coordinates</Label>
-                    <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[80px]" placeholder="Meeting address and time..." value={newHub.offlineMeeting} onChange={(e) => setNewHub({...newHub, offlineMeeting: e.target.value})} />
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Offline Coordinates</Label>
+                    <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[80px]" placeholder="Meeting address..." value={newHub.offlineMeeting} onChange={(e) => setNewHub({...newHub, offlineMeeting: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Contact Phone</Label>
@@ -358,7 +359,7 @@ export default function HubDirectory() {
                   </div>
                   <div className="space-y-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Online Signal ID</Label>
-                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="e.g. HUB-ROOM-001" value={newHub.onlineMeetingId} onChange={(e) => setNewHub({...newHub, onlineMeetingId: e.target.value})} />
+                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="HUB-ROOM-001" value={newHub.onlineMeetingId} onChange={(e) => setNewHub({...newHub, onlineMeetingId: e.target.value})} />
                   </div>
                   <DialogFooter className="md:col-span-2 pt-4">
                     <Button type="submit" className="w-full h-12 bg-white text-black font-black uppercase rounded-full">Deploy Coordinates</Button>
@@ -376,7 +377,9 @@ export default function HubDirectory() {
           <p className="text-[10px] font-black uppercase text-slate-400">Scanning Grid...</p>
         </div>
       ) : viewMode === "map" ? (
-        <GlobalHubMap hubs={filteredHubs} />
+        <div className="px-2">
+          <GlobalHubMap hubs={filteredHubs} />
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 px-2">
           {filteredHubs.map((hub) => (
@@ -387,8 +390,8 @@ export default function HubDirectory() {
 
               <CardHeader className="flex flex-row items-start justify-between p-8 pb-4 relative z-10">
                 <div className="space-y-2 min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none pr-4 truncate">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none truncate pr-2">
                       {hub.name}
                     </CardTitle>
                     {hub.isLive && (
@@ -430,10 +433,10 @@ export default function HubDirectory() {
                 
                 <div className="flex gap-3 pt-2">
                   <Button variant="ghost" className="flex-1 h-11 rounded-xl bg-white/5 text-white hover:bg-white/10 font-black uppercase text-[9px]" onClick={() => handleSignal(hub.email)}>
-                    <Mail className="h-4 w-4 mr-2 text-primary" /> Signal
+                    <Mail className="h-4 w-4 mr-2 text-primary shrink-0" /> <span className="truncate">Signal</span>
                   </Button>
-                  <Button className="flex-[1.5] h-11 bg-white text-black hover:bg-slate-100 rounded-xl font-black uppercase text-[9px]" onClick={() => router.push(`/dashboard/hubs/${hub.id}`)}>
-                    <ExternalLink className="h-4 w-4 mr-2" /> Access Hub
+                  <Button className="flex-[1.5] h-11 bg-white text-black hover:bg-slate-100 rounded-xl font-black uppercase text-[9px] min-w-0" onClick={() => router.push(`/dashboard/hubs/${hub.id}`)}>
+                    <ExternalLink className="h-4 w-4 mr-2 shrink-0" /> <span className="truncate">Access Hub</span>
                   </Button>
                 </div>
               </CardContent>
