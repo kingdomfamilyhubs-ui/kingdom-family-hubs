@@ -19,37 +19,20 @@ import {
   Search, 
   MoreHorizontal, 
   Shield, 
-  User, 
   Trash2, 
   Loader2, 
   CheckCircle2, 
   Signal,
-  Users,
-  MapPin,
-  Mail,
-  Phone,
-  LayoutGrid,
-  Plus,
   UserPlus,
-  Globe,
-  Sparkles,
-  ChevronRight,
   Droplets,
   Zap,
   BookOpen,
-  TrendingUp,
-  History,
-  AlertCircle,
-  CalendarCheck,
   Heart,
   Send,
   Edit3,
-  ExternalLink,
-  Info,
-  Banknote
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, getDocs, where } from "firebase/firestore";
+import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import {
@@ -60,7 +43,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
   DialogContent,
@@ -68,7 +50,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { 
@@ -164,26 +145,19 @@ export default function ChurchRegisterTerminal() {
 
   const calculateGiving = (userId: string) => {
     const userTx = (allTransactions || []).filter(tx => tx.userId === userId && tx.status === "VERIFIED");
+    const sum = (txs: any[]) => txs.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+
     const now = new Date();
     const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startOfYear = new Date(now.getFullYear(), 0, 1);
 
-    const sum = (txs: any[]) => txs.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+    const getParsedDate = (tx: any) => tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt);
 
     return {
-      weekly: sum(userTx.filter(tx => {
-        const d = tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt);
-        return d >= startOfWeek;
-      })),
-      monthly: sum(userTx.filter(tx => {
-        const d = tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt);
-        return d >= startOfMonth;
-      })),
-      annual: sum(userTx.filter(tx => {
-        const d = tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt);
-        return d >= startOfYear;
-      })),
+      weekly: sum(userTx.filter(tx => getParsedDate(tx) >= startOfWeek)),
+      monthly: sum(userTx.filter(tx => getParsedDate(tx) >= startOfMonth)),
+      annual: sum(userTx.filter(tx => getParsedDate(tx) >= startOfYear)),
     };
   };
 
@@ -227,7 +201,7 @@ export default function ChurchRegisterTerminal() {
       });
       toast({ title: "Follow-up Dispatched", description: `Signal sent to ${profile.fullName}.` });
     } catch (e) {
-      toast({ variant: "destructive", title: "Signal Failed", description: "Follow-up requires an active user profile link." });
+      toast({ variant: "destructive", title: "Signal Failed" });
     }
   };
 
@@ -276,10 +250,10 @@ export default function ChurchRegisterTerminal() {
   };
 
   const handleDeleteMember = async (id: string) => {
-    if (!confirm("Are you sure you want to terminate this citizen link? This action cannot be reversed.")) return;
+    if (!confirm("Are you sure you want to terminate this citizen link?")) return;
     try {
       await deleteDoc(doc(firestore, "profiles", id));
-      toast({ title: "Link Terminated", description: "Citizen record has been purged from the registry." });
+      toast({ title: "Link Terminated" });
     } catch (e) {
       toast({ variant: "destructive", title: "Termination Error" });
     }
@@ -312,11 +286,6 @@ export default function ChurchRegisterTerminal() {
       completedCourses: member.completedCourses || []
     });
     setIsEditing(true);
-  };
-
-  const openDossier = (member: any) => {
-    setSelectedMember(member);
-    setIsViewingDossier(true);
   };
 
   const filteredUsers = (profiles || []).filter(p => 
@@ -408,7 +377,7 @@ export default function ChurchRegisterTerminal() {
         <div className="relative group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
           <Input 
-            placeholder="Scan registry by name, tribe, or contact..." 
+            placeholder="Scan registry..." 
             className="pl-10 h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -423,13 +392,13 @@ export default function ChurchRegisterTerminal() {
             <p className="text-[10px] font-black uppercase text-slate-400">Synchronizing Global Dossiers...</p>
           </div>
         ) : (
-          <ScrollArea className="w-full">
+          <div className="overflow-x-auto w-full">
             <div className="min-w-[1200px]">
               <Table>
                 <TableHeader className="bg-slate-50/50">
                   <TableRow className="hover:bg-transparent border-slate-100">
                     <TableHead className="w-[300px] text-[10px] font-black uppercase tracking-widest text-slate-400 py-6 pl-8">Citizen Identity</TableHead>
-                    <TableHead className="w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-400">Maturity Status</TableHead>
+                    <TableHead className="w-[220px] text-[10px] font-black uppercase tracking-widest text-slate-400">Maturity Status</TableHead>
                     <TableHead className="w-[120px] text-[10px] font-black uppercase tracking-widest text-slate-400">Attendance</TableHead>
                     <TableHead className="w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-400">Recommendations</TableHead>
                     <TableHead className="w-[250px] text-[10px] font-black uppercase tracking-widest text-slate-400">Giving (W/M/A)</TableHead>
@@ -448,7 +417,7 @@ export default function ChurchRegisterTerminal() {
                       return (
                         <TableRow key={profile.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
                           <TableCell className="py-5 pl-8">
-                            <div className="flex items-center gap-4 min-w-0 cursor-pointer group" onClick={() => openDossier(profile)}>
+                            <div className="flex items-center gap-4 min-w-0 cursor-pointer group" onClick={() => { setSelectedMember(profile); setIsViewingDossier(true); }}>
                               <Avatar className="h-12 w-12 ring-2 ring-primary/5 shadow-sm shrink-0 group-hover:ring-primary/20 transition-all">
                                 <AvatarImage src={profile.photoURL} className="object-cover" />
                                 <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0] || 'C'}</AvatarFallback>
@@ -461,8 +430,8 @@ export default function ChurchRegisterTerminal() {
                           </TableCell>
                           
                           <TableCell>
-                            <div className="flex flex-wrap gap-1.5 min-w-[180px]">
-                              {profile.isNewCreation && <Badge className="bg-blue-500 text-white text-[7px] font-black uppercase shrink-0">New Faith</Badge>}
+                            <div className="flex items-center gap-1.5 whitespace-nowrap">
+                              {profile.isNewCreation && <Badge className="bg-blue-500 text-white text-[7px] font-black uppercase px-2 shrink-0">New Faith</Badge>}
                               <Badge className={`${profile.waterBaptized ? 'bg-emerald-500' : 'bg-slate-200 text-slate-400'} text-white text-[7px] font-black uppercase px-2 shrink-0`}>
                                 <Droplets className="h-2 w-2 mr-1" /> Water
                               </Badge>
@@ -480,24 +449,21 @@ export default function ChurchRegisterTerminal() {
                                 className="h-6 w-6 rounded-lg"
                               />
                             ) : (
-                              <div className="flex flex-col gap-1 min-w-[80px]">
-                                <Badge className={isPresent ? "bg-emerald-500 text-white text-[7px] font-black" : "bg-red-500 text-white text-[7px] font-black"}>
-                                  {isPresent ? "PRESENT" : "ABSENT"}
-                                </Badge>
-                                {!isPresent && <span className="text-[7px] font-black text-red-600 uppercase italic animate-pulse truncate">Follow-up</span>}
-                              </div>
+                              <Badge className={isPresent ? "bg-emerald-500 text-white text-[7px] font-black" : "bg-red-500 text-white text-[7px] font-black"}>
+                                {isPresent ? "PRESENT" : "ABSENT"}
+                              </Badge>
                             )}
                           </TableCell>
 
                           <TableCell>
-                            <div className="flex items-center gap-2 text-[10px] font-bold text-primary italic truncate min-w-[150px]">
+                            <div className="flex items-center gap-2 text-[10px] font-bold text-primary italic truncate">
                               <BookOpen className="h-3 w-3 shrink-0" />
                               <span className="truncate">{recCourse}</span>
                             </div>
                           </TableCell>
 
                           <TableCell>
-                            <div className="grid grid-cols-3 gap-3 min-w-[200px]">
+                            <div className="grid grid-cols-3 gap-3 min-w-[180px]">
                               <div className="flex flex-col"><span className="text-slate-400 uppercase text-[7px] font-black">W</span> <span className="text-[9px] font-black truncate">${giving.weekly}</span></div>
                               <div className="flex flex-col"><span className="text-slate-400 uppercase text-[7px] font-black">M</span> <span className="text-[9px] font-black truncate">${giving.monthly}</span></div>
                               <div className="flex flex-col text-primary"><span className="text-primary/40 uppercase text-[7px] font-black">A</span> <span className="text-[9px] font-black truncate">${giving.annual}</span></div>
@@ -513,28 +479,14 @@ export default function ChurchRegisterTerminal() {
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-64 rounded-2xl p-2 shadow-2xl border-slate-100 bg-white">
                                 <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 py-3">Register Protocol</DropdownMenuLabel>
-                                
                                 <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer" onClick={() => openEdit(profile)}>
                                   <Edit3 className="h-4 w-4 text-primary" /> Manage Dossier
                                 </DropdownMenuItem>
-
                                 {!isPresent && (
                                   <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer text-red-600" onClick={() => dispatchFollowUp(profile)}>
-                                    <Send className="h-4 w-4" /> Dispatch Follow-up Signal
+                                    <Send className="h-4 w-4" /> Dispatch Follow-up
                                   </DropdownMenuItem>
                                 )}
-
-                                <DropdownMenuSeparator className="bg-slate-50 mx-2" />
-
-                                <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer" onClick={() => updateDoc(doc(firestore, "profiles", profile.id), { waterBaptized: !profile.waterBaptized })}>
-                                  <Droplets className="h-4 w-4 text-blue-500" /> Toggle Water Baptism
-                                </DropdownMenuItem>
-                                <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer" onClick={() => updateDoc(doc(firestore, "profiles", profile.id), { spiritBaptized: !profile.spiritBaptized })}>
-                                  <Zap className="h-4 w-4 text-amber-500" /> Toggle Spirit Baptism
-                                </DropdownMenuItem>
-                                <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer" onClick={() => updateDoc(doc(firestore, "profiles", profile.id), { isNewCreation: !profile.isNewCreation })}>
-                                  <Heart className="h-4 w-4 text-red-500" /> Toggle New Creation
-                                </DropdownMenuItem>
                                 <DropdownMenuSeparator className="bg-slate-50 mx-2" />
                                 <DropdownMenuItem className="text-destructive rounded-xl h-11 font-bold text-xs cursor-pointer gap-3" onClick={() => handleDeleteMember(profile.id)}>
                                   <Trash2 className="h-4 w-4" /> Terminate Link
@@ -549,19 +501,14 @@ export default function ChurchRegisterTerminal() {
                 </TableBody>
               </Table>
             </div>
-          </ScrollArea>
+          </div>
         )}
       </div>
 
-      {/* EDITING / MANAGEMENT DIALOG */}
       <Dialog open={isEditing} onOpenChange={(val) => { setIsEditing(val); if(!val) resetForm(); }}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2 tracking-widest">
-              <Edit3 className="h-4 w-4" /> Dossier Management
-            </div>
-            <DialogTitle className="text-3xl font-black uppercase italic">Edit Citizen Coordinates</DialogTitle>
-            <DialogDescription className="text-slate-400">Modify identity and spiritual maturity for {selectedMember?.fullName}.</DialogDescription>
+            <DialogTitle className="text-3xl font-black uppercase italic">Edit Citizen Dossier</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleUpdateMember} className="space-y-8 pt-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -580,104 +527,43 @@ export default function ChurchRegisterTerminal() {
                 </Select>
               </div>
             </div>
-
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500">Spiritual Intelligence</Label>
-              <Textarea className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" value={memberForm.spiritualInfo} onChange={(e) => setMemberForm({...memberForm, spiritualInfo: e.target.value})} />
-            </div>
-
-            <div className="space-y-4 bg-white/5 p-6 rounded-3xl border border-white/5">
-              <h4 className="text-xs font-black uppercase italic text-primary">Maturity Protocols</h4>
+            <div className="space-y-4 bg-white/5 p-6 rounded-3xl">
+              <h4 className="text-xs font-black uppercase italic text-primary">Maturity Status</h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="edit-nc" checked={memberForm.isNewCreation} onCheckedChange={(v) => setMemberForm({...memberForm, isNewCreation: !!v})} className="border-white" />
-                  <Label htmlFor="edit-nc" className="text-[10px] font-bold uppercase">New Creation</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="edit-wb" checked={memberForm.waterBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, waterBaptized: !!v})} className="border-white" />
-                  <Label htmlFor="edit-wb" className="text-[10px] font-bold uppercase">Water Baptized</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="edit-sb" checked={memberForm.spiritBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, spiritBaptized: !!v})} className="border-white" />
-                  <Label htmlFor="edit-sb" className="text-[10px] font-bold uppercase">Spirit Baptized</Label>
-                </div>
+                <div className="flex items-center space-x-2"><Checkbox id="edit-nc" checked={memberForm.isNewCreation} onCheckedChange={(v) => setMemberForm({...memberForm, isNewCreation: !!v})} /><Label htmlFor="edit-nc" className="text-[10px] font-bold uppercase">New Creation</Label></div>
+                <div className="flex items-center space-x-2"><Checkbox id="edit-wb" checked={memberForm.waterBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, waterBaptized: !!v})} /><Label htmlFor="edit-wb" className="text-[10px] font-bold uppercase">Water Baptized</Label></div>
+                <div className="flex items-center space-x-2"><Checkbox id="edit-sb" checked={memberForm.spiritBaptized} onCheckedChange={(v) => setMemberForm({...memberForm, spiritBaptized: !!v})} /><Label htmlFor="edit-sb" className="text-[10px] font-bold uppercase">Spirit Baptized</Label></div>
               </div>
             </div>
-
-            <div className="flex gap-4">
-              <Button type="button" variant="ghost" className="flex-1 h-14 rounded-full font-black uppercase text-slate-500" onClick={() => setIsEditing(false)}>Cancel</Button>
-              <Button type="submit" disabled={enrollmentLoading} className="flex-[2] h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                {enrollmentLoading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <CheckCircle2 className="h-5 w-5 mr-2" />}
-                Sync Dossier
-              </Button>
-            </div>
+            <Button type="submit" disabled={enrollmentLoading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+              {enrollmentLoading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : "Sync Dossier"}
+            </Button>
           </form>
         </DialogContent>
       </Dialog>
 
-      {/* DETAIL DOSSIER VIEW */}
       <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-lg overflow-hidden shadow-2xl">
-          <div className="relative h-48 bg-gradient-to-br from-primary to-emerald-900">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none">
-              <Shield className="h-64 w-64" />
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+          <DialogHeader className="flex flex-col items-center text-center space-y-4">
+            <Avatar className="h-32 w-32 rounded-[2.5rem] ring-4 ring-primary/20">
+              <AvatarImage src={selectedMember?.photoURL} />
+              <AvatarFallback className="bg-primary text-4xl font-black">{selectedMember?.fullName?.[0]}</AvatarFallback>
+            </Avatar>
+            <div className="space-y-1">
+              <DialogTitle className="text-3xl font-black uppercase italic leading-none">{selectedMember?.fullName}</DialogTitle>
+              <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{selectedMember?.tribe} Sector • {selectedMember?.roleId}</p>
             </div>
-            <Button variant="ghost" size="icon" className="absolute top-4 right-4 text-white/40 hover:text-white" onClick={() => setIsViewingDossier(false)}>
-              <Signal className="h-5 w-5 rotate-45" />
-            </Button>
-          </div>
-          
-          <div className="px-10 pb-10 -mt-16 relative z-10 space-y-8">
-            <div className="flex flex-col items-center text-center space-y-4">
-              <Avatar className="h-32 w-32 rounded-[2.5rem] ring-8 ring-[#0b0e14] shadow-2xl border-4 border-white/5">
-                <AvatarImage src={selectedMember?.photoURL} className="object-cover" />
-                <AvatarFallback className="bg-primary text-white text-4xl font-black">{selectedMember?.fullName?.[0]}</AvatarFallback>
-              </Avatar>
-              <div className="space-y-1">
-                <h3 className="text-3xl font-black uppercase italic leading-none">{selectedMember?.fullName}</h3>
-                <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{selectedMember?.tribe} Sector • {selectedMember?.roleId}</p>
+          </DialogHeader>
+          <div className="space-y-6 pt-6">
+            <div className="bg-white/5 p-6 rounded-2xl space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1"><span className="text-[8px] font-black text-slate-500 uppercase">Email Link</span><p className="text-xs truncate">{selectedMember?.email || 'N/A'}</p></div>
+                <div className="space-y-1"><span className="text-[8px] font-black text-slate-500 uppercase">Contact Signal</span><p className="text-xs">{selectedMember?.phoneNumber || 'N/A'}</p></div>
               </div>
+              <div className="space-y-1"><span className="text-[8px] font-black text-slate-500 uppercase">Location Hub</span><p className="text-xs italic">{selectedMember?.city || 'Global Network'}</p></div>
             </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white/5 p-4 rounded-2xl space-y-1 border border-white/5">
-                <span className="text-[8px] font-black text-slate-500 uppercase">Contact Signal</span>
-                <p className="text-xs font-bold truncate">{selectedMember?.phoneNumber || 'No Signal'}</p>
-              </div>
-              <div className="bg-white/5 p-4 rounded-2xl space-y-1 border border-white/5">
-                <span className="text-[8px] font-black text-slate-500 uppercase">Location Hub</span>
-                <p className="text-xs font-bold truncate">{selectedMember?.city || 'Global Network'}</p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-widest">
-                <Sparkles className="h-4 w-4" /> Spiritual Intelligence
-              </div>
-              <p className="text-sm text-slate-400 leading-relaxed font-medium italic bg-white/5 p-6 rounded-2xl border border-white/5">
-                "{selectedMember?.spiritualInfo || "Spiritual coordinates pending synchronization with High Command."}"
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-widest">
-                <Zap className="h-4 w-4" /> Maturity Protocols
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Badge className={`${selectedMember?.isNewCreation ? 'bg-blue-500' : 'bg-white/5 text-slate-600'} text-[8px] font-black uppercase py-1 px-3 border-none`}>New Faith</Badge>
-                <Badge className={`${selectedMember?.waterBaptized ? 'bg-emerald-500' : 'bg-white/5 text-slate-600'} text-[8px] font-black uppercase py-1 px-3 border-none`}>Water Baptized</Badge>
-                <Badge className={`${selectedMember?.spiritBaptized ? 'bg-amber-500' : 'bg-white/5 text-slate-600'} text-[8px] font-black uppercase py-1 px-3 border-none`}>Spirit Baptized</Badge>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-white/5 flex gap-3">
-              <Button className="flex-1 h-12 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl" onClick={() => { setIsViewingDossier(false); openEdit(selectedMember); }}>
-                <Edit3 className="h-4 w-4 mr-2" /> Edit Dossier
-              </Button>
-              <Button variant="ghost" className="h-12 w-12 rounded-xl bg-white/5 text-white" onClick={() => router.push(`/dashboard/communications/chat/${[currentUser?.uid, selectedMember?.id].sort().join('_')}`)}>
-                <Send className="h-4 w-4" />
-              </Button>
-            </div>
+            <div className="space-y-2"><span className="text-[8px] font-black text-primary uppercase tracking-widest">Spiritual Dossier</span><p className="text-sm italic text-slate-400 leading-relaxed">"{selectedMember?.spiritualInfo || "Spiritual coordinates pending sync."}"</p></div>
+            <Button className="w-full h-12 bg-white text-black font-black uppercase text-[10px] rounded-xl" onClick={() => { setIsViewingDossier(false); openEdit(selectedMember); }}>Manage Coordinates</Button>
           </div>
         </DialogContent>
       </Dialog>
