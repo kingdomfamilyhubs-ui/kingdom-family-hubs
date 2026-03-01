@@ -15,11 +15,34 @@ import {
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, MoreHorizontal, Shield, User, Trash2, Loader2, CheckCircle2, Signal } from "lucide-react";
+import { 
+  Search, 
+  MoreHorizontal, 
+  Shield, 
+  User, 
+  Trash2, 
+  Loader2, 
+  CheckCircle2, 
+  Signal,
+  Users,
+  MapPin,
+  Mail,
+  Phone,
+  LayoutGrid
+} from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -66,7 +89,7 @@ export default function UserManagement() {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
-        <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs italic">Verifying Clearance...</p>
+        <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs italic">Verifying High Command Clearance...</p>
       </div>
     );
   }
@@ -109,98 +132,173 @@ export default function UserManagement() {
   const filteredUsers = (profiles || []).filter(p => 
     p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.phoneNumber?.includes(searchTerm)
+    p.phoneNumber?.includes(searchTerm) ||
+    p.tribe?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
-    <div className="max-w-full space-y-8 animate-fade-in pb-20">
-      <header className="space-y-4">
-        <div className="flex items-center justify-between">
+    <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
+      <header className="space-y-4 px-2">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
               <Shield className="h-5 w-5" />
-              High Command
+              High Command Terminal
             </div>
-            <h2 className="text-4xl font-black italic uppercase leading-none">Citizen Registry</h2>
+            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none">Membership List</h2>
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mt-2">Growing In Faith Global Church Grid</p>
           </div>
-          <Badge className="bg-primary/10 text-primary border-none font-black text-[10px] px-3 py-1.5 rounded-full">
+          <Badge className="bg-primary/10 text-primary border-none font-black text-[10px] px-4 py-2 rounded-full w-fit">
             <Signal className="h-3 w-3 mr-2 inline" />
-            {profiles?.length || 0} Registered
+            {profiles?.length || 0} Citizens Enrolled
           </Badge>
         </div>
         
         <div className="relative group pt-4">
-          <Search className="absolute left-4 top-[calc(50%+8px)] -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-4 top-[calc(50%+8px)] -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
           <Input 
-            placeholder="Scan grid (name, email, phone)..." 
-            className="pl-10 h-14 rounded-2xl border-none ring-1 ring-slate-200"
+            placeholder="Scan membership (name, email, phone, tribe)..." 
+            className="pl-10 h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white/50 backdrop-blur-sm focus-visible:ring-primary shadow-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
       </header>
 
-      <div className="bg-white rounded-[2rem] border shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[2.5rem] border shadow-2xl overflow-hidden mx-2">
         {profilesLoading ? (
-          <div className="p-20 text-center uppercase font-black text-[10px] tracking-widest text-slate-400 animate-pulse flex flex-col items-center gap-4">
-            <Loader2 className="h-8 w-8 animate-spin" />
-            Syncing...
+          <div className="p-32 text-center uppercase font-black text-[10px] tracking-widest text-slate-400 animate-pulse flex flex-col items-center gap-4">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            Synchronizing Member Dossiers...
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
-            {filteredUsers.length === 0 ? (
-              <div className="p-20 text-center space-y-4">
-                <User className="h-10 w-10 mx-auto text-slate-200" />
-                <p className="text-[10px] font-black uppercase text-slate-400">No citizens found in this sector.</p>
-              </div>
-            ) : filteredUsers.map((profile) => (
-              <div key={profile.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors">
-                <div className="flex items-center gap-4 min-w-0">
-                  <Avatar className="h-12 w-12 ring-2 ring-primary/5 shrink-0">
-                    <AvatarImage src={profile.photoURL} className="object-cover" />
-                    <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0] || profile.phoneNumber?.[0]}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-bold text-sm leading-tight truncate">{profile.fullName || profile.phoneNumber}</span>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Badge className="bg-primary/10 text-primary border-none text-[7px] font-black uppercase px-1.5">{profile.roleId}</Badge>
-                      <Badge className={profile.status === "Active" || checkIsAdmin(profile.email, profile.phoneNumber) ? "bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-1.5" : "bg-yellow-500 text-white border-none text-[7px] font-black uppercase px-1.5"}>
-                        {checkIsAdmin(profile.email, profile.phoneNumber) ? "Verified" : profile.status}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl shrink-0">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-xl">
-                    <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-2 py-3">Access Protocol</DropdownMenuLabel>
-                    
-                    {(profile.status !== "Active" && !checkIsAdmin(profile.email, profile.phoneNumber)) && (
-                      <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs text-emerald-600 focus:bg-emerald-50" onClick={() => handleUpdateStatus(profile.id, "Active")}>
-                        <CheckCircle2 className="h-3 w-3 mr-2" /> Verify Citizen
-                      </DropdownMenuItem>
-                    )}
-                    
-                    <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateRole(profile.id, "Coordinator")}>
-                      <Shield className="h-3 w-3 mr-2 text-primary" /> Assign Leader
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs" onClick={() => handleUpdateRole(profile.id, "Member")}>
-                      <User className="h-3 w-3 mr-2" /> Assign Member
-                    </DropdownMenuItem>
-                    
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem className="text-destructive rounded-xl h-10 font-bold text-xs disabled:opacity-50" disabled={checkIsAdmin(profile.email, profile.phoneNumber)} onClick={() => handleDeleteUser(profile.id)}>
-                      <Trash2 className="h-3 w-3 mr-2" /> Terminate Link
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            ))}
-          </div>
+          <ScrollArea className="w-full">
+            <div className="min-w-[1000px]">
+              <Table>
+                <TableHeader className="bg-slate-50/50">
+                  <TableRow className="hover:bg-transparent border-slate-100">
+                    <TableHead className="w-[300px] text-[10px] font-black uppercase tracking-widest text-slate-400 py-6 pl-8">Citizen Identity</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-400">Contact Signal</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-400">Mandate Alignment</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-400">Sector</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-400">Status</TableHead>
+                    <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-400 pr-8">Protocol</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredUsers.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="h-64 text-center">
+                        <div className="space-y-4">
+                          <Users className="h-12 w-12 mx-auto text-slate-200" />
+                          <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No citizens found in this sector intelligence.</p>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredUsers.map((profile) => {
+                      const isMemberAdmin = checkIsAdmin(profile.email, profile.phoneNumber);
+                      return (
+                        <TableRow key={profile.id} className="hover:bg-slate-50/50 transition-colors border-slate-50 group">
+                          <TableCell className="py-5 pl-8">
+                            <div className="flex items-center gap-4">
+                              <Avatar className="h-12 w-12 ring-2 ring-primary/5 shadow-sm group-hover:scale-105 transition-transform">
+                                <AvatarImage src={profile.photoURL} className="object-cover" />
+                                <AvatarFallback className="bg-primary text-white font-black text-xs">
+                                  {profile.fullName?.[0] || profile.phoneNumber?.[0]}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex flex-col min-w-0">
+                                <span className="font-black uppercase italic text-sm text-slate-900 truncate">{profile.fullName || "Recruit"}</span>
+                                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">ID: {profile.id.substring(0,12).toUpperCase()}</span>
+                              </div>
+                            </div>
+                          </TableCell>
+                          
+                          <TableCell>
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                                <Mail className="h-3 w-3 text-primary/40" />
+                                <span className="truncate max-w-[150px]">{profile.email || "No Email"}</span>
+                              </div>
+                              <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                                <Phone className="h-3 w-3 text-primary/40" />
+                                <span>{profile.phoneNumber || "No Signal"}</span>
+                              </div>
+                            </div>
+                          </TableCell>
+
+                          <TableCell>
+                            <div className="space-y-1.5">
+                              <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black uppercase tracking-tighter px-2">
+                                {profile.roleId}
+                              </Badge>
+                              <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                                <LayoutGrid className="h-2.5 w-2.5" />
+                                {profile.tribe || "All Tribes"}
+                              </div>
+                            </div>
+                          </TableCell>
+
+                          <TableCell>
+                            <div className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase italic">
+                              <MapPin className="h-3 w-3 text-primary" />
+                              {profile.hubId || "Global Network"}
+                            </div>
+                          </TableCell>
+
+                          <TableCell>
+                            <Badge className={
+                              profile.status === "Active" || isMemberAdmin 
+                                ? "bg-emerald-500 text-white border-none text-[8px] font-black uppercase" 
+                                : "bg-yellow-500 text-white border-none text-[8px] font-black uppercase"
+                            }>
+                              {isMemberAdmin ? "High Command" : profile.status}
+                            </Badge>
+                          </TableCell>
+
+                          <TableCell className="text-right pr-8">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100 transition-all">
+                                  <MoreHorizontal className="h-5 w-5 text-slate-400" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-64 rounded-2xl p-2 shadow-2xl border-slate-100 bg-white">
+                                <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 py-3">Access Protocol</DropdownMenuLabel>
+                                
+                                {(profile.status !== "Active" && !isMemberAdmin) && (
+                                  <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs text-emerald-600 focus:bg-emerald-50 cursor-pointer gap-3" onClick={() => handleUpdateStatus(profile.id, "Active")}>
+                                    <CheckCircle2 className="h-4 w-4" /> Verify Citizen
+                                  </DropdownMenuItem>
+                                )}
+                                
+                                <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs cursor-pointer gap-3" onClick={() => handleUpdateRole(profile.id, "Coordinator")}>
+                                  <Shield className="h-4 w-4 text-primary" /> Assign Leader Mantle
+                                </DropdownMenuItem>
+                                <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs cursor-pointer gap-3" onClick={() => handleUpdateRole(profile.id, "Member")}>
+                                  <User className="h-4 w-4 text-slate-400" /> Revert to Member
+                                </DropdownMenuItem>
+                                
+                                <DropdownMenuSeparator className="bg-slate-50 mx-2" />
+                                <DropdownMenuItem 
+                                  className="text-destructive rounded-xl h-11 font-bold text-xs disabled:opacity-50 cursor-pointer gap-3 focus:bg-red-50 focus:text-red-600" 
+                                  disabled={isMemberAdmin} 
+                                  onClick={() => handleDeleteUser(profile.id)}
+                                >
+                                  <Trash2 className="h-4 w-4" /> Terminate Signal Link
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </ScrollArea>
         )}
       </div>
     </div>
