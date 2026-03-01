@@ -170,9 +170,9 @@ export default function HubSectorDashboard() {
             <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px]">
               <Globe className="h-3.5 w-3.5" /> Sector Briefing
             </div>
-            <h1 className="text-3xl md:text-4xl font-black italic uppercase leading-none break-words">{hub.name}</h1>
+            <h1 className="text-3xl md:text-4xl font-black italic uppercase leading-none break-words truncate">{hub.name}</h1>
             <div className="flex flex-wrap gap-2 text-slate-400 font-bold uppercase text-[8px]">
-              <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><MapPin className="h-3 w-3 text-primary" /> {hub.city}</span>
+              <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full truncate max-w-[150px]"><MapPin className="h-3 w-3 text-primary" /> {hub.city}</span>
               <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-full"><Users className="h-3 w-3 text-primary" /> {members?.length || 0} Citizens</span>
             </div>
           </div>
@@ -293,15 +293,15 @@ export default function HubSectorDashboard() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-50">
-                    <div className="space-y-2">
+                    <div className="space-y-2 min-w-0">
                       <div className="flex items-center gap-2 text-[8px] font-black text-primary uppercase tracking-widest">
                         <Sparkles className="h-3 w-3" /> Spiritual Dossier
                       </div>
-                      <p className="text-xs text-slate-500 leading-relaxed font-medium italic">
+                      <p className="text-xs text-slate-500 leading-relaxed font-medium italic truncate line-clamp-2 break-words">
                         {member.spiritualInfo || "Spiritual coordinates pending."}
                       </p>
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-2 min-w-0">
                       <div className="flex items-center gap-2 text-[8px] font-black text-primary uppercase tracking-widest">
                         <MapPin className="h-3 w-3" /> Residency
                       </div>
@@ -320,13 +320,13 @@ export default function HubSectorDashboard() {
           <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden">
             <div className="bg-[#0b0e14] p-8 text-white">
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px] tracking-[0.2em]">
                     <CalendarCheck className="h-3 w-3" /> Command Log
                   </div>
-                  <h3 className="text-2xl font-black uppercase italic">Daily Presence</h3>
+                  <h3 className="text-2xl font-black uppercase italic truncate">Daily Presence</h3>
                 </div>
-                <div className="text-right">
+                <div className="text-right shrink-0">
                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Log Date</p>
                   <p className="text-lg font-black italic">{new Date().toLocaleDateString()}</p>
                 </div>
@@ -353,14 +353,14 @@ export default function HubSectorDashboard() {
                   const isPresent = attendance?.presentUserIds?.includes(member.id);
                   return (
                     <div key={member.id} className="grid grid-cols-12 items-center px-4 py-4 rounded-2xl hover:bg-slate-50 transition-colors">
-                      <div className="col-span-8 flex items-center gap-3">
-                        <Avatar className="h-10 w-10 ring-1 ring-slate-100">
+                      <div className="col-span-8 flex items-center gap-3 min-w-0">
+                        <Avatar className="h-10 w-10 ring-1 ring-slate-100 shrink-0">
                           <AvatarImage src={member.photoURL} className="object-cover" />
                           <AvatarFallback className="bg-primary text-white font-black text-xs">{member.fullName?.[0]}</AvatarFallback>
                         </Avatar>
-                        <div className="flex flex-col">
-                          <span className="text-xs font-black uppercase italic leading-none">{member.fullName}</span>
-                          <span className="text-[8px] font-bold text-slate-400 uppercase mt-1">Sector {member.city}</span>
+                        <div className="flex flex-col min-w-0">
+                          <span className="text-xs font-black uppercase italic leading-none truncate">{member.fullName}</span>
+                          <span className="text-[8px] font-bold text-slate-400 uppercase mt-1 truncate">Sector {member.city}</span>
                         </div>
                       </div>
                       <div className="col-span-4 flex justify-center">

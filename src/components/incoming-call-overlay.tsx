@@ -45,7 +45,7 @@ export function IncomingCallOverlay() {
       document.body.style.overflow = "hidden";
       
       // Ignite Professional Digital Ringtone
-      // We use a high-fidelity modern digital signal designed for mobile terminals
+      // High-fidelity digital telephone ring designed for mobile terminals
       if (ringtoneAudioRef.current) {
         ringtoneAudioRef.current.volume = 1.0;
         ringtoneAudioRef.current.play().catch((e) => {
@@ -98,7 +98,7 @@ export function IncomingCallOverlay() {
       {/* High-Fidelity Modern Digital Ringtone - Mimics Native Phone Set */}
       <audio 
         ref={ringtoneAudioRef} 
-        src="https://assets.mixkit.co/active_storage/sfx/1358/1358-preview.mp3" 
+        src="https://assets.mixkit.co/active_storage/sfx/1353/1353-preview.mp3" 
         loop 
         preload="auto"
       />
