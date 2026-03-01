@@ -19,7 +19,7 @@ import {
 /**
  * Global listener for incoming calls.
  * Displays an absolute WhatsApp-style prompt within the institutional frame.
- * Updated with Professional Digital Ringtones and Body Scroll Lock.
+ * Optimized with Looped Professional Digital Ringtones and Vibration.
  */
 export function IncomingCallOverlay() {
   const { user } = useUser();
@@ -39,17 +39,19 @@ export function IncomingCallOverlay() {
   const { data: incomingCalls } = useCollection(incomingQuery);
   const activeCall = incomingCalls?.[0];
 
-  // Ringtone, Vibration, and Body Scroll Lock
+  // Professional Ringtone, Haptic Pulse, and Body Scroll Lock
   useEffect(() => {
     if (activeCall) {
       document.body.style.overflow = "hidden";
       
-      // Play Professional Ringtone
+      // Ignite Professional Digital Ringtone
       if (ringtoneAudioRef.current) {
-        ringtoneAudioRef.current.play().catch(() => {});
+        ringtoneAudioRef.current.play().catch((e) => {
+          console.warn("Acoustic Signal Autoplay Blocked:", e);
+        });
       }
 
-      // Start Vibration Pattern
+      // Pulse Vibration (500ms intervals)
       const vibrateInterval = setInterval(() => {
         if ("vibrate" in navigator) {
           navigator.vibrate([500, 500]);
@@ -90,38 +92,48 @@ export function IncomingCallOverlay() {
   };
 
   return (
-    <div className="absolute inset-0 z-[200] bg-[#075E54] flex flex-col items-center justify-between py-24 px-8 text-white animate-in fade-in duration-500">
-      {/* Professional Digital Ringtone */}
-      <audio ref={ringtoneAudioRef} src="https://assets.mixkit.co/active_storage/sfx/1358/1358-preview.mp3" loop />
+    <div className="absolute inset-0 z-[200] bg-[#075E54] flex flex-col items-center justify-between py-24 px-8 text-white animate-in fade-in duration-500 overflow-hidden">
+      {/* High-Fidelity Modern Digital Ringtone */}
+      <audio 
+        ref={ringtoneAudioRef} 
+        src="https://assets.mixkit.co/active_storage/sfx/1358/1358-preview.mp3" 
+        loop 
+        preload="auto"
+      />
 
-      <div className="flex flex-col items-center text-center space-y-4">
-        <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/60">Incoming Call Signal</span>
-        <h2 className="text-4xl font-black uppercase italic tracking-tighter">{activeCall.callerName}</h2>
-        <span className="text-sm font-medium opacity-80">GIFGC Secure Signal</span>
+      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40 pointer-events-none" />
+
+      <div className="flex flex-col items-center text-center space-y-4 relative z-10">
+        <div className="flex items-center gap-2 mb-2">
+          <div className="h-1.5 w-1.5 bg-emerald-400 rounded-full animate-pulse" />
+          <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/80">Incoming Secure Signal</span>
+        </div>
+        <h2 className="text-4xl md:text-5xl font-black uppercase italic tracking-tighter drop-shadow-lg">{activeCall.callerName}</h2>
+        <span className="text-sm font-medium opacity-80 uppercase tracking-widest">GIFGC Network Call</span>
       </div>
 
-      <div className="relative">
-        <div className="absolute inset-0 bg-white/10 rounded-full animate-ping scale-150 opacity-20" />
-        <Avatar className="h-48 w-48 border-4 border-white/10 shadow-2xl relative z-10">
-          <AvatarFallback className="bg-[#128C7E] text-5xl font-bold">{activeCall.callerName[0]}</AvatarFallback>
+      <div className="relative z-10">
+        <div className="absolute inset-0 bg-white/10 rounded-full animate-ping scale-125 opacity-20" />
+        <Avatar className="h-48 w-48 border-4 border-white/20 shadow-2xl relative z-10">
+          <AvatarFallback className="bg-[#128C7E] text-6xl font-black italic">{activeCall.callerName[0]}</AvatarFallback>
         </Avatar>
       </div>
 
-      <div className="w-full max-w-xs flex items-center justify-around">
-        <div className="flex flex-col items-center gap-3">
+      <div className="w-full max-w-xs flex items-center justify-around relative z-10">
+        <div className="flex flex-col items-center gap-4">
           <Button 
             onClick={handleDecline}
-            className="h-20 w-20 bg-red-500 hover:bg-red-600 rounded-full shadow-2xl flex items-center justify-center transition-transform active:scale-90"
+            className="h-20 w-20 bg-red-500 hover:bg-red-600 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 active:scale-90 border-none p-0"
           >
             <PhoneOff className="h-8 w-8 text-white fill-white" />
           </Button>
           <span className="text-[10px] font-black uppercase tracking-widest text-white/60">Decline</span>
         </div>
 
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-4">
           <Button 
             onClick={handleAnswer}
-            className="h-20 w-20 bg-emerald-500 hover:bg-emerald-600 rounded-full shadow-2xl flex items-center justify-center transition-transform active:scale-90"
+            className="h-20 w-20 bg-emerald-500 hover:bg-emerald-600 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 active:scale-90 border-none p-0"
           >
             {activeCall.type === 'VIDEO' ? <Video className="h-8 w-8 text-white fill-white" /> : <Phone className="h-8 w-8 text-white fill-white" />}
           </Button>
