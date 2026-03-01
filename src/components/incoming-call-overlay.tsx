@@ -19,7 +19,7 @@ import {
 /**
  * Global listener for incoming calls.
  * Displays an absolute WhatsApp-style prompt within the institutional frame.
- * Optimized with Looped Professional Digital Ringtones and Vibration.
+ * Optimized with Looped Professional Digital Ringtones and Native-style Pulse.
  */
 export function IncomingCallOverlay() {
   const { user } = useUser();
@@ -51,7 +51,7 @@ export function IncomingCallOverlay() {
         });
       }
 
-      // Pulse Vibration (500ms intervals)
+      // Pulse Vibration (500ms intervals) - Native Feel
       const vibrateInterval = setInterval(() => {
         if ("vibrate" in navigator) {
           navigator.vibrate([500, 500]);
@@ -93,7 +93,7 @@ export function IncomingCallOverlay() {
 
   return (
     <div className="absolute inset-0 z-[200] bg-[#075E54] flex flex-col items-center justify-between py-24 px-8 text-white animate-in fade-in duration-500 overflow-hidden">
-      {/* High-Fidelity Modern Digital Ringtone */}
+      {/* High-Fidelity Modern Digital Ringtone - Mimics Native Phone Set */}
       <audio 
         ref={ringtoneAudioRef} 
         src="https://assets.mixkit.co/active_storage/sfx/1358/1358-preview.mp3" 
@@ -108,14 +108,18 @@ export function IncomingCallOverlay() {
           <div className="h-1.5 w-1.5 bg-emerald-400 rounded-full animate-pulse" />
           <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/80">Incoming Secure Signal</span>
         </div>
-        <h2 className="text-4xl md:text-5xl font-black uppercase italic tracking-tighter drop-shadow-lg">{activeCall.callerName}</h2>
+        <h2 className="text-4xl md:text-5xl font-black uppercase italic tracking-tighter drop-shadow-lg truncate max-w-full">
+          {activeCall.callerName}
+        </h2>
         <span className="text-sm font-medium opacity-80 uppercase tracking-widest">GIFGC Network Call</span>
       </div>
 
       <div className="relative z-10">
         <div className="absolute inset-0 bg-white/10 rounded-full animate-ping scale-125 opacity-20" />
         <Avatar className="h-48 w-48 border-4 border-white/20 shadow-2xl relative z-10">
-          <AvatarFallback className="bg-[#128C7E] text-6xl font-black italic">{activeCall.callerName[0]}</AvatarFallback>
+          <AvatarFallback className="bg-[#128C7E] text-6xl font-black italic">
+            {activeCall.callerName?.[0] || "C"}
+          </AvatarFallback>
         </Avatar>
       </div>
 

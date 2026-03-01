@@ -382,7 +382,7 @@ export default function HubDirectory() {
 
               <CardHeader className="flex flex-row items-start justify-between p-8 pb-4 relative z-10">
                 <div className="space-y-2 min-w-0 flex-1">
-                  <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none pr-4 break-words truncate">
+                  <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none pr-4 truncate">
                     {hub.name}
                   </CardTitle>
                   <div className="flex items-center text-slate-400 font-black text-[8px] tracking-[0.2em] uppercase min-w-0">
