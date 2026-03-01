@@ -24,7 +24,7 @@ import {
   Activity
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { doc, collection, query, where, setDoc, serverTimestamp, updateDoc } from "firebase/firestore";
+import { doc, collection, query, where, setDoc, serverTimestamp, updateDoc, orderBy } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -38,10 +38,6 @@ import {
 } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 
-/**
- * High-Fidelity Visitor Portal Terminal.
- * Handles application, mandatory training, and certification.
- */
 export default function VisitorPortal() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -61,6 +57,12 @@ export default function VisitorPortal() {
   );
   const { data: apps, isLoading: appsLoading } = useCollection(appQuery);
   const activeApp = apps?.[0];
+
+  const curriculumQuery = useMemoFirebase(() => 
+    query(collection(firestore, "visitor_curriculum"), orderBy("order", "asc")),
+    [firestore]
+  );
+  const { data: curriculum, isLoading: curriculumLoading } = useCollection(curriculumQuery);
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -95,22 +97,25 @@ export default function VisitorPortal() {
   };
 
   const handleAdvanceTraining = async () => {
-    if (!activeApp) return;
+    if (!activeApp || !curriculum || curriculum.length === 0) return;
     setSubmitting(true);
     try {
+      const totalModules = curriculum.length;
+      const stepValue = 100 / totalModules;
       const currentProgress = activeApp.trainingProgress || 0;
-      const newProgress = Math.min(currentProgress + 50, 100);
-      const isFinished = newProgress === 100;
+      
+      const newProgress = Math.min(currentProgress + stepValue, 100);
+      const isFinished = Math.round(newProgress) >= 100;
       
       await updateDoc(doc(firestore, "visitor_applications", activeApp.id), {
-        trainingProgress: newProgress,
+        trainingProgress: Math.round(newProgress),
         status: isFinished ? "CERTIFIED" : "TRAINING",
         certifiedAt: isFinished ? serverTimestamp() : null
       });
       
       toast({ 
         title: isFinished ? "Protocol Mastered" : "Signal Synchronized", 
-        description: isFinished ? "Certification granted." : `Training progress at ${newProgress}%.` 
+        description: isFinished ? "Certification granted." : `Training progress advanced.` 
       });
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });
@@ -157,10 +162,15 @@ Prophetic Mandate Synchronized | Cycle 2026
   const currentDisplayName = profile?.fullName || user?.displayName || "Visitor";
   const visitorId = activeApp?.id || "PENDING";
 
-  if (appsLoading) return <div className="p-20 text-center uppercase font-black">Syncing Visitor Signal...</div>;
+  if (appsLoading || curriculumLoading) return (
+    <div className="p-32 text-center flex flex-col items-center gap-4">
+      <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      <p className="text-[10px] font-black uppercase text-slate-400">Syncing Visitor Signal...</p>
+    </div>
+  );
 
   return (
-    <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
+    <div className="max-w-full mx-auto space-y-12 animate-fade-in pb-24 overflow-x-hidden">
       <header className="space-y-4 px-2">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
           <UserPlus className="h-4 w-4" />
@@ -249,23 +259,32 @@ Prophetic Mandate Synchronized | Cycle 2026
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className={activeApp.trainingProgress >= 50 ? "p-6 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center gap-4" : "p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-4 opacity-50"}>
-                  <div className={activeApp.trainingProgress >= 50 ? "h-10 w-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white" : "h-10 w-10 rounded-xl bg-slate-300 flex items-center justify-center text-white"}><ShieldCheck className="h-5 w-5" /></div>
-                  <div>
-                    <span className="text-xs font-black uppercase italic block">Vision Alignment</span>
-                    <span className="text-[9px] font-bold text-slate-400 uppercase">Module 01 • {activeApp.trainingProgress >= 50 ? 'Mastered' : 'Pending'}</span>
+                {(!curriculum || curriculum.length === 0) ? (
+                  <div className="md:col-span-2 text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                    <p className="text-[10px] font-black uppercase text-slate-400">Curriculum establish pending sync...</p>
                   </div>
-                </div>
-                <div className={activeApp.trainingProgress >= 100 ? "p-6 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center gap-4" : "p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-4 opacity-50"}>
-                  <div className={activeApp.trainingProgress >= 100 ? "h-10 w-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white" : "h-10 w-10 rounded-xl bg-slate-300 flex items-center justify-center text-white"}><BookOpen className="h-5 w-5" /></div>
-                  <div>
-                    <span className="text-xs font-black uppercase italic block">Grid Culture</span>
-                    <span className="text-[9px] font-bold text-slate-400 uppercase">Module 02 • {activeApp.trainingProgress >= 100 ? 'Mastered' : 'Pending'}</span>
-                  </div>
-                </div>
+                ) : curriculum.map((module, mIdx) => {
+                  const moduleWeight = 100 / curriculum.length;
+                  const isCompleted = activeApp.trainingProgress >= (mIdx + 1) * moduleWeight;
+                  return (
+                    <div key={module.id} className={isCompleted ? "p-6 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center gap-4" : "p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-4 opacity-50"}>
+                      <div className={isCompleted ? "h-10 w-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white" : "h-10 w-10 rounded-xl bg-slate-300 flex items-center justify-center text-white"}>
+                        {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : <BookOpen className="h-5 w-5" />}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-xs font-black uppercase italic block truncate">{module.title}</span>
+                        <span className="text-[9px] font-bold text-slate-400 uppercase">Module {mIdx + 1} • {isCompleted ? 'Mastered' : 'Pending'}</span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
-              <Button onClick={handleAdvanceTraining} disabled={submitting} className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-xl shadow-primary/20">
+              <Button 
+                onClick={handleAdvanceTraining} 
+                disabled={submitting || !curriculum || curriculum.length === 0 || activeApp.trainingProgress >= 100} 
+                className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-xl shadow-primary/20"
+              >
                 {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : (activeApp.trainingProgress >= 100 ? "Finalize Certification" : "Advance Training Protocol")}
               </Button>
             </div>
@@ -273,7 +292,6 @@ Prophetic Mandate Synchronized | Cycle 2026
         </section>
       ) : (
         <section className="px-2 space-y-12">
-          {/* VISITOR ID CARD */}
           <div className="flex flex-col items-center gap-10">
             <Card className="relative border-none bg-[#0b0e14] text-white overflow-hidden rounded-[2.5rem] shadow-2xl w-full max-w-sm">
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">

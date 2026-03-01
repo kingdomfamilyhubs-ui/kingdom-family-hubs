@@ -23,13 +23,18 @@ import {
   ArrowRight,
   BookOpen,
   Zap,
-  X
+  X,
+  Plus,
+  Edit3,
+  Layers
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, deleteDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, orderBy, doc, deleteDoc, updateDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { 
   Table, 
   TableBody, 
@@ -47,7 +52,8 @@ import {
   DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -61,10 +67,6 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   return false;
 };
 
-/**
- * High-Fidelity Visitor Management Terminal.
- * Features Real-Time Statistics for Sunday, Wednesday, and Friday.
- */
 export default function VisitorCommand() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -72,12 +74,21 @@ export default function VisitorCommand() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedVisitor, setSelectedVisitor] = useState<any>(null);
   const [isManagingTraining, setIsManagingTraining] = useState(false);
+  const [isManagingCurriculum, setIsManagingCurriculum] = useState(false);
+  
+  const [moduleForm, setModuleForm] = useState({ title: "", description: "", order: 1 });
 
   const appsQuery = useMemoFirebase(() => 
     query(collection(firestore, "visitor_applications"), orderBy("createdAt", "desc")),
     [firestore]
   );
   const { data: apps, isLoading: appsLoading } = useCollection(appsQuery);
+
+  const curriculumQuery = useMemoFirebase(() => 
+    query(collection(firestore, "visitor_curriculum"), orderBy("order", "asc")),
+    [firestore]
+  );
+  const { data: curriculum } = useCollection(curriculumQuery);
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
@@ -88,7 +99,6 @@ export default function VisitorCommand() {
     app.visitDay?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // SECTOR TELEMETRY: Day-Specific Calculations
   const sundayCount = (apps || []).filter(app => app.visitDay === "Sunday").length;
   const wednesdayCount = (apps || []).filter(app => app.visitDay === "Wednesday").length;
   const fridayCount = (apps || []).filter(app => app.visitDay === "Friday").length;
@@ -119,19 +129,104 @@ export default function VisitorCommand() {
     }
   };
 
+  const handleSaveModule = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const moduleId = doc(collection(firestore, "visitor_curriculum")).id;
+      await setDoc(doc(firestore, "visitor_curriculum", moduleId), {
+        ...moduleForm,
+        id: moduleId,
+        createdAt: serverTimestamp()
+      });
+      setModuleForm({ title: "", description: "", order: (curriculum?.length || 0) + 2 });
+      toast({ title: "Module Established" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Sync Failed" });
+    }
+  };
+
+  const handleDeleteModule = async (id: string) => {
+    try {
+      await deleteDoc(doc(firestore, "visitor_curriculum", id));
+      toast({ title: "Module Deleted" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Delete Failed" });
+    }
+  };
+
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden">
       <header className="space-y-6 px-2">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-            <ShieldCheck className="h-4 w-4" />
-            High Command Oversight
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
+              <ShieldCheck className="h-4 w-4" />
+              High Command Oversight
+            </div>
+            <h2 className="text-5xl font-black italic uppercase leading-none text-slate-900">Visitor Terminal</h2>
+            <p className="text-muted-foreground text-sm font-medium tracking-tight">Oversight of local and international mobilization signals.</p>
           </div>
-          <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Visitor Terminal</h2>
-          <p className="text-muted-foreground text-sm font-medium tracking-tight">Oversight of local and international mobilization signals.</p>
+
+          <Dialog open={isManagingCurriculum} onOpenChange={setIsManagingCurriculum}>
+            <DialogTrigger asChild>
+              <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] tracking-widest shadow-2xl transition-all hover:scale-[1.02]">
+                <Layers className="h-4 w-4 mr-2 text-primary" />
+                Manage Curriculum
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] flex flex-col">
+              <DialogHeader>
+                <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] mb-2">
+                  <BookOpen className="h-4 w-4" />
+                  Orientation Engine
+                </div>
+                <DialogTitle className="text-3xl font-black uppercase italic">Training Curriculum</DialogTitle>
+                <DialogDescription className="text-slate-400">Establish and sequence orientation modules for visitors.</DialogDescription>
+              </DialogHeader>
+              
+              <div className="flex-1 overflow-hidden flex flex-col gap-8 pt-6">
+                <form onSubmit={handleSaveModule} className="space-y-4 bg-white/5 p-6 rounded-[2rem] border border-white/5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Module Title</Label>
+                      <Input required className="bg-white/5 border-white/10 h-11 text-white text-xs" value={moduleForm.title} onChange={(e) => setModuleForm({...moduleForm, title: e.target.value})} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Sequence Order</Label>
+                      <Input type="number" required className="bg-white/5 border-white/10 h-11 text-white text-xs" value={moduleForm.order} onChange={(e) => setModuleForm({...moduleForm, order: parseInt(e.target.value)})} />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Instructional Intelligence</Label>
+                    <Textarea required className="bg-white/5 border-white/10 min-h-[80px] text-white text-xs" value={moduleForm.description} onChange={(e) => setModuleForm({...moduleForm, description: e.target.value})} />
+                  </div>
+                  <Button type="submit" className="w-full bg-primary text-white h-11 rounded-xl text-[10px] font-black uppercase">Establish Module</Button>
+                </form>
+
+                <ScrollArea className="flex-1 pr-4">
+                  <div className="space-y-3">
+                    <h4 className="text-[10px] font-black uppercase text-slate-500 tracking-[0.3em] mb-4">Active Modules</h4>
+                    {curriculum?.map((module) => (
+                      <div key={module.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-between group">
+                        <div className="flex items-center gap-4 min-w-0">
+                          <div className="h-8 w-8 rounded-lg bg-primary/20 text-primary flex items-center justify-center font-black text-xs">{module.order}</div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-black uppercase italic truncate">{module.title}</p>
+                            <p className="text-[9px] text-slate-500 uppercase truncate">{module.description}</p>
+                          </div>
+                        </div>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleDeleteModule(module.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
 
-        {/* COMMAND TELEMETRY CARDS */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card className="rounded-3xl border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><Users className="h-16 w-16" /></div>
@@ -274,7 +369,6 @@ export default function VisitorCommand() {
         )}
       </div>
 
-      {/* TRAINING MANAGEMENT DIALOG */}
       <Dialog open={isManagingTraining} onOpenChange={setIsManagingTraining}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
           <DialogHeader>
@@ -300,7 +394,7 @@ export default function VisitorCommand() {
                   variant="outline" 
                   className="h-12 bg-white/5 text-white border-white/10 rounded-xl font-bold uppercase text-[9px] hover:bg-white/10"
                 >
-                  Verify Module 01 (50%)
+                  Verify Module (50%)
                 </Button>
                 <Button 
                   onClick={() => handleUpdateTraining(selectedVisitor.id, 100)}
