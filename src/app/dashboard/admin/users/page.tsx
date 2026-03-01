@@ -45,7 +45,8 @@ import {
   Send,
   Edit3,
   ExternalLink,
-  Info
+  Info,
+  Banknote
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, getDocs, where } from "firebase/firestore";
@@ -97,6 +98,7 @@ const TRIBES = ["Eagles", "Lions", "Authorities", "All Tribes"];
 const ROLES = [
   { id: "Member", label: "Member" },
   { id: "Secretary", label: "Grid Secretary" },
+  { id: "Treasurer", label: "Grid Treasurer" },
   { id: "Coordinator", label: "Sector Commander" },
   { id: "High Command", label: "High Command" }
 ];
@@ -156,7 +158,7 @@ export default function ChurchRegisterTerminal() {
   const { data: attendance } = useDoc(globalAttendanceRef);
 
   const isAdmin = checkIsAdmin(currentUser?.email, currentUser?.phoneNumber) || 
-                  ["High Command", "Coordinator", "Secretary"].includes(currentUserProfile?.roleId || "");
+                  ["High Command", "Coordinator", "Secretary", "Treasurer"].includes(currentUserProfile?.roleId || "");
 
   if (!isAdmin && !isUserLoading && currentUserProfile) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
