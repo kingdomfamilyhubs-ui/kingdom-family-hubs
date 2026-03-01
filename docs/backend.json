@@ -23,6 +23,10 @@
         "roleId": { "type": "string" },
         "status": { "type": "string" },
         "hubId": { "type": "string" },
+        "isNewCreation": { "type": "boolean" },
+        "waterBaptized": { "type": "boolean" },
+        "spiritBaptized": { "type": "boolean" },
+        "completedCourses": { "type": "array", "items": { "type": "string" } },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -52,10 +56,11 @@
     },
     "AttendanceRecord": {
       "title": "AttendanceRecord",
-      "description": "A daily log of citizens present at a Hub gathering.",
+      "description": "A daily log of citizens present at a gathering.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
+        "gatheringType": { "type": "string", "enum": ["GLOBAL", "HUB"] },
         "hubId": { "type": "string" },
         "date": { "type": "string" },
         "presentUserIds": { "type": "array", "items": { "type": "string" } },
@@ -199,6 +204,7 @@
   "firestore": {
     "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Global Citizen identification dossier." },
     "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Global Hub Sector registry." },
+    "/global_attendance/{date}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Global church service register." },
     "/prayer_requests/{requestId}": { "schema": { "$ref": "#/entities/PrayerRequest" }, "description": "War Room intercession objectives." },
     "/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Kingdom Treasury records." },
     "/mentorship_programs/{programId}": { "schema": { "$ref": "#/entities/MentorshipProgram" }, "description": "Five-Fold training tracks." },
