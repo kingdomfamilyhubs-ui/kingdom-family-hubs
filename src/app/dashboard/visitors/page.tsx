@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -16,21 +16,16 @@ import {
   BookOpen, 
   Loader2, 
   Zap,
-  Clock,
   User,
   MapPin,
-  Calendar,
   Plane,
   Home,
   Sparkles,
   Heart,
   FileText,
   AlertCircle,
-  Briefcase,
   Globe2,
   Shield,
-  Stethoscope,
-  Utensils,
   Trash2
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
@@ -99,11 +94,11 @@ export default function VisitorPortal() {
   const [submitting, setSubmitting] = useState(false);
   const [visitorType, setVisitorType] = useState<"LOCAL" | "INTERNATIONAL">("LOCAL");
   
-  // SHARED FORM STATE
   const [localForm, setLocalForm] = useState({
-    fullName: "", gender: "male", dob: "", maritalStatus: "single", phoneNumber: "", email: "",
-    fromLusaka: "yes", province: "Lusaka Province", town: "", firstTime: "yes", referral: "Social Media",
-    reason: "Looking for a church home", service: "Sunday Main Service", visitDate: "",
+    fullName: "", gender: "male", dob: "", maritalStatus: "single", otherMaritalStatus: "",
+    phoneNumber: "", email: "", fromLusaka: "yes", province: "Lusaka Province", town: "",
+    firstTime: "yes", referral: "Social Media", otherReferral: "", reason: "Looking for a church home",
+    otherReason: "", service: "Sunday Main Service", otherService: "", visitDate: "",
     needsTransport: "no", transportType: "Daily Service Transport", needsAccommodation: "no",
     accommodationOption: "Recommended Nearby Inn", nights: "1", checkIn: "", checkOut: "",
     givenLife: "yes", waterBaptized: "yes", attendingOther: "no", otherChurchName: "",
@@ -113,14 +108,15 @@ export default function VisitorPortal() {
   const [intlForm, setIntlForm] = useState({
     fullName: "", preferredName: "", gender: "male", dob: "", nationality: "", countryOfResidence: "",
     passportNumber: "", email: "", phone: "", whatsapp: "", purpose: "Worship Visit",
-    arrivalDate: "", flightNumber: "", airline: "", arrivalTime: "", departureDate: "", 
-    airportPickup: "no", needsAccommodation: "no", accommodationOption: "Recommended Hotel",
-    guestsCount: "1", nights: "1", specialNeeds: "", isMinister: "no", ministryName: "",
-    position: "", ministryCountry: "", willingToMinister: "By Invitation Only",
-    ministryInterests: [] as string[], needsVisaLetter: "no", embassyLocation: "",
-    needsTransport: "no", dietaryRestrictions: "", medicalConsiderations: "",
-    previouslyVisited: "no", referral: "Social Media", prayerRequests: "",
-    agreements: { accurate: false, consent: false, subjective: false }
+    otherPurpose: "", arrivalDate: "", flightNumber: "", airline: "", arrivalTime: "",
+    departureDate: "", airportPickup: "no", arrivalAirport: "Kenneth Kaunda International Airport (LUN)",
+    needsAccommodation: "no", accommodationOption: "Recommended Hotel", guestsCount: "1",
+    nights: "1", specialNeeds: "", isMinister: "no", ministryName: "", position: "",
+    ministryCountry: "", willingToMinister: "By Invitation Only", ministryInterests: [] as string[],
+    needsVisaLetter: "no", embassyLocation: "", needsTransport: "no", dietaryRestrictions: "",
+    medicalConsiderations: "", previouslyVisited: "no", referral: "Social Media", otherReferral: "",
+    prayerRequests: "", agreements: { accurate: false, consent: false, subjective: false },
+    digitalSignature: "", signatureDate: new Date().toISOString().split('T')[0]
   });
 
   const appQuery = useMemoFirebase(() => 
@@ -158,9 +154,9 @@ export default function VisitorPortal() {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
-      toast({ title: "Local Dossier Dispatched", description: "Vetting process initiated." });
+      toast({ title: "Local Dossier Dispatched" });
     } catch (e) {
-      toast({ variant: "destructive", title: "Protocol Breach" });
+      toast({ variant: "destructive", title: "Dispatch Failed" });
     } finally {
       setSubmitting(false);
     }
@@ -170,7 +166,7 @@ export default function VisitorPortal() {
     e.preventDefault();
     if (!user) return;
     if (!intlForm.agreements.accurate || !intlForm.agreements.consent) {
-      toast({ variant: "destructive", title: "Agreement Required", description: "Confirm accurate data and consent." });
+      toast({ variant: "destructive", title: "Agreement Required", description: "Please confirm accuracy and consent." });
       return;
     }
     setSubmitting(true);
@@ -186,9 +182,9 @@ export default function VisitorPortal() {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
-      toast({ title: "International Protocol Active", description: "High Command has received your global signal." });
+      toast({ title: "International Protocol Active" });
     } catch (e) {
-      toast({ variant: "destructive", title: "Protocol Breach" });
+      toast({ variant: "destructive", title: "Dispatch Failed" });
     } finally {
       setSubmitting(false);
     }
@@ -211,7 +207,7 @@ export default function VisitorPortal() {
         updatedAt: serverTimestamp()
       });
       
-      toast({ title: isFinished ? "Protocol Mastered" : "Signal Synchronized" });
+      toast({ title: isFinished ? "Certification Mastered" : "Signal Synchronized" });
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });
     } finally {
@@ -221,7 +217,7 @@ export default function VisitorPortal() {
 
   const handleDownloadCertificate = () => {
     if (!activeApp) return;
-    const content = `GROWING IN FAITH GLOBAL CHURCH\nCERTIFIED VISITOR DOSSIER\n\nNAME: ${activeApp.fullName}\nID: ${activeApp.id}\nTYPE: ${activeApp.type}\n\nThis certifies authorization to enter the GIFGC global grid coordinates.`;
+    const content = `GROWING IN FAITH GLOBAL CHURCH\nCERTIFIED VISITOR DOSSIER\n\nNAME: ${activeApp.fullName}\nID: ${activeApp.id}\nTYPE: ${activeApp.type}\nVERIFIED: ${new Date().toLocaleDateString()}\n\nInstitutional Authorization granted for 2026 Mandate Cycle.`;
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -270,37 +266,209 @@ export default function VisitorPortal() {
         <section className="px-2 pb-20 space-y-8">
           <Tabs value={visitorType} onValueChange={(v: any) => setVisitorType(v)} className="w-full">
             <TabsList className="bg-slate-100 p-1.5 rounded-[2rem] h-16 w-full flex mb-8 max-w-xl mx-auto">
-              <TabsTrigger value="LOCAL" className="flex-1 rounded-[1.5rem] font-black uppercase italic text-xs">Local Citizen</TabsTrigger>
+              <TabsTrigger value="LOCAL" className="flex-1 rounded-[1.5rem] font-black uppercase italic text-xs">Local Connection</TabsTrigger>
               <TabsTrigger value="INTERNATIONAL" className="flex-1 rounded-[1.5rem] font-black uppercase italic text-xs">International</TabsTrigger>
             </TabsList>
 
             <TabsContent value="LOCAL" className="animate-fade-in">
               <Card className="rounded-[3rem] border-none bg-white shadow-2xl overflow-hidden relative">
                 <CardHeader className="p-10 pb-6 bg-[#0b0e14] text-white">
-                  <CardTitle className="text-3xl font-black uppercase italic leading-none">Local Connection Form</CardTitle>
-                  <CardDescription className="text-slate-400 font-bold uppercase text-[10px] tracking-widest mt-2">Initialize Local Visitor Protocol</CardDescription>
+                  <CardTitle className="text-3xl font-black uppercase italic leading-none">Local Visitor Form</CardTitle>
+                  <CardDescription className="text-slate-400 font-bold uppercase text-[10px] tracking-widest mt-2">Section 1-6 Tactical Connection</CardDescription>
                 </CardHeader>
-                <CardContent className="p-10 space-y-12">
+                <CardContent className="p-10 space-y-16">
                   <form onSubmit={handleApplyLocal} className="space-y-16">
+                    {/* SECTION 1: PERSONAL */}
                     <div className="space-y-8">
                       <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                         <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">01</div>
                         <h3 className="text-xl font-black uppercase italic">Personal Information</h3>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Full Name</Label><Input required className="h-12 rounded-xl" value={localForm.fullName} onChange={e => setLocalForm({...localForm, fullName: e.target.value})} /></div>
-                        <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Gender</Label><Select value={localForm.gender} onValueChange={v => setLocalForm({...localForm, gender: v})}><SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
-                        <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" required className="h-12 rounded-xl" value={localForm.dob} onChange={e => setLocalForm({...localForm, dob: e.target.value})} /></div>
-                        <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Phone (WhatsApp)</Label><Input required className="h-12 rounded-xl" value={localForm.phoneNumber} onChange={e => setLocalForm({...localForm, phoneNumber: e.target.value})} /></div>
+                        <div className="space-y-2 md:col-span-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Full Name</Label><Input required value={localForm.fullName} onChange={e => setLocalForm({...localForm, fullName: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Gender</Label>
+                          <Select value={localForm.gender} onValueChange={v => setLocalForm({...localForm, gender: v})}>
+                            <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                            <SelectContent><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Date of Birth</Label><Input type="date" required value={localForm.dob} onChange={e => setLocalForm({...localForm, dob: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Marital Status</Label>
+                          <Select value={localForm.maritalStatus} onValueChange={v => setLocalForm({...localForm, maritalStatus: v})}>
+                            <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                            <SelectContent><SelectItem value="single">SINGLE</SelectItem><SelectItem value="married">MARRIED</SelectItem><SelectItem value="engaged">ENGAGED</SelectItem><SelectItem value="widowed">WIDOWED</SelectItem><SelectItem value="other">OTHER</SelectItem></SelectContent>
+                          </Select>
+                        </div>
+                        {localForm.maritalStatus === "other" && (
+                          <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Specify Status</Label><Input value={localForm.otherMaritalStatus} onChange={e => setLocalForm({...localForm, otherMaritalStatus: e.target.value})} className="h-12 rounded-xl" /></div>
+                        )}
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Phone (WhatsApp)</Label><Input required value={localForm.phoneNumber} onChange={e => setLocalForm({...localForm, phoneNumber: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Email Address</Label><Input type="email" value={localForm.email} onChange={e => setLocalForm({...localForm, email: e.target.value})} className="h-12 rounded-xl" /></div>
                       </div>
                     </div>
-                    
-                    <div className="pt-10 border-t border-slate-100">
-                      <Button type="submit" disabled={submitting} className="w-full h-20 bg-[#0b0e14] text-white hover:bg-black rounded-[2rem] font-black uppercase text-lg shadow-2xl">
-                        {submitting ? <Loader2 className="h-6 w-6 animate-spin" /> : <Zap className="h-6 w-6 text-primary" />}
-                        Mobilize Local Protocol
-                      </Button>
+
+                    {/* SECTION 2: LOCATION */}
+                    <div className="space-y-8">
+                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">02</div>
+                        <h3 className="text-xl font-black uppercase italic">Location Details</h3>
+                      </div>
+                      <div className="space-y-6">
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black text-slate-500 uppercase">Visiting from within Lusaka?</Label>
+                          <RadioGroup value={localForm.fromLusaka} onValueChange={v => setLocalForm({...localForm, fromLusaka: v})} className="flex gap-6">
+                            <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="l-yes" /><Label htmlFor="l-yes">YES</Label></div>
+                            <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="l-no" /><Label htmlFor="l-no">NO</Label></div>
+                          </RadioGroup>
+                        </div>
+                        {localForm.fromLusaka === "no" && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Select Province</Label>
+                              <Select value={localForm.province} onValueChange={v => setLocalForm({...localForm, province: v})}>
+                                <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                                <SelectContent>{PROVINCES.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Town / District</Label><Input value={localForm.town} onChange={e => setLocalForm({...localForm, town: e.target.value})} className="h-12 rounded-xl" /></div>
+                          </div>
+                        )}
+                      </div>
                     </div>
+
+                    {/* SECTION 3: VISIT */}
+                    <div className="space-y-8">
+                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">03</div>
+                        <h3 className="text-xl font-black uppercase italic">Visit Details</h3>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">First Time Visiting?</Label>
+                          <RadioGroup value={localForm.firstTime} onValueChange={v => setLocalForm({...localForm, firstTime: v})} className="flex gap-6">
+                            <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="ft-yes" /><Label htmlFor="firstTime">YES</Label></div>
+                            <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="ft-no" /><Label htmlFor="firstTime">NO</Label></div>
+                          </RadioGroup>
+                        </div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">How did you hear about us?</Label>
+                          <Select value={localForm.referral} onValueChange={v => setLocalForm({...localForm, referral: v})}>
+                            <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                            <SelectContent><SelectItem value="Friend / Family">FRIEND / FAMILY</SelectItem><SelectItem value="Social Media">SOCIAL MEDIA</SelectItem><SelectItem value="Royal Life TV">ROYAL LIFE TV</SelectItem><SelectItem value="Website">WEBSITE</SelectItem><SelectItem value="Outreach">OUTREACH</SelectItem><SelectItem value="Other">OTHER</SelectItem></SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Main Reason for Visiting</Label>
+                          <Select value={localForm.reason} onValueChange={v => setLocalForm({...localForm, reason: v})}>
+                            <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                            <SelectContent><SelectItem value="Looking for a church home">LOOKING FOR A HOME</SelectItem><SelectItem value="Invited">INVITED</SelectItem><SelectItem value="Conference">CONFERENCE</SelectItem><SelectItem value="Prayer / Counseling">PRAYER / COUNSELING</SelectItem><SelectItem value="Other">OTHER</SelectItem></SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Service Attending</Label>
+                          <Select value={localForm.service} onValueChange={v => setLocalForm({...localForm, service: v})}>
+                            <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                            <SelectContent><SelectItem value="Sunday Main Service">SUNDAY MAIN</SelectItem><SelectItem value="Midweek Service">MIDWEEK</SelectItem><SelectItem value="Couples Service">COUPLES</SelectItem><SelectItem value="Youth Service">YOUTH</SelectItem><SelectItem value="Other">OTHER</SelectItem></SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Expected Visit Date</Label><Input type="date" required value={localForm.visitDate} onChange={e => setLocalForm({...localForm, visitDate: e.target.value})} className="h-12 rounded-xl" /></div>
+                      </div>
+                    </div>
+
+                    {/* SECTION 4: SUPPORT */}
+                    <div className="space-y-8">
+                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">04</div>
+                        <h3 className="text-xl font-black uppercase italic">Travel & Accommodation Support</h3>
+                      </div>
+                      <div className="space-y-8">
+                        <div className="space-y-4">
+                          <Label className="text-[10px] font-black text-slate-500 uppercase">Transport assistance required?</Label>
+                          <RadioGroup value={localForm.needsTransport} onValueChange={v => setLocalForm({...localForm, needsTransport: v})} className="flex gap-6">
+                            <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="nt-yes" /><Label htmlFor="nt-yes">YES</Label></div>
+                            <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="nt-no" /><Label htmlFor="nt-no">NO</Label></div>
+                          </RadioGroup>
+                          {localForm.needsTransport === "yes" && (
+                            <div className="pt-2"><Select value={localForm.transportType} onValueChange={v => setLocalForm({...localForm, transportType: v})}><SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Airport Pickup">AIRPORT PICKUP</SelectItem><SelectItem value="Bus Station Pickup">BUS STATION PICKUP</SelectItem><SelectItem value="Daily Service Transport">DAILY SERVICE TRANSPORT</SelectItem></SelectContent></Select></div>
+                          )}
+                        </div>
+                        <div className="space-y-4">
+                          <Label className="text-[10px] font-black text-slate-500 uppercase">Accommodation assistance required?</Label>
+                          <RadioGroup value={localForm.needsAccommodation} onValueChange={v => setLocalForm({...localForm, needsAccommodation: v})} className="flex gap-6">
+                            <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="na-yes" /><Label htmlFor="na-yes">YES</Label></div>
+                            <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="na-no" /><Label htmlFor="na-no">NO</Label></div>
+                          </RadioGroup>
+                          {localForm.needsAccommodation === "yes" && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                              <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Preferred Option</Label>
+                                <Select value={localForm.accommodationOption} onValueChange={v => setLocalForm({...localForm, accommodationOption: v})}>
+                                  <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                                  <SelectContent><SelectItem value="Church Guest House">CHURCH GUEST HOUSE</SelectItem><SelectItem value="Recommended Nearby Inn">NEARBY INN</SelectItem><SelectItem value="Own Accommodation">BOOKED OWN</SelectItem></SelectContent>
+                                </Select>
+                              </div>
+                              <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">No. of Nights</Label><Input type="number" value={localForm.nights} onChange={e => setLocalForm({...localForm, nights: e.target.value})} className="h-12 rounded-xl" /></div>
+                              <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Check-in</Label><Input type="date" value={localForm.checkIn} onChange={e => setLocalForm({...localForm, checkIn: e.target.value})} className="h-12 rounded-xl" /></div>
+                              <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Check-out</Label><Input type="date" value={localForm.checkOut} onChange={e => setLocalForm({...localForm, checkOut: e.target.value})} className="h-12 rounded-xl" /></div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* SECTION 5: SPIRITUAL */}
+                    <div className="space-y-8">
+                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">05</div>
+                        <h3 className="text-xl font-black uppercase italic">Spiritual Information</h3>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Have you given your life to Christ?</Label>
+                          <Select value={localForm.givenLife} onValueChange={v => setLocalForm({...localForm, givenLife: v})}><SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="yes">YES</SelectItem><SelectItem value="no">NO</SelectItem><SelectItem value="more">LIKE TO KNOW MORE</SelectItem></SelectContent></Select>
+                        </div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Are you baptized in water?</Label>
+                          <RadioGroup value={localForm.waterBaptized} onValueChange={v => setLocalForm({...localForm, waterBaptized: v})} className="flex gap-6"><div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="wb-yes" /><Label htmlFor="wb-yes">YES</Label></div><div className="flex items-center space-x-2"><RadioGroupItem value="no" id="wb-no" /><Label htmlFor="wb-no">NO</Label></div></RadioGroup>
+                        </div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Attending another church?</Label>
+                          <RadioGroup value={localForm.attendingOther} onValueChange={v => setLocalForm({...localForm, attendingOther: v})} className="flex gap-6"><div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="ao-yes" /><Label htmlFor="ao-yes">YES</Label></div><div className="flex items-center space-x-2"><RadioGroupItem value="no" id="ao-no" /><Label htmlFor="ao-no">NO</Label></div></RadioGroup>
+                        </div>
+                        {localForm.attendingOther === "yes" && (
+                          <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Name of Church</Label><Input value={localForm.otherChurchName} onChange={e => setLocalForm({...localForm, otherChurchName: e.target.value})} className="h-12 rounded-xl" /></div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* SECTION 6: CONNECTION */}
+                    <div className="space-y-8">
+                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">06</div>
+                        <h3 className="text-xl font-black uppercase italic">Connection & Next Steps</h3>
+                      </div>
+                      <div className="space-y-6">
+                        <div className="space-y-4">
+                          <Label className="text-[10px] font-black text-slate-500 uppercase">Areas of Interest</Label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {INTEREST_AREAS.map(i => (
+                              <div key={i.id} className="flex items-center space-x-3 bg-slate-50 p-3 rounded-xl">
+                                <Checkbox 
+                                  id={i.id} 
+                                  checked={localForm.interests.includes(i.id)} 
+                                  onCheckedChange={checked => {
+                                    const next = checked ? [...localForm.interests, i.id] : localForm.interests.filter(id => id !== i.id);
+                                    setLocalForm({...localForm, interests: next});
+                                  }}
+                                />
+                                <Label htmlFor={i.id} className="text-xs font-bold uppercase">{i.label}</Label>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="space-y-4">
+                          <Label className="text-[10px] font-black text-slate-500 uppercase">Would you like a leader to contact you?</Label>
+                          <RadioGroup value={localForm.requestContact} onValueChange={v => setLocalForm({...localForm, requestContact: v})} className="flex gap-6"><div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="rc-yes" /><Label htmlFor="rc-yes">YES</Label></div><div className="flex items-center space-x-2"><RadioGroupItem value="no" id="rc-no" /><Label htmlFor="rc-no">NO</Label></div></RadioGroup>
+                        </div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Prayer Requests</Label><Textarea value={localForm.prayerRequests} onChange={e => setLocalForm({...localForm, prayerRequests: e.target.value})} className="min-h-[100px] rounded-xl" /></div>
+                      </div>
+                    </div>
+
+                    <Button type="submit" disabled={submitting} className="w-full h-20 bg-[#0b0e14] text-white hover:bg-black rounded-[2rem] font-black uppercase text-lg shadow-2xl">
+                      {submitting ? <Loader2 className="h-6 w-6 animate-spin" /> : <Zap className="h-6 w-6 text-primary" />}
+                      Dispatch Connection Dossier
+                    </Button>
                   </form>
                 </CardContent>
               </Card>
@@ -314,125 +482,175 @@ export default function VisitorPortal() {
                     <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-80">Global Mobilization</span>
                   </div>
                   <CardTitle className="text-3xl font-black uppercase italic leading-none">International Registration</CardTitle>
-                  <CardDescription className="text-white/70 font-medium text-sm mt-2">Professional Hospitality Coordination Protocol • Lusaka, Zambia</CardDescription>
+                  <CardDescription className="text-white/70 font-medium text-sm mt-2">Professional Hospitality Protocol • Lusaka, Zambia</CardDescription>
                 </CardHeader>
 
                 <CardContent className="p-10 space-y-16">
                   <form onSubmit={handleApplyInternational} className="space-y-16">
+                    {/* SECTION 1: PERSONAL */}
                     <div className="space-y-8">
                       <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                         <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">01</div>
-                        <h3 className="text-xl font-black uppercase italic">Personal Identification</h3>
+                        <h3 className="text-xl font-black uppercase italic">Personal Information</h3>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2 md:col-span-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Full Legal Name (as per Passport)</Label>
-                          <Input required className="h-12 rounded-xl" value={intlForm.fullName} onChange={e => setIntlForm({...intlForm, fullName: e.target.value})} />
+                        <div className="space-y-2 md:col-span-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Full Legal Name (Passport)</Label><Input required value={intlForm.fullName} onChange={e => setIntlForm({...intlForm, fullName: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Preferred Name</Label><Input value={intlForm.preferredName} onChange={e => setIntlForm({...intlForm, preferredName: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Gender</Label>
+                          <Select value={intlForm.gender} onValueChange={v => setIntlForm({...intlForm, gender: v})}><SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select>
                         </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Preferred Name</Label>
-                          <Input className="h-12 rounded-xl" value={intlForm.preferredName} onChange={e => setIntlForm({...intlForm, preferredName: e.target.value})} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Gender</Label>
-                          <Select value={intlForm.gender} onValueChange={v => setIntlForm({...intlForm, gender: v})}>
-                            <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
-                            <SelectContent><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent>
-                          </Select>
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Nationality</Label>
-                          <Input required className="h-12 rounded-xl" value={intlForm.nationality} onChange={e => setIntlForm({...intlForm, nationality: e.target.value})} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Country of Residence</Label>
-                          <Input required className="h-12 rounded-xl" value={intlForm.countryOfResidence} onChange={e => setIntlForm({...intlForm, countryOfResidence: e.target.value})} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Passport Number</Label>
-                          <Input required className="h-12 rounded-xl" value={intlForm.passportNumber} onChange={e => setIntlForm({...intlForm, passportNumber: e.target.value})} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Email Link</Label>
-                          <Input type="email" required className="h-12 rounded-xl" value={intlForm.email} onChange={e => setIntlForm({...intlForm, email: e.target.value})} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">International Phone</Label>
-                          <Input required placeholder="+1..." className="h-12 rounded-xl" value={intlForm.phone} onChange={e => setIntlForm({...intlForm, phone: e.target.value})} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">WhatsApp (if different)</Label>
-                          <Input className="h-12 rounded-xl" value={intlForm.whatsapp} onChange={e => setIntlForm({...intlForm, whatsapp: e.target.value})} />
-                        </div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Date of Birth</Label><Input type="date" required value={intlForm.dob} onChange={e => setIntlForm({...intlForm, dob: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Nationality</Label><Input required value={intlForm.nationality} onChange={e => setIntlForm({...intlForm, nationality: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Country of Residence</Label><Input required value={intlForm.countryOfResidence} onChange={e => setIntlForm({...intlForm, countryOfResidence: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Passport Number</Label><Input required value={intlForm.passportNumber} onChange={e => setIntlForm({...intlForm, passportNumber: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Email Address</Label><Input type="email" required value={intlForm.email} onChange={e => setIntlForm({...intlForm, email: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">International Phone</Label><Input required value={intlForm.phone} onChange={e => setIntlForm({...intlForm, phone: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">WhatsApp (if different)</Label><Input value={intlForm.whatsapp} onChange={e => setIntlForm({...intlForm, whatsapp: e.target.value})} className="h-12 rounded-xl" /></div>
                       </div>
                     </div>
 
+                    {/* SECTION 2: TRAVEL */}
                     <div className="space-y-8">
                       <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                         <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">02</div>
-                        <h3 className="text-xl font-black uppercase italic">Travel Logistics</h3>
+                        <h3 className="text-xl font-black uppercase italic">Travel Information</h3>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Purpose of Visit</Label>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Purpose of Visit</Label>
                           <Select value={intlForm.purpose} onValueChange={v => setIntlForm({...intlForm, purpose: v})}>
                             <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="Attending Conference">Attending Conference</SelectItem>
-                              <SelectItem value="Worship Visit">Worship Visit</SelectItem>
-                              <SelectItem value="Ministry Partnership">Ministry Partnership</SelectItem>
-                              <SelectItem value="Speaking Engagement">Speaking Engagement</SelectItem>
-                              <SelectItem value="Leadership Training">Leadership Training</SelectItem>
-                              <SelectItem value="Counseling / Prayer">Counseling / Prayer</SelectItem>
-                              <SelectItem value="Other">Other</SelectItem>
-                            </SelectContent>
+                            <SelectContent><SelectItem value="Attending Conference">ATTENDING CONFERENCE</SelectItem><SelectItem value="Worship Visit">WORSHIP VISIT</SelectItem><SelectItem value="Ministry Partnership">MINISTRY PARTNERSHIP</SelectItem><SelectItem value="Speaking Engagement">SPEAKING ENGAGEMENT</SelectItem><SelectItem value="Leadership Training">LEADERSHIP TRAINING</SelectItem><SelectItem value="Other">OTHER</SelectItem></SelectContent>
                           </Select>
                         </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Arrival Date (Lusaka)</Label>
-                          <Input type="date" required className="h-12 rounded-xl" value={intlForm.arrivalDate} onChange={e => setIntlForm({...intlForm, arrivalDate: e.target.value})} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Flight No. & Airline</Label>
-                          <Input className="h-12 rounded-xl" value={intlForm.flightNumber} onChange={e => setIntlForm({...intlForm, flightNumber: e.target.value})} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Departure Date</Label>
-                          <Input type="date" required className="h-12 rounded-xl" value={intlForm.departureDate} onChange={e => setIntlForm({...intlForm, departureDate: e.target.value})} />
-                        </div>
-                        <div className="space-y-4 md:col-span-2">
-                          <Label className="text-[10px] font-black uppercase text-slate-500">Airport Pickup Required?</Label>
-                          <RadioGroup value={intlForm.airportPickup} onValueChange={v => setIntlForm({...intlForm, airportPickup: v})} className="flex gap-6">
-                            <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="ap-yes" /><Label htmlFor="ap-yes">YES</Label></div>
-                            <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="ap-no" /><Label htmlFor="ap-no">NO</Label></div>
-                          </RadioGroup>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Expected Arrival Date</Label><Input type="date" required value={intlForm.arrivalDate} onChange={e => setIntlForm({...intlForm, arrivalDate: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Flight No. & Airline</Label><Input value={intlForm.flightNumber} onChange={e => setIntlForm({...intlForm, flightNumber: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Arrival Time</Label><Input placeholder="HH:MM AM/PM" value={intlForm.arrivalTime} onChange={e => setIntlForm({...intlForm, arrivalTime: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Departure Date</Label><Input type="date" required value={intlForm.departureDate} onChange={e => setIntlForm({...intlForm, departureDate: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-4 md:col-span-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Airport Pickup Required? (LUN)</Label>
+                          <RadioGroup value={intlForm.airportPickup} onValueChange={v => setIntlForm({...intlForm, airportPickup: v})} className="flex gap-6"><div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="i-ap-yes" /><Label htmlFor="i-ap-yes">YES</Label></div><div className="flex items-center space-x-2"><RadioGroupItem value="no" id="i-ap-no" /><Label htmlFor="i-ap-no">NO</Label></div></RadioGroup>
                         </div>
                       </div>
                     </div>
 
+                    {/* SECTION 3: ACCOMMODATION */}
+                    <div className="space-y-8">
+                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">03</div>
+                        <h3 className="text-xl font-black uppercase italic">Accommodation Requirements</h3>
+                      </div>
+                      <div className="space-y-8">
+                        <div className="space-y-4"><Label className="text-[10px] font-black text-slate-500 uppercase">Assistance required?</Label>
+                          <RadioGroup value={intlForm.needsAccommodation} onValueChange={v => setIntlForm({...intlForm, needsAccommodation: v})} className="flex gap-6"><div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="i-na-yes" /><Label htmlFor="i-na-yes">YES</Label></div><div className="flex items-center space-x-2"><RadioGroupItem value="no" id="i-na-no" /><Label htmlFor="i-na-no">NO</Label></div></RadioGroup>
+                        </div>
+                        {intlForm.needsAccommodation === "yes" && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Preferred Option</Label>
+                              <Select value={intlForm.accommodationOption} onValueChange={v => setIntlForm({...intlForm, accommodationOption: v})}>
+                                <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
+                                <SelectContent><SelectItem value="Church Guest House">CHURCH GUEST HOUSE</SelectItem><SelectItem value="Recommended Hotel">RECOMMENDED HOTEL</SelectItem><SelectItem value="VIP Executive Accommodation">VIP EXECUTIVE</SelectItem></SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Guests Traveling</Label><Input type="number" value={intlForm.guestsCount} onChange={e => setIntlForm({...intlForm, guestsCount: e.target.value})} className="h-12 rounded-xl" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">No. of Nights</Label><Input type="number" value={intlForm.nights} onChange={e => setIntlForm({...intlForm, nights: e.target.value})} className="h-12 rounded-xl" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Special Needs</Label><Input value={intlForm.specialNeeds} onChange={e => setIntlForm({...intlForm, specialNeeds: e.target.value})} className="h-12 rounded-xl" /></div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* SECTION 4: MINISTRY */}
+                    <div className="space-y-8">
+                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">04</div>
+                        <h3 className="text-xl font-black uppercase italic">Ministry Information</h3>
+                      </div>
+                      <div className="space-y-8">
+                        <div className="space-y-4"><Label className="text-[10px] font-black text-slate-500 uppercase">Are you a Pastor / Minister / Leader?</Label>
+                          <RadioGroup value={intlForm.isMinister} onValueChange={v => setIntlForm({...intlForm, isMinister: v})} className="flex gap-6"><div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="min-yes" /><Label htmlFor="min-yes">YES</Label></div><div className="flex items-center space-x-2"><RadioGroupItem value="no" id="min-no" /><Label htmlFor="min-no">NO</Label></div></RadioGroup>
+                        </div>
+                        {intlForm.isMinister === "yes" && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Ministry Name</Label><Input value={intlForm.ministryName} onChange={e => setIntlForm({...intlForm, ministryName: e.target.value})} className="h-12 rounded-xl" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Position / Title</Label><Input value={intlForm.position} onChange={e => setIntlForm({...intlForm, position: e.target.value})} className="h-12 rounded-xl" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Country of Ministry</Label><Input value={intlForm.ministryCountry} onChange={e => setIntlForm({...intlForm, ministryCountry: e.target.value})} className="h-12 rounded-xl" /></div>
+                            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Willing to minister?</Label>
+                              <Select value={intlForm.willingToMinister} onValueChange={v => setIntlForm({...intlForm, willingToMinister: v})}><SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="yes">YES</SelectItem><SelectItem value="no">NO</SelectItem><SelectItem value="By Invitation Only">BY INVITATION ONLY</SelectItem></SelectContent></Select>
+                            </div>
+                          </div>
+                        )}
+                        <div className="space-y-4"><Label className="text-[10px] font-black text-slate-500 uppercase">Areas of Ministry Interest</Label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {MINISTRY_INTERESTS.map(m => (
+                              <div key={m} className="flex items-center space-x-3 bg-slate-50 p-3 rounded-xl">
+                                <Checkbox checked={intlForm.ministryInterests.includes(m)} onCheckedChange={c => {
+                                  const next = c ? [...intlForm.ministryInterests, m] : intlForm.ministryInterests.filter(id => id !== m);
+                                  setIntlForm({...intlForm, ministryInterests: next});
+                                }} />
+                                <Label className="text-xs font-bold uppercase">{m}</Label>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* SECTION 5: SUPPORT */}
+                    <div className="space-y-8">
+                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">05</div>
+                        <h3 className="text-xl font-black uppercase italic">Support & Logistics</h3>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div className="space-y-4"><Label className="text-[10px] font-black text-slate-500 uppercase">Official Invitation Letter Needed?</Label>
+                          <RadioGroup value={intlForm.needsVisaLetter} onValueChange={v => setIntlForm({...intlForm, needsVisaLetter: v})} className="flex gap-6"><div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="vl-yes" /><Label htmlFor="vl-yes">YES</Label></div><div className="flex items-center space-x-2"><RadioGroupItem value="no" id="vl-no" /><Label htmlFor="vl-no">NO</Label></div></RadioGroup>
+                          {intlForm.needsVisaLetter === "yes" && <Input placeholder="Embassy Location" value={intlForm.embassyLocation} onChange={e => setIntlForm({...intlForm, embassyLocation: e.target.value})} className="mt-2 h-12 rounded-xl" />}
+                        </div>
+                        <div className="space-y-4"><Label className="text-[10px] font-black text-slate-500 uppercase">Transportation Needed?</Label>
+                          <RadioGroup value={intlForm.needsTransport} onValueChange={v => setIntlForm({...intlForm, needsTransport: v})} className="flex gap-6"><div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="it-yes" /><Label htmlFor="it-yes">YES</Label></div><div className="flex items-center space-x-2"><RadioGroupItem value="no" id="it-no" /><Label htmlFor="it-no">NO</Label></div></RadioGroup>
+                        </div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Dietary Restrictions</Label><Input value={intlForm.dietaryRestrictions} onChange={e => setIntlForm({...intlForm, dietaryRestrictions: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Medical Considerations</Label><Input value={intlForm.medicalConsiderations} onChange={e => setIntlForm({...intlForm, medicalConsiderations: e.target.value})} className="h-12 rounded-xl" /></div>
+                      </div>
+                    </div>
+
+                    {/* SECTION 6: SPIRITUAL CONNECTION */}
+                    <div className="space-y-8">
+                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs">06</div>
+                        <h3 className="text-xl font-black uppercase italic">Spiritual Connection</h3>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-4"><Label className="text-[10px] font-black text-slate-500 uppercase">Previously visited GIFGC?</Label>
+                          <RadioGroup value={intlForm.previouslyVisited} onValueChange={v => setIntlForm({...intlForm, previouslyVisited: v})} className="flex gap-6"><div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="pv-yes" /><Label htmlFor="pv-yes">YES</Label></div><div className="flex items-center space-x-2"><RadioGroupItem value="no" id="pv-no" /><Label htmlFor="pv-no">NO</Label></div></RadioGroup>
+                        </div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">How did you hear about us?</Label>
+                          <Select value={intlForm.referral} onValueChange={v => setIntlForm({...intlForm, referral: v})}><SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Social Media">SOCIAL MEDIA</SelectItem><SelectItem value="Royal Life TV">ROYAL LIFE TV</SelectItem><SelectItem value="Website">WEBSITE</SelectItem><SelectItem value="Referral">REFERRAL</SelectItem><SelectItem value="Conference">CONFERENCE</SelectItem><SelectItem value="Other">OTHER</SelectItem></SelectContent></Select>
+                        </div>
+                        <div className="space-y-2 md:col-span-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Prayer Requests (Optional)</Label><Textarea value={intlForm.prayerRequests} onChange={e => setIntlForm({...intlForm, prayerRequests: e.target.value})} className="min-h-[100px] rounded-xl" /></div>
+                      </div>
+                    </div>
+
+                    {/* SECTION 7: AGREEMENT */}
                     <div className="space-y-8 bg-[#0b0e14] text-white p-8 rounded-[2rem]">
                       <div className="flex items-center gap-3 border-b border-white/10 pb-4">
                         <Shield className="h-6 w-6 text-primary" />
-                        <h3 className="text-xl font-black uppercase italic">Institutional Alignment</h3>
+                        <h3 className="text-xl font-black uppercase italic">Agreement & Consent</h3>
                       </div>
                       <div className="space-y-4">
-                        <div className="flex items-center space-x-3">
-                          <Checkbox id="a1" checked={intlForm.agreements.accurate} onCheckedChange={v => setIntlForm({...intlForm, agreements: {...intlForm.agreements, accurate: !!v}})} className="border-white" />
-                          <Label htmlFor="a1" className="text-xs font-medium">I confirm that the information provided is accurate.</Label>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                          <Checkbox id="a2" checked={intlForm.agreements.consent} onCheckedChange={v => setIntlForm({...intlForm, agreements: {...intlForm.agreements, consent: !!v}})} className="border-white" />
-                          <Label htmlFor="a2" className="text-xs font-medium">I consent to being contacted regarding my visit.</Label>
-                        </div>
+                        <div className="flex items-center space-x-3"><Checkbox id="i-a1" checked={intlForm.agreements.accurate} onCheckedChange={v => setIntlForm({...intlForm, agreements: {...intlForm.agreements, accurate: !!v}})} className="border-white" /><Label htmlFor="i-a1" className="text-xs font-medium">I confirm that the information provided is accurate.</Label></div>
+                        <div className="flex items-center space-x-3"><Checkbox id="i-a2" checked={intlForm.agreements.consent} onCheckedChange={v => setIntlForm({...intlForm, agreements: {...intlForm.agreements, consent: !!v}})} className="border-white" /><Label htmlFor="i-a2" className="text-xs font-medium">I consent to being contacted regarding my visit.</Label></div>
+                        <div className="flex items-center space-x-3"><Checkbox id="i-a3" checked={intlForm.agreements.subjective} onCheckedChange={v => setIntlForm({...intlForm, agreements: {...intlForm.agreements, subjective: !!v}})} className="border-white" /><Label htmlFor="i-a3" className="text-xs font-medium">I understand logistics are subject to confirmation.</Label></div>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-white/5">
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Digital Signature</Label><Input value={intlForm.digitalSignature} onChange={e => setIntlForm({...intlForm, digitalSignature: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" placeholder="Full Name" /></div>
+                        <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Date</Label><Input type="date" value={intlForm.signatureDate} onChange={e => setIntlForm({...intlForm, signatureDate: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" /></div>
                       </div>
                     </div>
 
-                    <div className="pt-10">
-                      <Button type="submit" disabled={submitting} className="w-full h-24 bg-white text-black hover:bg-slate-100 rounded-[2.5rem] font-black uppercase text-xl shadow-2xl transition-all hover:scale-[1.01]">
-                        {submitting ? <Loader2 className="h-8 w-8 animate-spin" /> : <Globe2 className="h-8 w-8 text-primary" />}
-                        Dispatch Global Registration
-                      </Button>
-                    </div>
+                    <Button type="submit" disabled={submitting} className="w-full h-24 bg-primary text-white hover:bg-black rounded-[2.5rem] font-black uppercase text-xl shadow-2xl transition-all hover:scale-[1.01]">
+                      {submitting ? <Loader2 className="h-8 w-8 animate-spin" /> : <Globe2 className="h-8 w-8 text-white" />}
+                      Dispatch Global Registration
+                    </Button>
                   </form>
                 </CardContent>
               </Card>
@@ -448,7 +666,7 @@ export default function VisitorPortal() {
             <div className="space-y-3">
               <h3 className="text-3xl font-black uppercase italic text-slate-900">Vetting Signal Active</h3>
               <p className="text-slate-500 text-sm font-medium italic max-w-md mx-auto">
-                "High Command is currently vetting your {activeApp.type === 'INTERNATIONAL' ? 'Global Deployment' : 'Local Connection'} signal. Verification pending."
+                "High Command is currently vetting your {activeApp.type} connection signal. Verification pending."
               </p>
             </div>
             <Badge className="bg-primary text-white px-8 py-2 rounded-full font-black uppercase text-[10px] tracking-widest">
@@ -457,29 +675,29 @@ export default function VisitorPortal() {
           </Card>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="ghost" className="text-red-500 font-black uppercase text-[10px] hover:bg-red-50">Terminate Signal Protocol</Button>
+              <Button variant="ghost" className="text-red-500 font-black uppercase text-[10px]">Terminate Application</Button>
             </AlertDialogTrigger>
             <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
               <AlertDialogHeader>
                 <AlertDialogTitle className="text-2xl font-black uppercase italic">Retract Application?</AlertDialogTitle>
-                <AlertDialogDescription className="text-slate-400">This will permanently terminate your current visitor signal. You will need to re-apply to initiate orientation.</AlertDialogDescription>
+                <AlertDialogDescription className="text-slate-400">This will terminate your current visitor signal.</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleResetApplication} className="bg-red-600 hover:bg-red-700 text-white rounded-full">Terminate Protocol</AlertDialogAction>
+                <AlertDialogCancel className="bg-white/5 border-none rounded-full">Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleResetApplication} className="bg-red-600 rounded-full">Terminate Protocol</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
         </section>
       ) : activeApp.status === "DENIED" ? (
-        <section className="px-2">
-          <Card className="rounded-[3rem] border-none bg-red-50 shadow-xl p-12 text-center space-y-8 border border-red-100">
+        <section className="px-2 flex flex-col items-center gap-8">
+          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-12 text-center space-y-8 border border-red-100 max-w-2xl">
             <div className="h-20 w-20 rounded-full bg-red-100 flex items-center justify-center mx-auto"><AlertCircle className="h-10 w-10 text-red-600" /></div>
             <div className="space-y-3">
               <h3 className="text-3xl font-black uppercase italic text-red-900">Signal Terminated</h3>
-              <p className="text-red-700/70 text-sm font-medium italic max-w-md mx-auto">"Application rejected. Re-synchronization available after the 14-day protocol period."</p>
+              <p className="text-red-700/70 text-sm font-medium italic">"Application rejected. Re-synchronization available after the 14-day protocol period."</p>
             </div>
-            <Button onClick={handleResetApplication} className="w-full max-w-sm h-14 bg-red-600 text-white rounded-full font-black uppercase">Reset Protocol</Button>
+            <Button onClick={handleResetApplication} className="w-full h-14 bg-red-600 text-white rounded-full font-black uppercase">Reset Protocol</Button>
           </Card>
         </section>
       ) : activeApp.status === "TRAINING" ? (
@@ -490,10 +708,10 @@ export default function VisitorPortal() {
               <div className="space-y-4">
                 <Badge className="bg-primary/10 text-primary border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full">Mandatory Briefing</Badge>
                 <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.85]">Grid Orientation</h3>
-                <p className="text-slate-500 text-lg font-medium max-w-xl italic">"Align with Institutional Vision before visiting the GIFGC Lusaka grid."</p>
+                <p className="text-slate-500 text-lg font-medium italic">"Align with Institutional Vision before visiting the GIFGC grid."</p>
               </div>
               <div className="space-y-4">
-                <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-slate-400">
+                <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-400">
                   <span>Synchronization Progress</span>
                   <span className="text-primary">{activeApp.trainingProgress}%</span>
                 </div>
@@ -521,12 +739,12 @@ export default function VisitorPortal() {
           <div className="flex justify-center">
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="ghost" className="text-slate-400 font-black uppercase text-[9px] gap-2"><Trash2 className="h-3 w-3" /> Terminate Current Application</Button>
+                <Button variant="ghost" className="text-slate-400 font-black uppercase text-[9px]">Terminate Current Application</Button>
               </AlertDialogTrigger>
               <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
                 <AlertDialogHeader>
                   <AlertDialogTitle className="text-2xl font-black uppercase italic">Reset Progress?</AlertDialogTitle>
-                  <AlertDialogDescription className="text-slate-400">This will terminate your current orientation session and delete your application. This cannot be undone.</AlertDialogDescription>
+                  <AlertDialogDescription className="text-slate-400">This will terminate your current orientation session.</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
@@ -546,7 +764,7 @@ export default function VisitorPortal() {
                   <span className="text-[8px] font-black tracking-[0.4em] text-primary uppercase">Identity Pass</span>
                   <CardTitle className="text-lg font-black uppercase italic text-white">Kingdom Hub</CardTitle>
                 </div>
-                <Badge className="bg-emerald-500/20 text-emerald-500 border-emerald-500/20 font-black text-[7px] px-2 py-0.5 uppercase tracking-widest"><ShieldCheck className="h-2 w-2 mr-1" /> CERTIFIED</Badge>
+                <Badge className="bg-emerald-500/20 text-emerald-500 border-emerald-500/20 font-black text-[7px] px-2 py-0.5 uppercase tracking-widest">CERTIFIED</Badge>
               </CardHeader>
               <CardContent className="p-8 space-y-8 relative z-10 text-center">
                 <Avatar className="h-32 w-32 rounded-3xl ring-4 ring-white/5 mx-auto">
@@ -568,16 +786,16 @@ export default function VisitorPortal() {
               </Button>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="ghost" className="w-full text-red-500 font-black uppercase text-[9px] hover:bg-red-50">Terminate Certified Signal</Button>
+                  <Button variant="ghost" className="w-full text-red-500 font-black uppercase text-[9px]">Terminate Pass</Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
                   <AlertDialogHeader>
                     <AlertDialogTitle className="text-2xl font-black uppercase italic">Clear Certification?</AlertDialogTitle>
-                    <AlertDialogDescription className="text-slate-400">This will remove your certified status and identity pass from the grid. Use this only if your visit is complete or cancelled.</AlertDialogDescription>
+                    <AlertDialogDescription className="text-slate-400">This will remove your certified status.</AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleResetApplication} className="bg-red-600 hover:bg-red-700 text-white rounded-full">Terminate Pass</AlertDialogAction>
+                    <AlertDialogCancel className="bg-white/5 border-none rounded-full">Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleResetApplication} className="bg-red-600 rounded-full">Terminate Pass</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
