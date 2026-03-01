@@ -18,8 +18,8 @@ import {
 
 /**
  * Global listener for incoming calls.
- * Displays an absolute WhatsApp-style prompt within the institutional frame.
- * Optimized with Looped Professional Digital Ringtones and Native-style Pulse.
+ * Displays a high-fidelity WhatsApp-style prompt.
+ * Optimized with a professional Worship Instrumental ringtone and Haptic Pulse.
  */
 export function IncomingCallOverlay() {
   const { user } = useUser();
@@ -39,13 +39,11 @@ export function IncomingCallOverlay() {
   const { data: incomingCalls } = useCollection(incomingQuery);
   const activeCall = incomingCalls?.[0];
 
-  // Professional Ringtone, Haptic Pulse, and Body Scroll Lock
   useEffect(() => {
     if (activeCall) {
       document.body.style.overflow = "hidden";
       
-      // Ignite Professional Digital Ringtone
-      // High-fidelity digital telephone ring designed for mobile terminals
+      // Ignite Professional Worship Instrumental Ringtone
       if (ringtoneAudioRef.current) {
         ringtoneAudioRef.current.volume = 1.0;
         ringtoneAudioRef.current.play().catch((e) => {
@@ -53,7 +51,7 @@ export function IncomingCallOverlay() {
         });
       }
 
-      // Pulse Vibration (500ms intervals) - Native Feel
+      // Pulse Vibration (Native Feel)
       const vibrateInterval = setInterval(() => {
         if ("vibrate" in navigator) {
           navigator.vibrate([500, 500]);
@@ -95,10 +93,10 @@ export function IncomingCallOverlay() {
 
   return (
     <div className="absolute inset-0 z-[200] bg-[#075E54] flex flex-col items-center justify-between py-24 px-8 text-white animate-in fade-in duration-500 overflow-hidden">
-      {/* High-Fidelity Modern Digital Ringtone - Mimics Native Phone Set */}
+      {/* High-Fidelity Worship Instrumental Ringtone */}
       <audio 
         ref={ringtoneAudioRef} 
-        src="https://assets.mixkit.co/active_storage/sfx/1353/1353-preview.mp3" 
+        src="https://assets.mixkit.co/music/preview/mixkit-spiritual-awakening-134.mp3" 
         loop 
         preload="auto"
       />
