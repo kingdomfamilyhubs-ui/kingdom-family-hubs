@@ -96,6 +96,7 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
 const TRIBES = ["Eagles", "Lions", "Authorities", "All Tribes"];
 const ROLES = [
   { id: "Member", label: "Member" },
+  { id: "Secretary", label: "Grid Secretary" },
   { id: "Coordinator", label: "Sector Commander" },
   { id: "High Command", label: "High Command" }
 ];
@@ -131,6 +132,12 @@ export default function ChurchRegisterTerminal() {
     completedCourses: [] as string[]
   });
 
+  const currentUserProfileRef = useMemoFirebase(() => 
+    currentUser ? doc(firestore, "profiles", currentUser.uid) : null,
+    [firestore, currentUser]
+  );
+  const { data: currentUserProfile } = useDoc(currentUserProfileRef);
+
   const profilesQuery = useMemoFirebase(() => {
     if (!currentUser) return null;
     return query(collection(firestore, "profiles"));
@@ -148,9 +155,10 @@ export default function ChurchRegisterTerminal() {
   );
   const { data: attendance } = useDoc(globalAttendanceRef);
 
-  const isAdmin = checkIsAdmin(currentUser?.email, currentUser?.phoneNumber);
+  const isAdmin = checkIsAdmin(currentUser?.email, currentUser?.phoneNumber) || 
+                  ["High Command", "Coordinator", "Secretary"].includes(currentUserProfile?.roleId || "");
 
-  if (!isAdmin && !isUserLoading) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
+  if (!isAdmin && !isUserLoading && currentUserProfile) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const calculateGiving = (userId: string) => {
     const userTx = (allTransactions || []).filter(tx => tx.userId === userId && tx.status === "VERIFIED");
