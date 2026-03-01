@@ -35,7 +35,7 @@ export default function LandingPage() {
               </span>
             </div>
 
-            {/* Headline - EXACT COLOR MATCH */}
+            {/* Headline - INSTITUTIONAL SCALE */}
             <div className="space-y-0 flex flex-col items-center">
               <h1 className="text-6xl sm:text-8xl md:text-[11rem] leading-[0.8] font-headline font-black uppercase tracking-tighter text-white">
                 Your First
@@ -57,7 +57,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          {/* CTA Buttons - EXACT REFERENCE MATCH */}
+          {/* CTA Buttons */}
           <div className="flex flex-col w-full max-w-md mx-auto gap-4 animate-fade-in" style={{ animationDelay: '0.2s' }}>
             <Button asChild size="lg" className="w-full h-14 sm:h-16 rounded-full bg-primary hover:bg-primary/90 text-white font-black uppercase italic tracking-widest text-xs shadow-2xl shadow-primary/20">
               <Link href="/login" className="flex items-center justify-center gap-3">
@@ -74,31 +74,31 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Establish Your Hub Card */}
+        {/* Establish Your Hub Card - HIGH CONTRAST WHITE INVERSION */}
         <section className="w-full max-w-4xl mx-auto animate-fade-in px-4" style={{ animationDelay: '0.4s' }}>
-          <div className="bg-white/5 rounded-[4rem] p-12 sm:p-20 relative overflow-hidden border border-white/5">
-            {/* Shield Watermark */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
-              <Shield className="w-[300px] h-[300px] sm:w-[500px] sm:h-[500px]" color="white" strokeWidth={1} />
+          <div className="bg-white rounded-[4rem] p-12 sm:p-20 relative overflow-hidden border border-white/10 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.5)]">
+            {/* Shield Watermark - Dark Version */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.03] pointer-events-none">
+              <Shield className="w-[300px] h-[300px] sm:w-[500px] sm:h-[500px]" color="#0b0e14" strokeWidth={1} />
             </div>
 
             <div className="relative z-10 space-y-10">
               <div className="space-y-2">
-                <h2 className="text-white font-headline italic text-4xl sm:text-6xl md:text-8xl leading-[0.8] font-black uppercase tracking-tighter">
+                <h2 className="text-[#0b0e14] font-headline italic text-4xl sm:text-6xl md:text-8xl leading-[0.8] font-black uppercase tracking-tighter">
                   Establish
                 </h2>
-                <h2 className="text-white font-headline italic text-4xl sm:text-6xl md:text-8xl leading-[0.8] font-black uppercase tracking-tighter text-primary">
+                <h2 className="text-primary font-headline italic text-4xl sm:text-6xl md:text-8xl leading-[0.8] font-black uppercase tracking-tighter">
                   Your Hub
                 </h2>
               </div>
               
-              <p className="text-slate-400 text-lg sm:text-xl font-medium leading-relaxed max-w-xl mx-auto italic px-4">
+              <p className="text-slate-600 text-lg sm:text-xl font-medium leading-relaxed max-w-xl mx-auto italic px-4">
                 We are raising a decentralized force of kingdom families. 
                 Coordinate the first gathering in your neighborhood.
               </p>
 
               <div className="pt-6">
-                <Button asChild size="lg" className="bg-white text-black hover:bg-slate-100 h-14 sm:h-16 px-12 sm:px-20 text-xs font-black uppercase rounded-full shadow-2xl transition-transform hover:scale-105 active:scale-95">
+                <Button asChild size="lg" className="bg-[#0b0e14] text-white hover:bg-black h-14 sm:h-16 px-12 sm:px-20 text-xs font-black uppercase rounded-full shadow-2xl transition-transform hover:scale-105 active:scale-95">
                   <Link href="/login">
                     Apply to Gather
                   </Link>
