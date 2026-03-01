@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -19,10 +20,13 @@ import {
   Trash2,
   CheckCircle2,
   Clock,
-  ArrowRight
+  ArrowRight,
+  BookOpen,
+  Zap,
+  X
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, deleteDoc, updateDoc } from "firebase/firestore";
+import { collection, query, orderBy, doc, deleteDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -43,6 +47,7 @@ import {
   DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -65,6 +70,8 @@ export default function VisitorCommand() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedVisitor, setSelectedVisitor] = useState<any>(null);
+  const [isManagingTraining, setIsManagingTraining] = useState(false);
 
   const appsQuery = useMemoFirebase(() => 
     query(collection(firestore, "visitor_applications"), orderBy("createdAt", "desc")),
@@ -94,6 +101,21 @@ export default function VisitorCommand() {
       toast({ title: "Signal Terminated" });
     } catch (e) {
       toast({ variant: "destructive", title: "Protocol Error" });
+    }
+  };
+
+  const handleUpdateTraining = async (id: string, progress: number) => {
+    try {
+      const isCertified = progress === 100;
+      await updateDoc(doc(firestore, "visitor_applications", id), {
+        trainingProgress: progress,
+        status: isCertified ? "CERTIFIED" : "TRAINING",
+        certifiedAt: isCertified ? serverTimestamp() : null
+      });
+      toast({ title: "Training Synchronized", description: `Progress updated to ${progress}%.` });
+      setIsManagingTraining(false);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Update Failed" });
     }
   };
 
@@ -138,7 +160,7 @@ export default function VisitorCommand() {
           <Card className="rounded-3xl border-none bg-primary text-white p-6 shadow-xl relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><Globe className="h-16 w-16" /></div>
             <div className="relative z-10 space-y-1">
-              <span className="text-[8px] font-black uppercase tracking-[0.3em] text-white/60">Global Reach</span>
+              <span className="text-[8px] font-black uppercase tracking-[0.4em] text-white/60">Global Reach</span>
               <h4 className="text-4xl font-black italic leading-none">{internationalCount}</h4>
               <p className="text-[9px] font-bold text-white/40 uppercase">Intl. Visitors</p>
             </div>
@@ -171,7 +193,7 @@ export default function VisitorCommand() {
                     <TableHead className="w-[250px] text-[10px] font-black uppercase tracking-widest text-slate-500 py-6 pl-8">Visitor Identity</TableHead>
                     <TableHead className="w-[150px] text-[10px] font-black uppercase tracking-widest text-slate-500">Visit Day</TableHead>
                     <TableHead className="w-[150px] text-[10px] font-black uppercase tracking-widest text-slate-500">Category</TableHead>
-                    <TableHead className="w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-500">Protocol Status</TableHead>
+                    <TableHead className="w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-500">Training Progress</TableHead>
                     <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-500 pr-8">Command</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -206,16 +228,14 @@ export default function VisitorCommand() {
                         </TableCell>
 
                         <TableCell>
-                          <div className="flex items-center gap-2">
-                            {app.status === "CERTIFIED" ? (
-                              <Badge className="bg-emerald-600 text-white border-none font-black text-[8px] uppercase px-3 py-1">
-                                <ShieldCheck className="h-3 w-3 mr-1" /> CERTIFIED
-                              </Badge>
-                            ) : (
-                              <Badge className="bg-yellow-500 text-white border-none font-black text-[8px] uppercase px-3 py-1">
-                                <Clock className="h-3 w-3 mr-1" /> TRAINING
-                              </Badge>
-                            )}
+                          <div className="space-y-2 max-w-[120px]">
+                            <div className="flex justify-between text-[7px] font-black uppercase text-slate-500">
+                              <span>PROGRESS</span>
+                              <span>{app.trainingProgress || 0}%</span>
+                            </div>
+                            <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                              <div className="h-full bg-primary" style={{ width: `${app.trainingProgress || 0}%` }} />
+                            </div>
                           </div>
                         </TableCell>
 
@@ -228,6 +248,12 @@ export default function VisitorCommand() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56 bg-[#0b0e14] border-white/10 text-white rounded-2xl p-2 shadow-2xl">
                               <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-500 px-3 py-3">Visitor Protocol</DropdownMenuLabel>
+                              <DropdownMenuItem 
+                                onClick={() => { setSelectedVisitor(app); setIsManagingTraining(true); }}
+                                className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer"
+                              >
+                                <BookOpen className="h-4 w-4 text-primary" /> Manage Training
+                              </DropdownMenuItem>
                               <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
                                 <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Verify Pass
                               </DropdownMenuItem>
@@ -247,6 +273,53 @@ export default function VisitorCommand() {
           </div>
         )}
       </div>
+
+      {/* TRAINING MANAGEMENT DIALOG */}
+      <Dialog open={isManagingTraining} onOpenChange={setIsManagingTraining}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+          <DialogHeader>
+            <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] mb-2">
+              <Zap className="h-4 w-4" />
+              Training Override
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic">Orientation Control</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Manually adjust or verify training modules for {selectedVisitor?.fullName}.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-8 pt-6">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Protocol Progress</span>
+                <Badge className="bg-primary/20 text-primary border-none">{selectedVisitor?.trainingProgress || 0}%</Badge>
+              </div>
+              <div className="grid grid-cols-1 gap-3">
+                <Button 
+                  onClick={() => handleUpdateTraining(selectedVisitor.id, 50)}
+                  variant="outline" 
+                  className="h-12 bg-white/5 text-white border-white/10 rounded-xl font-bold uppercase text-[9px] hover:bg-white/10"
+                >
+                  Verify Module 01 (50%)
+                </Button>
+                <Button 
+                  onClick={() => handleUpdateTraining(selectedVisitor.id, 100)}
+                  className="h-12 bg-primary text-white rounded-xl font-black uppercase text-[9px] shadow-lg"
+                >
+                  Certify Training (100%)
+                </Button>
+                <Button 
+                  onClick={() => handleUpdateTraining(selectedVisitor.id, 0)}
+                  variant="ghost" 
+                  className="h-12 text-red-500 font-bold uppercase text-[9px] hover:bg-red-500/10"
+                >
+                  Reset Protocol (0%)
+                </Button>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

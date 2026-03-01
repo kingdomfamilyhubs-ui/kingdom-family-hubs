@@ -20,7 +20,8 @@ import {
   Loader2,
   Calendar,
   Lock,
-  FileText
+  FileText,
+  Activity
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { doc, collection, query, where, setDoc, serverTimestamp, updateDoc } from "firebase/firestore";
@@ -81,7 +82,7 @@ export default function VisitorPortal() {
         type: appForm.type,
         visitDate: appForm.visitDate,
         visitDay: appForm.visitDay,
-        status: "TRAINING", // Start training immediately after applying
+        status: "TRAINING",
         trainingProgress: 0,
         createdAt: serverTimestamp()
       });
@@ -93,16 +94,24 @@ export default function VisitorPortal() {
     }
   };
 
-  const handleCompleteTraining = async () => {
+  const handleAdvanceTraining = async () => {
     if (!activeApp) return;
     setSubmitting(true);
     try {
+      const currentProgress = activeApp.trainingProgress || 0;
+      const newProgress = Math.min(currentProgress + 50, 100);
+      const isFinished = newProgress === 100;
+      
       await updateDoc(doc(firestore, "visitor_applications", activeApp.id), {
-        status: "CERTIFIED",
-        trainingProgress: 100,
-        certifiedAt: serverTimestamp()
+        trainingProgress: newProgress,
+        status: isFinished ? "CERTIFIED" : "TRAINING",
+        certifiedAt: isFinished ? serverTimestamp() : null
       });
-      toast({ title: "Protocol Mastered", description: "You are now a certified visitor of the GIFGC grid." });
+      
+      toast({ 
+        title: isFinished ? "Protocol Mastered" : "Signal Synchronized", 
+        description: isFinished ? "Certification granted." : `Training progress at ${newProgress}%.` 
+      });
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });
     } finally {
@@ -240,24 +249,24 @@ Prophetic Mandate Synchronized | Cycle 2026
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-white"><ShieldCheck className="h-5 w-5" /></div>
+                <div className={activeApp.trainingProgress >= 50 ? "p-6 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center gap-4" : "p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-4 opacity-50"}>
+                  <div className={activeApp.trainingProgress >= 50 ? "h-10 w-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white" : "h-10 w-10 rounded-xl bg-slate-300 flex items-center justify-center text-white"}><ShieldCheck className="h-5 w-5" /></div>
                   <div>
                     <span className="text-xs font-black uppercase italic block">Vision Alignment</span>
-                    <span className="text-[9px] font-bold text-slate-400 uppercase">Module 01 • Mastered</span>
+                    <span className="text-[9px] font-bold text-slate-400 uppercase">Module 01 • {activeApp.trainingProgress >= 50 ? 'Mastered' : 'Pending'}</span>
                   </div>
                 </div>
-                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-4 opacity-50">
-                  <div className="h-10 w-10 rounded-xl bg-slate-300 flex items-center justify-center text-white"><BookOpen className="h-5 w-5" /></div>
+                <div className={activeApp.trainingProgress >= 100 ? "p-6 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center gap-4" : "p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-4 opacity-50"}>
+                  <div className={activeApp.trainingProgress >= 100 ? "h-10 w-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white" : "h-10 w-10 rounded-xl bg-slate-300 flex items-center justify-center text-white"}><BookOpen className="h-5 w-5" /></div>
                   <div>
                     <span className="text-xs font-black uppercase italic block">Grid Culture</span>
-                    <span className="text-[9px] font-bold text-slate-400 uppercase">Module 02 • Pending</span>
+                    <span className="text-[9px] font-bold text-slate-400 uppercase">Module 02 • {activeApp.trainingProgress >= 100 ? 'Mastered' : 'Pending'}</span>
                   </div>
                 </div>
               </div>
 
-              <Button onClick={handleCompleteTraining} disabled={submitting} className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-xl shadow-primary/20">
-                {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : "Complete Training Protocol"}
+              <Button onClick={handleAdvanceTraining} disabled={submitting} className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-xl shadow-primary/20">
+                {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : (activeApp.trainingProgress >= 100 ? "Finalize Certification" : "Advance Training Protocol")}
               </Button>
             </div>
           </Card>
@@ -326,7 +335,7 @@ Prophetic Mandate Synchronized | Cycle 2026
               </div>
               <div className="space-y-2">
                 <h4 className="text-xl font-black uppercase italic">Certified Visitor</h4>
-                <p className="text-xs text-slate-500 font-medium italic">"You have successfully cleared the Orientation Protocol and are certified to visit the GIFGC Global Grid."</p>
+                <p className="text-xs text-slate-500 font-medium italic">"You have successfully cleared the Orientation Protocol and are certified to visit the GIFGC global grid."</p>
               </div>
               <Button 
                 variant="outline" 
