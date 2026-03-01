@@ -26,7 +26,9 @@ import {
   X,
   Plus,
   Edit3,
-  Layers
+  Layers,
+  XCircle,
+  ShieldAlert
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, doc, deleteDoc, updateDoc, serverTimestamp, setDoc } from "firebase/firestore";
@@ -105,12 +107,24 @@ export default function VisitorCommand() {
   const internationalCount = (apps || []).filter(app => app.type === "INTERNATIONAL").length;
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Terminate this visitor signal?")) return;
+    if (!confirm("Terminate this visitor signal permanently?")) return;
     try {
       await deleteDoc(doc(firestore, "visitor_applications", id));
       toast({ title: "Signal Terminated" });
     } catch (e) {
       toast({ variant: "destructive", title: "Protocol Error" });
+    }
+  };
+
+  const handleUpdateStatus = async (id: string, newStatus: string) => {
+    try {
+      await updateDoc(doc(firestore, "visitor_applications", id), {
+        status: newStatus,
+        updatedAt: serverTimestamp()
+      });
+      toast({ title: `Signal ${newStatus}`, description: `Visitor status updated to ${newStatus}.` });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Update Failed" });
     }
   };
 
@@ -120,7 +134,8 @@ export default function VisitorCommand() {
       await updateDoc(doc(firestore, "visitor_applications", id), {
         trainingProgress: progress,
         status: isCertified ? "CERTIFIED" : "TRAINING",
-        certifiedAt: isCertified ? serverTimestamp() : null
+        certifiedAt: isCertified ? serverTimestamp() : null,
+        updatedAt: serverTimestamp()
       });
       toast({ title: "Training Synchronized", description: `Progress updated to ${progress}%.` });
       setIsManagingTraining(false);
@@ -151,6 +166,16 @@ export default function VisitorCommand() {
       toast({ title: "Module Deleted" });
     } catch (e) {
       toast({ variant: "destructive", title: "Delete Failed" });
+    }
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "PENDING": return <Badge className="bg-yellow-500 text-white border-none font-black text-[8px] uppercase">PENDING REVIEW</Badge>;
+      case "TRAINING": return <Badge className="bg-blue-500 text-white border-none font-black text-[8px] uppercase">TRAINING ACTIVE</Badge>;
+      case "CERTIFIED": return <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] uppercase">CERTIFIED</Badge>;
+      case "DENIED": return <Badge className="bg-red-600 text-white border-none font-black text-[8px] uppercase">REJECTED</Badge>;
+      default: return <Badge className="bg-slate-500 text-white border-none font-black text-[8px] uppercase">{status}</Badge>;
     }
   };
 
@@ -287,7 +312,7 @@ export default function VisitorCommand() {
                   <TableRow className="hover:bg-transparent border-white/5">
                     <TableHead className="w-[250px] text-[10px] font-black uppercase tracking-widest text-slate-500 py-6 pl-8">Visitor Identity</TableHead>
                     <TableHead className="w-[150px] text-[10px] font-black uppercase tracking-widest text-slate-500">Visit Day</TableHead>
-                    <TableHead className="w-[150px] text-[10px] font-black uppercase tracking-widest text-slate-500">Category</TableHead>
+                    <TableHead className="w-[150px] text-[10px] font-black uppercase tracking-widest text-slate-500">Status</TableHead>
                     <TableHead className="w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-500">Training Progress</TableHead>
                     <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-500 pr-8">Command</TableHead>
                   </TableRow>
@@ -317,9 +342,7 @@ export default function VisitorCommand() {
                         </TableCell>
 
                         <TableCell>
-                          <Badge className={app.type === "INTERNATIONAL" ? "bg-amber-500 text-white border-none font-black text-[8px] uppercase px-3 py-1" : "bg-blue-500 text-white border-none font-black text-[8px] uppercase px-3 py-1"}>
-                            {app.type}
-                          </Badge>
+                          {getStatusBadge(app.status)}
                         </TableCell>
 
                         <TableCell>
@@ -343,15 +366,30 @@ export default function VisitorCommand() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56 bg-[#0b0e14] border-white/10 text-white rounded-2xl p-2 shadow-2xl">
                               <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-500 px-3 py-3">Visitor Protocol</DropdownMenuLabel>
-                              <DropdownMenuItem 
-                                onClick={() => { setSelectedVisitor(app); setIsManagingTraining(true); }}
-                                className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer"
-                              >
-                                <BookOpen className="h-4 w-4 text-primary" /> Manage Training
-                              </DropdownMenuItem>
-                              <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
-                                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Verify Pass
-                              </DropdownMenuItem>
+                              {app.status === "PENDING" && (
+                                <DropdownMenuItem 
+                                  onClick={() => handleUpdateStatus(app.id, "TRAINING")}
+                                  className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer text-emerald-500"
+                                >
+                                  <CheckCircle2 className="h-4 w-4" /> Approve Signal
+                                </DropdownMenuItem>
+                              )}
+                              {app.status === "PENDING" && (
+                                <DropdownMenuItem 
+                                  onClick={() => handleUpdateStatus(app.id, "DENIED")}
+                                  className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer text-red-500"
+                                >
+                                  <XCircle className="h-4 w-4" /> Reject Signal
+                                </DropdownMenuItem>
+                              )}
+                              {app.status !== "PENDING" && app.status !== "DENIED" && (
+                                <DropdownMenuItem 
+                                  onClick={() => { setSelectedVisitor(app); setIsManagingTraining(true); }}
+                                  className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer"
+                                >
+                                  <BookOpen className="h-4 w-4 text-primary" /> Manage Training
+                                </DropdownMenuItem>
+                              )}
                               <DropdownMenuSeparator className="bg-white/5 mx-2" />
                               <DropdownMenuItem onClick={() => handleDelete(app.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3">
                                 <Trash2 className="h-4 w-4" /> Terminate Log

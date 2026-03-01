@@ -21,10 +21,13 @@ import {
   Calendar,
   Lock,
   FileText,
-  Activity
+  Activity,
+  AlertCircle,
+  Clock,
+  RefreshCw
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { doc, collection, query, where, setDoc, serverTimestamp, updateDoc, orderBy } from "firebase/firestore";
+import { doc, collection, query, where, setDoc, serverTimestamp, updateDoc, orderBy, deleteDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -84,13 +87,27 @@ export default function VisitorPortal() {
         type: appForm.type,
         visitDate: appForm.visitDate,
         visitDay: appForm.visitDay,
-        status: "TRAINING",
+        status: "PENDING",
         trainingProgress: 0,
-        createdAt: serverTimestamp()
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
       });
-      toast({ title: "Application Synchronized", description: "Mandatory training protocol activated." });
+      toast({ title: "Application Dispatched", description: "Signal is now under review by High Command." });
     } catch (e) {
       toast({ variant: "destructive", title: "Protocol Breach" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResetApplication = async () => {
+    if (!activeApp) return;
+    setSubmitting(true);
+    try {
+      await deleteDoc(doc(firestore, "visitor_applications", activeApp.id));
+      toast({ title: "Signal Reset", description: "You may now initiate a new reapplication protocol." });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Reset Failed" });
     } finally {
       setSubmitting(false);
     }
@@ -110,7 +127,8 @@ export default function VisitorPortal() {
       await updateDoc(doc(firestore, "visitor_applications", activeApp.id), {
         trainingProgress: Math.round(newProgress),
         status: isFinished ? "CERTIFIED" : "TRAINING",
-        certifiedAt: isFinished ? serverTimestamp() : null
+        certifiedAt: isFinished ? serverTimestamp() : null,
+        updatedAt: serverTimestamp()
       });
       
       toast({ 
@@ -159,7 +177,6 @@ Prophetic Mandate Synchronized | Cycle 2026
     });
   };
 
-  const currentDisplayName = profile?.fullName || user?.displayName || "Visitor";
   const visitorId = activeApp?.id || "PENDING";
 
   if (appsLoading || curriculumLoading) return (
@@ -168,6 +185,20 @@ Prophetic Mandate Synchronized | Cycle 2026
       <p className="text-[10px] font-black uppercase text-slate-400">Syncing Visitor Signal...</p>
     </div>
   );
+
+  // Reapplication Cooldown Logic
+  const getReapplyDate = () => {
+    if (!activeApp?.updatedAt) return null;
+    const decisionDate = activeApp.updatedAt.toDate ? activeApp.updatedAt.toDate() : new Date(activeApp.updatedAt);
+    const reapplyDate = new Date(decisionDate.getTime() + 14 * 24 * 60 * 60 * 1000);
+    return reapplyDate;
+  };
+
+  const canReapply = () => {
+    const reDate = getReapplyDate();
+    if (!reDate) return true;
+    return new Date() >= reDate;
+  };
 
   return (
     <div className="max-w-full mx-auto space-y-12 animate-fade-in pb-24 overflow-x-hidden">
@@ -231,6 +262,58 @@ Prophetic Mandate Synchronized | Cycle 2026
                 </Button>
               </form>
             </CardContent>
+          </Card>
+        </section>
+      ) : activeApp.status === "PENDING" ? (
+        <section className="px-2">
+          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-12 text-center space-y-8 animate-pulse border-2 border-dashed border-primary/20">
+            <div className="h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+              <ShieldCheck className="h-10 w-10 text-primary" />
+            </div>
+            <div className="space-y-3">
+              <h3 className="text-3xl font-black uppercase italic text-slate-900">Signal Under Review</h3>
+              <p className="text-slate-500 text-sm font-medium leading-relaxed italic max-w-md mx-auto">
+                "Your application has been received. High Command is currently vetting your coordinates. You will be notified once the training protocol is activated."
+              </p>
+            </div>
+            <div className="pt-4">
+              <Badge className="bg-primary text-white px-6 py-2 rounded-full font-black uppercase text-[10px] tracking-widest">
+                Status: Vetting In Progress
+              </Badge>
+            </div>
+          </Card>
+        </section>
+      ) : activeApp.status === "DENIED" ? (
+        <section className="px-2">
+          <Card className="rounded-[3rem] border-none bg-red-50 shadow-xl p-12 text-center space-y-8 border border-red-100">
+            <div className="h-20 w-20 rounded-full bg-red-100 flex items-center justify-center mx-auto">
+              <AlertCircle className="h-10 w-10 text-red-600" />
+            </div>
+            <div className="space-y-3">
+              <h3 className="text-3xl font-black uppercase italic text-red-900">Application Rejected</h3>
+              <p className="text-red-700/70 text-sm font-medium leading-relaxed italic max-w-md mx-auto">
+                "Your application to visit the GIFGC grid has been denied at this time. Per institutional policy, you may reapply after a 14-day observation period."
+              </p>
+            </div>
+            
+            <div className="bg-white p-6 rounded-2xl border border-red-100 max-w-sm mx-auto shadow-sm">
+              <div className="flex items-center justify-center gap-3 text-red-600 mb-2">
+                <Clock className="h-4 w-4" />
+                <span className="text-[10px] font-black uppercase tracking-widest">Reapplication Protocol</span>
+              </div>
+              <p className="text-xl font-black italic text-slate-900">
+                {getReapplyDate()?.toLocaleDateString() || "Analyzing..."}
+              </p>
+            </div>
+
+            <Button 
+              onClick={handleResetApplication}
+              disabled={!canReapply() || submitting}
+              className={`w-full max-w-sm h-14 rounded-full font-black uppercase text-[10px] shadow-lg ${canReapply() ? 'bg-red-600 text-white' : 'bg-slate-200 text-slate-400'}`}
+            >
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <RefreshCw className="h-4 w-4 mr-2" />}
+              {canReapply() ? "Reset Application Protocol" : "Reapplication Signal Locked"}
+            </Button>
           </Card>
         </section>
       ) : activeApp.status === "TRAINING" ? (
