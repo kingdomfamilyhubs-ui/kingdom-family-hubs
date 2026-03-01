@@ -8,13 +8,17 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { Bell, Check, Info, AlertTriangle, ShieldAlert } from "lucide-react";
+import { Bell, Check, Info, AlertTriangle, ShieldAlert, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, limit, doc, updateDoc } from "firebase/firestore";
+import { collection, query, orderBy, limit, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 
+/**
+ * Tactical component for managing intelligence signals (notifications).
+ * Supports viewing, marking as read, and terminal deletion.
+ */
 export function NotificationsPopover() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -36,6 +40,13 @@ export function NotificationsPopover() {
     if (!user) return;
     const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
     await updateDoc(notificationRef, { read: true });
+  };
+
+  const deleteNotification = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent triggering markAsRead
+    if (!user) return;
+    const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
+    await deleteDoc(notificationRef);
   };
 
   const getIcon = (type: string) => {
@@ -93,15 +104,15 @@ export function NotificationsPopover() {
               {notifications.map((n) => (
                 <div 
                   key={n.id} 
-                  className={`p-4 hover:bg-slate-50 transition-colors cursor-pointer group ${!n.read ? 'bg-primary/[0.02]' : ''}`}
+                  className={`p-4 hover:bg-slate-50 transition-colors cursor-pointer group relative ${!n.read ? 'bg-primary/[0.02]' : ''}`}
                   onClick={() => !n.read && markAsRead(n.id)}
                 >
-                  <div className="flex gap-4">
+                  <div className="flex gap-4 pr-8">
                     <div className="mt-1 shrink-0">
                       {getIcon(n.type)}
                     </div>
-                    <div className="space-y-1">
-                      <p className={`text-xs font-bold leading-none ${!n.read ? 'text-slate-900' : 'text-slate-500'}`}>
+                    <div className="space-y-1 min-w-0">
+                      <p className={`text-xs font-bold leading-none truncate ${!n.read ? 'text-slate-900' : 'text-slate-500'}`}>
                         {n.title}
                       </p>
                       <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2">
@@ -112,6 +123,14 @@ export function NotificationsPopover() {
                       </p>
                     </div>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-500 transition-all"
+                    onClick={(e) => deleteNotification(n.id, e)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
                 </div>
               ))}
             </div>
