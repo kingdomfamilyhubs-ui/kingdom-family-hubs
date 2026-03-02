@@ -41,10 +41,12 @@ import {
   Wallet,
   Banknote,
   TrendingUp,
-  Plus
+  Plus,
+  KeyRound
 } from "lucide-react";
-import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { useUser, useFirestore, useCollection, useDoc, useAuth } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
+import { sendPasswordResetEmail } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import {
@@ -73,7 +75,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
@@ -121,6 +123,7 @@ const MANDATE_SERVICES: { id: ServiceType; label: string; icon: any; day: number
 
 export default function ChurchRegisterTerminal() {
   const { user: currentUser, isUserLoading } = useUser();
+  const auth = useAuth();
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
@@ -244,6 +247,26 @@ export default function ChurchRegisterTerminal() {
       setGivingForm({ amount: "", type: "TITHE", currency: "ZMW" });
     } catch (e) {
       toast({ variant: "destructive", title: "Treasury Error" });
+    }
+  };
+
+  const handleResetPassword = async (email: string) => {
+    if (!email) {
+      toast({ 
+        variant: "destructive", 
+        title: "Signal Blocked", 
+        description: "This citizen has no email coordinate linked to their dossier." 
+      });
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast({ 
+        title: "Security Reset Dispatched", 
+        description: `A secure reset signal has been sent to ${email}.` 
+      });
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Protocol Breach", description: e.message });
     }
   };
 
@@ -742,6 +765,9 @@ export default function ChurchRegisterTerminal() {
                                   </DropdownMenuItem>
                                   <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer hover:bg-white/5 focus:bg-white/5" onClick={() => { setTargetCitizen(profile); setIsLoggingGiving(true); }}>
                                     <Wallet className="h-4 w-4 text-emerald-500" /> Log Stewardship
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer hover:bg-white/5 focus:bg-white/5" onClick={() => handleResetPassword(profile.email)}>
+                                    <KeyRound className="h-4 w-4 text-amber-500" /> Reset Access Key
                                   </DropdownMenuItem>
                                   {!isPresent && (
                                     <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer text-red-500 hover:bg-red-500/10 focus:bg-red-500/10" onClick={() => dispatchFollowUp(profile)}>
