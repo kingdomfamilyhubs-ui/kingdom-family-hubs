@@ -37,7 +37,11 @@ import {
   Swords,
   Globe,
   Phone,
-  MessageCircle
+  MessageCircle,
+  Wallet,
+  Banknote,
+  TrendingUp,
+  Plus
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
@@ -93,6 +97,20 @@ const ROLES = [
   { id: "High Command", label: "High Command" }
 ];
 
+const CURRENCIES = [
+  { code: "ZMW", symbol: "K", label: "Zambian Kwacha" },
+  { code: "USD", symbol: "$", label: "US Dollar" },
+  { code: "GYD", symbol: "G$", label: "Guyanese Dollar" },
+  { code: "MWK", symbol: "MK", label: "Malawian Kwacha" },
+  { code: "ZAR", symbol: "R", label: "South African Rand" },
+  { code: "NGN", symbol: "₦", label: "Nigerian Naira" },
+  { code: "KES", symbol: "KSh", label: "Kenyan Shilling" },
+  { code: "GHS", symbol: "GH₵", label: "Ghanaian Cedi" },
+  { code: "GBP", symbol: "£", label: "British Pound" },
+  { code: "CAD", symbol: "C$", label: "Canadian Dollar" },
+  { code: "EUR", symbol: "€", label: "Euro" },
+];
+
 type ServiceType = "SUNDAY_GATHERING" | "WEDNESDAY_IMPARTATION" | "FRIDAY_WARFARE";
 
 const MANDATE_SERVICES: { id: ServiceType; label: string; icon: any; day: number }[] = [
@@ -114,6 +132,15 @@ export default function ChurchRegisterTerminal() {
   const [enrollmentLoading, setEnrollmentLoading] = useState(false);
   const [activeView, setActiveTab] = useState("members");
   
+  // TREASURY STATE
+  const [isLoggingGiving, setIsLoggingGiving] = useState(false);
+  const [targetCitizen, setTargetCitizen] = useState<any>(null);
+  const [givingForm, setGivingForm] = useState({
+    amount: "",
+    type: "TITHE" as "TITHE" | "SEED" | "OFFERING",
+    currency: "ZMW"
+  });
+
   // MANDATE LOGIC
   const [selectedService, setSelectedService] = useState<ServiceType>("SUNDAY_GATHERING");
   
@@ -188,6 +215,36 @@ export default function ChurchRegisterTerminal() {
       monthly: sum(userTx.filter(tx => getParsedDate(tx) >= startOfMonth)),
       annual: sum(userTx.filter(tx => getParsedDate(tx) >= startOfYear)),
     };
+  };
+
+  const handleLogGiving = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!targetCitizen || !givingForm.amount) return;
+
+    const currencyData = CURRENCIES.find(c => c.code === givingForm.currency);
+
+    try {
+      await addDoc(collection(firestore, "transactions"), {
+        userId: targetCitizen.id,
+        userName: targetCitizen.fullName,
+        amount: parseFloat(givingForm.amount),
+        currency: givingForm.currency,
+        currencySymbol: currencyData?.symbol || "K",
+        type: givingForm.type,
+        status: "VERIFIED",
+        createdAt: serverTimestamp(),
+        updatedBy: currentUser?.uid
+      });
+
+      toast({ 
+        title: "Treasury Sync Active", 
+        description: `${givingForm.type} of ${currencyData?.symbol}${givingForm.amount} logged for ${targetCitizen.fullName}.` 
+      });
+      setIsLoggingGiving(false);
+      setGivingForm({ amount: "", type: "TITHE", currency: "ZMW" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Treasury Error" });
+    }
   };
 
   const getRecommendedCourse = (profile: any) => {
@@ -443,17 +500,18 @@ export default function ChurchRegisterTerminal() {
         </div>
         
         <Tabs value={activeView} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex">
-            <TabsTrigger value="members" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Registry</TabsTrigger>
-            <TabsTrigger value="attendance" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Mark Presence</TabsTrigger>
-            <TabsTrigger value="followup" className="flex-1 rounded-xl font-black uppercase italic text-[10px] relative">
+          <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex overflow-x-auto scrollbar-hide">
+            <TabsTrigger value="members" className="flex-1 rounded-xl font-black uppercase italic text-[10px] min-w-[80px]">Registry</TabsTrigger>
+            <TabsTrigger value="attendance" className="flex-1 rounded-xl font-black uppercase italic text-[10px] min-w-[80px]">Attendance</TabsTrigger>
+            <TabsTrigger value="followup" className="flex-1 rounded-xl font-black uppercase italic text-[10px] relative min-w-[80px]">
               Follow-up
               {absentCount > 0 && <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[8px] font-black">{absentCount}</span>}
             </TabsTrigger>
+            <TabsTrigger value="treasury" className="flex-1 rounded-xl font-black uppercase italic text-[10px] min-w-[80px]">Treasury</TabsTrigger>
           </TabsList>
         </Tabs>
 
-        {activeView === "attendance" || activeView === "followup" ? (
+        {(activeView === "attendance" || activeView === "followup") && (
           <div className="bg-[#0b0e14] p-6 rounded-3xl space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -480,7 +538,9 @@ export default function ChurchRegisterTerminal() {
               <Badge className="bg-primary/20 text-primary border-none font-black text-[8px] uppercase">{selectedService.replace('_', ' ')}</Badge>
             </div>
           </div>
-        ) : (
+        )}
+
+        {activeView !== "attendance" && activeView !== "followup" && (
           <div className="relative group">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
             <Input 
@@ -549,6 +609,42 @@ export default function ChurchRegisterTerminal() {
                             <Send className="h-3.5 w-3.5 mr-2" /> Internal Signal
                           </Button>
                         </div>
+                      </Card>
+                    ))
+                  )}
+                </div>
+              </div>
+            ) : activeView === "treasury" ? (
+              <div className="p-8 space-y-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-black uppercase italic text-primary">Treasury Command</h3>
+                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Update Stewardship Records by Name</p>
+                </div>
+                <div className="grid grid-cols-1 gap-4">
+                  {filteredUsers.length === 0 ? (
+                    <div className="py-20 text-center bg-white/5 rounded-3xl border border-dashed border-white/10">
+                      <p className="text-[10px] font-black uppercase text-slate-400">No citizens detected in the current grid sector.</p>
+                    </div>
+                  ) : (
+                    filteredUsers.map((profile) => (
+                      <Card key={profile.id} className="bg-white/5 border border-white/5 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 group hover:bg-white/10 transition-colors">
+                        <div className="flex items-center gap-4">
+                          <Avatar className="h-12 w-12 ring-2 ring-primary/20">
+                            <AvatarImage src={profile.photoURL} />
+                            <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0]}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col">
+                            <span className="font-black uppercase italic text-sm text-white">{profile.fullName}</span>
+                            <span className="text-[9px] font-bold text-slate-500 uppercase">{profile.tribe} Sector</span>
+                          </div>
+                        </div>
+                        
+                        <Button 
+                          onClick={() => { setTargetCitizen(profile); setIsLoggingGiving(true); }}
+                          className="h-10 px-6 rounded-xl bg-white text-black hover:bg-slate-100 font-black uppercase text-[9px] shadow-lg"
+                        >
+                          <Wallet className="h-3.5 w-3.5 mr-2" /> Log Stewardship
+                        </Button>
                       </Card>
                     ))
                   )}
@@ -644,6 +740,9 @@ export default function ChurchRegisterTerminal() {
                                   <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer hover:bg-white/5 focus:bg-white/5" onClick={() => openEdit(profile)}>
                                     <Edit3 className="h-4 w-4 text-primary" /> Manage Dossier
                                   </DropdownMenuItem>
+                                  <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer hover:bg-white/5 focus:bg-white/5" onClick={() => { setTargetCitizen(profile); setIsLoggingGiving(true); }}>
+                                    <Wallet className="h-4 w-4 text-emerald-500" /> Log Stewardship
+                                  </DropdownMenuItem>
                                   {!isPresent && (
                                     <DropdownMenuItem className="rounded-xl h-11 font-bold text-xs gap-3 cursor-pointer text-red-500 hover:bg-red-500/10 focus:bg-red-500/10" onClick={() => dispatchFollowUp(profile)}>
                                       <Send className="h-4 w-4" /> Dispatch Follow-up
@@ -667,6 +766,53 @@ export default function ChurchRegisterTerminal() {
           </div>
         )}
       </div>
+
+      {/* STEWARDSHIP LOGGER DIALOG */}
+      <Dialog open={isLoggingGiving} onOpenChange={setIsLoggingGiving}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-3xl font-black uppercase italic">Log Stewardship</DialogTitle>
+            <DialogDescription className="text-slate-400">Recording resource synchronization for {targetCitizen?.fullName}.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleLogGiving} className="space-y-6 pt-6">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Record Type</Label>
+              <Select onValueChange={(v: any) => setGivingForm({...givingForm, type: v})} defaultValue={givingForm.type}>
+                <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                  <SelectItem value="TITHE">TITHE</SelectItem>
+                  <SelectItem value="SEED">SEED</SelectItem>
+                  <SelectItem value="OFFERING">OFFERING</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Currency</Label>
+                <Select onValueChange={(v) => setGivingForm({...givingForm, currency: v})} defaultValue={givingForm.currency}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                    {CURRENCIES.map(c => <SelectItem key={c.code} value={c.code}>{c.code} ({c.symbol})</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Amount</Label>
+                <Input type="number" step="0.01" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={givingForm.amount} onChange={(e) => setGivingForm({...givingForm, amount: e.target.value})} required />
+              </div>
+            </div>
+
+            <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+              Confirm Entry
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* EDITING FORM */}
       <Dialog open={isEditing} onOpenChange={(val) => { setIsEditing(val); if(!val) resetForm(); }}>
@@ -708,7 +854,7 @@ export default function ChurchRegisterTerminal() {
 
       {/* DETAIL VIEW */}
       <Dialog open={isViewingDossier} onOpenChange={(val) => { setIsViewingDossier(val); if(!val) resetForm(); }}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-lg shadow-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader className="flex flex-col items-center text-center space-y-4">
             <Avatar className="h-32 w-32 rounded-[2.5rem] ring-4 ring-primary/20">
               <AvatarImage src={selectedMember?.photoURL} />
