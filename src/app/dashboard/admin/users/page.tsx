@@ -512,9 +512,9 @@ export default function ChurchRegisterTerminal() {
 
                           <TableCell>
                             <div className="grid grid-cols-3 gap-3 min-w-[180px] overflow-hidden">
-                              <div className="flex flex-col"><span className="text-slate-600 uppercase text-[7px] font-black">W</span> <span className="text-[9px] font-black truncate text-white">${giving.weekly}</span></div>
-                              <div className="flex flex-col"><span className="text-slate-600 uppercase text-[7px] font-black">M</span> <span className="text-[9px] font-black truncate text-white">${giving.monthly}</span></div>
-                              <div className="flex flex-col text-primary"><span className="text-primary/40 uppercase text-[7px] font-black">A</span> <span className="text-[9px] font-black truncate">${giving.annual}</span></div>
+                              <div className="flex flex-col"><span className="text-slate-600 uppercase text-[7px] font-black">W</span> <span className="text-[9px] font-black truncate text-white">K{giving.weekly}</span></div>
+                              <div className="flex flex-col"><span className="text-slate-600 uppercase text-[7px] font-black">M</span> <span className="text-[9px] font-black truncate text-white">K{giving.monthly}</span></div>
+                              <div className="flex flex-col text-primary"><span className="text-primary/40 uppercase text-[7px] font-black">A</span> <span className="text-[9px] font-black truncate">K{giving.annual}</span></div>
                             </div>
                           </TableCell>
 
