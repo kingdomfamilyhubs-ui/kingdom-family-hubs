@@ -35,7 +35,9 @@ import {
   AlertCircle,
   Calendar,
   Swords,
-  Globe
+  Globe,
+  Phone,
+  MessageCircle
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
@@ -505,31 +507,48 @@ export default function ChurchRegisterTerminal() {
                   <h3 className="text-xl font-black uppercase italic text-red-500">Absence Intelligence</h3>
                   <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{absentUsers.length} Citizens Missing Signal</p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4">
                   {absentUsers.length === 0 ? (
-                    <div className="col-span-2 py-20 text-center bg-white/5 rounded-3xl border border-dashed border-white/10">
+                    <div className="py-20 text-center bg-white/5 rounded-3xl border border-dashed border-white/10">
                       <CheckCircle2 className="h-10 w-10 mx-auto text-emerald-500 mb-4" />
                       <p className="text-[10px] font-black uppercase text-slate-400">All citizens verified for this mandate.</p>
                     </div>
                   ) : (
                     absentUsers.map((profile) => (
-                      <Card key={profile.id} className="bg-white/5 border border-white/5 rounded-2xl p-4 flex items-center justify-between group hover:bg-white/10 transition-colors">
+                      <Card key={profile.id} className="bg-white/5 border border-white/5 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 group hover:bg-white/10 transition-colors">
                         <div className="flex items-center gap-4">
-                          <Avatar className="h-10 w-10 ring-2 ring-primary/20">
+                          <Avatar className="h-12 w-12 ring-2 ring-primary/20">
                             <AvatarImage src={profile.photoURL} />
                             <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0]}</AvatarFallback>
                           </Avatar>
                           <div className="flex flex-col">
-                            <span className="font-black uppercase italic text-xs text-white">{profile.fullName}</span>
-                            <span className="text-[8px] font-bold text-slate-500 uppercase">{profile.tribe} Sector</span>
+                            <span className="font-black uppercase italic text-sm text-white">{profile.fullName}</span>
+                            <span className="text-[9px] font-bold text-slate-500 uppercase">{profile.tribe} Sector • {profile.phoneNumber || "No Signal"}</span>
                           </div>
                         </div>
-                        <Button 
-                          onClick={() => dispatchFollowUp(profile)}
-                          className="h-9 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[8px] shadow-lg"
-                        >
-                          <Send className="h-3 w-3 mr-2" /> Dispatch Signal
-                        </Button>
+                        
+                        <div className="flex flex-wrap gap-2">
+                          <Button 
+                            variant="ghost"
+                            onClick={() => window.location.href = `tel:${profile.phoneNumber}`}
+                            className="h-10 px-4 rounded-xl bg-white/5 text-primary hover:bg-white/10 font-black uppercase text-[9px]"
+                          >
+                            <Phone className="h-3.5 w-3.5 mr-2" /> Call
+                          </Button>
+                          <Button 
+                            variant="ghost"
+                            onClick={() => window.open(`https://wa.me/${(profile.phoneNumber || "").replace(/\D/g, '')}`, '_blank')}
+                            className="h-10 px-4 rounded-xl bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 font-black uppercase text-[9px]"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5 mr-2" /> WhatsApp
+                          </Button>
+                          <Button 
+                            onClick={() => dispatchFollowUp(profile)}
+                            className="h-10 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[9px] shadow-lg"
+                          >
+                            <Send className="h-3.5 w-3.5 mr-2" /> Internal Signal
+                          </Button>
+                        </div>
                       </Card>
                     ))
                   )}
