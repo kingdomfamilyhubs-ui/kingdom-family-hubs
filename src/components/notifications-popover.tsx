@@ -1,13 +1,20 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Bell, Check, Info, ShieldAlert, Trash2 } from "lucide-react";
+import { Bell, Check, Info, ShieldAlert, Trash2, Clock, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUser, useFirestore, useCollection } from "@/firebase";
@@ -16,11 +23,12 @@ import { useMemoFirebase } from "@/firebase/provider";
 
 /**
  * Tactical component for managing intelligence signals (notifications).
- * Supports viewing, marking as read, and terminal deletion.
+ * Supports viewing complete messages, marking as read, and terminal deletion.
  */
 export function NotificationsPopover() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const [selectedNotification, setSelectedNotification] = useState<any>(null);
 
   const notificationsQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -41,18 +49,29 @@ export function NotificationsPopover() {
     await updateDoc(notificationRef, { read: true });
   };
 
+  const handleNotificationClick = (notification: any) => {
+    setSelectedNotification(notification);
+    if (!notification.read) {
+      markAsRead(notification.id);
+    }
+  };
+
   const deleteNotification = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent triggering markAsRead
+    e.stopPropagation(); // Prevent triggering handleNotificationClick
     if (!user) return;
     const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
     await deleteDoc(notificationRef);
+    if (selectedNotification?.id === id) {
+      setSelectedNotification(null);
+    }
   };
 
-  const getIcon = (type: string) => {
+  const getIcon = (type: string, size: "sm" | "lg" = "sm") => {
+    const className = size === "sm" ? "h-4 w-4" : "h-10 w-10";
     switch (type) {
-      case "ALERT": return <ShieldAlert className="h-4 w-4 text-red-500" />;
-      case "SUCCESS": return <Check className="h-4 w-4 text-emerald-500" />;
-      default: return <Info className="h-4 w-4 text-primary" />;
+      case "ALERT": return <ShieldAlert className={`${className} text-red-500`} />;
+      case "SUCCESS": return <Check className={`${className} text-emerald-500`} />;
+      default: return <Info className={`${className} text-primary`} />;
     }
   };
 
@@ -61,86 +80,143 @@ export function NotificationsPopover() {
     try {
       const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
       if (isNaN(d.getTime())) return "Recently";
-      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleString('en-US', { 
+        month: 'short', 
+        day: 'numeric', 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
     } catch (e) {
       return "Recently";
     }
   };
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary hover:bg-primary/5 transition-all relative">
-          <Bell className="h-5 w-5" />
-          {unreadCount > 0 && (
-            <span className="absolute top-2.5 right-2.5 h-4 w-4 bg-red-600 text-white text-[8px] font-black flex items-center justify-center rounded-full border-2 border-white">
-              {unreadCount}
-            </span>
-          )}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-80 p-0 rounded-3xl border-slate-100 shadow-2xl bg-white overflow-hidden" align="end">
-        <div className="p-6 border-b border-slate-50 flex items-center justify-between">
-          <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Intelligence Feed</h3>
-          {unreadCount > 0 && (
-            <Badge className="bg-primary/10 text-primary border-none text-[9px] font-black px-2 py-0.5">
-              {unreadCount} New Signals
-            </Badge>
-          )}
-        </div>
-        <ScrollArea className="h-[350px]">
-          {isLoading ? (
-            <div className="p-10 text-center text-[10px] font-black uppercase text-slate-400 tracking-widest">Scanning Signal...</div>
-          ) : !notifications || notifications.length === 0 ? (
-            <div className="p-10 text-center space-y-4">
-              <div className="h-12 w-12 rounded-full bg-slate-50 flex items-center justify-center mx-auto">
-                <Bell className="h-6 w-6 text-slate-200" />
-              </div>
-              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No Active Signals</p>
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-50">
-              {notifications.map((n) => (
-                <div 
-                  key={n.id} 
-                  className={`p-4 hover:bg-slate-50 transition-colors cursor-pointer group relative ${!n.read ? 'bg-primary/[0.02]' : ''}`}
-                  onClick={() => !n.read && markAsRead(n.id)}
-                >
-                  <div className="flex gap-4 pr-8">
-                    <div className="mt-1 shrink-0">
-                      {getIcon(n.type)}
-                    </div>
-                    <div className="space-y-1 min-w-0">
-                      <p className={`text-xs font-bold leading-none truncate ${!n.read ? 'text-slate-900' : 'text-slate-500'}`}>
-                        {n.title}
-                      </p>
-                      <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2">
-                        {n.message}
-                      </p>
-                      <p className="text-[9px] font-black text-slate-300 uppercase tracking-tight pt-1">
-                        {formatNotifyTime(n.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-500 transition-all"
-                    onClick={(e) => deleteNotification(n.id, e)}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-        </ScrollArea>
-        <div className="p-4 bg-slate-50 border-t border-slate-100">
-          <Button variant="ghost" className="w-full text-[10px] font-black uppercase tracking-widest h-10 hover:bg-white hover:text-primary rounded-xl">
-            View All Communications
+    <>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary hover:bg-primary/5 transition-all relative">
+            <Bell className="h-5 w-5" />
+            {unreadCount > 0 && (
+              <span className="absolute top-2.5 right-2.5 h-4 w-4 bg-red-600 text-white text-[8px] font-black flex items-center justify-center rounded-full border-2 border-white">
+                {unreadCount}
+              </span>
+            )}
           </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
+        </PopoverTrigger>
+        <PopoverContent className="w-80 p-0 rounded-3xl border-slate-100 shadow-2xl bg-white overflow-hidden" align="end">
+          <div className="p-6 border-b border-slate-50 flex items-center justify-between">
+            <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Intelligence Feed</h3>
+            {unreadCount > 0 && (
+              <Badge className="bg-primary/10 text-primary border-none text-[9px] font-black px-2 py-0.5">
+                {unreadCount} New
+              </Badge>
+            )}
+          </div>
+          <ScrollArea className="h-[350px]">
+            {isLoading ? (
+              <div className="p-10 text-center text-[10px] font-black uppercase text-slate-400 tracking-widest">Scanning Signal...</div>
+            ) : !notifications || notifications.length === 0 ? (
+              <div className="p-10 text-center space-y-4">
+                <div className="h-12 w-12 rounded-full bg-slate-50 flex items-center justify-center mx-auto">
+                  <Bell className="h-6 w-6 text-slate-200" />
+                </div>
+                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No Active Signals</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-50">
+                {notifications.map((n) => (
+                  <div 
+                    key={n.id} 
+                    className={`p-4 hover:bg-slate-50 transition-colors cursor-pointer group relative ${!n.read ? 'bg-primary/[0.02]' : ''}`}
+                    onClick={() => handleNotificationClick(n)}
+                  >
+                    <div className="flex gap-4 pr-8">
+                      <div className="mt-1 shrink-0">
+                        {getIcon(n.type)}
+                      </div>
+                      <div className="space-y-1 min-w-0">
+                        <p className={`text-xs font-bold leading-none truncate ${!n.read ? 'text-slate-900' : 'text-slate-500'}`}>
+                          {n.title}
+                        </p>
+                        <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2">
+                          {n.message}
+                        </p>
+                        <p className="text-[9px] font-black text-slate-300 uppercase tracking-tight pt-1">
+                          {formatNotifyTime(n.createdAt)}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-500 transition-all"
+                      onClick={(e) => deleteNotification(n.id, e)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </ScrollArea>
+          <div className="p-4 bg-slate-50 border-t border-slate-100">
+            <Button variant="ghost" className="w-full text-[10px] font-black uppercase tracking-widest h-10 hover:bg-white hover:text-primary rounded-xl">
+              Signal History
+            </Button>
+          </div>
+        </PopoverContent>
+      </Popover>
+
+      {/* Detail Dialog for reading complete intelligence briefing */}
+      <Dialog open={!!selectedNotification} onOpenChange={(open) => !open && setSelectedNotification(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+          <DialogHeader className="flex flex-col items-center text-center space-y-6">
+            <div className="h-20 w-20 rounded-[2rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl">
+              {selectedNotification && getIcon(selectedNotification.type, "lg")}
+            </div>
+            <div className="space-y-2">
+              <DialogTitle className="text-3xl font-black uppercase italic leading-tight break-words">
+                {selectedNotification?.title}
+              </DialogTitle>
+              <div className="flex items-center justify-center gap-3">
+                <Badge className="bg-primary/20 text-primary border-none text-[8px] font-black uppercase tracking-widest px-3 py-1">
+                  SIGNAL VERIFIED
+                </Badge>
+                <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-500 uppercase">
+                  <Clock className="h-3 w-3" />
+                  {formatNotifyTime(selectedNotification?.createdAt)}
+                </div>
+              </div>
+            </div>
+          </DialogHeader>
+          
+          <div className="mt-8 p-8 rounded-[2rem] bg-white/5 border border-white/10 relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+              <CheckCircle2 className="h-24 w-24" />
+            </div>
+            <p className="text-slate-300 text-base leading-relaxed font-medium italic relative z-10">
+              "{selectedNotification?.message}"
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-3">
+            <Button 
+              className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl"
+              onClick={() => setSelectedNotification(null)}
+            >
+              Acknowledged
+            </Button>
+            <Button 
+              variant="ghost"
+              className="w-full text-red-500 font-black uppercase text-[10px]"
+              onClick={(e) => selectedNotification && deleteNotification(selectedNotification.id, e as any)}
+            >
+              Terminate Signal
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
