@@ -18,11 +18,16 @@ import {
   QrCode, 
   ScanLine, 
   BadgeCheck,
-  Zap
+  Zap,
+  Lock,
+  KeyRound,
+  Loader2,
+  Eye,
+  EyeOff
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc } from "@/firebase";
-import { signOut, updateProfile } from "firebase/auth";
+import { signOut, updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "firebase/auth";
 import { doc, updateDoc, setDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
@@ -33,6 +38,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogDescription,
+  DialogFooter
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -74,6 +81,15 @@ export default function ProfilePage() {
   
   const [isUploading, setIsUploading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: ""
+  });
+
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({
     fullName: "",
@@ -144,6 +160,31 @@ export default function ProfilePage() {
     }
   };
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !user.email) return;
+    
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      toast({ variant: "destructive", title: "Sync Error", description: "Passwords do not match." });
+      return;
+    }
+
+    setPasswordLoading(true);
+    try {
+      const credential = EmailAuthProvider.credential(user.email, passwordForm.currentPassword);
+      await reauthenticateWithCredential(user, credential);
+      await updatePassword(user, passwordForm.newPassword);
+      
+      toast({ title: "Credentials Updated", description: "Your security access key has been changed." });
+      setIsChangingPassword(false);
+      setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Security Alert", description: error.message || "Failed to update access key." });
+    } finally {
+      setPasswordLoading(false);
+    }
+  };
+
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file || !user || !profileRef) return;
@@ -172,6 +213,8 @@ export default function ProfilePage() {
   const tribeData = TRIBES.find(t => t.id === (profile?.tribe || "All Tribes")) || TRIBES[3];
   const citizenId = `KHF-${user?.uid?.substring(0, 8).toUpperCase() || 'REF-SYNC'}`;
   const isVerified = profile?.status === "Active" || isAdmin;
+
+  const isPasswordUser = user?.providerData.some(p => p.providerId === 'password');
 
   if (profileLoading) return <div className="p-20 text-center uppercase font-black text-slate-400">Syncing Profile...</div>;
 
@@ -306,6 +349,44 @@ export default function ProfilePage() {
                 </form>
               </DialogContent>
             </Dialog>
+
+            {isPasswordUser && (
+              <Dialog open={isChangingPassword} onOpenChange={setIsChangingPassword}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="w-full justify-start h-14 rounded-2xl font-bold text-xs bg-slate-50 border-none group">
+                    <KeyRound className="h-4 w-4 mr-3 text-primary transition-transform group-hover:rotate-12" /> Security Credentials
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                  <DialogHeader>
+                    <div className="flex items-center gap-3 text-primary font-black uppercase tracking-[0.3em] text-[10px] mb-2">
+                      <Lock className="h-4 w-4" />
+                      Encrypted Signal
+                    </div>
+                    <DialogTitle className="text-3xl font-black uppercase italic leading-none">Access Key Update</DialogTitle>
+                    <DialogDescription className="text-slate-400 font-medium pt-2">Re-verify your current coordinates to modify your security access key.</DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleChangePassword} className="space-y-6 pt-6">
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Current Access Key</Label>
+                      <Input type="password" required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={passwordForm.currentPassword} onChange={e => setPasswordForm({...passwordForm, currentPassword: e.target.value})} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">New Tactical Key</Label>
+                      <Input type="password" required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={passwordForm.newPassword} onChange={e => setPasswordForm({...passwordForm, newPassword: e.target.value})} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Verify New Key</Label>
+                      <Input type="password" required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={passwordForm.confirmPassword} onChange={e => setPasswordForm({...passwordForm, confirmPassword: e.target.value})} />
+                    </div>
+                    <Button type="submit" disabled={passwordLoading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                      {passwordLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Authorize Change"}
+                    </Button>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            )}
+
             <Button variant="ghost" onClick={handleLogout} className="w-full justify-start h-14 rounded-2xl text-red-600 font-bold text-xs group">
               <LogOut className="h-4 w-4 mr-3 transition-transform group-hover:translate-x-1" /> Terminate Signal Link
             </Button>
