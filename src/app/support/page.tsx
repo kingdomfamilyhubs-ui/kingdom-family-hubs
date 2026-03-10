@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -124,7 +123,7 @@ export default function SupportSignal() {
             <div className="lg:col-span-5 space-y-8">
               <div className="space-y-6">
                 <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
-                  <|mail className="h-5 w-5 text-primary" />
+                  <Mail className="h-5 w-5 text-primary" />
                   Direct Comms
                 </h3>
                 <p className="text-slate-400 text-sm font-medium leading-relaxed italic">
