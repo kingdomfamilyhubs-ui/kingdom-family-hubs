@@ -8,7 +8,7 @@ import { doc, updateDoc, arrayUnion, setDoc, getDoc, serverTimestamp } from "fir
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, Play, Send, Loader2, HelpCircle, ShieldAlert } from "lucide-react";
+import { ChevronLeft, Play, Send, Loader2, HelpCircle, ShieldAlert, Lock, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -23,6 +23,7 @@ export default function LessonPlayer() {
   
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [enrolling, setEnrolling] = useState(false);
 
   const lessonRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string, "lessons", lessonId as string), [firestore, courseId, lessonId]);
   const { data: lesson, isLoading } = useDoc(lessonRef);
@@ -31,7 +32,7 @@ export default function LessonPlayer() {
     user ? doc(firestore, "users", user.uid, "progress", courseId as string) : null,
     [firestore, user, courseId]
   );
-  const { data: progress } = useDoc(progressRef);
+  const { data: progress, isLoading: progressLoading } = useDoc(progressRef);
 
   const submissionRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -39,8 +40,49 @@ export default function LessonPlayer() {
   }, [firestore, user, lessonId]);
   const { data: submission } = useDoc(submissionRef);
 
-  if (isLoading) return <div className="p-20 text-center uppercase font-black">Syncing Lesson Data...</div>;
+  if (isLoading || progressLoading) return <div className="p-20 text-center uppercase font-black">Syncing Lesson Data...</div>;
   if (!lesson) return <div className="p-20 text-center uppercase font-black">Intel Missing</div>;
+
+  // ENROLLMENT CHECK: Fallback if they bypassed overview page
+  if (!progress) {
+    return (
+      <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in">
+        <div className="h-24 w-24 rounded-[2rem] bg-primary/10 border border-primary/20 flex items-center justify-center">
+          <Lock className="h-12 w-12 text-primary" />
+        </div>
+        <div className="text-center space-y-4 max-w-md">
+          <h2 className="text-4xl font-black uppercase italic text-primary leading-none">Enrollment Required</h2>
+          <p className="text-slate-500 font-medium italic">"You must be officially enrolled in this Institute Module to access this protocol briefing."</p>
+        </div>
+        <Button 
+          className="rounded-full h-16 px-12 bg-primary text-white uppercase font-black text-xs shadow-2xl" 
+          disabled={enrolling}
+          onClick={async () => {
+            if (!user) return;
+            setEnrolling(true);
+            try {
+              await setDoc(doc(firestore, "users", user.uid, "progress", courseId as string), {
+                userId: user.uid,
+                courseId,
+                completedLessons: [],
+                isCompleted: false,
+                status: "ACTIVE",
+                enrolledAt: serverTimestamp()
+              });
+              toast({ title: "Enrollment Verified" });
+            } catch (e) {
+              toast({ variant: "destructive", title: "Enrollment Failed" });
+            } finally {
+              setEnrolling(false);
+            }
+          }}
+        >
+          {enrolling ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+          Enroll Now
+        </Button>
+      </div>
+    );
+  }
 
   // ACCESS CHECK: Check if citizen is blocked from this module
   if (progress?.status === "BLOCKED") {
@@ -63,24 +105,17 @@ export default function LessonPlayer() {
   const handleCompleteLesson = async () => {
     if (!user) return;
     const progressRef = doc(firestore, "users", user.uid, "progress", courseId as string);
-    const progressSnap = await getDoc(progressRef);
     
-    if (!progressSnap.exists()) {
-      setDoc(progressRef, {
-        userId: user.uid,
-        courseId,
-        completedLessons: [lessonId],
-        isCompleted: false,
-        status: "ACTIVE"
+    try {
+      await updateDoc(progressRef, {
+        completedLessons: arrayUnion(lessonId),
+        updatedAt: serverTimestamp()
       });
-    } else {
-      updateDoc(progressRef, {
-        completedLessons: arrayUnion(lessonId)
-      });
+      toast({ title: "Module Completed", description: "Intelligence captured and verified." });
+      router.push(`/dashboard/academy/${courseId}`);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Sync Failed" });
     }
-    
-    toast({ title: "Module Completed", description: "Intelligence captured and verified." });
-    router.push(`/dashboard/academy/${courseId}`);
   };
 
   const handleSubmitQuiz = async () => {
