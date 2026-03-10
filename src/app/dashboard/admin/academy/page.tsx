@@ -204,6 +204,7 @@ export default function AdminAcademyManager() {
 
   const loadStudents = async (courseId: string) => {
     setStudentsLoading(true);
+    setStudents([]);
     try {
       // PRO-TIP: collectionGroup requires a composite index. 
       const q = query(collectionGroup(firestore, "progress"), where("courseId", "==", courseId));
@@ -231,6 +232,10 @@ export default function AdminAcademyManager() {
       setStudents(studentData.filter(s => s !== null));
     } catch (e: any) {
       console.error("GRID ROSTER ERROR:", e);
+      // Log the specific error to help High Command find the index link
+      if (e.message?.includes("index")) {
+        console.warn("ACTION REQUIRED: Missing Firestore Index. See link in console above.");
+      }
       toast({ 
         variant: "destructive", 
         title: "Intel Failed", 
