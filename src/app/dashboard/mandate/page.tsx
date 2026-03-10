@@ -31,7 +31,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const DAILY_PROGRAMS = [
   { time: "05:00 AM", title: "Strategic Prayer Signal", type: "PRAYER", icon: Flame, description: "Global intercession to saturate the grid." },
-  { time: "08:00 AM", title: "Intelligence Briefing", type: "TRAINING", icon: BookOpen, description: "Daily Academy protocols and word impartation." },
+  { time: "08:00 AM", title: "Intelligence Briefing", type: "TRAINING", icon: BookOpen, description: "Daily Bible Institute protocols and word impartation." },
   { time: "12:00 PM", title: "Mid-Day Decree", type: "MANDATE", icon: Zap, description: "Prophetic declarations for territorial dominance." },
   { time: "07:00 PM", title: "Family Altar Protocol", type: "HUB", icon: Home, description: "Localized hub prayer and family oversight." }
 ];
@@ -174,7 +174,7 @@ export default function ChurchMandatePage() {
               <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">02</div>
               <div className="space-y-1 min-w-0">
                 <span className="text-lg font-black uppercase italic break-words">Equip</span>
-                <p className="text-xs text-slate-400 font-medium break-words">Training and arming the body through Academy protocols.</p>
+                <p className="text-xs text-slate-400 font-medium break-words">Training and arming the body through Bible Institute protocols.</p>
               </div>
             </div>
             <div className="flex gap-6 items-start">

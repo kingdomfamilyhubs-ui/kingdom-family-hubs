@@ -99,7 +99,7 @@ export default function SupportSignal() {
                     <Input 
                       required 
                       className="bg-white/5 border-white/10 h-14 rounded-2xl text-white" 
-                      placeholder="e.g. Academy Access Issue" 
+                      placeholder="e.g. Institute Access Issue" 
                       value={form.subject}
                       onChange={(e) => setForm({...form, subject: e.target.value})}
                     />
@@ -124,7 +124,7 @@ export default function SupportSignal() {
             <div className="lg:col-span-5 space-y-8">
               <div className="space-y-6">
                 <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
-                  <Mail className="h-5 w-5 text-primary" />
+                  <|mail className="h-5 w-5 text-primary" />
                   Direct Comms
                 </h3>
                 <p className="text-slate-400 text-sm font-medium leading-relaxed italic">

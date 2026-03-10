@@ -96,9 +96,9 @@ export default function AcademyBrowser() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
             <GraduationCap className="h-4 w-4" />
-            Strategic Training
+            Growing In Faith Global Bible Institute
           </div>
-          <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">The Academy</h2>
+          <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Global Bible Institute</h2>
           <p className="text-muted-foreground text-sm font-medium leading-relaxed">Equipping citizens for spiritual oversight and transformation.</p>
         </div>
         <div className="relative group">

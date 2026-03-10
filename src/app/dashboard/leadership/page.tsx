@@ -39,7 +39,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 const PRINCIPLES = [
   { id: 1, title: "Recruit", description: "Mobilizing citizens into the GIFGC Global Grid.", icon: Users, color: "bg-blue-500" },
   { id: 2, title: "Identify", description: "Discerning spiritual giftings and tribe alignment.", icon: Search, color: "bg-amber-500" },
-  { id: 3, title: "Equip", description: "Training through Academy protocols and mentorship.", icon: GraduationCap, color: "bg-emerald-500" },
+  { id: 3, title: "Equip", description: "Training through Bible Institute protocols and mentorship.", icon: GraduationCap, color: "bg-emerald-500" },
   { id: 4, title: "Deploy", description: "Dispatching into territorial purpose and assignment.", icon: Rocket, color: "bg-primary" }
 ];
 
@@ -322,7 +322,7 @@ export default function LeadershipHub() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10"><Shield className="h-96 w-96" /></div>
         <div className="relative z-10 space-y-8">
           <div className="space-y-4">
-            <Badge className="bg-white/20 text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest">Global Mandate</Badge>
+            <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest">Global Mandate</Badge>
             <h3 className="text-4xl font-black uppercase italic leading-[0.9]">Territorial Oversight</h3>
             <p className="text-white/70 text-base font-medium leading-relaxed italic">
               "Our mission is to establish the Kingdom grid through localized oversight, peer-to-peer accountability, and tactical spiritual training."

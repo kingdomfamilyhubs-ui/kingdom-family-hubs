@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -221,7 +222,7 @@ export default function AdminAcademyManager() {
       <header className="space-y-4">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
           <GraduationCap className="h-5 w-5" />
-          Academy Command
+          Institute Command
         </div>
         <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Command Terminal</h2>
         

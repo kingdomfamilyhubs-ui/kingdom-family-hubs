@@ -72,7 +72,7 @@ export default function CourseOverview() {
         <div className="relative z-10 space-y-8">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
             <GraduationCap className="h-5 w-5" />
-            Academy Module
+            Bible Institute Module
           </div>
           <h1 className="text-4xl md:text-6xl font-black italic uppercase leading-none break-words">{course.title}</h1>
           <p className="text-slate-400 text-sm md:text-base font-medium max-w-2xl leading-relaxed">{course.description}</p>
