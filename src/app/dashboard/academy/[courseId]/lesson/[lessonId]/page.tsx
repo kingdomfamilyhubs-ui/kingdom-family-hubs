@@ -7,11 +7,13 @@ import { doc, updateDoc, arrayUnion, setDoc, getDoc, serverTimestamp } from "fir
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, Play, Send, Loader2, HelpCircle, ShieldAlert, Lock, Zap, ShieldCheck } from "lucide-react";
+import { ChevronLeft, Play, Send, Loader2, HelpCircle, ShieldAlert, Lock, Zap, ShieldCheck, FileText, MessageCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -29,7 +31,7 @@ export default function LessonPlayer() {
   const firestore = useFirestore();
   const { toast } = useToast();
   
-  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [answers, setAnswers] = useState<Record<number, any>>({});
   const [submitting, setSubmitting] = useState(false);
   const [enrolling, setEnrolling] = useState(false);
   const [hasCommitted, setHasCommitted] = useState(false);
@@ -166,13 +168,25 @@ export default function LessonPlayer() {
     if (!user || !lesson.quizQuestions) return;
     setSubmitting(true);
     
-    const quizResults = lesson.quizQuestions.map((q: any, idx: number) => ({
-      questionIdx: idx,
-      chosenAnswer: answers[idx],
-      isCorrect: answers[idx] === q.correctAnswer
-    }));
+    const quizResults = lesson.quizQuestions.map((q: any, idx: number) => {
+      const choice = answers[idx];
+      let isCorrect = false;
+      let finalAnswerDisplay = choice;
 
-    const score = quizResults.filter((r: any) => r.isCorrect).length;
+      if (q.type === "MULTIPLE_CHOICE") {
+        isCorrect = parseInt(choice) === q.correctAnswer;
+        finalAnswerDisplay = q.options[parseInt(choice)];
+      }
+
+      return {
+        questionIdx: idx,
+        type: q.type || "MULTIPLE_CHOICE",
+        chosenAnswer: finalAnswerDisplay,
+        isCorrect: isCorrect
+      };
+    });
+
+    const score = quizResults.filter((r: any) => r.type === "MULTIPLE_CHOICE" ? r.isCorrect : true).length;
     const total = lesson.quizQuestions.length;
 
     try {
@@ -189,7 +203,7 @@ export default function LessonPlayer() {
         status: "PENDING",
         createdAt: serverTimestamp()
       });
-      toast({ title: "Quiz Dispatched", description: "Your tactical report is awaiting verification." });
+      toast({ title: "Assessment Dispatched", description: "Your report is awaiting verification by High Command." });
       handleCompleteLesson();
     } catch (e: any) {
       toast({ variant: "destructive", title: "Submission Failed" });
@@ -198,7 +212,10 @@ export default function LessonPlayer() {
     }
   };
 
-  const isQuizComplete = lesson.quizQuestions?.length === Object.keys(answers).length;
+  const isQuizComplete = lesson.quizQuestions?.every((q: any, idx: number) => {
+    const ans = answers[idx];
+    return ans !== undefined && ans !== "";
+  });
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
@@ -230,7 +247,7 @@ export default function LessonPlayer() {
             </div>
             <div className="space-y-10 relative z-10">
               <div className="space-y-3">
-                <h3 className="text-3xl font-black uppercase italic">Tactical Quiz</h3>
+                <h3 className="text-3xl font-black uppercase italic">Tactical Assessment</h3>
                 <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Verify your mastery of this protocol.</p>
               </div>
 
@@ -251,17 +268,39 @@ export default function LessonPlayer() {
                 <div className="space-y-12">
                   {lesson.quizQuestions.map((q: any, qIdx: number) => (
                     <div key={qIdx} className="space-y-6">
-                      <h4 className="text-lg font-bold italic leading-tight break-words"><span className="text-primary mr-2 not-italic">Q{qIdx+1}.</span> {q.question}</h4>
-                      <RadioGroup onValueChange={(val) => setAnswers({...answers, [qIdx]: parseInt(val)})} className="grid gap-3">
-                        {q.options.filter((opt: string) => opt && opt.trim() !== "").map((opt: string, oIdx: number) => {
-                          return (
-                            <div key={oIdx} className="flex items-center space-x-3 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
-                              <RadioGroupItem value={oIdx.toString()} id={`q${qIdx}-o${oIdx}`} className="border-white" />
-                              <Label htmlFor={`q${qIdx}-o${oIdx}`} className="text-sm font-medium cursor-pointer flex-1 break-words">{opt}</Label>
-                            </div>
-                          );
-                        })}
-                      </RadioGroup>
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
+                          {q.type === "MULTIPLE_CHOICE" ? <HelpCircle className="h-4 w-4 text-primary" /> : q.type === "SHORT_ANSWER" ? <FileText className="h-4 w-4 text-primary" /> : <MessageCircle className="h-4 w-4 text-primary" />}
+                        </div>
+                        <h4 className="text-lg font-bold italic leading-tight break-words"><span className="text-primary mr-2 not-italic">Q{qIdx+1}.</span> {q.question}</h4>
+                      </div>
+
+                      {q.type === "MULTIPLE_CHOICE" ? (
+                        <RadioGroup onValueChange={(val) => setAnswers({...answers, [qIdx]: val})} className="grid gap-3">
+                          {q.options.filter((opt: string) => opt && opt.trim() !== "").map((opt: string, oIdx: number) => {
+                            return (
+                              <div key={oIdx} className="flex items-center space-x-3 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
+                                <RadioGroupItem value={oIdx.toString()} id={`q${qIdx}-o${oIdx}`} className="border-white" />
+                                <Label htmlFor={`q${qIdx}-o${oIdx}`} className="text-sm font-medium cursor-pointer flex-1 break-words">{opt}</Label>
+                              </div>
+                            );
+                          })}
+                        </RadioGroup>
+                      ) : q.type === "SHORT_ANSWER" ? (
+                        <Input 
+                          className="bg-white/5 border-white/10 h-12 rounded-xl text-white focus:ring-primary"
+                          placeholder="Enter your response..."
+                          value={answers[qIdx] || ""}
+                          onChange={(e) => setAnswers({...answers, [qIdx]: e.target.value})}
+                        />
+                      ) : (
+                        <Textarea 
+                          className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white text-sm p-4 focus:ring-primary"
+                          placeholder="Provide a detailed theological reflection..."
+                          value={answers[qIdx] || ""}
+                          onChange={(e) => setAnswers({...answers, [qIdx]: e.target.value})}
+                        />
+                      )}
                     </div>
                   ))}
                   <Button 
@@ -270,7 +309,7 @@ export default function LessonPlayer() {
                     disabled={submitting || !isQuizComplete}
                   >
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
-                    Submit Mastery Report
+                    Submit Assessment Report
                   </Button>
                 </div>
               )}

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap } from "lucide-react";
+import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -36,7 +36,10 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   return false;
 };
 
+type QuestionType = "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "LONG_ANSWER";
+
 interface QuizQuestion {
+  type: QuestionType;
   question: string;
   options: string[];
   correctAnswer: number;
@@ -312,7 +315,7 @@ export default function AdminAcademyManager() {
   const handleAddQuizQuestion = () => {
     setLessonForm({
       ...lessonForm,
-      quizQuestions: [...lessonForm.quizQuestions, { question: "", options: ["", "", "", ""], correctAnswer: 0 }]
+      quizQuestions: [...lessonForm.quizQuestions, { type: "MULTIPLE_CHOICE", question: "", options: ["", "", "", ""], correctAnswer: 0 }]
     });
   };
 
@@ -436,15 +439,20 @@ export default function AdminAcademyManager() {
                     <Badge className="bg-yellow-500 text-white border-none text-[8px] font-black uppercase">Pending</Badge>
                   </div>
                   <div className="bg-slate-50 p-4 rounded-2xl italic text-xs leading-relaxed break-words border border-slate-100">
-                    <p className="font-black uppercase text-[8px] text-slate-400 mb-2">Quiz Intelligence:</p>
+                    <p className="font-black uppercase text-[8px] text-slate-400 mb-2">Assessment Intel:</p>
                     {sub.quizResults ? (
-                      <div className="space-y-1">
+                      <div className="space-y-4">
                         {sub.quizResults.map((res: any, rIdx: number) => (
-                          <div key={rIdx} className="flex items-center gap-2">
-                            <span className="font-bold text-[9px]">Q{rIdx+1}:</span>
-                            <Badge className={res.isCorrect ? "bg-emerald-500/10 text-emerald-600 border-none text-[7px]" : "bg-red-500/10 text-red-600 border-none text-[7px]"}>
-                              {res.isCorrect ? "CORRECT" : "INCORRECT"}
-                            </Badge>
+                          <div key={rIdx} className="space-y-1 border-b border-slate-200 pb-3 last:border-0">
+                            <div className="flex items-center justify-between">
+                              <span className="font-black text-[9px] uppercase">Q{rIdx+1}:</span>
+                              {res.type === "MULTIPLE_CHOICE" && (
+                                <Badge className={res.isCorrect ? "bg-emerald-500/10 text-emerald-600 border-none text-[7px]" : "bg-red-500/10 text-red-600 border-none text-[7px]"}>
+                                  {res.isCorrect ? "CORRECT" : "INCORRECT"}
+                                </Badge>
+                              )}
+                            </div>
+                            <p className="text-[10px] font-medium text-slate-600 italic">"{res.chosenAnswer ?? 'No answer provided'}"</p>
                           </div>
                         ))}
                       </div>
@@ -560,7 +568,7 @@ export default function AdminAcademyManager() {
             <div className="space-y-4 pr-4">
               {!selectedPerformance?.submissions || selectedPerformance.submissions.length === 0 ? (
                 <div className="py-20 text-center bg-white/5 rounded-3xl border border-dashed border-white/10">
-                  <p className="text-[10px] font-black uppercase text-slate-600 italic">No quiz signals detected for this citizen.</p>
+                  <p className="text-[10px] font-black uppercase text-slate-600 italic">No assessment signals detected for this citizen.</p>
                 </div>
               ) : (
                 selectedPerformance.submissions.map((sub: any, idx: number) => (
@@ -570,18 +578,25 @@ export default function AdminAcademyManager() {
                         <h4 className="text-sm font-black uppercase italic text-white">{sub.lessonTitle}</h4>
                         <p className="text-[8px] text-slate-500 font-bold uppercase">{formatSignalDate(sub.createdAt)}</p>
                       </div>
-                      <Badge className={sub.score === sub.total ? "bg-emerald-500 text-white" : "bg-primary text-white"}>
+                      <Badge className="bg-primary text-white">
                         {sub.score} / {sub.total}
                       </Badge>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <div className="space-y-3">
                       {sub.quizResults?.map((res: any, rIdx: number) => (
-                        <div key={rIdx} className="flex items-center gap-2 p-2 rounded-lg bg-black/40 border border-white/5">
-                          <span className="text-[8px] font-black text-slate-500">Q{rIdx+1}</span>
-                          {res.isCorrect ? <CheckCircle2 className="h-3 w-3 text-emerald-500" /> : <X className="h-3 w-3 text-red-500" />}
-                          <span className={res.isCorrect ? "text-[9px] text-emerald-500 font-bold uppercase" : "text-[9px] text-red-500 font-bold uppercase"}>
-                            {res.isCorrect ? "Mastered" : "Failed"}
-                          </span>
+                        <div key={rIdx} className="p-3 rounded-lg bg-black/40 border border-white/5 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[8px] font-black text-slate-500 uppercase">Q{rIdx+1} • {res.type}</span>
+                            {res.type === "MULTIPLE_CHOICE" && (
+                              <div className="flex items-center gap-1">
+                                {res.isCorrect ? <CheckCircle2 className="h-3 w-3 text-emerald-500" /> : <X className="h-3 w-3 text-red-500" />}
+                                <span className={res.isCorrect ? "text-[7px] text-emerald-500 font-black uppercase" : "text-[7px] text-red-500 font-black uppercase"}>
+                                  {res.isCorrect ? "Mastered" : "Failed"}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                          <p className="text-[10px] font-medium text-slate-300 italic leading-relaxed">"{res.chosenAnswer ?? 'N/A'}"</p>
                         </div>
                       ))}
                     </div>
@@ -717,7 +732,7 @@ export default function AdminAcademyManager() {
 
               <div className="space-y-4 bg-primary/5 p-8 rounded-[2.5rem] border border-primary/10">
                 <div className="flex items-center justify-between">
-                  <Label className="uppercase text-[10px] font-black text-primary">Tactical Quiz</Label>
+                  <Label className="uppercase text-[10px] font-black text-primary">Assessment Assessment</Label>
                   <Button type="button" size="sm" onClick={handleAddQuizQuestion} className="h-9 bg-primary text-white text-[9px] px-4 rounded-full">Add Question</Button>
                 </div>
                 
@@ -725,17 +740,37 @@ export default function AdminAcademyManager() {
                   {lessonForm.quizQuestions.map((q, qIdx) => (
                     <div key={qIdx} className="space-y-4 p-6 bg-black/40 rounded-3xl relative border border-white/5">
                       <Button type="button" size="icon" variant="ghost" className="absolute top-4 right-4 h-8 w-8 text-red-500 rounded-full" onClick={() => setLessonForm({...lessonForm, quizQuestions: lessonForm.quizQuestions.filter((_, i) => i !== qIdx)})}><X className="h-4 w-4" /></Button>
-                      <div className="space-y-2">
-                        <Label className="text-[10px] font-black text-slate-500 uppercase">Question {qIdx + 1}</Label>
-                        <Input className="bg-white/5 border-white/10 h-11 text-xs text-white rounded-xl" value={q.question} onChange={(e) => updateQuizQuestion(qIdx, "question", e.target.value)} />
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {q.options.map((opt, oIdx) => (
-                          <div key={oIdx} className="flex items-center gap-3 bg-white/5 p-3 rounded-xl">
-                            <input type="radio" checked={q.correctAnswer === oIdx} onChange={() => updateQuizQuestion(qIdx, "correctAnswer", oIdx)} className="h-4 w-4 accent-primary" />
-                            <Input className="bg-transparent border-none h-8 text-[10px] text-white p-0" value={opt} onChange={(e) => updateQuizOption(qIdx, oIdx, e.target.value)} placeholder={`Option ${oIdx + 1}`} />
+                      
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black text-slate-500 uppercase">Question Type</Label>
+                          <Select onValueChange={(v: QuestionType) => updateQuizQuestion(qIdx, "type", v)} value={q.type}>
+                            <SelectTrigger className="bg-white/5 border-white/10 h-10 rounded-xl text-white text-[10px]">
+                              <SelectValue placeholder="Select Type" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                              <SelectItem value="MULTIPLE_CHOICE" className="text-[10px] font-bold">MULTIPLE CHOICE</SelectItem>
+                              <SelectItem value="SHORT_ANSWER" className="text-[10px] font-bold">SHORT ANSWER</SelectItem>
+                              <SelectItem value="LONG_ANSWER" className="text-[10px] font-bold">LONG ANSWER</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black text-slate-500 uppercase">Question {qIdx + 1}</Label>
+                          <Input className="bg-white/5 border-white/10 h-11 text-xs text-white rounded-xl" value={q.question} onChange={(e) => updateQuizQuestion(qIdx, "question", e.target.value)} placeholder="Enter question text..." />
+                        </div>
+
+                        {q.type === "MULTIPLE_CHOICE" && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+                            {q.options.map((opt, oIdx) => (
+                              <div key={oIdx} className="flex items-center gap-3 bg-white/5 p-3 rounded-xl">
+                                <input type="radio" checked={q.correctAnswer === oIdx} onChange={() => updateQuizQuestion(qIdx, "correctAnswer", oIdx)} className="h-4 w-4 accent-primary" />
+                                <Input className="bg-transparent border-none h-8 text-[10px] text-white p-0" value={opt} onChange={(e) => updateQuizOption(qIdx, oIdx, e.target.value)} placeholder={`Option ${oIdx + 1}`} />
+                              </div>
+                            ))}
                           </div>
-                        ))}
+                        )}
                       </div>
                     </div>
                   ))}
