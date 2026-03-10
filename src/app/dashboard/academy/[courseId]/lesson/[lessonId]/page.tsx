@@ -8,7 +8,7 @@ import { doc, updateDoc, arrayUnion, setDoc, getDoc, serverTimestamp } from "fir
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, Play, Send, Loader2, HelpCircle } from "lucide-react";
+import { ChevronLeft, Play, Send, Loader2, HelpCircle, ShieldAlert } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -27,6 +27,12 @@ export default function LessonPlayer() {
   const lessonRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string, "lessons", lessonId as string), [firestore, courseId, lessonId]);
   const { data: lesson, isLoading } = useDoc(lessonRef);
 
+  const progressRef = useMemoFirebase(() => 
+    user ? doc(firestore, "users", user.uid, "progress", courseId as string) : null,
+    [firestore, user, courseId]
+  );
+  const { data: progress } = useDoc(progressRef);
+
   const submissionRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(firestore, "submissions", `${user.uid}_${lessonId}`);
@@ -35,6 +41,24 @@ export default function LessonPlayer() {
 
   if (isLoading) return <div className="p-20 text-center uppercase font-black">Syncing Lesson Data...</div>;
   if (!lesson) return <div className="p-20 text-center uppercase font-black">Intel Missing</div>;
+
+  // ACCESS CHECK: Check if citizen is blocked from this module
+  if (progress?.status === "BLOCKED") {
+    return (
+      <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in">
+        <div className="h-24 w-24 rounded-[2rem] bg-red-600/10 border border-red-600/20 flex items-center justify-center">
+          <ShieldAlert className="h-12 w-12 text-red-600" />
+        </div>
+        <div className="text-center space-y-4 max-w-md">
+          <h2 className="text-4xl font-black uppercase italic text-red-600 leading-none">Protocol Access Blocked</h2>
+          <p className="text-slate-500 font-medium italic">"Your access coordinate for this intelligence briefing has been rescinded."</p>
+        </div>
+        <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push(`/dashboard/academy/${courseId}`)}>
+          Back to Overview
+        </Button>
+      </div>
+    );
+  }
 
   const handleCompleteLesson = async () => {
     if (!user) return;
@@ -46,7 +70,8 @@ export default function LessonPlayer() {
         userId: user.uid,
         courseId,
         completedLessons: [lessonId],
-        isCompleted: false
+        isCompleted: false,
+        status: "ACTIVE"
       });
     } else {
       updateDoc(progressRef, {

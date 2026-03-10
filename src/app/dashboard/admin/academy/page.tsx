@@ -3,19 +3,20 @@
 
 import React, { useState, useEffect } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where } from "firebase/firestore";
+import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where, collectionGroup, getDocs } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight } from "lucide-react";
+import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Select, 
   SelectContent, 
@@ -94,9 +95,12 @@ export default function AdminAcademyManager() {
   const [isManagingLessons, setIsManagingLessons] = useState(false);
   const [isEditingLesson, setIsEditingLesson] = useState(false);
   const [isManagingSections, setIsManagingSections] = useState(false);
+  const [isViewingStudents, setIsViewingStudents] = useState(false);
   
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
+  const [students, setStudents] = useState<any[]>([]);
+  const [studentsLoading, setStudentsLoading] = useState(false);
   
   const [newCourse, setNewCourse] = useState({ title: "", description: "", level: "FOUNDATIONAL" });
   const [lessonForm, setLessonForm] = useState({ 
@@ -198,6 +202,56 @@ export default function AdminAcademyManager() {
     }
   };
 
+  const loadStudents = async (courseId: string) => {
+    setStudentsLoading(true);
+    try {
+      // Use collectionGroup to find all 'progress' docs where courseId matches
+      const q = query(collectionGroup(firestore, "progress"), where("courseId", "==", courseId));
+      const snap = await getDocs(q);
+      const studentData: any[] = [];
+      
+      for (const d of snap.docs) {
+        const data = d.data();
+        const userId = data.userId;
+        const profileSnap = await getDocs(query(collection(firestore, "profiles"), where("id", "==", userId)));
+        const profile = profileSnap.docs[0]?.data() || {};
+        
+        studentData.push({
+          ...data,
+          profile,
+          progressId: d.id,
+          parentPath: d.ref.path
+        });
+      }
+      setStudents(studentData);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Intel Failed", description: "Could not fetch student dossiers." });
+    } finally {
+      setStudentsLoading(false);
+    }
+  };
+
+  const toggleStudentAccess = async (student: any) => {
+    try {
+      const isBlocked = student.status === "BLOCKED";
+      const newStatus = isBlocked ? "ACTIVE" : "BLOCKED";
+      
+      // Update the progress document status
+      const progressRef = doc(firestore, "users", student.userId, "progress", student.courseId);
+      await updateDoc(progressRef, {
+        status: newStatus,
+        updatedAt: serverTimestamp()
+      });
+
+      toast({ title: isBlocked ? "Access Restored" : "Access Rescinded", description: `Citizen signal updated to ${newStatus}.` });
+      
+      // Refresh the list
+      loadStudents(student.courseId);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Command Error" });
+    }
+  };
+
   const handleAddQuizQuestion = () => {
     setLessonForm({
       ...lessonForm,
@@ -278,21 +332,29 @@ export default function AdminAcademyManager() {
                   <CardContent className="px-8 pb-8 flex flex-col gap-6">
                     <CourseLessonsPreview courseId={course.id} firestore={firestore} />
 
-                    <div className="grid grid-cols-2 gap-3 pt-6 border-t border-white/5">
+                    <div className="grid grid-cols-3 gap-2 pt-6 border-t border-white/5">
                       <Button 
                         variant="outline" 
-                        className="bg-white/5 text-white border-white/10 rounded-2xl h-12 font-bold uppercase text-[9px] hover:bg-white/10 transition-colors" 
+                        className="bg-white/5 text-white border-white/10 rounded-xl h-11 font-bold uppercase text-[8px] hover:bg-white/10 transition-colors" 
                         onClick={() => { setSelectedCourse(course); setIsManagingSections(true); }}
                       >
-                        <Layers className="h-3.5 w-3.5 mr-2 text-primary" />
+                        <Layers className="h-3.5 w-3.5 mr-1.5 text-primary" />
                         Sections
                       </Button>
                       <Button 
-                        className="bg-white text-black rounded-2xl h-12 font-black uppercase text-[9px] hover:bg-slate-100 transition-colors" 
+                        variant="outline"
+                        className="bg-white/5 text-white border-white/10 rounded-xl h-11 font-bold uppercase text-[8px] hover:bg-white/10 transition-colors" 
                         onClick={() => { setSelectedCourse(course); setIsManagingLessons(true); }}
                       >
-                        <BookOpen className="h-3.5 w-3.5 mr-2" />
+                        <BookOpen className="h-3.5 w-3.5 mr-1.5" />
                         Lessons
+                      </Button>
+                      <Button 
+                        className="bg-white text-black rounded-xl h-11 font-black uppercase text-[8px] hover:bg-slate-100 transition-colors" 
+                        onClick={() => { setSelectedCourse(course); setIsViewingStudents(true); loadStudents(course.id); }}
+                      >
+                        <Users className="h-3.5 w-3.5 mr-1.5" />
+                        Students
                       </Button>
                     </div>
                   </CardContent>
@@ -335,6 +397,84 @@ export default function AdminAcademyManager() {
           </TabsContent>
         </Tabs>
       </header>
+
+      {/* STUDENT ROSTER INTELLIGENCE */}
+      <Dialog open={isViewingStudents} onOpenChange={setIsViewingStudents}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] h-[85vh] flex flex-col">
+          <DialogHeader className="shrink-0 mb-6">
+            <div className="flex items-center justify-center gap-3 text-primary font-black uppercase tracking-[0.3em] text-[10px] mb-2">
+              <Users className="h-4 w-4" />
+              Student Intelligence
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic text-center tracking-tight">
+              {selectedCourse?.title} Roster
+            </DialogTitle>
+          </DialogHeader>
+          
+          <ScrollArea className="flex-1">
+            {studentsLoading ? (
+              <div className="h-64 flex flex-col items-center justify-center gap-4">
+                <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                <p className="text-[10px] font-black uppercase text-slate-500">Retrieving Dossiers...</p>
+              </div>
+            ) : students.length === 0 ? (
+              <div className="h-64 flex flex-col items-center justify-center border border-dashed border-white/5 rounded-3xl">
+                <p className="text-[10px] font-black uppercase text-slate-600 italic">No citizens engaged with this protocol.</p>
+              </div>
+            ) : (
+              <div className="space-y-4 pb-20">
+                {students.map((student) => {
+                  const isBlocked = student.status === "BLOCKED";
+                  const lessonsCompleted = student.completedLessons?.length || 0;
+                  // In a real scenario we'd get the total lessons count for this course
+                  // For now we'll just show the number completed
+                  
+                  return (
+                    <div key={student.userId} className={`p-6 rounded-[2rem] bg-white/[0.03] border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-6 transition-all ${isBlocked ? 'opacity-50 grayscale' : ''}`}>
+                      <div className="flex items-center gap-4 min-w-0">
+                        <Avatar className="h-14 w-14 ring-2 ring-primary/20 shrink-0">
+                          <AvatarImage src={student.profile?.photoURL} />
+                          <AvatarFallback className="bg-primary text-white font-black">{student.profile?.fullName?.[0] || '?'}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-black uppercase italic text-sm text-white truncate max-w-[150px]">{student.profile?.fullName || 'Anonymous Citizen'}</span>
+                            {isBlocked && <Badge className="bg-red-600 text-white text-[7px] font-black uppercase border-none px-2">BLOCKED</Badge>}
+                          </div>
+                          <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest truncate">{student.profile?.tribe || 'All'} Tribe • {student.profile?.roleId}</span>
+                          <div className="mt-2 flex items-center gap-3">
+                            <div className="h-1 w-24 bg-white/5 rounded-full overflow-hidden">
+                              <div className="h-full bg-primary" style={{ width: '40%' }} />
+                            </div>
+                            <span className="text-[8px] font-black text-primary uppercase">{lessonsCompleted} Protocols Mastered</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="flex gap-2 shrink-0">
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => window.location.href = `mailto:${student.profile?.email}`}
+                          className="h-10 px-4 rounded-xl bg-white/5 text-slate-400 hover:text-white font-bold uppercase text-[9px]"
+                        >
+                          Dossier
+                        </Button>
+                        <Button 
+                          onClick={() => toggleStudentAccess(student)}
+                          className={`h-10 px-6 rounded-xl font-black uppercase text-[9px] shadow-lg ${isBlocked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'} text-white`}
+                        >
+                          {isBlocked ? <><CheckCircle2 className="h-3.5 w-3.5 mr-2" /> Unblock</> : <><ShieldAlert className="h-3.5 w-3.5 mr-2" /> Block Access</>}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
 
       {/* SECTION MANAGEMENT */}
       <Dialog open={isManagingSections} onOpenChange={setIsManagingSections}>

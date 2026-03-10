@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, ChevronRight, GraduationCap, Shield, Layers, Award, FileText, Loader2 } from "lucide-react";
+import { CheckCircle2, ChevronRight, GraduationCap, Shield, Layers, Award, FileText, Loader2, ShieldAlert, Lock } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 
 export default function CourseOverview() {
@@ -21,8 +21,6 @@ export default function CourseOverview() {
   const courseRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string), [firestore, courseId]);
   const { data: course, isLoading: courseLoading } = useDoc(courseRef);
 
-  // INTEL RECOVERY: Removed orderBy from queries. Firestore excludes documents missing the 'order' field when ordering.
-  // We will now sort in memory to ensure 100% visibility of all lessons.
   const sectionsQuery = useMemoFirebase(() => 
     query(collection(firestore, "courses", courseId as string, "sections")), 
     [firestore, courseId]
@@ -49,6 +47,24 @@ export default function CourseOverview() {
   );
 
   if (!course) return <div className="p-20 text-center uppercase font-black">Module Not Found</div>;
+
+  // ACCESS CHECK: Check if citizen is blocked from this module
+  if (progress?.status === "BLOCKED") {
+    return (
+      <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in">
+        <div className="h-24 w-24 rounded-[2rem] bg-red-600/10 border border-red-600/20 flex items-center justify-center">
+          <ShieldAlert className="h-12 w-12 text-red-600" />
+        </div>
+        <div className="text-center space-y-4 max-w-md">
+          <h2 className="text-4xl font-black uppercase italic text-red-600 leading-none">Protocol Access Blocked</h2>
+          <p className="text-slate-500 font-medium italic">"Your access coordinate for this Bible Institute module has been rescinded by High Command. Contact your Sector Leader for signal restoration."</p>
+        </div>
+        <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push('/dashboard/academy')}>
+          Return to Hub
+        </Button>
+      </div>
+    );
+  }
 
   // Memory-based tactical sorting to prevent data loss
   const sections = (rawSections || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
