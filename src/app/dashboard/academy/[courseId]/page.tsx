@@ -21,10 +21,25 @@ import {
   ShieldAlert, 
   Lock, 
   Zap,
-  ArrowRight
+  ArrowRight,
+  Target,
+  ScrollText,
+  ShieldCheck,
+  Check
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter
+} from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 export default function CourseOverview() {
   const { courseId } = useParams();
@@ -33,6 +48,8 @@ export default function CourseOverview() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [enrolling, setEnrolling] = useState(false);
+  const [isEnrollDialogOpen, setIsEnrollDialogOpen] = useState(false);
+  const [hasCommitted, setHasCommitted] = useState(false);
 
   const courseRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string), [firestore, courseId]);
   const { data: course, isLoading: courseLoading } = useDoc(courseRef);
@@ -67,7 +84,7 @@ export default function CourseOverview() {
   const isEnrolled = !!progress;
 
   const handleEnroll = async () => {
-    if (!user || !courseId) return;
+    if (!user || !courseId || !hasCommitted) return;
     setEnrolling(true);
     try {
       const pRef = doc(firestore, "users", user.uid, "progress", courseId as string);
@@ -81,7 +98,18 @@ export default function CourseOverview() {
         enrolledAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
+      
+      // DISPATCH INTERNAL NOTIFICATION
+      await setDoc(doc(collection(firestore, "users", user.uid, "notifications")), {
+        title: "Enrollment Verified",
+        message: `You have successfully aligned with the protocol: ${course.title}. Begin your first briefing now.`,
+        type: "SUCCESS",
+        read: false,
+        createdAt: serverTimestamp()
+      });
+
       toast({ title: "Enrollment Verified", description: "You are now strategically aligned with this protocol." });
+      setIsEnrollDialogOpen(false);
     } catch (e) {
       toast({ variant: "destructive", title: "Enrollment Failed" });
     } finally {
@@ -143,15 +171,72 @@ export default function CourseOverview() {
               <Progress value={percent} className="h-2 bg-white/5" />
             </div>
           ) : (
-            <Button 
-              onClick={handleEnroll}
-              disabled={enrolling}
-              className="h-16 px-12 bg-primary text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl group"
-            >
-              {enrolling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2 group-hover:animate-pulse" />}
-              Enroll in Protocol
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Button>
+            <Dialog open={isEnrollDialogOpen} onOpenChange={setIsEnrollDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="h-16 px-12 bg-primary text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl group">
+                  Enroll in Protocol
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                <DialogHeader className="space-y-4">
+                  <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px]">
+                    <ShieldCheck className="h-4 w-4" />
+                    Strategic Alignment
+                  </div>
+                  <DialogTitle className="text-3xl font-black uppercase italic leading-none">Module Commitment</DialogTitle>
+                  <DialogDescription className="text-slate-400 font-medium pt-2">
+                    Review the institutional standards for the <strong>{course.title}</strong> protocol before finalizing alignment.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-8 pt-6">
+                  <div className="space-y-4">
+                    <div className="flex gap-4">
+                      <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
+                        <Target className="h-4 w-4 text-primary" />
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-[10px] font-black uppercase text-white">Mastery Objective</span>
+                        <p className="text-xs text-slate-500 leading-relaxed italic">"Commitment to completing every briefing and tactical quiz within this mandate."</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-4">
+                      <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
+                        <ScrollText className="h-4 w-4 text-primary" />
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-[10px] font-black uppercase text-white">Standard of Excellence</span>
+                        <p className="text-xs text-slate-500 leading-relaxed italic">"Upholding the integrity of the GIFGC grid through diligent study and spiritual application."</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-4">
+                    <div className="flex items-center space-x-3">
+                      <Checkbox 
+                        id="commit" 
+                        checked={hasCommitted} 
+                        onCheckedChange={(v) => setHasCommitted(!!v)} 
+                        className="border-white data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                      />
+                      <Label htmlFor="commit" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight">
+                        I commit to the rigorous mastery of this institutional protocol.
+                      </Label>
+                    </div>
+                  </div>
+
+                  <Button 
+                    onClick={handleEnroll}
+                    disabled={!hasCommitted || enrolling}
+                    className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl"
+                  >
+                    {enrolling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+                    Finalize Strategic Alignment
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
           )}
 
           {isFullyMastered && (

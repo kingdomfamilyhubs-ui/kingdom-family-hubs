@@ -8,11 +8,20 @@ import { doc, updateDoc, arrayUnion, setDoc, getDoc, serverTimestamp } from "fir
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, Play, Send, Loader2, HelpCircle, ShieldAlert, Lock, Zap } from "lucide-react";
+import { ChevronLeft, Play, Send, Loader2, HelpCircle, ShieldAlert, Lock, Zap, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function LessonPlayer() {
   const { courseId, lessonId } = useParams();
@@ -24,6 +33,7 @@ export default function LessonPlayer() {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [enrolling, setEnrolling] = useState(false);
+  const [hasCommitted, setHasCommitted] = useState(false);
 
   const lessonRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string, "lessons", lessonId as string), [firestore, courseId, lessonId]);
   const { data: lesson, isLoading } = useDoc(lessonRef);
@@ -43,7 +53,7 @@ export default function LessonPlayer() {
   if (isLoading || progressLoading) return <div className="p-20 text-center uppercase font-black">Syncing Lesson Data...</div>;
   if (!lesson) return <div className="p-20 text-center uppercase font-black">Intel Missing</div>;
 
-  // ENROLLMENT CHECK: Fallback if they bypassed overview page
+  // ENROLLMENT CHECK: Professional Fallback
   if (!progress) {
     return (
       <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in">
@@ -54,32 +64,67 @@ export default function LessonPlayer() {
           <h2 className="text-4xl font-black uppercase italic text-primary leading-none">Enrollment Required</h2>
           <p className="text-slate-500 font-medium italic">"You must be officially enrolled in this Institute Module to access this protocol briefing."</p>
         </div>
-        <Button 
-          className="rounded-full h-16 px-12 bg-primary text-white uppercase font-black text-xs shadow-2xl" 
-          disabled={enrolling}
-          onClick={async () => {
-            if (!user) return;
-            setEnrolling(true);
-            try {
-              await setDoc(doc(firestore, "users", user.uid, "progress", courseId as string), {
-                userId: user.uid,
-                courseId,
-                completedLessons: [],
-                isCompleted: false,
-                status: "ACTIVE",
-                enrolledAt: serverTimestamp()
-              });
-              toast({ title: "Enrollment Verified" });
-            } catch (e) {
-              toast({ variant: "destructive", title: "Enrollment Failed" });
-            } finally {
-              setEnrolling(false);
-            }
-          }}
-        >
-          {enrolling ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
-          Enroll Now
-        </Button>
+        
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button className="rounded-full h-16 px-12 bg-primary text-white uppercase font-black text-xs shadow-2xl">
+              Enroll in Protocol
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+            <DialogHeader className="space-y-4">
+              <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px]">
+                <ShieldCheck className="h-4 w-4" />
+                Strategic Alignment
+              </div>
+              <DialogTitle className="text-3xl font-black uppercase italic leading-none">Module Commitment</DialogTitle>
+              <DialogDescription className="text-slate-400">
+                You are about to synchronize with a new institutional protocol.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-8 pt-6">
+              <div className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-4">
+                <div className="flex items-center space-x-3">
+                  <Checkbox 
+                    id="commit-player" 
+                    checked={hasCommitted} 
+                    onCheckedChange={(v) => setHasCommitted(!!v)} 
+                    className="border-white"
+                  />
+                  <Label htmlFor="commit-player" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight">
+                    I commit to the rigorous mastery of this institutional protocol.
+                  </Label>
+                </div>
+              </div>
+              <Button 
+                className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl" 
+                disabled={!hasCommitted || enrolling}
+                onClick={async () => {
+                  if (!user) return;
+                  setEnrolling(true);
+                  try {
+                    await setDoc(doc(firestore, "users", user.uid, "progress", courseId as string), {
+                      userId: user.uid,
+                      courseId,
+                      completedLessons: [],
+                      isCompleted: false,
+                      status: "ACTIVE",
+                      enrolledAt: serverTimestamp()
+                    });
+                    toast({ title: "Enrollment Verified" });
+                  } catch (e) {
+                    toast({ variant: "destructive", title: "Enrollment Failed" });
+                  } finally {
+                    setEnrolling(false);
+                  }
+                }}
+              >
+                {enrolling ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+                Finalize Alignment
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     );
   }
