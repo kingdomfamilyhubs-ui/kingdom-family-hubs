@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -42,6 +42,23 @@ interface QuizQuestion {
   options: string[];
   correctAnswer: number;
 }
+
+/** Robust date formatter for consistent grid intelligence */
+const formatSignalDate = (date: any) => {
+  if (!date) return "N/A";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Recently";
+    return d.toLocaleString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit' 
+    });
+  } catch (e) {
+    return "Recently";
+  }
+};
 
 /**
  * Tactical preview component for displaying lessons directly on course cards.
@@ -96,11 +113,14 @@ export default function AdminAcademyManager() {
   const [isEditingLesson, setIsEditingLesson] = useState(false);
   const [isManagingSections, setIsManagingSections] = useState(false);
   const [isViewingStudents, setIsViewingStudents] = useState(false);
+  const [isViewingPerformance, setIsViewingPerformance] = useState(false);
   
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
+  const [selectedPerformance, setSelectedPerformance] = useState<any>(null);
   const [students, setStudents] = useState<any[]>([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
+  const [gradedSubmissions, setGradedSubmissions] = useState<any[]>([]);
   
   const [newCourse, setNewCourse] = useState({ title: "", description: "", level: "FOUNDATIONAL" });
   const [lessonForm, setLessonForm] = useState({ 
@@ -137,6 +157,24 @@ export default function AdminAcademyManager() {
     return query(collection(firestore, "submissions"), where("status", "==", "PENDING"));
   }, [firestore]);
   const { data: pendingSubmissions } = useCollection(submissionsQuery);
+
+  // Intel Enhancement: Pre-load names for grading tab
+  useEffect(() => {
+    const fetchNames = async () => {
+      if (!pendingSubmissions || pendingSubmissions.length === 0) return;
+      
+      const enriched = await Promise.all(pendingSubmissions.map(async (sub) => {
+        const pRef = doc(firestore, "profiles", sub.userId);
+        const pSnap = await getDoc(pRef);
+        return {
+          ...sub,
+          userName: pSnap.exists() ? pSnap.data().fullName : `Citizen ${sub.userId.substring(0,5)}`
+        };
+      }));
+      setGradedSubmissions(enriched);
+    };
+    fetchNames();
+  }, [pendingSubmissions, firestore]);
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
@@ -206,7 +244,6 @@ export default function AdminAcademyManager() {
     setStudentsLoading(true);
     setStudents([]);
     try {
-      // PRO-TIP: collectionGroup requires a composite index. 
       const q = query(collectionGroup(firestore, "progress"), where("courseId", "==", courseId));
       const snap = await getDocs(q);
       
@@ -216,14 +253,27 @@ export default function AdminAcademyManager() {
         
         if (!userId) return null;
 
-        // Efficient direct fetch by ID per citizen coordinate
         const profileRef = doc(firestore, "profiles", userId);
         const pSnap = await getDoc(profileRef);
         const profile = pSnap.exists() ? pSnap.data() : { fullName: "Anonymous Citizen", id: userId };
         
+        // Performance Signal: Fetch submissions for this specific student and course
+        const sQuery = query(
+          collection(firestore, "submissions"), 
+          where("userId", "==", userId),
+          where("courseId", "==", courseId)
+        );
+        const sSnap = await getDocs(sQuery);
+        const submissions = sSnap.docs.map(sd => sd.data()).sort((a, b) => {
+          const tA = a.createdAt?.seconds || 0;
+          const tB = b.createdAt?.seconds || 0;
+          return tB - tA;
+        });
+
         return {
           ...data,
           profile,
+          submissions,
           progressId: d.id,
           parentPath: d.ref.path
         };
@@ -232,14 +282,10 @@ export default function AdminAcademyManager() {
       setStudents(studentData.filter(s => s !== null));
     } catch (e: any) {
       console.error("GRID ROSTER ERROR:", e);
-      // Log the specific error to help High Command find the index link
-      if (e.message?.includes("index")) {
-        console.warn("ACTION REQUIRED: Missing Firestore Index. See link in console above.");
-      }
       toast({ 
         variant: "destructive", 
         title: "Intel Failed", 
-        description: "Could not fetch student dossiers. Ensure Firestore indexes are active." 
+        description: "Could not fetch student dossiers." 
       });
     } finally {
       setStudentsLoading(false);
@@ -251,16 +297,13 @@ export default function AdminAcademyManager() {
       const isBlocked = student.status === "BLOCKED";
       const newStatus = isBlocked ? "ACTIVE" : "BLOCKED";
       
-      // Update the progress document status
       const progressRef = doc(firestore, "users", student.userId, "progress", student.courseId);
       await updateDoc(progressRef, {
         status: newStatus,
         updatedAt: serverTimestamp()
       });
 
-      toast({ title: isBlocked ? "Access Restored" : "Access Rescinded", description: `Citizen signal updated to ${newStatus}.` });
-      
-      // Refresh the list
+      toast({ title: isBlocked ? "Access Restored" : "Access Rescinded" });
       loadStudents(student.courseId);
     } catch (e) {
       toast({ variant: "destructive", title: "Command Error" });
@@ -379,33 +422,38 @@ export default function AdminAcademyManager() {
           </TabsContent>
 
           <TabsContent value="grading" className="mt-8 space-y-6">
-            {pendingSubmissions?.length === 0 ? (
+            {gradedSubmissions.length === 0 ? (
               <div className="text-center py-20 bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200">
                 <p className="text-[10px] font-black uppercase text-slate-400">All submissions verified.</p>
               </div>
             ) : (
-              pendingSubmissions?.map((sub) => (
-                <Card key={sub.id} className="rounded-[2rem] border-none shadow-md p-6 bg-white space-y-4">
+              gradedSubmissions.map((sub) => (
+                <Card key={sub.id} className="rounded-[2rem] border-none shadow-md p-6 bg-white space-y-4 group hover:shadow-xl transition-all">
                   <div className="flex justify-between items-start">
                     <div className="space-y-1">
                       <h4 className="font-black uppercase italic text-sm text-primary">{sub.lessonTitle || "Assignment Report"}</h4>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase">Citizen: {sub.userId.substring(0,8)}</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase">Citizen: {sub.userName}</p>
                     </div>
                     <Badge className="bg-yellow-500 text-white border-none text-[8px] font-black uppercase">Pending</Badge>
                   </div>
-                  <div className="bg-slate-50 p-4 rounded-2xl italic text-xs leading-relaxed break-words">
-                    <p className="font-black uppercase text-[8px] text-slate-400 mb-2">Quiz Results:</p>
+                  <div className="bg-slate-50 p-4 rounded-2xl italic text-xs leading-relaxed break-words border border-slate-100">
+                    <p className="font-black uppercase text-[8px] text-slate-400 mb-2">Quiz Intelligence:</p>
                     {sub.quizResults ? (
                       <div className="space-y-1">
                         {sub.quizResults.map((res: any, rIdx: number) => (
-                          <div key={rIdx} className="flex gap-2">
-                            <span className="font-bold">Q{rIdx+1}:</span>
-                            <span className={res.isCorrect ? "text-emerald-600" : "text-red-600"}>{res.isCorrect ? "Correct" : "Incorrect"}</span>
+                          <div key={rIdx} className="flex items-center gap-2">
+                            <span className="font-bold text-[9px]">Q{rIdx+1}:</span>
+                            <Badge className={res.isCorrect ? "bg-emerald-500/10 text-emerald-600 border-none text-[7px]" : "bg-red-500/10 text-red-600 border-none text-[7px]"}>
+                              {res.isCorrect ? "CORRECT" : "INCORRECT"}
+                            </Badge>
                           </div>
                         ))}
                       </div>
                     ) : `"${sub.content}"`}
                   </div>
+                  <Button className="w-full h-10 rounded-xl bg-slate-900 text-white text-[9px] font-black uppercase" onClick={() => updateDoc(doc(firestore, "submissions", sub.id), { status: "VERIFIED" })}>
+                    Confirm Mastery Signal
+                  </Button>
                 </Card>
               ))
             )}
@@ -441,9 +489,10 @@ export default function AdminAcademyManager() {
                 {students.map((student) => {
                   const isBlocked = student.status === "BLOCKED";
                   const lessonsCompleted = student.completedLessons?.length || 0;
+                  const totalSubmissions = student.submissions?.length || 0;
                   
                   return (
-                    <div key={student.userId} className={`p-6 rounded-[2rem] bg-white/[0.03] border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-6 transition-all ${isBlocked ? 'opacity-50 grayscale' : ''}`}>
+                    <div key={student.userId} className={`p-6 rounded-[2rem] bg-white/[0.03] border border-white/5 flex flex-col lg:flex-row lg:items-center justify-between gap-6 transition-all ${isBlocked ? 'opacity-50 grayscale' : ''}`}>
                       <div className="flex items-center gap-4 min-w-0">
                         <Avatar className="h-14 w-14 ring-2 ring-primary/20 shrink-0">
                           <AvatarImage src={student.profile?.photoURL} />
@@ -457,27 +506,32 @@ export default function AdminAcademyManager() {
                           <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest truncate">{student.profile?.tribe || 'All'} Tribe • {student.profile?.roleId}</span>
                           <div className="mt-2 flex items-center gap-3">
                             <div className="h-1 w-24 bg-white/5 rounded-full overflow-hidden">
-                              <div className="h-full bg-primary" style={{ width: '40%' }} />
+                              <div className="h-full bg-primary" style={{ width: `${(lessonsCompleted / (currentLessons.length || 1)) * 100}%` }} />
                             </div>
                             <span className="text-[8px] font-black text-primary uppercase">{lessonsCompleted} Protocols Mastered</span>
                           </div>
                         </div>
                       </div>
                       
-                      <div className="flex gap-2 shrink-0">
+                      <div className="flex flex-wrap gap-2 shrink-0">
+                        <div className="bg-white/5 rounded-xl px-4 py-2 flex flex-col justify-center border border-white/5">
+                          <span className="text-[7px] font-black text-slate-500 uppercase">Attempts</span>
+                          <span className="text-xs font-black italic">{totalSubmissions} Quizzes</span>
+                        </div>
                         <Button 
                           variant="ghost" 
                           size="sm"
-                          onClick={() => window.location.href = `mailto:${student.profile?.email}`}
+                          onClick={() => { setSelectedPerformance(student); setIsViewingPerformance(true); }}
                           className="h-10 px-4 rounded-xl bg-white/5 text-slate-400 hover:text-white font-bold uppercase text-[9px]"
                         >
-                          Dossier
+                          Grading Dossier
                         </Button>
                         <Button 
                           onClick={() => toggleStudentAccess(student)}
                           className={`h-10 px-6 rounded-xl font-black uppercase text-[9px] shadow-lg ${isBlocked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'} text-white`}
                         >
-                          {isBlocked ? <><CheckCircle2 className="h-3.5 w-3.5 mr-2" /> Unblock</> : <><ShieldAlert className="h-3.5 w-3.5 mr-2" /> Block Access</>}
+                          {isBlocked ? <CheckCircle2 className="h-3.5 w-3.5 mr-2" /> : <ShieldAlert className="h-3.5 w-3.5 mr-2" />}
+                          {isBlocked ? 'Restore Signal' : 'Rescind Signal'}
                         </Button>
                       </div>
                     </div>
@@ -485,6 +539,57 @@ export default function AdminAcademyManager() {
                 })}
               </div>
             )}
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* PERFORMANCE INTELLIGENCE DIALOG */}
+      <Dialog open={isViewingPerformance} onOpenChange={setIsViewingPerformance}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl h-[70vh] flex flex-col">
+          <DialogHeader className="shrink-0 mb-6">
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[9px] mb-2">
+              <Activity className="h-4 w-4" />
+              Performance Signal
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic">
+              {selectedPerformance?.profile?.fullName}
+            </DialogTitle>
+            <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Historical Grading Records</p>
+          </DialogHeader>
+
+          <ScrollArea className="flex-1">
+            <div className="space-y-4 pr-4">
+              {!selectedPerformance?.submissions || selectedPerformance.submissions.length === 0 ? (
+                <div className="py-20 text-center bg-white/5 rounded-3xl border border-dashed border-white/10">
+                  <p className="text-[10px] font-black uppercase text-slate-600 italic">No quiz signals detected for this citizen.</p>
+                </div>
+              ) : (
+                selectedPerformance.submissions.map((sub: any, idx: number) => (
+                  <div key={idx} className="p-6 rounded-[1.5rem] bg-white/[0.03] border border-white/5 space-y-4">
+                    <div className="flex justify-between items-start">
+                      <div className="space-y-1">
+                        <h4 className="text-sm font-black uppercase italic text-white">{sub.lessonTitle}</h4>
+                        <p className="text-[8px] text-slate-500 font-bold uppercase">{formatSignalDate(sub.createdAt)}</p>
+                      </div>
+                      <Badge className={sub.score === sub.total ? "bg-emerald-500 text-white" : "bg-primary text-white"}>
+                        {sub.score} / {sub.total}
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {sub.quizResults?.map((res: any, rIdx: number) => (
+                        <div key={rIdx} className="flex items-center gap-2 p-2 rounded-lg bg-black/40 border border-white/5">
+                          <span className="text-[8px] font-black text-slate-500">Q{rIdx+1}</span>
+                          {res.isCorrect ? <CheckCircle2 className="h-3 w-3 text-emerald-500" /> : <X className="h-3 w-3 text-red-500" />}
+                          <span className={res.isCorrect ? "text-[9px] text-emerald-500 font-bold uppercase" : "text-[9px] text-red-500 font-bold uppercase"}>
+                            {res.isCorrect ? "Mastered" : "Failed"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </ScrollArea>
         </DialogContent>
       </Dialog>
@@ -620,7 +725,7 @@ export default function AdminAcademyManager() {
                 <div className="space-y-6">
                   {lessonForm.quizQuestions.map((q, qIdx) => (
                     <div key={qIdx} className="space-y-4 p-6 bg-black/40 rounded-3xl relative border border-white/5">
-                      <Button type="button" size="icon" variant="ghost" className="absolute top-4 right-4 h-8 w-8 text-red-500 rounded-full" onClick={() => setLessonForm({...lessonForm, quizQuestions: lessonForm.quizQuestions.filter((_, i) => i !== qIdx)})}><X className="h-4 w-4" /></Button>
+                      <Button type="button" size="icon" variant="ghost" className="absolute top-4 right-4 h-8 w-8 text-red-500 rounded-full" onClick={() => setLessonForm({...lessonForm, quizQuestions: lessonForm.quizQuestions.filter((_, i) => i !== rIdx)})}><X className="h-4 w-4" /></Button>
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black text-slate-500 uppercase">Question {qIdx + 1}</Label>
                         <Input className="bg-white/5 border-white/10 h-11 text-xs text-white rounded-xl" value={q.question} onChange={(e) => updateQuizQuestion(qIdx, "question", e.target.value)} />
