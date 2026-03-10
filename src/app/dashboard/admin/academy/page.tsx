@@ -153,7 +153,7 @@ export default function AdminAcademyManager() {
       });
       setIsAddingCourse(false);
       setNewCourse({ title: "", description: "", level: "FOUNDATIONAL" });
-      toast({ title: "Course Established" });
+      toast({ title: "Module Established" });
     } catch (err: any) {
       toast({ variant: "destructive", title: "Deployment Error" });
     }
@@ -224,7 +224,7 @@ export default function AdminAcademyManager() {
           <GraduationCap className="h-5 w-5" />
           Institute Command
         </div>
-        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Command Terminal</h2>
+        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Institute Terminal</h2>
         
         <Tabs defaultValue="courses" className="w-full">
           <TabsList className="grid w-full grid-cols-2 bg-slate-100 rounded-2xl h-14 p-1">
@@ -247,7 +247,7 @@ export default function AdminAcademyManager() {
               </DialogTrigger>
               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
                 <DialogHeader>
-                  <DialogTitle className="text-2xl font-black uppercase italic">New Course Dispatch</DialogTitle>
+                  <DialogTitle className="text-2xl font-black uppercase italic">New Institute Module</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={handleCreateCourse} className="space-y-6 pt-4">
                   <div className="space-y-2">
@@ -258,7 +258,7 @@ export default function AdminAcademyManager() {
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Strategic Description</Label>
                     <Textarea className="bg-white/5 border-white/10 rounded-xl min-h-[100px] text-white" value={newCourse.description} onChange={(e) => setNewCourse({...newCourse, description: e.target.value})} required />
                   </div>
-                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Deploy Course</Button>
+                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Deploy Module</Button>
                 </form>
               </DialogContent>
             </Dialog>
@@ -340,7 +340,7 @@ export default function AdminAcademyManager() {
       <Dialog open={isManagingSections} onOpenChange={setIsManagingSections}>
         <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black uppercase italic">Module Sections</DialogTitle>
+            <DialogTitle className="text-2xl font-black uppercase italic">Institute Sections</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSaveSection} className="flex gap-2 pt-4">
             <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="Section Title" value={sectionForm.title} onChange={(e) => setSectionForm({...sectionForm, title: e.target.value})} required />
@@ -363,7 +363,7 @@ export default function AdminAcademyManager() {
       <Dialog open={isManagingLessons} onOpenChange={setIsManagingLessons}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[95vw] h-[85vh] flex flex-col">
           <DialogHeader className="shrink-0 mb-6">
-            <DialogTitle className="text-3xl font-black uppercase italic text-center tracking-tight">Lesson Protocol</DialogTitle>
+            <DialogTitle className="text-3xl font-black uppercase italic text-center tracking-tight">Protocol Roster</DialogTitle>
           </DialogHeader>
           
           <Button 
@@ -383,7 +383,7 @@ export default function AdminAcademyManager() {
             }} 
             className="w-full h-16 bg-primary text-white font-black uppercase italic tracking-widest text-xs rounded-xl shadow-2xl shrink-0 mb-6"
           >
-            Dispatch New Lesson
+            Dispatch New Protocol
           </Button>
           
           <ScrollArea className="flex-1">
@@ -438,7 +438,7 @@ export default function AdminAcademyManager() {
               </div>
               
               <div className="space-y-2">
-                <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Lesson Title</Label>
+                <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Protocol Title</Label>
                 <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={lessonForm.title} onChange={(e) => setLessonForm({...lessonForm, title: e.target.value})} required />
               </div>
 

@@ -234,7 +234,7 @@ export default function VisitorCommand() {
             <DialogTrigger asChild>
               <Button className="h-12 px-6 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[10px] tracking-tight shadow-xl">
                 <Layers className="h-4 w-4 mr-2 text-primary" />
-                Curriculum Command
+                Curriculum
               </Button>
             </DialogTrigger>
             <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] flex flex-col">
@@ -252,7 +252,7 @@ export default function VisitorCommand() {
                       className="bg-primary text-white h-10 px-6 rounded-full text-[9px] font-black uppercase"
                     >
                       {isDeployingDefaults ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <Wifi className="h-3 w-3 mr-2" />}
-                      Establish Default Signal
+                      Establish Default
                     </Button>
                   </div>
                 )}
@@ -360,7 +360,7 @@ export default function VisitorCommand() {
                           )}
                           {(app.status === "TRAINING" || app.status === "CERTIFIED") && (
                             <DropdownMenuItem onClick={() => { setSelectedVisitor(app); setIsManagingTraining(true); }} className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
-                              <BookOpen className="h-4 w-4 text-primary" /> Manage Orientation
+                              <BookOpen className="h-4 w-4 text-primary" /> Orientation
                             </DropdownMenuItem>
                           )}
                           <DropdownMenuSeparator className="bg-white/5 mx-2" />
@@ -408,7 +408,7 @@ export default function VisitorCommand() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700 rounded-full text-white font-black uppercase text-[10px]">Confirm Deletion</AlertDialogAction>
+            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white rounded-full text-[10px] font-black uppercase">Confirm Deletion</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

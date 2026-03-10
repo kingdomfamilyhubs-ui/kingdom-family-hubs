@@ -98,13 +98,13 @@ export default function AcademyBrowser() {
             <GraduationCap className="h-4 w-4" />
             Growing In Faith Global Bible Institute
           </div>
-          <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Global Bible Institute</h2>
-          <p className="text-muted-foreground text-sm font-medium leading-relaxed">Equipping citizens for spiritual oversight and transformation.</p>
+          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Global Bible Institute</h2>
+          <p className="text-muted-foreground text-sm font-medium leading-relaxed">Equipping citizens for territorial governance and spiritual transformation through official institute protocols.</p>
         </div>
         <div className="relative group">
           <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
           <Input 
-            placeholder="Search Modules..." 
+            placeholder="Scan Institute Modules..." 
             className="pl-12 h-14 rounded-2xl border-none ring-1 ring-slate-200 focus-visible:ring-primary shadow-sm text-base"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -130,7 +130,7 @@ export default function AcademyBrowser() {
                   src={course.thumbnailUrl || getThematicBanner(course.title, course.id)} 
                   alt={course.title}
                   className="object-cover w-full h-full opacity-60 group-hover:opacity-90 transition-opacity duration-700"
-                  data-ai-hint="thematic academy banner"
+                  data-ai-hint="thematic bible institute banner"
                 />
                 <div className="absolute top-4 right-4">
                   <Badge className="bg-primary text-white border-none px-3 py-1 font-black text-[8px] uppercase">
@@ -157,7 +157,7 @@ export default function AcademyBrowser() {
                   </div>
                   <div className="flex items-center gap-2">
                     <BookOpen className="h-3.5 w-3.5 text-primary shrink-0" />
-                    Active Intel
+                    Active Protocol
                   </div>
                 </div>
               </CardContent>
@@ -167,7 +167,7 @@ export default function AcademyBrowser() {
                   className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase text-[10px] shadow-xl"
                   onClick={() => router.push(`/dashboard/academy/${course.id}`)}
                 >
-                  Deploy Module
+                  Deploy Protocol
                   <ChevronRight className="h-4 w-4 ml-2" />
                 </Button>
               </CardFooter>

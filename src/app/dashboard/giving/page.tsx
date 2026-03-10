@@ -52,8 +52,8 @@ import {
 } from "@/components/ui/table";
 
 const CURRENCIES = [
-  { code: "USD", symbol: "$", label: "US Dollar" },
   { code: "ZMW", symbol: "K", label: "Zambian Kwacha" },
+  { code: "USD", symbol: "$", label: "US Dollar" },
   { code: "GYD", symbol: "G$", label: "Guyanese Dollar" },
   { code: "MWK", symbol: "MK", label: "Malawian Kwacha" },
   { code: "ZAR", symbol: "R", label: "South African Rand" },
@@ -90,7 +90,7 @@ export default function StewardshipPage() {
   const [isDossierOpen, setIsDossierOpen] = useState(false);
   const [contributionType, setContributionType] = useState<"TITHE" | "SEED" | "OFFERING">("TITHE");
   const [amount, setAmount] = useState("");
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  const [selectedCurrency, setSelectedCurrency] = useState("ZMW");
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -129,7 +129,7 @@ export default function StewardshipPage() {
       userName: profile?.fullName || user.displayName || "Citizen Steward",
       amount: parseFloat(amount),
       currency: selectedCurrency,
-      currencySymbol: currencyData?.symbol || "$",
+      currencySymbol: currencyData?.symbol || "K",
       type: contributionType,
       status: "VERIFIED",
       createdAt: serverTimestamp()
@@ -274,7 +274,7 @@ export default function StewardshipPage() {
                                   </Badge>
                                 </TableCell>
                                 <TableCell className="text-right font-black text-slate-900 truncate">
-                                  {tx.currencySymbol || "$"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                  {tx.currencySymbol || "K"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                 </TableCell>
                                 <TableCell className="text-right">
                                   <div className="flex items-center justify-end gap-1 text-[8px] font-black text-emerald-500 uppercase">
@@ -422,7 +422,7 @@ export default function StewardshipPage() {
                       </div>
                       <div className="text-right shrink-0">
                         <p className="font-black text-primary leading-none text-lg truncate">
-                          {tx.currencySymbol || "$"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                          {tx.currencySymbol || "K"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </p>
                         <Badge variant="ghost" className="text-[8px] text-emerald-500 font-black uppercase mt-1 p-0 flex items-center justify-end gap-1">
                           <CheckCircle2 className="h-2 w-2" /> Verified
