@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where, collectionGroup, getDocs } from "firebase/firestore";
+import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where, collectionGroup, getDocs, getDoc } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -205,27 +205,37 @@ export default function AdminAcademyManager() {
   const loadStudents = async (courseId: string) => {
     setStudentsLoading(true);
     try {
-      // Use collectionGroup to find all 'progress' docs where courseId matches
+      // PRO-TIP: collectionGroup requires a composite index. 
       const q = query(collectionGroup(firestore, "progress"), where("courseId", "==", courseId));
       const snap = await getDocs(q);
-      const studentData: any[] = [];
       
-      for (const d of snap.docs) {
+      const studentData = await Promise.all(snap.docs.map(async (d) => {
         const data = d.data();
         const userId = data.userId;
-        const profileSnap = await getDocs(query(collection(firestore, "profiles"), where("id", "==", userId)));
-        const profile = profileSnap.docs[0]?.data() || {};
         
-        studentData.push({
+        if (!userId) return null;
+
+        // Efficient direct fetch by ID per citizen coordinate
+        const profileRef = doc(firestore, "profiles", userId);
+        const pSnap = await getDoc(profileRef);
+        const profile = pSnap.exists() ? pSnap.data() : { fullName: "Anonymous Citizen", id: userId };
+        
+        return {
           ...data,
           profile,
           progressId: d.id,
           parentPath: d.ref.path
-        });
-      }
-      setStudents(studentData);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Intel Failed", description: "Could not fetch student dossiers." });
+        };
+      }));
+
+      setStudents(studentData.filter(s => s !== null));
+    } catch (e: any) {
+      console.error("GRID ROSTER ERROR:", e);
+      toast({ 
+        variant: "destructive", 
+        title: "Intel Failed", 
+        description: "Could not fetch student dossiers. Ensure Firestore indexes are active." 
+      });
     } finally {
       setStudentsLoading(false);
     }
@@ -426,8 +436,6 @@ export default function AdminAcademyManager() {
                 {students.map((student) => {
                   const isBlocked = student.status === "BLOCKED";
                   const lessonsCompleted = student.completedLessons?.length || 0;
-                  // In a real scenario we'd get the total lessons count for this course
-                  // For now we'll just show the number completed
                   
                   return (
                     <div key={student.userId} className={`p-6 rounded-[2rem] bg-white/[0.03] border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-6 transition-all ${isBlocked ? 'opacity-50 grayscale' : ''}`}>
