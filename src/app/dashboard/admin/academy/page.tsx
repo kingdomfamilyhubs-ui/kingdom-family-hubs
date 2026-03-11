@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -178,12 +179,16 @@ export default function AdminAcademyManager() {
       if (!pendingSubmissions || pendingSubmissions.length === 0) return;
       
       const enriched = await Promise.all(pendingSubmissions.map(async (sub) => {
-        const pRef = doc(firestore, "profiles", sub.userId);
-        const pSnap = await getDoc(pRef);
-        return {
-          ...sub,
-          userName: pSnap.exists() ? pSnap.data().fullName : `Citizen ${sub.userId.substring(0,5)}`
-        };
+        try {
+          const pRef = doc(firestore, "profiles", sub.userId);
+          const pSnap = await getDoc(pRef);
+          return {
+            ...sub,
+            userName: pSnap.exists() ? pSnap.data().fullName : `Citizen ${sub.userId.substring(0,5)}`
+          };
+        } catch (e) {
+          return { ...sub, userName: "Unknown Citizen" };
+        }
       }));
       setGradedSubmissions(enriched);
     };
@@ -279,38 +284,47 @@ export default function AdminAcademyManager() {
     setStudentsLoading(true);
     setStudents([]);
     try {
+      // 1. Fetch all progress documents for this course across the entire grid
       const q = query(collectionGroup(firestore, "progress"), where("courseId", "==", courseId));
       const snap = await getDocs(q);
       
       const studentData = await Promise.all(snap.docs.map(async (d) => {
-        const data = d.data();
-        const userId = data.userId;
-        
-        if (!userId) return null;
+        try {
+          const data = d.data();
+          const userId = data.userId;
+          
+          if (!userId) return null;
 
-        const profileRef = doc(firestore, "profiles", userId);
-        const pSnap = await getDoc(profileRef);
-        const profile = pSnap.exists() ? pSnap.data() : { fullName: "Anonymous Citizen", id: userId };
-        
-        const sQuery = query(
-          collection(firestore, "submissions"), 
-          where("userId", "==", userId),
-          where("courseId", "==", courseId)
-        );
-        const sSnap = await getDocs(sQuery);
-        const submissions = sSnap.docs.map(sd => sd.data()).sort((a, b) => {
-          const tA = a.createdAt?.seconds || 0;
-          const tB = b.createdAt?.seconds || 0;
-          return tB - tA;
-        });
+          // 2. Fetch citizen profile
+          const profileRef = doc(firestore, "profiles", userId);
+          const pSnap = await getDoc(profileRef);
+          const profile = pSnap.exists() ? pSnap.data() : { fullName: "Anonymous Citizen", id: userId };
+          
+          // 3. Fetch submissions for this specific student and course
+          // NOTE: This query requires a composite index: submissions (userId ASC, courseId ASC)
+          const sQuery = query(
+            collection(firestore, "submissions"), 
+            where("userId", "==", userId),
+            where("courseId", "==", courseId)
+          );
+          const sSnap = await getDocs(sQuery);
+          const submissions = sSnap.docs.map(sd => sd.data()).sort((a, b) => {
+            const tA = a.createdAt?.seconds || 0;
+            const tB = b.createdAt?.seconds || 0;
+            return tB - tA;
+          });
 
-        return {
-          ...data,
-          profile,
-          submissions,
-          progressId: d.id,
-          parentPath: d.ref.path
-        };
+          return {
+            ...data,
+            profile,
+            submissions,
+            progressId: d.id,
+            parentPath: d.ref.path
+          };
+        } catch (innerError) {
+          console.warn("Individual Citizen Sync Failed:", innerError);
+          return null;
+        }
       }));
 
       setStudents(studentData.filter(s => s !== null));
@@ -319,7 +333,7 @@ export default function AdminAcademyManager() {
       toast({ 
         variant: "destructive", 
         title: "Intel Failed", 
-        description: "Could not fetch student dossiers. Ensure indexes are active." 
+        description: "Coordinate sync failure. Ensure all indexes are active in the command console." 
       });
     } finally {
       setStudentsLoading(false);
