@@ -178,6 +178,14 @@ export default function CourseOverview() {
   const sections = (rawSections || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
   const lessons = (rawLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
+  // Mastery Logic: Check if a lesson is unlocked
+  // A lesson is unlocked if it's the first one OR if all previous lessons are completed.
+  const isLessonUnlocked = (lessonIdx: number) => {
+    if (lessonIdx === 0) return true;
+    const previousLessons = lessons.slice(0, lessonIdx);
+    return previousLessons.every(l => progress?.completedLessons?.includes(l.id));
+  };
+
   const completedCount = progress?.completedLessons?.length || 0;
   const totalCount = lessons?.length || 0;
   const percent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
@@ -386,25 +394,50 @@ export default function CourseOverview() {
                 </AccordionTrigger>
                 <AccordionContent className="bg-white/50 px-6 pb-6 pt-2 rounded-b-[2rem] border border-t-0 border-slate-100">
                   <div className="grid gap-3 pt-4">
-                    {sectionLessons.map((lesson, idx) => {
+                    {sectionLessons.map((lesson) => {
+                      const lessonIdx = lessons.findIndex(l => l.id === lesson.id);
+                      const isUnlocked = isLessonUnlocked(lessonIdx);
                       const isCompleted = progress?.completedLessons?.includes(lesson.id);
+                      
                       return (
                         <Card 
                           key={lesson.id} 
-                          className="rounded-[1.5rem] border-none shadow-sm transition-all overflow-hidden border border-slate-100 hover:bg-slate-50 cursor-pointer"
-                          onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`)}
+                          className={cn(
+                            "rounded-[1.5rem] border-none shadow-sm transition-all overflow-hidden border border-slate-100",
+                            isUnlocked ? "hover:bg-slate-50 cursor-pointer" : "opacity-50 grayscale cursor-not-allowed"
+                          )}
+                          onClick={() => {
+                            if (isUnlocked) {
+                              router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`);
+                            } else {
+                              toast({ 
+                                variant: "destructive", 
+                                title: "Prerequisite Required", 
+                                description: "Complete previous protocol briefings to unlock this coordinate." 
+                              });
+                            }
+                          }}
                         >
                           <CardContent className="p-5 flex items-center justify-between">
                             <div className="flex items-center gap-4 min-w-0">
-                              <div className={`h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-[#0b0e14] text-white'}`}>
-                                {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : idx + 1}
+                              <div className={cn(
+                                "h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0",
+                                isCompleted ? 'bg-emerald-500 text-white' : isUnlocked ? 'bg-[#0b0e14] text-white' : 'bg-slate-200 text-slate-400'
+                              )}>
+                                {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : !isUnlocked ? <Lock className="h-4 w-4" /> : lessonIdx + 1}
                               </div>
                               <div className="min-w-0">
                                 <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
-                                <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">{lesson.duration || "15 mins"} • {lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}</p>
+                                <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">
+                                  {isUnlocked ? `${lesson.duration || "15 mins"} • ${lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}` : "Protocol Signal Encrypted"}
+                                </p>
                               </div>
                             </div>
-                            <ChevronRight className="h-4 w-4 text-primary shrink-0" />
+                            {isUnlocked ? (
+                              <ChevronRight className="h-4 w-4 text-primary shrink-0" />
+                            ) : (
+                              <Lock className="h-3 w-3 text-slate-300 shrink-0" />
+                            )}
                           </CardContent>
                         </Card>
                       );
@@ -433,25 +466,50 @@ export default function CourseOverview() {
               </AccordionTrigger>
               <AccordionContent className="bg-slate-50/50 px-6 pb-6 pt-2 rounded-b-[2rem] border border-t-0 border-slate-200">
                 <div className="grid gap-3 pt-4">
-                  {orphanLessons.map((lesson, idx) => {
+                  {orphanLessons.map((lesson) => {
+                    const lessonIdx = lessons.findIndex(l => l.id === lesson.id);
+                    const isUnlocked = isLessonUnlocked(lessonIdx);
                     const isCompleted = progress?.completedLessons?.includes(lesson.id);
+
                     return (
                       <Card 
                         key={lesson.id} 
-                        className="rounded-[1.5rem] border-none shadow-sm transition-all overflow-hidden border border-slate-100 hover:bg-white cursor-pointer"
-                        onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`)}
+                        className={cn(
+                          "rounded-[1.5rem] border-none shadow-sm transition-all overflow-hidden border border-slate-100",
+                          isUnlocked ? "hover:bg-white cursor-pointer" : "opacity-50 grayscale cursor-not-allowed"
+                        )}
+                        onClick={() => {
+                          if (isUnlocked) {
+                            router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`);
+                          } else {
+                            toast({ 
+                              variant: "destructive", 
+                              title: "Prerequisite Required", 
+                              description: "Complete previous protocol briefings to unlock this coordinate." 
+                            });
+                          }
+                        }}
                       >
                         <CardContent className="p-5 flex items-center justify-between">
                           <div className="flex items-center gap-4 min-w-0">
-                            <div className={`h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}`}>
-                              {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : idx + 1}
+                            <div className={cn(
+                              "h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0",
+                              isCompleted ? 'bg-emerald-500 text-white' : isUnlocked ? 'bg-slate-900 text-white' : 'bg-slate-300 text-slate-400'
+                            )}>
+                              {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : !isUnlocked ? <Lock className="h-4 w-4" /> : lessonIdx + 1}
                             </div>
                             <div className="min-w-0">
                               <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
-                              <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">Direct Module Entry</p>
+                              <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">
+                                {isUnlocked ? "Direct Module Entry" : "Coordinate Locked"}
+                              </p>
                             </div>
                           </div>
-                          <ChevronRight className="h-4 w-4 text-primary shrink-0" />
+                          {isUnlocked ? (
+                            <ChevronRight className="h-4 w-4 text-primary shrink-0" />
+                          ) : (
+                            <Lock className="h-3 w-3 text-slate-300 shrink-0" />
+                          )}
                         </CardContent>
                       </Card>
                     );
