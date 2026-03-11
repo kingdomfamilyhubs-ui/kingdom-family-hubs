@@ -23,12 +23,11 @@ import {
   Zap,
   ArrowRight,
   Target,
-  ScrollText,
   ShieldCheck,
-  Check,
   UserCheck,
   PlayCircle,
-  AlertCircle
+  AlertCircle,
+  ChevronDown
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -39,10 +38,15 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 /**
  * Intelligent image selector for professional thematic alignment.
@@ -93,7 +97,6 @@ export default function CourseOverview() {
   );
   const { data: progress, isLoading: progressLoading } = useDoc(progressRef);
 
-  // FETCH ALL PROGRESS TO ENFORCE SINGLE ENROLLMENT
   const allProgressQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "users", user.uid, "progress")) : null,
     [firestore, user]
@@ -163,7 +166,7 @@ export default function CourseOverview() {
         </div>
         <div className="text-center space-y-4 max-w-md">
           <h2 className="text-4xl font-black uppercase italic text-red-600 leading-none">Protocol Access Blocked</h2>
-          <p className="text-slate-500 font-medium italic">"Your access coordinate for this Bible Institute module has been rescinded by High Command. Contact your Sector Leader for signal restoration."</p>
+          <p className="text-slate-500 font-medium italic">"Your access coordinate for this Bible Institute module has been rescinded by High Command."</p>
         </div>
         <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push('/dashboard/academy')}>
           Return to Hub
@@ -180,7 +183,6 @@ export default function CourseOverview() {
   const percent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
   const isFullyMastered = percent === 100 && totalCount > 0;
 
-  // CONTINUITY LOGIC: Find the next uncompleted lesson
   const nextLesson = lessons.find(l => !progress?.completedLessons?.includes(l.id));
 
   const sectionIds = sections.map(s => s.id);
@@ -229,7 +231,6 @@ export default function CourseOverview() {
                 <Progress value={percent} className="h-2 bg-white/5" />
               </div>
 
-              {/* PERSISTENCE REMINDER */}
               {!isFullyMastered && nextLesson && (
                 <Card className="bg-primary/10 border-primary/20 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 max-w-2xl animate-in slide-in-from-left duration-500">
                   <div className="flex items-center gap-4">
@@ -361,99 +362,105 @@ export default function CourseOverview() {
           </div>
         )}
 
-        {sections.map((section) => {
-          const sectionLessons = lessons.filter(l => l.sectionId === section.id);
-          if (sectionLessons.length === 0) return null;
+        <Accordion type="single" collapsible className="space-y-4">
+          {sections.map((section) => {
+            const sectionLessons = lessons.filter(l => l.sectionId === section.id);
+            if (sectionLessons.length === 0) return null;
 
-          return (
-            <div key={section.id} className={`space-y-6 ${!isEnrolled ? 'opacity-40 grayscale' : ''}`}>
-              <h3 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900">
-                <Layers className="h-5 w-5 text-primary" />
-                {section.title}
-              </h3>
-              
-              <div className="grid gap-4">
-                {sectionLessons.map((lesson, idx) => {
-                  const isCompleted = progress?.completedLessons?.includes(lesson.id);
-                  return (
-                    <Card 
-                      key={lesson.id} 
-                      className={`rounded-[1.5rem] border-none shadow-sm transition-all overflow-hidden border border-slate-100 ${isEnrolled ? 'hover:bg-slate-50 cursor-pointer' : 'cursor-not-allowed'}`}
-                      onClick={() => {
-                        if (!isEnrolled) {
-                          toast({ title: "Enrollment Required", description: "You must enroll in this module to access briefings." });
-                          return;
-                        }
-                        router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`);
-                      }}
-                    >
-                      <CardContent className="p-6 flex items-center justify-between">
-                        <div className="flex items-center gap-4 min-w-0">
-                          <div className={`h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-[#0b0e14] text-white'}`}>
-                            {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : idx + 1}
+            return (
+              <AccordionItem 
+                key={section.id} 
+                value={section.id} 
+                className={`border-none ${!isEnrolled ? 'opacity-40 grayscale pointer-events-none' : ''}`}
+              >
+                <AccordionTrigger className="hover:no-underline p-6 bg-white rounded-[2rem] shadow-sm border border-slate-100 group transition-all [&[data-state=open]]:rounded-b-none [&[data-state=open]]:border-b-0">
+                  <div className="flex items-center gap-4 text-left">
+                    <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                      <Layers className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-black uppercase italic text-slate-900 leading-none">{section.title}</h3>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase mt-1.5">{sectionLessons.length} Protocol Briefings</p>
+                    </div>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="bg-white/50 px-6 pb-6 pt-2 rounded-b-[2rem] border border-t-0 border-slate-100">
+                  <div className="grid gap-3 pt-4">
+                    {sectionLessons.map((lesson, idx) => {
+                      const isCompleted = progress?.completedLessons?.includes(lesson.id);
+                      return (
+                        <Card 
+                          key={lesson.id} 
+                          className="rounded-[1.5rem] border-none shadow-sm transition-all overflow-hidden border border-slate-100 hover:bg-slate-50 cursor-pointer"
+                          onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`)}
+                        >
+                          <CardContent className="p-5 flex items-center justify-between">
+                            <div className="flex items-center gap-4 min-w-0">
+                              <div className={`h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-[#0b0e14] text-white'}`}>
+                                {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : idx + 1}
+                              </div>
+                              <div className="min-w-0">
+                                <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
+                                <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">{lesson.duration || "15 mins"} • {lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}</p>
+                              </div>
+                            </div>
+                            <ChevronRight className="h-4 w-4 text-primary shrink-0" />
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            );
+          })}
+
+          {orphanLessons.length > 0 && (
+            <AccordionItem 
+              value="additional" 
+              className={`border-none pt-6 ${!isEnrolled ? 'opacity-40 grayscale pointer-events-none' : ''}`}
+            >
+              <AccordionTrigger className="hover:no-underline p-6 bg-slate-50 rounded-[2rem] shadow-sm border border-slate-200 group transition-all [&[data-state=open]]:rounded-b-none [&[data-state=open]]:border-b-0">
+                <div className="flex items-center gap-4 text-left">
+                  <div className="h-10 w-10 rounded-xl bg-slate-200 flex items-center justify-center text-slate-500 shrink-0">
+                    <FileText className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black uppercase italic text-slate-500 leading-none">Additional Briefings</h3>
+                    <p className="text-[9px] font-bold text-slate-400 uppercase mt-1.5">{orphanLessons.length} Direct Module Entries</p>
+                  </div>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="bg-slate-50/50 px-6 pb-6 pt-2 rounded-b-[2rem] border border-t-0 border-slate-200">
+                <div className="grid gap-3 pt-4">
+                  {orphanLessons.map((lesson, idx) => {
+                    const isCompleted = progress?.completedLessons?.includes(lesson.id);
+                    return (
+                      <Card 
+                        key={lesson.id} 
+                        className="rounded-[1.5rem] border-none shadow-sm transition-all overflow-hidden border border-slate-100 hover:bg-white cursor-pointer"
+                        onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`)}
+                      >
+                        <CardContent className="p-5 flex items-center justify-between">
+                          <div className="flex items-center gap-4 min-w-0">
+                            <div className={`h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}`}>
+                              {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : idx + 1}
+                            </div>
+                            <div className="min-w-0">
+                              <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
+                              <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">Direct Module Entry</p>
+                            </div>
                           </div>
-                          <div className="min-w-0">
-                            <h4 className="text-base font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
-                            <p className="text-slate-500 text-[9px] font-bold uppercase mt-1">{lesson.duration || "15 mins"} • {lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}</p>
-                          </div>
-                        </div>
-                        {isEnrolled ? (
                           <ChevronRight className="h-4 w-4 text-primary shrink-0" />
-                        ) : (
-                          <Lock className="h-4 w-4 text-slate-300 shrink-0" />
-                        )}
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-
-        {orphanLessons.length > 0 && (
-          <div className={`space-y-6 pt-10 border-t border-slate-100 ${!isEnrolled ? 'opacity-40 grayscale' : ''}`}>
-            <h3 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-400">
-              <FileText className="h-5 w-5 text-slate-300" />
-              Additional Briefings
-            </h3>
-            <div className="grid gap-4">
-              {orphanLessons.map((lesson, idx) => {
-                const isCompleted = progress?.completedLessons?.includes(lesson.id);
-                return (
-                  <Card 
-                    key={lesson.id} 
-                    className={`rounded-[1.5rem] border-none shadow-sm transition-all overflow-hidden border border-slate-100 ${isEnrolled ? 'hover:bg-slate-50 cursor-pointer' : 'cursor-not-allowed'}`}
-                    onClick={() => {
-                      if (!isEnrolled) {
-                        toast({ title: "Enrollment Required" });
-                        return;
-                      }
-                      router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`);
-                    }}
-                  >
-                    <CardContent className="p-6 flex items-center justify-between">
-                      <div className="flex items-center gap-4 min-w-0">
-                        <div className={`h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}`}>
-                          {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : idx + 1}
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="text-base font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
-                          <p className="text-slate-500 text-[9px] font-bold uppercase mt-1">Direct Module Entry</p>
-                        </div>
-                      </div>
-                      {isEnrolled ? (
-                        <ChevronRight className="h-4 w-4 text-primary shrink-0" />
-                      ) : (
-                        <Lock className="h-4 w-4 text-slate-300 shrink-0" />
-                      )}
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
-        )}
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          )}
+        </Accordion>
       </div>
     </div>
   );
