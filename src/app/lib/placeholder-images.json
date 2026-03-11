@@ -30,6 +30,12 @@
       "description": "Diverse individuals gathered around a table in a high-tech environment.",
       "imageUrl": "https://picsum.photos/seed/hub88/1200/800",
       "imageHint": "community oversight"
+    },
+    {
+      "id": "spiritual-maturity",
+      "description": "A soft focus image of a seedling growing in golden light, representing spiritual growth and maturity.",
+      "imageUrl": "https://picsum.photos/seed/maturity99/1200/800",
+      "imageHint": "spiritual growth"
     }
   ]
 }

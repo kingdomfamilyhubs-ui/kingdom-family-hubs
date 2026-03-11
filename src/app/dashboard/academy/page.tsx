@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -68,6 +69,8 @@ function getThematicBanner(title: string, id: string) {
     return `https://picsum.photos/seed/training_${id}/1200/800`;
   if (t.includes("deploy") || t.includes("mission") || t.includes("global")) 
     return `https://picsum.photos/seed/deploy_${id}/1200/800`;
+  if (t.includes("maturity") || t.includes("spiritual") || t.includes("growth")) 
+    return `https://picsum.photos/seed/maturity_${id}/1200/800`;
   return `https://picsum.photos/seed/${id}/1200/800`;
 }
 
