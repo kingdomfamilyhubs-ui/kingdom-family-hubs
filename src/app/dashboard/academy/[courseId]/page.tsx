@@ -31,10 +31,10 @@ import {
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -179,7 +179,6 @@ export default function CourseOverview() {
   const lessons = (rawLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
   // Mastery Logic: Check if a lesson is unlocked
-  // A lesson is unlocked if it's the first one OR if all previous lessons are completed.
   const isLessonUnlocked = (lessonIdx: number) => {
     if (lessonIdx === 0) return true;
     const previousLessons = lessons.slice(0, lessonIdx);
