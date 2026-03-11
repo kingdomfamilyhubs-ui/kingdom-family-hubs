@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion, UserCheck } from "lucide-react";
+import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion, UserCheck, ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -126,7 +126,8 @@ export default function AdminAcademyManager() {
     description: "", 
     level: "FOUNDATIONAL",
     mentorId: "",
-    mentorName: "Unassigned"
+    mentorName: "Unassigned",
+    thumbnailUrl: ""
   });
 
   const [lessonForm, setLessonForm] = useState({ 
@@ -205,7 +206,7 @@ export default function AdminAcademyManager() {
         creatorId: user.uid,
         createdAt: selectedCourse ? selectedCourse.createdAt : serverTimestamp(),
         updatedAt: serverTimestamp(),
-        thumbnailUrl: selectedCourse ? selectedCourse.thumbnailUrl : `https://picsum.photos/seed/${courseId}/1200/800`
+        thumbnailUrl: newCourse.thumbnailUrl || (selectedCourse ? selectedCourse.thumbnailUrl : `https://picsum.photos/seed/${courseId}/1200/800`)
       };
 
       await setDoc(doc(firestore, "courses", courseId), courseData, { merge: true });
@@ -213,7 +214,7 @@ export default function AdminAcademyManager() {
       setIsAddingCourse(false);
       setIsEditingCourse(false);
       setSelectedCourse(null);
-      setNewCourse({ title: "", description: "", level: "FOUNDATIONAL", mentorId: "", mentorName: "Unassigned" });
+      setNewCourse({ title: "", description: "", level: "FOUNDATIONAL", mentorId: "", mentorName: "Unassigned", thumbnailUrl: "" });
       toast({ title: selectedCourse ? "Module Updated" : "Module Established" });
     } catch (err: any) {
       toast({ variant: "destructive", title: "Deployment Error" });
@@ -224,10 +225,11 @@ export default function AdminAcademyManager() {
     e.preventDefault();
     if (!selectedCourse) return;
     try {
-      const sectionId = doc(collection(firestore, "courses", selectedCourse.id, "sections")).id;
-      await setDoc(doc(firestore, "courses", selectedCourse.id, "sections", sectionId), {
+      const sectionId = doc(collection(firestore, "courses")).id; // Use root doc for unique ID if preferred, but usually local to course
+      const actualSectionId = doc(collection(firestore, "courses", selectedCourse.id, "sections")).id;
+      await setDoc(doc(firestore, "courses", selectedCourse.id, "sections", actualSectionId), {
         ...sectionForm,
-        id: sectionId,
+        id: actualSectionId,
         createdAt: serverTimestamp()
       });
       setSectionForm({ title: "", order: (sections?.length || 0) + 2 });
@@ -303,7 +305,7 @@ export default function AdminAcademyManager() {
       toast({ 
         variant: "destructive", 
         title: "Intel Failed", 
-        description: "Could not fetch student dossiers." 
+        description: "Could not fetch student dossiers. Ensure indexes are active." 
       });
     } finally {
       setStudentsLoading(false);
@@ -354,7 +356,8 @@ export default function AdminAcademyManager() {
       description: course.description,
       level: course.level || "FOUNDATIONAL",
       mentorId: course.mentorId || "",
-      mentorName: course.mentorName || "Unassigned"
+      mentorName: course.mentorName || "Unassigned",
+      thumbnailUrl: course.thumbnailUrl || ""
     });
     setIsEditingCourse(true);
   };
@@ -431,6 +434,19 @@ export default function AdminAcademyManager() {
                         </SelectContent>
                       </Select>
                     </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest flex items-center gap-2">
+                      <ImageIcon className="h-3 w-3" />
+                      Banner Image URL
+                    </Label>
+                    <Input 
+                      placeholder="https://images.unsplash.com/..." 
+                      className="bg-white/5 border-white/10 h-12 rounded-xl text-white" 
+                      value={newCourse.thumbnailUrl} 
+                      onChange={(e) => setNewCourse({...newCourse, thumbnailUrl: e.target.value})} 
+                    />
                   </div>
 
                   <div className="space-y-2">

@@ -41,6 +41,22 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 
+/**
+ * Intelligent image selector for professional thematic alignment.
+ */
+function getThematicBanner(title: string, id: string) {
+  const t = title.toLowerCase();
+  if (t.includes("leadership") || t.includes("oversight") || t.includes("governance")) 
+    return `https://picsum.photos/seed/lead_${id}/1200/800`;
+  if (t.includes("prayer") || t.includes("intercession") || t.includes("warfare")) 
+    return `https://picsum.photos/seed/prayer_${id}/1200/800`;
+  if (t.includes("foundation") || t.includes("protocol") || t.includes("basic")) 
+    return `https://picsum.photos/seed/training_${id}/1200/800`;
+  if (t.includes("deploy") || t.includes("mission") || t.includes("global")) 
+    return `https://picsum.photos/seed/deploy_${id}/1200/800`;
+  return `https://picsum.photos/seed/${id}/1200/800`;
+}
+
 export default function CourseOverview() {
   const { courseId } = useParams();
   const router = useRouter();
@@ -146,10 +162,21 @@ export default function CourseOverview() {
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
-      <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-10 shadow-2xl">
-        <div className="absolute top-0 right-0 p-10 opacity-5">
+      <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-10 shadow-2xl min-h-[400px] flex flex-col justify-end">
+        <div className="absolute inset-0 z-0">
+          <img 
+            src={course.thumbnailUrl || getThematicBanner(course.title, course.id as string)} 
+            className="w-full h-full object-cover opacity-30 group-hover:opacity-40 transition-opacity duration-700" 
+            alt={course.title}
+            data-ai-hint="thematic bible institute banner"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
+        </div>
+        
+        <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none">
           <Shield className="h-48 w-48" />
         </div>
+
         <div className="relative z-10 space-y-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
