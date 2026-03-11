@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where, collectionGroup, getDocs, getDoc } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion, UserCheck, ImageIcon } from "lucide-react";
+import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion, UserCheck, ImageIcon, Camera, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -105,6 +105,7 @@ export default function AdminAcademyManager() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [isAddingCourse, setIsAddingCourse] = useState(false);
   const [isManagingLessons, setIsManagingLessons] = useState(false);
@@ -113,6 +114,7 @@ export default function AdminAcademyManager() {
   const [isViewingStudents, setIsViewingStudents] = useState(false);
   const [isViewingPerformance, setIsViewingPerformance] = useState(false);
   const [isEditingCourse, setIsEditingCourse] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
@@ -148,7 +150,6 @@ export default function AdminAcademyManager() {
   );
   const { data: courses } = useCollection(coursesQuery);
 
-  // Intel Enhancement: Fetch potential mentors (Authorized Leaders)
   const profilesQuery = useMemoFirebase(() => 
     query(collection(firestore, "profiles"), where("roleId", "in", ["High Command", "Coordinator", "Secretary", "Treasurer"])),
     [firestore]
@@ -195,6 +196,20 @@ export default function AdminAcademyManager() {
   const currentLessons = (rawCurrentLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
   const sections = (rawSections || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setNewCourse({ ...newCourse, thumbnailUrl: reader.result as string });
+      setIsUploading(false);
+      toast({ title: "Signal Captured", description: "Image ready for deployment." });
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleCreateCourse = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -225,7 +240,6 @@ export default function AdminAcademyManager() {
     e.preventDefault();
     if (!selectedCourse) return;
     try {
-      const sectionId = doc(collection(firestore, "courses")).id; // Use root doc for unique ID if preferred, but usually local to course
       const actualSectionId = doc(collection(firestore, "courses", selectedCourse.id, "sections")).id;
       await setDoc(doc(firestore, "courses", selectedCourse.id, "sections", actualSectionId), {
         ...sectionForm,
@@ -436,24 +450,48 @@ export default function AdminAcademyManager() {
                     </div>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-4">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest flex items-center gap-2">
                       <ImageIcon className="h-3 w-3" />
-                      Banner Image URL
+                      Module Banner
                     </Label>
-                    <Input 
-                      placeholder="https://images.unsplash.com/..." 
-                      className="bg-white/5 border-white/10 h-12 rounded-xl text-white" 
-                      value={newCourse.thumbnailUrl} 
-                      onChange={(e) => setNewCourse({...newCourse, thumbnailUrl: e.target.value})} 
-                    />
+                    <div className="flex flex-col items-center gap-6 p-8 rounded-3xl bg-white/5 border-2 border-dashed border-white/10">
+                      {newCourse.thumbnailUrl ? (
+                        <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-white/10 group">
+                          <img src={newCourse.thumbnailUrl} className="w-full h-full object-cover" alt="Course Banner" />
+                          <div 
+                            className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer"
+                            onClick={() => fileInputRef.current?.click()}
+                          >
+                            <Camera className="h-8 w-8 text-white" />
+                          </div>
+                        </div>
+                      ) : (
+                        <Button 
+                          type="button"
+                          variant="ghost" 
+                          className="flex flex-col items-center gap-4 h-auto py-8 w-full hover:bg-white/5"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <Upload className="h-10 w-10 text-primary" />
+                          <div className="text-center">
+                            <p className="text-sm font-black uppercase italic">Upload Tactical Banner</p>
+                            <p className="text-[8px] font-bold text-slate-500 mt-1 uppercase tracking-widest">Supports PNG, JPG (Max 800KB)</p>
+                          </div>
+                        </Button>
+                      )}
+                      <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+                    </div>
                   </div>
 
                   <div className="space-y-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Strategic Description</Label>
                     <Textarea className="bg-white/5 border-white/10 rounded-xl min-h-[100px] text-white" value={newCourse.description} onChange={(e) => setNewCourse({...newCourse, description: e.target.value})} required />
                   </div>
-                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full">{isEditingCourse ? 'Sync Coordinates' : 'Deploy Module'}</Button>
+                  <Button type="submit" disabled={isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+                    {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                    {isEditingCourse ? 'Sync Coordinates' : 'Deploy Module'}
+                  </Button>
                 </form>
               </DialogContent>
             </Dialog>
