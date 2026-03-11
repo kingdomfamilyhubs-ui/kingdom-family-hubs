@@ -62,6 +62,34 @@ const formatSignalDate = (date: any) => {
   }
 };
 
+/**
+ * Tactical preview component for student enrollment count.
+ */
+function StudentCountBadge({ courseId, firestore }: { courseId: string, firestore: any }) {
+  const [count, setCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const fetchCount = async () => {
+      try {
+        const q = query(collectionGroup(firestore, "progress"), where("courseId", "==", courseId));
+        const snap = await getDocs(q);
+        setCount(snap.size);
+      } catch (e) {
+        setCount(0);
+      }
+    };
+    fetchCount();
+  }, [courseId, firestore]);
+
+  if (count === null) return <div className="h-4 w-12 bg-white/5 animate-pulse rounded-full" />;
+  return (
+    <Badge className="bg-primary/20 text-primary border-none text-[7px] font-black uppercase flex items-center gap-1">
+      <Users className="h-2 w-2" />
+      {count} Enrolled
+    </Badge>
+  );
+}
+
 function CourseLessonsPreview({ courseId, firestore }: { courseId: string, firestore: any }) {
   const lessonsQuery = useMemoFirebase(() => 
     query(collection(firestore, "courses", courseId, "lessons")),
@@ -301,7 +329,6 @@ export default function AdminAcademyManager() {
           const profile = pSnap.exists() ? pSnap.data() : { fullName: "Anonymous Citizen", id: userId };
           
           // 3. Fetch submissions for this specific student and course
-          // NOTE: This query requires a composite index: submissions (userId ASC, courseId ASC)
           const sQuery = query(
             collection(firestore, "submissions"), 
             where("userId", "==", userId),
@@ -515,8 +542,9 @@ export default function AdminAcademyManager() {
                 <Card key={course.id} className="group overflow-hidden border-none shadow-xl bg-[#0b0e14] text-white rounded-[2.5rem] flex flex-col transition-all hover:scale-[1.01]">
                   <CardHeader className="p-8 pb-4">
                     <div className="flex justify-between items-start mb-2">
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Badge className="bg-primary text-white uppercase font-black text-[8px] px-2 py-0.5">{course.level}</Badge>
+                        <StudentCountBadge courseId={course.id} firestore={firestore} />
                         {course.mentorName && <Badge className="bg-white/10 text-white border-white/10 text-[8px] font-black uppercase flex items-center gap-1"><UserCheck className="h-2.5 w-2.5" /> {course.mentorName}</Badge>}
                       </div>
                       <div className="flex gap-2">
