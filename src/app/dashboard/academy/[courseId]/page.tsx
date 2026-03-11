@@ -27,7 +27,8 @@ import {
   UserCheck,
   PlayCircle,
   AlertCircle,
-  ChevronDown
+  ChevronDown,
+  Clock
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -181,8 +182,34 @@ export default function CourseOverview() {
   // Mastery Logic: Check if a lesson is unlocked
   const isLessonUnlocked = (lessonIdx: number) => {
     if (lessonIdx === 0) return true;
+    
+    const currentLesson = lessons[lessonIdx];
+    const isThisCompleted = progress?.completedLessons?.includes(currentLesson.id);
+    
+    // If it's already completed, it's always unlocked (for review)
+    if (isThisCompleted) return true;
+
+    // Prerequisite check: All previous lessons must be completed
     const previousLessons = lessons.slice(0, lessonIdx);
-    return previousLessons.every(l => progress?.completedLessons?.includes(l.id));
+    const allPrevDone = previousLessons.every(l => progress?.completedLessons?.includes(l.id));
+    if (!allPrevDone) return false;
+
+    // Daily Limit Check:
+    // If a lesson was completed today, we block the next one until tomorrow.
+    if (progress?.updatedAt) {
+      const lastUpdate = progress.updatedAt.toDate ? progress.updatedAt.toDate() : new Date(progress.updatedAt);
+      const now = new Date();
+      const isSameDay = lastUpdate.getDate() === now.getDate() &&
+                        lastUpdate.getMonth() === now.getMonth() &&
+                        lastUpdate.getFullYear() === now.getFullYear();
+      
+      // If a lesson was completed today, block any uncompleted lesson
+      if (isSameDay && (progress.completedLessons || []).length > 0) {
+        return false;
+      }
+    }
+
+    return true;
   };
 
   const completedCount = progress?.completedLessons?.length || 0;
@@ -191,6 +218,8 @@ export default function CourseOverview() {
   const isFullyMastered = percent === 100 && totalCount > 0;
 
   const nextLesson = lessons.find(l => !progress?.completedLessons?.includes(l.id));
+  const nextLessonIdx = lessons.findIndex(l => l.id === nextLesson?.id);
+  const isNextUnlocked = nextLessonIdx !== -1 ? isLessonUnlocked(nextLessonIdx) : false;
 
   const sectionIds = sections.map(s => s.id);
   const orphanLessons = lessons.filter(l => !l.sectionId || !sectionIds.includes(l.sectionId));
@@ -242,18 +271,23 @@ export default function CourseOverview() {
                 <Card className="bg-primary/10 border-primary/20 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 max-w-2xl animate-in slide-in-from-left duration-500">
                   <div className="flex items-center gap-4">
                     <div className="h-12 w-12 rounded-xl bg-primary flex items-center justify-center shrink-0">
-                      <PlayCircle className="h-6 w-6 text-white" />
+                      {isNextUnlocked ? <PlayCircle className="h-6 w-6 text-white" /> : <Clock className="h-6 w-6 text-white" />}
                     </div>
                     <div>
-                      <h4 className="text-white font-black uppercase italic text-sm">Resume Protocol</h4>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Continue from: {nextLesson.title}</p>
+                      <h4 className="text-white font-black uppercase italic text-sm">
+                        {isNextUnlocked ? "Resume Protocol" : "Daily Limit Met"}
+                      </h4>
+                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                        {isNextUnlocked ? `Continue from: ${nextLesson.title}` : "One briefing per day authorized."}
+                      </p>
                     </div>
                   </div>
                   <Button 
                     className="h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100"
+                    disabled={!isNextUnlocked}
                     onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${nextLesson.id}`)}
                   >
-                    Continue Briefing
+                    {isNextUnlocked ? "Continue Briefing" : "Return Tomorrow"}
                   </Button>
                 </Card>
               )}
@@ -398,6 +432,9 @@ export default function CourseOverview() {
                       const isUnlocked = isLessonUnlocked(lessonIdx);
                       const isCompleted = progress?.completedLessons?.includes(lesson.id);
                       
+                      const previousLessons = lessons.slice(0, lessonIdx);
+                      const allPrevDone = previousLessons.every(l => progress?.completedLessons?.includes(l.id));
+
                       return (
                         <Card 
                           key={lesson.id} 
@@ -409,11 +446,19 @@ export default function CourseOverview() {
                             if (isUnlocked) {
                               router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`);
                             } else {
-                              toast({ 
-                                variant: "destructive", 
-                                title: "Prerequisite Required", 
-                                description: "Complete previous protocol briefings to unlock this coordinate." 
-                              });
+                              if (!allPrevDone) {
+                                toast({ 
+                                  variant: "destructive", 
+                                  title: "Prerequisite Required", 
+                                  description: "Complete previous protocol briefings to unlock this coordinate." 
+                                });
+                              } else {
+                                toast({ 
+                                  variant: "destructive", 
+                                  title: "Daily Limit Active", 
+                                  description: "Institutional protocol permits one new briefing per day. Return tomorrow for the next signal." 
+                                });
+                              }
                             }
                           }}
                         >
@@ -428,7 +473,8 @@ export default function CourseOverview() {
                               <div className="min-w-0">
                                 <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
                                 <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">
-                                  {isUnlocked ? `${lesson.duration || "15 mins"} • ${lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}` : "Protocol Signal Encrypted"}
+                                  {isUnlocked ? `${lesson.duration || "15 mins"} • ${lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}` : 
+                                   allPrevDone ? "Locked: Return Tomorrow" : "Protocol Signal Encrypted"}
                                 </p>
                               </div>
                             </div>
@@ -470,6 +516,9 @@ export default function CourseOverview() {
                     const isUnlocked = isLessonUnlocked(lessonIdx);
                     const isCompleted = progress?.completedLessons?.includes(lesson.id);
 
+                    const previousLessons = lessons.slice(0, lessonIdx);
+                    const allPrevDone = previousLessons.every(l => progress?.completedLessons?.includes(l.id));
+
                     return (
                       <Card 
                         key={lesson.id} 
@@ -481,11 +530,19 @@ export default function CourseOverview() {
                           if (isUnlocked) {
                             router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`);
                           } else {
-                            toast({ 
-                              variant: "destructive", 
-                              title: "Prerequisite Required", 
-                              description: "Complete previous protocol briefings to unlock this coordinate." 
-                            });
+                            if (!allPrevDone) {
+                              toast({ 
+                                variant: "destructive", 
+                                title: "Prerequisite Required", 
+                                description: "Complete previous protocol briefings to unlock this coordinate." 
+                              });
+                            } else {
+                              toast({ 
+                                variant: "destructive", 
+                                title: "Daily Limit Active", 
+                                description: "Institutional protocol permits one new briefing per day. Return tomorrow for the next signal." 
+                              });
+                            }
                           }
                         }}
                       >
@@ -500,7 +557,7 @@ export default function CourseOverview() {
                             <div className="min-w-0">
                               <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
                               <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">
-                                {isUnlocked ? "Direct Module Entry" : "Coordinate Locked"}
+                                {isUnlocked ? "Direct Module Entry" : allPrevDone ? "Locked: Return Tomorrow" : "Coordinate Locked"}
                               </p>
                             </div>
                           </div>
