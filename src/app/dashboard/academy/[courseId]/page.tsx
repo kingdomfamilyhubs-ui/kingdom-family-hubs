@@ -24,7 +24,8 @@ import {
   Target,
   ScrollText,
   ShieldCheck,
-  Check
+  Check,
+  UserCheck
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -98,7 +99,6 @@ export default function CourseOverview() {
         updatedAt: serverTimestamp()
       });
       
-      // DISPATCH INTERNAL NOTIFICATION
       await setDoc(doc(collection(firestore, "users", user.uid, "notifications")), {
         title: "Enrollment Verified",
         message: `You have successfully aligned with the protocol: ${course.title}. Begin your first briefing now.`,
@@ -116,7 +116,6 @@ export default function CourseOverview() {
     }
   };
 
-  // ACCESS CHECK: Check if citizen is blocked from this module
   if (progress?.status === "BLOCKED") {
     return (
       <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in">
@@ -134,7 +133,6 @@ export default function CourseOverview() {
     );
   }
 
-  // Memory-based tactical sorting to prevent data loss
   const sections = (rawSections || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
   const lessons = (rawLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
@@ -143,7 +141,6 @@ export default function CourseOverview() {
   const percent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
   const isFullyMastered = percent === 100 && totalCount > 0;
 
-  // Identify lessons that don't belong to any existing section
   const sectionIds = sections.map(s => s.id);
   const orphanLessons = lessons.filter(l => !l.sectionId || !sectionIds.includes(l.sectionId));
 
@@ -154,9 +151,17 @@ export default function CourseOverview() {
           <Shield className="h-48 w-48" />
         </div>
         <div className="relative z-10 space-y-8">
-          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
-            <GraduationCap className="h-5 w-5" />
-            Bible Institute Module
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
+              <GraduationCap className="h-5 w-5" />
+              Bible Institute Module
+            </div>
+            {course.mentorName && (
+              <div className="flex items-center gap-2 text-slate-400 font-black uppercase tracking-widest text-[9px]">
+                <UserCheck className="h-4 w-4 text-primary" />
+                Mentor: {course.mentorName}
+              </div>
+            )}
           </div>
           <h1 className="text-4xl md:text-6xl font-black italic uppercase leading-none break-words">{course.title}</h1>
           <p className="text-slate-400 text-sm md:text-base font-medium max-w-2xl leading-relaxed">{course.description}</p>
@@ -200,15 +205,17 @@ export default function CourseOverview() {
                         <p className="text-xs text-slate-500 leading-relaxed italic">"Commitment to completing every briefing and tactical quiz within this mandate."</p>
                       </div>
                     </div>
-                    <div className="flex gap-4">
-                      <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
-                        <ScrollText className="h-4 w-4 text-primary" />
+                    {course.mentorName && (
+                      <div className="flex gap-4">
+                        <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
+                          <UserCheck className="h-4 w-4 text-primary" />
+                        </div>
+                        <div className="space-y-1">
+                          <span className="text-[10px] font-black uppercase text-white">Leadership Oversight</span>
+                          <p className="text-xs text-slate-500 leading-relaxed italic">"This module is under the direct mentorship of {course.mentorName}."</p>
+                        </div>
                       </div>
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-black uppercase text-white">Standard of Excellence</span>
-                        <p className="text-xs text-slate-500 leading-relaxed italic">"Upholding the integrity of the GIFGC grid through diligent study and spiritual application."</p>
-                      </div>
-                    </div>
+                    )}
                   </div>
 
                   <div className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-4">
@@ -261,7 +268,6 @@ export default function CourseOverview() {
           </div>
         )}
 
-        {/* Sections and their Lessons */}
         {sections.map((section) => {
           const sectionLessons = lessons.filter(l => l.sectionId === section.id);
           if (sectionLessons.length === 0) return null;
@@ -312,7 +318,6 @@ export default function CourseOverview() {
           );
         })}
 
-        {/* FALLBACK: Orphan Lessons Recovery Sector */}
         {orphanLessons.length > 0 && (
           <div className={`space-y-6 pt-10 border-t border-slate-100 ${!isEnrolled ? 'opacity-40 grayscale' : ''}`}>
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-400">

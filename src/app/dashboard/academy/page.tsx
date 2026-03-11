@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2 } from "lucide-react";
+import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, UserCheck } from "lucide-react";
 import { useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -131,10 +131,16 @@ export default function AcademyBrowser() {
                   className="object-cover w-full h-full opacity-60 group-hover:opacity-90 transition-opacity duration-700"
                   data-ai-hint="thematic bible institute banner"
                 />
-                <div className="absolute top-4 right-4">
+                <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
                   <Badge className="bg-primary text-white border-none px-3 py-1 font-black text-[8px] uppercase">
                     {course.level || "TIER 1"}
                   </Badge>
+                  {course.mentorName && (
+                    <Badge className="bg-white/10 backdrop-blur-md text-white border-white/10 text-[7px] font-black uppercase flex items-center gap-1">
+                      <UserCheck className="h-2.5 w-2.5" />
+                      {course.mentorName}
+                    </Badge>
+                  )}
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/20 to-transparent" />
               </div>

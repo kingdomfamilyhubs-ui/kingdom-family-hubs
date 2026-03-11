@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion } from "lucide-react";
+import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion, UserCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -45,7 +45,6 @@ interface QuizQuestion {
   correctAnswer: number;
 }
 
-/** Robust date formatter for consistent grid intelligence */
 const formatSignalDate = (date: any) => {
   if (!date) return "N/A";
   try {
@@ -62,9 +61,6 @@ const formatSignalDate = (date: any) => {
   }
 };
 
-/**
- * Tactical preview component for displaying lessons directly on course cards.
- */
 function CourseLessonsPreview({ courseId, firestore }: { courseId: string, firestore: any }) {
   const lessonsQuery = useMemoFirebase(() => 
     query(collection(firestore, "courses", courseId, "lessons")),
@@ -116,6 +112,7 @@ export default function AdminAcademyManager() {
   const [isManagingSections, setIsManagingSections] = useState(false);
   const [isViewingStudents, setIsViewingStudents] = useState(false);
   const [isViewingPerformance, setIsViewingPerformance] = useState(false);
+  const [isEditingCourse, setIsEditingCourse] = useState(false);
   
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
@@ -124,7 +121,14 @@ export default function AdminAcademyManager() {
   const [studentsLoading, setStudentsLoading] = useState(false);
   const [gradedSubmissions, setGradedSubmissions] = useState<any[]>([]);
   
-  const [newCourse, setNewCourse] = useState({ title: "", description: "", level: "FOUNDATIONAL" });
+  const [newCourse, setNewCourse] = useState({ 
+    title: "", 
+    description: "", 
+    level: "FOUNDATIONAL",
+    mentorId: "",
+    mentorName: "Unassigned"
+  });
+
   const [lessonForm, setLessonForm] = useState({ 
     title: "", 
     content: "", 
@@ -143,6 +147,13 @@ export default function AdminAcademyManager() {
   );
   const { data: courses } = useCollection(coursesQuery);
 
+  // Intel Enhancement: Fetch potential mentors (Authorized Leaders)
+  const profilesQuery = useMemoFirebase(() => 
+    query(collection(firestore, "profiles"), where("roleId", "in", ["High Command", "Coordinator", "Secretary", "Treasurer"])),
+    [firestore]
+  );
+  const { data: authorizedLeaders } = useCollection(profilesQuery);
+
   const lessonsQuery = useMemoFirebase(() => {
     if (!selectedCourse) return null;
     return query(collection(firestore, "courses", selectedCourse.id, "lessons"));
@@ -160,7 +171,6 @@ export default function AdminAcademyManager() {
   }, [firestore]);
   const { data: pendingSubmissions } = useCollection(submissionsQuery);
 
-  // Intel Enhancement: Pre-load names for grading tab
   useEffect(() => {
     const fetchNames = async () => {
       if (!pendingSubmissions || pendingSubmissions.length === 0) return;
@@ -187,17 +197,24 @@ export default function AdminAcademyManager() {
   const handleCreateCourse = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const courseId = doc(collection(firestore, "courses")).id;
-      await setDoc(doc(firestore, "courses", courseId), {
+      const courseId = selectedCourse ? selectedCourse.id : doc(collection(firestore, "courses")).id;
+      
+      const courseData = {
         ...newCourse,
         id: courseId,
         creatorId: user.uid,
-        createdAt: serverTimestamp(),
-        thumbnailUrl: `https://picsum.photos/seed/${courseId}/1200/800`
-      });
+        createdAt: selectedCourse ? selectedCourse.createdAt : serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        thumbnailUrl: selectedCourse ? selectedCourse.thumbnailUrl : `https://picsum.photos/seed/${courseId}/1200/800`
+      };
+
+      await setDoc(doc(firestore, "courses", courseId), courseData, { merge: true });
+      
       setIsAddingCourse(false);
-      setNewCourse({ title: "", description: "", level: "FOUNDATIONAL" });
-      toast({ title: "Module Established" });
+      setIsEditingCourse(false);
+      setSelectedCourse(null);
+      setNewCourse({ title: "", description: "", level: "FOUNDATIONAL", mentorId: "", mentorName: "Unassigned" });
+      toast({ title: selectedCourse ? "Module Updated" : "Module Established" });
     } catch (err: any) {
       toast({ variant: "destructive", title: "Deployment Error" });
     }
@@ -259,7 +276,6 @@ export default function AdminAcademyManager() {
         const pSnap = await getDoc(profileRef);
         const profile = pSnap.exists() ? pSnap.data() : { fullName: "Anonymous Citizen", id: userId };
         
-        // Performance Signal: Fetch submissions for this specific student and course
         const sQuery = query(
           collection(firestore, "submissions"), 
           where("userId", "==", userId),
@@ -331,6 +347,18 @@ export default function AdminAcademyManager() {
     setLessonForm({ ...lessonForm, quizQuestions: updated });
   };
 
+  const openEditCourse = (course: any) => {
+    setSelectedCourse(course);
+    setNewCourse({
+      title: course.title,
+      description: course.description,
+      level: course.level || "FOUNDATIONAL",
+      mentorId: course.mentorId || "",
+      mentorName: course.mentorName || "Unassigned"
+    });
+    setIsEditingCourse(true);
+  };
+
   return (
     <div className="max-w-full space-y-8 pb-20 animate-fade-in overflow-x-hidden">
       <header className="space-y-4">
@@ -352,27 +380,64 @@ export default function AdminAcademyManager() {
           </TabsList>
 
           <TabsContent value="courses" className="mt-8 space-y-8">
-            <Dialog open={isAddingCourse} onOpenChange={setIsAddingCourse}>
+            <Dialog open={isAddingCourse || isEditingCourse} onOpenChange={(v) => { if(!v) { setIsAddingCourse(false); setIsEditingCourse(false); setSelectedCourse(null); } else { setIsAddingCourse(true); } }}>
               <DialogTrigger asChild>
                 <Button className="w-full h-14 rounded-2xl bg-primary text-white font-black uppercase tracking-widest text-[10px] shadow-2xl">
                   <Plus className="h-4 w-4 mr-2" />
                   Establish New Module
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw]">
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle className="text-2xl font-black uppercase italic">New Institute Module</DialogTitle>
+                  <DialogTitle className="text-2xl font-black uppercase italic">{isEditingCourse ? 'Update Module Coordinates' : 'New Institute Module'}</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={handleCreateCourse} className="space-y-6 pt-4">
                   <div className="space-y-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Module Title</Label>
                     <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newCourse.title} onChange={(e) => setNewCourse({...newCourse, title: e.target.value})} required />
                   </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Mastery Level</Label>
+                      <Select onValueChange={(v) => setNewCourse({...newCourse, level: v})} defaultValue={newCourse.level}>
+                        <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                          <SelectValue placeholder="Level" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                          <SelectItem value="FOUNDATIONAL">FOUNDATIONAL</SelectItem>
+                          <SelectItem value="INTERMEDIATE">INTERMEDIATE</SelectItem>
+                          <SelectItem value="ADVANCED">ADVANCED</SelectItem>
+                          <SelectItem value="LEADERSHIP">LEADERSHIP</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Strategic Mentor</Label>
+                      <Select 
+                        onValueChange={(v) => {
+                          const leader = authorizedLeaders?.find(l => l.id === v);
+                          setNewCourse({...newCourse, mentorId: v, mentorName: leader?.fullName || "Unassigned"});
+                        }} 
+                        defaultValue={newCourse.mentorId}
+                      >
+                        <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                          <SelectValue placeholder="Select Mentor" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                          {authorizedLeaders?.map(leader => (
+                            <SelectItem key={leader.id} value={leader.id} className="text-[10px] font-bold uppercase">{leader.fullName} ({leader.roleId})</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
                   <div className="space-y-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Strategic Description</Label>
                     <Textarea className="bg-white/5 border-white/10 rounded-xl min-h-[100px] text-white" value={newCourse.description} onChange={(e) => setNewCourse({...newCourse, description: e.target.value})} required />
                   </div>
-                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Deploy Module</Button>
+                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full">{isEditingCourse ? 'Sync Coordinates' : 'Deploy Module'}</Button>
                 </form>
               </DialogContent>
             </Dialog>
@@ -382,10 +447,18 @@ export default function AdminAcademyManager() {
                 <Card key={course.id} className="group overflow-hidden border-none shadow-xl bg-[#0b0e14] text-white rounded-[2.5rem] flex flex-col transition-all hover:scale-[1.01]">
                   <CardHeader className="p-8 pb-4">
                     <div className="flex justify-between items-start mb-2">
-                      <Badge className="bg-primary text-white uppercase font-black text-[8px] px-2 py-0.5">{course.level}</Badge>
-                      <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-500/10 h-8 w-8 rounded-full" onClick={() => deleteDoc(doc(firestore, "courses", course.id))}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <div className="flex gap-2">
+                        <Badge className="bg-primary text-white uppercase font-black text-[8px] px-2 py-0.5">{course.level}</Badge>
+                        {course.mentorName && <Badge className="bg-white/10 text-white border-white/10 text-[8px] font-black uppercase flex items-center gap-1"><UserCheck className="h-2.5 w-2.5" /> {course.mentorName}</Badge>}
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="ghost" size="icon" className="text-white/40 hover:text-white h-8 w-8 rounded-full" onClick={() => openEditCourse(course)}>
+                          <Edit3 className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-500/10 h-8 w-8 rounded-full" onClick={() => deleteDoc(doc(firestore, "courses", course.id))}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
                     <CardTitle className="text-xl font-black uppercase italic leading-tight truncate">{course.title}</CardTitle>
                   </CardHeader>
