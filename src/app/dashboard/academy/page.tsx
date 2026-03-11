@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, UserCheck } from "lucide-react";
+import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, UserCheck, PlayCircle, Lock } from "lucide-react";
 import { useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -84,13 +84,20 @@ export default function AcademyBrowser() {
     user ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
     [firestore, user]
   );
-  
   const { data: courses, isLoading } = useCollection(coursesQuery);
+
+  const progressQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "users", user.uid, "progress")) : null,
+    [firestore, user]
+  );
+  const { data: userProgress } = useCollection(progressQuery);
 
   const filteredCourses = (courses || []).filter(course => 
     course.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     course.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const activeEnrollment = (userProgress || []).find(p => !p.isCompleted);
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-20 overflow-x-hidden">
@@ -114,6 +121,27 @@ export default function AcademyBrowser() {
         </div>
       </header>
 
+      {activeEnrollment && (
+        <Card className="mx-2 rounded-[2.5rem] border-none bg-primary text-white p-8 shadow-2xl relative overflow-hidden group animate-in slide-in-from-top-4 duration-500">
+          <div className="absolute top-0 right-0 p-6 opacity-10">
+            <PlayCircle className="h-24 w-24" />
+          </div>
+          <div className="relative z-10 space-y-6">
+            <div className="space-y-1">
+              <Badge className="bg-white/20 text-white border-none font-black text-[8px] uppercase tracking-widest">Active Mandate</Badge>
+              <h3 className="text-3xl font-black uppercase italic leading-none">{activeEnrollment.courseTitle}</h3>
+            </div>
+            <p className="text-white/70 text-xs font-medium italic">"You have a primary mission path active. Complete this protocol to unlock further deployments."</p>
+            <Button 
+              className="h-12 bg-white text-primary font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100"
+              onClick={() => router.push(`/dashboard/academy/${activeEnrollment.courseId}`)}
+            >
+              Resume Briefing <ChevronRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+        </Card>
+      )}
+
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 space-y-4">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -121,66 +149,85 @@ export default function AcademyBrowser() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-10">
-          {filteredCourses.map((course) => (
-            <Card key={course.id} className="group overflow-hidden border-none shadow-2xl bg-[#0b0e14] text-white rounded-[2.5rem] flex flex-col relative transition-transform hover:scale-[1.01]">
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity z-0">
-                 <Shield className="h-64 w-64" />
-              </div>
-              
-              <div className="aspect-[16/9] relative overflow-hidden z-10 bg-slate-950">
-                <img 
-                  src={course.thumbnailUrl || getThematicBanner(course.title, course.id)} 
-                  alt={course.title}
-                  className="object-cover w-full h-full opacity-60 group-hover:opacity-90 transition-opacity duration-700"
-                  data-ai-hint="thematic bible institute banner"
-                />
-                <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
-                  <Badge className="bg-primary text-white border-none px-3 py-1 font-black text-[8px] uppercase">
-                    {course.level || "TIER 1"}
-                  </Badge>
-                  {course.mentorName && (
-                    <Badge className="bg-white/10 backdrop-blur-md text-white border-white/10 text-[7px] font-black uppercase flex items-center gap-1">
-                      <UserCheck className="h-2.5 w-2.5" />
-                      {course.mentorName}
-                    </Badge>
-                  )}
+          {filteredCourses.map((course) => {
+            const isCurrentActive = activeEnrollment?.courseId === course.id;
+            const isBlocked = activeEnrollment && !isCurrentActive;
+            const progress = userProgress?.find(p => p.courseId === course.id);
+            const isCompleted = progress?.isCompleted;
+
+            return (
+              <Card key={course.id} className={`group overflow-hidden border-none shadow-2xl bg-[#0b0e14] text-white rounded-[2.5rem] flex flex-col relative transition-transform hover:scale-[1.01] ${isBlocked ? 'opacity-60 grayscale' : ''}`}>
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity z-0">
+                   <Shield className="h-64 w-64" />
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/20 to-transparent" />
-              </div>
-
-              <CardHeader className="p-8 pb-2 relative z-10">
-                <CardTitle className="text-2xl font-black leading-none group-hover:text-primary transition-colors uppercase italic truncate">{course.title}</CardTitle>
-                <CardDescription className="line-clamp-2 mt-3 text-slate-400 font-medium text-sm leading-relaxed">
-                  {course.description}
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="px-8 py-0 space-y-4 relative z-10">
-                <ModuleProtocolPreview courseId={course.id} firestore={firestore} />
                 
-                <div className="flex items-center justify-between text-[9px] font-black uppercase text-slate-500 border-t border-white/5 pt-6 pb-6">
-                  <div className="flex items-center gap-2">
-                    <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
-                    {course.duration || "6 Weeks"}
+                <div className="aspect-[16/9] relative overflow-hidden z-10 bg-slate-950">
+                  <img 
+                    src={course.thumbnailUrl || getThematicBanner(course.title, course.id)} 
+                    alt={course.title}
+                    className="object-cover w-full h-full opacity-60 group-hover:opacity-90 transition-opacity duration-700"
+                    data-ai-hint="thematic bible institute banner"
+                  />
+                  <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
+                    {isCompleted ? (
+                      <Badge className="bg-emerald-500 text-white border-none px-3 py-1 font-black text-[8px] uppercase">
+                        MASTERED
+                      </Badge>
+                    ) : (
+                      <Badge className="bg-primary text-white border-none px-3 py-1 font-black text-[8px] uppercase">
+                        {course.level || "TIER 1"}
+                      </Badge>
+                    )}
+                    {course.mentorName && (
+                      <Badge className="bg-white/10 backdrop-blur-md text-white border-white/10 text-[7px] font-black uppercase flex items-center gap-1">
+                        <UserCheck className="h-2.5 w-2.5" />
+                        {course.mentorName}
+                      </Badge>
+                    )}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="h-3.5 w-3.5 text-primary shrink-0" />
-                    Active Protocol
-                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/20 to-transparent" />
                 </div>
-              </CardContent>
 
-              <CardFooter className="p-8 pt-0 mt-auto relative z-10">
-                <Button 
-                  className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase text-[10px] shadow-xl"
-                  onClick={() => router.push(`/dashboard/academy/${course.id}`)}
-                >
-                  Deploy Protocol
-                  <ChevronRight className="h-4 w-4 ml-2" />
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
+                <CardHeader className="p-8 pb-2 relative z-10">
+                  <CardTitle className="text-2xl font-black leading-none group-hover:text-primary transition-colors uppercase italic truncate">{course.title}</CardTitle>
+                  <CardDescription className="line-clamp-2 mt-3 text-slate-400 font-medium text-sm leading-relaxed">
+                    {course.description}
+                  </CardDescription>
+                </CardHeader>
+
+                <CardContent className="px-8 py-0 space-y-4 relative z-10">
+                  <ModuleProtocolPreview courseId={course.id} firestore={firestore} />
+                  
+                  <div className="flex items-center justify-between text-[9px] font-black uppercase text-slate-500 border-t border-white/5 pt-6 pb-6">
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
+                      {course.duration || "6 Weeks"}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <BookOpen className="h-3.5 w-3.5 text-primary shrink-0" />
+                      {isCompleted ? "Protocol Mastered" : "Active Protocol"}
+                    </div>
+                  </div>
+                </CardContent>
+
+                <CardFooter className="p-8 pt-0 mt-auto relative z-10">
+                  <Button 
+                    className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase text-[10px] shadow-xl"
+                    disabled={isBlocked && !isCurrentActive}
+                    onClick={() => router.push(`/dashboard/academy/${course.id}`)}
+                  >
+                    {isCurrentActive ? (
+                      <><PlayCircle className="h-4 w-4 mr-2" /> Resume Protocol</>
+                    ) : isBlocked ? (
+                      <><Lock className="h-4 w-4 mr-2" /> Signal Locked</>
+                    ) : (
+                      <>Deploy Protocol <ChevronRight className="h-4 w-4 ml-2" /></>
+                    )}
+                  </Button>
+                </CardFooter>
+              </Card>
+            );
+          })}
         </div>
       )}
     </div>

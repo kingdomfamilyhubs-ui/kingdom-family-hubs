@@ -26,7 +26,9 @@ import {
   ScrollText,
   ShieldCheck,
   Check,
-  UserCheck
+  UserCheck,
+  PlayCircle,
+  AlertCircle
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -91,6 +93,13 @@ export default function CourseOverview() {
   );
   const { data: progress, isLoading: progressLoading } = useDoc(progressRef);
 
+  // FETCH ALL PROGRESS TO ENFORCE SINGLE ENROLLMENT
+  const allProgressQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "users", user.uid, "progress")) : null,
+    [firestore, user]
+  );
+  const { data: allUserProgress } = useCollection(allProgressQuery);
+
   if (courseLoading || progressLoading) return (
     <div className="flex flex-col items-center justify-center py-32">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -101,9 +110,20 @@ export default function CourseOverview() {
   if (!course) return <div className="p-20 text-center uppercase font-black">Module Not Found</div>;
 
   const isEnrolled = !!progress;
+  const activeEnrollment = (allUserProgress || []).find(p => !p.isCompleted && p.courseId !== courseId);
+  const isBlockedByOther = !!activeEnrollment;
 
   const handleEnroll = async () => {
     if (!user || !courseId || !hasCommitted) return;
+    if (isBlockedByOther) {
+      toast({ 
+        variant: "destructive", 
+        title: "Protocol Conflict", 
+        description: `Complete your current mandate (${activeEnrollment.courseTitle}) before aligning with a new one.` 
+      });
+      return;
+    }
+
     setEnrolling(true);
     try {
       const pRef = doc(firestore, "users", user.uid, "progress", courseId as string);
@@ -160,6 +180,9 @@ export default function CourseOverview() {
   const percent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
   const isFullyMastered = percent === 100 && totalCount > 0;
 
+  // CONTINUITY LOGIC: Find the next uncompleted lesson
+  const nextLesson = lessons.find(l => !progress?.completedLessons?.includes(l.id));
+
   const sectionIds = sections.map(s => s.id);
   const orphanLessons = lessons.filter(l => !l.sectionId || !sectionIds.includes(l.sectionId));
 
@@ -197,12 +220,35 @@ export default function CourseOverview() {
           <p className="text-slate-400 text-sm md:text-base font-medium max-w-2xl leading-relaxed">{course.description}</p>
           
           {isEnrolled ? (
-            <div className="space-y-4 max-w-md">
-              <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
-                <span className="text-slate-500">Mastery Progress</span>
-                <span className="text-primary">{Math.round(percent)}%</span>
+            <div className="space-y-6">
+              <div className="space-y-4 max-w-md">
+                <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
+                  <span className="text-slate-500">Mastery Progress</span>
+                  <span className="text-primary">{Math.round(percent)}%</span>
+                </div>
+                <Progress value={percent} className="h-2 bg-white/5" />
               </div>
-              <Progress value={percent} className="h-2 bg-white/5" />
+
+              {/* PERSISTENCE REMINDER */}
+              {!isFullyMastered && nextLesson && (
+                <Card className="bg-primary/10 border-primary/20 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 max-w-2xl animate-in slide-in-from-left duration-500">
+                  <div className="flex items-center gap-4">
+                    <div className="h-12 w-12 rounded-xl bg-primary flex items-center justify-center shrink-0">
+                      <PlayCircle className="h-6 w-6 text-white" />
+                    </div>
+                    <div>
+                      <h4 className="text-white font-black uppercase italic text-sm">Resume Protocol</h4>
+                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Continue from: {nextLesson.title}</p>
+                    </div>
+                  </div>
+                  <Button 
+                    className="h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100"
+                    onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${nextLesson.id}`)}
+                  >
+                    Continue Briefing
+                  </Button>
+                </Card>
+              )}
             </div>
           ) : (
             <Dialog open={isEnrollDialogOpen} onOpenChange={setIsEnrollDialogOpen}>
@@ -225,51 +271,68 @@ export default function CourseOverview() {
                 </DialogHeader>
 
                 <div className="space-y-8 pt-6">
-                  <div className="space-y-4">
-                    <div className="flex gap-4">
-                      <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
-                        <Target className="h-4 w-4 text-primary" />
-                      </div>
+                  {isBlockedByOther ? (
+                    <div className="p-6 rounded-2xl bg-red-500/10 border border-red-500/20 space-y-4 text-center">
+                      <AlertCircle className="h-8 w-8 text-red-500 mx-auto" />
                       <div className="space-y-1">
-                        <span className="text-[10px] font-black uppercase text-white">Mastery Objective</span>
-                        <p className="text-xs text-slate-500 leading-relaxed italic">"Commitment to completing every briefing and tactical quiz within this mandate."</p>
+                        <h4 className="text-sm font-black uppercase italic text-red-500">Protocol Conflict</h4>
+                        <p className="text-[10px] text-slate-400 font-medium leading-relaxed italic">
+                          "You are already aligned with an active mandate: <span className="text-white not-italic font-black">{activeEnrollment.courseTitle}</span>. You must complete that protocol before starting a new one."
+                        </p>
                       </div>
+                      <Button variant="outline" className="w-full h-10 border-red-500/20 text-red-500 font-black uppercase text-[9px]" onClick={() => router.push(`/dashboard/academy/${activeEnrollment.courseId}`)}>
+                        Go to Current Mandate
+                      </Button>
                     </div>
-                    {course.mentorName && (
-                      <div className="flex gap-4">
-                        <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
-                          <UserCheck className="h-4 w-4 text-primary" />
+                  ) : (
+                    <>
+                      <div className="space-y-4">
+                        <div className="flex gap-4">
+                          <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
+                            <Target className="h-4 w-4 text-primary" />
+                          </div>
+                          <div className="space-y-1">
+                            <span className="text-[10px] font-black uppercase text-white">Mastery Objective</span>
+                            <p className="text-xs text-slate-500 leading-relaxed italic">"Commitment to completing every briefing and tactical quiz within this mandate."</p>
+                          </div>
                         </div>
-                        <div className="space-y-1">
-                          <span className="text-[10px] font-black uppercase text-white">Leadership Oversight</span>
-                          <p className="text-xs text-slate-500 leading-relaxed italic">"This module is under the direct mentorship of {course.mentorName}."</p>
+                        {course.mentorName && (
+                          <div className="flex gap-4">
+                            <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
+                              <UserCheck className="h-4 w-4 text-primary" />
+                            </div>
+                            <div className="space-y-1">
+                              <span className="text-[10px] font-black uppercase text-white">Leadership Oversight</span>
+                              <p className="text-xs text-slate-500 leading-relaxed italic">"This module is under the direct mentorship of {course.mentorName}."</p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-4">
+                        <div className="flex items-center space-x-3">
+                          <Checkbox 
+                            id="commit" 
+                            checked={hasCommitted} 
+                            onCheckedChange={(v) => setHasCommitted(!!v)} 
+                            className="border-white data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                          />
+                          <Label htmlFor="commit" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight">
+                            I commit to the rigorous mastery of this institutional protocol.
+                          </Label>
                         </div>
                       </div>
-                    )}
-                  </div>
 
-                  <div className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-4">
-                    <div className="flex items-center space-x-3">
-                      <Checkbox 
-                        id="commit" 
-                        checked={hasCommitted} 
-                        onCheckedChange={(v) => setHasCommitted(!!v)} 
-                        className="border-white data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                      />
-                      <Label htmlFor="commit" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight">
-                        I commit to the rigorous mastery of this institutional protocol.
-                      </Label>
-                    </div>
-                  </div>
-
-                  <Button 
-                    onClick={handleEnroll}
-                    disabled={!hasCommitted || enrolling}
-                    className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl"
-                  >
-                    {enrolling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
-                    Finalize Strategic Alignment
-                  </Button>
+                      <Button 
+                        onClick={handleEnroll}
+                        disabled={!hasCommitted || enrolling}
+                        className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl"
+                      >
+                        {enrolling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+                        Finalize Strategic Alignment
+                      </Button>
+                    </>
+                  )}
                 </div>
               </DialogContent>
             </Dialog>
