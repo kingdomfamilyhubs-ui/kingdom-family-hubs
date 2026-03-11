@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, MessageSquare, Shield, User, Sparkles } from "lucide-react";
+import { Home, MessageSquare, Shield, User, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
   { label: "HOME", href: "/dashboard", icon: Home },
   { label: "HUBS", href: "/dashboard/hubs", icon: MessageSquare },
   { label: "WAR ROOM", href: "/dashboard/prayer-wall", icon: Shield },
-  { label: "MANTLE", href: "/dashboard/mentorship", icon: Sparkles },
+  { label: "INSTITUTE", href: "/dashboard/academy", icon: BookOpen },
   { label: "PROFILE", href: "/dashboard/profile", icon: User },
 ];
 
