@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useCollection, useUser } from "@/firebase";
 import { doc, query, collection, setDoc, serverTimestamp } from "firebase/firestore";
@@ -27,7 +27,6 @@ import {
   UserCheck,
   PlayCircle,
   AlertCircle,
-  ChevronDown,
   Clock
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -76,6 +75,11 @@ export default function CourseOverview() {
   const [enrolling, setEnrolling] = useState(false);
   const [isEnrollDialogOpen, setIsEnrollDialogOpen] = useState(false);
   const [hasCommitted, setHasCommitted] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const courseRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string), [firestore, courseId]);
   const { data: course, isLoading: courseLoading } = useDoc(courseRef);
@@ -104,7 +108,7 @@ export default function CourseOverview() {
   );
   const { data: allUserProgress } = useCollection(allProgressQuery);
 
-  if (courseLoading || progressLoading) return (
+  if (courseLoading || progressLoading || !isMounted) return (
     <div className="flex flex-col items-center justify-center py-32">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
       <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-widest">Scanning Signal...</p>
@@ -184,14 +188,17 @@ export default function CourseOverview() {
     if (lessonIdx === 0) return true;
     
     const currentLesson = lessons[lessonIdx];
-    const isThisCompleted = progress?.completedLessons?.includes(currentLesson.id);
+    if (!currentLesson) return false;
+
+    const completedArray = progress?.completedLessons || [];
+    const isThisCompleted = completedArray.includes(currentLesson.id);
     
     // If it's already completed, it's always unlocked (for review)
     if (isThisCompleted) return true;
 
     // Prerequisite check: All previous lessons must be completed
     const previousLessons = lessons.slice(0, lessonIdx);
-    const allPrevDone = previousLessons.every(l => progress?.completedLessons?.includes(l.id));
+    const allPrevDone = previousLessons.every(l => completedArray.includes(l.id));
     if (!allPrevDone) return false;
 
     // Daily Limit Check:
@@ -203,8 +210,8 @@ export default function CourseOverview() {
                         lastUpdate.getMonth() === now.getMonth() &&
                         lastUpdate.getFullYear() === now.getFullYear();
       
-      // If a lesson was completed today, block any uncompleted lesson
-      if (isSameDay && (progress.completedLessons || []).length > 0) {
+      // If any lesson was completed today, block the next uncompleted lesson
+      if (isSameDay && completedArray.length > 0) {
         return false;
       }
     }
@@ -217,7 +224,7 @@ export default function CourseOverview() {
   const percent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
   const isFullyMastered = percent === 100 && totalCount > 0;
 
-  const nextLesson = lessons.find(l => !progress?.completedLessons?.includes(l.id));
+  const nextLesson = lessons.find(l => !(progress?.completedLessons || []).includes(l.id));
   const nextLessonIdx = lessons.findIndex(l => l.id === nextLesson?.id);
   const isNextUnlocked = nextLessonIdx !== -1 ? isLessonUnlocked(nextLessonIdx) : false;
 
@@ -412,7 +419,7 @@ export default function CourseOverview() {
               <AccordionItem 
                 key={section.id} 
                 value={section.id} 
-                className={`border-none ${!isEnrolled ? 'opacity-40 grayscale pointer-events-none' : ''}`}
+                className={cn("border-none", !isEnrolled && "opacity-40 grayscale pointer-events-none")}
               >
                 <AccordionTrigger className="hover:no-underline p-6 bg-white rounded-[2rem] shadow-sm border border-slate-100 group transition-all [&[data-state=open]]:rounded-b-none [&[data-state=open]]:border-b-0">
                   <div className="flex items-center gap-4 text-left">
@@ -430,10 +437,10 @@ export default function CourseOverview() {
                     {sectionLessons.map((lesson) => {
                       const lessonIdx = lessons.findIndex(l => l.id === lesson.id);
                       const isUnlocked = isLessonUnlocked(lessonIdx);
-                      const isCompleted = progress?.completedLessons?.includes(lesson.id);
+                      const isCompleted = (progress?.completedLessons || []).includes(lesson.id);
                       
                       const previousLessons = lessons.slice(0, lessonIdx);
-                      const allPrevDone = previousLessons.every(l => progress?.completedLessons?.includes(l.id));
+                      const allPrevDone = previousLessons.every(l => (progress?.completedLessons || []).includes(l.id));
 
                       return (
                         <Card 
@@ -496,7 +503,7 @@ export default function CourseOverview() {
           {orphanLessons.length > 0 && (
             <AccordionItem 
               value="additional" 
-              className={`border-none pt-6 ${!isEnrolled ? 'opacity-40 grayscale pointer-events-none' : ''}`}
+              className={cn("border-none pt-6", !isEnrolled && "opacity-40 grayscale pointer-events-none")}
             >
               <AccordionTrigger className="hover:no-underline p-6 bg-slate-50 rounded-[2rem] shadow-sm border border-slate-200 group transition-all [&[data-state=open]]:rounded-b-none [&[data-state=open]]:border-b-0">
                 <div className="flex items-center gap-4 text-left">
@@ -514,10 +521,10 @@ export default function CourseOverview() {
                   {orphanLessons.map((lesson) => {
                     const lessonIdx = lessons.findIndex(l => l.id === lesson.id);
                     const isUnlocked = isLessonUnlocked(lessonIdx);
-                    const isCompleted = progress?.completedLessons?.includes(lesson.id);
+                    const isCompleted = (progress?.completedLessons || []).includes(lesson.id);
 
                     const previousLessons = lessons.slice(0, lessonIdx);
-                    const allPrevDone = previousLessons.every(l => progress?.completedLessons?.includes(l.id));
+                    const allPrevDone = previousLessons.every(l => (progress?.completedLessons || []).includes(l.id));
 
                     return (
                       <Card 

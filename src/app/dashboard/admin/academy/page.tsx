@@ -312,7 +312,6 @@ export default function AdminAcademyManager() {
     setStudentsLoading(true);
     setStudents([]);
     try {
-      // 1. Fetch all progress documents for this course across the entire grid
       const q = query(collectionGroup(firestore, "progress"), where("courseId", "==", courseId));
       const snap = await getDocs(q);
       
@@ -320,15 +319,12 @@ export default function AdminAcademyManager() {
         try {
           const data = d.data();
           const userId = data.userId;
-          
           if (!userId) return null;
 
-          // 2. Fetch citizen profile
           const profileRef = doc(firestore, "profiles", userId);
           const pSnap = await getDoc(profileRef);
-          const profile = pSnap.exists() ? pSnap.data() : { fullName: "Anonymous Citizen", id: userId };
+          const profile = pSnap.exists() ? pSnap.data() : { fullName: `Citizen ${userId.substring(0,5)}`, id: userId };
           
-          // 3. Fetch submissions for this specific student and course
           const sQuery = query(
             collection(firestore, "submissions"), 
             where("userId", "==", userId),
@@ -345,11 +341,9 @@ export default function AdminAcademyManager() {
             ...data,
             profile,
             submissions,
-            progressId: d.id,
-            parentPath: d.ref.path
+            progressId: d.id
           };
-        } catch (innerError) {
-          console.warn("Individual Citizen Sync Failed:", innerError);
+        } catch (inner) {
           return null;
         }
       }));
@@ -360,7 +354,7 @@ export default function AdminAcademyManager() {
       toast({ 
         variant: "destructive", 
         title: "Intel Failed", 
-        description: "Coordinate sync failure. Ensure all indexes are active in the command console." 
+        description: "Roster sync failure. Indexing required." 
       });
     } finally {
       setStudentsLoading(false);
