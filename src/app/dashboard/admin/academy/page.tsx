@@ -62,9 +62,6 @@ const formatSignalDate = (date: any) => {
   }
 };
 
-/**
- * Tactical preview component for student enrollment count.
- */
 function StudentCountBadge({ courseId, firestore }: { courseId: string, firestore: any }) {
   const [count, setCount] = useState<number | null>(null);
 

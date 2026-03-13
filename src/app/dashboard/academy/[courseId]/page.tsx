@@ -48,9 +48,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-/**
- * Intelligent image selector for professional thematic alignment.
- */
 function getThematicBanner(title: string, id: string) {
   const t = title.toLowerCase();
   if (t.includes("leadership") || t.includes("oversight") || t.includes("governance")) 
@@ -163,7 +160,7 @@ export default function CourseOverview() {
         </div>
         <div className="text-center space-y-4 max-w-md">
           <h2 className="text-4xl font-black uppercase italic text-red-600 leading-none">Protocol Access Blocked</h2>
-          <p className="text-slate-500 font-medium italic">"Your access coordinate for this Bible Institute module has been rescinded by High Command."</p>
+          <p className="text-slate-500 font-medium italic">"Your access coordinate for this Bible Institute module has been rescinded."</p>
         </div>
         <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push('/dashboard/academy')}>
           Return to Hub
@@ -175,7 +172,6 @@ export default function CourseOverview() {
   const sections = (rawSections || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
   const lessons = (rawLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
-  // Mastery Logic: Check if a lesson is unlocked (sequential and daily limit)
   const isLessonUnlocked = (lessonIdx: number) => {
     if (lessonIdx === 0) return true;
     
@@ -185,15 +181,12 @@ export default function CourseOverview() {
     const completedArray = progress?.completedLessons || [];
     const isThisCompleted = completedArray.includes(currentLesson.id);
     
-    // If it's already completed, it's always unlocked (for review)
     if (isThisCompleted) return true;
 
-    // Prerequisite check: All previous lessons must be completed
     const previousLessons = lessons.slice(0, lessonIdx);
     const allPrevDone = previousLessons.every(l => completedArray.includes(l.id));
     if (!allPrevDone) return false;
 
-    // Daily Limit Check:
     if (progress?.updatedAt) {
       const lastUpdate = progress.updatedAt.toDate ? progress.updatedAt.toDate() : new Date(progress.updatedAt);
       const now = new Date();
@@ -201,7 +194,6 @@ export default function CourseOverview() {
                         lastUpdate.getMonth() === now.getMonth() &&
                         lastUpdate.getFullYear() === now.getFullYear();
       
-      // If any lesson was completed today, block the next uncompleted lesson
       if (isSameDay && completedArray.length > 0) {
         return false;
       }
