@@ -179,6 +179,7 @@ export default function LessonPlayer() {
 
       return {
         questionIdx: idx,
+        question: q.question, // CAPTURING QUESTION CONTEXT FOR ADMIN GRADING
         type: q.type || "MULTIPLE_CHOICE",
         chosenAnswer: finalAnswerDisplay,
         isCorrect: isCorrect

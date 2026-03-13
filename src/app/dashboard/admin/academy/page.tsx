@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -9,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion, UserCheck, ImageIcon, Camera, Upload } from "lucide-react";
+import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion, UserCheck, ImageIcon, Camera, Upload, Check, XCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -23,6 +24,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -141,6 +143,7 @@ export default function AdminAcademyManager() {
   const [isViewingPerformance, setIsViewingPerformance] = useState(false);
   const [isEditingCourse, setIsEditingCourse] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isFinalizingGrading, setIsFinalizingGrading] = useState<string | null>(null);
   
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
@@ -201,7 +204,10 @@ export default function AdminAcademyManager() {
 
   useEffect(() => {
     const fetchNames = async () => {
-      if (!pendingSubmissions || pendingSubmissions.length === 0) return;
+      if (!pendingSubmissions || pendingSubmissions.length === 0) {
+        setGradedSubmissions([]);
+        return;
+      }
       
       const enriched = await Promise.all(pendingSubmissions.map(async (sub) => {
         try {
@@ -409,6 +415,39 @@ export default function AdminAcademyManager() {
     setIsEditingCourse(true);
   };
 
+  const updateQuestionMark = (subId: string, qIdx: number, isCorrect: boolean) => {
+    setGradedSubmissions(prev => prev.map(sub => {
+      if (sub.id !== subId) return sub;
+      const updatedResults = sub.quizResults.map((res: any, idx: number) => {
+        if (idx !== qIdx) return res;
+        return { ...res, isCorrect };
+      });
+      return { ...sub, quizResults: updatedResults };
+    }));
+  };
+
+  const finalizeGrading = async (sub: any) => {
+    setIsFinalizingGrading(sub.id);
+    try {
+      // Calculate final score based on updated marks
+      const finalScore = sub.quizResults.filter((r: any) => r.isCorrect).length;
+      
+      await updateDoc(doc(firestore, "submissions", sub.id), {
+        quizResults: sub.quizResults,
+        score: finalScore,
+        status: "VERIFIED",
+        updatedAt: serverTimestamp(),
+        verifiedBy: user.uid
+      });
+
+      toast({ title: "Mastery Verified", description: `Final Score: ${finalScore}/${sub.total}` });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Verification Failed" });
+    } finally {
+      setIsFinalizingGrading(null);
+    }
+  };
+
   return (
     <div className="max-w-full space-y-8 pb-20 animate-fade-in overflow-x-hidden">
       <header className="space-y-4">
@@ -591,36 +630,93 @@ export default function AdminAcademyManager() {
               </div>
             ) : (
               gradedSubmissions.map((sub) => (
-                <Card key={sub.id} className="rounded-[2rem] border-none shadow-md p-6 bg-white space-y-4 group hover:shadow-xl transition-all">
-                  <div className="flex justify-between items-start">
-                    <div className="space-y-1">
-                      <h4 className="font-black uppercase italic text-sm text-primary">{sub.lessonTitle || "Assignment Report"}</h4>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase">Citizen: {sub.userName}</p>
-                    </div>
-                    <Badge className="bg-yellow-500 text-white border-none font-black text-[8px] uppercase">Pending</Badge>
-                  </div>
-                  <div className="bg-slate-50 p-4 rounded-2xl italic text-xs leading-relaxed break-words border border-slate-100">
-                    <p className="font-black uppercase text-[8px] text-slate-400 mb-2">Assessment Intel:</p>
-                    {sub.quizResults ? (
-                      <div className="space-y-4">
-                        {sub.quizResults.map((res: any, rIdx: number) => (
-                          <div key={rIdx} className="space-y-1 border-b border-slate-200 pb-3 last:border-0">
-                            <div className="flex items-center justify-between">
-                              <span className="font-black text-[9px] uppercase">Q{rIdx+1}:</span>
-                              {res.type === "MULTIPLE_CHOICE" && (
-                                <Badge className={res.isCorrect ? "bg-emerald-500/10 text-emerald-600 border-none text-[7px]" : "bg-red-500/10 text-red-600 border-none text-[7px]"}>
-                                  {res.isCorrect ? "CORRECT" : "INCORRECT"}
-                                </Badge>
-                              )}
-                            </div>
-                            <p className="text-[10px] font-medium text-slate-600 italic">"{res.chosenAnswer ?? 'No answer provided'}"</p>
-                          </div>
-                        ))}
+                <Card key={sub.id} className="rounded-[2.5rem] border-none shadow-xl p-8 bg-white space-y-8 group transition-all">
+                  <div className="flex justify-between items-start border-b border-slate-100 pb-6">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-3">
+                        <h4 className="font-black uppercase italic text-lg text-primary">{sub.lessonTitle || "Protocol Report"}</h4>
+                        <Badge className="bg-yellow-500 text-white border-none font-black text-[8px] uppercase">Review Pending</Badge>
                       </div>
-                    ) : `"${sub.content}"`}
+                      <div className="flex items-center gap-2">
+                        <Avatar className="h-6 w-6">
+                          <AvatarFallback className="bg-slate-100 text-[8px] font-black">{sub.userName[0]}</AvatarFallback>
+                        </Avatar>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Citizen: {sub.userName}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[8px] font-black text-slate-400 uppercase block mb-1">Current Score</span>
+                      <p className="text-2xl font-black italic text-slate-900">{sub.quizResults.filter((r: any) => r.isCorrect).length} / {sub.total}</p>
+                    </div>
                   </div>
-                  <Button className="w-full h-10 rounded-xl bg-slate-900 text-white text-[9px] font-black uppercase" onClick={() => updateDoc(doc(firestore, "submissions", sub.id), { status: "VERIFIED" })}>
-                    Confirm Mastery Signal
+
+                  <div className="space-y-6">
+                    {sub.quizResults.map((res: any, rIdx: number) => (
+                      <div key={rIdx} className="space-y-4 p-6 rounded-3xl bg-slate-50 border border-slate-100">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="space-y-2 flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="font-black text-[10px] uppercase text-slate-400">Question {rIdx + 1}</span>
+                              <Badge variant="outline" className="text-[7px] font-black border-slate-200 text-slate-400">{res.type}</Badge>
+                            </div>
+                            <p className="text-sm font-black italic text-slate-900 leading-tight">
+                              {res.question || "Strategic inquiry context missing."}
+                            </p>
+                          </div>
+                          
+                          {res.type === "MULTIPLE_CHOICE" ? (
+                            <div className={cn(
+                              "h-10 px-4 rounded-xl flex items-center gap-2 text-[9px] font-black uppercase shrink-0",
+                              res.isCorrect ? "bg-emerald-50 text-emerald-600 border border-emerald-100" : "bg-red-50 text-red-600 border border-red-100"
+                            )}>
+                              {res.isCorrect ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                              {res.isCorrect ? "Auto-Verified" : "Auto-Failed"}
+                            </div>
+                          ) : (
+                            <div className="flex gap-1 shrink-0">
+                              <Button 
+                                size="sm" 
+                                className={cn(
+                                  "h-9 w-9 rounded-lg p-0 transition-all",
+                                  res.isCorrect === true ? "bg-emerald-500 text-white" : "bg-white text-slate-300 border border-slate-200 hover:text-emerald-500"
+                                )}
+                                onClick={() => updateQuestionMark(sub.id, rIdx, true)}
+                              >
+                                <Check className="h-4 w-4" />
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                className={cn(
+                                  "h-9 w-9 rounded-lg p-0 transition-all",
+                                  res.isCorrect === false ? "bg-red-500 text-white" : "bg-white text-slate-300 border border-slate-200 hover:text-red-500"
+                                )}
+                                onClick={() => updateQuestionMark(sub.id, rIdx, false)}
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="bg-white p-4 rounded-2xl border border-slate-100">
+                          <span className="text-[8px] font-black text-primary uppercase block mb-2 tracking-widest">Citizen Response:</span>
+                          <p className="text-xs font-medium text-slate-600 leading-relaxed italic">"{res.chosenAnswer ?? 'No signal received.'}"</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <Button 
+                    className="w-full h-16 rounded-[1.5rem] bg-[#0b0e14] text-white text-xs font-black uppercase italic tracking-widest shadow-2xl hover:bg-black transition-all" 
+                    onClick={() => finalizeGrading(sub)}
+                    disabled={isFinalizingGrading === sub.id}
+                  >
+                    {isFinalizingGrading === sub.id ? (
+                      <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                    ) : (
+                      <Zap className="h-5 w-5 mr-2 text-primary" />
+                    )}
+                    Finalize Assessment & Verify Mastery
                   </Button>
                 </Card>
               ))
@@ -750,7 +846,7 @@ export default function AdminAcademyManager() {
                             <span className="text-[8px] font-black text-slate-500 uppercase">Q{rIdx+1} • {res.type}</span>
                             {res.type === "MULTIPLE_CHOICE" && (
                               <div className="flex items-center gap-1">
-                                {res.isCorrect ? <CheckCircle2 className="h-3 w-3 text-emerald-500" /> : <X className="h-3 w-3 text-red-500" />}
+                                {res.isCorrect ? <CheckCircle2 className="h-3 w-3 text-emerald-500" /> : <XCircle className="h-3 w-3 text-red-500" />}
                                 <span className={res.isCorrect ? "text-[7px] text-emerald-500 font-black uppercase" : "text-[7px] text-red-500 font-black uppercase"}>
                                   {res.isCorrect ? "Mastered" : "Failed"}
                                 </span>
