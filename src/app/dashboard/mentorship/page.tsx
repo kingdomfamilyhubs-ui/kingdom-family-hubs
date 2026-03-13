@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -16,7 +16,14 @@ import {
   Sparkles, 
   Users,
   CheckCircle2,
-  Loader2
+  Loader2,
+  MessageCircle,
+  Video,
+  Target,
+  ArrowRight,
+  Zap,
+  Star,
+  Activity
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, doc, setDoc, serverTimestamp } from "firebase/firestore";
@@ -134,6 +141,18 @@ export default function MentorshipHub() {
     }
   };
 
+  const activeAlignment = applications?.find(a => a.status === "APPROVED");
+
+  const startMentorChat = (mentorId?: string) => {
+    // If we have a specific mentor ID, use it, otherwise go to hub
+    router.push('/dashboard/communications');
+    toast({ title: "Signal Hub Active", description: "Initiate direct encrypted link with your Mentor." });
+  };
+
+  const requestOneOnOne = () => {
+    toast({ title: "Briefing Signal Dispatched", description: "A request for a 1-on-1 session has been sent to your Mentor's terminal." });
+  };
+
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
       <header className="space-y-4 px-2">
@@ -147,13 +166,67 @@ export default function MentorshipHub() {
         </p>
       </header>
 
+      {/* ACTIVE MANTLE SECTION - FOR APPROVED MENTEES */}
+      {activeAlignment && (
+        <section className="px-2 animate-in slide-in-from-top-4 duration-700">
+          <Card className="rounded-[3rem] border-none bg-primary text-white p-10 relative overflow-hidden shadow-2xl">
+            <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+              <Crown className="h-48 w-48" />
+            </div>
+            <div className="relative z-10 space-y-8">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full">
+                    Active Alignment
+                  </Badge>
+                  <div className="flex items-center gap-1.5 text-[9px] font-black uppercase text-white/60">
+                    <Activity className="h-3 w-3 animate-pulse" />
+                    Signal Active
+                  </div>
+                </div>
+                <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.85]">
+                  Your Mantle: <br /> <span className="text-accent">{activeAlignment.office}</span>
+                </h3>
+                <p className="text-white/70 text-lg font-medium leading-relaxed italic max-w-2xl">
+                  "You are strategically aligned for high-level equipment and deployment under direct institutional oversight."
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Button 
+                  onClick={() => startMentorChat()}
+                  className="h-16 bg-white text-primary hover:bg-slate-100 rounded-2xl font-black uppercase italic text-xs shadow-2xl flex items-center justify-center gap-3"
+                >
+                  <MessageCircle className="h-5 w-5" />
+                  Direct Signal
+                </Button>
+                <Button 
+                  onClick={requestOneOnOne}
+                  className="h-16 bg-black/30 hover:bg-black/40 text-white rounded-2xl font-black uppercase italic text-xs border border-white/10 flex items-center justify-center gap-3"
+                >
+                  <Video className="h-5 w-5" />
+                  Request 1-on-1
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </section>
+      )}
+
       <div className="grid grid-cols-1 gap-6">
+        <div className="flex items-center gap-3 px-2">
+          <Target className="h-5 w-5 text-primary" />
+          <h3 className="text-xl font-black uppercase italic">Mantle Sectors</h3>
+        </div>
+
         {OFFICES.map((office) => {
           const officePrograms = programs?.filter(p => p.office === office.id) || [];
-          const hasApplied = applications?.some(a => a.office === office.id && a.status === "PENDING");
+          const currentApp = applications?.find(a => a.office === office.id);
+          const isApproved = currentApp?.status === "APPROVED";
+          const isPending = currentApp?.status === "PENDING";
 
           return (
-            <Card key={office.id} className="group rounded-[2.5rem] border-none shadow-2xl bg-[#0b0e14] text-white overflow-hidden relative transition-all hover:scale-[1.01]">
+            <Card key={office.id} className={`group rounded-[2.5rem] border-none shadow-2xl bg-[#0b0e14] text-white overflow-hidden relative transition-all hover:scale-[1.01] ${isApproved ? 'ring-4 ring-primary ring-inset' : ''}`}>
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
                 <office.icon className="h-64 w-64" />
               </div>
@@ -192,7 +265,7 @@ export default function MentorshipHub() {
                 <div className="flex flex-col gap-3">
                   {officePrograms.length > 0 ? (
                     <div className="space-y-2">
-                      <p className="text-[8px] font-black text-slate-600 uppercase tracking-[0.3em] mb-4">Available Protocols</p>
+                      <p className="text-[8px] font-black text-slate-600 uppercase tracking-[0.3em] mb-4">Assigned Protocols</p>
                       {officePrograms.map((p) => (
                         <div key={p.id} className="p-4 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors">
                           <div className="flex flex-col">
@@ -211,16 +284,21 @@ export default function MentorshipHub() {
                 </div>
 
                 <div className="pt-4">
-                  {hasApplied ? (
+                  {isApproved ? (
+                    <div className="w-full h-14 rounded-2xl bg-primary text-white flex items-center justify-center gap-3 shadow-xl">
+                      <CheckCircle2 className="h-5 w-5 text-accent" />
+                      <span className="font-black uppercase text-[10px] tracking-widest">Aligned & Synchronized</span>
+                    </div>
+                  ) : isPending ? (
                     <div className="w-full h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-                      <span className="text-emerald-500 font-black uppercase text-[10px] tracking-widest">Alignment Pending Review</span>
+                      <Loader2 className="h-5 w-5 text-emerald-500 animate-spin" />
+                      <span className="text-emerald-500 font-black uppercase text-[10px] tracking-widest">Vetting Signal...</span>
                     </div>
                   ) : (
                     <Dialog open={isApplying && selectedOffice === office.id} onOpenChange={(v) => { setIsApplying(v); setSelectedOffice(v ? office.id : null); }}>
                       <DialogTrigger asChild>
                         <Button className="w-full h-14 bg-white text-black font-black uppercase text-[11px] rounded-2xl shadow-2xl hover:bg-slate-100">
-                          Apply for Mantle Alignment
+                          Request Mantle Alignment
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
@@ -242,7 +320,7 @@ export default function MentorshipHub() {
                             <Textarea 
                               required 
                               placeholder="Share your mandate and heart for this office..."
-                              className="bg-white/5 border-white/10 min-h-[150px] rounded-2xl text-white text-sm p-6"
+                              className="bg-white/5 border-white/10 min-h-[150px] rounded-2xl text-white text-sm p-6 focus:ring-primary"
                               value={intent}
                               onChange={(e) => setIntent(e.target.value)}
                             />
