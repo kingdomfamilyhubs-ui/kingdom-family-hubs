@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -225,6 +226,15 @@ export default function CourseOverview() {
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
+      <header className="flex items-center justify-between">
+        <Button variant="ghost" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push(`/dashboard/academy`)}>
+          <ChevronLeft className="h-4 w-4 mr-2" /> Back
+        </Button>
+        <Badge className="bg-primary text-white uppercase font-black px-4 py-1.5 rounded-full text-[10px] tracking-widest">
+          Course Overview
+        </Badge>
+      </header>
+
       <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-10 shadow-2xl min-h-[400px] flex flex-col justify-end">
         <div className="absolute inset-0 z-0">
           <img 

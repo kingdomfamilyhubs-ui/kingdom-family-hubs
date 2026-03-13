@@ -14,9 +14,10 @@ export function initializeFirebase() {
       firebaseApp = initializeApp();
     } catch (e) {
       const error = e as any;
-      // Silence expected "no-options" error during build on Vercel/Local
-      if (process.env.NODE_ENV === "production" && error?.code !== 'app/no-options') {
-        console.warn('Automatic initialization failed. Falling back to firebase config object.', e);
+      // Silence expected "no-options" error during build or when not using App Hosting
+      // Only log if it's a critical production error unrelated to missing hosting env vars
+      if (process.env.NODE_ENV === "production" && !error?.message?.includes('app/no-options') && !error?.code?.includes('app/no-options')) {
+        console.warn('Firebase auto-init failed, falling back to config object.');
       }
       firebaseApp = initializeApp(firebaseConfig);
     }
