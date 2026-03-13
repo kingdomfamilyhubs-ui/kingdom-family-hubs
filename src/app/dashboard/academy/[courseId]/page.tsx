@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { 
   CheckCircle2, 
   ChevronRight, 
+  ChevronLeft,
   GraduationCap, 
   Shield, 
   Layers, 
@@ -169,8 +170,8 @@ export default function CourseOverview() {
     );
   }
 
-  const sections = (rawSections || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
-  const lessons = (rawLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  const sections = (rawSections || []).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const lessons = (rawLessons || []).sort((a, b) => (a.order || 0) - (b.order || 0));
 
   const isLessonUnlocked = (lessonIdx: number) => {
     if (lessonIdx === 0) return true;
@@ -187,7 +188,6 @@ export default function CourseOverview() {
     const allPrevDone = previousLessons.every(l => completedArray.includes(l.id));
     if (!allPrevDone) return false;
 
-    // Daily Mastery Guard: Check if anything was completed TODAY
     if (progress?.updatedAt) {
       const lastUpdate = (() => {
         const val = progress.updatedAt;
@@ -203,7 +203,6 @@ export default function CourseOverview() {
                         lastUpdate.getMonth() === now.getMonth() &&
                         lastUpdate.getFullYear() === now.getFullYear();
       
-      // If we updated the progress document today and have completed lessons, block next
       if (isSameDay && completedArray.length > 0) {
         return false;
       }
