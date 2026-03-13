@@ -146,14 +146,6 @@ export default function CourseOverview() {
         updatedAt: serverTimestamp()
       });
       
-      await setDoc(doc(collection(firestore, "users", user.uid, "notifications")), {
-        title: "Enrollment Verified",
-        message: `You have successfully aligned with the protocol: ${course.title}. Begin your first briefing now.`,
-        type: "SUCCESS",
-        read: false,
-        createdAt: serverTimestamp()
-      });
-
       toast({ title: "Enrollment Verified", description: "You are now strategically aligned with this protocol." });
       setIsEnrollDialogOpen(false);
     } catch (e) {
@@ -183,7 +175,7 @@ export default function CourseOverview() {
   const sections = (rawSections || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
   const lessons = (rawLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
-  // Mastery Logic: Check if a lesson is unlocked
+  // Mastery Logic: Check if a lesson is unlocked (sequential and daily limit)
   const isLessonUnlocked = (lessonIdx: number) => {
     if (lessonIdx === 0) return true;
     
@@ -202,7 +194,6 @@ export default function CourseOverview() {
     if (!allPrevDone) return false;
 
     // Daily Limit Check:
-    // If a lesson was completed today, we block the next one until tomorrow.
     if (progress?.updatedAt) {
       const lastUpdate = progress.updatedAt.toDate ? progress.updatedAt.toDate() : new Date(progress.updatedAt);
       const now = new Date();

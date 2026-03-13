@@ -599,7 +599,7 @@ export default function AdminAcademyManager() {
                       <h4 className="font-black uppercase italic text-sm text-primary">{sub.lessonTitle || "Assignment Report"}</h4>
                       <p className="text-[10px] font-bold text-slate-400 uppercase">Citizen: {sub.userName}</p>
                     </div>
-                    <Badge className="bg-yellow-500 text-white border-none text-[8px] font-black uppercase">Pending</Badge>
+                    <Badge className="bg-yellow-500 text-white border-none font-black text-[8px] uppercase">Pending</Badge>
                   </div>
                   <div className="bg-slate-50 p-4 rounded-2xl italic text-xs leading-relaxed break-words border border-slate-100">
                     <p className="font-black uppercase text-[8px] text-slate-400 mb-2">Assessment Intel:</p>

@@ -18,6 +18,13 @@
       ]
     },
     {
+      "collectionGroup": "submissions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "progress",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
