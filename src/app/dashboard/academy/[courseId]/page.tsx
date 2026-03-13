@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -105,7 +104,7 @@ export default function CourseOverview() {
   );
   const { data: allUserProgress } = useCollection(allProgressQuery);
 
-  if (courseLoading || progressLoading || !isMounted) return (
+  if (!isMounted || courseLoading || progressLoading) return (
     <div className="flex flex-col items-center justify-center py-32">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
       <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-widest">Scanning Signal...</p>
@@ -187,13 +186,23 @@ export default function CourseOverview() {
     const allPrevDone = previousLessons.every(l => completedArray.includes(l.id));
     if (!allPrevDone) return false;
 
+    // Daily Mastery Guard: Check if anything was completed TODAY
     if (progress?.updatedAt) {
-      const lastUpdate = progress.updatedAt.toDate ? progress.updatedAt.toDate() : new Date(progress.updatedAt);
+      const lastUpdate = (() => {
+        const val = progress.updatedAt;
+        if (!val) return new Date(0);
+        if (val.toDate) return val.toDate();
+        if (val.seconds) return new Date(val.seconds * 1000);
+        const d = new Date(val);
+        return isNaN(d.getTime()) ? new Date(0) : d;
+      })();
+
       const now = new Date();
       const isSameDay = lastUpdate.getDate() === now.getDate() &&
                         lastUpdate.getMonth() === now.getMonth() &&
                         lastUpdate.getFullYear() === now.getFullYear();
       
+      // If we updated the progress document today and have completed lessons, block next
       if (isSameDay && completedArray.length > 0) {
         return false;
       }

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -66,6 +65,7 @@ function StudentCountBadge({ courseId, firestore }: { courseId: string, firestor
   const [count, setCount] = useState<number | null>(null);
 
   useEffect(() => {
+    if (!courseId) return;
     const fetchCount = async () => {
       try {
         const q = query(collectionGroup(firestore, "progress"), where("courseId", "==", courseId));
@@ -88,10 +88,10 @@ function StudentCountBadge({ courseId, firestore }: { courseId: string, firestor
 }
 
 function CourseLessonsPreview({ courseId, firestore }: { courseId: string, firestore: any }) {
-  const lessonsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "courses", courseId, "lessons")),
-    [firestore, courseId]
-  );
+  const lessonsQuery = useMemoFirebase(() => {
+    if (!courseId) return null;
+    return query(collection(firestore, "courses", courseId, "lessons"));
+  }, [firestore, courseId]);
   const { data: rawLessons, isLoading } = useCollection(lessonsQuery);
 
   if (isLoading) return <div className="h-48 flex items-center justify-center opacity-20"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
@@ -306,6 +306,7 @@ export default function AdminAcademyManager() {
   };
 
   const loadStudents = async (courseId: string) => {
+    if (!courseId) return;
     setStudentsLoading(true);
     setStudents([]);
     try {
