@@ -107,7 +107,7 @@ export default function AcademyBrowser() {
             <GraduationCap className="h-4 w-4" />
             Growing In Faith Global Bible Institute
           </div>
-          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Global Bible Institute</h2>
+          <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Global Bible Institute</h2>
           <p className="text-muted-foreground text-sm font-medium leading-relaxed">Equipping citizens for territorial governance and spiritual transformation through official institute protocols.</p>
         </div>
         <div className="relative group">
@@ -129,7 +129,7 @@ export default function AcademyBrowser() {
           <div className="relative z-10 space-y-6">
             <div className="space-y-1">
               <Badge className="bg-white/20 text-white border-none font-black text-[8px] uppercase tracking-widest">Active Mandate</Badge>
-              <h3 className="text-3xl font-black uppercase italic leading-none">{activeEnrollment.courseTitle}</h3>
+              <h3 className="text-2xl font-black uppercase italic leading-none">{activeEnrollment.courseTitle}</h3>
             </div>
             <p className="text-white/70 text-xs font-medium italic">"You have a primary mission path active. Complete this protocol to unlock further deployments."</p>
             <Button 
@@ -189,7 +189,7 @@ export default function AcademyBrowser() {
                 </div>
 
                 <CardHeader className="p-8 pb-2 relative z-10">
-                  <CardTitle className="text-2xl font-black leading-none group-hover:text-primary transition-colors uppercase italic truncate">{course.title}</CardTitle>
+                  <CardTitle className="text-xl font-black leading-none group-hover:text-primary transition-colors uppercase italic truncate">{course.title}</CardTitle>
                   <CardDescription className="line-clamp-2 mt-3 text-slate-400 font-medium text-sm leading-relaxed">
                     {course.description}
                   </CardDescription>

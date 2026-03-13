@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -160,7 +161,7 @@ export default function CourseOverview() {
           <ShieldAlert className="h-12 w-12 text-red-600" />
         </div>
         <div className="text-center space-y-4 max-w-md">
-          <h2 className="text-4xl font-black uppercase italic text-red-600 leading-none">Protocol Access Blocked</h2>
+          <h2 className="text-3xl font-black uppercase italic text-red-600 leading-none">Protocol Access Blocked</h2>
           <p className="text-slate-500 font-medium italic">"Your access coordinate for this Bible Institute module has been rescinded."</p>
         </div>
         <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push('/dashboard/academy')}>
@@ -234,7 +235,7 @@ export default function CourseOverview() {
         </Badge>
       </header>
 
-      <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-10 shadow-2xl min-h-[400px] flex flex-col justify-end">
+      <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-10 shadow-2xl min-h-[350px] flex flex-col justify-end">
         <div className="absolute inset-0 z-0">
           <img 
             src={course.thumbnailUrl || getThematicBanner(course.title, course.id as string)} 
@@ -249,7 +250,7 @@ export default function CourseOverview() {
           <Shield className="h-48 w-48" />
         </div>
 
-        <div className="relative z-10 space-y-8">
+        <div className="relative z-10 space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
               <GraduationCap className="h-5 w-5" />
@@ -262,7 +263,7 @@ export default function CourseOverview() {
               </div>
             )}
           </div>
-          <h1 className="text-4xl md:text-6xl font-black italic uppercase leading-none break-words">{course.title}</h1>
+          <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">{course.title}</h1>
           <p className="text-slate-400 text-sm md:text-base font-medium max-w-2xl leading-relaxed">{course.description}</p>
           
           {isEnrolled ? (

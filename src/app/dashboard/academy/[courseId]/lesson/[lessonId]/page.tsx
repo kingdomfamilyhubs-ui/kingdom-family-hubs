@@ -1,13 +1,14 @@
+
 "use client";
 
 import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useUser } from "@/firebase";
-import { doc, updateDoc, arrayUnion, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import { doc, updateDoc, arrayUnion, setDoc, serverTimestamp } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, Play, Send, Loader2, HelpCircle, ShieldAlert, Lock, Zap, ShieldCheck, FileText, MessageCircle } from "lucide-react";
+import { ChevronLeft, Loader2, HelpCircle, ShieldAlert, Lock, Zap, ShieldCheck, FileText, MessageCircle, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -54,7 +55,6 @@ export default function LessonPlayer() {
   if (isLoading || progressLoading) return <div className="p-20 text-center uppercase font-black">Syncing Lesson Data...</div>;
   if (!lesson) return <div className="p-20 text-center uppercase font-black">Intel Missing</div>;
 
-  // ENROLLMENT CHECK: Professional Fallback
   if (!progress) {
     return (
       <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in">
@@ -62,7 +62,7 @@ export default function LessonPlayer() {
           <Lock className="h-12 w-12 text-primary" />
         </div>
         <div className="text-center space-y-4 max-w-md">
-          <h2 className="text-4xl font-black uppercase italic text-primary leading-none">Enrollment Required</h2>
+          <h2 className="text-3xl font-black uppercase italic text-primary leading-none">Enrollment Required</h2>
           <p className="text-slate-500 font-medium italic">"You must be officially enrolled in this Institute Module to access this protocol briefing."</p>
         </div>
         
@@ -130,7 +130,6 @@ export default function LessonPlayer() {
     );
   }
 
-  // ACCESS CHECK: Check if citizen is blocked from this module
   if (progress?.status === "BLOCKED") {
     return (
       <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in">
@@ -138,7 +137,7 @@ export default function LessonPlayer() {
           <ShieldAlert className="h-12 w-12 text-red-600" />
         </div>
         <div className="text-center space-y-4 max-w-md">
-          <h2 className="text-4xl font-black uppercase italic text-red-600 leading-none">Protocol Access Blocked</h2>
+          <h2 className="text-3xl font-black uppercase italic text-red-600 leading-none">Protocol Access Blocked</h2>
           <p className="text-slate-500 font-medium italic">"Your access coordinate for this intelligence briefing has been rescinded."</p>
         </div>
         <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push(`/dashboard/academy/${courseId}`)}>
@@ -230,7 +229,7 @@ export default function LessonPlayer() {
 
       <div className="space-y-8">
         <div className="space-y-4 min-w-0">
-          <h1 className="text-4xl md:text-6xl font-black italic uppercase leading-none break-words">{lesson.title}</h1>
+          <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">{lesson.title}</h1>
           <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">{lesson.duration || "15 mins"} Intel Briefing</p>
         </div>
 
@@ -247,7 +246,7 @@ export default function LessonPlayer() {
             </div>
             <div className="space-y-10 relative z-10">
               <div className="space-y-3">
-                <h3 className="text-3xl font-black uppercase italic">Tactical Assessment</h3>
+                <h3 className="text-2xl font-black uppercase italic">Tactical Assessment</h3>
                 <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Verify your mastery of this protocol.</p>
               </div>
 

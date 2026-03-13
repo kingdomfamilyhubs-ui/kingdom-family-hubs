@@ -56,7 +56,7 @@ export default function ChurchMandatePage() {
         </div>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2 min-w-0">
-            <h2 className="text-5xl md:text-8xl font-black italic uppercase leading-none text-slate-900 break-words">
+            <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900 break-words">
               The Mandate
             </h2>
             <div className="flex items-center gap-3 flex-wrap">
@@ -78,11 +78,11 @@ export default function ChurchMandatePage() {
           <div className="relative z-10 space-y-8">
             <div className="space-y-4">
               <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">Global Vision</Badge>
-              <h3 className="text-4xl md:text-8xl font-black uppercase italic leading-[0.85] tracking-tighter break-words">
+              <h3 className="text-3xl md:text-6xl font-black uppercase italic leading-[0.85] tracking-tighter break-words">
                 Transforming <br /> <span className="text-accent">Non-Extinct</span> <br /> Into Existence
               </h3>
             </div>
-            <p className="text-white/70 text-lg md:text-2xl font-medium leading-relaxed italic max-w-2xl break-words">
+            <p className="text-white/70 text-lg md:text-xl font-medium leading-relaxed italic max-w-2xl break-words">
               "We are called to manifest the realities of the Kingdom in territories where the spiritual signal has grown faint, restoring life and purpose to every dead coordinate."
             </p>
           </div>
@@ -93,7 +93,7 @@ export default function ChurchMandatePage() {
       <section className="px-2 space-y-8">
         <div className="flex items-center gap-3 px-2">
           <Calendar className="h-6 w-6 text-primary" />
-          <h3 className="text-3xl font-black uppercase italic text-slate-900">Program Protocols</h3>
+          <h3 className="text-2xl font-black uppercase italic text-slate-900">Program Protocols</h3>
         </div>
 
         <Tabs defaultValue="daily" className="w-full">
@@ -118,7 +118,7 @@ export default function ChurchMandatePage() {
                   </div>
                   <div className="space-y-2">
                     <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 group-hover:text-primary transition-colors">{prog.time}</span>
-                    <h4 className="text-2xl font-black uppercase italic leading-none group-hover:text-white truncate">{prog.title}</h4>
+                    <h4 className="text-xl font-black uppercase italic leading-none group-hover:text-white truncate">{prog.title}</h4>
                     <p className="text-xs text-slate-500 font-medium italic leading-relaxed group-hover:text-slate-400 break-words">"{prog.description}"</p>
                   </div>
                 </Card>
@@ -136,7 +136,7 @@ export default function ChurchMandatePage() {
                   <div className="relative z-10 space-y-6">
                     <div className="space-y-1">
                       <span className="text-[10px] font-black uppercase text-primary tracking-widest">{prog.day}</span>
-                      <h4 className="text-xl font-black uppercase italic leading-none truncate">{prog.title}</h4>
+                      <h4 className="text-lg font-black uppercase italic leading-none truncate">{prog.title}</h4>
                     </div>
                     <div className="pt-4 border-t border-white/5 flex items-center justify-between">
                       <span className="text-[8px] font-black uppercase text-slate-500">Target Focus</span>
@@ -158,7 +158,7 @@ export default function ChurchMandatePage() {
             <Target className="h-32 w-32" />
           </div>
           <div className="space-y-2 relative z-10">
-            <h4 className="text-3xl font-black uppercase italic text-primary leading-none break-words">Mission Protocol</h4>
+            <h4 className="text-2xl font-black uppercase italic text-primary leading-none break-words">Mission Protocol</h4>
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Save • Equip • Deploy</p>
           </div>
           
@@ -166,21 +166,21 @@ export default function ChurchMandatePage() {
             <div className="flex gap-6 items-start">
               <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">01</div>
               <div className="space-y-1 min-w-0">
-                <span className="text-lg font-black uppercase italic break-words">Save</span>
+                <span className="text-base font-black uppercase italic break-words">Save</span>
                 <p className="text-xs text-slate-400 font-medium break-words">Rescuing citizens from the kingdom of darkness into light.</p>
               </div>
             </div>
             <div className="flex gap-6 items-start">
               <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">02</div>
               <div className="space-y-1 min-w-0">
-                <span className="text-lg font-black uppercase italic break-words">Equip</span>
+                <span className="text-base font-black uppercase italic break-words">Equip</span>
                 <p className="text-xs text-slate-400 font-medium break-words">Training and arming the body through Bible Institute protocols.</p>
               </div>
             </div>
             <div className="flex gap-6 items-start">
               <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">03</div>
               <div className="space-y-1 min-w-0">
-                <span className="text-lg font-black uppercase italic break-words">Deploy</span>
+                <span className="text-base font-black uppercase italic break-words">Deploy</span>
                 <p className="text-xs text-slate-400 font-medium break-words">Dispatching into God-given purpose here on earth.</p>
               </div>
             </div>
@@ -194,7 +194,7 @@ export default function ChurchMandatePage() {
               <Users className="h-8 w-8" />
             </div>
             <div className="space-y-4">
-              <h4 className="text-4xl font-black uppercase italic text-slate-900 leading-none break-words">The Purpose</h4>
+              <h4 className="text-3xl font-black uppercase italic text-slate-900 leading-none break-words">The Purpose</h4>
               <p className="text-slate-500 text-lg font-medium leading-relaxed italic border-l-4 border-primary pl-6 break-words">
                 "To help believers and Christians discover exactly <span className="text-primary font-bold not-italic">who and what</span> they are in Christ Jesus."
               </p>
@@ -224,12 +224,12 @@ export default function ChurchMandatePage() {
                 <Globe className="h-6 w-6 text-primary animate-pulse" />
                 <Badge className="bg-primary/20 text-primary border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">Primary Assignment</Badge>
               </div>
-              <h3 className="text-4xl md:text-7xl font-black uppercase italic leading-[0.9] tracking-tighter break-words">
+              <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9] tracking-tighter break-words">
                 Transform Generations <br /> Into <span className="text-primary">Leaders</span>
               </h3>
             </div>
 
-            <p className="text-slate-400 text-xl md:text-2xl font-medium leading-relaxed italic break-words">
+            <p className="text-slate-400 text-lg md:text-xl font-medium leading-relaxed italic break-words">
               "Our objective is to raise a force that will <span className="text-white font-black not-italic">DOMINATE, GOVERN, AND COLONIZE</span> the earth with Kingdom principles, values, leadership, lifestyle, and culture."
             </p>
 

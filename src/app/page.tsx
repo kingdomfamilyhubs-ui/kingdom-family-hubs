@@ -35,18 +35,18 @@ export default function LandingPage() {
               </span>
             </div>
 
-            {/* Headline - INSTITUTIONAL SCALE */}
+            {/* Headline - NORMALIZED SCALE */}
             <div className="space-y-0 flex flex-col items-center">
-              <h1 className="text-6xl sm:text-8xl md:text-[11rem] leading-[0.8] font-headline font-black uppercase tracking-tighter text-white">
+              <h1 className="text-5xl sm:text-7xl md:text-8xl leading-[0.8] font-headline font-black uppercase tracking-tighter text-white">
                 Your First
               </h1>
-              <h1 className="text-6xl sm:text-8xl md:text-[11rem] leading-[0.8] font-headline font-black italic uppercase tracking-tighter text-primary">
+              <h1 className="text-5xl sm:text-7xl md:text-8xl leading-[0.8] font-headline font-black italic uppercase tracking-tighter text-primary">
                 Ministry
               </h1>
-              <h1 className="text-6xl sm:text-8xl md:text-[11rem] leading-[0.8] font-headline font-black uppercase tracking-tighter text-slate-700">
+              <h1 className="text-5xl sm:text-7xl md:text-8xl leading-[0.8] font-headline font-black uppercase tracking-tighter text-slate-700">
                 Before
               </h1>
-              <h1 className="text-6xl sm:text-8xl md:text-[11rem] leading-[0.8] font-headline font-black uppercase tracking-tighter text-slate-700">
+              <h1 className="text-5xl sm:text-7xl md:text-8xl leading-[0.8] font-headline font-black uppercase tracking-tighter text-slate-700">
                 Another
               </h1>
             </div>
@@ -74,7 +74,7 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Establish Your Hub Card - HIGH CONTRAST WHITE INVERSION */}
+        {/* Establish Your Hub Card - NORMALIZED */}
         <section className="w-full max-w-4xl mx-auto animate-fade-in px-4" style={{ animationDelay: '0.4s' }}>
           <div className="bg-white rounded-[4rem] p-12 sm:p-20 relative overflow-hidden border border-white/10 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.5)]">
             {/* Shield Watermark */}
@@ -84,10 +84,10 @@ export default function LandingPage() {
 
             <div className="relative z-10 space-y-10">
               <div className="space-y-2">
-                <h2 className="text-[#0b0e14] font-headline italic text-4xl sm:text-6xl md:text-8xl leading-[0.8] font-black uppercase tracking-tighter">
+                <h2 className="text-[#0b0e14] font-headline italic text-4xl sm:text-6xl md:text-7xl leading-[0.8] font-black uppercase tracking-tighter">
                   Establish
                 </h2>
-                <h2 className="text-primary font-headline italic text-4xl sm:text-6xl md:text-8xl leading-[0.8] font-black uppercase tracking-tighter">
+                <h2 className="text-primary font-headline italic text-4xl sm:text-6xl md:text-7xl leading-[0.8] font-black uppercase tracking-tighter">
                   Your Hub
                 </h2>
               </div>
