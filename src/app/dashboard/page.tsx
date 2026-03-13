@@ -24,7 +24,11 @@ import {
   Radio,
   Video,
   ChevronRight,
-  Users
+  Users,
+  BookOpen,
+  Crown,
+  Zap,
+  Target
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
@@ -71,7 +75,6 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   return false;
 };
 
-/** Robust date formatter for consistent grid intelligence */
 const formatSignalDate = (date: any) => {
   if (!date) return "Dispatching...";
   try {
@@ -88,9 +91,6 @@ const formatSignalDate = (date: any) => {
   }
 };
 
-/**
- * Tactical component to display active Hub signals at the top of the feed.
- */
 function LiveHubSignals() {
   const firestore = useFirestore();
   const router = useRouter();
@@ -306,6 +306,45 @@ export default function CommunityFeed() {
         <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Citizen Feed</h2>
         <p className="text-muted-foreground font-medium text-xs">Global intelligence and multi-media updates.</p>
       </header>
+
+      {/* QUICK ACCESS MISSION SECTORS */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-2 mb-6">
+        <Card 
+          className="rounded-[2rem] border-none bg-white shadow-xl hover:bg-slate-50 transition-all cursor-pointer group overflow-hidden border border-slate-100"
+          onClick={() => router.push('/dashboard/academy')}
+        >
+          <CardContent className="p-6 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0">
+                <BookOpen className="h-6 w-6" />
+              </div>
+              <div>
+                <h4 className="font-black uppercase italic text-slate-900 leading-none">School of Ministry</h4>
+                <p className="text-slate-400 text-[9px] font-bold uppercase mt-1">Bible Institute Protocols</p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-slate-200" />
+          </CardContent>
+        </Card>
+
+        <Card 
+          className="rounded-[2rem] border-none bg-white shadow-xl hover:bg-slate-50 transition-all cursor-pointer group overflow-hidden border border-slate-100"
+          onClick={() => router.push('/dashboard/mentorship')}
+        >
+          <CardContent className="p-6 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0">
+                <Crown className="h-6 w-6" />
+              </div>
+              <div>
+                <h4 className="font-black uppercase italic text-slate-900 leading-none">Five-Fold Mentorship</h4>
+                <p className="text-slate-400 text-[9px] font-bold uppercase mt-1">Mantle Alignment Oversight</p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-slate-200" />
+          </CardContent>
+        </Card>
+      </div>
 
       <LiveHubSignals />
 
