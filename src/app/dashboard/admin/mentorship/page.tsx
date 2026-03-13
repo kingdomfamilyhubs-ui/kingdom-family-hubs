@@ -1,10 +1,10 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where, getDoc } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where } from "firebase/firestore";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,29 +20,21 @@ import {
   Loader2, 
   Users, 
   Sparkles,
-  Search,
-  Bird,
-  Flame,
-  Shield,
-  BookOpen,
   Calendar,
   Clock,
-  UserCheck,
-  Check
+  Check,
+  BookOpen,
+  FileText,
+  ChevronRight,
+  Shield
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -73,7 +65,9 @@ export default function AdminMentorshipManager() {
   const { toast } = useToast();
   
   const [isAddingProgram, setIsAddingProgram] = useState(false);
+  const [isManagingResources, setIsManagingResources] = useState<any>(null);
   const [newProgram, setNewProgram] = useState({ title: "", description: "", office: "APOSTLE", duration: "12 Weeks" });
+  const [resourceForm, setResourceForm] = useState({ title: "", content: "", type: "LESSON" });
   const [sessionProcessing, setSessionProcessing] = useState<string | null>(null);
 
   const programsQuery = useMemoFirebase(() => 
@@ -93,6 +87,12 @@ export default function AdminMentorshipManager() {
     [firestore, user]
   );
   const { data: sessionRequests } = useCollection(sessionsQuery);
+
+  const resourcesQuery = useMemoFirebase(() => 
+    isManagingResources ? query(collection(firestore, "mentorship_programs", isManagingResources.id, "resources"), orderBy("createdAt", "desc")) : null,
+    [firestore, isManagingResources]
+  );
+  const { data: currentResources } = useCollection(resourcesQuery);
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
@@ -114,6 +114,23 @@ export default function AdminMentorshipManager() {
       toast({ title: "Mentorship Track Established" });
     } catch (err: any) {
       toast({ variant: "destructive", title: "Deployment Error" });
+    }
+  };
+
+  const handleAddResource = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isManagingResources) return;
+    try {
+      const resId = doc(collection(firestore, "mentorship_programs", isManagingResources.id, "resources")).id;
+      await setDoc(doc(firestore, "mentorship_programs", isManagingResources.id, "resources", resId), {
+        ...resourceForm,
+        id: resId,
+        createdAt: serverTimestamp()
+      });
+      setResourceForm({ title: "", content: "", type: "LESSON" });
+      toast({ title: "Resource Dispatched" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Sync Failed" });
     }
   };
 
@@ -164,7 +181,7 @@ export default function AdminMentorshipManager() {
               )}
             </TabsTrigger>
             <TabsTrigger value="sessions" className="rounded-xl font-black uppercase italic text-[10px]">1-on-1 Requests</TabsTrigger>
-            <TabsTrigger value="tracks" className="rounded-xl font-black uppercase italic text-[10px]">Mentorship Tracks</TabsTrigger>
+            <TabsTrigger value="tracks" className="rounded-xl font-black uppercase italic text-[10px]">Tracks</TabsTrigger>
           </TabsList>
 
           <TabsContent value="applications" className="mt-8 space-y-6">
@@ -246,7 +263,7 @@ export default function AdminMentorshipManager() {
                       <div className="flex gap-2">
                         {req.status === 'PENDING' ? (
                           <>
-                            <Button size="sm" className="h-9 px-4 rounded-xl bg-primary" onClick={() => handleProcessSession(req.id, "COMPLETED")}>
+                            <Button size="sm" className="h-9 px-4 rounded-xl bg-primary text-white font-black uppercase text-[10px]" onClick={() => handleProcessSession(req.id, "COMPLETED")}>
                               {sessionProcessing === req.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3 mr-2" />}
                               Complete
                             </Button>
@@ -322,9 +339,14 @@ export default function AdminMentorshipManager() {
                       <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase">{track.office}</Badge>
                       <CardTitle className="text-xl font-black uppercase italic leading-tight group-hover:text-primary transition-colors">{track.title}</CardTitle>
                     </div>
-                    <Button variant="ghost" size="icon" className="text-red-500 h-10 w-10 rounded-full" onClick={() => deleteDoc(doc(firestore, "mentorship_programs", track.id))}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button variant="ghost" size="icon" className="text-white/40 hover:text-white" onClick={() => setIsManagingResources(track)}>
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="text-red-500 h-10 w-10 rounded-full" onClick={() => deleteDoc(doc(firestore, "mentorship_programs", track.id))}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </CardHeader>
                   <CardContent className="px-8 pb-8">
                     <p className="text-slate-400 text-xs italic leading-relaxed line-clamp-3 mb-6">"{track.description}"</p>
@@ -345,6 +367,65 @@ export default function AdminMentorshipManager() {
           </TabsContent>
         </Tabs>
       </header>
+
+      {/* RESOURCE MANAGEMENT DIALOG */}
+      <Dialog open={!!isManagingResources} onOpenChange={(v) => !v && setIsManagingResources(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw] h-[85vh] flex flex-col">
+          <DialogHeader className="shrink-0 mb-6">
+            <div className="flex items-center gap-3 text-primary font-black uppercase tracking-widest text-[10px] mb-2">
+              <BookOpen className="h-4 w-4" />
+              Intelligence Center
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic">
+              {isManagingResources?.title} Resources
+            </DialogTitle>
+          </DialogHeader>
+
+          <form onSubmit={handleAddResource} className="space-y-4 mb-8 bg-white/5 p-6 rounded-[2rem] border border-white/5 shrink-0">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase text-slate-500">Resource Title</Label>
+                <Input required className="bg-white/5 border-white/10 h-11 text-white text-xs" value={resourceForm.title} onChange={e => setResourceForm({...resourceForm, title: e.target.value})} />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase text-slate-500">Type</Label>
+                <Select value={resourceForm.type} onValueChange={v => setResourceForm({...resourceForm, type: v})}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem value="LESSON">LESSON</SelectItem><SelectItem value="ARTICLE">ARTICLE</SelectItem></SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500">Content Intelligence</Label>
+              <Textarea required className="bg-white/5 border-white/10 min-h-[100px] text-white text-xs" value={resourceForm.content} onChange={e => setResourceForm({...resourceForm, content: e.target.value})} />
+            </div>
+            <Button type="submit" className="w-full h-11 bg-white text-black font-black uppercase rounded-full text-[10px]">Dispatch Intelligence</Button>
+          </form>
+
+          <ScrollArea className="flex-1 pr-4">
+            <div className="space-y-3 pb-10">
+              {!currentResources || currentResources.length === 0 ? (
+                <div className="p-10 text-center bg-white/5 rounded-2xl border border-dashed border-white/10">
+                  <p className="text-[10px] font-black uppercase text-slate-600 italic">No resources dispatched to this track.</p>
+                </div>
+              ) : currentResources.map((res) => (
+                <div key={res.id} className="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between group">
+                  <div className="min-w-0 flex-1 pr-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-black uppercase italic text-white truncate">{res.title}</span>
+                      <Badge className="bg-primary/20 text-primary border-none text-[7px] font-black">{res.type}</Badge>
+                    </div>
+                    <p className="text-[8px] font-bold text-slate-500 uppercase mt-1">Established {formatSignalDate(res.createdAt)}</p>
+                  </div>
+                  <Button variant="ghost" size="icon" className="text-red-500 h-8 w-8 hover:bg-red-500/10 rounded-full" onClick={() => deleteDoc(doc(firestore, "mentorship_programs", isManagingResources.id, "resources", res.id))}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
