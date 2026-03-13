@@ -1,9 +1,9 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where } from "firebase/firestore";
+import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where, getDoc } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +24,11 @@ import {
   Bird,
   Flame,
   Shield,
-  BookOpen
+  BookOpen,
+  Calendar,
+  Clock,
+  UserCheck,
+  Check
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -38,6 +42,7 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -51,12 +56,15 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   return false;
 };
 
-const OFFICE_ICONS: any = {
-  APOSTLE: Crown,
-  PROPHET: Bird,
-  EVANGELIST: Flame,
-  PASTOR: Shield,
-  TEACHER: BookOpen
+const formatSignalDate = (date: any) => {
+  if (!date) return "Recently";
+  try {
+    const d = date?.toDate ? date.toDate() : new Date(date);
+    if (isNaN(d.getTime())) return "Recently";
+    return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    return "Recently";
+  }
 };
 
 export default function AdminMentorshipManager() {
@@ -66,6 +74,7 @@ export default function AdminMentorshipManager() {
   
   const [isAddingProgram, setIsAddingProgram] = useState(false);
   const [newProgram, setNewProgram] = useState({ title: "", description: "", office: "APOSTLE", duration: "12 Weeks" });
+  const [sessionProcessing, setSessionProcessing] = useState<string | null>(null);
 
   const programsQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "mentorship_programs"), orderBy("createdAt", "desc")) : null, 
@@ -78,6 +87,12 @@ export default function AdminMentorshipManager() {
     [firestore, user]
   );
   const { data: applications } = useCollection(appsQuery);
+
+  const sessionsQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "mentorship_requests"), orderBy("createdAt", "desc")) : null,
+    [firestore, user]
+  );
+  const { data: sessionRequests } = useCollection(sessionsQuery);
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
@@ -115,6 +130,22 @@ export default function AdminMentorshipManager() {
     }
   };
 
+  const handleProcessSession = async (requestId: string, status: "COMPLETED" | "ARCHIVED") => {
+    setSessionProcessing(requestId);
+    try {
+      await updateDoc(doc(firestore, "mentorship_requests", requestId), {
+        status,
+        updatedAt: serverTimestamp(),
+        processedBy: user.uid
+      });
+      toast({ title: `Session ${status.toLowerCase()}` });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Update Failed" });
+    } finally {
+      setSessionProcessing(null);
+    }
+  };
+
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24">
       <header className="space-y-4">
@@ -125,13 +156,14 @@ export default function AdminMentorshipManager() {
         <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Mentorship Terminal</h2>
         
         <Tabs defaultValue="applications" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-slate-100 rounded-2xl h-14 p-1">
+          <TabsList className="grid w-full grid-cols-3 bg-slate-100 rounded-2xl h-14 p-1">
             <TabsTrigger value="applications" className="rounded-xl font-black uppercase italic text-[10px] relative">
               Applications
               {applications && applications.length > 0 && (
                 <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[8px] font-black">{applications.length}</span>
               )}
             </TabsTrigger>
+            <TabsTrigger value="sessions" className="rounded-xl font-black uppercase italic text-[10px]">1-on-1 Requests</TabsTrigger>
             <TabsTrigger value="tracks" className="rounded-xl font-black uppercase italic text-[10px]">Mentorship Tracks</TabsTrigger>
           </TabsList>
 
@@ -179,6 +211,59 @@ export default function AdminMentorshipManager() {
                         </Button>
                       </div>
                     </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="sessions" className="mt-8 space-y-6">
+            {!sessionRequests || sessionRequests.length === 0 ? (
+              <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+                <Calendar className="h-10 w-10 mx-auto text-slate-200 mb-4" />
+                <h3 className="text-lg font-black uppercase italic text-slate-300">No session requests.</h3>
+              </div>
+            ) : (
+              <div className="grid gap-4">
+                {sessionRequests.map((req) => (
+                  <Card key={req.id} className={`rounded-[2rem] border-none shadow-md p-6 ${req.status === 'PENDING' ? 'bg-white' : 'bg-slate-50 opacity-60'}`}>
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-4">
+                        <Avatar className="h-10 w-10 ring-2 ring-primary/5">
+                          <AvatarFallback className="bg-slate-100 text-[10px] font-black">{req.userName[0]}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <h4 className="font-black uppercase italic text-sm">{req.userName}</h4>
+                          <div className="flex items-center gap-2 text-[8px] font-bold text-slate-400 uppercase">
+                            <Badge className="bg-primary/5 text-primary border-none px-1.5 py-0">{req.office}</Badge>
+                            <span>•</span>
+                            <Clock className="h-2.5 w-2.5" />
+                            {formatSignalDate(req.createdAt)}
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="flex gap-2">
+                        {req.status === 'PENDING' ? (
+                          <>
+                            <Button size="sm" className="h-9 px-4 rounded-xl bg-primary" onClick={() => handleProcessSession(req.id, "COMPLETED")}>
+                              {sessionProcessing === req.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3 mr-2" />}
+                              Complete
+                            </Button>
+                            <Button size="icon" variant="ghost" className="h-9 w-9 text-slate-400" onClick={() => handleProcessSession(req.id, "ARCHIVED")}>
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </>
+                        ) : (
+                          <Badge variant="outline" className="text-[8px] font-black uppercase">{req.status}</Badge>
+                        )}
+                      </div>
+                    </div>
+                    {req.note && (
+                      <div className="mt-4 p-4 rounded-xl bg-slate-50 italic text-xs text-slate-500 border border-slate-100">
+                        "{req.note}"
+                      </div>
+                    )}
                   </Card>
                 ))}
               </div>

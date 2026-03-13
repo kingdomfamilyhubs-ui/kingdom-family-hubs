@@ -23,10 +23,14 @@ import {
   ArrowRight,
   Zap,
   Star,
-  Activity
+  Activity,
+  Calendar,
+  X,
+  Send,
+  Info
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, where, doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, where, doc, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -37,9 +41,11 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogDescription,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const OFFICES = [
   {
@@ -92,7 +98,10 @@ export default function MentorshipHub() {
   
   const [selectedOffice, setSelectedOffice] = useState<string | null>(null);
   const [isApplying, setIsApplying] = useState(false);
+  const [isRequestingSession, setIsRequestingSession] = useState(false);
+  const [isViewingTrack, setIsViewingTrack] = useState<any>(null);
   const [intent, setIntent] = useState("");
+  const [sessionNote, setSessionNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const profileRef = useMemoFirebase(() => 
@@ -112,6 +121,8 @@ export default function MentorshipHub() {
     [firestore]
   );
   const { data: programs, isLoading: programsLoading } = useCollection(programsQuery);
+
+  const activeAlignment = applications?.find(a => a.status === "APPROVED");
 
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,16 +152,44 @@ export default function MentorshipHub() {
     }
   };
 
-  const activeAlignment = applications?.find(a => a.status === "APPROVED");
+  const handleRequestSession = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !activeAlignment) return;
 
-  const startMentorChat = (mentorId?: string) => {
-    // If we have a specific mentor ID, use it, otherwise go to hub
-    router.push('/dashboard/communications');
-    toast({ title: "Signal Hub Active", description: "Initiate direct encrypted link with your Mentor." });
+    setSubmitting(true);
+    try {
+      await addDoc(collection(firestore, "mentorship_requests"), {
+        userId: user.uid,
+        userName: profile?.fullName || user.displayName || "Citizen",
+        office: activeAlignment.office,
+        note: sessionNote,
+        status: "PENDING",
+        createdAt: serverTimestamp()
+      });
+
+      // Also dispatch a notification to High Command
+      await addDoc(collection(firestore, "notifications"), {
+        title: "1-on-1 Requested",
+        message: `${profile?.fullName || 'A citizen'} has requested a mentorship session for the ${activeAlignment.office} office.`,
+        type: "INFO",
+        role: "High Command",
+        createdAt: serverTimestamp()
+      });
+
+      toast({ title: "Briefing Signal Dispatched", description: "High Command has been notified of your request." });
+      setIsRequestingSession(false);
+      setSessionNote("");
+    } catch (e) {
+      toast({ variant: "destructive", title: "Dispatch Failed" });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const requestOneOnOne = () => {
-    toast({ title: "Briefing Signal Dispatched", description: "A request for a 1-on-1 session has been sent to your Mentor's terminal." });
+  const startMentorChat = () => {
+    // Navigate to Signal Hub and filter for mentors or High Command
+    router.push('/dashboard/communications');
+    toast({ title: "Signal Hub Active", description: "Initialize direct encrypted link." });
   };
 
   return (
@@ -194,19 +233,43 @@ export default function MentorshipHub() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Button 
-                  onClick={() => startMentorChat()}
+                  onClick={startMentorChat}
                   className="h-16 bg-white text-primary hover:bg-slate-100 rounded-2xl font-black uppercase italic text-xs shadow-2xl flex items-center justify-center gap-3"
                 >
                   <MessageCircle className="h-5 w-5" />
                   Direct Signal
                 </Button>
-                <Button 
-                  onClick={requestOneOnOne}
-                  className="h-16 bg-black/30 hover:bg-black/40 text-white rounded-2xl font-black uppercase italic text-xs border border-white/10 flex items-center justify-center gap-3"
-                >
-                  <Video className="h-5 w-5" />
-                  Request 1-on-1
-                </Button>
+                
+                <Dialog open={isRequestingSession} onOpenChange={setIsRequestingSession}>
+                  <DialogTrigger asChild>
+                    <Button className="h-16 bg-black/30 hover:bg-black/40 text-white rounded-2xl font-black uppercase italic text-xs border border-white/10 flex items-center justify-center gap-3">
+                      <Calendar className="h-5 w-5" />
+                      Request 1-on-1
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-black uppercase italic">Briefing Request</DialogTitle>
+                      <DialogDescription className="text-slate-400">Dispatch a request for a private session with High Command.</DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleRequestSession} className="space-y-6 pt-6">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500">Session Objectives</Label>
+                        <Textarea 
+                          required 
+                          placeholder="Briefly state what you wish to discuss..."
+                          className="bg-white/5 border-white/10 rounded-2xl text-sm p-4"
+                          value={sessionNote}
+                          onChange={(e) => setSessionNote(e.target.value)}
+                        />
+                      </div>
+                      <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+                        {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
+                        Dispatch Request
+                      </Button>
+                    </form>
+                  </DialogContent>
+                </Dialog>
               </div>
             </div>
           </Card>
@@ -267,7 +330,11 @@ export default function MentorshipHub() {
                     <div className="space-y-2">
                       <p className="text-[8px] font-black text-slate-600 uppercase tracking-[0.3em] mb-4">Assigned Protocols</p>
                       {officePrograms.map((p) => (
-                        <div key={p.id} className="p-4 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors">
+                        <div 
+                          key={p.id} 
+                          className="p-4 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors cursor-pointer"
+                          onClick={() => setIsViewingTrack(p)}
+                        >
                           <div className="flex flex-col">
                             <span className="text-xs font-black uppercase italic">{p.title}</span>
                             <span className="text-[8px] font-bold text-slate-500 uppercase mt-1">Mentor: {p.mentorName}</span>
@@ -338,6 +405,47 @@ export default function MentorshipHub() {
           );
         })}
       </div>
+
+      {/* TRACK DETAIL DIALOG */}
+      <Dialog open={!!isViewingTrack} onOpenChange={(v) => !v && setIsViewingTrack(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg overflow-hidden flex flex-col">
+          <DialogHeader className="shrink-0">
+            <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2">
+              <Zap className="h-4 w-4" />
+              Institutional Protocol
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic leading-tight">
+              {isViewingTrack?.title}
+            </DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="flex-1 mt-6">
+            <div className="space-y-8 pr-4">
+              <div className="space-y-4">
+                <div className="flex items-center gap-4">
+                  <Badge className="bg-white/10 text-white uppercase text-[8px] font-black">{isViewingTrack?.duration}</Badge>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Mentor: {isViewingTrack?.mentorName}</span>
+                </div>
+                <p className="text-slate-300 text-sm italic leading-relaxed">
+                  "{isViewingTrack?.description}"
+                </p>
+              </div>
+              
+              <div className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-4">
+                <h4 className="text-[10px] font-black uppercase text-primary tracking-widest flex items-center gap-2">
+                  <Info className="h-3 w-3" />
+                  Mantle Intelligence
+                </h4>
+                <p className="text-[11px] text-slate-400 font-medium leading-relaxed">
+                  Aligning with this track requires consistent attendance at hub briefings and personal accountability syncs.
+                </p>
+              </div>
+            </div>
+          </ScrollArea>
+          <Button onClick={() => setIsViewingTrack(null)} className="mt-8 w-full h-14 bg-white text-black font-black uppercase rounded-full">
+            Acknowledge Protocol
+          </Button>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
