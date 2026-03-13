@@ -27,7 +27,9 @@ import {
   Radio,
   Search,
   Loader2,
-  HelpCircle
+  HelpCircle,
+  Activity,
+  Target
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -103,7 +105,7 @@ export default function MentorshipTrackEnvironment() {
   };
 
   const handleJoinLive = () => {
-    router.push(`/dashboard/meetings/${trackId}?title=${encodeURIComponent(track.title + ' Live Mentorship')}`, { scroll: false });
+    router.push(`/dashboard/meetings/${trackId}?title=${encodeURIComponent(track?.title + ' Live Mentorship')}`, { scroll: false });
   };
 
   if (trackLoading) return (
@@ -135,7 +137,7 @@ export default function MentorshipTrackEnvironment() {
             <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
               <Zap className="h-4 w-4" /> Mentorship Track
             </div>
-            <h1 className="text-4xl md:text-6xl font-black italic uppercase leading-none break-words">{track.title}</h1>
+            <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">{track.title}</h1>
             <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
               <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full"><Users className="h-3.5 w-3.5 text-primary shrink-0" /> Mentor: {track.mentorName}</span>
               <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full"><Clock className="h-3.5 w-3.5 text-primary shrink-0" /> {track.duration}</span>
@@ -155,7 +157,7 @@ export default function MentorshipTrackEnvironment() {
             <BookOpen className="h-3.5 w-3.5" /> Intelligence
           </TabsTrigger>
           <TabsTrigger value="forum" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2">
-            <MessageCircle className="h-3.5 w-3.5" /> Forum
+            <MessageCircle className="h-3.5 w-3.5" /> Tactical Forum
           </TabsTrigger>
         </TabsList>
 
@@ -182,7 +184,7 @@ export default function MentorshipTrackEnvironment() {
                       </div>
                       <div className="min-w-0">
                         <Badge variant="outline" className="text-[7px] font-black uppercase border-primary/20 text-primary mb-1">{res.type}</Badge>
-                        <h4 className="text-xl font-black uppercase italic leading-none truncate">{res.title}</h4>
+                        <h4 className="text-lg md:text-xl font-black uppercase italic leading-none truncate">{res.title}</h4>
                         <p className="text-[9px] font-bold text-slate-400 uppercase mt-1">Dispatched {formatSignalDate(res.createdAt)}</p>
                       </div>
                     </div>
@@ -195,24 +197,27 @@ export default function MentorshipTrackEnvironment() {
         </TabsContent>
 
         <TabsContent value="forum" className="animate-fade-in space-y-8">
-          <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6">
-            <form onSubmit={handlePostQuestion} className="space-y-4">
+          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-6 relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+              <Activity className="h-24 w-24" />
+            </div>
+            <form onSubmit={handlePostQuestion} className="space-y-4 relative z-10">
               <div className="flex gap-4">
-                <Avatar className="h-10 w-10 ring-2 ring-primary/10">
+                <Avatar className="h-10 w-10 ring-2 ring-primary/20">
                   <AvatarImage src={profile?.photoURL} />
                   <AvatarFallback className="bg-primary text-white font-black">{profile?.fullName?.[0]}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 space-y-4">
                   <Textarea 
-                    placeholder="Ask a question or share institutional insight..." 
-                    className="resize-none min-h-[100px] bg-slate-50 border-none focus-visible:ring-1 focus-visible:ring-primary rounded-xl text-sm p-4"
+                    placeholder="Dispatch an inquiry to the forum..." 
+                    className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-primary rounded-xl text-sm p-4 text-white"
                     value={newQuestion}
                     onChange={(e) => setNewQuestion(e.target.value)}
                   />
                   <div className="flex justify-end">
-                    <Button type="submit" disabled={submitting || !newQuestion.trim()} className="h-10 rounded-full px-6 bg-primary text-white font-black uppercase text-[10px]">
+                    <Button type="submit" disabled={submitting || !newQuestion.trim()} className="h-10 rounded-full px-6 bg-white text-black font-black uppercase text-[10px]">
                       {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}
-                      Post Signal
+                      Dispatch Signal
                     </Button>
                   </div>
                 </div>
@@ -226,10 +231,10 @@ export default function MentorshipTrackEnvironment() {
                 <p className="text-[10px] font-black uppercase text-slate-400">Tactical Forum Clear</p>
               </div>
             ) : forumPosts.map((post) => (
-              <Card key={post.id} className="rounded-[2rem] border-none shadow-sm bg-white p-6 border border-slate-50">
+              <Card key={post.id} className="rounded-[2rem] border-none shadow-sm bg-white p-6 border border-slate-50 group hover:shadow-md transition-all">
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-9 w-9">
+                    <Avatar className="h-9 w-9 ring-1 ring-slate-100">
                       <AvatarImage src={post.avatar} />
                       <AvatarFallback className="bg-primary text-white font-black text-xs">{post.author[0]}</AvatarFallback>
                     </Avatar>
@@ -238,7 +243,7 @@ export default function MentorshipTrackEnvironment() {
                       <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{formatSignalDate(post.createdAt)}</span>
                     </div>
                   </div>
-                  <HelpCircle className="h-4 w-4 text-slate-200" />
+                  <Target className="h-4 w-4 text-slate-200" />
                 </div>
                 <p className="text-sm text-slate-600 leading-relaxed font-medium italic border-l-2 border-primary/20 pl-4 break-words">
                   "{post.text}"
@@ -259,11 +264,11 @@ export default function MentorshipTrackEnvironment() {
               </Badge>
               <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Protocol Briefing</span>
             </div>
-            <DialogTitle className="text-3xl md:text-5xl font-black uppercase italic leading-none">{selectedResource?.title}</DialogTitle>
+            <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic leading-none">{selectedResource?.title}</DialogTitle>
           </div>
           
-          <ScrollArea className="flex-1 p-10 md:p-16">
-            <div className="max-w-none prose prose-slate text-slate-700 font-medium leading-loose text-lg italic whitespace-pre-wrap break-words">
+          <ScrollArea className="flex-1 p-8 md:p-16">
+            <div className="max-w-none prose prose-slate text-slate-700 font-medium leading-loose text-base md:text-lg italic whitespace-pre-wrap break-words">
               {selectedResource?.content}
             </div>
           </ScrollArea>

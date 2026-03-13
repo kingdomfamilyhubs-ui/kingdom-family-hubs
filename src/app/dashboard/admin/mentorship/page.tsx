@@ -26,7 +26,9 @@ import {
   BookOpen,
   FileText,
   ChevronRight,
-  Shield
+  Shield,
+  Activity,
+  Zap
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
