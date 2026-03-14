@@ -27,7 +27,8 @@ import {
   Library,
   Video,
   Loader2,
-  ExternalLink
+  ExternalLink,
+  PlayCircle
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -134,7 +135,6 @@ export default function MeetingFormats() {
   const [chatMessage, setChatMessage] = useState("");
   const [submittingChat, setSubmittingChat] = useState(false);
 
-  // Dynamic Resources Query
   const resourcesQuery = useMemoFirebase(() => 
     selectedStyle ? query(
       collection(firestore, "leadership_resources"), 
@@ -145,7 +145,6 @@ export default function MeetingFormats() {
   );
   const { data: resources, isLoading: resourcesLoading } = useCollection(resourcesQuery);
 
-  // Chat/Discussion Query
   const chatQuery = useMemoFirebase(() => 
     selectedStyle ? query(
       collection(firestore, "leadership_discussions"),
@@ -254,11 +253,20 @@ export default function MeetingFormats() {
 
               <ScrollArea className="flex-1 bg-white text-slate-900">
                 <div className="p-8 md:p-16 space-y-16">
-                  {/* VIDEO SECTOR */}
                   <section className="space-y-6">
-                    <div className="flex items-center gap-3">
-                      <Video className="h-6 w-6 text-primary" />
-                      <h4 className="text-xl font-black uppercase italic">Recorded Briefing</h4>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <Video className="h-6 w-6 text-primary" />
+                        <h4 className="text-xl font-black uppercase italic">Recorded Briefing</h4>
+                      </div>
+                      {style.id === "webinar" && (
+                        <Button 
+                          onClick={() => router.push('/dashboard/meetings')} 
+                          className="h-10 px-6 rounded-full bg-primary text-white font-black uppercase text-[9px] shadow-lg"
+                        >
+                          <PlayCircle className="h-4 w-4 mr-2" /> Check Live Signal
+                        </Button>
+                      )}
                     </div>
                     {activeVideo ? (
                       <div className="aspect-video rounded-[2.5rem] bg-black overflow-hidden shadow-2xl">
@@ -279,7 +287,6 @@ export default function MeetingFormats() {
                     )}
                   </section>
 
-                  {/* INTEL GUIDE SECTOR */}
                   <section className="grid grid-cols-1 md:grid-cols-2 gap-12">
                     <div className="space-y-8">
                       <div className="flex items-center gap-3">
@@ -343,7 +350,6 @@ export default function MeetingFormats() {
                     </div>
                   </section>
 
-                  {/* DOWNLOAD SECTOR */}
                   <section className="pt-10 border-t border-slate-100 flex flex-col md:flex-row items-center justify-between gap-8">
                     <div className="flex items-center gap-6">
                       <div className="h-16 w-16 rounded-[1.5rem] bg-slate-900 flex items-center justify-center text-white shadow-xl">
@@ -398,7 +404,7 @@ export default function MeetingFormats() {
           </div>
           <Button 
             className="h-16 px-12 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase text-xs shadow-2xl transition-all"
-            onClick={() => router.push('/dashboard/leadership/calendar')}
+            onClick={() => router.push('/dashboard/leadership')}
           >
             Coordinate Next Meeting
             <ChevronRight className="ml-2 h-4 w-4" />

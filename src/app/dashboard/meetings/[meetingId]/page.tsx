@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useRef, useState, Suspense } from "react";
@@ -24,7 +25,8 @@ import {
   Link2,
   AlertOctagon,
   Clock,
-  Square
+  Square,
+  Circle
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -85,7 +87,6 @@ function BriefingRoomContent() {
     autoGainControl: true,
   });
 
-  // Signal Intelligence: Extract the dynamic title from parameters
   const sessionTitle = searchParams.get("title") || "Secure Briefing";
 
   const profileRef = useMemoFirebase(() => 
@@ -116,10 +117,6 @@ function BriefingRoomContent() {
         audio: true 
       });
       
-      stream.getTracks().forEach(track => {
-        track.enabled = true;
-      });
-
       streamRef.current = stream;
       setHasCameraPermission(true);
       if (videoRef.current) {
@@ -158,8 +155,6 @@ function BriefingRoomContent() {
         audioTrack.enabled = !audioTrack.enabled;
         setIsMuted(!audioTrack.enabled);
       }
-    } else {
-      initMedia();
     }
   };
 
@@ -170,8 +165,6 @@ function BriefingRoomContent() {
         videoTrack.enabled = !videoTrack.enabled;
         setIsVideoOff(!videoTrack.enabled);
       }
-    } else {
-      initMedia();
     }
   };
 
@@ -205,9 +198,14 @@ function BriefingRoomContent() {
   const startRecording = () => {
     if (!streamRef.current) return;
     recordedChunksRef.current = [];
-    const options = { mimeType: 'video/webm; codecs=vp9,opus' };
+    
+    // Check supported MIME types
+    const mimeType = MediaRecorder.isTypeSupported('video/webm; codecs=vp9,opus') 
+      ? 'video/webm; codecs=vp9,opus' 
+      : 'video/webm';
+
     try {
-      const recorder = new MediaRecorder(streamRef.current, options);
+      const recorder = new MediaRecorder(streamRef.current, { mimeType });
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) recordedChunksRef.current.push(event.data);
       };
@@ -217,19 +215,19 @@ function BriefingRoomContent() {
         const a = document.createElement('a');
         const timestamp = new Date().toISOString().split('T')[0];
         a.href = url;
-        a.download = `HUB-SESSION-${meetingId}-${timestamp}.webm`;
+        a.download = `WEBINAR-${meetingId}-${timestamp}.webm`;
         document.body.appendChild(a);
         a.click();
         window.URL.revokeObjectURL(url);
         document.body.removeChild(a);
-        toast({ title: "Session Archive Saved" });
+        toast({ title: "Webinar Archive Saved", description: "The recording has been dispatched to your downloads." });
       };
       recorder.start();
       mediaRecorderRef.current = recorder;
       setIsRecording(true);
-      toast({ title: "Protocol Recording Active" });
+      toast({ title: "Protocol Recording Active", description: "Capturing institutional intelligence." });
     } catch (e) {
-      toast({ variant: "destructive", title: "Archive Error" });
+      toast({ variant: "destructive", title: "Archive Error", description: "Browser does not support recording protocols." });
     }
   };
 
@@ -300,9 +298,10 @@ function BriefingRoomContent() {
                 LIVE
               </Badge>
               {isRecording && (
-                <Badge className="bg-emerald-500 text-white border-none font-black text-[7px] md:text-[9px] uppercase tracking-widest px-2 py-0.5 ml-2 shrink-0">
-                  REC
-                </Badge>
+                <div className="flex items-center gap-1.5 ml-2 px-2 py-0.5 bg-red-500/20 rounded-full border border-red-500/30">
+                  <div className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse" />
+                  <span className="text-[7px] md:text-[9px] font-black text-red-500 uppercase">REC</span>
+                </div>
               )}
               <div className="hidden sm:flex items-center gap-1.5 ml-2 px-3 py-1 bg-white/5 rounded-full border border-white/5 shrink-0">
                 <Clock className="h-3 w-3 text-emerald-500" />
@@ -322,18 +321,25 @@ function BriefingRoomContent() {
             </DialogTrigger>
             <DialogContent className="rounded-[2.5rem] bg-[#0f172a] text-white border-white/10 p-6 md:p-10 max-w-lg shadow-2xl">
               <DialogHeader>
-                <DialogTitle className="text-2xl font-black uppercase italic">Tactical Settings</DialogTitle>
+                <DialogTitle className="text-2xl font-black uppercase italic">Webinar Parameters</DialogTitle>
               </DialogHeader>
               <div className="space-y-6 pt-4">
                 <div className="flex items-center justify-between">
                   <Label className="text-sm font-bold flex items-center gap-2">
                     <Eye className="h-4 w-4 text-primary" />
-                    HD Video
+                    Ultra-HD Signal
                   </Label>
                   <Switch checked={settings.hdVideo} onCheckedChange={(val) => setSettings({...settings, hdVideo: val})} />
                 </div>
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-bold flex items-center gap-2">
+                    <Mic className="h-4 w-4 text-primary" />
+                    Noise Suppression
+                  </Label>
+                  <Switch checked={settings.noiseSuppression} onCheckedChange={(val) => setSettings({...settings, noiseSuppression: val})} />
+                </div>
                 <Button className="w-full h-12 bg-white text-black font-black uppercase rounded-xl text-xs" onClick={() => toast({ title: "Updated" })}>
-                  Save Parameters
+                  Sync Coordinates
                 </Button>
               </div>
             </DialogContent>
@@ -347,10 +353,17 @@ function BriefingRoomContent() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 rounded-2xl bg-[#0f172a] text-white border-white/5 p-2 shadow-2xl">
               <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer" onClick={copyInviteLink}>
-                <Link2 className="h-4 w-4 text-primary" /> Copy Link
+                <Link2 className="h-4 w-4 text-primary" /> Invite Citizens
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer" 
+                onClick={isRecording ? stopRecording : startRecording}
+              >
+                {isRecording ? <Square className="h-4 w-4 text-red-500" /> : <Circle className="h-4 w-4 text-red-500 fill-red-500" />}
+                {isRecording ? "Stop Archive" : "Record Webinar"}
               </DropdownMenuItem>
               <DropdownMenuItem className="rounded-xl h-10 font-bold text-xs gap-3 text-red-500 focus:bg-red-500/10 cursor-pointer" onClick={() => toast({ variant: "destructive", title: "Reported" })}>
-                <AlertOctagon className="h-4 w-4" /> Report
+                <AlertOctagon className="h-4 w-4" /> Flag Session
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -367,7 +380,7 @@ function BriefingRoomContent() {
             )}>
               <video 
                 ref={videoRef} 
-                className={cn("w-full h-full object-cover transition-all duration-700 relative z-10", (isVideoOff || !hasCameraPermission) ? "opacity-0" : "opacity-100")} 
+                className={cn("w-full h-full object-cover transition-all duration-700 relative z-10 scale-x-[-1]", (isVideoOff || !hasCameraPermission) ? "opacity-0" : "opacity-100")} 
                 autoPlay muted playsInline
               />
               {(isVideoOff || !hasCameraPermission) && (
@@ -380,7 +393,7 @@ function BriefingRoomContent() {
                 </div>
               )}
               <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2 bg-black/40 backdrop-blur-xl border border-white/10 px-2 py-1.5 rounded-xl max-w-[140px] md:max-w-[200px]">
-                <Badge className="bg-primary text-white border-none text-[7px] font-black uppercase px-1.5 shrink-0">YOU</Badge>
+                <Badge className="bg-primary text-white border-none text-[7px] font-black uppercase px-1.5 shrink-0">HOST</Badge>
                 <span className="text-[9px] md:text-[10px] font-black text-white uppercase italic truncate">{currentDisplayName}</span>
               </div>
             </Card>
@@ -440,7 +453,7 @@ function BriefingRoomContent() {
         <div className="hidden lg:flex items-center gap-4 min-w-0">
           <Avatar className="h-10 w-10 rounded-xl ring-1 ring-white/10"><AvatarImage src={currentPhoto} /></Avatar>
           <div className="flex flex-col leading-none truncate">
-            <span className="text-[8px] font-black uppercase tracking-widest text-primary mb-1">CITIZEN</span>
+            <span className="text-[8px] font-black uppercase tracking-widest text-primary mb-1">COMMANDER</span>
             <span className="text-xs font-black text-white uppercase italic truncate max-w-[120px]">{currentDisplayName}</span>
           </div>
         </div>
@@ -456,13 +469,14 @@ function BriefingRoomContent() {
           </div>
 
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" onClick={toggleScreenShare} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isScreenSharing ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
+            <Button variant="ghost" size="icon" onClick={toggleScreenShare} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", isScreenSharing ? 'bg-primary text-white' : 'bg-white/5 text-white')} title="Share Screen">
               <Monitor className="h-4 w-4 md:h-5 md:w-5" />
             </Button>
             <Button 
               variant="ghost" size="icon" 
               onClick={isRecording ? stopRecording : startRecording} 
               className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl transition-all", isRecording ? 'bg-red-600 text-white animate-pulse' : 'bg-white/5 text-white')}
+              title={isRecording ? "Stop Archive" : "Record Session"}
             >
               {isRecording ? <Square className="h-4 w-4 fill-white" /> : <div className="h-3 w-3 rounded-full bg-red-500" />}
             </Button>
@@ -479,7 +493,7 @@ function BriefingRoomContent() {
           
           <Button onClick={handleLeave} className="h-10 md:h-14 px-3 md:px-8 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[10px] flex items-center gap-1.5 shadow-xl shrink-0">
             <PhoneOff className="h-4 w-4" />
-            <span className="hidden sm:inline">END</span>
+            <span className="hidden sm:inline">END BRIEFING</span>
           </Button>
         </div>
       </footer>

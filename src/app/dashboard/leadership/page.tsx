@@ -53,7 +53,6 @@ const SECTORS = [
   { title: "Global Programs", description: "Church-wide initiatives.", href: "/dashboard/leadership/programs", icon: LayoutGrid, status: "SYNCED" }
 ];
 
-/** Robust date formatter for consistent grid intelligence */
 const formatSignalDate = (date: any) => {
   if (!date) return "Dispatching...";
   try {
@@ -182,16 +181,22 @@ export default function LeadershipHub() {
   const { user } = useUser();
   const { toast } = useToast();
 
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
+
+  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || user?.email === "josephtryson@gmail.com" || profile?.roleId === "Coordinator";
+
   const activeMeetingsQuery = useMemoFirebase(() => 
     query(collection(firestore, "hubs"), where("isLive", "==", true)),
     [firestore]
   );
   const { data: liveBriefings } = useCollection(activeMeetingsQuery);
 
-  const handleStartBriefing = () => {
+  const handleStartBriefing = (type: "General" | "Webinar" | "Strategy") => {
     const meetingId = `BRIEF-${Math.random().toString(36).substring(7).toUpperCase()}`;
-    router.push(`/dashboard/meetings/${meetingId}?title=${encodeURIComponent('Leadership Briefing')}`, { scroll: false });
-    toast({ title: "Briefing Signal Established", description: "Secure link activated. Invite citizens to join." });
+    const title = type === "Webinar" ? "Global Leadership Webinar" : type === "Strategy" ? "Strategic Planning Session" : "Leadership Briefing";
+    router.push(`/dashboard/meetings/${meetingId}?title=${encodeURIComponent(title)}`, { scroll: false });
+    toast({ title: "Signal Established", description: `${title} room active. Broadcast started.` });
   };
 
   return (
@@ -201,24 +206,34 @@ export default function LeadershipHub() {
           <Shield className="h-4 w-4" />
           GIFGC High Command
         </div>
-        <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900 truncate">Leadership Hub</h2>
+        <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900 truncate">Leadership Hub</h2>
         <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">
           Identifying, equipping, and deploying people into their God-given purpose and earthly assignment.
         </p>
       </header>
 
       <div className="space-y-6 px-2">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
             <Radio className="h-3 w-3 animate-pulse" />
-            Active Briefing Signals
+            Live Briefing Signals
           </div>
-          <Button 
-            onClick={handleStartBriefing}
-            className="h-9 px-4 rounded-full bg-primary text-white font-black uppercase text-[9px] shadow-lg"
-          >
-            <Plus className="h-3 w-3 mr-2" /> Start Briefing
-          </Button>
+          {isAdmin && (
+            <div className="flex gap-2">
+              <Button 
+                onClick={() => handleStartBriefing("Webinar")}
+                className="h-10 px-6 rounded-full bg-[#0b0e14] text-white font-black uppercase text-[9px] shadow-lg border border-white/10"
+              >
+                <MonitorPlay className="h-3.5 w-3.5 mr-2 text-primary" /> Start Webinar
+              </Button>
+              <Button 
+                onClick={() => handleStartBriefing("General")}
+                className="h-10 px-6 rounded-full bg-primary text-white font-black uppercase text-[9px] shadow-lg"
+              >
+                <Plus className="h-3.5 w-3.5 mr-2" /> Start Briefing
+              </Button>
+            </div>
+          )}
         </div>
 
         {(!liveBriefings || liveBriefings.length === 0) ? (
@@ -231,7 +246,7 @@ export default function LeadershipHub() {
                 <AlertCircle className="h-6 w-6 text-slate-500" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-lg font-black uppercase italic">Briefing Room Clear</h4>
+                <h4 className="text-lg font-black uppercase italic text-white">Briefing Room Clear</h4>
                 <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">No active high-level signals detected.</p>
               </div>
             </div>
@@ -249,7 +264,7 @@ export default function LeadershipHub() {
                   <div className="space-y-1 min-w-0">
                     <h4 className="text-xl font-black uppercase italic leading-none truncate">{brief.name} Briefing</h4>
                     <div className="flex items-center gap-3 text-[10px] font-bold text-white/60 uppercase truncate">
-                      <span className="flex items-center gap-1 shrink-0"><Users className="h-3 w-3" /> {brief.membersCount || 1}</span>
+                      <span className="flex items-center gap-1 shrink-0"><Users className="h-3.5 w-3.5" /> {brief.membersCount || 1} Citizens</span>
                       <span>•</span>
                       <span className="truncate">{brief.city} Sector</span>
                     </div>
@@ -257,9 +272,9 @@ export default function LeadershipHub() {
                 </div>
                 <Button 
                   onClick={() => router.push(`/dashboard/meetings/${brief.onlineMeetingId || brief.id}?title=${encodeURIComponent(brief.name + ' Briefing')}`, { scroll: false })}
-                  className="w-full md:w-auto h-14 px-8 bg-white text-primary font-black uppercase text-[10px] rounded-2xl shadow-2xl relative z-10 shrink-0"
+                  className="w-full md:w-auto h-14 px-10 bg-white text-primary font-black uppercase text-[10px] rounded-2xl shadow-2xl relative z-10 shrink-0"
                 >
-                  Enter Briefing Room
+                  Enter Room
                   <ChevronRight className="h-4 w-4 ml-2" />
                 </Button>
               </Card>
@@ -320,39 +335,6 @@ export default function LeadershipHub() {
 
         <MandateLog />
       </div>
-
-      {/* LEADERSHIP & MEETING FORMATS QUICK PREVIEW */}
-      <section className="px-2 space-y-6">
-        <div className="flex items-center justify-between px-2">
-          <div className="flex items-center gap-3">
-            <MonitorPlay className="h-5 w-5 text-primary" />
-            <h3 className="text-xl font-black uppercase italic">Leadership & Meeting Formats</h3>
-          </div>
-          <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/meeting-formats')} className="text-[10px] font-black uppercase tracking-widest text-primary gap-2">
-            View All <ArrowUpRight className="h-3 w-3" />
-          </Button>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            { title: "Teaching Webinars", icon: Radio, id: "webinar" },
-            { title: "Roundtables", icon: Users, id: "roundtable" },
-            { title: "Strategic Planning", icon: Target, id: "strategy" }
-          ].map((item) => (
-            <Card 
-              key={item.id} 
-              className="rounded-3xl border-none shadow-xl bg-white p-6 group hover:bg-[#0b0e14] hover:text-white transition-all cursor-pointer"
-              onClick={() => router.push('/dashboard/leadership/meeting-formats')}
-            >
-              <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                  <item.icon className="h-6 w-6" />
-                </div>
-                <h4 className="font-black uppercase italic text-sm truncate">{item.title}</h4>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </section>
 
       <Card className="rounded-[3rem] border-none bg-primary text-white p-10 relative overflow-hidden shadow-2xl mx-2">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10"><Shield className="h-96 w-96" /></div>
