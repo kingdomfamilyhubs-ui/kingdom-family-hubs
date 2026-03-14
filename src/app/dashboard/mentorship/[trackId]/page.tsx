@@ -29,14 +29,16 @@ import {
   Loader2,
   HelpCircle,
   Activity,
-  Target
+  Target,
+  Library,
+  ExternalLink,
+  Download
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-/** Robust date formatter */
 const formatSignalDate = (date: any) => {
   if (!date) return "Active Signal";
   try {
@@ -67,7 +69,7 @@ export default function MentorshipTrackEnvironment() {
     query(collection(firestore, "mentorship_programs", trackId as string, "resources"), orderBy("createdAt", "desc")),
     [firestore, trackId]
   );
-  const { data: resources, isLoading: resourcesLoading } = useCollection(resourcesQuery);
+  const { data: allResources, isLoading: resourcesLoading } = useCollection(resourcesQuery);
 
   const forumQuery = useMemoFirebase(() => 
     query(collection(firestore, "mentorship_programs", trackId as string, "forum"), orderBy("createdAt", "desc")),
@@ -117,6 +119,9 @@ export default function MentorshipTrackEnvironment() {
 
   if (!track) return <div className="p-20 text-center uppercase font-black">Track Not Found</div>;
 
+  const intelligence = (allResources || []).filter(r => r.type === "LESSON" || r.type === "ARTICLE");
+  const libraryItems = (allResources || []).filter(r => r.type === "BOOK" || r.type === "PDF" || r.type === "REFERENCE");
+
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
       <header className="flex items-center justify-between px-2">
@@ -156,6 +161,9 @@ export default function MentorshipTrackEnvironment() {
           <TabsTrigger value="intelligence" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2">
             <BookOpen className="h-3.5 w-3.5" /> Intelligence
           </TabsTrigger>
+          <TabsTrigger value="library" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2">
+            <Library className="h-3.5 w-3.5" /> Library
+          </TabsTrigger>
           <TabsTrigger value="forum" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2">
             <MessageCircle className="h-3.5 w-3.5" /> Tactical Forum
           </TabsTrigger>
@@ -164,14 +172,14 @@ export default function MentorshipTrackEnvironment() {
         <TabsContent value="intelligence" className="animate-fade-in space-y-6">
           {resourcesLoading ? (
             <div className="text-center py-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
-          ) : (!resources || resources.length === 0) ? (
+          ) : (intelligence.length === 0) ? (
             <Card className="rounded-[2.5rem] border-none bg-white p-12 text-center space-y-4 shadow-sm">
               <FileText className="h-12 w-12 mx-auto text-slate-200" />
               <p className="text-[10px] font-black uppercase text-slate-400">Intelligence Signal Missing</p>
             </Card>
           ) : (
             <div className="grid grid-cols-1 gap-4">
-              {resources.map((res) => (
+              {intelligence.map((res) => (
                 <Card 
                   key={res.id} 
                   className="rounded-3xl border-none shadow-sm bg-white hover:bg-slate-50 transition-all cursor-pointer group"
@@ -180,7 +188,7 @@ export default function MentorshipTrackEnvironment() {
                   <CardContent className="p-6 flex items-center justify-between gap-6">
                     <div className="flex items-center gap-5 min-w-0">
                       <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary shrink-0 group-hover:scale-110 transition-transform">
-                        {res.type === 'LESSON' ? <BookOpen className="h-6 w-6" /> : <FileText className="h-6 w-6" />}
+                        <BookOpen className="h-6 w-6" />
                       </div>
                       <div className="min-w-0">
                         <Badge variant="outline" className="text-[7px] font-black uppercase border-primary/20 text-primary mb-1">{res.type}</Badge>
@@ -189,6 +197,49 @@ export default function MentorshipTrackEnvironment() {
                       </div>
                     </div>
                     <ChevronRight className="h-5 w-5 text-slate-300" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="library" className="animate-fade-in space-y-6">
+          {resourcesLoading ? (
+            <div className="text-center py-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
+          ) : (libraryItems.length === 0) ? (
+            <Card className="rounded-[2.5rem] border-none bg-white p-12 text-center space-y-4 shadow-sm">
+              <Library className="h-12 w-12 mx-auto text-slate-200" />
+              <p className="text-[10px] font-black uppercase text-slate-400">Institutional Library Empty</p>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {libraryItems.map((res) => (
+                <Card 
+                  key={res.id} 
+                  className="rounded-[2rem] border-none shadow-sm bg-white hover:shadow-md transition-all overflow-hidden"
+                >
+                  <CardContent className="p-0">
+                    <div className="bg-[#0b0e14] p-6 text-white flex justify-between items-start">
+                      <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center">
+                        <Library className="h-6 w-6 text-primary" />
+                      </div>
+                      <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase">{res.type}</Badge>
+                    </div>
+                    <div className="p-6 space-y-4">
+                      <div className="space-y-1">
+                        <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate">{res.title}</h4>
+                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Permanent Study Material</p>
+                      </div>
+                      <p className="text-xs text-slate-500 line-clamp-2 italic font-medium">"{res.description || 'Core institutional text for mantle alignment.'}"</p>
+                      <Button 
+                        onClick={() => setSelectedResource(res)}
+                        className="w-full h-11 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-xl font-black uppercase text-[9px] gap-2"
+                      >
+                        {res.link ? <ExternalLink className="h-3.5 w-3.5" /> : <BookOpen className="h-3.5 w-3.5" />}
+                        Access Resource
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))}
@@ -262,14 +313,31 @@ export default function MentorshipTrackEnvironment() {
               <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest px-3 py-1">
                 {selectedResource?.type}
               </Badge>
-              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Protocol Briefing</span>
+              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Institutional Protocol</span>
             </div>
             <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic leading-none">{selectedResource?.title}</DialogTitle>
           </div>
           
           <ScrollArea className="flex-1 p-8 md:p-16">
             <div className="max-w-none prose prose-slate text-slate-700 font-medium leading-loose text-base md:text-lg italic whitespace-pre-wrap break-words">
-              {selectedResource?.content}
+              {selectedResource?.content || selectedResource?.description}
+              
+              {selectedResource?.link && (
+                <div className="mt-12 p-8 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-6">
+                  <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm">
+                    <Download className="h-8 w-8 text-primary" />
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="text-xl font-black uppercase italic text-slate-900">External Coordinate</h4>
+                    <p className="text-sm text-slate-500">"This resource is hosted on a secure external grid."</p>
+                  </div>
+                  <Button asChild className="h-14 px-10 rounded-full bg-primary text-white font-black uppercase text-xs shadow-xl">
+                    <a href={selectedResource.link} target="_blank" rel="noopener noreferrer">
+                      Open Resource Link <ExternalLink className="ml-2 h-4 w-4" />
+                    </a>
+                  </Button>
+                </div>
+              )}
             </div>
           </ScrollArea>
           

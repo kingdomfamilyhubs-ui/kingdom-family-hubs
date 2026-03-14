@@ -24,7 +24,10 @@ import {
   Activity,
   Calendar,
   Send,
-  Info
+  Info,
+  Library,
+  BookMarked,
+  Globe
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, doc, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
@@ -49,6 +52,12 @@ const OFFICES = [
   { id: "EVANGELIST", title: "Evangelistic", icon: Flame, color: "bg-red-500", description: "Expansion, outreach, and grid growth.", role: "The Gatherer" },
   { id: "PASTOR", title: "Pastoral", icon: Shield, color: "bg-emerald-500", description: "Shepherding, care, and family stabilization.", role: "The Guardian" },
   { id: "TEACHER", title: "Teaching", icon: BookOpen, color: "bg-blue-500", description: "Instruction, doctrine, and system clarity.", role: "The Architect" }
+];
+
+const GLOBAL_LIBRARY = [
+  { title: "Institutional Mandate 2026", description: "Core governance document for the GIFGC grid.", type: "PDF" },
+  { title: "Five-Fold Operations Manual", description: "Standard operating procedures for office alignment.", type: "BOOK" },
+  { title: "Territorial Intercession Guide", description: "Strategic protocols for regional warfare.", type: "REFERENCE" }
 ];
 
 export default function MentorshipHub() {
@@ -202,6 +211,33 @@ export default function MentorshipHub() {
           </Card>
         </section>
       )}
+
+      {/* INSTITUTIONAL LIBRARY SECTION */}
+      <section className="px-2 space-y-6">
+        <div className="flex items-center gap-3 px-2">
+          <Library className="h-5 w-5 text-primary" />
+          <h3 className="text-xl font-black uppercase italic">Institutional Library</h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {GLOBAL_LIBRARY.map((item, idx) => (
+            <Card key={idx} className="rounded-3xl border-none shadow-xl bg-white p-6 group hover:scale-[1.02] transition-all cursor-pointer">
+              <div className="flex justify-between items-start mb-4">
+                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                  <BookMarked className="h-5 w-5" />
+                </div>
+                <Badge className="bg-slate-100 text-slate-500 border-none font-black text-[7px] uppercase">{item.type}</Badge>
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-sm font-black uppercase italic text-slate-900 leading-none">{item.title}</h4>
+                <p className="text-[10px] text-slate-400 font-medium italic line-clamp-2 mt-2">"{item.description}"</p>
+              </div>
+              <Button variant="ghost" className="w-full mt-4 h-9 rounded-xl border border-slate-100 text-[9px] font-black uppercase text-primary group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-all">
+                Access Signal
+              </Button>
+            </Card>
+          ))}
+        </div>
+      </section>
 
       <div className="grid grid-cols-1 gap-6">
         <div className="flex items-center gap-3 px-2">

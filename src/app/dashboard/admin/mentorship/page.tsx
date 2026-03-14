@@ -28,7 +28,9 @@ import {
   ChevronRight,
   Shield,
   Activity,
-  Zap
+  Zap,
+  Library,
+  Link2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -69,7 +71,7 @@ export default function AdminMentorshipManager() {
   const [isAddingProgram, setIsAddingProgram] = useState(false);
   const [isManagingResources, setIsManagingResources] = useState<any>(null);
   const [newProgram, setNewProgram] = useState({ title: "", description: "", office: "APOSTLE", duration: "12 Weeks" });
-  const [resourceForm, setResourceForm] = useState({ title: "", content: "", type: "LESSON" });
+  const [resourceForm, setResourceForm] = useState({ title: "", content: "", type: "LESSON", link: "" });
   const [sessionProcessing, setSessionProcessing] = useState<string | null>(null);
 
   const programsQuery = useMemoFirebase(() => 
@@ -129,7 +131,7 @@ export default function AdminMentorshipManager() {
         id: resId,
         createdAt: serverTimestamp()
       });
-      setResourceForm({ title: "", content: "", type: "LESSON" });
+      setResourceForm({ title: "", content: "", type: "LESSON", link: "" });
       toast({ title: "Resource Dispatched" });
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });
@@ -343,7 +345,7 @@ export default function AdminMentorshipManager() {
                     </div>
                     <div className="flex gap-2">
                       <Button variant="ghost" size="icon" className="text-white/40 hover:text-white" onClick={() => setIsManagingResources(track)}>
-                        <Plus className="h-4 w-4" />
+                        <Settings className="h-4 w-4" />
                       </Button>
                       <Button variant="ghost" size="icon" className="text-red-500 h-10 w-10 rounded-full" onClick={() => deleteDoc(doc(firestore, "mentorship_programs", track.id))}>
                         <Trash2 className="h-4 w-4" />
@@ -375,8 +377,8 @@ export default function AdminMentorshipManager() {
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw] h-[85vh] flex flex-col">
           <DialogHeader className="shrink-0 mb-6">
             <div className="flex items-center gap-3 text-primary font-black uppercase tracking-widest text-[10px] mb-2">
-              <BookOpen className="h-4 w-4" />
-              Intelligence Center
+              <Shield className="h-4 w-4" />
+              Resource Command
             </div>
             <DialogTitle className="text-3xl font-black uppercase italic">
               {isManagingResources?.title} Resources
@@ -384,40 +386,51 @@ export default function AdminMentorshipManager() {
           </DialogHeader>
 
           <form onSubmit={handleAddResource} className="space-y-4 mb-8 bg-white/5 p-6 rounded-[2rem] border border-white/5 shrink-0">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase text-slate-500">Resource Title</Label>
                 <Input required className="bg-white/5 border-white/10 h-11 text-white text-xs" value={resourceForm.title} onChange={e => setResourceForm({...resourceForm, title: e.target.value})} />
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase text-slate-500">Type</Label>
+                <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
                 <Select value={resourceForm.type} onValueChange={v => setResourceForm({...resourceForm, type: v})}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-xs"><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="LESSON">LESSON</SelectItem><SelectItem value="ARTICLE">ARTICLE</SelectItem></SelectContent>
+                  <SelectContent>
+                    <SelectItem value="LESSON">LESSON (Intelligence)</SelectItem>
+                    <SelectItem value="ARTICLE">ARTICLE (Intelligence)</SelectItem>
+                    <SelectItem value="BOOK">BOOK (Library)</SelectItem>
+                    <SelectItem value="PDF">PDF (Library)</SelectItem>
+                    <SelectItem value="REFERENCE">REFERENCE (Library)</SelectItem>
+                  </SelectContent>
                 </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase text-slate-500">Tactical Link (Optional)</Label>
+                <Input className="bg-white/5 border-white/10 h-11 text-white text-xs" placeholder="https://..." value={resourceForm.link} onChange={e => setResourceForm({...resourceForm, link: e.target.value})} />
               </div>
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500">Content Intelligence</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500">Content / Description</Label>
               <Textarea required className="bg-white/5 border-white/10 min-h-[100px] text-white text-xs" value={resourceForm.content} onChange={e => setResourceForm({...resourceForm, content: e.target.value})} />
             </div>
-            <Button type="submit" className="w-full h-11 bg-white text-black font-black uppercase rounded-full text-[10px]">Dispatch Intelligence</Button>
+            <Button type="submit" className="w-full h-11 bg-white text-black font-black uppercase rounded-full text-[10px]">Dispatch Resource</Button>
           </form>
 
           <ScrollArea className="flex-1 pr-4">
             <div className="space-y-3 pb-10">
               {!currentResources || currentResources.length === 0 ? (
                 <div className="p-10 text-center bg-white/5 rounded-2xl border border-dashed border-white/10">
-                  <p className="text-[10px] font-black uppercase text-slate-600 italic">No resources dispatched to this track.</p>
+                  <p className="text-[10px] font-black uppercase text-slate-600 italic">No resources dispatched.</p>
                 </div>
               ) : currentResources.map((res) => (
                 <div key={res.id} className="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between group">
                   <div className="min-w-0 flex-1 pr-4">
                     <div className="flex items-center gap-2">
+                      {res.type === 'LESSON' || res.type === 'ARTICLE' ? <FileText className="h-3.5 w-3.5 text-primary" /> : <Library className="h-3.5 w-3.5 text-amber-500" />}
                       <span className="text-xs font-black uppercase italic text-white truncate">{res.title}</span>
-                      <Badge className="bg-primary/20 text-primary border-none text-[7px] font-black">{res.type}</Badge>
+                      <Badge className="bg-white/5 text-slate-400 border-none text-[7px] font-black">{res.type}</Badge>
                     </div>
-                    <p className="text-[8px] font-bold text-slate-500 uppercase mt-1">Established {formatSignalDate(res.createdAt)}</p>
+                    <p className="text-[8px] font-bold text-slate-500 uppercase mt-1">Status: Operational • {formatSignalDate(res.createdAt)}</p>
                   </div>
                   <Button variant="ghost" size="icon" className="text-red-500 h-8 w-8 hover:bg-red-500/10 rounded-full" onClick={() => deleteDoc(doc(firestore, "mentorship_programs", isManagingResources.id, "resources", res.id))}>
                     <Trash2 className="h-4 w-4" />
