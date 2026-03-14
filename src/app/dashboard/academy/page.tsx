@@ -105,10 +105,10 @@ export default function AcademyBrowser() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
             <GraduationCap className="h-4 w-4" />
-            Growing In Faith Global Bible Institute
+            Growing In Faith Global Church
           </div>
-          <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Global Bible Institute</h2>
-          <p className="text-muted-foreground text-sm font-medium leading-relaxed">Equipping citizens for territorial governance and spiritual transformation through official institute protocols.</p>
+          <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Bible Institute</h2>
+          <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">Equipping citizens for territorial governance and spiritual transformation through official institutional protocols.</p>
         </div>
         <div className="relative group">
           <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />

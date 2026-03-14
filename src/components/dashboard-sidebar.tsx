@@ -24,7 +24,8 @@ import {
   ScrollText,
   UserPlus,
   Tv,
-  MonitorPlay
+  MonitorPlay,
+  GraduationCap
 } from "lucide-react";
 
 import {
@@ -54,7 +55,7 @@ const navItems = [
   { icon: UserPlus, label: "Visitor Portal", href: "/dashboard/visitors" },
   { icon: MessageCircle, label: "Signal Hub", href: "/dashboard/communications" },
   { icon: Shield, label: "The War Room", href: "/dashboard/prayer-wall" },
-  { icon: BookOpen, label: "School of Ministry", href: "/dashboard/academy" },
+  { icon: GraduationCap, label: "Bible Institute", href: "/dashboard/academy" },
   { icon: Globe, label: "Hub Network", href: "/dashboard/hubs" },
   { icon: Radio, label: "Briefing Room", href: "/dashboard/meetings" },
   { icon: Wallet, label: "Stewardship", href: "/dashboard/giving" },
