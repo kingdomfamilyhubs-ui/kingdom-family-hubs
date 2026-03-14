@@ -28,7 +28,8 @@ import {
   BookOpen,
   Crown,
   Zap,
-  Target
+  Target,
+  Tv
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
@@ -308,7 +309,7 @@ export default function CommunityFeed() {
       </header>
 
       {/* QUICK ACCESS MISSION SECTORS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-2 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-2 mb-6">
         <Card 
           className="rounded-[2rem] border-none bg-white shadow-xl hover:bg-slate-50 transition-all cursor-pointer group overflow-hidden border border-slate-100"
           onClick={() => router.push('/dashboard/academy')}
@@ -337,13 +338,32 @@ export default function CommunityFeed() {
                 <Crown className="h-6 w-6" />
               </div>
               <div>
-                <h4 className="font-black uppercase italic text-slate-900 leading-none">Five-Fold Mentorship</h4>
-                <p className="text-slate-400 text-[9px] font-bold uppercase mt-1">Mantle Alignment Oversight</p>
+                <h4 className="font-black uppercase italic text-slate-900 leading-none">Mantle Alignment</h4>
+                <p className="text-slate-400 text-[9px] font-bold uppercase mt-1">Five-Fold Mentorship</p>
               </div>
             </div>
             <ChevronRight className="h-4 w-4 text-slate-200" />
           </CardContent>
         </Card>
+
+        <a href="https://royallifetelevision.online.church/" target="_blank" rel="noopener noreferrer" className="block">
+          <Card 
+            className="rounded-[2rem] border-none bg-primary text-white shadow-xl hover:bg-primary/90 transition-all cursor-pointer group overflow-hidden"
+          >
+            <CardContent className="p-6 flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="h-12 w-12 rounded-2xl bg-white/10 flex items-center justify-center text-white group-hover:scale-110 transition-transform shrink-0">
+                  <Tv className="h-6 w-6" />
+                </div>
+                <div>
+                  <h4 className="font-black uppercase italic leading-none">Royal Life TV</h4>
+                  <p className="text-white/60 text-[9px] font-bold uppercase mt-1">Live Global Signal</p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 text-white/40" />
+            </CardContent>
+          </Card>
+        </a>
       </div>
 
       <LiveHubSignals />

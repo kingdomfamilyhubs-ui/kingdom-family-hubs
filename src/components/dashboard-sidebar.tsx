@@ -22,7 +22,8 @@ import {
   Calendar,
   Target,
   ScrollText,
-  UserPlus
+  UserPlus,
+  Tv
 } from "lucide-react";
 
 import {
@@ -48,6 +49,7 @@ const navItems = [
   { icon: LayoutDashboard, label: "Citizen Feed", href: "/dashboard" },
   { icon: Target, label: "Leadership Hub", href: "/dashboard/leadership" },
   { icon: ScrollText, label: "The Mandate", href: "/dashboard/mandate" },
+  { icon: Tv, label: "Royal Life TV", href: "https://royallifetelevision.online.church/", external: true },
   { icon: UserPlus, label: "Visitor Portal", href: "/dashboard/visitors" },
   { icon: MessageCircle, label: "Signal Hub", href: "/dashboard/communications" },
   { icon: Shield, label: "The War Room", href: "/dashboard/prayer-wall" },
@@ -144,17 +146,24 @@ export function DashboardSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => (
-                <SidebarMenuItem key={item.href} className="mb-2">
+                <SidebarMenuItem key={item.label} className="mb-2">
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === item.href}
                     tooltip={item.label}
                     className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-primary/10 group transition-all"
                   >
-                    <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
-                      <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
-                      <span className="font-bold text-sm tracking-tight">{item.label}</span>
-                    </Link>
+                    {item.external ? (
+                      <a href={item.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3">
+                        <item.icon className={`h-5 w-5 transition-opacity opacity-40 group-hover:opacity-100`} />
+                        <span className="font-bold text-sm tracking-tight">{item.label}</span>
+                      </a>
+                    ) : (
+                      <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
+                        <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
+                        <span className="font-bold text-sm tracking-tight">{item.label}</span>
+                      </Link>
+                    )}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
