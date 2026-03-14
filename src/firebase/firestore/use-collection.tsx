@@ -74,26 +74,32 @@ export function useCollection<T = any>(
         setIsLoading(false);
       },
       (error: FirestoreError) => {
-        // Fix: Detect if it's a collection group or empty path query
-        let path = '';
-        try {
-          path = memoizedTargetRefOrQuery.type === 'collection'
-            ? (memoizedTargetRefOrQuery as CollectionReference).path
-            : (memoizedTargetRefOrQuery as unknown as InternalQuery)._query.path.canonicalString();
-        } catch (e) {
-          path = 'root/unknown';
+        // CRITICAL: Only propagate to global error listener if it's a permission failure.
+        // Connectivity/Timeout issues should allow Firestore to enter offline mode gracefully.
+        if (error.code === 'permission-denied') {
+          let path = '';
+          try {
+            path = memoizedTargetRefOrQuery.type === 'collection'
+              ? (memoizedTargetRefOrQuery as CollectionReference).path
+              : (memoizedTargetRefOrQuery as unknown as InternalQuery)._query.path.canonicalString();
+          } catch (e) {
+            path = 'root/unknown';
+          }
+
+          const contextualError = new FirestorePermissionError({
+            operation: 'list',
+            path: path || 'collectionGroup/root',
+          });
+
+          setError(contextualError);
+          errorEmitter.emit('permission-error', contextualError);
+        } else {
+          console.warn(`Firestore signal interrupted: ${error.message}. Operating in restricted mode.`);
+          setError(error);
         }
-
-        const contextualError = new FirestorePermissionError({
-          operation: 'list',
-          path: path || 'collectionGroup/root',
-        });
-
-        setError(contextualError);
+        
         setData(null);
         setIsLoading(false);
-
-        errorEmitter.emit('permission-error', contextualError);
       }
     );
 
