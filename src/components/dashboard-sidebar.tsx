@@ -23,7 +23,8 @@ import {
   Target,
   ScrollText,
   UserPlus,
-  Tv
+  Tv,
+  MonitorPlay
 } from "lucide-react";
 
 import {
@@ -71,6 +72,7 @@ const adminItems = [
   { icon: UserPlus, label: "Visitor Command", href: "/dashboard/admin/visitors" },
   { icon: Settings, label: "Module Command", href: "/dashboard/admin/academy" },
   { icon: Crown, label: "Mentorship Command", href: "/dashboard/admin/mentorship" },
+  { icon: MonitorPlay, label: "Format Command", href: "/dashboard/admin/leadership" },
 ];
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];

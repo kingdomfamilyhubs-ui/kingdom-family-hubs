@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,13 +25,18 @@ import {
   Shield,
   Zap,
   Library,
-  Video
+  Video,
+  Loader2,
+  ExternalLink
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { useFirestore, useCollection, useUser } from "@/firebase";
+import { collection, query, where, orderBy, addDoc, serverTimestamp, doc } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
 
 const MEETING_STYLES = [
   { 
@@ -122,13 +127,67 @@ const MEETING_STYLES = [
 
 export default function MeetingFormats() {
   const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
   const { toast } = useToast();
   const [selectedStyle, setSelectedStyle] = useState<any>(null);
   const [chatMessage, setChatMessage] = useState("");
+  const [submittingChat, setSubmittingChat] = useState(false);
 
-  const handleDownloadPDF = (title: string) => {
-    toast({ title: "PDF Dispatching", description: `Downloading guide for ${title}...` });
+  // Dynamic Resources Query
+  const resourcesQuery = useMemoFirebase(() => 
+    selectedStyle ? query(
+      collection(firestore, "leadership_resources"), 
+      where("formatId", "==", selectedStyle.id),
+      orderBy("createdAt", "desc")
+    ) : null,
+    [firestore, selectedStyle]
+  );
+  const { data: resources, isLoading: resourcesLoading } = useCollection(resourcesQuery);
+
+  // Chat/Discussion Query
+  const chatQuery = useMemoFirebase(() => 
+    selectedStyle ? query(
+      collection(firestore, "leadership_discussions"),
+      where("formatId", "==", selectedStyle.id),
+      orderBy("createdAt", "desc")
+    ) : null,
+    [firestore, selectedStyle]
+  );
+  const { data: discussions } = useCollection(chatQuery);
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!chatMessage.trim() || !user || !selectedStyle) return;
+
+    setSubmittingChat(true);
+    try {
+      await addDoc(collection(firestore, "leadership_discussions"), {
+        formatId: selectedStyle.id,
+        userId: user.uid,
+        userName: user.displayName || "Citizen",
+        text: chatMessage,
+        createdAt: serverTimestamp()
+      });
+      setChatMessage("");
+      toast({ title: "Signal Dispatched" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Transmission Failed" });
+    } finally {
+      setSubmittingChat(false);
+    }
   };
+
+  const handleDownloadPDF = (url: string) => {
+    if (!url) {
+      toast({ title: "Signal Missing", description: "PDF Coordinate not yet established." });
+      return;
+    }
+    window.open(url, "_blank");
+  };
+
+  const activeVideo = resources?.find(r => r.type === "VIDEO");
+  const activePDFs = resources?.filter(r => r.type === "PDF") || [];
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
@@ -201,23 +260,23 @@ export default function MeetingFormats() {
                       <Video className="h-6 w-6 text-primary" />
                       <h4 className="text-xl font-black uppercase italic">Recorded Briefing</h4>
                     </div>
-                    <div className="aspect-video rounded-[2.5rem] bg-[#0b0e14] overflow-hidden relative group shadow-2xl">
-                      <img 
-                        src={`https://picsum.photos/seed/${style.id}_video/1200/800`} 
-                        className="w-full h-full object-cover opacity-40 grayscale group-hover:grayscale-0 transition-all duration-700" 
-                        alt="Briefing Video"
-                        data-ai-hint="leadership meeting styles"
-                      />
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="h-20 w-20 rounded-full bg-white text-black flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform cursor-pointer">
-                          <Play className="h-8 w-8 fill-black ml-1" />
+                    {activeVideo ? (
+                      <div className="aspect-video rounded-[2.5rem] bg-black overflow-hidden shadow-2xl">
+                        <iframe 
+                          src={activeVideo.url.replace("watch?v=", "embed/")} 
+                          className="w-full h-full border-none"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      </div>
+                    ) : (
+                      <div className="aspect-video rounded-[2.5rem] bg-[#0b0e14] overflow-hidden relative group shadow-2xl flex items-center justify-center">
+                        <div className="flex flex-col items-center gap-4 text-slate-500">
+                          <Radio className="h-12 w-12 animate-pulse" />
+                          <p className="text-[10px] font-black uppercase tracking-widest">Signal Not Yet Established</p>
                         </div>
                       </div>
-                      <div className="absolute bottom-6 left-6 flex items-center gap-3 bg-black/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
-                        <div className="h-2 w-2 bg-red-500 rounded-full animate-pulse" />
-                        <span className="text-[10px] font-black text-white uppercase tracking-widest">ARCHIVED SIGNAL • 2026 Cycle</span>
-                      </div>
-                    </div>
+                    )}
                   </section>
 
                   {/* INTEL GUIDE SECTOR */}
@@ -258,17 +317,26 @@ export default function MeetingFormats() {
                               <span className="text-[8px] font-black text-primary uppercase block mb-1">Grid Moderator</span>
                               <p className="text-xs font-medium text-slate-600 italic">"Welcome to the tactical coordination forum for {style.title}. Post your inquiries below."</p>
                             </div>
+                            {discussions?.map((msg) => (
+                              <div key={msg.id} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm animate-in fade-in slide-in-from-bottom-1">
+                                <div className="flex justify-between items-center mb-1">
+                                  <span className="text-[8px] font-black text-slate-900 uppercase">{msg.userName}</span>
+                                  <span className="text-[7px] text-slate-400">{msg.createdAt?.toDate?.()?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                </div>
+                                <p className="text-xs font-medium text-slate-600">{msg.text}</p>
+                              </div>
+                            ))}
                           </div>
                         </ScrollArea>
-                        <form className="relative" onSubmit={(e) => { e.preventDefault(); setChatMessage(""); toast({ title: "Signal Dispatched" }); }}>
+                        <form className="relative" onSubmit={handleSendMessage}>
                           <Input 
                             placeholder="Dispatch signal..." 
                             className="h-12 rounded-xl bg-white border-none shadow-sm pr-12 text-xs" 
                             value={chatMessage}
                             onChange={(e) => setChatMessage(e.target.value)}
                           />
-                          <Button type="submit" size="icon" className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary">
-                            <Send className="h-4 w-4" />
+                          <Button type="submit" size="icon" disabled={submittingChat || !chatMessage.trim()} className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary">
+                            {submittingChat ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                           </Button>
                         </form>
                       </Card>
@@ -282,17 +350,22 @@ export default function MeetingFormats() {
                         <Library className="h-8 w-8 text-primary" />
                       </div>
                       <div className="space-y-1">
-                        <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none">Institutional Guide</h4>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Documentation • PDF Format</p>
+                        <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none">Institutional Guides</h4>
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{activePDFs.length} Documents Available</p>
                       </div>
                     </div>
-                    <Button 
-                      onClick={() => handleDownloadPDF(style.title)}
-                      className="h-16 px-10 bg-black text-white hover:bg-slate-900 rounded-2xl font-black uppercase text-xs shadow-2xl flex items-center gap-3 transition-transform hover:scale-105"
-                    >
-                      <Download className="h-5 w-5" />
-                      Download Guide Protocol
-                    </Button>
+                    <div className="flex flex-wrap gap-3">
+                      {activePDFs.map((pdf) => (
+                        <Button 
+                          key={pdf.id}
+                          onClick={() => handleDownloadPDF(pdf.url)}
+                          className="h-16 px-10 bg-black text-white hover:bg-slate-900 rounded-2xl font-black uppercase text-xs shadow-2xl flex items-center gap-3 transition-transform hover:scale-105"
+                        >
+                          <Download className="h-5 w-5" />
+                          {pdf.title}
+                        </Button>
+                      ))}
+                    </div>
                   </section>
                 </div>
               </ScrollArea>
