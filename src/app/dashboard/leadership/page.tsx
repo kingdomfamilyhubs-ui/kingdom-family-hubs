@@ -25,7 +25,9 @@ import {
   Clock,
   Plus,
   MessageCircle,
-  AlertCircle
+  AlertCircle,
+  Layout,
+  MonitorPlay
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, addDocumentNonBlocking } from "@/firebase";
@@ -45,6 +47,7 @@ const PRINCIPLES = [
 
 const SECTORS = [
   { title: "Mantle Alignment", description: "Five-Fold mentorship oversight.", href: "/dashboard/mentorship", icon: Flame, status: "ACTIVE" },
+  { title: "Meeting Protocols", description: "Leadership & meeting styles.", href: "/dashboard/leadership/meeting-formats", icon: Layout, status: "NEW" },
   { title: "Command Calendar", description: "Yearly programs and briefings.", href: "/dashboard/leadership/calendar", icon: Calendar, status: "ACTIVE" },
   { title: "Accountability", description: "Oversight and coordination logs.", href: "/dashboard/leadership/accountability", icon: ShieldCheck, status: "SECURE" },
   { title: "Global Programs", description: "Church-wide initiatives.", href: "/dashboard/leadership/programs", icon: LayoutGrid, status: "SYNCED" }
@@ -317,6 +320,39 @@ export default function LeadershipHub() {
 
         <MandateLog />
       </div>
+
+      {/* LEADERSHIP & MEETING FORMATS QUICK PREVIEW */}
+      <section className="px-2 space-y-6">
+        <div className="flex items-center justify-between px-2">
+          <div className="flex items-center gap-3">
+            <MonitorPlay className="h-5 w-5 text-primary" />
+            <h3 className="text-xl font-black uppercase italic">Leadership & Meeting Formats</h3>
+          </div>
+          <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/meeting-formats')} className="text-[10px] font-black uppercase tracking-widest text-primary gap-2">
+            View All <ArrowUpRight className="h-3 w-3" />
+          </Button>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            { title: "Teaching Webinars", icon: Radio, id: "webinar" },
+            { title: "Roundtables", icon: Users, id: "roundtable" },
+            { title: "Strategic Planning", icon: Target, id: "strategy" }
+          ].map((item) => (
+            <Card 
+              key={item.id} 
+              className="rounded-3xl border-none shadow-xl bg-white p-6 group hover:bg-[#0b0e14] hover:text-white transition-all cursor-pointer"
+              onClick={() => router.push('/dashboard/leadership/meeting-formats')}
+            >
+              <div className="flex items-center gap-4">
+                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                  <item.icon className="h-6 w-6" />
+                </div>
+                <h4 className="font-black uppercase italic text-sm truncate">{item.title}</h4>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
 
       <Card className="rounded-[3rem] border-none bg-primary text-white p-10 relative overflow-hidden shadow-2xl mx-2">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10"><Shield className="h-96 w-96" /></div>
