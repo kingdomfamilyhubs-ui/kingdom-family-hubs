@@ -135,6 +135,10 @@ export default function MeetingFormats() {
   const [chatMessage, setChatMessage] = useState("");
   const [submittingChat, setSubmittingChat] = useState(false);
 
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
+  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || user?.email === "josephtryson@gmail.com" || profile?.roleId === "Coordinator";
+
   const resourcesQuery = useMemoFirebase(() => 
     selectedStyle ? query(
       collection(firestore, "leadership_resources"), 
@@ -175,6 +179,12 @@ export default function MeetingFormats() {
     } finally {
       setSubmittingChat(false);
     }
+  };
+
+  const handleStartRoundtable = () => {
+    const meetingId = `ROUNDTABLE-${Math.random().toString(36).substring(7).toUpperCase()}`;
+    router.push(`/dashboard/meetings/${meetingId}?title=${encodeURIComponent('Leadership Roundtable Strategy')}`, { scroll: false });
+    toast({ title: "Roundtable Signal Active" });
   };
 
   const handleDownloadPDF = (url: string) => {
@@ -259,14 +269,24 @@ export default function MeetingFormats() {
                         <Video className="h-6 w-6 text-primary" />
                         <h4 className="text-xl font-black uppercase italic">Recorded Briefing</h4>
                       </div>
-                      {style.id === "webinar" && (
-                        <Button 
-                          onClick={() => router.push('/dashboard/meetings')} 
-                          className="h-10 px-6 rounded-full bg-primary text-white font-black uppercase text-[9px] shadow-lg"
-                        >
-                          <PlayCircle className="h-4 w-4 mr-2" /> Check Live Signal
-                        </Button>
-                      )}
+                      <div className="flex gap-2">
+                        {style.id === "webinar" && (
+                          <Button 
+                            onClick={() => router.push('/dashboard/meetings')} 
+                            className="h-10 px-6 rounded-full bg-primary text-white font-black uppercase text-[9px] shadow-lg"
+                          >
+                            <PlayCircle className="h-4 w-4 mr-2" /> Check Live Signal
+                          </Button>
+                        )}
+                        {style.id === "roundtable" && isAdmin && (
+                          <Button 
+                            onClick={handleStartRoundtable} 
+                            className="h-10 px-6 rounded-full bg-[#0b0e14] text-white font-black uppercase text-[9px] shadow-lg"
+                          >
+                            <Compass className="h-4 w-4 mr-2 text-primary" /> Start Roundtable Now
+                          </Button>
+                        )}
+                      </div>
                     </div>
                     {activeVideo ? (
                       <div className="aspect-video rounded-[2.5rem] bg-black overflow-hidden shadow-2xl">

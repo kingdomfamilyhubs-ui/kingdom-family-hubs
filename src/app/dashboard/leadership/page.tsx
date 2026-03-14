@@ -13,21 +13,22 @@ import {
   ShieldCheck, 
   Calendar, 
   LayoutGrid, 
-  ChevronRight,
-  Flame,
-  ArrowUpRight,
-  Shield,
-  Target,
-  Radio,
-  Video,
-  Send,
-  Loader2,
-  Clock,
-  Plus,
-  MessageCircle,
-  AlertCircle,
-  Layout,
-  MonitorPlay
+  ChevronRight, 
+  Flame, 
+  ArrowUpRight, 
+  Shield, 
+  Target, 
+  Radio, 
+  Video, 
+  Send, 
+  Loader2, 
+  Clock, 
+  Plus, 
+  MessageCircle, 
+  AlertCircle, 
+  Layout, 
+  MonitorPlay,
+  Compass
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, addDocumentNonBlocking } from "@/firebase";
@@ -192,9 +193,9 @@ export default function LeadershipHub() {
   );
   const { data: liveBriefings } = useCollection(activeMeetingsQuery);
 
-  const handleStartBriefing = (type: "General" | "Webinar" | "Strategy") => {
-    const meetingId = `BRIEF-${Math.random().toString(36).substring(7).toUpperCase()}`;
-    const title = type === "Webinar" ? "Global Leadership Webinar" : type === "Strategy" ? "Strategic Planning Session" : "Leadership Briefing";
+  const handleStartBriefing = (type: "General" | "Webinar" | "Roundtable") => {
+    const meetingId = `${type.toUpperCase()}-${Math.random().toString(36).substring(7).toUpperCase()}`;
+    const title = type === "Webinar" ? "Global Leadership Webinar" : type === "Roundtable" ? "Leadership Roundtable Strategy" : "Leadership Briefing";
     router.push(`/dashboard/meetings/${meetingId}?title=${encodeURIComponent(title)}`, { scroll: false });
     toast({ title: "Signal Established", description: `${title} room active. Broadcast started.` });
   };
@@ -219,12 +220,18 @@ export default function LeadershipHub() {
             Live Briefing Signals
           </div>
           {isAdmin && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button 
                 onClick={() => handleStartBriefing("Webinar")}
                 className="h-10 px-6 rounded-full bg-[#0b0e14] text-white font-black uppercase text-[9px] shadow-lg border border-white/10"
               >
                 <MonitorPlay className="h-3.5 w-3.5 mr-2 text-primary" /> Start Webinar
+              </Button>
+              <Button 
+                onClick={() => handleStartBriefing("Roundtable")}
+                className="h-10 px-6 rounded-full bg-slate-100 text-slate-900 font-black uppercase text-[9px] shadow-lg border border-slate-200"
+              >
+                <Compass className="h-3.5 w-3.5 mr-2 text-primary" /> Start Roundtable
               </Button>
               <Button 
                 onClick={() => handleStartBriefing("General")}
