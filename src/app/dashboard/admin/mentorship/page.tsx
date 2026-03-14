@@ -30,7 +30,8 @@ import {
   Activity,
   Zap,
   Library,
-  Link2
+  Link2,
+  Settings
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -72,6 +73,7 @@ export default function AdminMentorshipManager() {
   const [isManagingResources, setIsManagingResources] = useState<any>(null);
   const [newProgram, setNewProgram] = useState({ title: "", description: "", office: "APOSTLE", duration: "12 Weeks" });
   const [resourceForm, setResourceForm] = useState({ title: "", content: "", type: "LESSON", link: "" });
+  const [globalResourceForm, setGlobalResourceForm] = useState({ title: "", content: "", type: "BOOK", link: "" });
   const [sessionProcessing, setSessionProcessing] = useState<string | null>(null);
 
   const programsQuery = useMemoFirebase(() => 
@@ -97,6 +99,13 @@ export default function AdminMentorshipManager() {
     [firestore, isManagingResources]
   );
   const { data: currentResources } = useCollection(resourcesQuery);
+
+  // Global Library Activation
+  const globalLibraryQuery = useMemoFirebase(() => 
+    query(collection(firestore, "global_library"), orderBy("createdAt", "desc")),
+    [firestore]
+  );
+  const { data: globalLibrary } = useCollection(globalLibraryQuery);
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
@@ -133,6 +142,22 @@ export default function AdminMentorshipManager() {
       });
       setResourceForm({ title: "", content: "", type: "LESSON", link: "" });
       toast({ title: "Resource Dispatched" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Sync Failed" });
+    }
+  };
+
+  const handleAddGlobalResource = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const resId = doc(collection(firestore, "global_library")).id;
+      await setDoc(doc(firestore, "global_library", resId), {
+        ...globalResourceForm,
+        id: resId,
+        createdAt: serverTimestamp()
+      });
+      setGlobalResourceForm({ title: "", content: "", type: "BOOK", link: "" });
+      toast({ title: "Global Resource Dispatched" });
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });
     }
@@ -177,15 +202,16 @@ export default function AdminMentorshipManager() {
         <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Mentorship Terminal</h2>
         
         <Tabs defaultValue="applications" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-slate-100 rounded-2xl h-14 p-1">
+          <TabsList className="grid w-full grid-cols-4 bg-slate-100 rounded-2xl h-14 p-1">
             <TabsTrigger value="applications" className="rounded-xl font-black uppercase italic text-[10px] relative">
-              Applications
+              Apps
               {applications && applications.length > 0 && (
                 <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[8px] font-black">{applications.length}</span>
               )}
             </TabsTrigger>
-            <TabsTrigger value="sessions" className="rounded-xl font-black uppercase italic text-[10px]">1-on-1 Requests</TabsTrigger>
+            <TabsTrigger value="sessions" className="rounded-xl font-black uppercase italic text-[10px]">1-on-1</TabsTrigger>
             <TabsTrigger value="tracks" className="rounded-xl font-black uppercase italic text-[10px]">Tracks</TabsTrigger>
+            <TabsTrigger value="global" className="rounded-xl font-black uppercase italic text-[10px]">Global Lib</TabsTrigger>
           </TabsList>
 
           <TabsContent value="applications" className="mt-8 space-y-6">
@@ -369,10 +395,66 @@ export default function AdminMentorshipManager() {
               ))}
             </div>
           </TabsContent>
+
+          <TabsContent value="global" className="mt-8 space-y-8">
+            <div className="bg-[#0b0e14] text-white p-8 rounded-[2.5rem] space-y-8">
+              <div className="flex items-center justify-between">
+                <h3 className="text-2xl font-black uppercase italic">Global Library Command</h3>
+                <Library className="h-6 w-6 text-primary" />
+              </div>
+
+              <form onSubmit={handleAddGlobalResource} className="space-y-4 bg-white/5 p-6 rounded-[2rem] border border-white/10">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Resource Title</Label>
+                    <Input required className="bg-white/5 border-white/10 h-11 text-white text-xs" value={globalResourceForm.title} onChange={e => setGlobalResourceForm({...globalResourceForm, title: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
+                    <Select value={globalResourceForm.type} onValueChange={v => setGlobalResourceForm({...globalResourceForm, type: v})}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-xs"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="BOOK">BOOK (Library)</SelectItem>
+                        <SelectItem value="PDF">PDF (Library)</SelectItem>
+                        <SelectItem value="REFERENCE">REFERENCE (Library)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Link (Optional)</Label>
+                    <Input className="bg-white/5 border-white/10 h-11 text-white text-xs" placeholder="https://..." value={globalResourceForm.link} onChange={e => setGlobalResourceForm({...globalResourceForm, link: e.target.value})} />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Content / Description</Label>
+                  <Textarea required className="bg-white/5 border-white/10 min-h-[100px] text-white text-xs" value={globalResourceForm.content} onChange={e => setGlobalResourceForm({...globalResourceForm, content: e.target.value})} />
+                </div>
+                <Button type="submit" className="w-full h-11 bg-white text-black font-black uppercase rounded-full text-[10px]">Dispatch Global Text</Button>
+              </form>
+
+              <div className="space-y-3">
+                {globalLibrary?.map((res) => (
+                  <div key={res.id} className="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between group">
+                    <div className="min-w-0 flex-1 pr-4">
+                      <div className="flex items-center gap-2">
+                        <Library className="h-3.5 w-3.5 text-primary" />
+                        <span className="text-xs font-black uppercase italic text-white truncate">{res.title}</span>
+                        <Badge className="bg-white/5 text-slate-400 border-none text-[7px] font-black">{res.type}</Badge>
+                      </div>
+                      <p className="text-[8px] font-bold text-slate-500 uppercase mt-1">Global Foundation • {formatSignalDate(res.createdAt)}</p>
+                    </div>
+                    <Button variant="ghost" size="icon" className="text-red-500 h-8 w-8 hover:bg-red-500/10 rounded-full" onClick={() => deleteDoc(doc(firestore, "global_library", res.id))}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </TabsContent>
         </Tabs>
       </header>
 
-      {/* RESOURCE MANAGEMENT DIALOG */}
+      {/* RESOURCE MANAGEMENT DIALOG FOR TRACKS */}
       <Dialog open={!!isManagingResources} onOpenChange={(v) => !v && setIsManagingResources(null)}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw] h-[85vh] flex flex-col">
           <DialogHeader className="shrink-0 mb-6">

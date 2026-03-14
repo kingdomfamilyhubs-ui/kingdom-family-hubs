@@ -27,10 +27,12 @@ import {
   Info,
   Library,
   BookMarked,
-  Globe
+  Globe,
+  ExternalLink,
+  Download
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, where, doc, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
+import { collection, query, where, doc, setDoc, serverTimestamp, addDoc, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -54,12 +56,6 @@ const OFFICES = [
   { id: "TEACHER", title: "Teaching", icon: BookOpen, color: "bg-blue-500", description: "Instruction, doctrine, and system clarity.", role: "The Architect" }
 ];
 
-const GLOBAL_LIBRARY = [
-  { title: "Institutional Mandate 2026", description: "Core governance document for the GIFGC grid.", type: "PDF" },
-  { title: "Five-Fold Operations Manual", description: "Standard operating procedures for office alignment.", type: "BOOK" },
-  { title: "Territorial Intercession Guide", description: "Strategic protocols for regional warfare.", type: "REFERENCE" }
-];
-
 export default function MentorshipHub() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -72,6 +68,7 @@ export default function MentorshipHub() {
   const [intent, setIntent] = useState("");
   const [sessionNote, setSessionNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [selectedLibraryItem, setSelectedLibraryItem] = useState<any>(null);
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -90,6 +87,13 @@ export default function MentorshipHub() {
     [firestore]
   );
   const { data: programs } = useCollection(programsQuery);
+
+  // Global Library Activation: Fetch from dedicated global collection
+  const globalLibraryQuery = useMemoFirebase(() => 
+    query(collection(firestore, "global_library"), orderBy("createdAt", "desc")),
+    [firestore]
+  );
+  const { data: globalLibrary, isLoading: libraryLoading } = useCollection(globalLibraryQuery);
 
   const activeAlignment = applications?.find(a => a.status === "APPROVED");
 
@@ -212,31 +216,46 @@ export default function MentorshipHub() {
         </section>
       )}
 
-      {/* INSTITUTIONAL LIBRARY SECTION */}
+      {/* INSTITUTIONAL LIBRARY SECTION - NOW ACTIVE */}
       <section className="px-2 space-y-6">
-        <div className="flex items-center gap-3 px-2">
-          <Library className="h-5 w-5 text-primary" />
-          <h3 className="text-xl font-black uppercase italic">Institutional Library</h3>
+        <div className="flex items-center justify-between px-2">
+          <div className="flex items-center gap-3">
+            <Library className="h-5 w-5 text-primary" />
+            <h3 className="text-xl font-black uppercase italic">Institutional Library</h3>
+          </div>
+          {libraryLoading && <Loader2 className="h-4 w-4 animate-spin text-primary opacity-40" />}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {GLOBAL_LIBRARY.map((item, idx) => (
-            <Card key={idx} className="rounded-3xl border-none shadow-xl bg-white p-6 group hover:scale-[1.02] transition-all cursor-pointer">
-              <div className="flex justify-between items-start mb-4">
-                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                  <BookMarked className="h-5 w-5" />
+        
+        {(!globalLibrary || globalLibrary.length === 0) && !libraryLoading ? (
+          <div className="p-12 text-center bg-white/50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
+            <BookMarked className="h-8 w-8 mx-auto text-slate-300 mb-2" />
+            <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Awaiting Foundation Texts</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {globalLibrary?.map((item) => (
+              <Card key={item.id} className="rounded-3xl border-none shadow-xl bg-white p-6 group hover:scale-[1.02] transition-all cursor-pointer">
+                <div className="flex justify-between items-start mb-4">
+                  <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                    <BookMarked className="h-5 w-5" />
+                  </div>
+                  <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase">{item.type}</Badge>
                 </div>
-                <Badge className="bg-slate-100 text-slate-500 border-none font-black text-[7px] uppercase">{item.type}</Badge>
-              </div>
-              <div className="space-y-1">
-                <h4 className="text-sm font-black uppercase italic text-slate-900 leading-none">{item.title}</h4>
-                <p className="text-[10px] text-slate-400 font-medium italic line-clamp-2 mt-2">"{item.description}"</p>
-              </div>
-              <Button variant="ghost" className="w-full mt-4 h-9 rounded-xl border border-slate-100 text-[9px] font-black uppercase text-primary group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-all">
-                Access Signal
-              </Button>
-            </Card>
-          ))}
-        </div>
+                <div className="space-y-1">
+                  <h4 className="text-sm font-black uppercase italic text-slate-900 leading-none truncate">{item.title}</h4>
+                  <p className="text-[10px] text-slate-400 font-medium italic line-clamp-2 mt-2">"{item.description || 'Core institutional text.'}"</p>
+                </div>
+                <Button 
+                  onClick={() => setSelectedLibraryItem(item)}
+                  variant="ghost" 
+                  className="w-full mt-4 h-9 rounded-xl border border-slate-100 text-[9px] font-black uppercase text-primary group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-all"
+                >
+                  Access Signal
+                </Button>
+              </Card>
+            ))}
+          </div>
+        )}
       </section>
 
       <div className="grid grid-cols-1 gap-6">
@@ -335,6 +354,54 @@ export default function MentorshipHub() {
           );
         })}
       </div>
+
+      {/* READING TERMINAL FOR GLOBAL LIBRARY ITEMS */}
+      <Dialog open={!!selectedLibraryItem} onOpenChange={(v) => !v && setSelectedLibraryItem(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden">
+          <div className="p-10 bg-[#0b0e14] text-white shrink-0">
+            <div className="flex items-center gap-3 mb-4">
+              <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest px-3 py-1">
+                {selectedLibraryItem?.type}
+              </Badge>
+              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Institutional Foundation</span>
+            </div>
+            <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic leading-none">{selectedLibraryItem?.title}</DialogTitle>
+          </div>
+          
+          <ScrollArea className="flex-1 p-8 md:p-16">
+            <div className="max-w-none prose prose-slate text-slate-700 font-medium leading-loose text-base md:text-lg italic whitespace-pre-wrap break-words">
+              {selectedLibraryItem?.content || selectedLibraryItem?.description}
+              
+              {selectedLibraryItem?.link && (
+                <div className="mt-12 p-8 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-6">
+                  <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm">
+                    <Download className="h-8 w-8 text-primary" />
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="text-xl font-black uppercase italic text-slate-900">External Coordinate</h4>
+                    <p className="text-sm text-slate-500">"This resource is hosted on a secure external grid."</p>
+                  </div>
+                  <Button asChild className="h-14 px-10 rounded-full bg-primary text-white font-black uppercase text-xs shadow-xl">
+                    <a href={selectedLibraryItem.link} target="_blank" rel="noopener noreferrer">
+                      Open Resource Link <ExternalLink className="ml-2 h-4 w-4" />
+                    </a>
+                  </Button>
+                </div>
+              )}
+            </div>
+          </ScrollArea>
+          
+          <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-between items-center shrink-0">
+            <div className="flex items-center gap-2">
+              <Shield className="h-4 w-4 text-primary" />
+              <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">GIFGC Global Doctrine</span>
+            </div>
+            <Button onClick={() => setSelectedLibraryItem(null)} className="h-12 px-8 bg-black text-white rounded-xl font-black uppercase text-[10px]">
+              Acknowledge Briefing
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
