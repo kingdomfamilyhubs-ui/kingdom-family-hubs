@@ -28,25 +28,30 @@ import {
   Video,
   Loader2,
   ExternalLink,
-  PlayCircle
+  PlayCircle,
+  BookOpen,
+  ClipboardList,
+  Clock,
+  History
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, useCollection, useUser } from "@/firebase";
+import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, where, orderBy, addDoc, serverTimestamp, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const MEETING_STYLES = [
   { 
     id: "webinar",
-    title: "Webinar / Teaching-Style Meetings", 
+    title: "Webinar / Teaching", 
     emoji: "🎙️",
     icon: Radio,
     color: "bg-blue-500",
-    description: "High-level doctrine impartation and instructional briefings for large citizen groups.",
+    description: "High-level doctrine impartation and instructional briefings for large groups.",
     purpose: "Teach leaders about effective instructional delivery and doctrinal clarity.",
     guides: [
       "Set clear learning objectives before the signal.",
@@ -56,7 +61,7 @@ const MEETING_STYLES = [
   },
   { 
     id: "roundtable",
-    title: "Leadership Roundtables", 
+    title: "Leadership Roundtable", 
     emoji: "🧭",
     icon: Compass,
     color: "bg-amber-500",
@@ -70,7 +75,7 @@ const MEETING_STYLES = [
   },
   { 
     id: "prayer",
-    title: "Prayer & Spiritual Alignment", 
+    title: "Prayer & Alignment", 
     emoji: "🙏",
     icon: Flame,
     color: "bg-red-500",
@@ -88,7 +93,7 @@ const MEETING_STYLES = [
     emoji: "📊",
     icon: BarChart3,
     color: "bg-emerald-500",
-    description: "Numerical and logistical mapping for church expansion and program deployment.",
+    description: "Logistical mapping for church expansion and program deployment.",
     purpose: "Turn vision into actionable mission paths with defined coordinates.",
     guides: [
       "Review the current treasury and resource allocation.",
@@ -112,7 +117,7 @@ const MEETING_STYLES = [
   },
   { 
     id: "departmental",
-    title: "Departmental Leadership Meetings", 
+    title: "Departmental Meeting", 
     emoji: "🏢",
     icon: Briefcase,
     color: "bg-slate-700",
@@ -134,10 +139,11 @@ export default function MeetingFormats() {
   const [selectedStyle, setSelectedStyle] = useState<any>(null);
   const [chatMessage, setChatMessage] = useState("");
   const [submittingChat, setSubmittingChat] = useState(false);
+  const [activeTab, setActiveTab] = useState("overview");
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
-  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || user?.email === "josephtryson@gmail.com" || profile?.roleId === "Coordinator";
+  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || user?.email === "josephtryson@gmail.com" || profile?.roleId === "Coordinator" || profile?.roleId === "High Command";
 
   const resourcesQuery = useMemoFirebase(() => 
     selectedStyle ? query(
@@ -168,7 +174,7 @@ export default function MeetingFormats() {
       await addDoc(collection(firestore, "leadership_discussions"), {
         formatId: selectedStyle.id,
         userId: user.uid,
-        userName: user.displayName || "Citizen",
+        userName: profile?.fullName || user.displayName || "Citizen",
         text: chatMessage,
         createdAt: serverTimestamp()
       });
@@ -181,12 +187,6 @@ export default function MeetingFormats() {
     }
   };
 
-  const handleStartRoundtable = () => {
-    const meetingId = `ROUNDTABLE-${Math.random().toString(36).substring(7).toUpperCase()}`;
-    router.push(`/dashboard/meetings/${meetingId}?title=${encodeURIComponent('Leadership Roundtable Strategy')}`, { scroll: false });
-    toast({ title: "Roundtable Signal Active" });
-  };
-
   const handleDownloadPDF = (url: string) => {
     if (!url) {
       toast({ title: "Signal Missing", description: "PDF Coordinate not yet established." });
@@ -196,7 +196,8 @@ export default function MeetingFormats() {
   };
 
   const activeVideo = resources?.find(r => r.type === "VIDEO");
-  const activePDFs = resources?.filter(r => r.type === "PDF") || [];
+  const lessons = resources?.filter(r => r.type === "LESSON") || [];
+  const vaultItems = resources?.filter(r => r.type === "PDF" || r.type === "GUIDE") || [];
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
@@ -214,7 +215,7 @@ export default function MeetingFormats() {
             <MonitorPlay className="h-4 w-4" />
             Meeting Architecture
           </div>
-          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Leadership & Meeting Formats</h2>
+          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Leadership & Formats</h2>
           <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">
             Master the tactical deployment of different meeting styles to maximize grid performance and spiritual impact.
           </p>
@@ -227,7 +228,7 @@ export default function MeetingFormats() {
             <DialogTrigger asChild>
               <Card 
                 className="group rounded-[3rem] border-none shadow-xl bg-white hover:bg-[#0b0e14] hover:text-white transition-all cursor-pointer overflow-hidden relative"
-                onClick={() => setSelectedStyle(style)}
+                onClick={() => { setSelectedStyle(style); setActiveTab("overview"); }}
               >
                 <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
                   <style.icon className="h-32 w-32" />
@@ -244,157 +245,195 @@ export default function MeetingFormats() {
                     <p className="text-sm opacity-60 font-medium italic">"{style.description}"</p>
                   </div>
                   <Button variant="ghost" className="p-0 text-primary font-black uppercase text-[10px] tracking-widest group-hover:text-white transition-colors">
-                    Access Intel <ArrowRight className="ml-2 h-3 w-3" />
+                    Access Curriculum <ArrowRight className="ml-2 h-3 w-3" />
                   </Button>
                 </CardContent>
               </Card>
             </DialogTrigger>
             <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-              <div className={`p-10 ${style.color} text-white shrink-0 relative overflow-hidden`}>
+              <div className={`p-8 md:p-10 ${style.color} text-white shrink-0 relative overflow-hidden`}>
                 <div className="absolute top-0 right-0 p-10 opacity-20"><style.icon className="h-48 w-48" /></div>
                 <div className="relative z-10 space-y-4">
                   <div className="flex items-center gap-3">
                     <Badge className="bg-white/20 text-white border-none font-black text-[10px] uppercase tracking-widest px-4 py-1">Protocol {style.emoji}</Badge>
                     <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-70">Instructional Intelligence</span>
                   </div>
-                  <DialogTitle className="text-3xl md:text-5xl font-black uppercase italic leading-none">{style.title}</DialogTitle>
+                  <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic leading-none">{style.title}</DialogTitle>
                 </div>
               </div>
 
-              <ScrollArea className="flex-1 bg-white text-slate-900">
-                <div className="p-8 md:p-16 space-y-16">
-                  <section className="space-y-6">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <Video className="h-6 w-6 text-primary" />
-                        <h4 className="text-xl font-black uppercase italic">Recorded Briefing</h4>
-                      </div>
-                      <div className="flex gap-2">
-                        {style.id === "webinar" && (
-                          <Button 
-                            onClick={() => router.push('/dashboard/meetings')} 
-                            className="h-10 px-6 rounded-full bg-primary text-white font-black uppercase text-[9px] shadow-lg"
-                          >
-                            <PlayCircle className="h-4 w-4 mr-2" /> Check Live Signal
-                          </Button>
-                        )}
-                        {style.id === "roundtable" && isAdmin && (
-                          <Button 
-                            onClick={handleStartRoundtable} 
-                            className="h-10 px-6 rounded-full bg-[#0b0e14] text-white font-black uppercase text-[9px] shadow-lg"
-                          >
-                            <Compass className="h-4 w-4 mr-2 text-primary" /> Start Roundtable Now
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                    {activeVideo ? (
-                      <div className="aspect-video rounded-[2.5rem] bg-black overflow-hidden shadow-2xl">
-                        <iframe 
-                          src={activeVideo.url.replace("watch?v=", "embed/")} 
-                          className="w-full h-full border-none"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
-                      </div>
-                    ) : (
-                      <div className="aspect-video rounded-[2.5rem] bg-[#0b0e14] overflow-hidden relative group shadow-2xl flex items-center justify-center">
-                        <div className="flex flex-col items-center gap-4 text-slate-500">
-                          <Radio className="h-12 w-12 animate-pulse" />
-                          <p className="text-[10px] font-black uppercase tracking-widest">Signal Not Yet Established</p>
-                        </div>
-                      </div>
-                    )}
-                  </section>
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
+                <div className="bg-slate-900/50 p-1 shrink-0">
+                  <TabsList className="bg-transparent w-full h-14 grid grid-cols-4">
+                    <TabsTrigger value="overview" className="data-[state=active]:bg-white/10 text-[9px] font-black uppercase text-white/40">Overview</TabsTrigger>
+                    <TabsTrigger value="curriculum" className="data-[state=active]:bg-white/10 text-[9px] font-black uppercase text-white/40">Curriculum</TabsTrigger>
+                    <TabsTrigger value="comms" className="data-[state=active]:bg-white/10 text-[9px] font-black uppercase text-white/40">Comms</TabsTrigger>
+                    <TabsTrigger value="vault" className="data-[state=active]:bg-white/10 text-[9px] font-black uppercase text-white/40">Vault</TabsTrigger>
+                  </TabsList>
+                </div>
 
-                  <section className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                    <div className="space-y-8">
-                      <div className="flex items-center gap-3">
-                        <FileText className="h-6 w-6 text-primary" />
-                        <h4 className="text-xl font-black uppercase italic">Tactical Intel</h4>
-                      </div>
-                      <div className="space-y-6">
-                        <div className="space-y-2">
-                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Mission Purpose</span>
-                          <p className="text-lg font-medium text-slate-600 leading-relaxed italic">"{style.purpose}"</p>
-                        </div>
-                        <div className="space-y-4 pt-6 border-t border-slate-100">
-                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Procedural Guides</span>
-                          <ul className="space-y-4">
-                            {style.guides.map((guide: string, gIdx: number) => (
-                              <li key={gIdx} className="flex gap-4 items-start group">
-                                <div className="h-6 w-6 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-black text-[10px] shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">{gIdx + 1}</div>
-                                <p className="text-sm font-bold text-slate-700 leading-tight">{guide}</p>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-8">
-                      <div className="flex items-center gap-3">
-                        <MessageSquare className="h-6 w-6 text-primary" />
-                        <h4 className="text-xl font-black uppercase italic">Q&A Discussion</h4>
-                      </div>
-                      <Card className="rounded-3xl border-none bg-slate-50 p-6 flex flex-col h-[350px] shadow-inner">
-                        <ScrollArea className="flex-1 pr-4 mb-4">
-                          <div className="space-y-4">
-                            <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                              <span className="text-[8px] font-black text-primary uppercase block mb-1">Grid Moderator</span>
-                              <p className="text-xs font-medium text-slate-600 italic">"Welcome to the tactical coordination forum for {style.title}. Post your inquiries below."</p>
+                <div className="flex-1 bg-white text-slate-900 overflow-hidden">
+                  <ScrollArea className="h-full">
+                    <div className="p-6 md:p-12">
+                      <TabsContent value="overview" className="mt-0 space-y-12 animate-fade-in">
+                        <section className="space-y-6">
+                          <div className="flex items-center justify-between">
+                            <h4 className="text-xl font-black uppercase italic flex items-center gap-3">
+                              <Video className="h-6 w-6 text-primary" />
+                              Visual Briefing
+                            </h4>
+                            {style.id === "webinar" && (
+                              <Button onClick={() => router.push('/dashboard/meetings')} className="h-10 px-6 rounded-full bg-primary text-white font-black uppercase text-[9px] shadow-lg">
+                                <PlayCircle className="h-4 w-4 mr-2" /> Check Live Signal
+                              </Button>
+                            )}
+                          </div>
+                          {activeVideo ? (
+                            <div className="aspect-video rounded-[2rem] bg-black overflow-hidden shadow-2xl border-4 border-slate-900">
+                              <iframe src={activeVideo.url.replace("watch?v=", "embed/")} className="w-full h-full border-none" allowFullScreen />
                             </div>
-                            {discussions?.map((msg) => (
-                              <div key={msg.id} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm animate-in fade-in slide-in-from-bottom-1">
-                                <div className="flex justify-between items-center mb-1">
-                                  <span className="text-[8px] font-black text-slate-900 uppercase">{msg.userName}</span>
-                                  <span className="text-[7px] text-slate-400">{msg.createdAt?.toDate?.()?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                          ) : (
+                            <div className="aspect-video rounded-[2rem] bg-[#0b0e14] flex flex-col items-center justify-center gap-4 text-slate-500 shadow-2xl border-4 border-slate-900">
+                              <Radio className="h-12 w-12 animate-pulse" />
+                              <p className="text-[10px] font-black uppercase tracking-widest">Signal Not Yet Established</p>
+                            </div>
+                          )}
+                        </section>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                          <div className="space-y-4">
+                            <span className="text-[10px] font-black text-primary uppercase tracking-widest">Format Purpose</span>
+                            <p className="text-lg font-medium text-slate-600 leading-relaxed italic border-l-4 border-primary/20 pl-6">"{style.purpose}"</p>
+                          </div>
+                          <div className="space-y-4">
+                            <span className="text-[10px] font-black text-primary uppercase tracking-widest">Procedural Guides</span>
+                            <div className="space-y-3">
+                              {style.guides.map((guide: string, gIdx: number) => (
+                                <div key={gIdx} className="flex gap-4 items-start group">
+                                  <div className="h-6 w-6 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-black text-[10px] shrink-0">{gIdx + 1}</div>
+                                  <p className="text-sm font-bold text-slate-700 leading-tight">{guide}</p>
                                 </div>
-                                <p className="text-xs font-medium text-slate-600">{msg.text}</p>
-                              </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </TabsContent>
+
+                      <TabsContent value="curriculum" className="mt-0 space-y-8 animate-fade-in">
+                        <div className="flex items-center gap-3">
+                          <BookOpen className="h-6 w-6 text-primary" />
+                          <h4 className="text-xl font-black uppercase italic">Lessons & Topics</h4>
+                        </div>
+                        
+                        {lessons.length === 0 ? (
+                          <div className="py-20 text-center bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200">
+                            <ClipboardList className="h-10 w-10 mx-auto text-slate-200 mb-4" />
+                            <p className="text-[10px] font-black uppercase text-slate-400">Curriculum Dispatch Pending</p>
+                          </div>
+                        ) : (
+                          <div className="space-y-6">
+                            {lessons.map((lesson, lIdx) => (
+                              <Card key={lesson.id} className="rounded-3xl border-none shadow-sm bg-slate-50 overflow-hidden">
+                                <div className="p-6 border-b border-white flex justify-between items-center bg-white/50">
+                                  <div className="flex items-center gap-4">
+                                    <div className="h-10 w-10 rounded-xl bg-primary text-white flex items-center justify-center font-black text-sm">{lIdx + 1}</div>
+                                    <h5 className="font-black uppercase italic text-sm">{lesson.title}</h5>
+                                  </div>
+                                  <div className="flex items-center gap-2 text-[8px] font-black text-slate-400 uppercase">
+                                    <Clock className="h-3 w-3" /> 15 MIN PROTOCOL
+                                  </div>
+                                </div>
+                                <CardContent className="p-8">
+                                  <p className="text-sm text-slate-600 leading-loose italic whitespace-pre-wrap">"{lesson.content}"</p>
+                                </CardContent>
+                              </Card>
                             ))}
                           </div>
-                        </ScrollArea>
-                        <form className="relative" onSubmit={handleSendMessage}>
-                          <Input 
-                            placeholder="Dispatch signal..." 
-                            className="h-12 rounded-xl bg-white border-none shadow-sm pr-12 text-xs" 
-                            value={chatMessage}
-                            onChange={(e) => setChatMessage(e.target.value)}
-                          />
-                          <Button type="submit" size="icon" disabled={submittingChat || !chatMessage.trim()} className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary">
-                            {submittingChat ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                          </Button>
-                        </form>
-                      </Card>
-                    </div>
-                  </section>
+                        )}
+                      </TabsContent>
 
-                  <section className="pt-10 border-t border-slate-100 flex flex-col md:flex-row items-center justify-between gap-8">
-                    <div className="flex items-center gap-6">
-                      <div className="h-16 w-16 rounded-[1.5rem] bg-slate-900 flex items-center justify-center text-white shadow-xl">
-                        <Library className="h-8 w-8 text-primary" />
-                      </div>
-                      <div className="space-y-1">
-                        <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none">Institutional Guides</h4>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{activePDFs.length} Documents Available</p>
-                      </div>
+                      <TabsContent value="comms" className="mt-0 space-y-8 animate-fade-in">
+                        <div className="flex items-center gap-3">
+                          <MessageSquare className="h-6 w-6 text-primary" />
+                          <h4 className="text-xl font-black uppercase italic">Leadership Coordination</h4>
+                        </div>
+                        <Card className="rounded-[2.5rem] border-none bg-slate-50 p-6 flex flex-col h-[450px] shadow-inner">
+                          <ScrollArea className="flex-1 pr-4 mb-4">
+                            <div className="space-y-4">
+                              <div className="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm">
+                                <span className="text-[8px] font-black text-primary uppercase block mb-1">Grid Moderator</span>
+                                <p className="text-xs font-medium text-slate-600 italic">"Welcome to the persistent leadership channel for {style.title}. Coordinate your sector applications here."</p>
+                              </div>
+                              {discussions?.map((msg) => (
+                                <div key={msg.id} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                                  <div className="flex justify-between items-center mb-1">
+                                    <span className="text-[8px] font-black text-slate-900 uppercase">{msg.userName}</span>
+                                    <span className="text-[7px] text-slate-400">{msg.createdAt?.toDate?.()?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                  </div>
+                                  <p className="text-xs font-medium text-slate-600">{msg.text}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </ScrollArea>
+                          <form className="relative" onSubmit={handleSendMessage}>
+                            <Input 
+                              placeholder="Dispatch leadership signal..." 
+                              className="h-14 rounded-2xl bg-white border-none shadow-sm pr-16 text-sm" 
+                              value={chatMessage}
+                              onChange={(e) => setChatMessage(e.target.value)}
+                            />
+                            <Button type="submit" size="icon" disabled={submittingChat || !chatMessage.trim()} className="absolute right-2 top-2 h-10 w-10 rounded-xl bg-primary">
+                              {submittingChat ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                            </Button>
+                          </form>
+                        </Card>
+                      </TabsContent>
+
+                      <TabsContent value="vault" className="mt-0 space-y-12 animate-fade-in">
+                        <section className="space-y-6">
+                          <div className="flex items-center gap-3">
+                            <Library className="h-6 w-6 text-primary" />
+                            <h4 className="text-xl font-black uppercase italic">The Format Vault</h4>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {vaultItems.length === 0 ? (
+                              <div className="col-span-full py-20 text-center bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200">
+                                <p className="text-[10px] font-black uppercase text-slate-400">Vault Currently Empty</p>
+                              </div>
+                            ) : vaultItems.map((item) => (
+                              <Card key={item.id} className="rounded-2xl border border-slate-100 p-6 flex items-center justify-between group hover:border-primary/20 transition-all">
+                                <div className="flex items-center gap-4 min-w-0">
+                                  <div className="h-12 w-12 rounded-xl bg-slate-100 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all">
+                                    <FileText className="h-6 w-6" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-black uppercase italic truncate">{item.title}</p>
+                                    <span className="text-[8px] font-bold text-slate-400 uppercase">{item.type} COORDINATE</span>
+                                  </div>
+                                </div>
+                                <Button onClick={() => handleDownloadPDF(item.url)} size="icon" variant="ghost" className="rounded-full">
+                                  <Download className="h-4 w-4 text-primary" />
+                                </Button>
+                              </Card>
+                            ))}
+                          </div>
+                        </section>
+
+                        <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-10 relative overflow-hidden">
+                          <div className="absolute top-0 right-0 p-6 opacity-5"><Zap className="h-32 w-32" /></div>
+                          <div className="relative z-10 space-y-6">
+                            <h4 className="text-xl font-black uppercase italic">Tactical Notes</h4>
+                            <p className="text-slate-400 text-sm font-medium italic leading-relaxed">
+                              "Keep track of your localized applications of this meeting format. How did it improve your sector alignment?"
+                            </p>
+                            <Button className="h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl">Initialize Local Journal</Button>
+                          </div>
+                        </Card>
+                      </TabsContent>
                     </div>
-                    <div className="flex flex-wrap gap-3">
-                      {activePDFs.map((pdf) => (
-                        <Button 
-                          key={pdf.id}
-                          onClick={() => handleDownloadPDF(pdf.url)}
-                          className="h-16 px-10 bg-black text-white hover:bg-slate-900 rounded-2xl font-black uppercase text-xs shadow-2xl flex items-center gap-3 transition-transform hover:scale-105"
-                        >
-                          <Download className="h-5 w-5" />
-                          {pdf.title}
-                        </Button>
-                      ))}
-                    </div>
-                  </section>
+                  </ScrollArea>
                 </div>
-              </ScrollArea>
+              </Tabs>
 
               <div className="p-8 bg-[#0b0e14] border-t border-white/5 flex justify-between items-center shrink-0">
                 <div className="flex items-center gap-3">

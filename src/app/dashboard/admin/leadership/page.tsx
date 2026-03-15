@@ -21,13 +21,15 @@ import {
   Globe, 
   CheckCircle2, 
   AlertCircle,
-  ExternalLink
+  ExternalLink,
+  BookOpen
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Textarea } from "@/components/ui/textarea";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -60,7 +62,8 @@ export default function LeadershipAdminTerminal() {
   const [resourceForm, setResourceForm] = useState({
     title: "",
     url: "",
-    type: "VIDEO" as "VIDEO" | "PDF" | "GUIDE",
+    content: "",
+    type: "VIDEO" as "VIDEO" | "PDF" | "GUIDE" | "LESSON",
     formatId: "webinar"
   });
 
@@ -70,7 +73,10 @@ export default function LeadershipAdminTerminal() {
   );
   const { data: resources } = useCollection(resourcesQuery);
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.roleId === "High Command";
+
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const handleSaveResource = async (e: React.FormEvent) => {
@@ -85,7 +91,7 @@ export default function LeadershipAdminTerminal() {
         updatedAt: serverTimestamp()
       });
       setIsAddingResource(false);
-      setResourceForm({ title: "", url: "", type: "VIDEO", formatId: "webinar" });
+      setResourceForm({ title: "", url: "", content: "", type: "VIDEO", formatId: "webinar" });
       toast({ title: "Resource Dispatched", description: "Signal active in the leadership grid." });
     } catch (err) {
       toast({ variant: "destructive", title: "Sync Failed" });
@@ -122,7 +128,7 @@ export default function LeadershipAdminTerminal() {
                 <Plus className="h-4 w-4 mr-2 text-primary" /> Dispatch Payload
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-black uppercase italic">New Resource Signal</DialogTitle>
               </DialogHeader>
@@ -147,6 +153,7 @@ export default function LeadershipAdminTerminal() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="VIDEO">VIDEO (YouTube/Webinar)</SelectItem>
+                      <SelectItem value="LESSON">LESSON (Curriculum Topic)</SelectItem>
                       <SelectItem value="PDF">PDF (Guide Download)</SelectItem>
                       <SelectItem value="GUIDE">GUIDE (Instructions)</SelectItem>
                     </SelectContent>
@@ -158,10 +165,17 @@ export default function LeadershipAdminTerminal() {
                   <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={resourceForm.title} onChange={e => setResourceForm({...resourceForm, title: e.target.value})} />
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Tactical URL (Video/PDF Link)</Label>
-                  <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={resourceForm.url} onChange={e => setResourceForm({...resourceForm, url: e.target.value})} />
-                </div>
+                {resourceForm.type === "LESSON" ? (
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Lesson Content</Label>
+                    <Textarea required className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white text-xs p-4" value={resourceForm.content} onChange={e => setResourceForm({...resourceForm, content: e.target.value})} />
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Tactical URL (Video/PDF Link)</Label>
+                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={resourceForm.url} onChange={e => setResourceForm({...resourceForm, url: e.target.value})} />
+                  </div>
+                )}
 
                 <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Deploy to Grid"}
@@ -197,12 +211,11 @@ export default function LeadershipAdminTerminal() {
                     {formatResources.map((res) => (
                       <div key={res.id} className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between group/item hover:border-primary/20 transition-all">
                         <div className="flex items-center gap-4 min-w-0">
-                          {res.type === 'VIDEO' ? <Video className="h-4 w-4 text-blue-500" /> : <FileText className="h-4 w-4 text-emerald-500" />}
+                          {res.type === 'VIDEO' ? <Video className="h-4 w-4 text-blue-500" /> : res.type === 'LESSON' ? <BookOpen className="h-4 w-4 text-primary" /> : <FileText className="h-4 w-4 text-emerald-500" />}
                           <div className="min-w-0">
                             <p className="text-xs font-black uppercase italic truncate">{res.title}</p>
                             <div className="flex items-center gap-2 text-[8px] font-bold text-slate-400 uppercase mt-1">
-                              <ExternalLink className="h-2.5 w-2.5" />
-                              <span className="truncate">{res.url}</span>
+                              <span className="truncate">{res.type === 'LESSON' ? 'Full Curriculum Content' : res.url}</span>
                             </div>
                           </div>
                         </div>
