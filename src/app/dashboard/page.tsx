@@ -61,6 +61,7 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -326,7 +327,7 @@ export default function CommunityFeed() {
           </div>
           <div className="space-y-2 relative z-10">
             <div className="flex items-center gap-2">
-              <h4 className="text-2xl font-black uppercase italic text-slate-900 leading-none">Bible Institute</h4>
+              <h4 className="text-2xl font-black uppercase italic text-slate-900 leading-none">School of Ministry</h4>
               <Badge className="bg-primary text-white text-[7px] font-black uppercase border-none px-2">OFFICIAL</Badge>
             </div>
             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest leading-none">Institutional Protocols & Equipment</p>
