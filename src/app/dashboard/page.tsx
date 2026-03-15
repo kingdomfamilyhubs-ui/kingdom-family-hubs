@@ -24,6 +24,7 @@ import {
   Radio,
   Video,
   ChevronRight,
+  ArrowRight,
   Users,
   BookOpen,
   Crown,
