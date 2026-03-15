@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -32,7 +31,8 @@ import {
   Target,
   Tv,
   GraduationCap,
-  Sparkles
+  Sparkles,
+  Clock
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
@@ -365,7 +365,7 @@ export default function CommunityFeed() {
           <Card 
             className="rounded-[2.5rem] border-none bg-primary text-white shadow-2xl hover:scale-[1.01] transition-all cursor-pointer group overflow-hidden relative p-8 flex flex-col md:flex-row items-center justify-between gap-6"
           >
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
               <Tv className="h-64 w-64" />
             </div>
             <div className="flex items-center gap-6 relative z-10 min-w-0">
