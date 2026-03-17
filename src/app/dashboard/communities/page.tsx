@@ -22,7 +22,9 @@ import {
   ChevronRight,
   Zap,
   Swords,
-  Globe
+  Globe,
+  Wallet,
+  UserPlus
 } from "lucide-react";
 import { useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, setDoc, arrayUnion } from "firebase/firestore";
