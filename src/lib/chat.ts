@@ -7,11 +7,11 @@ import {
   orderBy, 
   serverTimestamp, 
   doc, 
-  updateDoc 
+  updateDoc,
+  type Firestore
 } from "firebase/firestore";
-import { firestore } from "@/firebase";
 
-export const sendMessage = async (text: string, senderId: string, receiverId: string, type: "TEXT" | "VOICE" | "POLL" = "TEXT") => {
+export const sendMessage = async (firestore: Firestore, text: string, senderId: string, receiverId: string, type: "TEXT" | "VOICE" | "POLL" = "TEXT") => {
   const chatId = [senderId, receiverId].sort().join("_");
   const msgData = {
     senderId,
@@ -27,7 +27,7 @@ export const sendMessage = async (text: string, senderId: string, receiverId: st
   });
 };
 
-export const listenMessages = (chatId: string, callback: (msgs: any[]) => void) => {
+export const listenMessages = (firestore: Firestore, chatId: string, callback: (msgs: any[]) => void) => {
   const q = query(collection(firestore, "conversations", chatId, "messages"), orderBy("createdAt", "asc"));
   return onSnapshot(q, (snapshot) => {
     const msgs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -35,7 +35,7 @@ export const listenMessages = (chatId: string, callback: (msgs: any[]) => void) 
   });
 };
 
-export const listenGroupMessages = (communityId: string, callback: (msgs: any[]) => void) => {
+export const listenGroupMessages = (firestore: Firestore, communityId: string, callback: (msgs: any[]) => void) => {
   const q = query(collection(firestore, "communities", communityId, "messages"), orderBy("createdAt", "asc"));
   return onSnapshot(q, (snapshot) => {
     const msgs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -43,7 +43,7 @@ export const listenGroupMessages = (communityId: string, callback: (msgs: any[])
   });
 };
 
-export const sendGroupMessage = async (text: string, senderId: string, communityId: string, type: "TEXT" | "VOICE" | "POLL" = "TEXT", senderName: string = "Citizen") => {
+export const sendGroupMessage = async (firestore: Firestore, text: string, senderId: string, communityId: string, type: "TEXT" | "VOICE" | "POLL" = "TEXT", senderName: string = "Citizen") => {
   await addDoc(collection(firestore, "communities", communityId, "messages"), {
     senderId,
     senderName,

@@ -61,6 +61,12 @@ export default function CommunityChatroom() {
   );
   const { data: community, isLoading: commLoading } = useDoc(communityRef);
 
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
+
   const messagesQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "communities", communityId as string, "messages"), orderBy("createdAt", "asc")) : null,
     [firestore, communityId, user]
@@ -68,15 +74,15 @@ export default function CommunityChatroom() {
   const { data: messages } = useCollection(messagesQuery);
 
   useEffect(() => {
-    if (user) {
-      setUserOnline(user.uid);
-      const unsubTyping = listenTyping(communityId as string, (data) => {
+    if (user && firestore) {
+      setUserOnline(firestore, user.uid);
+      const unsubTyping = listenTyping(firestore, communityId as string, (data) => {
         if (data?.userId !== user.uid) setTypingStatus(data);
         else setTypingStatus(null);
       });
       return () => unsubTyping();
     }
-  }, [user, communityId]);
+  }, [user, communityId, firestore]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -98,7 +104,7 @@ export default function CommunityChatroom() {
       });
       await updateDoc(communityRef, { lastMessage: newMessage, lastMessageAt: serverTimestamp() });
       setNewMessage("");
-      setTyping(communityId as string, user.uid, false);
+      setTyping(firestore, communityId as string, user.uid, false);
     } catch (e) {
       toast({ variant: "destructive", title: "Dispatch Failed" });
     }
@@ -325,7 +331,7 @@ export default function CommunityChatroom() {
               value={newMessage}
               onChange={(e) => {
                 setNewMessage(e.target.value);
-                setTyping(communityId as string, user!.uid, e.target.value.length > 0, profile?.fullName || "Citizen");
+                if (user) setTyping(firestore, communityId as string, user.uid, e.target.value.length > 0, profile?.fullName || "Citizen");
               }}
               disabled={isRecording}
             />

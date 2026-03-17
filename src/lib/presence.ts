@@ -1,8 +1,7 @@
 
-import { doc, setDoc, onSnapshot, collection, query, where } from "firebase/firestore";
-import { firestore } from "@/firebase";
+import { doc, setDoc, onSnapshot, collection, query, where, type Firestore } from "firebase/firestore";
 
-export const setUserOnline = async (userId: string) => {
+export const setUserOnline = async (firestore: Firestore, userId: string) => {
   if (!userId) return;
   await setDoc(doc(firestore, "presence", userId), {
     status: "online",
@@ -10,7 +9,7 @@ export const setUserOnline = async (userId: string) => {
   }, { merge: true });
 };
 
-export const setTyping = async (chatId: string, userId: string, isTyping: boolean, userName: string = "Citizen") => {
+export const setTyping = async (firestore: Firestore, chatId: string, userId: string, isTyping: boolean, userName: string = "Citizen") => {
   if (!chatId || !userId) return;
   await setDoc(doc(firestore, "typing", `${chatId}_${userId}`), {
     chatId,
@@ -21,7 +20,7 @@ export const setTyping = async (chatId: string, userId: string, isTyping: boolea
   }, { merge: true });
 };
 
-export const listenTyping = (chatId: string, callback: (data: any) => void) => {
+export const listenTyping = (firestore: Firestore, chatId: string, callback: (data: any) => void) => {
   const q = query(collection(firestore, "typing"), where("chatId", "==", chatId));
   return onSnapshot(q, (snapshot) => {
     const typingDoc = snapshot.docs.find(d => d.data().isTyping);
@@ -29,7 +28,7 @@ export const listenTyping = (chatId: string, callback: (data: any) => void) => {
   });
 };
 
-export const listenOnlineUsers = (callback: (users: any[]) => void) => {
+export const listenOnlineUsers = (firestore: Firestore, callback: (users: any[]) => void) => {
   const q = query(collection(firestore, "presence"), where("status", "==", "online"));
   return onSnapshot(q, (snapshot) => {
     const users = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
