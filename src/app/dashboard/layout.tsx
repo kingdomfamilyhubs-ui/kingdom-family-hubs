@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -7,7 +6,7 @@ import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/s
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { Users, ChevronLeft, Loader2 } from "lucide-react";
+import { Users, ChevronLeft } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { doc } from "firebase/firestore";
 import { NotificationsPopover } from "@/components/notifications-popover";
@@ -24,7 +23,7 @@ export default function DashboardLayout({
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
-  const { isMobile, isTablet, isDesktop, isHydrated } = useResponsive();
+  const { isMobile, isTablet, isHydrated } = useResponsive();
 
   const profileRef = useMemoFirebase(() =>
     user ? doc(firestore, "profiles", user.uid) : null,

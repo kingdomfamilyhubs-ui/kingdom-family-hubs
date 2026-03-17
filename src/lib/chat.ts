@@ -10,7 +10,11 @@ import {
   type Firestore
 } from "firebase/firestore";
 
+/**
+ * Dispatches a direct message between two citizens.
+ */
 export const sendMessage = async (firestore: Firestore, text: string, senderId: string, receiverId: string, type: "TEXT" | "VOICE" | "POLL" = "TEXT") => {
+  if (!firestore || !senderId || !receiverId) return;
   const chatId = [senderId, receiverId].sort().join("_");
   const msgData = {
     senderId,
@@ -26,7 +30,11 @@ export const sendMessage = async (firestore: Firestore, text: string, senderId: 
   });
 };
 
+/**
+ * Listens to direct message signals.
+ */
 export const listenMessages = (firestore: Firestore, chatId: string, callback: (msgs: any[]) => void) => {
+  if (!firestore || !chatId) return () => {};
   const q = query(collection(firestore, "conversations", chatId, "messages"), orderBy("createdAt", "asc"));
   return onSnapshot(q, (snapshot) => {
     const msgs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -34,7 +42,11 @@ export const listenMessages = (firestore: Firestore, chatId: string, callback: (
   });
 };
 
+/**
+ * Listens to community-wide broadcast signals.
+ */
 export const listenGroupMessages = (firestore: Firestore, communityId: string, callback: (msgs: any[]) => void) => {
+  if (!firestore || !communityId) return () => {};
   const q = query(collection(firestore, "communities", communityId, "messages"), orderBy("createdAt", "asc"));
   return onSnapshot(q, (snapshot) => {
     const msgs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -42,7 +54,11 @@ export const listenGroupMessages = (firestore: Firestore, communityId: string, c
   });
 };
 
+/**
+ * Dispatches a message to a community sector.
+ */
 export const sendGroupMessage = async (firestore: Firestore, text: string, senderId: string, communityId: string, type: "TEXT" | "VOICE" | "POLL" = "TEXT", senderName: string = "Citizen") => {
+  if (!firestore || !communityId) return;
   await addDoc(collection(firestore, "communities", communityId, "messages"), {
     senderId,
     senderName,

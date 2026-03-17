@@ -131,7 +131,7 @@ export function DashboardSidebar() {
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
-    <Sidebar className="border-r border-white/5 bg-[#062411] text-white">
+    <Sidebar className="border-r border-white/5 bg-green-950 text-white">
       <SidebarHeader className="h-24 flex items-center px-6">
         <Link href="/dashboard" className="flex items-center gap-4 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
           <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">

@@ -8,14 +8,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Heart, 
-  ImageIcon, 
   Send, 
-  ShieldCheck, 
   Shield, 
-  X, 
   Loader2, 
   MessageCircle, 
-  Edit3, 
   Trash2,
   MoreVertical,
   Radio,
@@ -24,10 +20,8 @@ import {
   ArrowRight,
   Users,
   BookOpen,
-  Crown,
   Zap,
   Clock,
-  MessageSquare,
   Sparkles,
   Tv,
   Network,
@@ -36,7 +30,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
-import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { 
   collection, 
   doc, 
@@ -47,7 +41,6 @@ import {
   limit
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
-import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -310,7 +303,7 @@ export default function Dashboard() {
                     <Heart className="h-4 w-4 mr-2" /> Verify
                   </Button>
                   <Button variant="ghost" size="sm" className="rounded-full h-10 px-5 font-black text-[10px] uppercase bg-white/5 text-slate-400 hover:text-primary transition-all">
-                    <MessageSquare className="h-4 w-4 mr-2" /> Brief
+                    <MessageCircle className="h-4 w-4 mr-2" /> Brief
                   </Button>
                 </CardFooter>
               </Card>

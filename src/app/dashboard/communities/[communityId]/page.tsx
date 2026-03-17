@@ -11,19 +11,12 @@ import {
   ChevronLeft, 
   Phone, 
   Video, 
-  MoreVertical, 
-  Mic, 
-  MicOff, 
-  Plus, 
   BarChart2, 
   Loader2, 
-  Users, 
-  Shield,
-  Clock,
-  Radio,
+  Shield, 
+  Mic, 
   X,
   Play,
-  Pause,
   Info
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
@@ -31,7 +24,7 @@ import { doc, collection, query, orderBy, serverTimestamp, addDoc, updateDoc } f
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { setTyping, listenTyping, setUserOnline } from "@/lib/presence";
@@ -96,7 +89,7 @@ export default function CommunityChatroom() {
     try {
       await addDoc(collection(firestore, "communities", communityId as string, "messages"), {
         senderId: user.uid,
-        senderName: user.displayName || "Citizen",
+        senderName: profile?.fullName || user.displayName || "Citizen",
         text: newMessage,
         type: "TEXT",
         createdAt: serverTimestamp()
@@ -118,11 +111,9 @@ export default function CommunityChatroom() {
       mediaRecorder.current.ondataavailable = (e) => chunks.push(e.data);
       mediaRecorder.current.onstop = async () => {
         const blob = new Blob(chunks, { type: 'audio/webm' });
-        // In a real production app, we would upload this to Firebase Storage. 
-        // For this high-fidelity prototype, we simulate the recording meta-data.
         await addDoc(collection(firestore, "communities", communityId as string, "messages"), {
           senderId: user?.uid,
-          senderName: user?.displayName || "Citizen",
+          senderName: profile?.fullName || user?.displayName || "Citizen",
           type: "VOICE",
           text: `Voice note dispatch (${recordingTime}s)`,
           createdAt: serverTimestamp()
@@ -151,7 +142,7 @@ export default function CommunityChatroom() {
     try {
       await addDoc(collection(firestore, "communities", communityId as string, "messages"), {
         senderId: user?.uid,
-        senderName: user?.displayName || "Citizen",
+        senderName: profile?.fullName || user?.displayName || "Citizen",
         type: "POLL",
         poll: {
           question: pollForm.question,
