@@ -3,16 +3,19 @@ import { doc, setDoc, onSnapshot, collection, query, where } from "firebase/fire
 import { firestore } from "@/firebase";
 
 export const setUserOnline = async (userId: string) => {
+  if (!userId) return;
   await setDoc(doc(firestore, "presence", userId), {
     status: "online",
     lastSeen: new Date().toISOString()
   }, { merge: true });
 };
 
-export const setTyping = async (chatId: string, userId: string, isTyping: boolean) => {
+export const setTyping = async (chatId: string, userId: string, isTyping: boolean, userName: string = "Citizen") => {
+  if (!chatId || !userId) return;
   await setDoc(doc(firestore, "typing", `${chatId}_${userId}`), {
     chatId,
     userId,
+    userName,
     isTyping,
     updatedAt: new Date().toISOString()
   }, { merge: true });

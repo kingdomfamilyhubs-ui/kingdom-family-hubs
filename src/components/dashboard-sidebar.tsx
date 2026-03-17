@@ -23,8 +23,6 @@ import {
   Users,
   ChevronDown,
   LogOut,
-  Shield,
-  Briefcase
 } from "lucide-react";
 
 import {

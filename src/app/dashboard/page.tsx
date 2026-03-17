@@ -28,7 +28,6 @@ import {
   Crown,
   Zap,
   Clock,
-  Share2,
   MessageSquare
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -40,9 +39,7 @@ import {
   query, 
   orderBy, 
   serverTimestamp, 
-  arrayUnion, 
-  arrayRemove,
-  where
+  where 
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -50,8 +47,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -162,12 +157,8 @@ export default function CommunityFeed() {
   
   const [newPostContent, setNewPostContent] = useState("");
   const [attachedMedia, setAttachedMedia] = useState<{ url: string, type: 'IMAGE' | 'VIDEO' } | null>(null);
-  const [activeBriefingId, setActiveBriefingId] = useState<string | null>(null);
-  const [briefingText, setBriefingText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   
-  const [editingPostId, setEditingPostId] = useState<string | null>(null);
-  const [editingContent, setEditingContent] = useState("");
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -177,8 +168,6 @@ export default function CommunityFeed() {
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
-
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || checkIsAdmin(profile?.email, profile?.phoneNumber);
 
   const postsQuery = useMemoFirebase(() => 
     query(collection(firestore, "posts"), orderBy("createdAt", "desc")), 
@@ -228,13 +217,6 @@ export default function CommunityFeed() {
     setAttachedMedia(null);
     setIsSubmitting(false);
     toast({ title: "Signal Dispatched" });
-  };
-
-  const handleUpdatePost = () => {
-    if (!editingPostId) return;
-    updateDocumentNonBlocking(doc(firestore, "posts", editingPostId), { content: editingContent });
-    setEditingPostId(null);
-    toast({ title: "Intelligence Updated" });
   };
 
   const handleDeletePost = () => {

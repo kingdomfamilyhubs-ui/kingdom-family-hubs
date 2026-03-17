@@ -150,7 +150,7 @@ export default function CommunitiesDiscovery() {
             <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg overflow-y-auto max-h-[90vh]">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-black uppercase italic">New Community Signal</DialogTitle>
-                <DialogDescription className="text-slate-400">Establish a new coordinate for fellowship and coordination.</DialogDescription>
+                <DialogDescription className="text-slate-400 font-medium pt-2">Establish a new coordinate for fellowship and coordination.</DialogDescription>
               </DialogHeader>
               <form onSubmit={handleCreate} className="space-y-6 pt-6">
                 <div className="space-y-2">

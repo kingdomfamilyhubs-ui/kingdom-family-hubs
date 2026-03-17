@@ -325,7 +325,7 @@ export default function CommunityChatroom() {
               value={newMessage}
               onChange={(e) => {
                 setNewMessage(e.target.value);
-                setTyping(communityId as string, user.uid, e.target.value.length > 0);
+                setTyping(communityId as string, user!.uid, e.target.value.length > 0, profile?.fullName || "Citizen");
               }}
               disabled={isRecording}
             />
