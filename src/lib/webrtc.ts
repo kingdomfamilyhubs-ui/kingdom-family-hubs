@@ -24,13 +24,13 @@ export const startLocalStream = async (video: boolean = true, audio: boolean = t
 };
 
 export const createPeerConnection = (onTrack: (stream: MediaStream) => void) => {
+  if (!localStream) throw new Error("Local stream not initialized");
+  
   peerConnection = new RTCPeerConnection(servers);
 
-  if (localStream) {
-    localStream.getTracks().forEach((track) => {
-      peerConnection?.addTrack(track, localStream!);
-    });
-  }
+  localStream.getTracks().forEach((track) => {
+    peerConnection?.addTrack(track, localStream!);
+  });
 
   peerConnection.ontrack = (event) => {
     onTrack(event.streams[0]);
