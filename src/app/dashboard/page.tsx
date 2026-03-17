@@ -9,8 +9,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Heart, 
-  MessageSquare, 
-  Share2, 
   ImageIcon, 
   Send, 
   ShieldCheck, 
@@ -29,7 +27,9 @@ import {
   BookOpen,
   Crown,
   Zap,
-  Clock
+  Clock,
+  Share2,
+  MessageSquare
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -193,19 +193,7 @@ export default function CommunityFeed() {
     const isVideo = file.type.startsWith('video/');
     const isImage = file.type.startsWith('image/');
 
-    if (!isVideo && !isImage) {
-      toast({ variant: "destructive", title: "Format Error", description: "Only images and videos are supported." });
-      return;
-    }
-
-    if (file.size > 800000) {
-      toast({ 
-        variant: "destructive", 
-        title: "Signal Overload", 
-        description: "Media exceeds tactical limit (800KB). Please compress for secure dispatch." 
-      });
-      return;
-    }
+    if (!isVideo && !isImage) return;
 
     const reader = new FileReader();
     reader.onload = (event) => {
@@ -222,17 +210,13 @@ export default function CommunityFeed() {
     if (!user) return;
 
     setIsSubmitting(true);
-    const authorName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
-    const authorPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
-    
     const postData = {
       userId: user.uid,
-      author: authorName,
-      role: profile?.roleId || (isAdmin ? "High Command" : "Citizen"),
-      avatar: authorPhoto,
+      author: profile?.fullName || user?.displayName || "Citizen",
+      role: profile?.roleId || "Member",
+      avatar: profile?.photoURL || user?.photoURL || "",
       content: newPostContent,
       createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
       mediaUrl: attachedMedia?.type === 'IMAGE' ? attachedMedia.url : null,
       videoUrl: attachedMedia?.type === 'VIDEO' ? attachedMedia.url : null,
       verifiedBy: [],
@@ -240,24 +224,17 @@ export default function CommunityFeed() {
     };
 
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
-    
     setNewPostContent("");
     setAttachedMedia(null);
     setIsSubmitting(false);
-    toast({ title: "Intelligence Dispatched" });
+    toast({ title: "Signal Dispatched" });
   };
 
   const handleUpdatePost = () => {
-    if (!editingPostId || !editingContent.trim()) return;
-    const postRef = doc(firestore, "posts", editingPostId);
-    
-    updateDocumentNonBlocking(postRef, {
-      content: editingContent,
-      updatedAt: serverTimestamp()
-    });
-
+    if (!editingPostId) return;
+    updateDocumentNonBlocking(doc(firestore, "posts", editingPostId), { content: editingContent });
     setEditingPostId(null);
-    toast({ title: "Intelligence Corrected" });
+    toast({ title: "Intelligence Updated" });
   };
 
   const handleDeletePost = () => {
@@ -267,39 +244,8 @@ export default function CommunityFeed() {
     toast({ title: "Signal Terminated" });
   };
 
-  const handleVerifyPost = (postId: string, verifiedBy: string[]) => {
-    if (!user) return;
-    const isVerified = (verifiedBy || []).includes(user.uid);
-    const postRef = doc(firestore, "posts", postId);
-    
-    updateDocumentNonBlocking(postRef, {
-      verifiedBy: isVerified ? arrayRemove(user.uid) : arrayUnion(user.uid)
-    });
-
-    toast({ title: isVerified ? "Signal Rescinded" : "Intel Verified" });
-  };
-
-  const handleAddBriefing = (postId: string) => {
-    if (!user || !briefingText.trim()) return;
-    const postRef = doc(firestore, "posts", postId);
-    const authorName = profile?.fullName || user?.displayName || "Citizen";
-
-    updateDocumentNonBlocking(postRef, {
-      briefs: arrayUnion({
-        userId: user.uid,
-        author: authorName,
-        text: briefingText,
-        createdAt: new Date().toISOString()
-      })
-    });
-
-    setBriefingText("");
-    setActiveBriefingId(null);
-    toast({ title: "Briefing Added" });
-  };
-
-  const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
-  const currentPhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
+  const currentDisplayName = profile?.fullName || user?.displayName || "Citizen";
+  const currentPhoto = profile?.photoURL || user?.photoURL || "";
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
@@ -309,28 +255,13 @@ export default function CommunityFeed() {
           Global Mission Grid
         </div>
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-3xl" : "text-4xl")}>Citizen Feed</h2>
-        <p className="text-muted-foreground font-medium text-xs">Access global intelligence and institutional multi-media updates.</p>
       </header>
 
-      {/* MISSION READINESS CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-2 mb-10">
-        <Card 
-          className="rounded-[2.5rem] border-none bg-white shadow-2xl hover:scale-[1.02] transition-all cursor-pointer group overflow-hidden relative border border-slate-100 min-h-[180px] flex flex-col justify-end p-8"
-          onClick={() => router.push('/dashboard/academy')}
-        >
-          <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-            <BookOpen className="h-32 w-32" />
-          </div>
-          <div className="absolute top-8 left-8">
-            <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-500 shadow-lg">
-              <BookOpen className="h-7 w-7" />
-            </div>
-          </div>
+        <Card className="rounded-[2.5rem] border-none bg-white shadow-2xl hover:scale-[1.02] transition-all cursor-pointer group overflow-hidden relative border border-slate-100 min-h-[180px] flex flex-col justify-end p-8" onClick={() => router.push('/dashboard/academy')}>
+          <div className="absolute top-0 right-0 p-8 opacity-5"><BookOpen className="h-32 w-32" /></div>
           <div className="space-y-2 relative z-10 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap min-w-0">
-              <h4 className={cn("font-black uppercase italic text-slate-900 leading-none truncate", isMobile ? "text-xl" : "text-2xl")}>Bible Institute</h4>
-              <Badge className="bg-primary text-white text-[7px] font-black uppercase border-none px-2 shrink-0">OFFICIAL</Badge>
-            </div>
+            <h4 className={cn("font-black uppercase italic text-slate-900 leading-none truncate", isMobile ? "text-xl" : "text-2xl")}>Bible Institute</h4>
             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest leading-none truncate">Protocols & Equipment</p>
             <div className="pt-4 flex items-center gap-2 text-primary font-black uppercase text-[9px]">
               Access Institute <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
@@ -338,23 +269,10 @@ export default function CommunityFeed() {
           </div>
         </Card>
 
-        <Card 
-          className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl hover:scale-[1.02] transition-all cursor-pointer group overflow-hidden relative min-h-[180px] flex flex-col justify-end p-8"
-          onClick={() => router.push('/dashboard/mentorship')}
-        >
-          <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-            <Crown className="h-32 w-32 text-primary" />
-          </div>
-          <div className="absolute top-8 left-8">
-            <div className="h-14 w-14 rounded-2xl bg-primary/20 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-500 shadow-lg">
-              <Crown className="h-7 w-7" />
-            </div>
-          </div>
+        <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl hover:scale-[1.02] transition-all cursor-pointer group overflow-hidden relative min-h-[180px] flex flex-col justify-end p-8" onClick={() => router.push('/dashboard/mentorship')}>
+          <div className="absolute top-0 right-0 p-8 opacity-5"><Crown className="h-32 w-32 text-primary" /></div>
           <div className="space-y-2 relative z-10 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap min-w-0">
-              <h4 className={cn("font-black uppercase italic text-white leading-none truncate", isMobile ? "text-xl" : "text-2xl")}>Mantle Alignment</h4>
-              <Badge className="bg-primary text-white text-[7px] font-black uppercase border-none px-2 shrink-0">FIVE-FOLD</Badge>
-            </div>
+            <h4 className={cn("font-black uppercase italic text-white leading-none truncate", isMobile ? "text-xl" : "text-2xl")}>Mantle Alignment</h4>
             <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest leading-none truncate">Mentorship & Oversight</p>
             <div className="pt-4 flex items-center gap-2 text-primary font-black uppercase text-[9px]">
               Synchronize Mantle <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
@@ -365,51 +283,23 @@ export default function CommunityFeed() {
 
       <LiveHubSignals />
 
-      {/* DISPATCH TERMINAL */}
-      <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl relative mx-2 mb-10">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
-          <Shield className="h-48 w-48" />
-        </div>
-        <CardContent className="p-6 md:p-8 relative z-10">
+      <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl mx-2 mb-10 overflow-hidden">
+        <CardContent className="p-6 md:p-8">
           <div className="flex gap-4">
-            <Avatar className="h-12 w-12 ring-2 ring-primary/20 shrink-0">
-              <AvatarImage src={currentPhoto} className="object-cover" />
-              <AvatarFallback className="bg-primary">{currentDisplayName[0]?.toUpperCase()}</AvatarFallback>
-            </Avatar>
+            <Avatar className="h-12 w-12 shrink-0"><AvatarImage src={currentPhoto} /><AvatarFallback>{currentDisplayName[0]}</AvatarFallback></Avatar>
             <div className="flex-1 space-y-4 min-w-0">
               <Textarea 
-                placeholder="Dispatch tactical report (Max 800KB)..." 
-                className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-0 text-base placeholder:text-slate-500 text-white rounded-2xl p-4"
+                placeholder="Dispatch tactical report..." 
+                className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-0 text-base text-white rounded-2xl p-4"
                 value={newPostContent}
                 onChange={(e) => setNewPostContent(e.target.value)}
               />
-              
-              {attachedMedia && (
-                <div className="relative rounded-2xl overflow-hidden border border-white/10 aspect-video bg-black/20">
-                  {attachedMedia.type === 'IMAGE' ? (
-                    <img src={attachedMedia.url} className="w-full h-full object-cover" alt="Preview" />
-                  ) : (
-                    <video src={attachedMedia.url} className="w-full h-full object-cover" controls />
-                  )}
-                  <button onClick={() => setAttachedMedia(null)} className="absolute top-3 right-3 p-1.5 bg-black/60 rounded-full z-20">
-                    <X className="h-3.5 w-3.5 text-white" />
-                  </button>
-                </div>
-              )}
-
-              <div className="flex justify-between items-center pt-4 border-t border-white/10 gap-2">
+              <div className="flex justify-between items-center pt-4 border-t border-white/10">
                 <input type="file" ref={fileInputRef} onChange={handleFileAttach} className="hidden" accept="image/*,video/*" />
-                <div className="flex gap-2 min-w-0">
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="text-slate-400 hover:text-white rounded-full px-4 font-bold uppercase text-[9px] truncate"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <ImageIcon className="h-3.5 w-3.5 mr-2 shrink-0" /> <span className="hidden sm:inline">Attach Media</span>
-                  </Button>
-                </div>
-                <Button onClick={submitPost} disabled={isSubmitting || (!newPostContent.trim() && !attachedMedia)} className="bg-white text-black px-6 sm:px-8 rounded-full font-black uppercase text-[10px] h-12 shadow-xl shadow-white/5 shrink-0">
+                <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white rounded-full px-4 font-bold uppercase text-[9px]" onClick={() => fileInputRef.current?.click()}>
+                  <ImageIcon className="h-3.5 w-3.5 mr-2" /> Media
+                </Button>
+                <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-8 rounded-full font-black uppercase text-[10px] h-12 shadow-xl shadow-white/5">
                   {isSubmitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><Send className="h-3.5 w-3.5 mr-2" /> Dispatch</>}
                 </Button>
               </div>
@@ -420,180 +310,56 @@ export default function CommunityFeed() {
 
       <div className="space-y-8 px-2">
         {postsLoading ? (
-          <div className="flex flex-col items-center justify-center py-20">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-[10px] font-black uppercase text-slate-500 mt-4">Scanning Grid...</p>
-          </div>
-        ) : (posts || []).map((post) => {
-          const isVerified = (post.verifiedBy || []).includes(user?.uid);
-          const isOwner = user?.uid === post.userId;
-          const canManage = isOwner || isAdmin;
-
-          return (
-            <Card key={post.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl group transition-all">
-              <CardHeader className="flex flex-row items-center gap-4 p-6 sm:p-8 pb-2">
-                <Avatar className="h-12 w-12 ring-2 ring-white/10 shrink-0 shadow-lg">
-                  <AvatarImage src={post.avatar} className="object-cover" />
-                  <AvatarFallback className="bg-primary">{post.author?.[0] || '?'}</AvatarFallback>
-                </Avatar>
-                <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap min-w-0">
-                    <span className="font-black text-lg sm:text-xl uppercase italic truncate max-w-[180px] leading-none">{post.author}</span>
-                    <Badge className="text-[8px] font-black uppercase tracking-widest bg-primary text-white border-none px-2 py-0.5 shrink-0">{post.role}</Badge>
-                  </div>
-                  <div className="flex items-center gap-2 mt-1 text-slate-500 font-black text-[9px] uppercase">
-                    <Clock className="h-3 w-3 shrink-0" />
-                    {formatSignalDate(post.createdAt)}
-                  </div>
+          <div className="flex flex-col items-center justify-center py-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
+        ) : (posts || []).map((post) => (
+          <Card key={post.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl group">
+            <CardHeader className="flex flex-row items-center gap-4 p-6 sm:p-8 pb-2">
+              <Avatar className="h-12 w-12 ring-2 ring-white/10 shrink-0"><AvatarImage src={post.avatar} /><AvatarFallback>{post.author?.[0]}</AvatarFallback></Avatar>
+              <div className="flex flex-col min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap min-w-0">
+                  <span className="font-black text-lg uppercase italic truncate max-w-[180px]">{post.author}</span>
+                  <Badge className="text-[8px] font-black uppercase bg-primary text-white border-none px-2 py-0.5 shrink-0">{post.role}</Badge>
                 </div>
-                
-                {canManage && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="text-slate-500 hover:text-white rounded-full h-10 w-10 shrink-0">
-                        <MoreVertical className="h-5 w-5" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56 bg-[#0b0e14] border-white/10 text-white rounded-2xl p-2 shadow-2xl">
-                      {isOwner && (
-                        <DropdownMenuItem onClick={() => { setEditingPostId(post.id); setEditingContent(post.content); }} className="focus:bg-white/10 cursor-pointer rounded-xl h-11 font-bold text-xs gap-3">
-                          <Edit3 className="h-4 w-4 text-primary" /> Edit Report
-                        </DropdownMenuItem>
-                      )}
-                      <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-11 font-bold text-xs gap-3">
-                        <Trash2 className="h-4 w-4" /> Terminate Signal
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-              </CardHeader>
-
-              <CardContent className="px-6 sm:px-8 py-6">
-                {editingPostId === post.id ? (
-                  <div className="space-y-4 animate-in slide-in-from-top-2">
-                    <Textarea 
-                      className="bg-white/5 border-white/10 text-white rounded-2xl min-h-[120px] p-4 text-base"
-                      value={editingContent}
-                      onChange={(e) => setEditingContent(e.target.value)}
-                    />
-                    <div className="flex gap-2">
-                      <Button onClick={handleUpdatePost} className="bg-primary text-white text-[10px] h-10 px-6 rounded-full font-black uppercase">Sync Changes</Button>
-                      <Button onClick={() => setEditingPostId(null)} variant="ghost" className="text-[10px] h-10 px-6 rounded-full text-slate-400 font-black uppercase">Cancel</Button>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-base md:text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium break-words italic">
-                    "{post.content}"
-                  </p>
-                )}
-
-                {post.mediaUrl && (
-                  <div className="mt-8 rounded-3xl overflow-hidden border border-white/5 relative bg-black/20 shadow-inner">
-                    <img src={post.mediaUrl} alt="Report content" className="w-full object-cover max-h-[600px]" />
-                  </div>
-                )}
-
-                {post.videoUrl && (
-                  <div className="mt-8 rounded-3xl overflow-hidden border border-white/5 relative bg-black/20 aspect-video shadow-inner">
-                    <video src={post.videoUrl} className="w-full h-full object-cover" controls />
-                  </div>
-                )}
-
-                {(post.briefs || []).length > 0 && (
-                  <div className="mt-8 space-y-4 pt-8 border-t border-white/5">
-                    <div className="flex items-center gap-2 text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">
-                      <MessageCircle className="h-3 w-3 text-primary" /> Official Briefings
-                    </div>
-                    {post.briefs.map((brief: any, bIdx: number) => (
-                      <div key={bIdx} className="bg-white/[0.03] p-5 rounded-2xl space-y-2 border border-white/5">
-                        <div className="flex justify-between items-center min-w-0 gap-4">
-                          <span className="text-[10px] font-black text-primary uppercase italic truncate">{brief.author}</span>
-                          <span className="text-[8px] text-slate-500 font-bold uppercase shrink-0">
-                            {formatSignalDate(brief.createdAt)}
-                          </span>
-                        </div>
-                        <p className="text-sm text-slate-400 font-medium leading-relaxed break-words">{brief.text}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-
-              <CardFooter className="px-6 sm:px-8 py-8 border-t border-white/5 flex flex-col gap-6 bg-white/[0.01]">
-                <div className="flex items-center justify-between w-full flex-wrap gap-4">
-                  <div className="flex items-center gap-3">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={() => handleVerifyPost(post.id, post.verifiedBy || [])}
-                      className={`rounded-full h-12 px-5 font-black text-[10px] uppercase shadow-lg transition-all ${isVerified ? 'bg-primary text-white' : 'bg-white/5 text-slate-400 hover:bg-white/10'}`}
-                    >
-                      <Heart className={`h-4 w-4 mr-2 shrink-0 ${isVerified ? 'fill-white' : ''}`} />
-                      {(post.verifiedBy || []).length} Verify
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={() => setActiveBriefingId(activeBriefingId === post.id ? null : post.id)}
-                      className={`rounded-full h-12 px-5 font-black text-[10px] uppercase shadow-lg transition-all ${activeBriefingId === post.id ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5'}`}
-                    >
-                      <MessageSquare className="h-4 w-4 mr-2 shrink-0" />
-                      {(post.briefs || []).length} Brief
-                    </Button>
-                  </div>
-                  
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="text-slate-400 hover:text-white rounded-full h-12 w-12 bg-white/5 shrink-0">
-                        <Share2 className="h-5 w-5" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-64 rounded-2xl bg-[#0b0e14] text-white border-white/10 p-2 shadow-2xl">
-                      <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-500 px-3 py-3 tracking-widest">Broadcast Intel</DropdownMenuLabel>
-                      <DropdownMenuItem onClick={() => router.push('/dashboard/communications')} className="rounded-xl h-12 font-bold text-xs gap-3 focus:bg-white/10 cursor-pointer">
-                        <Send className="h-4 w-4 text-primary" /> Send to Grid Inbox
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator className="bg-white/5 mx-2" />
-                      <DropdownMenuItem onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(post.content + '\n\nShared via Kingdom Hub')}`, '_blank')} className="rounded-xl h-12 font-bold text-xs gap-3 focus:bg-white/10 cursor-pointer">
-                        <MessageCircle className="h-4 w-4 text-emerald-500" /> Dispatch to WhatsApp
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                <div className="flex items-center gap-2 mt-1 text-slate-500 font-black text-[9px] uppercase">
+                  <Clock className="h-3 w-3" /> {formatSignalDate(post.createdAt)}
                 </div>
-
-                {activeBriefingId === post.id && (
-                  <div className="w-full flex gap-3 animate-in slide-in-from-top-2">
-                    <Input 
-                      placeholder="Add briefing signal..." 
-                      className="h-14 rounded-2xl bg-white/5 border-none text-white text-sm px-6"
-                      value={briefingText}
-                      onChange={(e) => setBriefingText(e.target.value)}
-                    />
-                    <Button size="icon" className="h-14 w-14 rounded-2xl bg-primary shadow-xl shrink-0" onClick={() => handleAddBriefing(post.id)}>
-                      <Send className="h-5 w-5" />
-                    </Button>
-                  </div>
-                )}
-              </CardFooter>
-            </Card>
-          );
-        })}
+              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="text-slate-500 hover:text-white rounded-full"><MoreVertical className="h-5 w-5" /></Button></DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 bg-[#0b0e14] text-white border-white/10 rounded-2xl p-2">
+                  <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-11 font-bold text-xs gap-3">
+                    <Trash2 className="h-4 w-4" /> Terminate Signal
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </CardHeader>
+            <CardContent className="px-6 sm:px-8 py-6">
+              <p className="text-base md:text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium break-words italic">"{post.content}"</p>
+              {post.mediaUrl && <img src={post.mediaUrl} alt="Intel" className="mt-8 rounded-3xl w-full object-cover shadow-inner" />}
+            </CardContent>
+            <CardFooter className="px-6 sm:px-8 py-8 border-t border-white/5 flex gap-4">
+              <Button variant="ghost" size="sm" className="rounded-full h-12 px-5 font-black text-[10px] uppercase bg-white/5 text-slate-400 hover:text-white">
+                <Heart className="h-4 w-4 mr-2" /> Verify
+              </Button>
+              <Button variant="ghost" size="sm" className="rounded-full h-12 px-5 font-black text-[10px] uppercase bg-white/5 text-slate-400 hover:text-white">
+                <MessageSquare className="h-4 w-4 mr-2" /> Brief
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
       </div>
 
-      <AlertDialog open={!!postToDelete} onOpenChange={(open) => !open && setPostToDelete(null)}>
-        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 max-w-lg">
+      <AlertDialog open={!!postToDelete} onOpenChange={() => setPostToDelete(null)}>
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
           <AlertDialogHeader>
-            <div className="h-16 w-16 rounded-[1.5rem] bg-red-500/10 flex items-center justify-center text-red-500 mb-4 mx-auto md:mx-0">
-              <Trash2 className="h-8 w-8" />
-            </div>
-            <AlertDialogTitle className="text-3xl font-black uppercase italic leading-none">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogTitle className="text-3xl font-black uppercase italic">Terminate Signal?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-base font-medium italic pt-2">
-              "This will permanently remove this intelligence report from the global grid. This action is definitive and cannot be rescinded."
+              "This action is definitive and cannot be rescinded."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-6">
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-14 px-8 text-slate-400 hover:bg-white/10 hover:text-white font-black uppercase text-[10px]">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-14 px-10 font-black uppercase text-[10px] shadow-xl">Terminate Protocol</AlertDialogAction>
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-14 px-8 text-slate-400 font-black uppercase text-[10px]">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-14 px-10 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

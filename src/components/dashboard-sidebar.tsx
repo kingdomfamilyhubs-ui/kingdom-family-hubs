@@ -23,7 +23,8 @@ import {
   Users,
   ChevronDown,
   LogOut,
-  Shield
+  Shield,
+  Briefcase
 } from "lucide-react";
 
 import {
@@ -81,10 +82,6 @@ export function DashboardSidebar() {
     router.push("/");
   };
 
-  const handleNavClick = () => {
-    setOpenMobile(false);
-  };
-
   const menu = [
     {
       title: "Main",
@@ -139,11 +136,7 @@ export function DashboardSidebar() {
   return (
     <Sidebar className="border-r border-white/5 bg-[#062411] text-white">
       <SidebarHeader className="h-24 flex items-center px-6">
-        <Link 
-          href="/dashboard" 
-          className="flex items-center gap-4 transition-all duration-300 hover:opacity-80"
-          onClick={handleNavClick}
-        >
+        <Link href="/dashboard" className="flex items-center gap-4 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
           <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
             <Users className="h-5 w-5" />
           </div>
@@ -174,7 +167,7 @@ export function DashboardSidebar() {
                           <SidebarMenuButton
                             asChild
                             isActive={pathname === item.href}
-                            className="h-11 rounded-xl px-4 hover:bg-green-800 text-white transition-all data-[active=true]:bg-primary data-[active=true]:text-white group"
+                            className="h-11 rounded-xl px-4 hover:bg-green-800 text-white transition-all data-[active=true]:bg-primary group"
                           >
                             {item.external ? (
                               <a href={item.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3">
@@ -182,7 +175,7 @@ export function DashboardSidebar() {
                                 <span className="font-bold text-sm tracking-tight">{item.name}</span>
                               </a>
                             ) : (
-                              <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
+                              <Link href={item.href} className="flex items-center gap-3" onClick={() => setOpenMobile(false)}>
                                 <item.icon className="h-4 w-4 opacity-50 group-hover:opacity-100" />
                                 <span className="font-bold text-sm tracking-tight">{item.name}</span>
                               </Link>
@@ -209,11 +202,7 @@ export function DashboardSidebar() {
             <span className="text-sm font-black text-white truncate uppercase tracking-tight leading-none">{displayName}</span>
             <span className="text-[9px] font-bold text-gray-400 truncate uppercase mt-1 tracking-widest">{profile?.roleId || (isAdmin ? "High Command" : "Member")}</span>
           </div>
-          <button 
-            onClick={handleLogout} 
-            className="p-2 hover:bg-white/5 rounded-xl transition-colors text-white/20 hover:text-red-500"
-            title="Terminate Session"
-          >
+          <button onClick={handleLogout} className="p-2 hover:bg-white/5 rounded-xl transition-colors text-white/20 hover:text-red-500">
             <LogOut className="h-4 w-4" />
           </button>
         </div>

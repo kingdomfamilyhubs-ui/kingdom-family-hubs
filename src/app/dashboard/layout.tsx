@@ -53,7 +53,7 @@ export default function DashboardLayout({
 
   if (!user) return null;
 
-  const displayName = profile?.username || profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen";
+  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen";
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
@@ -65,7 +65,6 @@ export default function DashboardLayout({
           "flex flex-col w-full bg-white md:rounded-[2.5rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[94vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5 mx-auto",
           isMobile ? "max-w-full" : isTablet ? "max-w-3xl" : "max-w-6xl"
         )}>
-          {/* Global Signal Listeners - WhatsApp Style Incoming Call Prompt */}
           <IncomingCallOverlay />
           
           <header className="flex h-20 items-center justify-between px-6 bg-white/90 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
@@ -101,7 +100,6 @@ export default function DashboardLayout({
             </div>
           </main>
 
-          {/* LOAD MOBILE UI: Bottom Navigation only on smaller viewports */}
           {(isMobile || isTablet) && (
             <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-white">
               <BottomNav />
