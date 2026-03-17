@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
@@ -21,9 +20,7 @@ import {
   Zap,
   Lock,
   KeyRound,
-  Loader2,
-  Eye,
-  EyeOff
+  Loader2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc } from "@/firebase";
@@ -38,8 +35,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogDescription,
-  DialogFooter
+  DialogDescription
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -236,12 +232,12 @@ export default function ProfilePage() {
               <Shield className="h-[400px] w-[400px]" />
             </div>
             
-            <CardHeader className="p-8 pb-4 border-b border-white/5 relative z-10 flex flex-row justify-between items-start">
-              <div className="space-y-1">
+            <CardHeader className="p-8 pb-4 border-b border-white/5 relative z-10 flex flex-row justify-between items-start gap-4">
+              <div className="space-y-1 min-w-0 flex-1">
                 <span className="text-[8px] font-black tracking-[0.4em] text-primary uppercase">Identity Card</span>
-                <CardTitle className="text-lg font-black uppercase italic leading-none text-white">Kingdom Hub</CardTitle>
+                <CardTitle className="text-lg font-black uppercase italic leading-none text-white truncate">Kingdom Hub</CardTitle>
               </div>
-              <div className="flex flex-col items-end">
+              <div className="flex flex-col items-end shrink-0">
                  <Badge className={`${isVerified ? 'bg-emerald-500/20 text-emerald-500 border-emerald-500/20' : 'bg-yellow-500/20 text-yellow-500 border-yellow-500/20'} font-black text-[7px] px-2 py-0.5 uppercase tracking-widest mb-1 flex items-center gap-1`}>
                    {isVerified ? <BadgeCheck className="h-2 w-2" /> : <Zap className="h-2 w-2" />} 
                    {isVerified ? 'Verified' : 'Active'}
@@ -252,7 +248,7 @@ export default function ProfilePage() {
 
             <CardContent className="p-8 space-y-8 relative z-10">
               <div className="flex flex-col items-center text-center space-y-6">
-                <div className="relative cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                <div className="relative cursor-pointer shrink-0" onClick={() => fileInputRef.current?.click()}>
                   <Avatar className="h-32 w-32 rounded-3xl ring-4 ring-white/5 shadow-2xl overflow-hidden">
                     <AvatarImage src={profilePhoto} className="object-cover" />
                     <AvatarFallback className="bg-primary text-white text-3xl font-black">{displayName[0]}</AvatarFallback>
@@ -264,7 +260,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="space-y-2 w-full px-2">
-                  <h3 className="text-2xl font-black uppercase italic text-white leading-[1.1] break-all id-text-wrap">
+                  <h3 className="text-2xl font-black uppercase italic text-white leading-[1.1] break-words id-text-wrap">
                     {displayName}
                   </h3>
                   <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">{tribeData.label} Tribe</p>
@@ -282,12 +278,12 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="pt-6 border-t border-white/5 w-full flex flex-col items-center gap-4">
-                  <div className="p-4 bg-white rounded-3xl shadow-inner">
+                  <div className="p-4 bg-white rounded-3xl shadow-inner shrink-0">
                     <QrCode className="h-20 w-20 text-black" strokeWidth={1.5} />
                   </div>
-                  <div className="flex items-center gap-2 text-[8px] font-black text-slate-500 uppercase tracking-widest animate-pulse">
-                    <ScanLine className="h-2.5 w-2.5 text-primary" />
-                    Encrypted Signal ID: {citizenId}
+                  <div className="flex items-center gap-2 text-[8px] font-black text-slate-500 uppercase tracking-widest animate-pulse max-w-full">
+                    <ScanLine className="h-2.5 w-2.5 text-primary shrink-0" />
+                    <span className="truncate">Encrypted Signal ID: {citizenId}</span>
                   </div>
                 </div>
               </div>
@@ -300,11 +296,11 @@ export default function ProfilePage() {
           <div className="space-y-2">
             <Dialog open={isEditing} onOpenChange={setIsEditing}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="w-full justify-start h-14 rounded-2xl font-bold text-xs bg-slate-50 border-none group">
-                  <Edit3 className="h-4 w-4 mr-3 text-primary transition-transform group-hover:rotate-12" /> Update Dossier
+                <Button variant="outline" className="w-full justify-start h-14 rounded-2xl font-bold text-xs bg-slate-50 border-none group px-6">
+                  <Edit3 className="h-4 w-4 mr-3 text-primary transition-transform group-hover:rotate-12 shrink-0" /> <span className="truncate">Update Dossier</span>
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-[90vw] max-h-[90vh] overflow-y-auto">
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-black uppercase italic">Update Coordinates</DialogTitle>
                 </DialogHeader>
@@ -319,7 +315,7 @@ export default function ProfilePage() {
                       <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
                         <SelectValue placeholder="Select Tribe" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                         {TRIBES.map(t => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}
                       </SelectContent>
                     </Select>
@@ -333,7 +329,7 @@ export default function ProfilePage() {
                       placeholder="Share giftings, ministry focus..."
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label className="uppercase text-[10px] font-black text-slate-500">Street</Label>
                       <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={editForm.street} onChange={(e) => setEditForm({...editForm, street: e.target.value})} />
@@ -353,8 +349,8 @@ export default function ProfilePage() {
             {isPasswordUser && (
               <Dialog open={isChangingPassword} onOpenChange={setIsChangingPassword}>
                 <DialogTrigger asChild>
-                  <Button variant="outline" className="w-full justify-start h-14 rounded-2xl font-bold text-xs bg-slate-50 border-none group">
-                    <KeyRound className="h-4 w-4 mr-3 text-primary transition-transform group-hover:rotate-12" /> Security Credentials
+                  <Button variant="outline" className="w-full justify-start h-14 rounded-2xl font-bold text-xs bg-slate-50 border-none group px-6">
+                    <KeyRound className="h-4 w-4 mr-3 text-primary transition-transform group-hover:rotate-12 shrink-0" /> <span className="truncate">Security Credentials</span>
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
@@ -387,8 +383,8 @@ export default function ProfilePage() {
               </Dialog>
             )}
 
-            <Button variant="ghost" onClick={handleLogout} className="w-full justify-start h-14 rounded-2xl text-red-600 font-bold text-xs group">
-              <LogOut className="h-4 w-4 mr-3 transition-transform group-hover:translate-x-1" /> Terminate Signal Link
+            <Button variant="ghost" onClick={handleLogout} className="w-full justify-start h-14 rounded-2xl text-red-600 font-bold text-xs group px-6">
+              <LogOut className="h-4 w-4 mr-3 transition-transform group-hover:translate-x-1 shrink-0" /> <span className="truncate">Terminate Signal Link</span>
             </Button>
           </div>
         </Card>

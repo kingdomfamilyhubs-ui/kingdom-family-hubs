@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -106,13 +105,13 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
         </svg>
       </div>
       
-      <div className="absolute top-10 left-10 z-10 space-y-2">
+      <div className="absolute top-6 left-6 md:top-10 md:left-10 z-10 space-y-2 max-w-[200px] md:max-w-none">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
           <Globe className="h-4 w-4 animate-pulse" />
           Live Global Grid
         </div>
-        <h3 className="text-white text-3xl font-black uppercase italic leading-none">Tactical Mapping</h3>
-        <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest">Select a Sector for Internal Mission Path</p>
+        <h3 className="text-white text-2xl md:text-3xl font-black uppercase italic leading-none">Tactical Mapping</h3>
+        <p className="text-slate-500 text-[8px] md:text-[10px] font-black uppercase tracking-widest">Select a Sector for Internal Mission Path</p>
       </div>
 
       <div className="relative w-full h-full">
@@ -128,7 +127,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
             >
               <div className="relative flex items-center justify-center cursor-pointer">
                 <div className={`h-6 w-6 bg-primary rounded-full animate-ping absolute ${isSelected ? 'opacity-60 scale-150' : 'opacity-20'}`} />
-                <div className={`h-4 w-4 rounded-full relative z-10 border-2 border-white shadow-[0_0_15px_rgba(30,108,49,0.8)] transition-all ${isSelected ? 'bg-white' : 'bg-primary'} ${hub.isLive ? 'shadow-[0_0_20px_#ef4444]' : ''}`} />
+                <div className={`h-4 w-4 rounded-full relative z-10 border-2 border-white shadow-[0_0_15px_rgba(30,108,49,0.8)] transition-all ${isSelected ? 'bg-white' : 'bg-primary'} ${hub.isLive ? 'shadow-[0_0_20px_##ef4444]' : ''}`} />
               </div>
             </div>
           );
@@ -136,13 +135,13 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
       </div>
 
       {selectedHub && (
-        <div className="absolute bottom-10 left-6 right-6 md:left-auto md:right-10 md:w-[400px] z-30 animate-in slide-in-from-bottom-10 duration-500">
+        <div className="absolute bottom-6 left-4 right-4 md:bottom-10 md:left-auto md:right-10 md:w-[400px] z-30 animate-in slide-in-from-bottom-10 duration-500">
           <Card className="rounded-[2.5rem] bg-white text-black shadow-2xl border-none overflow-hidden">
             <CardHeader className="p-6 pb-2 relative">
               <button onClick={() => setSelectedHub(null)} className="absolute top-4 right-4 p-2 bg-slate-100 rounded-full hover:bg-slate-200 transition-colors">
                 <Plus className="h-4 w-4 rotate-45" />
               </button>
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black uppercase">{selectedHub.status}</Badge>
                 {selectedHub.isLive && (
                   <Badge className="bg-red-600 text-white border-none text-[8px] font-black uppercase animate-pulse">LIVE NOW</Badge>
@@ -175,7 +174,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
                     Internal Mission Path <Navigation2 className="ml-2 h-4 w-4" />
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
                   <DialogHeader>
                     <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] mb-2">
                       <Navigation className="h-4 w-4" />
@@ -189,7 +188,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
                   <div className="space-y-8 pt-6">
                     <div className="bg-white/5 border border-white/10 p-6 rounded-2xl space-y-4">
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center font-black text-[10px]">1</div>
+                        <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center font-black text-[10px] shrink-0">1</div>
                         <span className="text-[10px] font-black uppercase text-slate-500">Target Coordinates</span>
                       </div>
                       <p className="text-sm font-medium italic leading-relaxed pl-11 break-words">
@@ -198,7 +197,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
                     </div>
                     <div className="bg-white/5 border border-white/10 p-6 rounded-2xl space-y-4 opacity-50">
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center font-black text-[10px]">2</div>
+                        <div className="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center font-black text-[10px] shrink-0">2</div>
                         <span className="text-[10px] font-black uppercase text-slate-500">Contact Protocol</span>
                       </div>
                       <p className="text-sm font-medium italic leading-relaxed pl-11 break-words">
@@ -206,7 +205,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
                       </p>
                     </div>
                     <div className="flex items-center gap-2 text-emerald-500 bg-emerald-500/10 p-4 rounded-xl">
-                      <Signal className="h-4 w-4 animate-pulse" />
+                      <Signal className="h-4 w-4 animate-pulse shrink-0" />
                       <span className="text-[10px] font-black uppercase tracking-widest">Signal Verified • Destination Secure</span>
                     </div>
                   </div>
@@ -294,12 +293,12 @@ export default function HubDirectory() {
               <Globe className="h-4 w-4" />
               Global Grid
             </div>
-            <h2 className="text-5xl font-black italic uppercase leading-none text-slate-900 truncate">Hub Network</h2>
-            <p className="text-muted-foreground text-xs font-medium leading-relaxed truncate">Strategic neighborhood gatherings for local oversight.</p>
+            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900 truncate">Hub Network</h2>
+            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-xl">Strategic neighborhood gatherings for local oversight.</p>
           </div>
           
           <Tabs value={viewMode} onValueChange={setViewMode} className="w-full md:w-auto shrink-0">
-            <TabsList className="bg-slate-100 p-1 rounded-2xl h-12">
+            <TabsList className="bg-slate-100 p-1 rounded-2xl h-12 w-full grid grid-cols-2 md:w-auto md:flex">
               <TabsTrigger value="grid" className="rounded-xl font-black uppercase italic text-[9px] gap-2 px-4">
                 <LayoutGrid className="h-3.5 w-3.5" /> Sector Grid
               </TabsTrigger>
@@ -381,17 +380,17 @@ export default function HubDirectory() {
           <GlobalHubMap hubs={filteredHubs} />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 px-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-2">
           {filteredHubs.map((hub) => (
             <Card key={hub.id} className="border-none bg-[#0b0e14] text-white shadow-2xl rounded-[2rem] group overflow-hidden relative transition-all hover:scale-[1.01]">
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
                 <Shield className="h-64 w-64" />
               </div>
 
-              <CardHeader className="flex flex-row items-start justify-between p-8 pb-4 relative z-10">
+              <CardHeader className="flex flex-row items-start justify-between p-8 pb-4 relative z-10 gap-4">
                 <div className="space-y-2 min-w-0 flex-1">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none truncate pr-2">
+                  <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                    <CardTitle className="text-2xl font-black uppercase italic group-hover:text-primary transition-colors leading-none truncate max-w-full">
                       {hub.name}
                     </CardTitle>
                     {hub.isLive && (
@@ -404,7 +403,7 @@ export default function HubDirectory() {
                   </div>
                 </div>
                 <Badge className={hub.status === "ACTIVE" ? "bg-primary text-white border-none px-3 py-1 font-black text-[8px] uppercase shrink-0" : "bg-white/10 text-slate-400 border-none px-3 py-1 font-black text-[8px] uppercase shrink-0"}>
-                  {hub.status || "ESTABLISHING"}
+                  {hub.status || "SYNCING"}
                 </Badge>
               </CardHeader>
 
@@ -416,7 +415,7 @@ export default function HubDirectory() {
                   </div>
                   <div className="space-y-1 text-right min-w-0">
                     <span className="text-[8px] text-slate-500 block uppercase font-black">Force</span>
-                    <span className="text-sm font-bold text-white uppercase italic truncate block">{hub.membersCount || 1} Citizens</span>
+                    <span className="text-sm font-bold text-white uppercase italic truncate block">{hub.membersCount || 1} citizens</span>
                   </div>
                 </div>
 
@@ -427,16 +426,16 @@ export default function HubDirectory() {
                   </div>
                   <div className="flex items-center gap-3 text-[9px] font-bold text-slate-400 uppercase min-w-0">
                     <Video className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span className={`truncate ${hub.isLive ? 'text-red-500 animate-pulse' : ''}`}>{hub.isLive ? 'Live Visual Signal Active' : 'Live Visual Signal Ready'}</span>
+                    <span className={`truncate ${hub.isLive ? 'text-red-500 animate-pulse font-black' : ''}`}>{hub.isLive ? 'Visual Signal Active' : 'Visual Signal Ready'}</span>
                   </div>
                 </div>
                 
-                <div className="flex gap-3 pt-2">
+                <div className="flex flex-col sm:flex-row gap-3 pt-2">
                   <Button variant="ghost" className="flex-1 h-11 rounded-xl bg-white/5 text-white hover:bg-white/10 font-black uppercase text-[9px]" onClick={() => handleSignal(hub.email)}>
-                    <Mail className="h-4 w-4 mr-2 text-primary shrink-0" /> <span className="truncate">Signal</span>
+                    <Mail className="h-4 w-4 mr-2 text-primary shrink-0" /> Signal
                   </Button>
                   <Button className="flex-[1.5] h-11 bg-white text-black hover:bg-slate-100 rounded-xl font-black uppercase text-[9px] min-w-0" onClick={() => router.push(`/dashboard/hubs/${hub.id}`)}>
-                    <ExternalLink className="h-4 w-4 mr-2 shrink-0" /> <span className="truncate">Access Hub</span>
+                    <ExternalLink className="h-4 w-4 mr-2 shrink-0" /> Access Hub
                   </Button>
                 </div>
               </CardContent>

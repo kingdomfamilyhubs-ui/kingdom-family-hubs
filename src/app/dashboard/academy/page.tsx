@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -37,13 +36,13 @@ function ModuleProtocolPreview({ courseId, firestore }: { courseId: string, fire
     <div className="space-y-3 mt-6">
       <div className="flex items-center justify-between px-1">
         <span className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-500">Module Briefing</span>
-        <span className="text-[8px] font-black text-primary px-2 py-0.5 bg-primary/10 rounded-full">{lessons.length} Protocols</span>
+        <span className="text-[8px] font-black text-primary px-2 py-0.5 bg-primary/10 rounded-full shrink-0">{lessons.length} Protocols</span>
       </div>
       <ScrollArea className="h-40 pr-2 border-t border-white/5 pt-4">
         <div className="space-y-2 pb-2">
           {lessons.map((l, idx) => (
             <div key={l.id} className="p-4 rounded-[1.2rem] bg-white/[0.03] border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-colors">
-              <div className="flex flex-col min-w-0 pr-4">
+              <div className="flex flex-col min-w-0 pr-4 flex-1">
                 <span className="text-[10px] font-black uppercase italic truncate text-white/80">{l.title}</span>
                 <span className="text-[7px] font-bold uppercase text-slate-500 mt-0.5">Protocol {l.order || idx + 1}</span>
               </div>
@@ -129,7 +128,7 @@ export default function AcademyBrowser() {
           <div className="relative z-10 space-y-6">
             <div className="space-y-1">
               <Badge className="bg-white/20 text-white border-none font-black text-[8px] uppercase tracking-widest">Active Mandate</Badge>
-              <h3 className="text-2xl font-black uppercase italic leading-none">{activeEnrollment.courseTitle}</h3>
+              <h3 className="text-2xl font-black uppercase italic leading-none truncate">{activeEnrollment.courseTitle}</h3>
             </div>
             <p className="text-white/70 text-xs font-medium italic">"You have a primary mission path active. Complete this protocol to unlock further deployments."</p>
             <Button 
@@ -148,7 +147,7 @@ export default function AcademyBrowser() {
           <p className="text-[10px] font-black uppercase text-slate-400">Scanning Signal...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 px-2">
           {filteredCourses.map((course) => {
             const isCurrentActive = activeEnrollment?.courseId === course.id;
             const isBlocked = activeEnrollment && !isCurrentActive;
@@ -156,7 +155,7 @@ export default function AcademyBrowser() {
             const isCompleted = progress?.isCompleted;
 
             return (
-              <Card key={course.id} className={`group overflow-hidden border-none shadow-2xl bg-[#0b0e14] text-white rounded-[2.5rem] flex flex-col relative transition-transform hover:scale-[1.01] ${isBlocked ? 'opacity-60 grayscale' : ''}`}>
+              <Card key={course.id} className={`group overflow-hidden border-none shadow-2xl bg-[#0b0e14] text-white rounded-[2.5rem] flex flex-col relative transition-transform hover:scale-[1.01] h-full ${isBlocked ? 'opacity-60 grayscale' : ''}`}>
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity z-0">
                    <Shield className="h-64 w-64" />
                 </div>
@@ -168,7 +167,7 @@ export default function AcademyBrowser() {
                     className="object-cover w-full h-full opacity-60 group-hover:opacity-90 transition-opacity duration-700"
                     data-ai-hint="thematic bible institute banner"
                   />
-                  <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
+                  <div className="absolute top-4 right-4 flex flex-col items-end gap-2 max-w-[80%]">
                     {isCompleted ? (
                       <Badge className="bg-emerald-500 text-white border-none px-3 py-1 font-black text-[8px] uppercase">
                         MASTERED
@@ -179,9 +178,9 @@ export default function AcademyBrowser() {
                       </Badge>
                     )}
                     {course.mentorName && (
-                      <Badge className="bg-white/10 backdrop-blur-md text-white border-white/10 text-[7px] font-black uppercase flex items-center gap-1">
-                        <UserCheck className="h-2.5 w-2.5" />
-                        {course.mentorName}
+                      <Badge className="bg-white/10 backdrop-blur-md text-white border-white/10 text-[7px] font-black uppercase flex items-center gap-1 max-w-full">
+                        <UserCheck className="h-2.5 w-2.5 shrink-0" />
+                        <span className="truncate">{course.mentorName}</span>
                       </Badge>
                     )}
                   </div>
@@ -190,22 +189,22 @@ export default function AcademyBrowser() {
 
                 <CardHeader className="p-8 pb-2 relative z-10">
                   <CardTitle className="text-xl font-black leading-none group-hover:text-primary transition-colors uppercase italic truncate">{course.title}</CardTitle>
-                  <CardDescription className="line-clamp-2 mt-3 text-slate-400 font-medium text-sm leading-relaxed">
+                  <CardDescription className="line-clamp-2 mt-3 text-slate-400 font-medium text-sm leading-relaxed min-h-[3rem]">
                     {course.description}
                   </CardDescription>
                 </CardHeader>
 
-                <CardContent className="px-8 py-0 space-y-4 relative z-10">
+                <CardContent className="px-8 py-0 space-y-4 relative z-10 flex-1">
                   <ModuleProtocolPreview courseId={course.id} firestore={firestore} />
                   
                   <div className="flex items-center justify-between text-[9px] font-black uppercase text-slate-500 border-t border-white/5 pt-6 pb-6">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
                       <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
-                      {course.duration || "6 Weeks"}
+                      <span className="truncate">{course.duration || "6 Weeks"}</span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0 flex-1 justify-end">
                       <BookOpen className="h-3.5 w-3.5 text-primary shrink-0" />
-                      {isCompleted ? "Protocol Mastered" : "Active Protocol"}
+                      <span className="truncate">{isCompleted ? "Protocol Mastered" : "Active Protocol"}</span>
                     </div>
                   </div>
                 </CardContent>

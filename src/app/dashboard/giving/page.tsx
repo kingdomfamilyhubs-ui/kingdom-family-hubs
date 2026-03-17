@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -163,13 +162,13 @@ export default function StewardshipPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
         <div className="lg:col-span-5 space-y-8">
-          <Card className="relative border-none bg-gradient-to-br from-[#0b0e14] via-[#1a202c] to-[#0b0e14] text-white overflow-hidden rounded-[2rem] shadow-2xl h-[300px] flex flex-col justify-between p-8 border border-white/5">
+          <Card className="relative border-none bg-gradient-to-br from-[#0b0e14] via-[#1a202c] to-[#0b0e14] text-white overflow-hidden rounded-[2rem] shadow-2xl min-h-[300px] flex flex-col justify-between p-8 border border-white/5">
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
               <Shield className="h-64 w-64" />
             </div>
 
-            <div className="flex justify-between items-start relative z-10">
-              <div className="space-y-4">
+            <div className="flex justify-between items-start relative z-10 gap-4">
+              <div className="space-y-4 shrink-0">
                 <div className="w-12 h-9 bg-gradient-to-br from-yellow-200 via-yellow-500 to-yellow-600 rounded-md relative overflow-hidden shadow-inner ring-1 ring-white/20">
                   <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-0.5 opacity-30">
                     {[...Array(9)].map((_, i) => <div key={i} className="border border-black/20" />)}
@@ -177,7 +176,7 @@ export default function StewardshipPage() {
                 </div>
                 <Wifi className="h-6 w-6 text-white/20 rotate-90" />
               </div>
-              <div className="text-right min-w-0">
+              <div className="text-right min-w-0 flex-1">
                 <div className="flex items-center gap-2 justify-end">
                   <span className="text-[10px] font-black italic text-primary uppercase tracking-tighter truncate">Family Hub</span>
                   <div className="h-6 w-6 bg-primary rounded-lg flex items-center justify-center shrink-0">
@@ -188,7 +187,7 @@ export default function StewardshipPage() {
               </div>
             </div>
 
-            <div className="relative z-10 py-4">
+            <div className="relative z-10 py-4 min-w-0 overflow-hidden">
               <p className="text-2xl font-mono tracking-[0.25em] text-white/90 drop-shadow-lg uppercase truncate">
                 {citizenId.match(/.{1,4}/g)?.join(' ') || citizenId}
               </p>
@@ -222,28 +221,28 @@ export default function StewardshipPage() {
             </div>
           </Card>
 
-          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-8">
+          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 md:p-10 space-y-8">
             <h3 className="font-black uppercase text-[10px] tracking-widest text-slate-400">Resource Statistics</h3>
             <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-bold text-slate-600">Active Signals</span>
-                <Badge variant="secondary" className="font-black text-[10px] uppercase">{transactions?.length || 0} Records</Badge>
+              <div className="flex justify-between items-center gap-4">
+                <span className="text-sm font-bold text-slate-600 truncate">Active Signals</span>
+                <Badge variant="secondary" className="font-black text-[10px] uppercase shrink-0">{transactions?.length || 0} records</Badge>
               </div>
               
               <Dialog open={isDossierOpen} onOpenChange={setIsDossierOpen}>
                 <DialogTrigger asChild>
                   <Button className="w-full h-14 bg-slate-950 text-white rounded-full font-black uppercase tracking-widest text-[10px] mt-4 shadow-xl group">
-                    <FileText className="h-4 w-4 mr-2 transition-transform group-hover:scale-110" />
-                    View Full Dossier
+                    <FileText className="h-4 w-4 mr-2 transition-transform group-hover:scale-110 shrink-0" />
+                    <span className="truncate">View Full Dossier</span>
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-4xl rounded-[2.5rem] bg-white p-8 max-h-[90vh] overflow-hidden flex flex-col">
+                <DialogContent className="max-w-4xl w-[95vw] rounded-[2.5rem] bg-white p-6 md:p-8 max-h-[90vh] overflow-hidden flex flex-col">
                   <DialogHeader className="pb-6 border-b border-slate-50">
                     <div className="flex items-center gap-3 text-primary font-black uppercase tracking-widest text-[10px]">
                       <FileText className="h-4 w-4" /> Stewardship Archive
                     </div>
-                    <DialogTitle className="text-3xl font-black uppercase italic text-slate-900 mt-2">Financial Dossier</DialogTitle>
-                    <DialogDescription className="text-slate-500 font-medium">A comprehensive log of your Kingdom fulfillment protocols.</DialogDescription>
+                    <DialogTitle className="text-3xl font-black uppercase italic text-slate-900 mt-2 truncate">Financial Dossier</DialogTitle>
+                    <DialogDescription className="text-slate-500 font-medium line-clamp-1">A comprehensive log of your Kingdom fulfillment protocols.</DialogDescription>
                   </DialogHeader>
                   
                   <div className="flex-1 overflow-hidden mt-6">
@@ -258,18 +257,18 @@ export default function StewardshipPage() {
                             <TableRow className="border-slate-50 hover:bg-transparent">
                               <TableHead className="text-[10px] font-black uppercase text-slate-400">Date</TableHead>
                               <TableHead className="text-[10px] font-black uppercase text-slate-400">Protocol</TableHead>
-                              <TableHead className="text-right text-[10px] font-black uppercase text-slate-400">Resource Amount</TableHead>
+                              <TableHead className="text-right text-[10px] font-black uppercase text-slate-400">Amount</TableHead>
                               <TableHead className="text-right text-[10px] font-black uppercase text-slate-400">Status</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
                             {transactions.map((tx) => (
                               <TableRow key={tx.id} className="border-slate-50 hover:bg-slate-50 transition-colors">
-                                <TableCell className="text-xs font-bold text-slate-600 truncate max-w-[100px]">
+                                <TableCell className="text-[10px] font-bold text-slate-600 truncate max-w-[80px]">
                                   {formatSignalDate(tx.createdAt)}
                                 </TableCell>
                                 <TableCell>
-                                  <Badge className="bg-primary/5 text-primary border-none font-black text-[8px] uppercase tracking-widest px-2 py-0.5">
+                                  <Badge className="bg-primary/5 text-primary border-none font-black text-[7px] uppercase tracking-widest px-2 py-0.5 shrink-0">
                                     {tx.type}
                                   </Badge>
                                 </TableCell>
@@ -277,8 +276,8 @@ export default function StewardshipPage() {
                                   {tx.currencySymbol || "K"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <div className="flex items-center justify-end gap-1 text-[8px] font-black text-emerald-500 uppercase">
-                                    <CheckCircle2 className="h-2.5 w-2.5" /> VERIFIED
+                                  <div className="flex items-center justify-end gap-1 text-[7px] font-black text-emerald-500 uppercase">
+                                    <CheckCircle2 className="h-2 w-2 shrink-0" /> <span className="hidden sm:inline">VERIFIED</span>
                                   </div>
                                 </TableCell>
                               </TableRow>
@@ -302,15 +301,15 @@ export default function StewardshipPage() {
                   <div className="absolute top-0 right-0 p-4 opacity-10"><Shield className="h-20 w-20" /></div>
                   <CardHeader className="p-0 mb-6">
                     <Badge className="bg-white/20 text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest">Mandatory</Badge>
-                    <CardTitle className="text-3xl font-black uppercase italic leading-none">The Tithe</CardTitle>
+                    <CardTitle className="text-3xl font-black uppercase italic leading-none truncate">The Tithe</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 space-y-6">
-                    <p className="text-white/70 text-xs font-medium leading-relaxed italic">"Honor the Lord with your firstfruits."</p>
+                    <p className="text-white/70 text-xs font-medium leading-relaxed italic line-clamp-2">"Honor the Lord with your firstfruits."</p>
                     <Button className="w-full bg-white text-primary font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Fulfill Tithe</Button>
                   </CardContent>
                 </Card>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10">
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
                 <DialogHeader>
                   <DialogTitle className="text-3xl font-black uppercase italic">Tithe Fulfillment</DialogTitle>
                 </DialogHeader>
@@ -321,7 +320,7 @@ export default function StewardshipPage() {
                       <SelectTrigger className="bg-white/5 border-white/10 h-14 rounded-2xl text-white">
                         <SelectValue placeholder="Select Currency" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                         {CURRENCIES.map(c => (
                           <SelectItem key={c.code} value={c.code}>{c.label} ({c.code})</SelectItem>
                         ))}
@@ -348,15 +347,15 @@ export default function StewardshipPage() {
                   <div className="absolute top-0 right-0 p-4 opacity-10"><TrendingUp className="h-20 w-20" /></div>
                   <CardHeader className="p-0 mb-6">
                     <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest">Strategic</Badge>
-                    <CardTitle className="text-3xl font-black uppercase italic leading-none">Seed Offering</CardTitle>
+                    <CardTitle className="text-3xl font-black uppercase italic leading-none truncate">Seed Offering</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 space-y-6">
-                    <p className="text-slate-400 text-xs font-medium leading-relaxed italic">Specific sowing for weekly community projects.</p>
+                    <p className="text-slate-400 text-xs font-medium leading-relaxed italic line-clamp-2">Specific sowing for weekly community projects.</p>
                     <Button className="w-full bg-white text-black font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Sow Seed</Button>
                   </CardContent>
                 </Card>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10">
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
                 <DialogHeader>
                   <DialogTitle className="text-3xl font-black uppercase italic">Seed Dispatch</DialogTitle>
                 </DialogHeader>
@@ -367,7 +366,7 @@ export default function StewardshipPage() {
                       <SelectTrigger className="bg-white/5 border-white/10 h-14 rounded-2xl text-white">
                         <SelectValue placeholder="Select Currency" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                         {CURRENCIES.map(c => (
                           <SelectItem key={c.code} value={c.code}>{c.label} ({c.code})</SelectItem>
                         ))}
@@ -390,26 +389,26 @@ export default function StewardshipPage() {
           </div>
 
           <Card className="rounded-[4rem] border-none bg-white shadow-xl overflow-hidden min-h-[400px]">
-            <CardHeader className="p-12 pb-6 flex flex-row items-center justify-between border-b border-slate-50">
-              <h3 className="text-3xl font-black uppercase italic text-primary leading-none">Covenant History</h3>
-              <History className="h-6 w-6 text-slate-200" />
+            <CardHeader className="p-8 md:p-12 pb-6 flex flex-row items-center justify-between border-b border-slate-50 gap-4">
+              <h3 className="text-2xl md:text-3xl font-black uppercase italic text-primary leading-none truncate">Covenant History</h3>
+              <History className="h-6 w-6 text-slate-200 shrink-0" />
             </CardHeader>
-            <CardContent className="p-12 pt-8 space-y-6">
+            <CardContent className="p-8 md:p-12 pt-8 space-y-6">
               {isLoading ? (
                 <div className="flex flex-col items-center justify-center py-20 gap-4">
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
                   <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Scanning Treasury...</p>
                 </div>
               ) : (!transactions || transactions.length === 0) ? (
-                <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100">
+                <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
                   <Banknote className="h-10 w-10 mx-auto text-slate-200 mb-4" />
                   <h3 className="text-lg font-black uppercase italic text-slate-300">Treasury Clear</h3>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {transactions.slice(0, 5).map((tx) => (
-                    <div key={tx.id} className="flex items-center justify-between p-6 rounded-[2rem] bg-slate-50 border border-slate-100 group hover:border-primary/20 transition-all">
-                      <div className="flex items-center gap-4 min-w-0">
+                    <div key={tx.id} className="flex items-center justify-between p-6 rounded-[2rem] bg-slate-50 border border-slate-100 group hover:border-primary/20 transition-all gap-4">
+                      <div className="flex items-center gap-4 min-w-0 flex-1">
                         <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 shrink-0">
                           <Banknote className="h-5 w-5 text-primary" />
                         </div>
@@ -425,14 +424,14 @@ export default function StewardshipPage() {
                           {tx.currencySymbol || "K"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </p>
                         <Badge variant="ghost" className="text-[8px] text-emerald-500 font-black uppercase mt-1 p-0 flex items-center justify-end gap-1">
-                          <CheckCircle2 className="h-2 w-2" /> Verified
+                          <CheckCircle2 className="h-2 w-2 shrink-0" /> Verified
                         </Badge>
                       </div>
                     </div>
                   ))}
                   {transactions.length > 5 && (
-                    <Button variant="ghost" onClick={() => setIsDossierOpen(true)} className="w-full text-[9px] font-black uppercase text-slate-400 hover:text-primary flex items-center justify-center gap-2">
-                      + {transactions.length - 5} More Archived Signals <ChevronRight className="h-3 w-3" />
+                    <Button variant="ghost" onClick={() => setIsDossierOpen(true)} className="w-full text-[9px] font-black uppercase text-slate-400 hover:text-primary flex items-center justify-center gap-2 mt-4">
+                      + {transactions.length - 5} more archived signals <ChevronRight className="h-3 w-3" />
                     </Button>
                   )}
                 </div>

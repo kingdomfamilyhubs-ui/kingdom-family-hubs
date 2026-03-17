@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -9,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { 
   Search, 
   Plus, 
-  MessageSquare, 
   Users, 
   Flame, 
   BookOpen, 
@@ -17,11 +15,9 @@ import {
   Sparkles, 
   Heart, 
   Loader2, 
-  ArrowRight,
   Network,
   ChevronRight,
   Zap,
-  Swords,
   Globe,
   Wallet,
   UserPlus
@@ -137,17 +133,17 @@ export default function CommunitiesDiscovery() {
               <Network className="h-4 w-4" />
               Kingdom Grid
             </div>
-            <h2 className="text-5xl font-black italic uppercase leading-none text-slate-900 truncate">Communities</h2>
-            <p className="text-muted-foreground text-xs font-medium leading-relaxed truncate">Establish neighborhood compound signals, Bible study groups, and strategic intercession circles.</p>
+            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900 truncate">Communities</h2>
+            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">Establish neighborhood compound signals, Bible study groups, and strategic intercession circles.</p>
           </div>
           
           <Dialog open={isCreating} onOpenChange={setIsCreating}>
             <DialogTrigger asChild>
-              <Button className="h-14 px-8 bg-primary text-white font-black uppercase rounded-2xl tracking-widest text-[10px] shadow-xl shrink-0">
+              <Button className="h-14 px-8 bg-primary text-white font-black uppercase rounded-2xl tracking-widest text-[10px] shadow-xl shrink-0 w-full md:w-auto">
                 <Plus className="h-4 w-4 mr-2" /> Establish Community
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg overflow-y-auto max-h-[90vh]">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-black uppercase italic">New Community Signal</DialogTitle>
                 <DialogDescription className="text-slate-400">Establish a new coordinate for fellowship and coordination.</DialogDescription>
@@ -211,30 +207,30 @@ export default function CommunitiesDiscovery() {
             const isMember = community.memberIds?.includes(user?.uid);
 
             return (
-              <Card key={community.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group border border-slate-50">
+              <Card key={community.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group border border-slate-50 h-full">
                 <CardHeader className="p-8 pb-4">
-                  <div className="flex justify-between items-start">
-                    <div className={`h-14 w-14 rounded-2xl ${typeInfo.color} flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform`}>
+                  <div className="flex justify-between items-start mb-6">
+                    <div className={`h-14 w-14 rounded-2xl ${typeInfo.color} flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform shrink-0`}>
                       <typeInfo.icon className="h-7 w-7" />
                     </div>
-                    <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest border-slate-100">{community.type}</Badge>
+                    <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest border-slate-100 shrink-0">{community.type}</Badge>
                   </div>
-                  <CardTitle className="text-2xl font-black uppercase italic mt-6 leading-none group-hover:text-primary transition-colors">{community.name}</CardTitle>
-                  <p className="text-xs text-slate-400 font-medium leading-relaxed italic line-clamp-2 mt-3">"{community.description || 'Strategic Kingdom community coordinate.'}"</p>
+                  <CardTitle className="text-2xl font-black uppercase italic leading-none group-hover:text-primary transition-colors truncate">{community.name}</CardTitle>
+                  <p className="text-xs text-slate-400 font-medium leading-relaxed italic line-clamp-2 mt-3 min-h-[3rem]">"{community.description || 'Strategic Kingdom community coordinate.'}"</p>
                 </CardHeader>
                 <CardContent className="p-8 pt-4 flex-1">
                   <div className="flex items-center gap-4 text-[10px] font-black text-slate-400 uppercase tracking-widest border-t border-slate-50 pt-6">
-                    <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-primary" /> {community.memberIds?.length || 1} Citizens</span>
-                    {isMember && <Badge className="bg-emerald-500/10 text-emerald-500 border-none px-2 py-0.5 ml-auto">ALIGNED</Badge>}
+                    <span className="flex items-center gap-1.5 min-w-0 flex-1 truncate"><Users className="h-3.5 w-3.5 text-primary shrink-0" /> {community.memberIds?.length || 1} citizens</span>
+                    {isMember && <Badge className="bg-emerald-500/10 text-emerald-500 border-none px-2 py-0.5 ml-auto shrink-0">ALIGNED</Badge>}
                   </div>
                 </CardContent>
                 <CardFooter className="p-8 pt-0">
                   {isMember ? (
-                    <Button onClick={() => router.push(`/dashboard/communities/${community.id}`)} className="w-full h-12 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px]">
+                    <Button onClick={() => router.push(`/dashboard/communities/${community.id}`)} className="w-full h-12 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] group-hover:bg-black transition-colors">
                       Access Signal <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
                   ) : (
-                    <Button onClick={() => handleJoin(community)} className="w-full h-12 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-lg">
+                    <Button onClick={() => handleJoin(community)} className="w-full h-12 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-lg hover:bg-primary/90 transition-all">
                       Join Community <Plus className="ml-2 h-4 w-4" />
                     </Button>
                   )}

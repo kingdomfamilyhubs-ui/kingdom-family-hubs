@@ -71,23 +71,23 @@ function GlobalWarRoomTerminal({ tribe }: { tribe?: string }) {
       
       <CardContent className="p-8 md:p-12 relative z-10 space-y-10">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
-          <div className="space-y-4">
+          <div className="space-y-4 min-w-0 flex-1">
             <div className="flex items-center gap-3">
-              <div className="h-3 w-3 bg-red-500 rounded-full animate-ping" />
-              <Badge className="bg-red-600 text-white border-none font-black text-[10px] uppercase tracking-[0.3em] px-4 py-1.5 rounded-full">
+              <div className="h-3 w-3 bg-red-500 rounded-full animate-ping shrink-0" />
+              <Badge className="bg-red-600 text-white border-none font-black text-[10px] uppercase tracking-[0.3em] px-4 py-1.5 rounded-full shrink-0">
                 Live 24/7 Global Signal
               </Badge>
             </div>
-            <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.85]">The Courts <br /> of Heaven</h2>
-            <p className="text-red-200/60 text-sm font-medium max-w-xl leading-relaxed italic">
+            <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.85] break-words">The Courts <br /> of Heaven</h2>
+            <p className="text-red-200/60 text-sm font-medium max-w-xl leading-relaxed italic break-words">
               "Permanent intercession coordinate for the global body. Enter to wage warfare, issue decrees, and maintain the grid's spiritual shield."
             </p>
           </div>
 
-          <div className="flex flex-col items-center md:items-end gap-4 bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-[2rem] min-w-[240px]">
-            <div className="text-center md:text-right space-y-1">
+          <div className="flex flex-col items-center md:items-end gap-4 bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-[2rem] min-w-[240px] w-full md:w-auto">
+            <div className="text-center md:text-right space-y-1 min-w-0 w-full">
               <span className="text-[10px] font-black uppercase text-red-500 tracking-widest">Intercession Mandate</span>
-              <p className="text-2xl font-black uppercase italic">{tribe || "UNASSIGNED"} TRIBE</p>
+              <p className="text-2xl font-black uppercase italic truncate">{tribe || "UNASSIGNED"} TRIBE</p>
             </div>
             <div className="h-px w-full bg-white/10" />
             <div className="flex items-center gap-2">
@@ -102,15 +102,15 @@ function GlobalWarRoomTerminal({ tribe }: { tribe?: string }) {
             onClick={() => handleJoin('WARFARE')}
             className="h-20 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-black uppercase italic text-sm shadow-2xl flex items-center justify-center gap-4 transition-all hover:scale-[1.02]"
           >
-            <Swords className="h-6 w-6" />
-            Wage Warfare
+            <Swords className="h-6 w-6 shrink-0" />
+            <span className="truncate">Wage Warfare</span>
           </Button>
           <Button 
             onClick={() => handleJoin('COURTS')}
             className="h-20 bg-white text-red-950 hover:bg-slate-100 rounded-2xl font-black uppercase italic text-sm shadow-2xl flex items-center justify-center gap-4 transition-all hover:scale-[1.02]"
           >
-            <Gavel className="h-6 w-6" />
-            Enter the Courts
+            <Gavel className="h-6 w-6 shrink-0" />
+            <span className="truncate">Enter the Courts</span>
           </Button>
         </div>
       </CardContent>
@@ -150,19 +150,19 @@ function LiveIntercessionSignals() {
               <Radio className="h-20 w-20" />
             </div>
             <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-              <div className="flex items-center gap-5 min-w-0">
+              <div className="flex items-center gap-5 min-w-0 w-full flex-1">
                 <div className="h-16 w-16 rounded-[1.5rem] bg-white/5 backdrop-blur-xl border border-white/10 flex items-center justify-center relative shrink-0">
                   <Video className="h-8 w-8 text-primary" />
                   <div className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full border-2 border-[#0b0e14] animate-ping" />
                 </div>
-                <div className="space-y-1 min-w-0">
+                <div className="space-y-1 min-w-0 flex-1">
                   <h4 className="text-xl font-black uppercase italic leading-none truncate">{hub.name} Sector</h4>
                   <p className="text-[10px] font-bold text-slate-500 uppercase truncate">Synchronize with local intercessors in {hub.city}.</p>
                 </div>
               </div>
               <Button 
                 onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}?title=${encodeURIComponent(hub.name + ' Intercession')}`, { scroll: false })}
-                className="w-full md:w-auto h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100"
+                className="w-full md:w-auto h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100 shrink-0"
               >
                 Join Intercession
                 <ChevronRight className="h-4 w-4 ml-2" />
@@ -237,26 +237,26 @@ export default function PrayerWall() {
   };
 
   return (
-    <div className="max-w-full space-y-12 animate-fade-in pb-24">
+    <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
       <header className="flex flex-col gap-6 px-2">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-3 min-w-0">
+          <div className="space-y-3 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[10px] uppercase">
               <Shield className="h-4 w-4" />
               Intercession Engine
             </div>
-            <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-[#1a202c]">The War Room</h2>
+            <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-[#1a202c] truncate">The War Room</h2>
             <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-xl">Coordinate global warfare, victory reports, and territorial intercession across the grid.</p>
           </div>
           
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-primary text-white rounded-2xl h-14 px-10 font-black uppercase text-[11px] shadow-2xl tracking-widest">
+              <Button className="bg-primary text-white rounded-2xl h-14 px-10 font-black uppercase text-[11px] shadow-2xl tracking-widest shrink-0 w-full md:w-auto">
                 <Plus className="h-4 w-4 mr-2" />
                 Mobilize Request
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10">
+            <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 overflow-y-auto max-h-[90vh]">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-black uppercase italic">Dispatch Request</DialogTitle>
                 <DialogDescription className="text-slate-500 font-medium pt-2">
@@ -264,7 +264,7 @@ export default function PrayerWall() {
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-6 pt-6">
-                <RadioGroup defaultValue="STRATEGIC" className="flex gap-6" onValueChange={(val) => setFormData({...formData, type: val})}>
+                <RadioGroup defaultValue="STRATEGIC" className="flex flex-wrap gap-6" onValueChange={(val) => setFormData({...formData, type: val})}>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="STRATEGIC" id="prayer" className="border-white" />
                     <Label htmlFor="prayer" className="font-bold text-sm">STRATEGIC</Label>
@@ -315,8 +315,8 @@ export default function PrayerWall() {
                     <Shield className="h-64 w-64" />
                   </div>
                   
-                  <CardHeader className="flex flex-row items-center justify-between p-8 pb-4 relative z-10">
-                    <Badge className={req.type === "VICTORY" ? "bg-emerald-500 text-white border-none text-[8px] uppercase px-4 py-1.5 rounded-full" : "bg-primary text-white border-none text-[8px] uppercase px-4 py-1.5 rounded-full"}>
+                  <CardHeader className="flex flex-row items-center justify-between p-8 pb-4 relative z-10 gap-4">
+                    <Badge className={req.type === "VICTORY" ? "bg-emerald-500 text-white border-none text-[8px] uppercase px-4 py-1.5 rounded-full shrink-0" : "bg-primary text-white border-none text-[8px] uppercase px-4 py-1.5 rounded-full shrink-0"}>
                       {req.type}
                     </Badge>
                     <div className="flex items-center text-[10px] font-black text-slate-500 uppercase truncate max-w-[150px]">
@@ -325,33 +325,33 @@ export default function PrayerWall() {
                     </div>
                   </CardHeader>
 
-                  <CardContent className="flex-1 space-y-6 px-10 relative z-10">
-                    <h3 className="text-3xl font-black italic uppercase leading-tight group-hover:text-primary transition-colors truncate">{req.title}</h3>
-                    <p className="text-slate-400 font-medium leading-relaxed italic text-base whitespace-pre-wrap">"{req.content}"</p>
-                    <div className="flex items-center gap-3 pt-6 border-t border-white/5">
+                  <CardContent className="flex-1 space-y-6 px-8 md:px-10 relative z-10 min-w-0">
+                    <h3 className="text-2xl md:text-3xl font-black italic uppercase leading-tight group-hover:text-primary transition-colors truncate max-w-full">{req.title}</h3>
+                    <p className="text-slate-400 font-medium leading-relaxed italic text-base whitespace-pre-wrap break-words">"{req.content}"</p>
+                    <div className="flex items-center gap-3 pt-6 border-t border-white/5 min-w-0">
                       <Avatar className="h-10 w-10 ring-2 ring-white/5 shrink-0">
                         <AvatarFallback className="text-xs font-black bg-white/5">{req.author?.[0]}</AvatarFallback>
                       </Avatar>
-                      <div className="flex flex-col">
-                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white leading-none">{req.author}</span>
-                        <span className="text-[8px] font-bold text-slate-500 uppercase mt-1">Intercession Author</span>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white leading-none truncate">{req.author}</span>
+                        <span className="text-[8px] font-bold text-slate-500 uppercase mt-1 truncate">Intercession Author</span>
                       </div>
                     </div>
                   </CardContent>
 
                   <CardFooter className="p-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-6 relative z-10 bg-white/[0.02] mt-6">
-                    <div className="flex items-center gap-3 text-slate-400 font-black text-[10px] uppercase">
-                      <div className="flex -space-x-2">
+                    <div className="flex items-center gap-3 text-slate-400 font-black text-[10px] uppercase w-full sm:w-auto">
+                      <div className="flex -space-x-2 shrink-0">
                         {[...Array(Math.min(3, req.intercessors?.length || 0))].map((_, i) => (
                           <div key={i} className="h-6 w-6 rounded-full border-2 border-[#0b0e14] bg-primary flex items-center justify-center text-[8px]">
                             <Users className="h-3 w-3 text-white" />
                           </div>
                         ))}
                       </div>
-                      {req.intercessors?.length || 0} Citizens Covering
+                      <span className="truncate">{req.intercessors?.length || 0} citizens covering</span>
                     </div>
                     <Button 
-                      className={`w-full sm:w-auto h-12 px-10 rounded-full font-black uppercase text-[10px] transition-all shadow-xl ${hasPrayed ? 'bg-primary text-white hover:bg-primary/90' : 'bg-white text-black hover:bg-slate-100'}`}
+                      className={`w-full sm:w-auto h-12 px-10 rounded-full font-black uppercase text-[10px] transition-all shadow-xl shrink-0 ${hasPrayed ? 'bg-primary text-white hover:bg-primary/90' : 'bg-white text-black hover:bg-slate-100'}`}
                       onClick={() => handlePray(req.id, req.intercessors)}
                     >
                       {hasPrayed ? <><CheckCircle2 className="h-4 w-4 mr-2" /> Signal Active</> : <><Zap className="h-4 w-4 mr-2" /> Cover Mandate</>}
