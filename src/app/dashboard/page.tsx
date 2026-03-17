@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -146,7 +147,7 @@ export default function Dashboard() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
-  const { isMobile, isDesktop } = useResponsive();
+  const { isMobile } = useResponsive();
   
   const [newPostContent, setNewPostContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -281,7 +282,7 @@ export default function Dashboard() {
             {postsLoading ? (
               <div className="flex flex-col items-center justify-center py-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
             ) : (posts || []).map((post) => (
-              <Card key={post.id} className="rounded-[2.5rem] border-none bg-white overflow-hidden shadow-sm group border border-slate-100">
+              <Card key={post.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-sm group border border-white/5">
                 <CardHeader className="flex flex-row items-center gap-4 p-6 sm:p-8 pb-2">
                   <Avatar className="h-12 w-12 ring-2 ring-primary/5 shrink-0"><AvatarImage src={post.avatar} /><AvatarFallback>{post.author?.[0]}</AvatarFallback></Avatar>
                   <div className="flex flex-col min-w-0 flex-1">
@@ -289,27 +290,27 @@ export default function Dashboard() {
                       <span className="font-black text-lg uppercase italic truncate max-w-[180px]">{post.author}</span>
                       <Badge className="text-[8px] font-black uppercase bg-primary text-white border-none px-2 py-0.5 shrink-0">{post.role}</Badge>
                     </div>
-                    <div className="flex items-center gap-2 mt-1 text-slate-400 font-black text-[9px] uppercase">
+                    <div className="flex items-center gap-2 mt-1 text-slate-500 font-black text-[9px] uppercase">
                       <Clock className="h-3 w-3" /> {formatSignalDate(post.createdAt)}
                     </div>
                   </div>
                   <DropdownMenu>
-                    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary rounded-full"><MoreVertical className="h-5 w-5" /></Button></DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56 bg-white rounded-2xl p-2 shadow-2xl border-slate-100">
-                      <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-50 cursor-pointer rounded-xl h-11 font-bold text-xs gap-3">
+                    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="text-slate-600 hover:text-primary rounded-full"><MoreVertical className="h-5 w-5" /></Button></DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56 bg-[#0b0e14] text-white rounded-2xl p-2 shadow-2xl border-white/10">
+                      <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-11 font-bold text-xs gap-3">
                         <Trash2 className="h-4 w-4" /> Terminate Signal
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </CardHeader>
                 <CardContent className="px-6 sm:px-8 py-6">
-                  <p className="text-base text-slate-600 leading-relaxed whitespace-pre-wrap font-medium break-words">"{post.content}"</p>
+                  <p className="text-base text-slate-300 leading-relaxed whitespace-pre-wrap font-medium break-words">"{post.content}"</p>
                 </CardContent>
-                <CardFooter className="px-6 sm:px-8 py-6 border-t border-slate-50 flex gap-4">
-                  <Button variant="ghost" size="sm" className="rounded-full h-10 px-5 font-black text-[10px] uppercase bg-slate-50 text-slate-400 hover:text-primary">
+                <CardFooter className="px-6 sm:px-8 py-6 border-t border-white/5 flex gap-4">
+                  <Button variant="ghost" size="sm" className="rounded-full h-10 px-5 font-black text-[10px] uppercase bg-white/5 text-slate-400 hover:text-primary transition-all">
                     <Heart className="h-4 w-4 mr-2" /> Verify
                   </Button>
-                  <Button variant="ghost" size="sm" className="rounded-full h-10 px-5 font-black text-[10px] uppercase bg-slate-50 text-slate-400 hover:text-primary">
+                  <Button variant="ghost" size="sm" className="rounded-full h-10 px-5 font-black text-[10px] uppercase bg-white/5 text-slate-400 hover:text-primary transition-all">
                     <MessageSquare className="h-4 w-4 mr-2" /> Brief
                   </Button>
                 </CardFooter>
@@ -321,29 +322,29 @@ export default function Dashboard() {
         {/* SIDEBAR WIDGETS */}
         <div className="lg:col-span-4 space-y-8">
           {/* EVENTS WIDGET */}
-          <Card className="rounded-[2rem] border-none bg-white shadow-xl p-8 space-y-6">
+          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 space-y-6 border border-white/5">
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
               <Calendar className="h-5 w-5 text-primary" />
               Upcoming Events
             </h3>
             <div className="space-y-4">
               {events?.length === 0 ? (
-                <p className="text-[10px] font-black uppercase text-slate-400 italic">No scheduled signals.</p>
+                <p className="text-[10px] font-black uppercase text-slate-500 italic">No scheduled signals.</p>
               ) : events?.map(event => (
-                <div key={event.id} className="p-4 rounded-xl bg-slate-50 border border-slate-100 group hover:border-primary/20 transition-all">
+                <div key={event.id} className="p-4 rounded-xl bg-white/5 border border-white/5 group hover:border-primary/20 transition-all">
                   <span className="text-[8px] font-black text-primary uppercase block mb-1">{new Date(event.date).toLocaleDateString('en-US', { weekday: 'long' })}</span>
-                  <p className="text-sm font-black uppercase italic truncate">{event.title}</p>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">Starts at 18:00</p>
+                  <p className="text-sm font-black uppercase italic truncate text-white">{event.title}</p>
+                  <p className="text-[10px] text-slate-500 font-bold uppercase mt-1">Starts at 18:00</p>
                 </div>
               ))}
             </div>
-            <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/calendar')} className="w-full text-[9px] font-black uppercase text-slate-400 hover:text-primary">
+            <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/calendar')} className="w-full text-[9px] font-black uppercase text-slate-500 hover:text-primary">
               Full Schedule <ChevronRight className="h-3 w-3 ml-1" />
             </Button>
           </Card>
 
           {/* LEARNING PROGRESS WIDGET */}
-          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 space-y-6 overflow-hidden relative">
+          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 space-y-6 overflow-hidden relative border border-white/5">
             <div className="absolute -right-4 -top-4 opacity-5"><GraduationCap className="h-24 w-24" /></div>
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3 relative z-10">
               <BookOpen className="h-5 w-5 text-primary" />
