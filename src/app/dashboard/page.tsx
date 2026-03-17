@@ -217,8 +217,8 @@ export default function Dashboard() {
         >
           <div className="absolute -right-4 -top-4 opacity-10"><Radio className="h-20 w-20" /></div>
           <div className="flex flex-col gap-4 relative z-10">
-            <Radio className="h-6 w-6" />
-            <span className="text-sm font-black uppercase italic leading-none">Join Live Service</span>
+            <Radio className={cn(isMobile ? "h-5 w-5" : "h-6 w-6")} />
+            <span className={cn("font-black uppercase italic leading-none truncate", isMobile ? "text-xs" : "text-sm")}>Join Live Service</span>
           </div>
         </Card>
         <Card 
@@ -227,8 +227,8 @@ export default function Dashboard() {
         >
           <div className="absolute -right-4 -top-4 opacity-10"><Tv className="h-20 w-20" /></div>
           <div className="flex flex-col gap-4 relative z-10">
-            <Tv className="h-6 w-6" />
-            <span className="text-sm font-black uppercase italic leading-none">Watch Royal Life TV</span>
+            <Tv className={cn(isMobile ? "h-5 w-5" : "h-6 w-6")} />
+            <span className={cn("font-black uppercase italic leading-none truncate", isMobile ? "text-xs" : "text-sm")}>Watch Royal Life TV</span>
           </div>
         </Card>
         <Card 
@@ -237,8 +237,8 @@ export default function Dashboard() {
         >
           <div className="absolute -right-4 -top-4 opacity-10"><Network className="h-20 w-20" /></div>
           <div className="flex flex-col gap-4 relative z-10">
-            <Network className="h-6 w-6" />
-            <span className="text-sm font-black uppercase italic leading-none">Open Community</span>
+            <Network className={cn(isMobile ? "h-5 w-5" : "h-6 w-6")} />
+            <span className={cn("font-black uppercase italic leading-none truncate", isMobile ? "text-xs" : "text-sm")}>Open Community</span>
           </div>
         </Card>
       </div>

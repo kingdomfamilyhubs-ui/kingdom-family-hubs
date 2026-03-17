@@ -210,26 +210,26 @@ export default function CommunitiesDiscovery() {
             const isMember = community.memberIds?.includes(user?.uid);
 
             return (
-              <Card key={community.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group border border-slate-50 h-full">
+              <Card key={community.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group border border-white/5 h-full">
                 <CardHeader className="p-8 pb-4">
                   <div className="flex justify-between items-start mb-6">
                     <div className={`h-14 w-14 rounded-2xl ${typeInfo.color} flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform shrink-0`}>
                       <typeInfo.icon className="h-7 w-7" />
                     </div>
-                    <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest border-slate-100 shrink-0">{community.type}</Badge>
+                    <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest border-white/10 shrink-0">{community.type}</Badge>
                   </div>
                   <CardTitle className="text-2xl font-black uppercase italic leading-none group-hover:text-primary transition-colors truncate">{community.name}</CardTitle>
                   <p className="text-xs text-slate-400 font-medium leading-relaxed italic line-clamp-2 mt-3 min-h-[3rem]">"{community.description || 'Strategic Kingdom community coordinate.'}"</p>
                 </CardHeader>
                 <CardContent className="p-8 pt-4 flex-1">
-                  <div className="flex items-center gap-4 text-[10px] font-black text-slate-400 uppercase tracking-widest border-t border-slate-50 pt-6">
+                  <div className="flex items-center gap-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-t border-white/5 pt-6">
                     <span className="flex items-center gap-1.5 min-w-0 flex-1 truncate"><Users className="h-3.5 w-3.5 text-primary shrink-0" /> {community.memberIds?.length || 1} citizens</span>
                     {isMember && <Badge className="bg-emerald-500/10 text-emerald-500 border-none px-2 py-0.5 ml-auto shrink-0">ALIGNED</Badge>}
                   </div>
                 </CardContent>
                 <CardFooter className="p-8 pt-0">
                   {isMember ? (
-                    <Button onClick={() => router.push(`/dashboard/communities/${community.id}`)} className="w-full h-12 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] group-hover:bg-black transition-colors">
+                    <Button onClick={() => router.push(`/dashboard/communities/${community.id}`)} className="w-full h-12 bg-white text-black rounded-xl font-black uppercase text-[10px] hover:bg-slate-100 transition-colors">
                       Access Signal <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
                   ) : (
