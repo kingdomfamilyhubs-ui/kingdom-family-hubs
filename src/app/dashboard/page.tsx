@@ -1,9 +1,8 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardFooter, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -28,7 +27,11 @@ import {
   Crown,
   Zap,
   Clock,
-  MessageSquare
+  MessageSquare,
+  Sparkles,
+  Tv,
+  Network,
+  GraduationCap
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -61,18 +64,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
-
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
-const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
-
-const checkIsAdmin = (email?: string | null, phone?: string | null) => {
-  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
-  if (phone) {
-    const cleaned = phone.replace(/\D/g, "");
-    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
-  }
-  return false;
-};
 
 const formatSignalDate = (date: any) => {
   if (!date) return "Dispatching...";
@@ -148,20 +139,17 @@ function LiveHubSignals() {
   );
 }
 
-export default function CommunityFeed() {
+export default function Dashboard() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
-  const { isMobile } = useResponsive();
+  const { isMobile, isDesktop } = useResponsive();
   
   const [newPostContent, setNewPostContent] = useState("");
-  const [attachedMedia, setAttachedMedia] = useState<{ url: string, type: 'IMAGE' | 'VIDEO' } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -175,27 +163,14 @@ export default function CommunityFeed() {
   );
   const { data: posts, isLoading: postsLoading } = useCollection(postsQuery);
 
-  const handleFileAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const isVideo = file.type.startsWith('video/');
-    const isImage = file.type.startsWith('image/');
-
-    if (!isVideo && !isImage) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setAttachedMedia({
-        url: event.target?.result as string,
-        type: isVideo ? 'VIDEO' : 'IMAGE'
-      });
-    };
-    reader.readAsDataURL(file);
-  };
+  const eventsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "calendar_events"), orderBy("date", "asc"), limit(3)),
+    [firestore]
+  );
+  const { data: events } = useCollection(eventsQuery);
 
   const submitPost = () => {
-    if (!newPostContent.trim() && !attachedMedia) return;
+    if (!newPostContent.trim()) return;
     if (!user) return;
 
     setIsSubmitting(true);
@@ -206,15 +181,12 @@ export default function CommunityFeed() {
       avatar: profile?.photoURL || user?.photoURL || "",
       content: newPostContent,
       createdAt: serverTimestamp(),
-      mediaUrl: attachedMedia?.type === 'IMAGE' ? attachedMedia.url : null,
-      videoUrl: attachedMedia?.type === 'VIDEO' ? attachedMedia.url : null,
       verifiedBy: [],
       briefs: []
     };
 
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
     setNewPostContent("");
-    setAttachedMedia(null);
     setIsSubmitting(false);
     toast({ title: "Signal Dispatched" });
   };
@@ -226,117 +198,184 @@ export default function CommunityFeed() {
     toast({ title: "Signal Terminated" });
   };
 
-  const currentDisplayName = profile?.fullName || user?.displayName || "Citizen";
+  const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen";
   const currentPhoto = profile?.photoURL || user?.photoURL || "";
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
       <header className="flex flex-col gap-2 px-2">
         <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[10px] uppercase">
-          <ShieldCheck className="h-3 w-3" />
-          Global Mission Grid
+          <Sparkles className="h-3 w-3" />
+          Welcome back, {currentDisplayName.split(' ')[0]} 👋
         </div>
-        <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-3xl" : "text-4xl")}>Citizen Feed</h2>
+        <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-3xl" : "text-4xl")}>
+          Citizen Terminal
+        </h2>
+        <p className="text-muted-foreground text-xs font-medium">Here’s what’s happening in the grid today.</p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-2 mb-10">
-        <Card className="rounded-[2.5rem] border-none bg-white shadow-2xl hover:scale-[1.02] transition-all cursor-pointer group overflow-hidden relative border border-slate-100 min-h-[180px] flex flex-col justify-end p-8" onClick={() => router.push('/dashboard/academy')}>
-          <div className="absolute top-0 right-0 p-8 opacity-5"><BookOpen className="h-32 w-32" /></div>
-          <div className="space-y-2 relative z-10 min-w-0">
-            <h4 className={cn("font-black uppercase italic text-slate-900 leading-none truncate", isMobile ? "text-xl" : "text-2xl")}>Bible Institute</h4>
-            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest leading-none truncate">Protocols & Equipment</p>
-            <div className="pt-4 flex items-center gap-2 text-primary font-black uppercase text-[9px]">
-              Access Institute <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-            </div>
+      {/* QUICK ACTIONS GRID */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-2">
+        <Card 
+          className="rounded-2xl border-none bg-red-600 text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative"
+          onClick={() => router.push('/dashboard/meetings')}
+        >
+          <div className="absolute -right-4 -top-4 opacity-10"><Radio className="h-20 w-20" /></div>
+          <div className="flex flex-col gap-4 relative z-10">
+            <Radio className="h-6 w-6" />
+            <span className="text-sm font-black uppercase italic leading-none">Join Live Service</span>
           </div>
         </Card>
-
-        <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl hover:scale-[1.02] transition-all cursor-pointer group overflow-hidden relative min-h-[180px] flex flex-col justify-end p-8" onClick={() => router.push('/dashboard/mentorship')}>
-          <div className="absolute top-0 right-0 p-8 opacity-5"><Crown className="h-32 w-32 text-primary" /></div>
-          <div className="space-y-2 relative z-10 min-w-0">
-            <h4 className={cn("font-black uppercase italic text-white leading-none truncate", isMobile ? "text-xl" : "text-2xl")}>Mantle Alignment</h4>
-            <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest leading-none truncate">Mentorship & Oversight</p>
-            <div className="pt-4 flex items-center gap-2 text-primary font-black uppercase text-[9px]">
-              Synchronize Mantle <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-            </div>
+        <Card 
+          className="rounded-2xl border-none bg-blue-600 text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative"
+          onClick={() => window.open('https://royallifetelevision.online.church/', '_blank')}
+        >
+          <div className="absolute -right-4 -top-4 opacity-10"><Tv className="h-20 w-20" /></div>
+          <div className="flex flex-col gap-4 relative z-10">
+            <Tv className="h-6 w-6" />
+            <span className="text-sm font-black uppercase italic leading-none">Watch Royal Life TV</span>
+          </div>
+        </Card>
+        <Card 
+          className="rounded-2xl border-none bg-emerald-600 text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative"
+          onClick={() => router.push('/dashboard/communities')}
+        >
+          <div className="absolute -right-4 -top-4 opacity-10"><Network className="h-20 w-20" /></div>
+          <div className="flex flex-col gap-4 relative z-10">
+            <Network className="h-6 w-6" />
+            <span className="text-sm font-black uppercase italic leading-none">Open Community</span>
           </div>
         </Card>
       </div>
 
-      <LiveHubSignals />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-2">
+        <div className="lg:col-span-8 space-y-8">
+          <LiveHubSignals />
 
-      <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl mx-2 mb-10 overflow-hidden">
-        <CardContent className="p-6 md:p-8">
-          <div className="flex gap-4">
-            <Avatar className="h-12 w-12 shrink-0"><AvatarImage src={currentPhoto} /><AvatarFallback>{currentDisplayName[0]}</AvatarFallback></Avatar>
-            <div className="flex-1 space-y-4 min-w-0">
-              <Textarea 
-                placeholder="Dispatch tactical report..." 
-                className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-0 text-base text-white rounded-2xl p-4"
-                value={newPostContent}
-                onChange={(e) => setNewPostContent(e.target.value)}
-              />
-              <div className="flex justify-between items-center pt-4 border-t border-white/10">
-                <input type="file" ref={fileInputRef} onChange={handleFileAttach} className="hidden" accept="image/*,video/*" />
-                <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white rounded-full px-4 font-bold uppercase text-[9px]" onClick={() => fileInputRef.current?.click()}>
-                  <ImageIcon className="h-3.5 w-3.5 mr-2" /> Media
-                </Button>
-                <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-8 rounded-full font-black uppercase text-[10px] h-12 shadow-xl shadow-white/5">
-                  {isSubmitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><Send className="h-3.5 w-3.5 mr-2" /> Dispatch</>}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="space-y-8 px-2">
-        {postsLoading ? (
-          <div className="flex flex-col items-center justify-center py-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
-        ) : (posts || []).map((post) => (
-          <Card key={post.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl group">
-            <CardHeader className="flex flex-row items-center gap-4 p-6 sm:p-8 pb-2">
-              <Avatar className="h-12 w-12 ring-2 ring-white/10 shrink-0"><AvatarImage src={post.avatar} /><AvatarFallback>{post.author?.[0]}</AvatarFallback></Avatar>
-              <div className="flex flex-col min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap min-w-0">
-                  <span className="font-black text-lg uppercase italic truncate max-w-[180px]">{post.author}</span>
-                  <Badge className="text-[8px] font-black uppercase bg-primary text-white border-none px-2 py-0.5 shrink-0">{post.role}</Badge>
-                </div>
-                <div className="flex items-center gap-2 mt-1 text-slate-500 font-black text-[9px] uppercase">
-                  <Clock className="h-3 w-3" /> {formatSignalDate(post.createdAt)}
+          {/* DISPATCH TERMINAL */}
+          <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
+            <CardContent className="p-6 md:p-8">
+              <div className="flex gap-4">
+                <Avatar className="h-12 w-12 shrink-0"><AvatarImage src={currentPhoto} /><AvatarFallback>{currentDisplayName[0]}</AvatarFallback></Avatar>
+                <div className="flex-1 space-y-4 min-w-0">
+                  <Textarea 
+                    placeholder="Dispatch tactical report..." 
+                    className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-0 text-base text-white rounded-2xl p-4"
+                    value={newPostContent}
+                    onChange={(e) => setNewPostContent(e.target.value)}
+                  />
+                  <div className="flex justify-end pt-4 border-t border-white/10">
+                    <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-8 rounded-full font-black uppercase text-[10px] h-12 shadow-xl shadow-white/5">
+                      {isSubmitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><Send className="h-3.5 w-3.5 mr-2" /> Dispatch</>}
+                    </Button>
+                  </div>
                 </div>
               </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="text-slate-500 hover:text-white rounded-full"><MoreVertical className="h-5 w-5" /></Button></DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 bg-[#0b0e14] text-white border-white/10 rounded-2xl p-2">
-                  <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-11 font-bold text-xs gap-3">
-                    <Trash2 className="h-4 w-4" /> Terminate Signal
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </CardHeader>
-            <CardContent className="px-6 sm:px-8 py-6">
-              <p className="text-base md:text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium break-words italic">"{post.content}"</p>
-              {post.mediaUrl && <img src={post.mediaUrl} alt="Intel" className="mt-8 rounded-3xl w-full object-cover shadow-inner" />}
             </CardContent>
-            <CardFooter className="px-6 sm:px-8 py-8 border-t border-white/5 flex gap-4">
-              <Button variant="ghost" size="sm" className="rounded-full h-12 px-5 font-black text-[10px] uppercase bg-white/5 text-slate-400 hover:text-white">
-                <Heart className="h-4 w-4 mr-2" /> Verify
-              </Button>
-              <Button variant="ghost" size="sm" className="rounded-full h-12 px-5 font-black text-[10px] uppercase bg-white/5 text-slate-400 hover:text-white">
-                <MessageSquare className="h-4 w-4 mr-2" /> Brief
-              </Button>
-            </CardFooter>
           </Card>
-        ))}
+
+          {/* FEED */}
+          <div className="space-y-6">
+            {postsLoading ? (
+              <div className="flex flex-col items-center justify-center py-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
+            ) : (posts || []).map((post) => (
+              <Card key={post.id} className="rounded-[2.5rem] border-none bg-white overflow-hidden shadow-sm group border border-slate-100">
+                <CardHeader className="flex flex-row items-center gap-4 p-6 sm:p-8 pb-2">
+                  <Avatar className="h-12 w-12 ring-2 ring-primary/5 shrink-0"><AvatarImage src={post.avatar} /><AvatarFallback>{post.author?.[0]}</AvatarFallback></Avatar>
+                  <div className="flex flex-col min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap min-w-0">
+                      <span className="font-black text-lg uppercase italic truncate max-w-[180px]">{post.author}</span>
+                      <Badge className="text-[8px] font-black uppercase bg-primary text-white border-none px-2 py-0.5 shrink-0">{post.role}</Badge>
+                    </div>
+                    <div className="flex items-center gap-2 mt-1 text-slate-400 font-black text-[9px] uppercase">
+                      <Clock className="h-3 w-3" /> {formatSignalDate(post.createdAt)}
+                    </div>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary rounded-full"><MoreVertical className="h-5 w-5" /></Button></DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56 bg-white rounded-2xl p-2 shadow-2xl border-slate-100">
+                      <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-50 cursor-pointer rounded-xl h-11 font-bold text-xs gap-3">
+                        <Trash2 className="h-4 w-4" /> Terminate Signal
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </CardHeader>
+                <CardContent className="px-6 sm:px-8 py-6">
+                  <p className="text-base text-slate-600 leading-relaxed whitespace-pre-wrap font-medium break-words">"{post.content}"</p>
+                </CardContent>
+                <CardFooter className="px-6 sm:px-8 py-6 border-t border-slate-50 flex gap-4">
+                  <Button variant="ghost" size="sm" className="rounded-full h-10 px-5 font-black text-[10px] uppercase bg-slate-50 text-slate-400 hover:text-primary">
+                    <Heart className="h-4 w-4 mr-2" /> Verify
+                  </Button>
+                  <Button variant="ghost" size="sm" className="rounded-full h-10 px-5 font-black text-[10px] uppercase bg-slate-50 text-slate-400 hover:text-primary">
+                    <MessageSquare className="h-4 w-4 mr-2" /> Brief
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        </div>
+
+        {/* SIDEBAR WIDGETS */}
+        <div className="lg:col-span-4 space-y-8">
+          {/* EVENTS WIDGET */}
+          <Card className="rounded-[2rem] border-none bg-white shadow-xl p-8 space-y-6">
+            <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
+              <Calendar className="h-5 w-5 text-primary" />
+              Upcoming Events
+            </h3>
+            <div className="space-y-4">
+              {events?.length === 0 ? (
+                <p className="text-[10px] font-black uppercase text-slate-400 italic">No scheduled signals.</p>
+              ) : events?.map(event => (
+                <div key={event.id} className="p-4 rounded-xl bg-slate-50 border border-slate-100 group hover:border-primary/20 transition-all">
+                  <span className="text-[8px] font-black text-primary uppercase block mb-1">{new Date(event.date).toLocaleDateString('en-US', { weekday: 'long' })}</span>
+                  <p className="text-sm font-black uppercase italic truncate">{event.title}</p>
+                  <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">Starts at 18:00</p>
+                </div>
+              ))}
+            </div>
+            <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/calendar')} className="w-full text-[9px] font-black uppercase text-slate-400 hover:text-primary">
+              Full Schedule <ChevronRight className="h-3 w-3 ml-1" />
+            </Button>
+          </Card>
+
+          {/* LEARNING PROGRESS WIDGET */}
+          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 space-y-6 overflow-hidden relative">
+            <div className="absolute -right-4 -top-4 opacity-5"><GraduationCap className="h-24 w-24" /></div>
+            <h3 className="text-xl font-black uppercase italic flex items-center gap-3 relative z-10">
+              <BookOpen className="h-5 w-5 text-primary" />
+              Continue Learning
+            </h3>
+            <div className="space-y-4 relative z-10">
+              <div className="space-y-2">
+                <p className="text-sm font-black uppercase italic truncate">School of Ministry</p>
+                <div className="flex justify-between text-[10px] font-bold text-slate-500 uppercase">
+                  <span>Progress</span>
+                  <span className="text-primary">60%</span>
+                </div>
+                <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                  <div className="h-full bg-primary" style={{ width: '60%' }} />
+                </div>
+              </div>
+              <Button 
+                onClick={() => router.push('/dashboard/academy')}
+                className="w-full h-12 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100"
+              >
+                Continue Briefing <ArrowRight className="h-3.5 w-3.5 ml-2" />
+              </Button>
+            </div>
+          </Card>
+        </div>
       </div>
 
+      {/* DELETE DIALOG */}
       <AlertDialog open={!!postToDelete} onOpenChange={() => setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-3xl font-black uppercase italic">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogTitle className="text-3xl font-black uppercase italic leading-none">Terminate Signal?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-base font-medium italic pt-2">
-              "This action is definitive and cannot be rescinded."
+              "This action will permanently remove this intelligence report from the global grid. This action is definitive and cannot be rescinded."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-6">

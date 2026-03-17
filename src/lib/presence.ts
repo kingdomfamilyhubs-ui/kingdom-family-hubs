@@ -1,4 +1,3 @@
-
 import { doc, setDoc, onSnapshot, collection, query, where, type Firestore } from "firebase/firestore";
 
 export const setUserOnline = async (firestore: Firestore, userId: string) => {
