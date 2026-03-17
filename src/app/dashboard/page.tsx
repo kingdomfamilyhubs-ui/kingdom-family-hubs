@@ -26,7 +26,7 @@ import {
   Tv,
   Network,
   GraduationCap,
-  Calendar
+  Calendar as CalendarIcon
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -316,7 +316,7 @@ export default function Dashboard() {
           {/* EVENTS WIDGET */}
           <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 space-y-6 border border-white/5">
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
-              <Calendar className="h-5 w-5 text-primary" />
+              <CalendarIcon className="h-5 w-5 text-primary" />
               Upcoming Events
             </h3>
             <div className="space-y-4">

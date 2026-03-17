@@ -177,30 +177,32 @@ export default function CommunityChatroom() {
             <ChevronLeft className="h-6 w-6 text-slate-400" />
           </Button>
           <div className="flex items-center gap-4">
-            <Avatar className="h-14 w-14 ring-2 ring-primary/10">
-              <AvatarFallback className="bg-primary text-white font-black">{community?.name?.[0]}</AvatarFallback>
-            </Avatar>
+            <div className="relative shrink-0">
+              <Avatar className="h-12 w-12 md:h-14 md:w-14 ring-2 ring-primary/10">
+                <AvatarFallback className="bg-primary text-white font-black">{community?.name?.[0]}</AvatarFallback>
+              </Avatar>
+              <div className="absolute bottom-0 right-0 h-3 w-3 md:h-4 md:w-4 bg-emerald-500 rounded-full border-2 border-white" />
+            </div>
             <div className="flex flex-col min-w-0">
-              <h3 className="text-xl font-black uppercase italic leading-none truncate">{community?.name}</h3>
+              <h3 className="text-sm md:text-xl font-black uppercase italic leading-none truncate max-w-[120px] md:max-w-none">{community?.name}</h3>
               <div className="flex items-center gap-2 mt-1">
-                <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{community?.memberIds?.length} Aligned</span>
+                <span className="text-[8px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest">{community?.memberIds?.length} Aligned</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button onClick={() => handleGroupCall('VOICE')} variant="ghost" size="icon" className="h-12 w-12 rounded-2xl text-primary hover:bg-primary/5">
-            <Phone className="h-5 w-5" />
+        <div className="flex items-center gap-1 md:gap-2">
+          <Button onClick={() => handleGroupCall('VOICE')} variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-2xl text-primary hover:bg-primary/5">
+            <Phone className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
-          <Button onClick={() => handleGroupCall('VIDEO')} variant="ghost" size="icon" className="h-12 w-12 rounded-2xl text-primary hover:bg-primary/5">
-            <Video className="h-5 w-5" />
+          <Button onClick={() => handleGroupCall('VIDEO')} variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-2xl text-primary hover:bg-primary/5">
+            <Video className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-12 w-12 rounded-2xl text-slate-300">
-                <Info className="h-5 w-5" />
+              <Button variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-2xl text-slate-300">
+                <Info className="h-4 w-4 md:h-5 md:w-5" />
               </Button>
             </DialogTrigger>
             <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
@@ -218,7 +220,7 @@ export default function CommunityChatroom() {
         </div>
       </header>
 
-      <ScrollArea className="flex-1 p-8 bg-slate-50/50">
+      <ScrollArea className="flex-1 p-4 md:p-8 bg-slate-50/50">
         <div className="space-y-8">
           <div className="flex flex-col items-center justify-center py-10 opacity-30">
             <Shield className="h-8 w-8 text-primary mb-2" />
@@ -229,37 +231,37 @@ export default function CommunityChatroom() {
             const isMe = msg.senderId === user?.uid;
             
             return (
-              <div key={msg.id} className={cn("flex flex-col max-w-[80%] animate-in slide-in-from-bottom-2", isMe ? "ml-auto items-end" : "mr-auto items-start")}>
+              <div key={msg.id} className={cn("flex flex-col max-w-[85%] md:max-w-[80%] animate-in slide-in-from-bottom-2", isMe ? "ml-auto items-end" : "mr-auto items-start")}>
                 <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>
                 <div className={cn(
-                  "p-5 rounded-[2rem] shadow-sm relative",
+                  "p-4 md:p-5 rounded-[1.5rem] md:rounded-[2rem] shadow-sm relative",
                   isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-white text-slate-900 rounded-tl-none border border-slate-100"
                 )}>
-                  {msg.type === "TEXT" && <p className="text-sm font-medium leading-relaxed">{msg.text}</p>}
+                  {msg.type === "TEXT" && <p className="text-sm font-medium leading-relaxed break-words">"{msg.text}"</p>}
                   
                   {msg.type === "VOICE" && (
-                    <div className="flex items-center gap-4 min-w-[200px]">
+                    <div className="flex items-center gap-4 min-w-[180px] md:min-w-[200px]">
                       <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
                         <Play className="h-4 w-4 fill-primary" />
                       </div>
                       <div className="flex-1 h-1 bg-primary/10 rounded-full overflow-hidden">
                         <div className="h-full bg-primary w-1/3" />
                       </div>
-                      <span className="text-[10px] font-mono">{msg.text.match(/\d+s/)}</span>
+                      <span className="text-[10px] font-mono whitespace-nowrap">{msg.text.match(/\d+s/)}</span>
                     </div>
                   )}
 
                   {msg.type === "POLL" && (
-                    <div className="space-y-4 min-w-[240px]">
+                    <div className="space-y-4 min-w-[220px] md:min-w-[240px]">
                       <div className="flex items-center gap-2 text-primary font-black uppercase italic text-xs">
                         <BarChart2 className="h-4 w-4" /> Tactical Inquiry
                       </div>
-                      <h4 className="font-bold text-sm leading-tight">{msg.poll.question}</h4>
+                      <h4 className="font-bold text-sm leading-tight break-words">{msg.poll.question}</h4>
                       <div className="space-y-2">
                         {msg.poll.options.map((opt: any, oIdx: number) => (
                           <Button key={oIdx} variant="outline" className="w-full justify-between h-10 rounded-xl bg-slate-50/50 border-slate-100 text-[10px] font-bold">
-                            <span>{opt.text}</span>
-                            <span className="opacity-40">{opt.votes?.length || 0} Votes</span>
+                            <span className="truncate pr-2">{opt.text}</span>
+                            <span className="opacity-40 shrink-0">{opt.votes?.length || 0} Votes</span>
                           </Button>
                         ))}
                       </div>
@@ -283,15 +285,15 @@ export default function CommunityChatroom() {
         </div>
       </ScrollArea>
 
-      <footer className="p-6 bg-white border-t border-slate-100 shrink-0">
-        <form onSubmit={handleSendMessage} className="flex items-center gap-3">
+      <footer className="p-4 md:p-6 bg-white border-t border-slate-100 shrink-0">
+        <form onSubmit={handleSendMessage} className="flex items-center gap-2 md:gap-3">
           <Dialog open={isCreatingPoll} onOpenChange={setIsCreatingPoll}>
             <DialogTrigger asChild>
-              <Button type="button" variant="ghost" size="icon" className="h-12 w-12 rounded-2xl text-slate-400 hover:text-primary">
+              <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-2xl text-slate-400 hover:text-primary">
                 <BarChart2 className="h-5 w-5" />
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
               <DialogHeader>
                 <DialogTitle className="text-2xl font-black uppercase italic">Establish Poll</DialogTitle>
               </DialogHeader>
@@ -319,7 +321,7 @@ export default function CommunityChatroom() {
           <div className="flex-1 relative">
             <Input 
               placeholder={isRecording ? "Capture Active..." : "Dispatch signal..."} 
-              className="h-14 rounded-2xl border-none ring-1 ring-slate-100 bg-slate-50/50 pr-16 shadow-inner text-slate-900"
+              className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-100 bg-slate-50/50 pr-16 shadow-inner text-slate-900 text-sm"
               value={newMessage}
               onChange={(e) => {
                 setNewMessage(e.target.value);
@@ -327,13 +329,13 @@ export default function CommunityChatroom() {
               }}
               disabled={isRecording}
             />
-            <div className="absolute right-2 top-2 flex items-center gap-1">
+            <div className="absolute right-1.5 md:right-2 top-1.5 md:top-2 flex items-center gap-1">
               {!newMessage.trim() ? (
-                <Button type="button" onMouseDown={startVoiceNote} onMouseUp={stopVoiceNote} className={cn("h-10 w-10 rounded-xl", isRecording ? 'bg-red-500' : 'bg-primary')}>
+                <Button type="button" onMouseDown={startVoiceNote} onMouseUp={stopVoiceNote} className={cn("h-9 w-9 md:h-10 md:w-10 rounded-xl", isRecording ? 'bg-red-500' : 'bg-primary')}>
                   <Mic className="h-4 w-4" />
                 </Button>
               ) : (
-                <Button type="submit" className="h-10 w-10 rounded-xl bg-primary">
+                <Button type="submit" className="h-9 w-9 md:h-10 md:w-10 rounded-xl bg-primary">
                   <Send className="h-4 w-4" />
                 </Button>
               )}
