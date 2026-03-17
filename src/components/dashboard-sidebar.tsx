@@ -25,7 +25,8 @@ import {
   UserPlus,
   Tv,
   MonitorPlay,
-  GraduationCap
+  GraduationCap,
+  Network
 } from "lucide-react";
 
 import {
@@ -49,6 +50,7 @@ import { doc } from "firebase/firestore";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Citizen Feed", href: "/dashboard" },
+  { icon: Network, label: "Communities", href: "/dashboard/communities" },
   { icon: Target, label: "Leadership Hub", href: "/dashboard/leadership" },
   { icon: ScrollText, label: "The Mandate", href: "/dashboard/mandate" },
   { icon: Tv, label: "Royal Life TV", href: "https://royallifetelevision.online.church/", external: true },
