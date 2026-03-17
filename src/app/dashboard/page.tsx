@@ -31,7 +31,8 @@ import {
   Sparkles,
   Tv,
   Network,
-  GraduationCap
+  GraduationCap,
+  Calendar
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -373,6 +374,9 @@ export default function Dashboard() {
       <AlertDialog open={!!postToDelete} onOpenChange={() => setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
           <AlertDialogHeader>
+            <div className="h-16 w-16 rounded-2xl bg-red-500/10 flex items-center justify-center mx-auto mb-4">
+              <Trash2 className="h-8 w-8 text-red-500" />
+            </div>
             <AlertDialogTitle className="text-3xl font-black uppercase italic leading-none">Terminate Signal?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-base font-medium italic pt-2">
               "This action will permanently remove this intelligence report from the global grid. This action is definitive and cannot be rescinded."
