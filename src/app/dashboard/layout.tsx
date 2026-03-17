@@ -101,9 +101,12 @@ export default function DashboardLayout({
             </div>
           </main>
 
-          <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-white">
-            <BottomNav />
-          </div>
+          {/* LOAD MOBILE UI: Bottom Navigation only on smaller viewports */}
+          {(isMobile || isTablet) && (
+            <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-white">
+              <BottomNav />
+            </div>
+          )}
         </SidebarInset>
       </div>
     </SidebarProvider>

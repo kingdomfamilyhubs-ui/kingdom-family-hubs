@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -31,7 +32,8 @@ import {
   Clock
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { 
   collection, 
   doc, 
@@ -62,6 +64,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useResponsive } from "@/hooks/use-responsive";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -104,7 +107,7 @@ function LiveHubSignals() {
   if (!liveHubs || liveHubs.length === 0) return null;
 
   return (
-    <div className="space-y-4 mb-10">
+    <div className="space-y-4 mb-10 px-2">
       <div className="flex items-center justify-between px-2">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
           <Radio className="h-3 w-3 animate-pulse" />
@@ -120,7 +123,7 @@ function LiveHubSignals() {
               <Radio className="h-20 w-20" />
             </div>
             <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-              <div className="flex items-center gap-5 min-w-0 w-full">
+              <div className="flex items-center gap-5 min-w-0 w-full flex-1">
                 <div className="h-16 w-16 rounded-[1.5rem] bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center relative shrink-0">
                   <Video className="h-8 w-8 text-white" />
                   <div className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full border-2 border-primary animate-ping" />
@@ -154,6 +157,7 @@ export default function CommunityFeed() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
+  const { isMobile, isDesktop } = useResponsive();
   
   const [newPostContent, setNewPostContent] = useState("");
   const [attachedMedia, setAttachedMedia] = useState<{ url: string, type: 'IMAGE' | 'VIDEO' } | null>(null);
@@ -303,11 +307,11 @@ export default function CommunityFeed() {
           <ShieldCheck className="h-3 w-3" />
           Global Mission Grid
         </div>
-        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Citizen Feed</h2>
+        <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-3xl" : "text-4xl")}>Citizen Feed</h2>
         <p className="text-muted-foreground font-medium text-xs">Access global intelligence and institutional multi-media updates.</p>
       </header>
 
-      {/* MISSION READINESS: HIGH-FIDELITY CARDS */}
+      {/* LOAD MOBILE/DASHBOARD UI: Mission Readiness Cards scaling */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-2 mb-10">
         <Card 
           className="rounded-[2.5rem] border-none bg-white shadow-2xl hover:scale-[1.02] transition-all cursor-pointer group overflow-hidden relative border border-slate-100 min-h-[180px] flex flex-col justify-end p-8"
@@ -321,14 +325,14 @@ export default function CommunityFeed() {
               <BookOpen className="h-7 w-7" />
             </div>
           </div>
-          <div className="space-y-2 relative z-10">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="text-2xl font-black uppercase italic text-slate-900 leading-none">School of Ministry</h4>
+          <div className="space-y-2 relative z-10 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
+              <h4 className={cn("font-black uppercase italic text-slate-900 leading-none truncate", isMobile ? "text-xl" : "text-2xl")}>Bible Institute</h4>
               <Badge className="bg-primary text-white text-[7px] font-black uppercase border-none px-2 shrink-0">OFFICIAL</Badge>
             </div>
-            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest leading-none">Institutional Protocols & Equipment</p>
+            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest leading-none truncate">Protocols & Equipment</p>
             <div className="pt-4 flex items-center gap-2 text-primary font-black uppercase text-[9px]">
-              Access School of Ministry <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+              Access Institute <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
             </div>
           </div>
         </Card>
@@ -345,12 +349,12 @@ export default function CommunityFeed() {
               <Crown className="h-7 w-7" />
             </div>
           </div>
-          <div className="space-y-2 relative z-10">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="text-2xl font-black uppercase italic text-white leading-none">Mantle Alignment</h4>
+          <div className="space-y-2 relative z-10 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
+              <h4 className={cn("font-black uppercase italic text-white leading-none truncate", isMobile ? "text-xl" : "text-2xl")}>Mantle Alignment</h4>
               <Badge className="bg-primary text-white text-[7px] font-black uppercase border-none px-2 shrink-0">FIVE-FOLD</Badge>
             </div>
-            <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest leading-none">Direct Mentorship & Oversight</p>
+            <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest leading-none truncate">Mentorship & Oversight</p>
             <div className="pt-4 flex items-center gap-2 text-primary font-black uppercase text-[9px]">
               Synchronize Mantle <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
             </div>
@@ -392,7 +396,7 @@ export default function CommunityFeed() {
                 </div>
               )}
 
-              <div className="flex justify-between items-center pt-4 border-t border-white/10">
+              <div className="flex justify-between items-center pt-4 border-t border-white/10 gap-2">
                 <input type="file" ref={fileInputRef} onChange={handleFileAttach} className="hidden" accept="image/*,video/*" />
                 <div className="flex gap-2 min-w-0">
                   <Button 
@@ -432,7 +436,7 @@ export default function CommunityFeed() {
                   <AvatarFallback className="bg-primary">{post.author?.[0] || '?'}</AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
                     <span className="font-black text-lg sm:text-xl uppercase italic truncate max-w-[180px] leading-none">{post.author}</span>
                     <Badge className="text-[8px] font-black uppercase tracking-widest bg-primary text-white border-none px-2 py-0.5 shrink-0">{post.role}</Badge>
                   </div>
@@ -501,9 +505,9 @@ export default function CommunityFeed() {
                     </div>
                     {post.briefs.map((brief: any, bIdx: number) => (
                       <div key={bIdx} className="bg-white/[0.03] p-5 rounded-2xl space-y-2 border border-white/5">
-                        <div className="flex justify-between items-center">
-                          <span className="text-[10px] font-black text-primary uppercase italic">{brief.author}</span>
-                          <span className="text-[8px] text-slate-500 font-bold uppercase">
+                        <div className="flex justify-between items-center min-w-0 gap-4">
+                          <span className="text-[10px] font-black text-primary uppercase italic truncate">{brief.author}</span>
+                          <span className="text-[8px] text-slate-500 font-bold uppercase shrink-0">
                             {formatSignalDate(brief.createdAt)}
                           </span>
                         </div>
