@@ -40,7 +40,7 @@ export default function DashboardLayout({
 
   if (isUserLoading || !isHydrated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900">
+      <div className="min-h-screen flex items-center justify-center bg-[#062411]">
         <div className="flex flex-col items-center gap-4">
           <div className="bg-primary p-4 rounded-3xl animate-pulse shadow-2xl">
             <Users className="h-10 w-10 text-white" />

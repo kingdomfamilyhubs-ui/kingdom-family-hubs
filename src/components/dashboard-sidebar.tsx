@@ -6,27 +6,24 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
-  Shield,
-  BookOpen,
-  Globe,
-  Radio,
-  Sparkles,
-  ShieldCheck,
-  LogOut,
-  Wallet,
-  Settings,
-  Users,
+  Tv,
+  Network,
+  GraduationCap,
   MessageCircle,
-  Crown,
-  LayoutGrid,
-  Calendar,
-  Target,
   ScrollText,
   UserPlus,
-  Tv,
+  Target,
+  Crown,
+  ShieldCheck,
+  Calendar,
+  LayoutGrid,
+  Wallet,
+  Settings,
   MonitorPlay,
-  GraduationCap,
-  Network
+  Users,
+  ChevronDown,
+  LogOut,
+  Shield
 } from "lucide-react";
 
 import {
@@ -37,46 +34,16 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarSeparator,
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarGroupContent,
+  SidebarGroupLabel,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { doc } from "firebase/firestore";
-
-const navItems = [
-  { icon: LayoutDashboard, label: "Citizen Feed", href: "/dashboard" },
-  { icon: Network, label: "Communities", href: "/dashboard/communities" },
-  { icon: Target, label: "Leadership Hub", href: "/dashboard/leadership" },
-  { icon: ScrollText, label: "The Mandate", href: "/dashboard/mandate" },
-  { icon: Tv, label: "Royal Life TV", href: "https://royallifetelevision.online.church/", external: true },
-  { icon: UserPlus, label: "Visitor Portal", href: "/dashboard/visitors" },
-  { icon: MessageCircle, label: "Signal Hub", href: "/dashboard/communications" },
-  { icon: Shield, label: "The War Room", href: "/dashboard/prayer-wall" },
-  { icon: GraduationCap, label: "Bible Institute", href: "/dashboard/academy" },
-  { icon: Globe, label: "Hub Network", href: "/dashboard/hubs" },
-  { icon: Radio, label: "Briefing Room", href: "/dashboard/meetings" },
-  { icon: Wallet, label: "Stewardship", href: "/dashboard/giving" },
-];
-
-const leadershipItems = [
-  { icon: Crown, label: "Mantle Alignment", href: "/dashboard/mentorship" },
-  { icon: ShieldCheck, label: "Accountability", href: "/dashboard/leadership/accountability" },
-  { icon: Calendar, label: "Global Calendar", href: "/dashboard/leadership/calendar" },
-  { icon: LayoutGrid, label: "Church Programs", href: "/dashboard/leadership/programs" },
-];
-
-const adminItems = [
-  { icon: ShieldCheck, label: "Citizen Registry", href: "/dashboard/admin/users" },
-  { icon: UserPlus, label: "Visitor Command", href: "/dashboard/admin/visitors" },
-  { icon: Settings, label: "Module Command", href: "/dashboard/admin/academy" },
-  { icon: Crown, label: "Mentorship Command", href: "/dashboard/admin/mentorship" },
-  { icon: MonitorPlay, label: "Format Command", href: "/dashboard/admin/leadership" },
-];
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -118,150 +85,138 @@ export function DashboardSidebar() {
     setOpenMobile(false);
   };
 
-  const displayName = profile?.username || profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+  const menu = [
+    {
+      title: "Main",
+      items: [
+        { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Live TV", href: "https://royallifetelevision.online.church/", icon: Tv, external: true },
+        { name: "Community", href: "/dashboard/communities", icon: Network },
+        { name: "Bible Institute", href: "/dashboard/academy", icon: GraduationCap },
+        { name: "Signal Hub", href: "/dashboard/communications", icon: MessageCircle },
+      ],
+    },
+    {
+      title: "Citizen Hub",
+      items: [
+        { name: "Citizen Feed", href: "/dashboard", icon: ScrollText },
+        { name: "Communities", href: "/dashboard/communities", icon: Network },
+        { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
+      ],
+    },
+    {
+      title: "Leadership Hub",
+      items: [
+        { name: "Leadership Hub", href: "/dashboard/leadership", icon: Target },
+        { name: "Mantle Alignment", href: "/dashboard/mentorship", icon: Crown },
+        { name: "Accountability", href: "/dashboard/leadership/accountability", icon: ShieldCheck },
+      ],
+    },
+    {
+      title: "Operations",
+      items: [
+        { name: "Global Calendar", href: "/dashboard/leadership/calendar", icon: Calendar },
+        { name: "Church Programs", href: "/dashboard/leadership/programs", icon: LayoutGrid },
+        { name: "Stewardship", href: "/dashboard/giving", icon: Wallet },
+      ],
+    },
+    {
+      title: "High Command",
+      role: "admin",
+      items: [
+        { name: "Citizen Registry", href: "/dashboard/admin/users", icon: ShieldCheck },
+        { name: "Visitor Command", href: "/dashboard/admin/visitors", icon: UserPlus },
+        { name: "Module Command", href: "/dashboard/admin/academy", icon: Settings },
+        { name: "Mentorship Command", href: "/dashboard/admin/mentorship", icon: Crown },
+        { name: "Format Command", href: "/dashboard/admin/leadership", icon: MonitorPlay },
+      ],
+    },
+  ];
+
+  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen";
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
-    <Sidebar variant="sidebar" collapsible="offcanvas" className="border-r border-white/5">
-      <SidebarHeader className="h-24 flex items-center px-6 bg-sidebar">
+    <Sidebar className="border-r border-white/5 bg-[#062411] text-white">
+      <SidebarHeader className="h-24 flex items-center px-6">
         <Link 
           href="/dashboard" 
           className="flex items-center gap-4 transition-all duration-300 hover:opacity-80"
           onClick={handleNavClick}
         >
-          <div className="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center text-white shadow-xl shadow-primary/20 ring-4 ring-primary/10">
-            <Users className="h-6 w-6" />
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
+            <Users className="h-5 w-5" />
           </div>
-          <div className="flex flex-col leading-[0.8]">
-            <span className="font-headline font-black text-xl italic tracking-tighter text-white uppercase">
-              FAMILY HUB
-            </span>
-            <span className="text-[9px] font-black tracking-[0.4em] text-primary uppercase mt-1.5">
-              GIFGC MANDATE
-            </span>
-          </div>
+          <h1 className="text-xl font-headline font-black italic tracking-tighter text-white uppercase leading-none">
+            FAMILY HUB
+          </h1>
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="px-4 pt-6 bg-sidebar">
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] font-black tracking-[0.25em] text-white/30 uppercase mb-4 px-2">
-            Main Command
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.label} className="mb-2">
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                    className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-primary/10 group transition-all"
-                  >
-                    {item.external ? (
-                      <a href={item.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3">
-                        <item.icon className={`h-5 w-5 transition-opacity opacity-40 group-hover:opacity-100`} />
-                        <span className="font-bold text-sm tracking-tight">{item.label}</span>
-                      </a>
-                    ) : (
-                      <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
-                        <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
-                        <span className="font-bold text-sm tracking-tight">{item.label}</span>
-                      </Link>
-                    )}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+      <SidebarContent className="px-4 pt-6 scrollbar-hide">
+        {menu.map((section, i) => {
+          if (section.role === "admin" && !isAdmin) return null;
 
-        <SidebarSeparator className="bg-white/5 my-6 mx-2" />
-
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] font-black tracking-[0.25em] text-primary uppercase mb-4 px-2">
-            Leadership Command
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {leadershipItems.map((item) => (
-                <SidebarMenuItem key={item.href} className="mb-2">
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                    className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white group transition-all"
-                  >
-                    <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
-                      <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
-                      <span className="font-bold text-sm tracking-tight">{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {isAdmin && (
-          <>
-            <SidebarSeparator className="bg-white/5 my-6 mx-2" />
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[10px] font-black tracking-[0.25em] text-primary/40 uppercase mb-4 px-2">
-                High Command
-              </SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {adminItems.map((item) => (
-                    <SidebarMenuItem key={item.href} className="mb-2">
-                      <SidebarMenuButton
-                        asChild
-                        isActive={pathname === item.href}
-                        tooltip={item.label}
-                        className="h-12 rounded-2xl px-4 hover:bg-white/[0.03] data-[active=true]:bg-primary data-[active=true]:text-white group transition-all"
-                      >
-                        <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
-                          <item.icon className={`h-5 w-5 transition-opacity ${pathname === item.href ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'}`} />
-                          <span className="font-bold text-sm tracking-tight">{item.label}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        )}
+          return (
+            <Collapsible key={i} defaultOpen className="group/collapsible mb-4">
+              <SidebarGroup className="p-0">
+                <CollapsibleTrigger asChild>
+                  <SidebarGroupLabel className="flex w-full items-center justify-between text-[10px] font-black tracking-[0.3em] text-green-400 uppercase cursor-pointer hover:text-green-300 px-4 mb-2">
+                    {section.title}
+                    <ChevronDown className="h-3 w-3 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                  </SidebarGroupLabel>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <SidebarGroupContent className="pt-1">
+                    <SidebarMenu>
+                      {section.items.map((item) => (
+                        <SidebarMenuItem key={item.name} className="px-2 mb-1">
+                          <SidebarMenuButton
+                            asChild
+                            isActive={pathname === item.href}
+                            className="h-11 rounded-xl px-4 hover:bg-green-800 text-white transition-all data-[active=true]:bg-primary data-[active=true]:text-white group"
+                          >
+                            {item.external ? (
+                              <a href={item.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3">
+                                <item.icon className="h-4 w-4 opacity-50 group-hover:opacity-100" />
+                                <span className="font-bold text-sm tracking-tight">{item.name}</span>
+                              </a>
+                            ) : (
+                              <Link href={item.href} className="flex items-center gap-3" onClick={handleNavClick}>
+                                <item.icon className="h-4 w-4 opacity-50 group-hover:opacity-100" />
+                                <span className="font-bold text-sm tracking-tight">{item.name}</span>
+                              </Link>
+                            )}
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      ))}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </CollapsibleContent>
+              </SidebarGroup>
+            </Collapsible>
+          );
+        })}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-white/5 p-6 bg-sidebar">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <div className="flex items-center gap-4 px-2">
-              <Avatar 
-                className="h-10 w-10 ring-2 ring-primary/20 shadow-lg cursor-pointer"
-                onClick={() => {
-                  handleNavClick();
-                  router.push('/dashboard/profile');
-                }}
-              >
-                <AvatarImage src={profilePhoto} />
-                <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col min-w-0">
-                <span className="text-sm font-black text-white truncate uppercase tracking-tight">{displayName}</span>
-                <span className="text-[9px] font-black tracking-widest text-white/30 truncate uppercase mt-0.5">{profile?.roleId || (isAdmin ? "High Command" : "Citizen")}</span>
-              </div>
-              <button 
-                onClick={handleLogout} 
-                className="ml-auto p-2.5 hover:bg-white/5 rounded-xl transition-colors text-white/20 hover:text-red-500"
-                title="Terminate Session"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            </div>
-          </SidebarMenuItem>
-        </SidebarMenu>
+      <SidebarFooter className="border-t border-white/10 p-6">
+        <div className="flex items-center gap-4">
+          <Avatar className="h-10 w-10 ring-2 ring-primary/20 shadow-lg cursor-pointer" onClick={() => router.push('/dashboard/profile')}>
+            <AvatarImage src={profilePhoto} className="object-cover" />
+            <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col min-w-0 flex-1">
+            <span className="text-sm font-black text-white truncate uppercase tracking-tight leading-none">{displayName}</span>
+            <span className="text-[9px] font-bold text-gray-400 truncate uppercase mt-1 tracking-widest">{profile?.roleId || (isAdmin ? "High Command" : "Member")}</span>
+          </div>
+          <button 
+            onClick={handleLogout} 
+            className="p-2 hover:bg-white/5 rounded-xl transition-colors text-white/20 hover:text-red-500"
+            title="Terminate Session"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
       </SidebarFooter>
     </Sidebar>
   );

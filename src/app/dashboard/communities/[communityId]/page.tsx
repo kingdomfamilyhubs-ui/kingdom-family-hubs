@@ -307,12 +307,12 @@ export default function CommunityChatroom() {
                 <div className="space-y-6 pt-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black text-slate-500 uppercase">Strategic Question</Label>
-                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl" value={pollForm.question} onChange={e => setPollForm({...pollForm, question: e.target.value})} />
+                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={pollForm.question} onChange={e => setPollForm({...pollForm, question: e.target.value})} />
                   </div>
                   <div className="space-y-4">
                     <Label className="text-[10px] font-black text-slate-500 uppercase">Tactical Options</Label>
                     {pollForm.options.map((opt, idx) => (
-                      <Input key={idx} className="bg-white/5 border-white/10 h-11 rounded-xl" placeholder={`Option ${idx+1}`} value={opt} onChange={e => {
+                      <Input key={idx} className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder={`Option ${idx+1}`} value={opt} onChange={e => {
                         const next = [...pollForm.options];
                         next[idx] = e.target.value;
                         setPollForm({...pollForm, options: next});
@@ -328,7 +328,7 @@ export default function CommunityChatroom() {
             <div className="flex-1 relative">
               <Input 
                 placeholder={isRecording ? "Capture Active..." : "Dispatch signal..."} 
-                className="h-14 rounded-2xl border-none ring-1 ring-slate-100 bg-slate-50/50 pr-16 shadow-inner"
+                className="h-14 rounded-2xl border-none ring-1 ring-slate-100 bg-slate-50/50 pr-16 shadow-inner text-slate-900"
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 disabled={isRecording}

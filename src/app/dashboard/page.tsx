@@ -65,6 +65,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useResponsive } from "@/hooks/use-responsive";
+import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -157,7 +158,7 @@ export default function CommunityFeed() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
-  const { isMobile, isDesktop } = useResponsive();
+  const { isMobile } = useResponsive();
   
   const [newPostContent, setNewPostContent] = useState("");
   const [attachedMedia, setAttachedMedia] = useState<{ url: string, type: 'IMAGE' | 'VIDEO' } | null>(null);
@@ -311,7 +312,7 @@ export default function CommunityFeed() {
         <p className="text-muted-foreground font-medium text-xs">Access global intelligence and institutional multi-media updates.</p>
       </header>
 
-      {/* LOAD MOBILE/DASHBOARD UI: Mission Readiness Cards scaling */}
+      {/* MISSION READINESS CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-2 mb-10">
         <Card 
           className="rounded-[2.5rem] border-none bg-white shadow-2xl hover:scale-[1.02] transition-all cursor-pointer group overflow-hidden relative border border-slate-100 min-h-[180px] flex flex-col justify-end p-8"

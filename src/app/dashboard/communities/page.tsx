@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -38,6 +39,8 @@ import {
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useResponsive } from "@/hooks/use-responsive";
+import { cn } from "@/lib/utils";
 
 const COMMUNITY_TYPES = [
   { id: "PRAYER", label: "Prayer & Warfare", icon: Flame, color: "bg-red-500" },
@@ -57,6 +60,7 @@ export default function CommunitiesDiscovery() {
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
+  const { isMobile } = useResponsive();
   const [searchTerm, setSearchTerm] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -133,7 +137,7 @@ export default function CommunitiesDiscovery() {
               <Network className="h-4 w-4" />
               Kingdom Grid
             </div>
-            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900 truncate">Communities</h2>
+            <h2 className={cn("font-black italic uppercase leading-none text-slate-900 truncate", isMobile ? "text-3xl" : "text-5xl")}>Communities</h2>
             <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">Establish neighborhood compound signals, Bible study groups, and strategic intercession circles.</p>
           </div>
           
