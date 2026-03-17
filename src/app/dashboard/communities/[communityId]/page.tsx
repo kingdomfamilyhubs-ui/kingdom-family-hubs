@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -119,6 +118,8 @@ export default function CommunityChatroom() {
       mediaRecorder.current.ondataavailable = (e) => chunks.push(e.data);
       mediaRecorder.current.onstop = async () => {
         const blob = new Blob(chunks, { type: 'audio/webm' });
+        // In a real production app, we would upload this to Firebase Storage. 
+        // For this high-fidelity prototype, we simulate the recording meta-data.
         await addDoc(collection(firestore, "communities", communityId as string, "messages"), {
           senderId: user?.uid,
           senderName: user?.displayName || "Citizen",

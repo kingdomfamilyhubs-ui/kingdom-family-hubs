@@ -169,12 +169,12 @@ export function DashboardSidebar() {
                             {item.external ? (
                               <a href={item.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3">
                                 <item.icon className="h-4 w-4 opacity-50 group-hover:opacity-100" />
-                                <span className="font-bold text-sm tracking-tight">{item.name}</span>
+                                <span className="font-bold text-sm tracking-tight truncate">{item.name}</span>
                               </a>
                             ) : (
                               <Link href={item.href} className="flex items-center gap-3" onClick={() => setOpenMobile(false)}>
                                 <item.icon className="h-4 w-4 opacity-50 group-hover:opacity-100" />
-                                <span className="font-bold text-sm tracking-tight">{item.name}</span>
+                                <span className="font-bold text-sm tracking-tight truncate">{item.name}</span>
                               </Link>
                             )}
                           </SidebarMenuButton>
