@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect } from "react";
@@ -6,12 +7,14 @@ import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/s
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { Users, ChevronLeft } from "lucide-react";
+import { Users, ChevronLeft, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { doc } from "firebase/firestore";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { Button } from "@/components/ui/button";
 import { IncomingCallOverlay } from "@/components/incoming-call-overlay";
+import { useResponsive } from "@/hooks/use-responsive";
+import { cn } from "@/lib/utils";
 
 export default function DashboardLayout({
   children,
@@ -21,6 +24,7 @@ export default function DashboardLayout({
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const { isMobile, isTablet, isDesktop, isHydrated } = useResponsive();
 
   const profileRef = useMemoFirebase(() =>
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -34,7 +38,7 @@ export default function DashboardLayout({
     }
   }, [user, isUserLoading, router]);
 
-  if (isUserLoading) {
+  if (isUserLoading || !isHydrated) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-900">
         <div className="flex flex-col items-center gap-4">
@@ -57,7 +61,10 @@ export default function DashboardLayout({
       <div className="flex min-h-screen w-full bg-slate-100 justify-center overflow-x-hidden bg-gradient-to-br from-slate-200 via-white to-slate-100 md:p-4 lg:p-6">
         <DashboardSidebar />
 
-        <SidebarInset className="flex flex-col w-full max-w-[480px] bg-white md:rounded-[2.5rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[94vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5 mx-auto">
+        <SidebarInset className={cn(
+          "flex flex-col w-full bg-white md:rounded-[2.5rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[94vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5 mx-auto",
+          isMobile ? "max-w-full" : isTablet ? "max-w-3xl" : "max-w-6xl"
+        )}>
           {/* Global Signal Listeners - WhatsApp Style Incoming Call Prompt */}
           <IncomingCallOverlay />
           

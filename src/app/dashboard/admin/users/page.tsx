@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -673,15 +674,15 @@ export default function ChurchRegisterTerminal() {
                 </div>
               </div>
             ) : (
-              <div className="min-w-[1200px]">
+              <div className="w-full">
                 <Table>
                   <TableHeader className="bg-white/5">
                     <TableRow className="hover:bg-transparent border-white/5">
-                      <TableHead className="w-[300px] text-[10px] font-black uppercase tracking-widest text-slate-500 py-6 pl-8">Citizen Identity</TableHead>
-                      <TableHead className="w-[220px] text-[10px] font-black uppercase tracking-widest text-slate-500">Maturity Status</TableHead>
-                      <TableHead className="w-[120px] text-[10px] font-black uppercase tracking-widest text-slate-500">Presence</TableHead>
-                      <TableHead className="w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-500">Recommendations</TableHead>
-                      <TableHead className="w-[250px] text-[10px] font-black uppercase tracking-widest text-slate-500">Giving (W/M/A)</TableHead>
+                      <TableHead className="min-w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-500 py-6 pl-8">Citizen Identity</TableHead>
+                      <TableHead className="min-w-[180px] text-[10px] font-black uppercase tracking-widest text-slate-500">Maturity Status</TableHead>
+                      <TableHead className="min-w-[100px] text-[10px] font-black uppercase tracking-widest text-slate-500">Presence</TableHead>
+                      <TableHead className="min-w-[180px] text-[10px] font-black uppercase tracking-widest text-slate-500">Recommendations</TableHead>
+                      <TableHead className="min-w-[180px] text-[10px] font-black uppercase tracking-widest text-slate-500">Giving (W/M/A)</TableHead>
                       <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-500 pr-8">Protocol</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -702,7 +703,7 @@ export default function ChurchRegisterTerminal() {
                                   <AvatarImage src={profile.photoURL} className="object-cover" />
                                   <AvatarFallback className="bg-primary text-white font-black text-xs">{profile.fullName?.[0] || 'C'}</AvatarFallback>
                                 </Avatar>
-                                <div className="flex flex-col min-w-0">
+                                <div className="flex flex-col min-w-0 flex-1">
                                   <span className="font-black uppercase italic text-sm text-white truncate group-hover:text-primary transition-colors">{profile.fullName}</span>
                                   <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest truncate">{profile.tribe} Sector</span>
                                 </div>
@@ -744,9 +745,9 @@ export default function ChurchRegisterTerminal() {
 
                             <TableCell>
                               <div className="grid grid-cols-3 gap-3 min-w-[180px] overflow-hidden">
-                                <div className="flex flex-col"><span className="text-slate-600 uppercase text-[7px] font-black">W</span> <span className="text-[9px] font-black truncate text-white">K{giving.weekly}</span></div>
-                                <div className="flex flex-col"><span className="text-slate-600 uppercase text-[7px] font-black">M</span> <span className="text-[9px] font-black truncate text-white">K{giving.monthly}</span></div>
-                                <div className="flex flex-col text-primary"><span className="text-primary/40 uppercase text-[7px] font-black">A</span> <span className="text-[9px] font-black truncate">K{giving.annual}</span></div>
+                                <div className="flex flex-col min-w-0"><span className="text-slate-600 uppercase text-[7px] font-black">W</span> <span className="text-[9px] font-black truncate text-white">K{giving.weekly}</span></div>
+                                <div className="flex flex-col min-w-0"><span className="text-slate-600 uppercase text-[7px] font-black">M</span> <span className="text-[9px] font-black truncate text-white">K{giving.monthly}</span></div>
+                                <div className="flex flex-col min-w-0 text-primary"><span className="text-primary/40 uppercase text-[7px] font-black">A</span> <span className="text-[9px] font-black truncate">K{giving.annual}</span></div>
                               </div>
                             </TableCell>
 
