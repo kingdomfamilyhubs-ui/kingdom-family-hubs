@@ -87,20 +87,19 @@ export function DashboardSidebar() {
       title: "Main",
       items: [
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Citizen Feed", href: "/dashboard/feed", icon: ScrollText },
         { name: "Growth Profile", href: "/dashboard/growth", icon: TrendingUp },
         { name: "Live Broadcast", href: "/dashboard/live", icon: Radio },
         { name: "Live TV", href: "https://royallifetelevision.online.church/", icon: Tv, external: true },
-        { name: "Community", href: "/dashboard/communities", icon: Network },
-        { name: "Bible Institute", href: "/dashboard/academy", icon: GraduationCap },
-        { name: "Signal Hub", href: "/dashboard/communications", icon: MessageCircle },
       ],
     },
     {
       title: "Citizen Hub",
       items: [
-        { name: "Citizen Feed", href: "/dashboard", icon: ScrollText },
         { name: "Communities", href: "/dashboard/communities", icon: Network },
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
+        { name: "Bible Institute", href: "/dashboard/academy", icon: GraduationCap },
+        { name: "Signal Hub", href: "/dashboard/communications", icon: MessageCircle },
       ],
     },
     {
@@ -200,7 +199,7 @@ export function DashboardSidebar() {
             <AvatarImage src={profilePhoto} className="object-cover" />
             <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
-          <div className="flex flex-col min-w-0 flex-1">
+          <div className="flex flex-col min-0 flex-1">
             <span className="text-sm font-black text-white truncate uppercase tracking-tight leading-none">{displayName}</span>
             <span className="text-[9px] font-bold text-gray-400 truncate uppercase mt-1 tracking-widest">{profile?.roleId || (isAdmin ? "High Command" : "Member")}</span>
           </div>
