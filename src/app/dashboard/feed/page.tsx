@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -122,38 +121,38 @@ export default function CitizenFeed() {
   const currentPhoto = profile?.photoURL || user?.photoURL || "";
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-20 overflow-x-hidden">
-      <header className="flex flex-col gap-4 px-2">
+    <div className="max-w-4xl mx-auto space-y-12 animate-fade-in pb-20">
+      <header className="flex flex-col gap-6 px-2">
         <div className="flex items-center justify-between">
-          <Button variant="ghost" onClick={() => router.push('/dashboard')} className="rounded-full h-10 px-4 text-[10px] font-black uppercase">
-            <ChevronLeft className="h-4 w-4 mr-2" /> Dashboard
+          <Button variant="ghost" onClick={() => router.push('/dashboard')} className="rounded-full h-11 px-6 text-[11px] font-black uppercase bg-slate-50 border border-slate-100">
+            <ChevronLeft className="h-4 w-4 mr-2" /> Back to Terminal
           </Button>
-          <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[10px] uppercase">
-            <Sparkles className="h-3 w-3" />
-            Live Intelligence Feed
+          <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[11px] uppercase">
+            <Sparkles className="h-4 w-4" />
+            Global Intelligence Feed
           </div>
         </div>
-        <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-3xl" : "text-5xl")}>
+        <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-4xl" : "text-6xl")}>
           Citizen Feed
         </h2>
-        <p className="text-muted-foreground text-xs font-medium leading-relaxed">The global pulse of the network. Share reports and verify strategic coordinates.</p>
+        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">The global pulse of the Kingdom grid. Coordinate with fellow citizens and verify strategic reports in real-time.</p>
       </header>
 
       {/* DISPATCH TERMINAL */}
-      <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2">
-        <CardContent className="p-6 md:p-8">
-          <div className="flex gap-4">
-            <Avatar className="h-12 w-12 shrink-0"><AvatarImage src={currentPhoto} /><AvatarFallback>{currentDisplayName[0]}</AvatarFallback></Avatar>
-            <div className="flex-1 space-y-4 min-w-0">
+      <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 border border-white/5">
+        <CardContent className="p-10 md:p-12">
+          <div className="flex gap-6">
+            <Avatar className="h-14 w-14 shrink-0 ring-2 ring-primary/20"><AvatarImage src={currentPhoto} /><AvatarFallback>{currentDisplayName[0]}</AvatarFallback></Avatar>
+            <div className="flex-1 space-y-6 min-w-0">
               <Textarea 
                 placeholder="Dispatch tactical report to the grid..." 
-                className="resize-none min-h-[100px] bg-white/5 border-none focus-visible:ring-0 text-base text-white rounded-2xl p-4"
+                className="resize-none min-h-[120px] bg-white/5 border-none focus-visible:ring-0 text-lg text-white rounded-2xl p-6 placeholder:text-slate-600"
                 value={newPostContent}
                 onChange={(e) => setNewPostContent(e.target.value)}
               />
-              <div className="flex justify-end pt-4 border-t border-white/10">
-                <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-8 rounded-full font-black uppercase text-[10px] h-12 shadow-xl shadow-white/5">
-                  {isSubmitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><Send className="h-3.5 w-3.5 mr-2" /> Dispatch Signal</>}
+              <div className="flex justify-end pt-6 border-t border-white/10">
+                <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-10 rounded-full font-black uppercase text-[11px] h-14 shadow-2xl hover:bg-slate-100 transition-transform active:scale-95">
+                  {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Send className="h-4 w-4 mr-2" /> Dispatch Signal</>}
                 </Button>
               </div>
             </div>
@@ -162,39 +161,48 @@ export default function CitizenFeed() {
       </Card>
 
       {/* FEED */}
-      <div className="space-y-6 px-2">
+      <div className="space-y-8 px-2">
         {postsLoading ? (
-          <div className="flex flex-col items-center justify-center py-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
+          <div className="flex flex-col items-center justify-center py-32">
+            <Loader2 className="h-12 w-12 animate-spin text-primary opacity-30" />
+            <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.3em]">Scanning Network Pulse...</p>
+          </div>
         ) : (posts || []).map((post) => (
-          <Card key={post.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-sm group border border-white/5">
-            <CardHeader className="flex flex-row items-center gap-4 p-6 sm:p-8 pb-2">
-              <Avatar className="h-12 w-12 ring-2 ring-primary/5 shrink-0"><AvatarImage src={post.avatar} /><AvatarFallback>{post.author?.[0]}</AvatarFallback></Avatar>
+          <Card key={post.id} className="rounded-[3rem] border-none bg-white overflow-hidden shadow-xl group border border-slate-100 hover:shadow-2xl transition-all duration-500">
+            <CardHeader className="flex flex-row items-center gap-6 p-8 md:p-10 pb-2">
+              <Avatar className="h-14 w-14 ring-4 ring-slate-50 shrink-0"><AvatarImage src={post.avatar} className="object-cover" /><AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback></Avatar>
               <div className="flex flex-col min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap min-w-0">
-                  <span className="font-black text-lg uppercase italic truncate max-w-[180px]">{post.author}</span>
-                  <Badge className="text-[8px] font-black uppercase bg-primary text-white border-none px-2 py-0.5 shrink-0">{post.role}</Badge>
+                <div className="flex items-center gap-3 flex-wrap min-w-0">
+                  <span className="font-black text-xl uppercase italic truncate max-w-[200px] text-slate-900">{post.author}</span>
+                  <Badge className="text-[9px] font-black uppercase bg-primary text-white border-none px-3 py-1 shrink-0 rounded-full">{post.role}</Badge>
                 </div>
-                <div className="flex items-center gap-2 mt-1 text-slate-500 font-black text-[9px] uppercase">
-                  <Clock className="h-3 w-3" /> {formatSignalDate(post.createdAt)}
+                <div className="flex items-center gap-2 mt-1.5 text-slate-400 font-black text-[10px] uppercase tracking-widest">
+                  <Clock className="h-3.5 w-3.5 text-primary" /> {formatSignalDate(post.createdAt)}
                 </div>
               </div>
               <DropdownMenu>
-                <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="text-slate-600 hover:text-primary rounded-full"><MoreVertical className="h-5 w-5" /></Button></DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 bg-[#0b0e14] text-white rounded-2xl p-2 shadow-2xl border-white/10">
-                  <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-11 font-bold text-xs gap-3">
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary rounded-full h-10 w-10">
+                    <MoreHorizontal className="h-6 w-6" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64 bg-[#0b0e14] text-white rounded-[1.5rem] p-2 shadow-2xl border-white/10">
+                  <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-12 font-bold text-xs gap-3 px-4">
                     <Trash2 className="h-4 w-4" /> Terminate Signal
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </CardHeader>
-            <CardContent className="px-6 sm:px-8 py-6">
-              <p className="text-base text-slate-300 leading-relaxed whitespace-pre-wrap font-medium break-words">"{post.content}"</p>
+            <CardContent className="px-8 md:px-10 py-8">
+              <p className="text-lg text-slate-600 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-slate-50 pl-8 break-words">
+                "{post.content}"
+              </p>
             </CardContent>
-            <CardFooter className="px-6 sm:px-8 py-6 border-t border-white/5 flex gap-4">
-              <Button variant="ghost" size="sm" className="rounded-full h-10 px-5 font-black text-[10px] uppercase bg-white/5 text-slate-400 hover:text-primary transition-all">
+            <CardFooter className="px-8 md:px-10 py-8 border-t border-slate-50 flex gap-6">
+              <Button variant="ghost" size="sm" className="rounded-full h-12 px-8 font-black text-[11px] uppercase bg-slate-50 text-slate-500 hover:bg-primary/5 hover:text-primary transition-all border border-slate-100">
                 <Heart className="h-4 w-4 mr-2" /> Verify
               </Button>
-              <Button variant="ghost" size="sm" className="rounded-full h-10 px-5 font-black text-[10px] uppercase bg-white/5 text-slate-400 hover:text-primary transition-all">
+              <Button variant="ghost" size="sm" className="rounded-full h-12 px-8 font-black text-[11px] uppercase bg-slate-50 text-slate-500 hover:bg-primary/5 hover:text-primary transition-all border border-slate-100">
                 <MessageCircle className="h-4 w-4 mr-2" /> Brief
               </Button>
             </CardFooter>
@@ -204,19 +212,19 @@ export default function CitizenFeed() {
 
       {/* DELETE DIALOG */}
       <AlertDialog open={!!postToDelete} onOpenChange={() => setPostToDelete(null)}>
-        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
+        <AlertDialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-white/10 p-12 shadow-2xl">
           <AlertDialogHeader>
-            <div className="h-16 w-16 rounded-2xl bg-red-500/10 flex items-center justify-center mx-auto mb-4">
-              <Trash2 className="h-8 w-8 text-red-500" />
+            <div className="h-20 w-20 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
+              <Trash2 className="h-10 w-10 text-red-500" />
             </div>
-            <AlertDialogTitle className="text-3xl font-black uppercase italic leading-none">Terminate Signal?</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-400 text-base font-medium italic pt-2">
+            <AlertDialogTitle className="text-3xl font-black uppercase italic leading-none text-center">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400 text-base font-medium italic pt-4 text-center leading-relaxed">
               "This action will permanently remove this intelligence report from the global grid. This action is definitive and cannot be rescinded."
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="pt-6">
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-14 px-8 text-slate-400 font-black uppercase text-[10px]">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-14 px-10 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
+          <AlertDialogFooter className="pt-10 flex gap-4">
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-16 flex-1 px-8 text-slate-400 font-black uppercase text-[11px] tracking-widest">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-16 flex-1 px-10 font-black uppercase text-[11px] tracking-widest shadow-xl shadow-red-600/20">Terminate</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
