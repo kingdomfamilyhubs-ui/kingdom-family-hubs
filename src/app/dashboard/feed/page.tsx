@@ -14,6 +14,7 @@ import {
   MessageCircle, 
   Trash2,
   MoreVertical,
+  MoreHorizontal,
   Clock,
   Sparkles,
   ChevronLeft
@@ -40,7 +41,6 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -144,9 +144,10 @@ export default function CitizenFeed() {
           <div className="flex gap-6">
             <Avatar className="h-14 w-14 shrink-0 ring-2 ring-primary/20"><AvatarImage src={currentPhoto} /><AvatarFallback>{currentDisplayName[0]}</AvatarFallback></Avatar>
             <div className="flex-1 space-y-6 min-w-0">
+              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">New Dispatch</span>
               <Textarea 
                 placeholder="Dispatch tactical report to the grid..." 
-                className="resize-none min-h-[120px] bg-white/5 border-none focus-visible:ring-0 text-lg text-white rounded-2xl p-6 placeholder:text-slate-600"
+                className="resize-none min-h-[120px] bg-white/5 border-none focus-visible:ring-0 text-lg text-white rounded-2xl p-6 placeholder:text-slate-600 mt-2"
                 value={newPostContent}
                 onChange={(e) => setNewPostContent(e.target.value)}
               />
