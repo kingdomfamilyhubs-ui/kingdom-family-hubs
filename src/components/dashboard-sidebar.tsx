@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -22,7 +23,8 @@ import {
   Users,
   ChevronDown,
   LogOut,
-  Radio
+  Radio,
+  TrendingUp
 } from "lucide-react";
 
 import {
@@ -85,6 +87,7 @@ export function DashboardSidebar() {
       title: "Main",
       items: [
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Growth Profile", href: "/dashboard/growth", icon: TrendingUp },
         { name: "Live Broadcast", href: "/dashboard/live", icon: Radio },
         { name: "Live TV", href: "https://royallifetelevision.online.church/", icon: Tv, external: true },
         { name: "Community", href: "/dashboard/communities", icon: Network },
