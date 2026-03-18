@@ -33,6 +33,8 @@ import { addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/no
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
+import { setTyping, listenTyping } from "@/lib/presence";
+import { cn } from "@/lib/utils";
 
 export default function DirectMessageRoom() {
   const { chatId } = useParams();
@@ -42,6 +44,7 @@ export default function DirectMessageRoom() {
   const { toast } = useToast();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [newMessage, setNewMessage] = useState("");
+  const [typingStatus, setTypingStatus] = useState<any>(null);
 
   const convoRef = useMemoFirebase(() => 
     user ? doc(firestore, "conversations", chatId as string) : null, 
@@ -61,11 +64,36 @@ export default function DirectMessageRoom() {
   );
   const { data: allProfiles } = useCollection(profilesQuery);
 
+  const friendId = conversation?.participantIds.find((id: string) => id !== user?.uid);
+  const friendProfile = allProfiles?.find(p => p.id === friendId);
+
+  const presenceRef = useMemoFirebase(() => 
+    friendId ? doc(firestore, "presence", friendId) : null,
+    [firestore, friendId]
+  );
+  const { data: friendPresence } = useDoc(presenceRef);
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages]);
+  }, [messages, typingStatus]);
+
+  useEffect(() => {
+    if (user && firestore && chatId) {
+      const unsubscribe = listenTyping(firestore, chatId as string, (data) => {
+        if (data?.userId !== user.uid) {
+          setTypingStatus(data);
+        } else {
+          setTypingStatus(null);
+        }
+      });
+      return () => {
+        unsubscribe();
+        setTyping(firestore, chatId as string, user.uid, false);
+      };
+    }
+  }, [user, firestore, chatId]);
 
   if (convoLoading || !user) return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
@@ -73,9 +101,6 @@ export default function DirectMessageRoom() {
       <p className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-400">Syncing Link...</p>
     </div>
   );
-
-  const friendId = conversation?.participantIds.find((id: string) => id !== user?.uid);
-  const friendProfile = allProfiles?.find(p => p.id === friendId);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,6 +120,7 @@ export default function DirectMessageRoom() {
     });
     
     setNewMessage("");
+    setTyping(firestore, chatId as string, user.uid, false);
   };
 
   const handleCall = (type: "AUDIO" | "VIDEO") => {
@@ -114,16 +140,7 @@ export default function DirectMessageRoom() {
     }
   };
 
-  const formatEstablishedDate = (date: any) => {
-    if (!date) return "Establishment Syncing";
-    try {
-      const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-      if (isNaN(d.getTime())) return "Recently";
-      return d.toLocaleDateString();
-    } catch (e) {
-      return "Recently";
-    }
-  };
+  const isFriendOnline = friendPresence?.status === "online";
 
   return (
     <div className="max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col animate-fade-in">
@@ -138,14 +155,19 @@ export default function DirectMessageRoom() {
                 <AvatarImage src={friendProfile?.photoURL} />
                 <AvatarFallback>{friendProfile?.fullName?.[0]}</AvatarFallback>
               </Avatar>
-              <div className="absolute bottom-0 right-0 h-4 w-4 bg-emerald-500 rounded-full border-2 border-white" />
+              <div className={cn(
+                "absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-white transition-colors duration-500",
+                isFriendOnline ? "bg-emerald-500" : "bg-slate-300"
+              )} />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
                 <span className="text-xl font-black uppercase italic tracking-tight">{friendProfile?.fullName || "Recruit"}</span>
-                <Badge className="bg-primary/10 text-primary text-[8px] font-black border-none px-2 py-0">ACTIVE</Badge>
+                {isFriendOnline && <Badge className="bg-primary/10 text-primary text-[8px] font-black border-none px-2 py-0">ACTIVE</Badge>}
               </div>
-              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{friendProfile?.tribe} Tribe • Sector {friendProfile?.hubId || "Global"}</span>
+              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                {typingStatus ? `${friendProfile?.fullName || 'Citizen'} is typing signal...` : `${friendProfile?.tribe || 'All'} Tribe • Sector ${friendProfile?.hubId || "Global"}`}
+              </span>
             </div>
           </div>
         </div>
@@ -170,7 +192,6 @@ export default function DirectMessageRoom() {
               <Lock className="h-4 w-4 text-emerald-500" />
               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">End-to-End Encrypted Signal</span>
             </div>
-            <p className="text-[9px] font-bold text-slate-300 uppercase tracking-[0.2em]">Established {formatEstablishedDate(conversation?.updatedAt)}</p>
           </div>
 
           {messages?.map((msg, idx) => {
@@ -200,6 +221,16 @@ export default function DirectMessageRoom() {
               </div>
             );
           })}
+          
+          {typingStatus && (
+            <div className="flex justify-start animate-in fade-in slide-in-from-left-2">
+              <div className="bg-slate-200/50 p-4 rounded-full flex gap-1.5 items-center">
+                <div className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                <div className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                <div className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce" />
+              </div>
+            </div>
+          )}
           <div ref={scrollRef} />
         </div>
       </ScrollArea>
@@ -219,7 +250,10 @@ export default function DirectMessageRoom() {
               placeholder="Type encrypted message..." 
               className="h-14 rounded-2xl border-none ring-1 ring-slate-100 focus-visible:ring-primary text-sm pr-16 shadow-inner bg-slate-50/50"
               value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
+              onChange={(e) => {
+                setNewMessage(e.target.value);
+                setTyping(firestore, chatId as string, user.uid, e.target.value.length > 0);
+              }}
             />
             <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-2 top-2 h-10 w-10 rounded-xl bg-primary hover:bg-primary/90 text-white shadow-lg">
               <Send className="h-4 w-4" />

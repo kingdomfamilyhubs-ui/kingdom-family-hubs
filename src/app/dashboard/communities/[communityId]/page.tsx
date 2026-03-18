@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -72,7 +73,10 @@ export default function CommunityChatroom() {
         if (data?.userId !== user.uid) setTypingStatus(data);
         else setTypingStatus(null);
       });
-      return () => unsubTyping();
+      return () => {
+        unsubTyping();
+        setTyping(firestore, communityId as string, user.uid, false);
+      };
     }
   }, [user, communityId, firestore]);
 
@@ -232,12 +236,12 @@ export default function CommunityChatroom() {
             
             return (
               <div key={msg.id} className={cn("flex flex-col max-w-[85%] md:max-w-[80%] animate-in slide-in-from-bottom-2", isMe ? "ml-auto items-end" : "mr-auto items-start")}>
-                <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>
+                {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
                 <div className={cn(
                   "p-4 md:p-5 rounded-[1.5rem] md:rounded-[2rem] shadow-sm relative",
                   isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-white text-slate-900 rounded-tl-none border border-slate-100"
                 )}>
-                  {msg.type === "TEXT" && <p className="text-sm font-medium leading-relaxed break-words">"{msg.text}"</p>}
+                  {msg.type === "TEXT" && <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>}
                   
                   {msg.type === "VOICE" && (
                     <div className="flex items-center gap-4 min-w-[180px] md:min-w-[200px]">

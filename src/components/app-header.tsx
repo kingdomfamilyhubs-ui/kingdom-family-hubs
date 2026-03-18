@@ -27,9 +27,16 @@ export function AppHeader() {
   );
   const { data: profile } = useDoc(profileRef);
 
+  const presenceRef = useMemoFirebase(() => 
+    user ? doc(firestore, "presence", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: presence } = useDoc(presenceRef);
+
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen";
   const firstName = displayName.split(' ')[0];
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
+  const isOnline = presence?.status === "online";
 
   return (
     <header className="h-20 w-full flex items-center justify-between px-6 bg-white/80 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
@@ -82,8 +89,13 @@ export function AppHeader() {
                 {firstName}
               </span>
               <div className="flex items-center gap-1.5 mt-1">
-                <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Online</span>
+                <div className={cn(
+                  "h-1.5 w-1.5 rounded-full transition-all duration-1000",
+                  isOnline ? "bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" : "bg-slate-300"
+                )} />
+                <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">
+                  {isOnline ? "Online" : "Syncing"}
+                </span>
               </div>
             </div>
             <div className="relative">
@@ -93,7 +105,10 @@ export function AppHeader() {
                   {firstName[0]?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 bg-emerald-500 rounded-full border-2 border-white sm:hidden" />
+              <div className={cn(
+                "absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white sm:hidden transition-colors duration-500",
+                isOnline ? "bg-emerald-500" : "bg-slate-300"
+              )} />
             </div>
           </div>
         </div>

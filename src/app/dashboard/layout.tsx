@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect } from "react";
@@ -6,11 +7,12 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
 import { AppHeader } from "@/components/app-header";
-import { useUser } from "@/firebase";
+import { useUser, useFirestore } from "@/firebase";
 import { Users } from "lucide-react";
 import { IncomingCallOverlay } from "@/components/incoming-call-overlay";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
+import { setUserOnline } from "@/lib/presence";
 
 export default function DashboardLayout({
   children,
@@ -18,6 +20,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
   const { isMobile, isTablet, isHydrated } = useResponsive();
 
@@ -25,7 +28,13 @@ export default function DashboardLayout({
     if (!isUserLoading && !user) {
       router.push("/login");
     }
-  }, [user, isUserLoading, router]);
+    if (user && firestore) {
+      setUserOnline(firestore, user.uid);
+      // Keep presence alive
+      const interval = setInterval(() => setUserOnline(firestore, user.uid), 60000);
+      return () => clearInterval(interval);
+    }
+  }, [user, isUserLoading, router, firestore]);
 
   if (isUserLoading || !isHydrated) {
     return (
