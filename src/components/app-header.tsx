@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -14,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * High-Fidelity App Header
- * Centralizes branding, tagline, and user identity.
+ * Centralizes institutional branding and system intelligence (notifications/presence).
  */
 export function AppHeader() {
   const { user } = useUser();
@@ -72,7 +71,7 @@ export function AppHeader() {
         <div className="hidden lg:flex relative w-64">
            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
            <input 
-             placeholder="Global Search..." 
+             placeholder="Scan Global Grid..." 
              className="w-full bg-slate-50 border-none rounded-xl h-10 pl-10 text-[10px] font-black uppercase tracking-widest focus:ring-1 focus:ring-primary outline-none transition-all" 
            />
         </div>
@@ -94,7 +93,7 @@ export function AppHeader() {
                   isOnline ? "bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" : "bg-slate-300"
                 )} />
                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">
-                  {isOnline ? "Online" : "Syncing"}
+                  {isOnline ? "Online" : "Busy"}
                 </span>
               </div>
             </div>
