@@ -2,15 +2,18 @@
 /**
  * @fileOverview Payment Engine Protocol
  * Handles the initialization and coordination of giving transactions via 
- * supported gateways (Flutterwave/Paystack simulation).
+ * Flutterwave Gateway.
  */
 
 export interface PaymentInitialization {
   amount: number;
   currency: string;
-  type: string; // TITHE, SEED, etc.
+  type: string; // TITHE, SEED, COURSE, etc.
   method: 'MOBILE_MONEY' | 'CARD';
   provider?: string; // MTN, AIRTEL, ZAMTEL
+  email?: string;
+  name?: string;
+  metadata?: any;
 }
 
 /**
@@ -18,21 +21,31 @@ export interface PaymentInitialization {
  * @param data The payment parameters.
  */
 export async function initiatePayment(data: PaymentInitialization): Promise<{ success: boolean; url?: string; error?: string }> {
-  // SIMULATION PROTOCOL: In a production environment, this would call 
-  // Flutterwave/Paystack API to generate a checkout link.
-  
-  console.log(`[PAYMENT_ENGINE] Initiating ${data.type} signal:`, data);
+  console.log(`[PAYMENT_ENGINE] Initiating ${data.type} signal via Flutterwave...`);
 
-  // Artificial latency to simulate gateway sync
-  await new Promise(resolve => setTimeout(resolve, 1500));
+  try {
+    const response = await fetch("/api/pay", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...data,
+        method: data.method === 'MOBILE_MONEY' ? 'mobile' : 'card'
+      }),
+    });
 
-  if (data.amount <= 0) {
-    return { success: false, error: "Invalid amount coordinate." };
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Gateway protocol interference.");
+    }
+
+    // Success response provides the hosted checkout URL
+    return { 
+      success: true, 
+      url: result.url
+    };
+  } catch (e: any) {
+    console.error("[PAYMENT_ENGINE] Protocol Error:", e);
+    return { success: false, error: e.message || "Failed to establish gateway link." };
   }
-
-  // We return a simulation success. In reality, the user would be redirected to the gateway URL.
-  return { 
-    success: true, 
-    url: "/dashboard/giving?status=success&ref=" + Math.random().toString(36).substring(7).toUpperCase()
-  };
 }

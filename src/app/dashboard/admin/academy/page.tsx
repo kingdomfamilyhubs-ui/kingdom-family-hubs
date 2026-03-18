@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion, UserCheck, ImageIcon, Camera, Upload, Check, XCircle } from "lucide-react";
+import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion, UserCheck, ImageIcon, Camera, Upload, Check, XCircle, Banknote } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -158,7 +158,8 @@ export default function AdminAcademyManager() {
     level: "FOUNDATIONAL",
     mentorId: "",
     mentorName: "Unassigned",
-    thumbnailUrl: ""
+    thumbnailUrl: "",
+    price: 0
   });
 
   const [lessonForm, setLessonForm] = useState({ 
@@ -265,7 +266,7 @@ export default function AdminAcademyManager() {
       setIsAddingCourse(false);
       setIsEditingCourse(false);
       setSelectedCourse(null);
-      setNewCourse({ title: "", description: "", level: "FOUNDATIONAL", mentorId: "", mentorName: "Unassigned", thumbnailUrl: "" });
+      setNewCourse({ title: "", description: "", level: "FOUNDATIONAL", mentorId: "", mentorName: "Unassigned", thumbnailUrl: "", price: 0 });
       toast({ title: selectedCourse ? "Module Updated" : "Module Established" });
     } catch (err: any) {
       toast({ variant: "destructive", title: "Deployment Error" });
@@ -410,7 +411,8 @@ export default function AdminAcademyManager() {
       level: course.level || "FOUNDATIONAL",
       mentorId: course.mentorId || "",
       mentorName: course.mentorName || "Unassigned",
-      thumbnailUrl: course.thumbnailUrl || ""
+      thumbnailUrl: course.thumbnailUrl || "",
+      price: course.price || 0
     });
     setIsEditingCourse(true);
   };
@@ -522,6 +524,14 @@ export default function AdminAcademyManager() {
                     </div>
                   </div>
 
+                  <div className="space-y-2">
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest flex items-center gap-2">
+                      <Banknote className="h-3 w-3" />
+                      Module Price (ZMW)
+                    </Label>
+                    <Input type="number" step="0.01" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newCourse.price} onChange={(e) => setNewCourse({...newCourse, price: parseFloat(e.target.value)})} placeholder="0.00 for free access" />
+                  </div>
+
                   <div className="space-y-4">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest flex items-center gap-2">
                       <ImageIcon className="h-3 w-3" />
@@ -577,6 +587,7 @@ export default function AdminAcademyManager() {
                         <Badge className="bg-primary text-white uppercase font-black text-[8px] px-2 py-0.5">{course.level}</Badge>
                         <StudentCountBadge courseId={course.id} firestore={firestore} />
                         {course.mentorName && <Badge className="bg-white/10 text-white border-white/10 text-[8px] font-black uppercase flex items-center gap-1"><UserCheck className="h-2.5 w-2.5" /> {course.mentorName}</Badge>}
+                        {course.price > 0 && <Badge className="bg-amber-500/20 text-amber-500 border-none text-[8px] font-black uppercase">ZMW {course.price}</Badge>}
                       </div>
                       <div className="flex gap-2">
                         <Button variant="ghost" size="icon" className="text-white/40 hover:text-white h-8 w-8 rounded-full" onClick={() => openEditCourse(course)}>

@@ -28,7 +28,8 @@ import {
   UserCheck,
   PlayCircle,
   AlertCircle,
-  Clock
+  Clock,
+  Banknote
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -49,6 +50,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { PaymentForm } from "@/components/payments/PaymentForm";
 
 function getThematicBanner(title: string, id: string) {
   const t = title.toLowerCase();
@@ -119,6 +121,7 @@ export default function CourseOverview() {
   const isEnrolled = !!progress;
   const activeEnrollment = (allUserProgress || []).find(p => !p.isCompleted && p.courseId !== courseId);
   const isBlockedByOther = !!activeEnrollment;
+  const isPaid = !course.price || (progress?.isPaid);
 
   const handleEnroll = async () => {
     if (!user || !courseId || !hasCommitted) return;
@@ -141,6 +144,7 @@ export default function CourseOverview() {
         completedLessons: [],
         isCompleted: false,
         status: "ACTIVE",
+        isPaid: !course.price,
         enrolledAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
@@ -175,6 +179,7 @@ export default function CourseOverview() {
   const lessons = (rawLessons || []).sort((a, b) => (a.order || 0) - (b.order || 0));
 
   const isLessonUnlocked = (lessonIdx: number) => {
+    if (!isPaid) return false;
     if (lessonIdx === 0) return true;
     
     const currentLesson = lessons[lessonIdx];
@@ -256,49 +261,97 @@ export default function CourseOverview() {
               <GraduationCap className="h-5 w-5" />
               Bible Institute Module
             </div>
-            {course.mentorName && (
-              <div className="flex items-center gap-2 text-slate-400 font-black uppercase tracking-widest text-[9px]">
-                <UserCheck className="h-4 w-4 text-primary" />
-                Mentor: {course.mentorName}
-              </div>
-            )}
+            <div className="flex gap-2">
+              {course.mentorName && (
+                <div className="flex items-center gap-2 text-slate-400 font-black uppercase tracking-widest text-[9px]">
+                  <UserCheck className="h-4 w-4 text-primary" />
+                  Mentor: {course.mentorName}
+                </div>
+              )}
+              {course.price > 0 && (
+                <Badge className="bg-amber-500/20 text-amber-500 border-none px-3 py-1 font-black text-[8px] uppercase">
+                  ZMW {course.price} Coordinate
+                </Badge>
+              )}
+            </div>
           </div>
           <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">{course.title}</h1>
           <p className="text-slate-400 text-sm md:text-base font-medium max-w-2xl leading-relaxed">{course.description}</p>
           
           {isEnrolled ? (
             <div className="space-y-6">
-              <div className="space-y-4 max-w-md">
-                <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
-                  <span className="text-slate-500">Mastery Progress</span>
-                  <span className="text-primary">{Math.round(percent)}%</span>
-                </div>
-                <Progress value={percent} className="h-2 bg-white/5" />
-              </div>
-
-              {!isFullyMastered && nextLesson && (
-                <Card className="bg-primary/10 border-primary/20 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 max-w-2xl animate-in slide-in-from-left duration-500">
-                  <div className="flex items-center gap-4">
-                    <div className="h-12 w-12 rounded-xl bg-primary flex items-center justify-center shrink-0">
-                      {isNextUnlocked ? <PlayCircle className="h-6 w-6 text-white" /> : <Clock className="h-6 w-6 text-white" />}
+              {!isPaid ? (
+                <Card className="bg-amber-500/10 border-amber-500/20 p-8 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-8 max-w-2xl animate-in slide-in-from-top-4 duration-500">
+                  <div className="flex items-center gap-5">
+                    <div className="h-14 w-14 rounded-2xl bg-amber-500 flex items-center justify-center shrink-0">
+                      <Banknote className="h-7 w-7 text-white" />
                     </div>
-                    <div>
-                      <h4 className="text-white font-black uppercase italic text-sm">
-                        {isNextUnlocked ? "Resume Protocol" : "Daily Limit Met"}
-                      </h4>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-                        {isNextUnlocked ? `Continue from: ${nextLesson.title}` : "One briefing per day authorized."}
+                    <div className="space-y-1">
+                      <h4 className="text-white font-black uppercase italic text-sm leading-none">Access Shield Active</h4>
+                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed">
+                        This institutional protocol requires a ZMW {course.price} resource alignment.
                       </p>
                     </div>
                   </div>
-                  <Button 
-                    className="h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100"
-                    disabled={!isNextUnlocked}
-                    onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${nextLesson.id}`)}
-                  >
-                    {isNextUnlocked ? "Continue Briefing" : "Return Tomorrow"}
-                  </Button>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button className="h-14 px-10 bg-white text-black font-black uppercase text-[10px] rounded-2xl shadow-2xl hover:bg-slate-100">
+                        Synchronize Access
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                      <DialogHeader>
+                        <div className="flex items-center gap-3 text-primary font-black uppercase tracking-widest text-[10px] mb-2">
+                          <Zap className="h-4 w-4" /> Protocol Acquisition
+                        </div>
+                        <DialogTitle className="text-3xl font-black uppercase italic leading-none">Purchase Module</DialogTitle>
+                        <DialogDescription className="text-slate-400 font-medium pt-2">Unlock the full coordinates for {course.title}.</DialogDescription>
+                      </DialogHeader>
+                      <div className="mt-8">
+                        <PaymentForm 
+                          defaultType="COURSE" 
+                          metadata={{ courseId, courseTitle: course.title }}
+                          onSuccess={() => {}}
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </Card>
+              ) : (
+                <>
+                  <div className="space-y-4 max-w-md">
+                    <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
+                      <span className="text-slate-500">Mastery Progress</span>
+                      <span className="text-primary">{Math.round(percent)}%</span>
+                    </div>
+                    <Progress value={percent} className="h-2 bg-white/5" />
+                  </div>
+
+                  {!isFullyMastered && nextLesson && (
+                    <Card className="bg-primary/10 border-primary/20 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 max-w-2xl animate-in slide-in-from-left duration-500">
+                      <div className="flex items-center gap-4">
+                        <div className="h-12 w-12 rounded-xl bg-primary flex items-center justify-center shrink-0">
+                          {isNextUnlocked ? <PlayCircle className="h-6 w-6 text-white" /> : <Clock className="h-6 w-6 text-white" />}
+                        </div>
+                        <div>
+                          <h4 className="text-white font-black uppercase italic text-sm">
+                            {isNextUnlocked ? "Resume Protocol" : "Daily Limit Met"}
+                          </h4>
+                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                            {isNextUnlocked ? `Continue from: ${nextLesson.title}` : "One briefing per day authorized."}
+                          </p>
+                        </div>
+                      </div>
+                      <Button 
+                        className="h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100"
+                        disabled={!isNextUnlocked}
+                        onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${nextLesson.id}`)}
+                      >
+                        {isNextUnlocked ? "Continue Briefing" : "Return Tomorrow"}
+                      </Button>
+                    </Card>
+                  )}
+                </>
               )}
             </div>
           ) : (
@@ -402,12 +455,14 @@ export default function CourseOverview() {
       </div>
 
       <div className="space-y-12">
-        {!isEnrolled && (
+        {(!isEnrolled || !isPaid) && (
           <div className="p-8 rounded-[2rem] bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-4">
             <Lock className="h-8 w-8 mx-auto text-slate-300" />
             <div className="space-y-1">
               <h4 className="text-lg font-black uppercase italic text-slate-400">Briefing Shield Active</h4>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Enroll above to unlock protocol briefings.</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                {!isEnrolled ? "Enroll above to unlock protocol briefings." : "Synchronize access above to unlock briefings."}
+              </p>
             </div>
           </div>
         )}
@@ -421,7 +476,7 @@ export default function CourseOverview() {
               <AccordionItem 
                 key={section.id} 
                 value={section.id} 
-                className={cn("border-none", !isEnrolled && "opacity-40 grayscale pointer-events-none")}
+                className={cn("border-none", (!isEnrolled || !isPaid) && "opacity-40 grayscale pointer-events-none")}
               >
                 <AccordionTrigger className="hover:no-underline p-6 bg-white rounded-[2rem] shadow-sm border border-slate-100 group transition-all [&[data-state=open]]:rounded-b-none [&[data-state=open]]:border-b-0">
                   <div className="flex items-center gap-4 text-left">
@@ -455,7 +510,9 @@ export default function CourseOverview() {
                             if (isUnlocked) {
                               router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`);
                             } else {
-                              if (!allPrevDone) {
+                              if (!isPaid) {
+                                toast({ variant: "destructive", title: "Access Shield Active", description: "Resource synchronization required." });
+                              } else if (!allPrevDone) {
                                 toast({ 
                                   variant: "destructive", 
                                   title: "Prerequisite Required", 
@@ -483,7 +540,7 @@ export default function CourseOverview() {
                                 <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
                                 <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">
                                   {isUnlocked ? `${lesson.duration || "15 mins"} • ${lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}` : 
-                                   allPrevDone ? "Locked: Return Tomorrow" : "Protocol Signal Encrypted"}
+                                   !isPaid ? "Access Coordinate Missing" : allPrevDone ? "Locked: Return Tomorrow" : "Protocol Signal Encrypted"}
                                 </p>
                               </div>
                             </div>
@@ -501,88 +558,6 @@ export default function CourseOverview() {
               </AccordionItem>
             );
           })}
-
-          {orphanLessons.length > 0 && (
-            <AccordionItem 
-              value="additional" 
-              className={cn("border-none pt-6", !isEnrolled && "opacity-40 grayscale pointer-events-none")}
-            >
-              <AccordionTrigger className="hover:no-underline p-6 bg-slate-50 rounded-[2rem] shadow-sm border border-slate-200 group transition-all [&[data-state=open]]:rounded-b-none [&[data-state=open]]:border-b-0">
-                <div className="flex items-center gap-4 text-left">
-                  <div className="h-10 w-10 rounded-xl bg-slate-200 flex items-center justify-center text-slate-500 shrink-0">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-black uppercase italic text-slate-500 leading-none">Additional Briefings</h3>
-                    <p className="text-[9px] font-bold text-slate-400 uppercase mt-1.5">{orphanLessons.length} Direct Module Entries</p>
-                  </div>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent className="bg-slate-50/50 px-6 pb-6 pt-2 rounded-b-[2rem] border border-t-0 border-slate-200">
-                <div className="grid gap-3 pt-4">
-                  {orphanLessons.map((lesson) => {
-                    const lessonIdx = lessons.findIndex(l => l.id === lesson.id);
-                    const isUnlocked = isLessonUnlocked(lessonIdx);
-                    const isCompleted = (progress?.completedLessons || []).includes(lesson.id);
-
-                    const previousLessons = lessons.slice(0, lessonIdx);
-                    const allPrevDone = previousLessons.every(l => (progress?.completedLessons || []).includes(l.id));
-
-                    return (
-                      <Card 
-                        key={lesson.id} 
-                        className={cn(
-                          "rounded-[1.5rem] border-none shadow-sm transition-all overflow-hidden border border-slate-100",
-                          isUnlocked ? "hover:bg-white cursor-pointer" : "opacity-50 grayscale cursor-not-allowed"
-                        )}
-                        onClick={() => {
-                          if (isUnlocked) {
-                            router.push(`/dashboard/academy/${courseId}/lesson/${lesson.id}`);
-                          } else {
-                            if (!allPrevDone) {
-                              toast({ 
-                                variant: "destructive", 
-                                title: "Prerequisite Required", 
-                                description: "Complete previous protocol briefings to unlock this coordinate." 
-                              });
-                            } else {
-                              toast({ 
-                                variant: "destructive", 
-                                title: "Daily Limit Active", 
-                                description: "Institutional protocol permits one new briefing per day. Return tomorrow for the next signal." 
-                              });
-                            }
-                          }
-                        }}
-                      >
-                        <CardContent className="p-5 flex items-center justify-between">
-                          <div className="flex items-center gap-4 min-w-0">
-                            <div className={cn(
-                              "h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0",
-                              isCompleted ? 'bg-emerald-500 text-white' : isUnlocked ? 'bg-slate-900 text-white' : 'bg-slate-300 text-slate-400'
-                            )}>
-                              {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : !isUnlocked ? <Lock className="h-4 w-4" /> : lessonIdx + 1}
-                            </div>
-                            <div className="min-w-0">
-                              <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
-                              <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">
-                                {isUnlocked ? "Direct Module Entry" : allPrevDone ? "Locked: Return Tomorrow" : "Coordinate Locked"}
-                              </p>
-                            </div>
-                          </div>
-                          {isUnlocked ? (
-                            <ChevronRight className="h-4 w-4 text-primary shrink-0" />
-                          ) : (
-                            <Lock className="h-3 w-3 text-slate-300 shrink-0" />
-                          )}
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          )}
         </Accordion>
       </div>
     </div>

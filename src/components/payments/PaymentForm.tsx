@@ -12,16 +12,16 @@ import {
   ShieldCheck, 
   Loader2, 
   Zap,
-  CheckCircle2,
-  ArrowRight
 } from "lucide-react";
 import { initiatePayment } from "@/lib/payments";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { useUser } from "@/firebase";
 
 interface PaymentFormProps {
   defaultType: string;
   onSuccess: (amount: string, method: string) => void;
+  metadata?: any;
 }
 
 const MOBILE_PROVIDERS = [
@@ -30,7 +30,8 @@ const MOBILE_PROVIDERS = [
   { id: "ZAMTEL", label: "Zamtel Kwacha", color: "bg-green-600" }
 ];
 
-export function PaymentForm({ defaultType, onSuccess }: PaymentFormProps) {
+export function PaymentForm({ defaultType, onSuccess, metadata = {} }: PaymentFormProps) {
+  const { user } = useUser();
   const [loading, setLoading] = useState(false);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<'MOBILE_MONEY' | 'CARD'>('MOBILE_MONEY');
@@ -51,11 +52,21 @@ export function PaymentForm({ defaultType, onSuccess }: PaymentFormProps) {
         currency: "ZMW",
         type: defaultType,
         method,
-        provider: method === 'MOBILE_MONEY' ? provider : undefined
+        provider: method === 'MOBILE_MONEY' ? provider : undefined,
+        email: user?.email || "",
+        name: user?.displayName || "Kingdom Steward",
+        metadata: {
+          ...metadata,
+          userId: user?.uid,
+          source: "WEB_PORTAL"
+        }
       });
 
-      if (result.success) {
-        toast({ title: "Signal Established", description: "Verifying your transaction with the provider..." });
+      if (result.success && result.url) {
+        toast({ title: "Signal Established", description: "Redirecting to secure gateway..." });
+        // Transition to external gateway terminal
+        window.location.href = result.url;
+      } else if (result.success) {
         onSuccess(amount, method === 'MOBILE_MONEY' ? `${provider} Mobile Money` : 'Bank Card');
       } else {
         throw new Error(result.error);
@@ -149,7 +160,7 @@ export function PaymentForm({ defaultType, onSuccess }: PaymentFormProps) {
         </Button>
         <p className="text-[8px] text-center text-slate-500 uppercase tracking-widest mt-4 flex items-center justify-center gap-2">
           <ShieldCheck className="h-3 w-3 text-emerald-500" />
-          End-to-End Encrypted Financial Signal
+          Secure Institutional Financial Encryption
         </p>
       </div>
     </form>
