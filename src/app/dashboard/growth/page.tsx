@@ -20,7 +20,8 @@ import {
   Loader2,
   ChevronRight,
   Sparkles,
-  Crown
+  Crown,
+  Clock
 } from "lucide-react";
 import { calculateGrowth } from "@/lib/growth";
 
