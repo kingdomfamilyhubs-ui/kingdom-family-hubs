@@ -27,6 +27,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { collection, doc } from "firebase/firestore";
+import { motion } from "framer-motion";
 
 export default function HostControlPanel() {
   const { user } = useUser();
@@ -36,7 +37,7 @@ export default function HostControlPanel() {
   
   const [isLive, setIsLive] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [title, setTitle] = useState("Sunday Service");
+  const [title, setTitle] = useState("Instructional Webinar");
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
@@ -111,15 +112,19 @@ export default function HostControlPanel() {
   };
 
   return (
-    <div className="max-w-full h-[calc(100vh-140px)] flex flex-col gap-8 animate-fade-in">
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="max-w-full h-[calc(100vh-140px)] flex flex-col gap-8 animate-fade-in"
+    >
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-2">
         <div className="flex items-center gap-4">
           <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg shrink-0">
             <MonitorPlay className="h-6 w-6" />
           </div>
           <div className="space-y-1 min-w-0">
-            <h2 className="text-3xl font-black uppercase italic tracking-tighter truncate">Host Terminal</h2>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Institutional Broadcast Oversight</p>
+            <h2 className="text-3xl font-black uppercase italic tracking-tighter truncate">Webinar Terminal</h2>
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Institutional Teaching Oversight</p>
           </div>
         </div>
 
@@ -137,7 +142,7 @@ export default function HostControlPanel() {
               className="h-14 px-10 bg-primary text-white font-black uppercase text-xs rounded-2xl shadow-2xl w-full sm:w-auto"
             >
               {starting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Play className="h-4 w-4 mr-2" />}
-              Start Live Session
+              Dispatch Live Teaching
             </Button>
           </div>
         ) : (
@@ -207,6 +212,6 @@ export default function HostControlPanel() {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

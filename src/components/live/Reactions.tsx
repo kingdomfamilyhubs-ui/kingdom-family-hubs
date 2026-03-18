@@ -7,6 +7,7 @@ import { sendLiveReaction } from "@/lib/live";
 import { Button } from "@/components/ui/button";
 import { Heart, Flame, Zap, Star, Sparkles, Bird } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface ReactionsProps {
   sessionId: string;
@@ -31,16 +32,15 @@ export function Reactions({ sessionId }: ReactionsProps) {
 
   const { data: reactions } = useCollection(reactionsQuery);
 
-  // Trigger floating animation when new reaction arrives from grid
   useEffect(() => {
     if (reactions && reactions.length > 0) {
       const latest = reactions[0];
       const newReaction = {
-        id: Date.now(),
+        id: Date.now() + Math.random(),
         emoji: latest.emoji,
-        left: Math.random() * 80 + 10 // random horizontal position
+        left: Math.random() * 80 + 10
       };
-      setLocalReactions(prev => [...prev.slice(-15), newReaction]);
+      setLocalReactions(prev => [...prev.slice(-20), newReaction]);
     }
   }, [reactions]);
 
@@ -50,18 +50,26 @@ export function Reactions({ sessionId }: ReactionsProps) {
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden z-20">
-      {/* Floating Replay Sector */}
-      {localReactions.map((r) => (
-        <div 
-          key={r.id}
-          className="absolute bottom-0 text-4xl md:text-5xl animate-reaction-float opacity-0 select-none"
-          style={{ left: `${r.left}%` }}
-        >
-          {r.emoji}
-        </div>
-      ))}
+      <AnimatePresence>
+        {localReactions.map((r) => (
+          <motion.div 
+            key={r.id}
+            initial={{ y: "100%", opacity: 0, x: `${r.left}%`, scale: 0.5 }}
+            animate={{ 
+              y: "-150%", 
+              opacity: [0, 1, 1, 0], 
+              scale: [0.5, 1.5, 1.2, 1],
+              rotate: [0, -10, 10, 0]
+            }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 4, ease: "easeOut" }}
+            className="absolute bottom-0 text-4xl md:text-5xl select-none"
+          >
+            {r.emoji}
+          </motion.div>
+        ))}
+      </AnimatePresence>
 
-      {/* Grid Control Protocol */}
       <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-2 md:gap-4 p-3 bg-black/40 backdrop-blur-2xl border border-white/10 rounded-full pointer-events-auto shadow-2xl">
         {EMOJIS.map((e) => (
           <Button 
@@ -75,17 +83,6 @@ export function Reactions({ sessionId }: ReactionsProps) {
           </Button>
         ))}
       </div>
-
-      <style jsx global>{`
-        @keyframes reaction-float {
-          0% { transform: translateY(0) scale(0.5); opacity: 1; }
-          20% { transform: translateY(-100px) scale(1.2); opacity: 1; }
-          100% { transform: translateY(-600px) scale(1); opacity: 0; }
-        }
-        .animate-reaction-float {
-          animation: reaction-float 4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-        }
-      `}</style>
     </div>
   );
 }

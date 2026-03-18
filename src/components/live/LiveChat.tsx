@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Send, MessageSquare } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { sendLiveMessage, listenLiveMessages } from "@/lib/live";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface LiveChatProps {
   sessionId: string;
@@ -60,17 +61,26 @@ export function LiveChat({ sessionId }: LiveChatProps) {
       
       <ScrollArea className="flex-1 p-6">
         <div className="space-y-6">
-          {messages.map((msg) => (
-            <div key={msg.id} className="flex gap-3 group animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <Avatar className="h-8 w-8 shrink-0 ring-1 ring-white/10">
-                <AvatarFallback className="bg-primary/20 text-primary text-[8px] font-black">{msg.sender?.[0] || '?'}</AvatarFallback>
-              </Avatar>
-              <div className="space-y-1 min-w-0 flex-1">
-                <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{msg.sender}</p>
-                <p className="text-sm text-slate-200 leading-relaxed italic break-words">"{msg.text}"</p>
-              </div>
-            </div>
-          ))}
+          <AnimatePresence mode="popLayout">
+            {messages.map((msg) => (
+              <motion.div 
+                key={msg.id} 
+                initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ type: "spring", damping: 20, stiffness: 300 }}
+                className="flex gap-3 group"
+              >
+                <Avatar className="h-8 w-8 shrink-0 ring-1 ring-white/10">
+                  <AvatarFallback className="bg-primary/20 text-primary text-[8px] font-black">{msg.sender?.[0] || '?'}</AvatarFallback>
+                </Avatar>
+                <div className="space-y-1 min-w-0 flex-1">
+                  <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{msg.sender}</p>
+                  <p className="text-sm text-slate-200 leading-relaxed italic break-words">"{msg.text}"</p>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
           <div ref={scrollRef} />
         </div>
       </ScrollArea>
