@@ -13,8 +13,8 @@ export default function LandingPage() {
             <Users className="h-6 w-6 text-white" />
           </div>
           <div className="flex flex-col leading-[0.85]">
-            <span className="font-headline text-2xl italic tracking-tighter text-white uppercase">FAMILY HUB</span>
-            <span className="text-[10px] font-black tracking-[0.4em] text-primary uppercase mt-1.5">THE MANDATE</span>
+            <span className="font-headline text-2xl italic tracking-tighter text-white uppercase">Family Hubs</span>
+            <span className="text-[10px] font-black tracking-[0.4em] text-primary uppercase mt-1.5">Connect. Grow. Lead. Together.</span>
           </div>
         </div>
         <div className="flex items-center gap-10">
@@ -117,7 +117,7 @@ export default function LandingPage() {
               <Users className="h-6 w-6 text-white" />
             </div>
             <div className="flex flex-col leading-none">
-              <span className="font-headline text-xl tracking-tighter text-white">FAMILY HUB</span>
+              <span className="font-headline text-xl tracking-tighter text-white">Family Hubs</span>
               <span className="text-[9px] font-black tracking-widest uppercase text-slate-500">The Mandate</span>
             </div>
           </div>

@@ -142,7 +142,7 @@ export function DashboardSidebar() {
             <Users className="h-5 w-5" />
           </div>
           <h1 className="text-xl font-headline font-black italic tracking-tighter text-white uppercase leading-none">
-            FAMILY HUB
+            Family Hubs
           </h1>
         </Link>
       </SidebarHeader>
