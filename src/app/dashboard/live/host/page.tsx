@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -27,6 +26,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { collection, doc } from "firebase/firestore";
 
 export default function HostControlPanel() {
   const { user } = useUser();
@@ -66,7 +66,12 @@ export default function HostControlPanel() {
     if (!user || !title.trim()) return;
     setStarting(true);
     try {
-      const id = await createLiveSession(firestore, user.uid, user.displayName || "Joseph Tryson", title);
+      const id = doc(collection(firestore, "liveSessions")).id;
+      await createLiveSession(firestore, id, {
+        hostId: user.uid,
+        hostName: user.displayName || "Joseph Tryson",
+        title: title
+      });
       setSessionId(id);
       setIsLive(true);
       toast({ title: "Broadcast Active", description: "Your signal is now live on the global grid." });

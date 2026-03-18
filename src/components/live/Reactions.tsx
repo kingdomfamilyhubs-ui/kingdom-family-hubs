@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -6,7 +5,7 @@ import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { sendLiveReaction } from "@/lib/live";
 import { Button } from "@/components/ui/button";
-import { Heart, Flame, Zap, Star, Sparkles, Hands, Bird } from "lucide-react";
+import { Heart, Flame, Zap, Star, Sparkles, Bird } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ReactionsProps {
@@ -26,7 +25,7 @@ export function Reactions({ sessionId }: ReactionsProps) {
   const [localReactions, setLocalReactions] = useState<{id: number, emoji: string, left: number}[]>([]);
 
   const reactionsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "live_sessions", sessionId, "reactions"), orderBy("createdAt", "desc"), limit(5)),
+    query(collection(firestore, "liveSessions", sessionId, "reactions"), orderBy("createdAt", "desc"), limit(5)),
     [firestore, sessionId]
   );
 

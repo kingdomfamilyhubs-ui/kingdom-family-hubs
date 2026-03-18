@@ -20,7 +20,7 @@ export function Participants({ sessionId, hostId }: ParticipantsProps) {
   const { user } = useUser();
 
   const participantsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "live_sessions", sessionId, "participants"), orderBy("joinedAt", "desc")),
+    query(collection(firestore, "liveSessions", sessionId, "participants"), orderBy("joinedAt", "desc")),
     [firestore, sessionId]
   );
 

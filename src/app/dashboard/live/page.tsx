@@ -28,14 +28,14 @@ export default function ViewerSideLive() {
 
   // Scan for active global sessions
   const sessionsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "live_sessions"), where("status", "==", "LIVE")),
+    query(collection(firestore, "liveSessions"), where("status", "==", "LIVE")),
     [firestore]
   );
   const { data: sessions, isLoading } = useCollection(sessionsQuery);
   const currentSession = sessions?.[0];
 
   const myParticipantRef = useMemoFirebase(() => 
-    (currentSession && user) ? doc(firestore, "live_sessions", currentSession.id, "participants", user.uid) : null,
+    (currentSession && user) ? doc(firestore, "liveSessions", currentSession.id, "participants", user.uid) : null,
     [firestore, currentSession, user]
   );
   const { data: myStatus } = useDoc(myParticipantRef);
