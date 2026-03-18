@@ -24,7 +24,10 @@ import {
   ChevronDown,
   LogOut,
   Radio,
-  TrendingUp
+  TrendingUp,
+  ShieldAlert,
+  UserCheck,
+  BookOpen
 } from "lucide-react";
 
 import {
@@ -45,6 +48,7 @@ import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/fireb
 import { signOut } from "firebase/auth";
 import { doc } from "firebase/firestore";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -84,17 +88,17 @@ export function DashboardSidebar() {
 
   const menu = [
     {
-      title: "Main",
+      title: "Command Center",
       items: [
-        { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Terminal", href: "/dashboard", icon: LayoutDashboard },
         { name: "Citizen Feed", href: "/dashboard/feed", icon: ScrollText },
-        { name: "Growth Profile", href: "/dashboard/growth", icon: TrendingUp },
+        { name: "Growth Index", href: "/dashboard/growth", icon: TrendingUp },
         { name: "Live Broadcast", href: "/dashboard/live", icon: Radio },
-        { name: "Live TV", href: "https://royallifetelevision.online.church/", icon: Tv, external: true },
+        { name: "Royal Life TV", href: "https://royallifetelevision.online.church/", icon: Tv, external: true },
       ],
     },
     {
-      title: "Citizen Hub",
+      title: "Citizen Sectors",
       items: [
         { name: "Communities", href: "/dashboard/communities", icon: Network },
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
@@ -103,7 +107,7 @@ export function DashboardSidebar() {
       ],
     },
     {
-      title: "Leadership Hub",
+      title: "Leadership HQ",
       items: [
         { name: "Leadership Hub", href: "/dashboard/leadership", icon: Target },
         { name: "Mantle Alignment", href: "/dashboard/mentorship", icon: Crown },
@@ -111,10 +115,10 @@ export function DashboardSidebar() {
       ],
     },
     {
-      title: "Operations",
+      title: "Grid Operations",
       items: [
         { name: "Global Calendar", href: "/dashboard/leadership/calendar", icon: Calendar },
-        { name: "Church Programs", href: "/dashboard/leadership/programs", icon: LayoutGrid },
+        { name: "Mission Programs", href: "/dashboard/leadership/programs", icon: LayoutGrid },
         { name: "Stewardship", href: "/dashboard/giving", icon: Wallet },
       ],
     },
@@ -122,8 +126,8 @@ export function DashboardSidebar() {
       title: "High Command",
       role: "admin",
       items: [
-        { name: "Citizen Registry", href: "/dashboard/admin/users", icon: ShieldCheck },
-        { name: "Visitor Command", href: "/dashboard/admin/visitors", icon: UserPlus },
+        { name: "Citizen Registry", href: "/dashboard/admin/users", icon: UserCheck },
+        { name: "Visitor Command", href: "/dashboard/admin/visitors", icon: ShieldAlert },
         { name: "Module Command", href: "/dashboard/admin/academy", icon: Settings },
         { name: "Mentorship Command", href: "/dashboard/admin/mentorship", icon: Crown },
         { name: "Format Command", href: "/dashboard/admin/leadership", icon: MonitorPlay },
@@ -135,30 +139,30 @@ export function DashboardSidebar() {
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
-    <Sidebar className="border-r border-white/5 bg-green-950 text-white">
-      <SidebarHeader className="h-24 flex items-center px-6">
+    <Sidebar className="border-r border-white/5 bg-[#062411] text-white">
+      <SidebarHeader className="h-24 flex items-center px-6 border-b border-white/5">
         <Link href="/dashboard" className="flex items-center gap-4 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-xl shadow-primary/20">
             <Users className="h-5 w-5" />
           </div>
-          <div className="flex flex-col leading-tight">
+          <div className="flex flex-col leading-none">
             <h1 className="text-xl font-headline font-black italic tracking-tighter text-white uppercase leading-none">
               Family Hubs
             </h1>
-            <span className="text-[7px] font-bold text-primary uppercase tracking-[0.3em] mt-1">Connect. Grow. Lead. Together.</span>
+            <span className="text-[7px] font-bold text-primary uppercase tracking-[0.3em] mt-1.5 whitespace-nowrap">Connect. Grow. Lead. Together.</span>
           </div>
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="px-4 pt-6 scrollbar-hide">
+      <SidebarContent className="px-4 pt-8 scrollbar-hide">
         {menu.map((section, i) => {
           if (section.role === "admin" && !isAdmin) return null;
 
           return (
-            <Collapsible key={i} defaultOpen className="group/collapsible mb-4">
+            <Collapsible key={i} defaultOpen className="group/collapsible mb-6">
               <SidebarGroup className="p-0">
                 <CollapsibleTrigger asChild>
-                  <SidebarGroupLabel className="flex w-full items-center justify-between text-[10px] font-black tracking-[0.3em] text-green-400 uppercase cursor-pointer hover:text-green-300 px-4 mb-2">
+                  <SidebarGroupLabel className="flex w-full items-center justify-between text-[10px] font-black tracking-[0.4em] text-primary/60 uppercase cursor-pointer hover:text-primary transition-colors px-4 mb-3">
                     {section.title}
                     <ChevronDown className="h-3 w-3 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                   </SidebarGroupLabel>
@@ -166,27 +170,34 @@ export function DashboardSidebar() {
                 <CollapsibleContent>
                   <SidebarGroupContent className="pt-1">
                     <SidebarMenu>
-                      {section.items.map((item) => (
-                        <SidebarMenuItem key={item.name} className="px-2 mb-1">
-                          <SidebarMenuButton
-                            asChild
-                            isActive={pathname === item.href}
-                            className="h-11 rounded-xl px-4 hover:bg-green-800 text-white transition-all data-[active=true]:bg-primary group"
-                          >
-                            {item.external ? (
-                              <a href={item.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3">
-                                <item.icon className="h-4 w-4 opacity-50 group-hover:opacity-100" />
-                                <span className="font-bold text-sm tracking-tight truncate">{item.name}</span>
-                              </a>
-                            ) : (
-                              <Link href={item.href} className="flex items-center gap-3" onClick={() => setOpenMobile(false)}>
-                                <item.icon className="h-4 w-4 opacity-50 group-hover:opacity-100" />
-                                <span className="font-bold text-sm tracking-tight truncate">{item.name}</span>
-                              </Link>
-                            )}
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
-                      ))}
+                      {section.items.map((item) => {
+                        const isActive = pathname === item.href;
+                        return (
+                          <SidebarMenuItem key={item.name} className="px-2 mb-1">
+                            <SidebarMenuButton
+                              asChild
+                              isActive={isActive}
+                              className={cn(
+                                "h-11 rounded-xl px-4 transition-all duration-300 group relative",
+                                "hover:bg-white/5 text-white/70 hover:text-white",
+                                isActive ? "bg-primary text-white shadow-lg shadow-primary/20" : ""
+                              )}
+                            >
+                              {item.external ? (
+                                <a href={item.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3">
+                                  <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-40")} />
+                                  <span className="font-bold text-sm tracking-tight truncate uppercase italic">{item.name}</span>
+                                </a>
+                              ) : (
+                                <Link href={item.href} className="flex items-center gap-3" onClick={() => setOpenMobile(false)}>
+                                  <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-40 group-hover:opacity-100")} />
+                                  <span className="font-bold text-sm tracking-tight truncate uppercase italic">{item.name}</span>
+                                </Link>
+                              )}
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                        );
+                      })}
                     </SidebarMenu>
                   </SidebarGroupContent>
                 </CollapsibleContent>
@@ -196,18 +207,25 @@ export function DashboardSidebar() {
         })}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-white/10 p-6">
+      <SidebarFooter className="border-t border-white/5 p-6 bg-black/20">
         <div className="flex items-center gap-4">
-          <Avatar className="h-10 w-10 ring-2 ring-primary/20 shadow-lg cursor-pointer" onClick={() => router.push('/dashboard/profile')}>
-            <AvatarImage src={profilePhoto} className="object-cover" />
-            <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col min-0 flex-1">
-            <span className="text-sm font-black text-white truncate uppercase tracking-tight leading-none">{displayName}</span>
-            <span className="text-[9px] font-bold text-gray-400 truncate uppercase mt-1 tracking-widest">{profile?.roleId || (isAdmin ? "High Command" : "Member")}</span>
+          <div className="relative cursor-pointer group" onClick={() => router.push('/dashboard/profile')}>
+            <Avatar className="h-10 w-10 ring-2 ring-primary/20 group-hover:ring-primary transition-all shadow-lg">
+              <AvatarImage src={profilePhoto} className="object-cover" />
+              <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
+            </Avatar>
+            <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 bg-emerald-500 rounded-full border-2 border-[#062411]" />
           </div>
-          <button onClick={handleLogout} className="p-2 hover:bg-white/5 rounded-xl transition-colors text-white/20 hover:text-red-500">
-            <LogOut className="h-4 w-4" />
+          <div className="flex flex-col min-w-0 flex-1">
+            <span className="text-sm font-black text-white truncate uppercase italic tracking-tight leading-none">{displayName.split(' ')[0]}</span>
+            <span className="text-[8px] font-black text-primary/60 truncate uppercase mt-1 tracking-widest">{profile?.roleId || (isAdmin ? "High Command" : "Member")}</span>
+          </div>
+          <button 
+            onClick={handleLogout} 
+            className="p-2.5 bg-white/5 hover:bg-red-500/20 rounded-xl transition-all text-white/20 hover:text-red-500 group"
+            title="Terminate Link"
+          >
+            <LogOut className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </button>
         </div>
       </SidebarFooter>
