@@ -141,9 +141,12 @@ export function DashboardSidebar() {
           <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
             <Users className="h-5 w-5" />
           </div>
-          <h1 className="text-xl font-headline font-black italic tracking-tighter text-white uppercase leading-none">
-            Family Hubs
-          </h1>
+          <div className="flex flex-col leading-tight">
+            <h1 className="text-xl font-headline font-black italic tracking-tighter text-white uppercase leading-none">
+              Family Hubs
+            </h1>
+            <span className="text-[7px] font-bold text-primary uppercase tracking-[0.3em] mt-1">Connect. Grow. Lead. Together.</span>
+          </div>
         </Link>
       </SidebarHeader>
 

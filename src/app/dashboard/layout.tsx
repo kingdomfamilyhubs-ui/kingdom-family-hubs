@@ -83,7 +83,7 @@ export default function DashboardLayout({
               
               <div className="hidden md:flex flex-col border-l border-slate-100 pl-4 ml-2">
                 <h1 className="text-xl font-headline font-black italic tracking-tighter text-slate-900 leading-none">Family Hubs</h1>
-                <p className="text-[9px] font-bold text-primary uppercase tracking-[0.2em] mt-1">Connect. Grow. Lead. Together.</p>
+                <p className="text-[9px] font-bold text-primary uppercase tracking-[0.3em] mt-1">Connect. Grow. Lead. Together.</p>
               </div>
             </div>
 

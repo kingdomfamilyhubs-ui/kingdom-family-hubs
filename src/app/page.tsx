@@ -14,7 +14,7 @@ export default function LandingPage() {
           </div>
           <div className="flex flex-col leading-[0.85]">
             <span className="font-headline text-2xl italic tracking-tighter text-white uppercase">Family Hubs</span>
-            <span className="text-[10px] font-black tracking-[0.4em] text-primary uppercase mt-1.5">Connect. Grow. Lead. Together.</span>
+            <span className="text-[10px] font-black tracking-[0.3em] text-primary uppercase mt-1.5">Connect. Grow. Lead. Together.</span>
           </div>
         </div>
         <div className="flex items-center gap-10">
