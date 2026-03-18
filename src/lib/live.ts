@@ -1,0 +1,82 @@
+import { 
+  collection, 
+  doc, 
+  setDoc, 
+  updateDoc, 
+  deleteDoc, 
+  serverTimestamp, 
+  onSnapshot, 
+  query, 
+  orderBy, 
+  addDoc,
+  type Firestore,
+  increment
+} from "firebase/firestore";
+
+/**
+ * Tactical logic for GIFGC Live Broadcast synchronization.
+ */
+
+export const createLiveSession = async (firestore: Firestore, hostId: string, hostName: string, title: string) => {
+  const sessionId = doc(collection(firestore, "live_sessions")).id;
+  const sessionRef = doc(firestore, "live_sessions", sessionId);
+  
+  await setDoc(sessionRef, {
+    id: sessionId,
+    hostId,
+    hostName,
+    title,
+    status: "LIVE",
+    viewerCount: 0,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+  
+  return sessionId;
+};
+
+export const joinLiveSession = async (firestore: Firestore, sessionId: string, userId: string, userName: string) => {
+  const participantRef = doc(firestore, "live_sessions", sessionId, "participants", userId);
+  await setDoc(participantRef, {
+    userId,
+    userName,
+    joinedAt: serverTimestamp(),
+    handRaised: false
+  });
+  
+  await updateDoc(doc(firestore, "live_sessions", sessionId), {
+    viewerCount: increment(1)
+  });
+};
+
+export const leaveLiveSession = async (firestore: Firestore, sessionId: string, userId: string) => {
+  try {
+    await deleteDoc(doc(firestore, "live_sessions", sessionId, "participants", userId));
+    await updateDoc(doc(firestore, "live_sessions", sessionId), {
+      viewerCount: increment(-1)
+    });
+  } catch (e) {
+    console.error("Signal termination error:", e);
+  }
+};
+
+export const sendLiveReaction = async (firestore: Firestore, sessionId: string, emoji: string) => {
+  await addDoc(collection(firestore, "live_sessions", sessionId, "reactions"), {
+    emoji,
+    createdAt: serverTimestamp()
+  });
+};
+
+export const raiseHandSignal = async (firestore: Firestore, sessionId: string, userId: string, status: boolean) => {
+  await updateDoc(doc(firestore, "live_sessions", sessionId, "participants", userId), {
+    handRaised: status,
+    updatedAt: serverTimestamp()
+  });
+};
+
+export const endLiveSession = async (firestore: Firestore, sessionId: string) => {
+  await updateDoc(doc(firestore, "live_sessions", sessionId), {
+    status: "ENDED",
+    endedAt: serverTimestamp()
+  });
+};

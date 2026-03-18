@@ -22,6 +22,7 @@ import {
   Users,
   ChevronDown,
   LogOut,
+  Radio
 } from "lucide-react";
 
 import {
@@ -84,6 +85,7 @@ export function DashboardSidebar() {
       title: "Main",
       items: [
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Live Broadcast", href: "/dashboard/live", icon: Radio },
         { name: "Live TV", href: "https://royallifetelevision.online.church/", icon: Tv, external: true },
         { name: "Community", href: "/dashboard/communities", icon: Network },
         { name: "Bible Institute", href: "/dashboard/academy", icon: GraduationCap },
