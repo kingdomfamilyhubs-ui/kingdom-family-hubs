@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -103,7 +102,7 @@ export function DashboardSidebar() {
         { name: "Communities", href: "/dashboard/communities", icon: Network },
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "Bible Institute", href: "/dashboard/academy", icon: GraduationCap },
-        { name: "Signal Hub", href: "/dashboard/communications", icon: MessageCircle },
+        { name: "Connect", href: "/dashboard/communications", icon: MessageCircle },
       ],
     },
     {

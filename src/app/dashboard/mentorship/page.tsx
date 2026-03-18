@@ -146,7 +146,7 @@ export default function MentorshipHub() {
 
   const startMentorChat = () => {
     router.push('/dashboard/communications');
-    toast({ title: "Signal Hub Active", description: "Initialize direct encrypted link." });
+    toast({ title: "Connect Active", description: "Initialize direct encrypted link." });
   };
 
   return (
@@ -196,7 +196,7 @@ export default function MentorshipHub() {
                     </DialogHeader>
                     <form onSubmit={handleRequestSession} className="space-y-6 pt-6">
                       <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Session Objectives</Label>
-                        <Textarea required placeholder="Briefly state what you wish to discuss..." className="bg-white/5 border-white/10 rounded-2xl text-sm p-4" value={sessionNote} onChange={(e) => setSessionNote(e.target.value)} />
+                        <Textarea required placeholder="Share what you wish to discuss..." className="bg-white/5 border-white/10 rounded-2xl text-sm p-4" value={sessionNote} onChange={(e) => setSessionNote(e.target.value)} />
                       </div>
                       <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
                         {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />} Dispatch Request

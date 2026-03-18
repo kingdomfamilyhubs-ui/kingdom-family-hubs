@@ -141,7 +141,7 @@ export default function SupportSignal() {
                 <LifeBuoy className="h-8 w-8 text-primary" />
                 <h4 className="text-lg font-black uppercase italic leading-none">Emergency Signal?</h4>
                 <p className="text-xs text-slate-400 leading-relaxed italic font-medium">
-                  If your local Hub gathering is experiencing immediate territorial interference, please contact your Sector Lead via the Signal Hub.
+                  If your local Hub gathering is experiencing immediate territorial interference, please contact your Sector Lead via Connect.
                 </p>
               </div>
             </div>

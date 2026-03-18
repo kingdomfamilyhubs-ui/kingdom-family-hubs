@@ -130,9 +130,9 @@ export default function SignalHub() {
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
             <Signal className="h-4 w-4" />
-            Signal Hub
+            Connect
           </div>
-          <h2 className="text-5xl font-black italic uppercase leading-[0.9]">Coordination</h2>
+          <h2 className="text-5xl font-black italic uppercase leading-[0.9]">Connect</h2>
         </div>
         
         <div className="relative group">
@@ -199,7 +199,7 @@ export default function SignalHub() {
           ) : (
             <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
               <MessageSquare className="h-10 w-10 mx-auto text-slate-200 mb-4" />
-              <h3 className="text-lg font-black uppercase italic text-slate-300">Signal Hub Clear</h3>
+              <h3 className="text-lg font-black uppercase italic text-slate-300">Connect Clear</h3>
             </div>
           )}
         </TabsContent>
