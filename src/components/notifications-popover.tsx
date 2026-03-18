@@ -14,7 +14,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Bell, Check, Info, ShieldAlert, Trash2, Clock, CheckCircle2, Megaphone, MessageSquare, AtSign } from "lucide-react";
+import { Bell, Info, ShieldAlert, Trash2, Clock, CheckCircle2, Megaphone, MessageSquare, AtSign, Loader2, Shield } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUser, useFirestore, useCollection } from "@/firebase";
