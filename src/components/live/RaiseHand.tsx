@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { useUser, useFirestore } from "@/firebase";
 import { raiseHandSignal } from "@/lib/live";
 import { Button } from "@/components/ui/button";
-import { Hand } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface RaiseHandProps {
@@ -27,12 +26,12 @@ export function RaiseHand({ sessionId }: RaiseHandProps) {
     <Button 
       onClick={toggle}
       className={cn(
-        "h-14 px-8 rounded-2xl font-black uppercase text-[10px] tracking-widest transition-all shadow-xl",
-        isRaised ? "bg-yellow-500 text-black animate-pulse" : "bg-white/5 text-white border border-white/10 hover:bg-white/10"
+        "h-10 px-4 rounded-xl font-black uppercase text-[10px] tracking-widest transition-all shadow-lg border-none",
+        isRaised ? "bg-yellow-500 text-white animate-pulse" : "bg-white/5 text-white/40 hover:bg-white/10"
       )}
     >
-      <Hand className={cn("h-4 w-4 mr-2", isRaised && "fill-black")} />
-      {isRaised ? "Hand Raised" : "Request Speak"}
+      <span className="mr-2">✋</span>
+      {isRaised ? "Hand Raised" : "Raise Hand"}
     </Button>
   );
 }

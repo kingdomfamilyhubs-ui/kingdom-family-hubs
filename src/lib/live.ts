@@ -41,7 +41,8 @@ export const joinLiveSession = async (firestore: Firestore, sessionId: string, u
     userId,
     userName,
     joinedAt: serverTimestamp(),
-    handRaised: false
+    handRaised: false,
+    isApproved: false
   });
   
   await updateDoc(doc(firestore, "live_sessions", sessionId), {
@@ -70,6 +71,13 @@ export const sendLiveReaction = async (firestore: Firestore, sessionId: string, 
 export const raiseHandSignal = async (firestore: Firestore, sessionId: string, userId: string, status: boolean) => {
   await updateDoc(doc(firestore, "live_sessions", sessionId, "participants", userId), {
     handRaised: status,
+    updatedAt: serverTimestamp()
+  });
+};
+
+export const approveToSpeak = async (firestore: Firestore, sessionId: string, userId: string, status: boolean) => {
+  await updateDoc(doc(firestore, "live_sessions", sessionId, "participants", userId), {
+    isApproved: status,
     updatedAt: serverTimestamp()
   });
 };

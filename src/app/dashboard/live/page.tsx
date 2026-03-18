@@ -1,9 +1,8 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
+import { collection, query, where, doc } from "firebase/firestore";
 import { joinLiveSession, leaveLiveSession } from "@/lib/live";
 import { LivePlayer } from "@/components/live/LivePlayer";
 import { LiveChat } from "@/components/live/LiveChat";
@@ -12,8 +11,9 @@ import { Reactions } from "@/components/live/Reactions";
 import { RaiseHand } from "@/components/live/RaiseHand";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Radio, Users, ChevronLeft, Shield, Loader2 } from "lucide-react";
+import { Radio, Users, ChevronLeft, Shield, Loader2, Mic, MicOff, Video as VideoIcon, VideoOff } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function ViewerSideLive() {
   const { user } = useUser();
@@ -22,6 +22,9 @@ export default function ViewerSideLive() {
   
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [isJoined, setIsJoined] = useState(false);
+  const [stageStream, setStageStream] = useState<MediaStream | null>(null);
+  const [isMuted, setIsMuted] = useState(false);
+  const [isVideoOff, setIsVideoOff] = useState(false);
 
   // Scan for active global sessions
   const sessionsQuery = useMemoFirebase(() => 
@@ -30,6 +33,12 @@ export default function ViewerSideLive() {
   );
   const { data: sessions, isLoading } = useCollection(sessionsQuery);
   const currentSession = sessions?.[0];
+
+  const myParticipantRef = useMemoFirebase(() => 
+    (currentSession && user) ? doc(firestore, "live_sessions", currentSession.id, "participants", user.uid) : null,
+    [firestore, currentSession, user]
+  );
+  const { data: myStatus } = useDoc(myParticipantRef);
 
   useEffect(() => {
     if (currentSession && user && !isJoined) {
@@ -42,8 +51,49 @@ export default function ViewerSideLive() {
       if (activeSessionId && user) {
         leaveLiveSession(firestore, activeSessionId, user.uid);
       }
+      if (stageStream) {
+        stageStream.getTracks().forEach(t => t.stop());
+      }
     };
   }, [currentSession, user, firestore]);
+
+  // Handle Stage Approval
+  useEffect(() => {
+    if (myStatus?.isApproved && !stageStream) {
+      const initStage = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          setStageStream(stream);
+        } catch (e) {
+          console.error("Hardware access denied for stage join:", e);
+        }
+      };
+      initStage();
+    } else if (!myStatus?.isApproved && stageStream) {
+      stageStream.getTracks().forEach(t => t.stop());
+      setStageStream(null);
+    }
+  }, [myStatus?.isApproved]);
+
+  const toggleMic = () => {
+    if (stageStream) {
+      const track = stageStream.getAudioTracks()[0];
+      if (track) {
+        track.enabled = !track.enabled;
+        setIsMuted(!track.enabled);
+      }
+    }
+  };
+
+  const toggleVideo = () => {
+    if (stageStream) {
+      const track = stageStream.getVideoTracks()[0];
+      if (track) {
+        track.enabled = !track.enabled;
+        setIsVideoOff(!track.enabled);
+      }
+    }
+  };
 
   if (isLoading) return (
     <div className="flex flex-col items-center justify-center min-h-[70vh]">
@@ -96,13 +146,36 @@ export default function ViewerSideLive() {
 
       <div className="flex-1 flex flex-col lg:flex-row gap-8 overflow-hidden">
         <div className="flex-1 relative min-h-[300px]">
-          <LivePlayer stream={null} className="h-full" />
+          <LivePlayer stream={stageStream} isMirror={!!stageStream} className="h-full" />
           <Reactions sessionId={currentSession.id} />
           
           <div className="absolute top-6 left-6 flex items-center gap-3 px-4 py-2 bg-black/40 backdrop-blur-xl border border-white/10 rounded-full z-30">
             <Shield className="h-4 w-4 text-primary" />
-            <span className="text-[9px] md:text-[10px] font-black uppercase text-white tracking-widest truncate">Secure Institutional Link</span>
+            <span className="text-[9px] md:text-[10px] font-black uppercase text-white tracking-widest truncate">
+              {myStatus?.isApproved ? "SIGNAL ON STAGE" : "Secure Institutional Link"}
+            </span>
           </div>
+
+          {stageStream && (
+            <div className="absolute bottom-6 right-6 flex items-center gap-3 bg-black/40 backdrop-blur-2xl p-2 rounded-2xl border border-white/10 pointer-events-auto z-30">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={toggleMic}
+                className={cn("h-12 w-12 rounded-xl", isMuted ? 'bg-red-500/20 text-red-500' : 'bg-white/5 text-white')}
+              >
+                {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={toggleVideo}
+                className={cn("h-12 w-12 rounded-xl", isVideoOff ? 'bg-red-500/20 text-red-500' : 'bg-white/5 text-white')}
+              >
+                {isVideoOff ? <VideoOff className="h-5 w-5" /> : <VideoIcon className="h-5 w-5" />}
+              </Button>
+            </div>
+          )}
         </div>
 
         <div className="w-full lg:w-[400px] flex flex-col gap-8 h-full">
