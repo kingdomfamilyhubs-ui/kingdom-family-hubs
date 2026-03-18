@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -209,7 +208,7 @@ export default function DirectMessageRoom() {
             }
 
             return (
-              <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2`}>
+              <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-3 duration-500`}>
                 <div className={`max-w-[70%] space-y-2`}>
                   <div className={`p-5 rounded-[2rem] shadow-sm relative ${isMe ? 'bg-slate-900 text-white rounded-br-none' : 'bg-white text-slate-900 rounded-bl-none border border-slate-100'}`}>
                     <p className="text-sm font-medium leading-relaxed">{msg.text}</p>
@@ -223,7 +222,7 @@ export default function DirectMessageRoom() {
           })}
           
           {typingStatus && (
-            <div className="flex justify-start animate-in fade-in slide-in-from-left-2">
+            <div className="flex justify-start animate-in fade-in slide-in-from-left-2 duration-300">
               <div className="bg-slate-200/50 p-4 rounded-full flex gap-1.5 items-center">
                 <div className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
                 <div className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />

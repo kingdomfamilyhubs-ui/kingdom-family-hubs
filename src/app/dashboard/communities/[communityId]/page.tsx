@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -235,7 +234,7 @@ export default function CommunityChatroom() {
             const isMe = msg.senderId === user?.uid;
             
             return (
-              <div key={msg.id} className={cn("flex flex-col max-w-[85%] md:max-w-[80%] animate-in slide-in-from-bottom-2", isMe ? "ml-auto items-end" : "mr-auto items-start")}>
+              <div key={msg.id} className={cn("flex flex-col max-w-[85%] md:max-w-[80%] animate-in fade-in slide-in-from-bottom-3 duration-500", isMe ? "ml-auto items-end" : "mr-auto items-start")}>
                 {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
                 <div className={cn(
                   "p-4 md:p-5 rounded-[1.5rem] md:rounded-[2rem] shadow-sm relative",
@@ -281,7 +280,7 @@ export default function CommunityChatroom() {
           })}
           
           {typingStatus && (
-            <div className="flex items-center gap-2 text-slate-400 animate-pulse px-4">
+            <div className="flex items-center gap-2 text-slate-400 animate-pulse px-4 animate-in fade-in duration-300">
               <span className="text-[10px] font-black uppercase italic">{typingStatus.userName || 'Citizen'} is typing signal...</span>
             </div>
           )}

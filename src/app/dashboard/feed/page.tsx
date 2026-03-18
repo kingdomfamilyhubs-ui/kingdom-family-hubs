@@ -139,7 +139,7 @@ export default function CitizenFeed() {
       </header>
 
       {/* DISPATCH TERMINAL */}
-      <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 border border-white/5">
+      <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 border border-white/5 animate-in fade-in slide-in-from-top-4 duration-700">
         <CardContent className="p-10 md:p-12">
           <div className="flex gap-6">
             <Avatar className="h-14 w-14 shrink-0 ring-2 ring-primary/20"><AvatarImage src={currentPhoto} /><AvatarFallback>{currentDisplayName[0]}</AvatarFallback></Avatar>
@@ -168,7 +168,7 @@ export default function CitizenFeed() {
             <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.3em]">Scanning Network Pulse...</p>
           </div>
         ) : (posts || []).map((post) => (
-          <Card key={post.id} className="rounded-[3rem] border-none bg-white overflow-hidden shadow-xl group border border-slate-100 hover:shadow-2xl transition-all duration-500">
+          <Card key={post.id} className="rounded-[3rem] border-none bg-white overflow-hidden shadow-xl group border border-slate-100 hover:shadow-2xl transition-all duration-500 animate-in fade-in slide-in-from-bottom-6 duration-700">
             <CardHeader className="flex flex-row items-center gap-6 p-8 md:p-10 pb-2">
               <Avatar className="h-14 w-14 ring-4 ring-slate-50 shrink-0"><AvatarImage src={post.avatar} className="object-cover" /><AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback></Avatar>
               <div className="flex flex-col min-w-0 flex-1">
