@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -19,8 +20,7 @@ import {
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, where, serverTimestamp, doc } from "firebase/firestore";
-import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, query, where, serverTimestamp, doc, addDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -31,15 +31,6 @@ import {
   DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Table,
@@ -49,20 +40,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
-const CURRENCIES = [
-  { code: "ZMW", symbol: "K", label: "Zambian Kwacha" },
-  { code: "USD", symbol: "$", label: "US Dollar" },
-  { code: "GYD", symbol: "G$", label: "Guyanese Dollar" },
-  { code: "MWK", symbol: "MK", label: "Malawian Kwacha" },
-  { code: "ZAR", symbol: "R", label: "South African Rand" },
-  { code: "NGN", symbol: "₦", label: "Nigerian Naira" },
-  { code: "KES", symbol: "KSh", label: "Kenyan Shilling" },
-  { code: "GHS", symbol: "GH₵", label: "Ghanaian Cedi" },
-  { code: "GBP", symbol: "£", label: "British Pound" },
-  { code: "CAD", symbol: "C$", label: "Canadian Dollar" },
-  { code: "EUR", symbol: "€", label: "Euro" },
-];
+import { PaymentForm } from "@/components/payments/PaymentForm";
 
 /** Robust date formatter for consistent grid intelligence */
 const formatSignalDate = (date: any) => {
@@ -88,8 +66,6 @@ export default function StewardshipPage() {
   const [isContributing, setIsContributing] = useState(false);
   const [isDossierOpen, setIsDossierOpen] = useState(false);
   const [contributionType, setContributionType] = useState<"TITHE" | "SEED" | "OFFERING">("TITHE");
-  const [amount, setAmount] = useState("");
-  const [selectedCurrency, setSelectedCurrency] = useState("ZMW");
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -117,32 +93,31 @@ export default function StewardshipPage() {
     return getTime(b.createdAt) - getTime(a.createdAt);
   });
 
-  const handleFulfillCovenant = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !amount) return;
+  const handlePaymentSuccess = async (amount: string, method: string) => {
+    if (!user) return;
 
-    const currencyData = CURRENCIES.find(c => c.code === selectedCurrency);
+    try {
+      await addDoc(collection(firestore, "transactions"), {
+        userId: user.uid,
+        userName: profile?.fullName || user.displayName || "Citizen Steward",
+        amount: parseFloat(amount),
+        currency: "ZMW",
+        currencySymbol: "K",
+        type: contributionType,
+        method: method,
+        status: "VERIFIED",
+        createdAt: serverTimestamp()
+      });
 
-    const txData = {
-      userId: user.uid,
-      userName: profile?.fullName || user.displayName || "Citizen Steward",
-      amount: parseFloat(amount),
-      currency: selectedCurrency,
-      currencySymbol: currencyData?.symbol || "K",
-      type: contributionType,
-      status: "VERIFIED",
-      createdAt: serverTimestamp()
-    };
-
-    addDocumentNonBlocking(collection(firestore, "transactions"), txData);
-    
-    toast({ 
-      title: "Covenant Fulfilled", 
-      description: `Your ${contributionType.toLowerCase()} of ${currencyData?.symbol}${amount} has been synchronized.` 
-    });
-    
-    setIsContributing(false);
-    setAmount("");
+      toast({ 
+        title: "Covenant Fulfilled", 
+        description: `Your ${contributionType.toLowerCase()} of K${amount} has been synchronized.` 
+      });
+      
+      setIsContributing(false);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Archive Error", description: "Signal logged but failed to sync with your dossier." });
+    }
   };
 
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Steward";
@@ -157,7 +132,7 @@ export default function StewardshipPage() {
           Financial Command
         </div>
         <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900 truncate">The Treasury</h2>
-        <p className="text-muted-foreground text-sm font-medium max-w-2xl leading-relaxed">Manage your Kingdom covenant through tithes and strategic resource allocation in your local currency.</p>
+        <p className="text-muted-foreground text-sm font-medium max-w-2xl leading-relaxed">Manage your Kingdom covenant through tithes and strategic resource allocation via Mobile Money or Card.</p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
@@ -258,7 +233,7 @@ export default function StewardshipPage() {
                               <TableHead className="text-[10px] font-black uppercase text-slate-400">Date</TableHead>
                               <TableHead className="text-[10px] font-black uppercase text-slate-400">Protocol</TableHead>
                               <TableHead className="text-right text-[10px] font-black uppercase text-slate-400">Amount</TableHead>
-                              <TableHead className="text-right text-[10px] font-black uppercase text-slate-400">Status</TableHead>
+                              <TableHead className="text-right text-[10px] font-black uppercase text-slate-400">Method</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -276,9 +251,7 @@ export default function StewardshipPage() {
                                   {tx.currencySymbol || "K"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <div className="flex items-center justify-end gap-1 text-[7px] font-black text-emerald-500 uppercase">
-                                    <CheckCircle2 className="h-2 w-2 shrink-0" /> <span className="hidden sm:inline">VERIFIED</span>
-                                  </div>
+                                  <span className="text-[7px] font-black text-slate-400 uppercase truncate max-w-[100px]">{tx.method || "Verified"}</span>
                                 </TableCell>
                               </TableRow>
                             ))}
@@ -295,95 +268,50 @@ export default function StewardshipPage() {
 
         <div className="lg:col-span-7 space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Dialog open={isContributing && contributionType === "TITHE"} onOpenChange={(val) => { setIsContributing(val); setContributionType("TITHE"); }}>
+            <Dialog open={isContributing} onOpenChange={setIsContributing}>
               <DialogTrigger asChild>
-                <Card className="rounded-[3rem] border-none bg-primary text-white p-8 group hover:scale-[1.02] transition-all cursor-pointer shadow-2xl relative overflow-hidden">
+                <Card 
+                  className="rounded-[3rem] border-none bg-primary text-white p-8 group hover:scale-[1.02] transition-all cursor-pointer shadow-2xl relative overflow-hidden"
+                  onClick={() => setContributionType("TITHE")}
+                >
                   <div className="absolute top-0 right-0 p-4 opacity-10"><Shield className="h-20 w-20" /></div>
                   <CardHeader className="p-0 mb-6">
                     <Badge className="bg-white/20 text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest">Mandatory</Badge>
                     <CardTitle className="text-3xl font-black uppercase italic leading-none truncate">The Tithe</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 space-y-6">
-                    <p className="text-white/70 text-xs font-medium leading-relaxed italic line-clamp-2">"Honor the Lord with your firstfruits."</p>
-                    <Button className="w-full bg-white text-primary font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Fulfill Tithe</Button>
+                    <p className="text-white/70 text-xs font-medium leading-relaxed italic line-clamp-2">"Honor the Lord with your firstfruits via Momo or Card."</p>
+                    <Button className="w-full bg-white text-primary font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Initialize Tithe</Button>
                   </CardContent>
                 </Card>
               </DialogTrigger>
+              <Card 
+                className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 group hover:scale-[1.02] transition-all cursor-pointer shadow-2xl relative overflow-hidden"
+                onClick={() => { setContributionType("SEED"); setIsContributing(true); }}
+              >
+                <div className="absolute top-0 right-0 p-4 opacity-10"><TrendingUp className="h-20 w-20" /></div>
+                <CardHeader className="p-0 mb-6">
+                  <Badge className="bg-primary text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest">Strategic</Badge>
+                  <CardTitle className="text-3xl font-black uppercase italic leading-none truncate">Seed Offering</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0 space-y-6">
+                  <p className="text-slate-400 text-xs font-medium leading-relaxed italic line-clamp-2">Support global projects through strategic sowing.</p>
+                  <Button className="w-full bg-white text-black font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Sow Seed</Button>
+                </CardContent>
+              </Card>
+              
               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
                 <DialogHeader>
-                  <DialogTitle className="text-3xl font-black uppercase italic">Tithe Fulfillment</DialogTitle>
+                  <div className="flex items-center gap-3 text-primary font-black uppercase tracking-widest text-[10px] mb-2">
+                    <Zap className="h-4 w-4" /> Stewardship Synchronization
+                  </div>
+                  <DialogTitle className="text-3xl font-black uppercase italic">{contributionType} Protocol</DialogTitle>
+                  <DialogDescription className="text-slate-400 font-medium pt-2">Complete your covenant through the secure institutional grid.</DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleFulfillCovenant} className="space-y-6 pt-6">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Currency Alignment</Label>
-                    <Select onValueChange={setSelectedCurrency} defaultValue={selectedCurrency}>
-                      <SelectTrigger className="bg-white/5 border-white/10 h-14 rounded-2xl text-white">
-                        <SelectValue placeholder="Select Currency" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-[#0b0e14] text-white border-white/10">
-                        {CURRENCIES.map(c => (
-                          <SelectItem key={c.code} value={c.code}>{c.label} ({c.code})</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Amount</Label>
-                    <div className="relative">
-                      <div className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-primary">
-                        {CURRENCIES.find(c => c.code === selectedCurrency)?.symbol}
-                      </div>
-                      <Input type="number" placeholder="0.00" className="bg-white/5 border-white/10 h-14 rounded-2xl text-white text-lg font-black pl-12" value={amount} onChange={(e) => setAmount(e.target.value)} required />
-                    </div>
-                  </div>
-                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Dispatch</Button>
-                </form>
-              </DialogContent>
-            </Dialog>
-
-            <Dialog open={isContributing && contributionType === "SEED"} onOpenChange={(val) => { setIsContributing(val); setContributionType("SEED"); }}>
-              <DialogTrigger asChild>
-                <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 group hover:scale-[1.02] transition-all cursor-pointer shadow-2xl relative overflow-hidden">
-                  <div className="absolute top-0 right-0 p-4 opacity-10"><TrendingUp className="h-20 w-20" /></div>
-                  <CardHeader className="p-0 mb-6">
-                    <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest">Strategic</Badge>
-                    <CardTitle className="text-3xl font-black uppercase italic leading-none truncate">Seed Offering</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-0 space-y-6">
-                    <p className="text-slate-400 text-xs font-medium leading-relaxed italic line-clamp-2">Specific sowing for weekly community projects.</p>
-                    <Button className="w-full bg-white text-black font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Sow Seed</Button>
-                  </CardContent>
-                </Card>
-              </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
-                <DialogHeader>
-                  <DialogTitle className="text-3xl font-black uppercase italic">Seed Dispatch</DialogTitle>
-                </DialogHeader>
-                <form onSubmit={handleFulfillCovenant} className="space-y-6 pt-6">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Currency Alignment</Label>
-                    <Select onValueChange={setSelectedCurrency} defaultValue={selectedCurrency}>
-                      <SelectTrigger className="bg-white/5 border-white/10 h-14 rounded-2xl text-white">
-                        <SelectValue placeholder="Select Currency" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-[#0b0e14] text-white border-white/10">
-                        {CURRENCIES.map(c => (
-                          <SelectItem key={c.code} value={c.code}>{c.label} ({c.code})</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Amount</Label>
-                    <div className="relative">
-                      <div className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-primary">
-                        {CURRENCIES.find(c => c.code === selectedCurrency)?.symbol}
-                      </div>
-                      <Input type="number" placeholder="0.00" className="bg-white/5 border-white/10 h-14 rounded-2xl text-white text-lg font-black pl-12" value={amount} onChange={(e) => setAmount(e.target.value)} required />
-                    </div>
-                  </div>
-                  <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Dispatch</Button>
-                </form>
+                <PaymentForm 
+                  defaultType={contributionType} 
+                  onSuccess={handlePaymentSuccess} 
+                />
               </DialogContent>
             </Dialog>
           </div>
@@ -415,7 +343,7 @@ export default function StewardshipPage() {
                         <div className="min-w-0">
                           <p className="font-black uppercase italic text-slate-900 leading-none text-sm truncate">{tx.type}</p>
                           <p className="text-[9px] font-bold text-slate-400 mt-1.5 uppercase tracking-widest truncate">
-                            {formatSignalDate(tx.createdAt)}
+                            {formatSignalDate(tx.createdAt)} • {tx.method}
                           </p>
                         </div>
                       </div>
