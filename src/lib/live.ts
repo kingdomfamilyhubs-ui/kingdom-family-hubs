@@ -88,3 +88,27 @@ export const endLiveSession = async (firestore: Firestore, sessionId: string) =>
     endedAt: serverTimestamp()
   });
 };
+
+/**
+ * Dispatches a message to the live session broadcast.
+ */
+export const sendLiveMessage = async (firestore: Firestore, sessionId: string, text: string, sender: string) => {
+  await addDoc(collection(firestore, "live_sessions", sessionId, "messages"), {
+    text,
+    sender,
+    createdAt: serverTimestamp(),
+  });
+};
+
+/**
+ * Listens for live messages in a session.
+ */
+export const listenLiveMessages = (firestore: Firestore, sessionId: string, callback: (msgs: any[]) => void) => {
+  const q = query(
+    collection(firestore, "live_sessions", sessionId, "messages"),
+    orderBy("createdAt", "asc")
+  );
+  return onSnapshot(q, (snapshot) => {
+    callback(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+  });
+};

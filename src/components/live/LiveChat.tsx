@@ -1,14 +1,14 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy, limit, serverTimestamp, addDoc } from "firebase/firestore";
+import { collection, query, orderBy, limit } from "firebase/firestore";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Send, MessageSquare } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { sendLiveMessage } from "@/lib/live";
 
 interface LiveChatProps {
   sessionId: string;
@@ -40,12 +40,12 @@ export function LiveChat({ sessionId }: LiveChatProps) {
     if (!text.trim() || !user) return;
 
     try {
-      await addDoc(collection(firestore, "live_sessions", sessionId, "messages"), {
-        userId: user.uid,
-        userName: user.displayName || "Citizen",
-        text,
-        createdAt: serverTimestamp()
-      });
+      await sendLiveMessage(
+        firestore, 
+        sessionId, 
+        text, 
+        user.displayName || "Citizen"
+      );
       setText("");
     } catch (e) {
       console.error("Signal broadcast failed:", e);
@@ -64,10 +64,10 @@ export function LiveChat({ sessionId }: LiveChatProps) {
           {messages?.map((msg) => (
             <div key={msg.id} className="flex gap-3 group animate-in fade-in slide-in-from-bottom-2 duration-300">
               <Avatar className="h-8 w-8 shrink-0 ring-1 ring-white/10">
-                <AvatarFallback className="bg-primary/20 text-primary text-[8px] font-black">{msg.userName[0]}</AvatarFallback>
+                <AvatarFallback className="bg-primary/20 text-primary text-[8px] font-black">{msg.sender?.[0] || msg.userName?.[0] || '?'}</AvatarFallback>
               </Avatar>
               <div className="space-y-1 min-w-0 flex-1">
-                <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{msg.userName}</p>
+                <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{msg.sender || msg.userName}</p>
                 <p className="text-sm text-slate-200 leading-relaxed italic break-words">"{msg.text}"</p>
               </div>
             </div>
