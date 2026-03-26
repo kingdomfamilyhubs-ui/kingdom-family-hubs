@@ -11,8 +11,8 @@ import {
   signInWithPhoneNumber,
   ConfirmationResult
 } from "firebase/auth";
-import { useAuth, useFirestore } from "@/firebase";
-import { doc, setDoc, getDoc } from "firebase/firestore";
+import { useAuth, useFirestore, useUser } from "@/firebase";
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardFooter } from "@/components/ui/card";
@@ -57,6 +57,7 @@ export default function LoginPage() {
   const auth = useAuth();
   const firestore = useFirestore();
   const router = useRouter();
+  const { user, isLoading: isAuthLoading } = useUser();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
@@ -85,6 +86,21 @@ export default function LoginPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // REDIRECT IF ALREADY LOGGED IN
+  useEffect(() => {
+    if (!isAuthLoading && user && step === "AUTH") {
+      router.push("/dashboard");
+    }
+  }, [user, isAuthLoading, router, step]);
+
+  // LOAD REMEMBERED CREDENTIALS
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("last_login_email");
+    const savedPhone = localStorage.getItem("last_login_phone");
+    if (savedEmail) setEmail(savedEmail);
+    if (savedPhone) setPhoneNumber(savedPhone);
+  }, []);
+
   useEffect(() => {
     return () => {
       if (window.recaptchaVerifier) {
@@ -110,11 +126,20 @@ export default function LoginPage() {
 
   const handleAuthSuccess = async (uid: string) => {
     setUserId(uid);
+    // Persist login identifier for next time
+    if (email) localStorage.setItem("last_login_email", email);
+    if (phoneNumber) localStorage.setItem("last_login_phone", phoneNumber);
+
     try {
       const docRef = doc(firestore, "profiles", uid);
       const docSnap = await getDoc(docRef);
       
       if (docSnap.exists() && !isSignUp) {
+        // Update last login telemetry
+        await updateDoc(docRef, { 
+          lastLoginAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
         router.push("/dashboard");
       } else {
         setStep("ROLE");
@@ -202,6 +227,7 @@ export default function LoginPage() {
         roleId: isAdmin ? "High Command" : (formData.role === "leader" ? "Coordinator" : "Member"),
         status: isAdmin ? "Active" : "Pending Verification",
         hubId: "Global Network",
+        lastLoginAt: serverTimestamp(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       });
@@ -416,6 +442,15 @@ export default function LoginPage() {
         );
     }
   };
+
+  if (isAuthLoading && step === "AUTH") {
+    return (
+      <div className="min-h-screen bg-[#0b0e14] flex flex-col items-center justify-center p-6 text-white">
+        <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+        <p className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500">Restoring Signal...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 bg-gradient-to-b from-slate-50 to-white">

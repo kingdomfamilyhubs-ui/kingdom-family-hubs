@@ -1,9 +1,14 @@
 
+"use client";
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Users, Shield } from "lucide-react";
+import { ArrowRight, Users, Shield, Loader2 } from "lucide-react";
+import { useUser } from "@/firebase";
 
 export default function LandingPage() {
+  const { user, isLoading } = useUser();
+
   return (
     <div className="min-h-screen bg-[#0b0e14] flex flex-col font-body selection:bg-primary/20 text-white">
       {/* Navigation */}
@@ -19,7 +24,13 @@ export default function LandingPage() {
         </div>
         <div className="flex items-center gap-10">
           <Button asChild size="lg" className="rounded-full bg-white text-black hover:bg-slate-100 shadow-2xl h-14 sm:h-16 px-8 sm:px-12 font-black uppercase italic tracking-tighter">
-            <Link href="/login">Join network</Link>
+            {isLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : user ? (
+              <Link href="/dashboard">Terminal</Link>
+            ) : (
+              <Link href="/login">Join network</Link>
+            )}
           </Button>
         </div>
       </nav>
@@ -59,18 +70,33 @@ export default function LandingPage() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col w-full max-w-md mx-auto gap-4 animate-fade-in" style={{ animationDelay: '0.2s' }}>
-            <Button asChild size="lg" className="w-full h-14 sm:h-16 rounded-full bg-primary hover:bg-primary/90 text-white font-black uppercase italic tracking-widest text-xs shadow-2xl shadow-primary/20">
-              <Link href="/login" className="flex items-center justify-center gap-3">
-                Join the Vision
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            
-            <Button asChild size="lg" className="w-full h-14 sm:h-16 rounded-full bg-white/10 hover:bg-white/15 text-white font-black uppercase tracking-widest text-xs transition-colors border border-white/5">
-              <Link href="/login">
-                Citizen Login
-              </Link>
-            </Button>
+            {isLoading ? (
+              <Button disabled className="w-full h-14 sm:h-16 rounded-full bg-primary/50 text-white font-black uppercase italic tracking-widest text-xs">
+                <Loader2 className="h-4 w-4 animate-spin mr-2" /> Initializing...
+              </Button>
+            ) : user ? (
+              <Button asChild size="lg" className="w-full h-14 sm:h-16 rounded-full bg-primary hover:bg-primary/90 text-white font-black uppercase italic tracking-widest text-xs shadow-2xl shadow-primary/20">
+                <Link href="/dashboard" className="flex items-center justify-center gap-3">
+                  Resume Mandate
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            ) : (
+              <>
+                <Button asChild size="lg" className="w-full h-14 sm:h-16 rounded-full bg-primary hover:bg-primary/90 text-white font-black uppercase italic tracking-widest text-xs shadow-2xl shadow-primary/20">
+                  <Link href="/login" className="flex items-center justify-center gap-3">
+                    Join the Vision
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+                
+                <Button asChild size="lg" className="w-full h-14 sm:h-16 rounded-full bg-white/10 hover:bg-white/15 text-white font-black uppercase tracking-widest text-xs transition-colors border border-white/5">
+                  <Link href="/login">
+                    Citizen Login
+                  </Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
 
@@ -99,8 +125,8 @@ export default function LandingPage() {
 
               <div className="pt-6">
                 <Button asChild size="lg" className="bg-[#0b0e14] text-white hover:bg-black h-14 sm:h-16 px-12 sm:px-20 text-xs font-black uppercase rounded-full shadow-2xl transition-transform hover:scale-105 active:scale-95">
-                  <Link href="/login">
-                    Apply to Gather
+                  <Link href={user ? "/dashboard/hubs" : "/login"}>
+                    {user ? "Establish Signal" : "Apply to Gather"}
                   </Link>
                 </Button>
               </div>
