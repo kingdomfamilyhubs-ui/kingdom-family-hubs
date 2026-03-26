@@ -49,7 +49,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion";
+} from "@/accordion";
 import { PaymentForm } from "@/components/payments/PaymentForm";
 
 function getThematicBanner(title: string, id: string) {
@@ -291,13 +291,13 @@ export default function CourseOverview() {
                         Synchronize Access
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                    <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-6 md:p-10 max-w-lg w-[95vw] sm:w-full">
                       <DialogHeader>
                         <div className="flex items-center gap-3 text-primary font-black uppercase tracking-widest text-[10px] mb-2">
                           <Zap className="h-4 w-4" /> Protocol Acquisition
                         </div>
-                        <DialogTitle className="text-3xl font-black uppercase italic leading-none">Purchase Module</DialogTitle>
-                        <DialogDescription className="text-slate-400 font-medium pt-2">Unlock the full coordinates for {course.title}.</DialogDescription>
+                        <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words">Purchase Module</DialogTitle>
+                        <DialogDescription className="text-slate-400 font-medium pt-2 line-clamp-2">Unlock the full coordinates for {course.title}.</DialogDescription>
                       </DialogHeader>
                       <div className="mt-8">
                         <PaymentForm 
@@ -354,14 +354,14 @@ export default function CourseOverview() {
                   <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-6 md:p-10 max-w-lg w-[95vw] sm:w-full">
                 <DialogHeader className="space-y-4">
                   <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px]">
                     <ShieldCheck className="h-4 w-4" />
                     Strategic Alignment
                   </div>
-                  <DialogTitle className="text-3xl font-black uppercase italic leading-none">Module Commitment</DialogTitle>
-                  <DialogDescription className="text-slate-400 font-medium pt-2">
+                  <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words">Module Commitment</DialogTitle>
+                  <DialogDescription className="text-slate-400 font-medium pt-2 line-clamp-3">
                     Review the institutional standards for the <strong>{course.title}</strong> protocol before finalizing alignment.
                   </DialogDescription>
                 </DialogHeader>
@@ -387,9 +387,9 @@ export default function CourseOverview() {
                           <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
                             <Target className="h-4 w-4 text-primary" />
                           </div>
-                          <div className="space-y-1">
+                          <div className="space-y-1 min-w-0 flex-1">
                             <span className="text-[10px] font-black uppercase text-white">Mastery Objective</span>
-                            <p className="text-xs text-slate-500 leading-relaxed italic">"Commitment to completing every briefing and tactical quiz within this mandate."</p>
+                            <p className="text-xs text-slate-500 leading-relaxed italic break-words">"Commitment to completing every briefing and tactical quiz within this mandate."</p>
                           </div>
                         </div>
                         {course.mentorName && (
@@ -397,9 +397,9 @@ export default function CourseOverview() {
                             <div className="h-8 w-8 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
                               <UserCheck className="h-4 w-4 text-primary" />
                             </div>
-                            <div className="space-y-1">
+                            <div className="space-y-1 min-w-0 flex-1">
                               <span className="text-[10px] font-black uppercase text-white">Leadership Oversight</span>
-                              <p className="text-xs text-slate-500 leading-relaxed italic">"This module is under the direct mentorship of {course.mentorName}."</p>
+                              <p className="text-xs text-slate-500 leading-relaxed italic break-words">"This module is under the direct mentorship of {course.mentorName}."</p>
                             </div>
                           </div>
                         )}
@@ -411,9 +411,9 @@ export default function CourseOverview() {
                             id="commit" 
                             checked={hasCommitted} 
                             onCheckedChange={(v) => setHasCommitted(!!v)} 
-                            className="border-white data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                            className="border-white data-[state=checked]:bg-primary data-[state=checked]:border-primary shrink-0"
                           />
-                          <Label htmlFor="commit" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight">
+                          <Label htmlFor="commit" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight flex-1">
                             I commit to the rigorous mastery of this institutional protocol.
                           </Label>
                         </div>
@@ -422,7 +422,7 @@ export default function CourseOverview() {
                       <Button 
                         onClick={handleEnroll}
                         disabled={!hasCommitted || enrolling}
-                        className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl"
+                        className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px] md:text-xs px-4"
                       >
                         {enrolling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
                         Finalize Strategic Alignment

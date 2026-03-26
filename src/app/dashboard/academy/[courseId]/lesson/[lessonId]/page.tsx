@@ -72,14 +72,14 @@ export default function LessonPlayer() {
               Enroll in Protocol
             </Button>
           </DialogTrigger>
-          <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+          <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-6 md:p-10 max-w-lg w-[95vw] sm:w-full">
             <DialogHeader className="space-y-4">
               <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px]">
                 <ShieldCheck className="h-4 w-4" />
                 Strategic Alignment
               </div>
-              <DialogTitle className="text-3xl font-black uppercase italic leading-none">Module Commitment</DialogTitle>
-              <DialogDescription className="text-slate-400">
+              <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words">Module Commitment</DialogTitle>
+              <DialogDescription className="text-slate-400 line-clamp-3">
                 You are about to synchronize with a new institutional protocol.
               </DialogDescription>
             </DialogHeader>
@@ -90,15 +90,15 @@ export default function LessonPlayer() {
                     id="commit-player" 
                     checked={hasCommitted} 
                     onCheckedChange={(v) => setHasCommitted(!!v)} 
-                    className="border-white"
+                    className="border-white shrink-0"
                   />
-                  <Label htmlFor="commit-player" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight">
+                  <Label htmlFor="commit-player" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight flex-1">
                     I commit to the rigorous mastery of this institutional protocol.
                   </Label>
                 </div>
               </div>
               <Button 
-                className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl" 
+                className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px] md:text-xs px-4" 
                 disabled={!hasCommitted || enrolling}
                 onClick={async () => {
                   if (!user) return;
