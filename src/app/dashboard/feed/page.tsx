@@ -13,7 +13,6 @@ import {
   Loader2, 
   MessageCircle, 
   Trash2,
-  MoreVertical,
   MoreHorizontal,
   Clock,
   Sparkles,
