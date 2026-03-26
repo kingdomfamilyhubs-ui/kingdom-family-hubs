@@ -22,10 +22,6 @@ import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, limit, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 
-/**
- * System Intelligence Terminal: Manages all grid-wide notifications.
- * Supports: New Messages, Announcements, Mentions, and System Alerts.
- */
 export function NotificationsPopover() {
   const { user } = useUser();
   const firestore = useFirestore();

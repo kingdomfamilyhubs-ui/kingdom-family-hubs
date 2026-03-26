@@ -15,15 +15,16 @@ import { useAuth, useFirestore, useUser } from "@/firebase";
 import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardHeader, CardFooter } from "@/components/ui/card";
+import { Card, CardHeader, CardFooter, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Shield, ArrowRight, Loader2, Camera, User as UserIcon, Globe, CheckCircle2, Crown, Bird, Anchor, Phone, ShieldCheck, MapPin, Sparkles } from "lucide-react";
+import { Users, Shield, ArrowRight, Loader2, Camera, Globe, CheckCircle2, Crown, Bird, Anchor, Phone, ShieldCheck, MapPin, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -86,14 +87,12 @@ export default function LoginPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // REDIRECT IF ALREADY LOGGED IN
   useEffect(() => {
     if (!isAuthLoading && user && step === "AUTH") {
       router.push("/dashboard");
     }
   }, [user, isAuthLoading, router, step]);
 
-  // LOAD REMEMBERED CREDENTIALS
   useEffect(() => {
     const savedEmail = localStorage.getItem("last_login_email");
     const savedPhone = localStorage.getItem("last_login_phone");
@@ -126,7 +125,6 @@ export default function LoginPage() {
 
   const handleAuthSuccess = async (uid: string) => {
     setUserId(uid);
-    // Persist login identifier for next time
     if (email) localStorage.setItem("last_login_email", email);
     if (phoneNumber) localStorage.setItem("last_login_phone", phoneNumber);
 
@@ -135,7 +133,6 @@ export default function LoginPage() {
       const docSnap = await getDoc(docRef);
       
       if (docSnap.exists() && !isSignUp) {
-        // Update last login telemetry
         await updateDoc(docRef, { 
           lastLoginAt: serverTimestamp(),
           updatedAt: serverTimestamp()
@@ -143,9 +140,11 @@ export default function LoginPage() {
         router.push("/dashboard");
       } else {
         setStep("ROLE");
+        setLoading(false);
       }
     } catch (e) {
       setStep("ROLE");
+      setLoading(false);
     }
   };
 
@@ -163,7 +162,6 @@ export default function LoginPage() {
       }
     } catch (error: any) {
       toast({ variant: "destructive", title: "Signal Error", description: error.message });
-    } finally {
       setLoading(false);
     }
   };
@@ -193,7 +191,6 @@ export default function LoginPage() {
       await handleAuthSuccess(result.user.uid);
     } catch (error: any) {
       toast({ variant: "destructive", title: "Verification Failed" });
-    } finally {
       setLoading(false);
     }
   };
@@ -267,11 +264,11 @@ export default function LoginPage() {
               <form onSubmit={handleEmailAuth} className="space-y-4">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Email Address</Label>
-                  <Input type="email" placeholder="citizen@hub.net" className="bg-white/5 border-white/10 text-white h-12 rounded-xl" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  <Input type="email" placeholder="citizen@hub.net" className="bg-white/5 border-white/10 text-white h-12 rounded-xl focus:ring-primary" value={email} onChange={(e) => setEmail(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Access Key</Label>
-                  <Input type="password" placeholder="••••••••" className="bg-white/5 border-white/10 text-white h-12 rounded-xl" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                  <Input type="password" placeholder="••••••••" className="bg-white/5 border-white/10 text-white h-12 rounded-xl focus:ring-primary" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 </div>
                 <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-full font-black uppercase text-[11px] shadow-xl mt-4">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (isSignUp ? "Establish Citizenship" : "Establish Link")}
@@ -288,7 +285,7 @@ export default function LoginPage() {
                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Phone Number</Label>
                     <div className="relative">
                       <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                      <Input placeholder="+265..." className="pl-12 bg-white/5 border-white/10 h-12 rounded-xl text-white" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
+                      <Input placeholder="+265..." className="pl-12 bg-white/5 border-white/10 h-12 rounded-xl text-white focus:ring-primary" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
                     </div>
                   </div>
                   <Button type="submit" disabled={loading || !phoneNumber} className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-full font-black uppercase text-[11px] shadow-xl mt-4">
@@ -301,7 +298,7 @@ export default function LoginPage() {
                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Verification Code</Label>
                     <div className="relative">
                       <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                      <Input placeholder="Enter 6-digit code" className="pl-12 bg-white/5 border-white/10 h-12 rounded-xl text-white" value={otp} onChange={(e) => setOtp(e.target.value)} required />
+                      <Input placeholder="Enter 6-digit code" className="pl-12 bg-white/5 border-white/10 h-12 rounded-xl text-white focus:ring-primary" value={otp} onChange={(e) => setOtp(e.target.value)} required />
                     </div>
                   </div>
                   <Button type="submit" disabled={loading || !otp} className="w-full h-14 bg-primary text-white rounded-full font-black uppercase text-[11px] shadow-xl">
@@ -322,16 +319,16 @@ export default function LoginPage() {
             <RadioGroup defaultValue="member" className="grid grid-cols-2 gap-4" onValueChange={(v) => setFormData({ ...formData, role: v })}>
               <div>
                 <RadioGroupItem value="leader" id="leader" className="peer sr-only" />
-                <Label htmlFor="leader" className="flex flex-col items-center justify-between rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/10 transition-all cursor-pointer">
+                <Label htmlFor="leader" className="flex flex-col items-center justify-between rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/10 transition-all cursor-pointer h-full">
                   <Shield className="mb-3 h-8 w-8 text-primary" />
-                  <span className="text-sm font-black uppercase italic">Leader</span>
+                  <span className="text-[10px] font-black uppercase italic">Leader</span>
                 </Label>
               </div>
               <div>
                 <RadioGroupItem value="member" id="member" className="peer sr-only" />
-                <Label htmlFor="member" className="flex flex-col items-center justify-between rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/10 transition-all cursor-pointer">
+                <Label htmlFor="member" className="flex flex-col items-center justify-between rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/10 transition-all cursor-pointer h-full">
                   <Users className="mb-3 h-8 w-8 text-primary" />
-                  <span className="text-sm font-black uppercase italic">Member</span>
+                  <span className="text-[10px] font-black uppercase italic">Member</span>
                 </Label>
               </div>
             </RadioGroup>
@@ -346,7 +343,7 @@ export default function LoginPage() {
               {TRIBES.map((tribe) => (
                 <div key={tribe.id}>
                   <input type="radio" id={tribe.id} name="tribe" value={tribe.id} className="peer sr-only" checked={formData.tribe === tribe.id} onChange={() => setFormData({...formData, tribe: tribe.id})} />
-                  <Label htmlFor={tribe.id} className="flex flex-col items-center gap-2 p-4 rounded-2xl border-2 border-white/5 bg-white/5 hover:bg-white/10 peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all h-full text-center">
+                  <Label htmlFor={tribe.id} className="flex flex-col items-center gap-2 p-4 rounded-2xl border-2 border-white/5 bg-white/5 hover:bg-white/10 peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all h-full text-center min-h-[100px] justify-center">
                     <tribe.icon className="h-6 w-6 text-primary" />
                     <span className="text-[10px] font-black uppercase">{tribe.label}</span>
                   </Label>
@@ -360,17 +357,17 @@ export default function LoginPage() {
         return (
           <div className="space-y-6 animate-fade-in">
             <div className="text-center space-y-2"><h2 className="text-2xl font-black uppercase italic">Personal Dossier</h2></div>
-            <div className="space-y-4">
+            <div className="space-y-4 text-left">
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Full Name</Label>
                 <Input placeholder="Enter full name" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Gender</Label>
-                  <Select onValueChange={(v) => setFormData({ ...formData, gender: v })}>
+                  <Select onValueChange={(v) => setFormData({ ...formData, gender: v })} defaultValue={formData.gender}>
                     <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Gender" /></SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
                       <SelectItem value="male">Male</SelectItem>
                       <SelectItem value="female">Female</SelectItem>
                     </SelectContent>
@@ -389,11 +386,11 @@ export default function LoginPage() {
         return (
           <div className="space-y-6 animate-fade-in">
             <div className="text-center space-y-2"><h2 className="text-2xl font-black uppercase italic">Spiritual Intel</h2></div>
-            <div className="space-y-2">
+            <div className="space-y-2 text-left">
               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Ministry Info / Giftings</Label>
               <Textarea 
                 placeholder="Share your spiritual background, giftings, or current ministry focus..." 
-                className="bg-white/5 border-white/10 min-h-[150px] rounded-xl text-white text-xs leading-relaxed" 
+                className="bg-white/5 border-white/10 min-h-[150px] rounded-xl text-white text-xs leading-relaxed p-4" 
                 value={formData.spiritualInfo} 
                 onChange={(e) => setFormData({ ...formData, spiritualInfo: e.target.value })} 
               />
@@ -405,11 +402,14 @@ export default function LoginPage() {
         return (
           <div className="space-y-6 animate-fade-in">
             <div className="text-center space-y-2"><h2 className="text-2xl font-black uppercase italic">Coordinates</h2></div>
-            <div className="space-y-4">
-              <Select onValueChange={(v) => setFormData({ ...formData, country: v })}>
-                <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Country" /></SelectTrigger>
-                <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-              </Select>
+            <div className="space-y-4 text-left">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Country</Label>
+                <Select onValueChange={(v) => setFormData({ ...formData, country: v })}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue placeholder="Select Country" /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] border-white/10 text-white h-[300px]">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
               <Input placeholder="City" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.city} onChange={(e) => setFormData({ ...formData, city: e.target.value })} />
               <Input placeholder="Street Address / Neighborhood" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={formData.street} onChange={(e) => setFormData({ ...formData, street: e.target.value })} />
             </div>
@@ -422,7 +422,7 @@ export default function LoginPage() {
             <div className="space-y-2"><h2 className="text-2xl font-black uppercase italic">Visual Sync</h2></div>
             <div className="flex flex-col items-center gap-6">
               <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                <Avatar className="h-40 w-40 rounded-[2.5rem] ring-4 ring-primary/20 shadow-2xl">
+                <Avatar className="h-40 w-40 rounded-[2.5rem] ring-4 ring-primary/20 shadow-2xl overflow-hidden">
                   <AvatarImage src={formData.photoBase64} className="object-cover" />
                   <AvatarFallback className="bg-white/5 text-slate-500"><Camera className="h-12 w-12" /></AvatarFallback>
                 </Avatar>
@@ -453,22 +453,50 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 bg-gradient-to-b from-slate-50 to-white">
-      <div className="w-full max-w-lg space-y-8">
+    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-50 to-white overflow-y-auto">
+      <div className="w-full max-w-lg space-y-8 py-10">
         <div className="text-center space-y-4">
           <div className="inline-flex items-center justify-center p-3 bg-primary rounded-2xl shadow-xl shadow-primary/20 mb-4"><Users className="h-8 w-8 text-white" /></div>
-          <div className="space-y-1"><h1 className="text-4xl font-black uppercase tracking-tighter">Kingdom Hub</h1><p className="text-[10px] font-black tracking-[0.4em] text-primary uppercase">Identity Verification</p></div>
+          <div className="space-y-1">
+            <h1 className="text-4xl font-black uppercase tracking-tighter">Kingdom Hub</h1>
+            <p className="text-[10px] font-black tracking-[0.4em] text-primary uppercase">Identity Verification</p>
+          </div>
         </div>
+        
         <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none"><Shield className="h-[500px] w-[500px]" /></div>
-          <CardHeader className="p-10 pb-0 relative z-10">{renderStep()}</CardHeader>
-          <CardFooter className="p-10 pt-6 relative z-10 flex flex-col gap-4">
-            {step === "AUTH" && (<div className="w-full border-t border-white/5 pt-6"><Button variant="link" className="w-full text-slate-400 hover:text-white font-bold uppercase tracking-widest text-[10px]" onClick={() => setIsSignUp(!isSignUp)}>{isSignUp ? "Already a citizen? Login" : "New to the Vision? Apply Now"}</Button></div>)}
+          
+          <div className="p-6 md:p-10 pb-0 relative z-10">
+            {renderStep()}
+          </div>
+          
+          <CardFooter className="p-6 md:p-10 pt-6 relative z-10 flex flex-col gap-6">
+            {step === "AUTH" && (
+              <div className="w-full border-t border-white/5 pt-6">
+                <Button 
+                  variant="link" 
+                  className="w-full text-slate-400 hover:text-white font-bold uppercase tracking-widest text-[10px]" 
+                  onClick={() => setIsSignUp(!isSignUp)}
+                >
+                  {isSignUp ? "Already a citizen? Login" : "New to the Vision? Apply Now"}
+                </Button>
+              </div>
+            )}
+            
             {step !== "AUTH" && step !== "COMPLETE" && (
               <div className="w-full flex justify-center gap-2">
-                {["ROLE", "TRIBE", "PERSONAL", "SPIRITUAL", "LOCATION", "PHOTO"].map((s, idx) => (
-                  <div key={s} className={`h-1 rounded-full transition-all duration-500 ${(["ROLE", "TRIBE", "PERSONAL", "SPIRITUAL", "LOCATION", "PHOTO"].indexOf(step) >= idx) ? "w-8 bg-primary" : "w-2 bg-white/10"}`} />
-                ))}
+                {["ROLE", "TRIBE", "PERSONAL", "SPIRITUAL", "LOCATION", "PHOTO"].map((s, idx) => {
+                  const stepIndex = ["ROLE", "TRIBE", "PERSONAL", "SPIRITUAL", "LOCATION", "PHOTO"].indexOf(step);
+                  return (
+                    <div 
+                      key={s} 
+                      className={cn(
+                        "h-1 rounded-full transition-all duration-500",
+                        stepIndex >= idx ? "w-8 bg-primary" : "w-2 bg-white/10"
+                      )} 
+                    />
+                  );
+                })}
               </div>
             )}
           </CardFooter>

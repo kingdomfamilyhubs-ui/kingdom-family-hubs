@@ -217,8 +217,6 @@ export default function CourseOverview() {
   const nextLessonIdx = lessons.findIndex(l => l.id === nextLesson?.id);
   const isNextUnlocked = nextLessonIdx !== -1 ? isLessonUnlocked(nextLessonIdx) : false;
 
-  const sectionIds = sections.map(s => s.id);
-
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
       <header className="flex items-center justify-between">
