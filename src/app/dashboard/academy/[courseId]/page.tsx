@@ -451,7 +451,7 @@ export default function CourseOverview() {
           <div className="p-8 rounded-[2rem] bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-4">
             <Lock className="h-8 w-8 mx-auto text-slate-300" />
             <div className="space-y-1">
-              h4 className="text-lg font-black uppercase italic text-slate-400">Briefing Shield Active</h4>
+              <h4 className="text-lg font-black uppercase italic text-slate-400">Briefing Shield Active</h4>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                 {!isEnrolled ? "Enroll above to unlock protocol briefings." : "Synchronize access above to unlock briefings."}
               </p>
