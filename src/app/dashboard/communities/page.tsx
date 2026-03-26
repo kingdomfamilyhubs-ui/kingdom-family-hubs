@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -26,7 +25,8 @@ import {
   Compass,
   Edit3,
   Trash2,
-  MoreVertical
+  MoreVertical,
+  MoreHorizontal
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, setDoc, arrayUnion, updateDoc, deleteDoc } from "firebase/firestore";
