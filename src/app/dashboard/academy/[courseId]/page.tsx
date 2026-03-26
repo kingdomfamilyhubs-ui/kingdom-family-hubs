@@ -196,7 +196,6 @@ export default function CourseOverview() {
     const allPrevDone = previousLessons.every(l => completedArray.includes(l.id));
     if (!allPrevDone) return false;
 
-    // Daily Limit Logic: Allow up to 6 lessons per day
     const now = new Date();
     const todayStr = now.toISOString().split('T')[0];
     
@@ -219,7 +218,6 @@ export default function CourseOverview() {
   const isNextUnlocked = nextLessonIdx !== -1 ? isLessonUnlocked(nextLessonIdx) : false;
 
   const sectionIds = sections.map(s => s.id);
-  const orphanLessons = lessons.filter(l => !l.sectionId || !sectionIds.includes(l.sectionId));
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
@@ -311,7 +309,7 @@ export default function CourseOverview() {
                 </Card>
               ) : (
                 <>
-                  <div className="space-y-4 max-md">
+                  <div className="space-y-4 max-w-md">
                     <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
                       <span className="text-slate-500">Mastery Progress</span>
                       <span className="text-primary">{Math.round(percent)}%</span>
@@ -435,7 +433,7 @@ export default function CourseOverview() {
           )}
 
           {isFullyMastered && (
-            <Card className="bg-primary/10 border-primary/20 p-6 rounded-[1.5rem] flex items-center gap-4">
+            <Card className="bg-primary/10 border-primary/20 p-6 rounded-[1.5rem] flex items-center gap-4 max-w-sm">
               <Award className="h-10 w-10 text-primary shrink-0" />
               <div>
                 <h4 className="text-white font-black uppercase italic text-sm">Certificate Granted</h4>

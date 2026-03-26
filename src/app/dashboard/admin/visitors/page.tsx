@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -379,7 +380,7 @@ export default function VisitorCommand() {
       </div>
 
       <Dialog open={isManagingTraining} onOpenChange={setIsManagingTraining}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-lg">
           <DialogHeader>
             <DialogTitle className="text-2xl font-black uppercase italic">Orientation Control</DialogTitle>
           </DialogHeader>
