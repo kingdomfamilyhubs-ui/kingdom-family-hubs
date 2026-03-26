@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -135,6 +134,12 @@ export default function ChurchRegisterTerminal() {
   const [enrollmentLoading, setEnrollmentLoading] = useState(false);
   const [activeView, setActiveTab] = useState("members");
   
+  // HYDRATION STABLE CLOCK
+  const [nowDate, setNowDate] = useState<Date | null>(null);
+  useEffect(() => {
+    setNowDate(new Date());
+  }, []);
+
   // TREASURY STATE
   const [isLoggingGiving, setIsLoggingGiving] = useState(false);
   const [targetCitizen, setTargetCitizen] = useState<any>(null);
@@ -155,8 +160,15 @@ export default function ChurchRegisterTerminal() {
     return d.toISOString().split('T')[0];
   };
 
-  const mandateDate = getMostRecentDate(MANDATE_SERVICES.find(s => s.id === selectedService)!.day);
-  const attendanceId = `${mandateDate}_${selectedService}`;
+  const [mandateDate, setMandateDate] = useState<string>("");
+  useEffect(() => {
+    const service = MANDATE_SERVICES.find(s => s.id === selectedService);
+    if (service) {
+      setMandateDate(getMostRecentDate(service.day));
+    }
+  }, [selectedService]);
+
+  const attendanceId = mandateDate ? `${mandateDate}_${selectedService}` : "";
 
   const [memberForm, setMemberForm] = useState({
     fullName: "",
@@ -192,7 +204,7 @@ export default function ChurchRegisterTerminal() {
   const { data: allTransactions } = useCollection(transactionsQuery);
 
   const globalAttendanceRef = useMemoFirebase(() => 
-    doc(firestore, "global_attendance", attendanceId),
+    attendanceId ? doc(firestore, "global_attendance", attendanceId) : null,
     [firestore, attendanceId]
   );
   const { data: attendance } = useDoc(globalAttendanceRef);
@@ -203,13 +215,13 @@ export default function ChurchRegisterTerminal() {
   if (!isAdmin && !isUserLoading && currentUserProfile) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const calculateGiving = (userId: string) => {
+    if (!nowDate) return { weekly: 0, monthly: 0, annual: 0 };
     const userTx = (allTransactions || []).filter(tx => tx.userId === userId && tx.status === "VERIFIED");
     const sum = (txs: any[]) => txs.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
 
-    const now = new Date();
-    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const startOfYear = new Date(now.getFullYear(), 0, 1);
+    const startOfWeek = new Date(new Date(nowDate).setDate(nowDate.getDate() - nowDate.getDay()));
+    const startOfMonth = new Date(nowDate.getFullYear(), nowDate.getMonth(), 1);
+    const startOfYear = new Date(nowDate.getFullYear(), 0, 1);
 
     const getParsedDate = (tx: any) => tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt);
 
