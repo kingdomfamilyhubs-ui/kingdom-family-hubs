@@ -103,11 +103,11 @@ export default function CourseOverview() {
   );
   const { data: progress, isLoading: progressLoading } = useDoc(progressRef);
 
-  const allProgressQuery = useMemoFirebase(() => 
+  const allUserProgressQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "users", user.uid, "progress")) : null,
     [firestore, user]
   );
-  const { data: allUserProgress } = useCollection(allProgressQuery);
+  const { data: allUserProgress } = useCollection(allUserProgressQuery);
 
   if (!isMounted || courseLoading || progressLoading) return (
     <div className="flex flex-col items-center justify-center py-32">
@@ -145,6 +145,8 @@ export default function CourseOverview() {
         isCompleted: false,
         status: "ACTIVE",
         isPaid: !course.price,
+        dailyCount: 0,
+        lastCompletionDate: "",
         enrolledAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
@@ -194,22 +196,12 @@ export default function CourseOverview() {
     const allPrevDone = previousLessons.every(l => completedArray.includes(l.id));
     if (!allPrevDone) return false;
 
-    if (progress?.updatedAt) {
-      const lastUpdate = (() => {
-        const val = progress.updatedAt;
-        if (!val) return new Date(0);
-        if (val.toDate) return val.toDate();
-        if (val.seconds) return new Date(val.seconds * 1000);
-        const d = new Date(val);
-        return isNaN(d.getTime()) ? new Date(0) : d;
-      })();
-
-      const now = new Date();
-      const isSameDay = lastUpdate.getDate() === now.getDate() &&
-                        lastUpdate.getMonth() === now.getMonth() &&
-                        lastUpdate.getFullYear() === now.getFullYear();
-      
-      if (isSameDay && completedArray.length > 0) {
+    // Daily Limit Logic: Allow up to 6 lessons per day
+    const now = new Date();
+    const todayStr = now.toISOString().split('T')[0];
+    
+    if (progress?.lastCompletionDate === todayStr) {
+      if ((progress?.dailyCount || 0) >= 6) {
         return false;
       }
     }
@@ -338,7 +330,7 @@ export default function CourseOverview() {
                             {isNextUnlocked ? "Resume Protocol" : "Daily Limit Met"}
                           </h4>
                           <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-                            {isNextUnlocked ? `Continue from: ${nextLesson.title}` : "One briefing per day authorized."}
+                            {isNextUnlocked ? `Continue from: ${nextLesson.title}` : `Daily authorization (6/6) exhausted. Return tomorrow.`}
                           </p>
                         </div>
                       </div>
@@ -522,7 +514,7 @@ export default function CourseOverview() {
                                 toast({ 
                                   variant: "destructive", 
                                   title: "Daily Limit Active", 
-                                  description: "Institutional protocol permits one new briefing per day. Return tomorrow for the next signal." 
+                                  description: "Institutional protocol permits six new briefings per day. Return tomorrow for the next signal." 
                                 });
                               }
                             }
@@ -540,7 +532,7 @@ export default function CourseOverview() {
                                 <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
                                 <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">
                                   {isUnlocked ? `${lesson.duration || "15 mins"} • ${lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}` : 
-                                   !isPaid ? "Access Coordinate Missing" : allPrevDone ? "Locked: Return Tomorrow" : "Protocol Signal Encrypted"}
+                                   !isPaid ? "Access Coordinate Missing" : allPrevDone ? "Daily limit reached (6/6)" : "Protocol Signal Encrypted"}
                                 </p>
                               </div>
                             </div>

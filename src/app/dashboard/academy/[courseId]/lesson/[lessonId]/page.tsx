@@ -110,7 +110,9 @@ export default function LessonPlayer() {
                       completedLessons: [],
                       isCompleted: false,
                       status: "ACTIVE",
-                      enrolledAt: serverTimestamp()
+                      enrolledAt: serverTimestamp(),
+                      dailyCount: 0,
+                      lastCompletionDate: ""
                     });
                     toast({ title: "Enrollment Verified" });
                   } catch (e) {
@@ -148,15 +150,32 @@ export default function LessonPlayer() {
   }
 
   const handleCompleteLesson = async () => {
-    if (!user) return;
-    const progressRef = doc(firestore, "users", user.uid, "progress", courseId as string);
+    if (!user || !progressRef) return;
+    
+    const isNewCompletion = !progress?.completedLessons?.includes(lessonId);
+    const now = new Date();
+    const todayStr = now.toISOString().split('T')[0];
+    
+    let updatePayload: any = {
+      completedLessons: arrayUnion(lessonId),
+      updatedAt: serverTimestamp()
+    };
+
+    if (isNewCompletion) {
+      let newDailyCount = 1;
+      if (progress?.lastCompletionDate === todayStr) {
+        newDailyCount = (progress?.dailyCount || 0) + 1;
+      }
+      updatePayload.lastCompletionDate = todayStr;
+      updatePayload.dailyCount = newDailyCount;
+    }
     
     try {
-      await updateDoc(progressRef, {
-        completedLessons: arrayUnion(lessonId),
-        updatedAt: serverTimestamp()
+      await updateDoc(progressRef, updatePayload);
+      toast({ 
+        title: "Module Completed", 
+        description: isNewCompletion ? `Intelligence captured (${updatePayload.dailyCount}/6 for today).` : "Intelligence re-verified." 
       });
-      toast({ title: "Module Completed", description: "Intelligence captured and verified." });
       router.push(`/dashboard/academy/${courseId}`);
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });
@@ -179,7 +198,7 @@ export default function LessonPlayer() {
 
       return {
         questionIdx: idx,
-        question: q.question, // CAPTURING QUESTION CONTEXT FOR ADMIN GRADING
+        question: q.question,
         type: q.type || "MULTIPLE_CHOICE",
         chosenAnswer: finalAnswerDisplay,
         isCorrect: isCorrect
