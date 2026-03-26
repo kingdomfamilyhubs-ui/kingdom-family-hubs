@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 /**
  * High-Fidelity App Header
  * Centralizes institutional branding and system intelligence (notifications/presence).
+ * Optimized for professional mobile presentation.
  */
 export function AppHeader() {
   const { user } = useUser();
@@ -38,36 +39,36 @@ export function AppHeader() {
   const isOnline = presence?.status === "online";
 
   return (
-    <header className="h-20 w-full flex items-center justify-between px-6 bg-white/80 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
-          <SidebarTrigger className="h-10 w-10 rounded-xl hover:bg-slate-50 transition-colors" />
+    <header className="h-16 md:h-20 w-full flex items-center justify-between px-4 md:px-8 bg-white/80 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
+      <div className="flex items-center gap-2 md:gap-4">
+        <div className="flex items-center">
+          <SidebarTrigger className="h-9 w-9 md:h-10 md:w-10 rounded-xl hover:bg-slate-50 transition-colors" />
           <Button
             variant="ghost"
             size="icon"
-            className="h-9 w-9 rounded-xl text-slate-400 hover:text-primary transition-all md:hidden"
+            className="h-8 w-8 md:h-9 md:w-9 rounded-xl text-slate-400 hover:text-primary transition-all md:hidden ml-1"
             onClick={() => router.back()}
           >
             <ChevronLeft className="h-5 w-5" />
           </Button>
         </div>
         
-        <div className="flex items-center gap-4 border-l border-slate-100 pl-4 ml-2">
-          <div className="bg-primary p-2 rounded-xl shadow-lg shadow-primary/20 hidden md:block">
-            <Users className="h-4 w-4 text-white" />
+        <div className="flex items-center gap-3 border-l border-slate-100 pl-3 md:pl-4 ml-1 md:ml-2">
+          <div className="bg-primary p-1.5 md:p-2 rounded-lg md:rounded-xl shadow-lg shadow-primary/20 shrink-0">
+            <Users className="h-3.5 w-3.5 md:h-4 md:w-4 text-white" />
           </div>
           <div className="flex flex-col leading-none">
-            <h1 className="text-xl font-headline font-black italic tracking-tighter text-slate-900 uppercase">
+            <h1 className="text-sm md:text-xl font-headline font-black italic tracking-tighter text-slate-900 uppercase">
               Family Hubs
             </h1>
-            <p className="text-[9px] font-bold text-primary uppercase tracking-[0.3em] mt-1">
+            <p className="text-[7px] md:text-[9px] font-bold text-primary uppercase tracking-[0.2em] md:tracking-[0.3em] mt-0.5 hidden sm:block">
               Connect. Grow. Lead. Together.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-4 md:gap-6">
+      <div className="flex items-center gap-2 md:gap-6">
         <div className="hidden lg:flex relative w-64">
            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
            <input 
@@ -76,14 +77,14 @@ export function AppHeader() {
            />
         </div>
 
-        <div className="flex items-center gap-3 md:gap-6">
+        <div className="flex items-center gap-2 md:gap-6">
           <NotificationsPopover />
           
           <div 
-            className="flex items-center gap-3 pl-4 border-l border-slate-100 cursor-pointer group"
+            className="flex items-center gap-3 pl-2 md:pl-4 border-l border-slate-100 cursor-pointer group"
             onClick={() => router.push('/dashboard/profile')}
           >
-            <div className="flex flex-col items-end text-right hidden sm:flex">
+            <div className="flex flex-col items-end text-right hidden md:flex">
               <span className="text-sm font-black uppercase italic text-slate-900 group-hover:text-primary transition-colors leading-none">
                 {firstName}
               </span>
@@ -93,19 +94,19 @@ export function AppHeader() {
                   isOnline ? "bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" : "bg-slate-300"
                 )} />
                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">
-                  {isOnline ? "Online" : "Busy"}
+                  {isOnline ? "Online" : "Offline"}
                 </span>
               </div>
             </div>
-            <div className="relative">
-              <Avatar className="h-10 w-10 ring-2 ring-white shadow-sm shrink-0 group-hover:ring-primary/20 transition-all">
+            <div className="relative shrink-0">
+              <Avatar className="h-8 w-8 md:h-10 md:w-10 ring-2 ring-white shadow-sm group-hover:ring-primary/20 transition-all">
                 <AvatarImage src={profilePhoto} className="object-cover" />
                 <AvatarFallback className="bg-primary text-white font-black text-[9px]">
                   {firstName[0]?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className={cn(
-                "absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white sm:hidden transition-colors duration-500",
+                "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white md:hidden transition-colors duration-500",
                 isOnline ? "bg-emerald-500" : "bg-slate-300"
               )} />
             </div>
