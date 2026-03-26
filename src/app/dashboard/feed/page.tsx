@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -138,7 +139,6 @@ export default function CitizenFeed() {
         <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">The global pulse of the Kingdom grid. Coordinate with fellow citizens and verify strategic reports in real-time.</p>
       </header>
 
-      {/* DISPATCH TERMINAL */}
       <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 border border-white/5 animate-in fade-in slide-in-from-top-4 duration-700">
         <CardContent className="p-8 md:p-12">
           <div className="flex flex-col md:flex-row gap-6">
@@ -161,7 +161,6 @@ export default function CitizenFeed() {
         </CardContent>
       </Card>
 
-      {/* FEED */}
       <div className="space-y-8 px-2">
         {postsLoading ? (
           <div className="flex flex-col items-center justify-center py-32">
@@ -211,7 +210,6 @@ export default function CitizenFeed() {
         ))}
       </div>
 
-      {/* DELETE DIALOG */}
       <AlertDialog open={!!postToDelete} onOpenChange={() => setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-white/10 p-10 md:p-12 shadow-2xl max-w-[90vw]">
           <AlertDialogHeader>

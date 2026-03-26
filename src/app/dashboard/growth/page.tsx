@@ -53,10 +53,8 @@ export default function GrowthDashboard() {
   );
   const { data: prayers } = useCollection(prayerQuery);
 
-  // Calculate total completed courses across all progress docs
   const completedCoursesCount = (allProgress || []).filter(p => p.isCompleted).length;
 
-  // Growth Calculation
   const metrics = calculateGrowth({
     completedCoursesCount: completedCoursesCount,
     prayerRequestsCount: prayers?.length || 0,
@@ -89,8 +87,7 @@ export default function GrowthDashboard() {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* SCORE VISUALIZER */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-2">
         <div className="lg:col-span-4">
           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden h-full flex flex-col items-center justify-center text-center">
             <div className="absolute top-0 right-0 p-8 opacity-5">
@@ -137,7 +134,6 @@ export default function GrowthDashboard() {
           </Card>
         </div>
 
-        {/* METRIC GRID */}
         <div className="lg:col-span-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <GrowthCard 
@@ -197,8 +193,8 @@ export default function GrowthDashboard() {
                   </div>
                 </div>
               </div>
-            </div>
-          </Card>
+            </Card>
+          </div>
         </div>
       </div>
     </div>
