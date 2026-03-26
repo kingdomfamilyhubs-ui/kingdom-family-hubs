@@ -170,12 +170,12 @@ export default function CitizenFeed() {
             <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.3em]">Scanning Network Pulse...</p>
           </div>
         ) : (posts || []).map((post) => (
-          <Card key={post.id} className="rounded-[3rem] border-none bg-white overflow-hidden shadow-xl group border border-slate-100 hover:shadow-2xl transition-all duration-500 animate-in fade-in slide-in-from-bottom-6 duration-700">
+          <Card key={post.id} className="rounded-[3rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-xl group border border-white/5 hover:shadow-2xl transition-all duration-500 animate-in fade-in slide-in-from-bottom-6 duration-700">
             <CardHeader className="flex flex-row items-center gap-6 p-8 md:p-10 pb-2">
-              <Avatar className="h-14 w-14 ring-4 ring-slate-50 shrink-0"><AvatarImage src={post.avatar} className="object-cover" /><AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback></Avatar>
+              <Avatar className="h-14 w-14 ring-4 ring-white/5 shrink-0"><AvatarImage src={post.avatar} className="object-cover" /><AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback></Avatar>
               <div className="flex flex-col min-w-0 flex-1">
                 <div className="flex items-center gap-3 flex-wrap min-w-0">
-                  <span className="font-black text-xl uppercase italic truncate max-w-[200px] text-slate-900">{post.author}</span>
+                  <span className="font-black text-xl uppercase italic truncate max-w-[200px] text-white">{post.author}</span>
                   <Badge className="text-[9px] font-black uppercase bg-primary text-white border-none px-3 py-1 shrink-0 rounded-full">{post.role}</Badge>
                 </div>
                 <div className="flex items-center gap-2 mt-1.5 text-slate-400 font-black text-[10px] uppercase tracking-widest">
@@ -184,7 +184,7 @@ export default function CitizenFeed() {
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary rounded-full h-10 w-10">
+                  <Button variant="ghost" size="icon" className="text-white/20 hover:text-white rounded-full h-10 w-10">
                     <MoreHorizontal className="h-6 w-6" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -196,15 +196,15 @@ export default function CitizenFeed() {
               </DropdownMenu>
             </CardHeader>
             <CardContent className="px-8 md:px-10 py-8">
-              <p className="text-lg text-slate-600 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-slate-50 pl-8 break-words">
+              <p className="text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-primary/20 pl-8 break-words">
                 "{post.content}"
               </p>
             </CardContent>
-            <CardFooter className="px-8 md:px-10 py-8 border-t border-slate-50 flex gap-6">
-              <Button variant="ghost" size="sm" className="rounded-full h-12 px-8 font-black text-[11px] uppercase bg-slate-50 text-slate-500 hover:bg-primary/5 hover:text-primary transition-all border border-slate-100">
+            <CardFooter className="px-8 md:px-10 py-8 border-t border-white/5 flex gap-6">
+              <Button variant="ghost" size="sm" className="rounded-full h-12 px-8 font-black text-[11px] uppercase bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-white/5">
                 <Heart className="h-4 w-4 mr-2" /> Verify
               </Button>
-              <Button variant="ghost" size="sm" className="rounded-full h-12 px-8 font-black text-[11px] uppercase bg-slate-50 text-slate-500 hover:bg-primary/5 hover:text-primary transition-all border border-slate-100">
+              <Button variant="ghost" size="sm" className="rounded-full h-12 px-8 font-black text-[11px] uppercase bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-white/5">
                 <MessageCircle className="h-4 w-4 mr-2" /> Brief
               </Button>
             </CardFooter>
