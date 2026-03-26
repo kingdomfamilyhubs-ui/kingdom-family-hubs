@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -19,7 +20,8 @@ import {
   GraduationCap, 
   Calendar as CalendarIcon,
   Shield,
-  TrendingUp
+  TrendingUp,
+  Loader2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -103,6 +105,12 @@ export default function Dashboard() {
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
+
+  const activeProgressQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "progress"), where("userId", "==", user.uid), where("isCompleted", "==", false), limit(1)) : null,
+    [firestore, user]
+  );
+  const { data: activeProgress } = useCollection(activeProgressQuery);
 
   const eventsQuery = useMemoFirebase(() => 
     query(collection(firestore, "calendar_events"), orderBy("date", "asc"), limit(3)),
@@ -201,13 +209,17 @@ export default function Dashboard() {
               </h3>
               <div className="space-y-6 relative z-10">
                 <div className="space-y-3">
-                  <p className="text-base font-black uppercase italic truncate">Active Mandate</p>
+                  <p className="text-base font-black uppercase italic truncate">
+                    {activeProgress?.[0]?.courseTitle || "No Active Mandate"}
+                  </p>
                   <div className="flex justify-between text-[11px] font-bold text-slate-500 uppercase">
                     <span>Protocol Progress</span>
-                    <span className="text-primary font-black">SYNCING</span>
+                    <span className="text-primary font-black">
+                      {activeProgress?.[0] ? "SYNCING" : "IDLE"}
+                    </span>
                   </div>
                   <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-primary animate-pulse w-[40%]" />
+                    <div className={cn("h-full bg-primary", activeProgress?.[0] ? "animate-pulse w-[40%]" : "w-0")} />
                   </div>
                 </div>
                 <Button 
@@ -258,9 +270,9 @@ export default function Dashboard() {
               Grid Schedule
             </h3>
             <div className="space-y-5">
-              {events?.length === 0 ? (
+              {!events || events.length === 0 ? (
                 <p className="text-[11px] font-black uppercase text-slate-500 italic">No scheduled signals.</p>
-              ) : events?.map(event => (
+              ) : events.map(event => (
                 <div key={event.id} className="p-5 rounded-2xl bg-white/5 border border-white/5 group hover:border-primary/40 transition-all cursor-pointer">
                   <span className="text-[9px] font-black text-primary uppercase block mb-2 tracking-widest">{new Date(event.date).toLocaleDateString('en-US', { weekday: 'long' })}</span>
                   <p className="text-base font-black uppercase italic truncate text-white">{event.title}</p>

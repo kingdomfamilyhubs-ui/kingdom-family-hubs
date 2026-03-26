@@ -41,23 +41,33 @@ export default function GrowthDashboard() {
   );
   const { data: transactions } = useCollection(txQuery);
 
+  const progressQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "progress"), where("userId", "==", user.uid)) : null,
+    [firestore, user]
+  );
+  const { data: allProgress } = useCollection(progressQuery);
+
   const prayerQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "prayer_requests"), where("userId", "==", user.uid)) : null,
     [firestore, user]
   );
   const { data: prayers } = useCollection(prayerQuery);
 
+  // Calculate total completed courses across all progress docs
+  const completedCoursesCount = (allProgress || []).filter(p => p.isCompleted).length;
+
   // Growth Calculation
   const metrics = calculateGrowth({
-    completedCoursesCount: profile?.completedCourses?.length || 0,
+    completedCoursesCount: completedCoursesCount,
     prayerRequestsCount: prayers?.length || 0,
     transactionsCount: transactions?.length || 0,
-    attendanceCount: (profile as any)?.attendanceCount || 0 // Assuming basic tracking
+    attendanceCount: (profile as any)?.attendanceCount || 0
   });
 
   const recentActivity = [
     ...(prayers || []).map(p => ({ id: p.id, type: "PRAYER", title: "Prayer Dispatch", date: p.createdAt })),
     ...(transactions || []).map(t => ({ id: t.id, type: "GIVING", title: `${t.type} Logged`, date: t.createdAt })),
+    ...(allProgress || []).map(p => ({ id: p.id, type: "COURSE", title: `Alignment: ${p.courseTitle}`, date: p.updatedAt })),
   ].sort((a, b) => {
     const tA = a.date?.seconds || 0;
     const tB = b.date?.seconds || 0;
@@ -187,8 +197,8 @@ export default function GrowthDashboard() {
                   </div>
                 </div>
               </div>
-            </Card>
-          </div>
+            </div>
+          </Card>
         </div>
       </div>
     </div>

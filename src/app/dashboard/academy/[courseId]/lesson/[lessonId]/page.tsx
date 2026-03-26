@@ -41,7 +41,7 @@ export default function LessonPlayer() {
   const { data: lesson, isLoading } = useDoc(lessonRef);
 
   const progressRef = useMemoFirebase(() => 
-    user ? doc(firestore, "users", user.uid, "progress", courseId as string) : null,
+    user ? doc(firestore, "progress", `${user.uid}_${courseId}`) : null,
     [firestore, user, courseId]
   );
   const { data: progress, isLoading: progressLoading } = useDoc(progressRef);
@@ -104,7 +104,7 @@ export default function LessonPlayer() {
                   if (!user) return;
                   setEnrolling(true);
                   try {
-                    await setDoc(doc(firestore, "users", user.uid, "progress", courseId as string), {
+                    await setDoc(doc(firestore, "progress", `${user.uid}_${courseId}`), {
                       userId: user.uid,
                       courseId,
                       completedLessons: [],

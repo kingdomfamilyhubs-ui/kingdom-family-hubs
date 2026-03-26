@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useCollection, useUser } from "@/firebase";
-import { doc, query, collection, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, query, collection, setDoc, serverTimestamp, where } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -98,13 +98,13 @@ export default function CourseOverview() {
   const { data: rawLessons } = useCollection(lessonsQuery);
 
   const progressRef = useMemoFirebase(() => 
-    user ? doc(firestore, "users", user.uid, "progress", courseId as string) : null, 
+    user ? doc(firestore, "progress", `${user.uid}_${courseId}`) : null, 
     [firestore, user, courseId]
   );
   const { data: progress, isLoading: progressLoading } = useDoc(progressRef);
 
   const allUserProgressQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "users", user.uid, "progress")) : null,
+    user ? query(collection(firestore, "progress"), where("userId", "==", user.uid)) : null,
     [firestore, user]
   );
   const { data: allUserProgress } = useCollection(allUserProgressQuery);
@@ -136,7 +136,7 @@ export default function CourseOverview() {
 
     setEnrolling(true);
     try {
-      const pRef = doc(firestore, "users", user.uid, "progress", courseId as string);
+      const pRef = doc(firestore, "progress", `${user.uid}_${courseId}`);
       await setDoc(pRef, {
         userId: user.uid,
         courseId: courseId as string,
@@ -311,7 +311,7 @@ export default function CourseOverview() {
                 </Card>
               ) : (
                 <>
-                  <div className="space-y-4 max-w-md">
+                  <div className="space-y-4 max-md">
                     <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
                       <span className="text-slate-500">Mastery Progress</span>
                       <span className="text-primary">{Math.round(percent)}%</span>

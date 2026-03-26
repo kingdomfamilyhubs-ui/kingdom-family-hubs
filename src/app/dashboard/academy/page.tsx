@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -7,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, UserCheck, PlayCircle, Lock } from "lucide-react";
 import { useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, query, orderBy } from "firebase/firestore";
+import { collection, query, orderBy, where } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -86,7 +87,7 @@ export default function AcademyBrowser() {
   const { data: courses, isLoading } = useCollection(coursesQuery);
 
   const progressQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "users", user.uid, "progress")) : null,
+    user ? query(collection(firestore, "progress"), where("userId", "==", user.uid)) : null,
     [firestore, user]
   );
   const { data: userProgress } = useCollection(progressQuery);
@@ -130,7 +131,7 @@ export default function AcademyBrowser() {
               <Badge className="bg-white/20 text-white border-none font-black text-[10px] uppercase tracking-widest px-4 py-1.5 rounded-full mb-4">Active Mandate</Badge>
               <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none truncate">{activeEnrollment.courseTitle}</h3>
             </div>
-            <p className="text-white/70 text-lg font-medium italic max-w-xl">"You have a primary mission path active. Complete this protocol to unlock further deployments."</p>
+            <p className="text-white/70 text-lg font-medium italic max-xl">"You have a primary mission path active. Complete this protocol to unlock further deployments."</p>
             <Button 
               className="h-16 px-10 bg-white text-primary font-black uppercase text-[11px] rounded-2xl shadow-2xl hover:bg-slate-50 transition-transform active:scale-95"
               onClick={() => router.push(`/dashboard/academy/${activeEnrollment.courseId}`)}

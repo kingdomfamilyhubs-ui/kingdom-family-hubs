@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where, collectionGroup, getDocs, getDoc } from "firebase/firestore";
+import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where, getDocs, getDoc } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,7 +70,7 @@ function StudentCountBadge({ courseId, firestore }: { courseId: string, firestor
     if (!courseId) return;
     const fetchCount = async () => {
       try {
-        const q = query(collectionGroup(firestore, "progress"), where("courseId", "==", courseId));
+        const q = query(collection(firestore, "progress"), where("courseId", "==", courseId));
         const snap = await getDocs(q);
         setCount(snap.size);
       } catch (e) {
@@ -317,7 +317,7 @@ export default function AdminAcademyManager() {
     setStudentsLoading(true);
     setStudents([]);
     try {
-      const q = query(collectionGroup(firestore, "progress"), where("courseId", "==", courseId));
+      const q = query(collection(firestore, "progress"), where("courseId", "==", courseId));
       const snap = await getDocs(q);
       
       const studentData = await Promise.all(snap.docs.map(async (d) => {
@@ -371,7 +371,7 @@ export default function AdminAcademyManager() {
       const isBlocked = student.status === "BLOCKED";
       const newStatus = isBlocked ? "ACTIVE" : "BLOCKED";
       
-      const progressRef = doc(firestore, "users", student.userId, "progress", student.courseId);
+      const progressRef = doc(firestore, "progress", `${student.userId}_${student.courseId}`);
       await updateDoc(progressRef, {
         status: newStatus,
         updatedAt: serverTimestamp()
