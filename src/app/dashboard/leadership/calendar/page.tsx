@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -24,8 +23,8 @@ import {
   X,
   CalendarCheck
 } from "lucide-react";
-import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, serverTimestamp } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { collection, query, orderBy, doc, serverTimestamp, deleteDoc, setDoc } from "firebase/firestore";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -35,6 +34,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogDescription
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -46,6 +46,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -74,6 +84,7 @@ export default function GlobalCalendar() {
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [isManaging, setIsManaging] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [eventToDelete, setEventToDelete] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
   const [form, setForm] = useState({
     title: "",
@@ -85,9 +96,16 @@ export default function GlobalCalendar() {
 
   // Hydration protection
   useEffect(() => {
-    setDate(new Date());
-    setForm(prev => ({ ...prev, date: new Date().toISOString().split('T')[0] }));
+    const now = new Date();
+    setDate(now);
+    setForm(prev => ({ ...prev, date: now.toISOString().split('T')[0] }));
   }, []);
+
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
 
   const eventsQuery = useMemoFirebase(() => 
     query(collection(firestore, "calendar_events"), orderBy("date", "asc")),
@@ -95,38 +113,47 @@ export default function GlobalCalendar() {
   );
   const { data: events, isLoading } = useCollection(eventsQuery);
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.roleId === "High Command";
 
-  const handleSaveEvent = (e: React.FormEvent) => {
+  const handleSaveEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin) return;
 
-    const eventId = selectedEvent ? selectedEvent.id : doc(collection(firestore, "calendar_events")).id;
-    const eventRef = doc(firestore, "calendar_events", eventId);
-    
-    setDocumentNonBlocking(eventRef, {
-      ...form,
-      id: eventId,
-      createdAt: selectedEvent ? selectedEvent.createdAt : serverTimestamp(),
-      updatedAt: serverTimestamp()
-    }, { merge: true });
+    try {
+      const eventId = selectedEvent ? selectedEvent.id : doc(collection(firestore, "calendar_events")).id;
+      const eventRef = doc(firestore, "calendar_events", eventId);
+      
+      await setDoc(eventRef, {
+        ...form,
+        id: eventId,
+        createdAt: selectedEvent ? selectedEvent.createdAt : serverTimestamp(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
 
-    toast({ title: selectedEvent ? "Event Corrected" : "Event Dispatched" });
-    setIsEditing(false);
-    setSelectedEvent(null);
-    setForm({
-      title: "",
-      date: new Date().toISOString().split('T')[0],
-      type: "GLOBAL",
-      description: "",
-      location: "Global Grid"
-    });
+      toast({ title: selectedEvent ? "Event Corrected" : "Event Dispatched" });
+      setIsEditing(false);
+      setSelectedEvent(null);
+      setForm({
+        title: "",
+        date: new Date().toISOString().split('T')[0],
+        type: "GLOBAL",
+        description: "",
+        location: "Global Grid"
+      });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Sync Failed" });
+    }
   };
 
-  const handleDeleteEvent = (id: string) => {
-    if (!confirm("Terminate this event signal permanently?")) return;
-    deleteDocumentNonBlocking(doc(firestore, "calendar_events", id));
-    toast({ title: "Signal Terminated" });
+  const handleDeleteEvent = async () => {
+    if (!eventToDelete) return;
+    try {
+      await deleteDoc(doc(firestore, "calendar_events", eventToDelete));
+      toast({ title: "Signal Terminated" });
+      setEventToDelete(null);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Termination Failed" });
+    }
   };
 
   const openEdit = (event: any) => {
@@ -137,6 +164,18 @@ export default function GlobalCalendar() {
       type: event.type,
       description: event.description,
       location: event.location
+    });
+    setIsEditing(true);
+  };
+
+  const openNew = () => {
+    setSelectedEvent(null);
+    setForm({
+      title: "",
+      date: new Date().toISOString().split('T')[0],
+      type: "GLOBAL",
+      description: "",
+      location: "Global Grid"
     });
     setIsEditing(true);
   };
@@ -196,9 +235,9 @@ export default function GlobalCalendar() {
 
           {isManaging && isAdmin && (
             <div className="animate-in fade-in slide-in-from-top-4 duration-500">
-              <Dialog open={isEditing} onOpenChange={(val) => { setIsEditing(val); if(!val) setSelectedEvent(null); }}>
+              <Dialog open={isEditing} onOpenChange={setIsEditing}>
                 <DialogTrigger asChild>
-                  <Button className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-2xl tracking-widest text-xs">
+                  <Button onClick={openNew} className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-2xl tracking-widest text-xs">
                     <Plus className="h-5 w-5 mr-2" />
                     Dispatch New Event
                   </Button>
@@ -208,6 +247,9 @@ export default function GlobalCalendar() {
                     <DialogTitle className="text-3xl font-black uppercase italic">
                       {selectedEvent ? 'Correct Signal' : 'Schedule Dispatch'}
                     </DialogTitle>
+                    <DialogDescription className="text-slate-400">
+                      Coordinate tactical events for the global body.
+                    </DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleSaveEvent} className="space-y-6 pt-6">
                     <div className="space-y-2">
@@ -222,11 +264,11 @@ export default function GlobalCalendar() {
                       </div>
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Type</Label>
-                        <Select onValueChange={(v) => setForm({...form, type: v})} defaultValue={form.type}>
+                        <Select onValueChange={(v) => setForm({...form, type: v})} value={form.type}>
                           <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
                             <SelectValue placeholder="Type" />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                             <SelectItem value="GLOBAL">GLOBAL</SelectItem>
                             <SelectItem value="MINISTRY">MINISTRY</SelectItem>
                             <SelectItem value="DEPLOY">DEPLOY</SelectItem>
@@ -264,7 +306,7 @@ export default function GlobalCalendar() {
           
           <div className="grid gap-6">
             {isLoading ? (
-              <div className="py-20 text-center opacity-30"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>
+              <div className="py-20 text-center opacity-30"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></div>
             ) : filteredEvents.length === 0 ? (
               <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
                 <p className="text-[10px] font-black uppercase text-slate-400">No events scheduled for this coordinate.</p>
@@ -279,7 +321,7 @@ export default function GlobalCalendar() {
                         <Button size="icon" variant="ghost" className="h-9 w-9 bg-slate-100 rounded-full hover:bg-primary hover:text-white transition-colors" onClick={() => openEdit(event)}>
                           <Edit3 className="h-4 w-4" />
                         </Button>
-                        <Button size="icon" variant="ghost" className="h-9 w-9 bg-slate-100 rounded-full hover:bg-red-500 hover:text-white transition-colors" onClick={() => handleDeleteEvent(event.id)}>
+                        <Button size="icon" variant="ghost" className="h-9 w-9 bg-slate-100 rounded-full hover:bg-red-500 hover:text-white transition-colors" onClick={() => setEventToDelete(event.id)}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
@@ -311,6 +353,24 @@ export default function GlobalCalendar() {
               })
             )}
           </div>
+
+          <AlertDialog open={!!eventToDelete} onOpenChange={() => setEventToDelete(null)}>
+            <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
+              <AlertDialogHeader>
+                <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
+                  <Trash2 className="h-8 w-8 text-red-500" />
+                </div>
+                <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Event?</AlertDialogTitle>
+                <AlertDialogDescription className="text-slate-400 text-center pt-4">
+                  "This action will remove the scheduled coordinate from the global calendar."
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter className="pt-8 flex gap-4">
+                <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1">Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteEvent} className="bg-red-600 rounded-full flex-1">Terminate</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
 
           {filteredEvents.length === 0 && upcomingEvents.length > 0 && (
             <div className="space-y-6 pt-10 border-t border-slate-100">

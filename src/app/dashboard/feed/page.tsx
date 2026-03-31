@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -17,11 +16,12 @@ import {
   MoreHorizontal,
   Clock,
   Sparkles,
-  ChevronLeft
+  ChevronLeft,
+  Edit3
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
-import { addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { 
   collection, 
   doc, 
@@ -46,6 +46,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 
@@ -76,6 +82,8 @@ export default function CitizenFeed() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
+  const [editingPost, setEditingPost] = useState<any>(null);
+  const [editContent, setEditContent] = useState("");
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -109,6 +117,23 @@ export default function CitizenFeed() {
     setNewPostContent("");
     setIsSubmitting(false);
     toast({ title: "Signal Dispatched" });
+  };
+
+  const handleUpdatePost = async () => {
+    if (!editingPost || !editContent.trim()) return;
+    setIsSubmitting(true);
+    try {
+      await updateDocumentNonBlocking(doc(firestore, "posts", editingPost.id), {
+        content: editContent,
+        updatedAt: serverTimestamp()
+      });
+      toast({ title: "Signal Corrected" });
+      setEditingPost(null);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Update Failed" });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleDeletePost = () => {
@@ -187,9 +212,16 @@ export default function CitizenFeed() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-64 bg-[#0b0e14] text-white rounded-[1.5rem] p-2 shadow-2xl border-white/10">
-                  <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-12 font-bold text-xs gap-3 px-4">
-                    <Trash2 className="h-4 w-4" /> Terminate Signal
-                  </DropdownMenuItem>
+                  {user?.uid === post.userId && (
+                    <DropdownMenuItem onClick={() => { setEditingPost(post); setEditContent(post.content); }} className="rounded-xl h-12 font-bold text-xs gap-3 px-4 focus:bg-white/5 cursor-pointer">
+                      <Edit3 className="h-4 w-4 text-primary" /> Manage Dispatch
+                    </DropdownMenuItem>
+                  )}
+                  {(user?.uid === post.userId || profile?.roleId === "High Command") && (
+                    <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-12 font-bold text-xs gap-3 px-4">
+                      <Trash2 className="h-4 w-4" /> Terminate Signal
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </CardHeader>
@@ -209,6 +241,24 @@ export default function CitizenFeed() {
           </Card>
         ))}
       </div>
+
+      <Dialog open={!!editingPost} onOpenChange={() => setEditingPost(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black uppercase italic">Correct Dispatch</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6 pt-4">
+            <Textarea 
+              className="bg-white/5 border-white/10 min-h-[150px] rounded-2xl text-white text-sm" 
+              value={editContent} 
+              onChange={e => setEditContent(e.target.value)} 
+            />
+            <Button onClick={handleUpdatePost} disabled={isSubmitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sync Correction"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={!!postToDelete} onOpenChange={() => setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-white/10 p-10 md:p-12 shadow-2xl max-w-[90vw]">

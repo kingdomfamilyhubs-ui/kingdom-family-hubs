@@ -119,7 +119,7 @@ export default function CommunitiesDiscovery() {
   const { data: communities, isLoading } = useCollection(communitiesQuery);
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || 
-                  ["High Command", "Coordinator"].includes(profile?.roleId || "");
+                  profile?.roleId === "High Command" || profile?.roleId === "Coordinator";
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();

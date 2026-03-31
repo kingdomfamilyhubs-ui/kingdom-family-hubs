@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -7,21 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   LayoutGrid, 
-  Target, 
-  Users, 
-  Rocket, 
   ChevronRight, 
-  Shield, 
-  Sparkles,
+  Plus, 
+  Edit3, 
+  Trash2, 
+  Loader2, 
+  Settings, 
+  CheckCircle2,
   ArrowRight,
   Globe,
-  Plus,
-  Edit3,
-  Trash2,
-  Loader2,
-  X,
-  Settings,
-  CheckCircle2
+  AlertCircle
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
@@ -34,6 +28,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogDescription,
+  DialogFooter
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -45,6 +41,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -60,9 +66,6 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
 
 const PHASES = ["RECRUIT", "IDENTIFY", "EQUIP", "DEPLOY"];
 
-/**
- * Intelligent banner selector for Church Initiatives.
- */
 function getProgramThematicBanner(phase: string, id: string) {
   switch (phase) {
     case "RECRUIT": return `https://picsum.photos/seed/recruit_${id}/1200/800`;
@@ -81,6 +84,7 @@ export default function ChurchPrograms() {
   
   const [isManaging, setIsManaging] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [programToDelete, setProgramToDelete] = useState<string | null>(null);
   const [selectedProgram, setSelectedProgram] = useState<any>(null);
   const [form, setForm] = useState({
     title: "",
@@ -109,7 +113,7 @@ export default function ChurchPrograms() {
   );
   const { data: userAlignments } = useCollection(alignmentsQuery);
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.roleId === "High Command";
 
   const handleSaveProgram = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,11 +140,12 @@ export default function ChurchPrograms() {
     }
   };
 
-  const handleDeleteProgram = async (id: string) => {
-    if (!confirm("Terminate this program protocol permanently?")) return;
+  const handleDeleteProgram = async () => {
+    if (!programToDelete) return;
     try {
-      await deleteDoc(doc(firestore, "church_programs", id));
+      await deleteDoc(doc(firestore, "church_programs", programToDelete));
       toast({ title: "Program Terminated" });
+      setProgramToDelete(null);
     } catch (err) {
       toast({ variant: "destructive", title: "Protocol Error" });
     }
@@ -180,7 +185,20 @@ export default function ChurchPrograms() {
       frequency: program.frequency,
       focus: program.focus,
       description: program.description,
-      image: program.image
+      image: program.image || ""
+    });
+    setIsEditing(true);
+  };
+
+  const openNew = () => {
+    setSelectedProgram(null);
+    setForm({
+      title: "",
+      phase: "RECRUIT",
+      frequency: "Annual",
+      focus: "",
+      description: "",
+      image: ""
     });
     setIsEditing(true);
   };
@@ -215,9 +233,9 @@ export default function ChurchPrograms() {
 
       {isManaging && (
         <div className="px-2 animate-in fade-in slide-in-from-top-4 duration-500">
-          <Dialog open={isEditing} onOpenChange={(val) => { setIsEditing(val); if(!val) setSelectedProgram(null); }}>
+          <Dialog open={isEditing} onOpenChange={setIsEditing}>
             <DialogTrigger asChild>
-              <Button className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-2xl tracking-widest text-xs">
+              <Button onClick={openNew} className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-2xl tracking-widest text-xs">
                 <Plus className="h-5 w-5 mr-2" />
                 Establish New Global Initiative
               </Button>
@@ -227,6 +245,9 @@ export default function ChurchPrograms() {
                 <DialogTitle className="text-3xl font-black uppercase italic">
                   {selectedProgram ? 'Synchronize Initiative' : 'Initiative Dispatch'}
                 </DialogTitle>
+                <DialogDescription className="text-slate-400">
+                  {selectedProgram ? "Update the coordinates for this global mandate." : "Establish a new mission path for the grid."}
+                </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleSaveProgram} className="space-y-6 pt-6">
                 <div className="space-y-2">
@@ -237,11 +258,11 @@ export default function ChurchPrograms() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Core Phase</Label>
-                    <Select onValueChange={(v) => setForm({...form, phase: v})} defaultValue={form.phase}>
+                    <Select onValueChange={(v) => setForm({...form, phase: v})} value={form.phase}>
                       <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
                         <SelectValue placeholder="Phase" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                         {PHASES.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
                       </SelectContent>
                     </Select>
@@ -293,7 +314,7 @@ export default function ChurchPrograms() {
                     <Button size="icon" className="h-10 w-10 bg-white/10 backdrop-blur-md rounded-full hover:bg-primary transition-colors" onClick={() => openEdit(program)}>
                       <Edit3 className="h-4 w-4" />
                     </Button>
-                    <Button size="icon" className="h-10 w-10 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-500 transition-colors" onClick={() => handleDeleteProgram(program.id)}>
+                    <Button size="icon" className="h-10 w-10 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-500 transition-colors" onClick={() => setProgramToDelete(program.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
@@ -343,7 +364,24 @@ export default function ChurchPrograms() {
         </div>
       )}
 
-      {/* FOOTER CALL TO ACTION */}
+      <AlertDialog open={!!programToDelete} onOpenChange={() => setProgramToDelete(null)}>
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
+          <AlertDialogHeader>
+            <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
+              <Trash2 className="h-8 w-8 text-red-500" />
+            </div>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Initiative?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400 text-center pt-4">
+              "This action will permanently remove this global program from the network grid. All citizen alignments with this mandate will be terminated."
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="pt-8 flex gap-4">
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteProgram} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <Card className="rounded-[3rem] border-none bg-white shadow-xl p-12 overflow-hidden relative mx-2">
         <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
           <Globe className="h-48 w-48" />

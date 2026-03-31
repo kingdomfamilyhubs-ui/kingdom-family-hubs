@@ -24,10 +24,13 @@ import {
   Clock,
   Navigation2,
   Signal,
-  Wifi
+  Wifi,
+  Edit3,
+  Trash2,
+  X
 } from "lucide-react";
-import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { collection, query, orderBy, serverTimestamp, doc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
@@ -44,6 +47,16 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -227,7 +240,10 @@ export default function HubDirectory() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddingHub, setIsAddingHub] = useState(false);
   const [viewMode, setViewMode] = useState("map");
-  const [newHub, setNewHub] = useState({
+  const [hubToDelete, setHubToDelete] = useState<string | null>(null);
+  const [selectedHub, setSelectedHub] = useState<any>(null);
+  
+  const [hubForm, setHubForm] = useState({
     name: "",
     city: "",
     country: "",
@@ -237,6 +253,12 @@ export default function HubDirectory() {
     offlineMeeting: "",
     onlineMeetingId: ""
   });
+
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
 
   const hubsQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "hubs"), orderBy("createdAt", "desc")) : null, 
@@ -250,30 +272,53 @@ export default function HubDirectory() {
     hub.country?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.roleId === "High Command";
 
-  const handleEstablishHub = (e: React.FormEvent) => {
+  const handleSaveHub = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !isAdmin) return;
 
-    addDocumentNonBlocking(collection(firestore, "hubs"), {
-      ...newHub,
-      membersCount: 1,
-      status: "ACTIVE",
-      isLive: false,
-      createdAt: serverTimestamp(),
-      creatorId: user.uid
-    });
+    try {
+      const hubId = selectedHub ? selectedHub.id : doc(collection(firestore, "hubs")).id;
+      const hubRef = doc(firestore, "hubs", hubId);
+      
+      const payload = {
+        ...hubForm,
+        id: hubId,
+        membersCount: selectedHub ? selectedHub.membersCount : 1,
+        status: selectedHub ? selectedHub.status : "ACTIVE",
+        isLive: selectedHub ? selectedHub.isLive : false,
+        createdAt: selectedHub ? selectedHub.createdAt : serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        creatorId: selectedHub ? selectedHub.creatorId : user.uid
+      };
 
-    toast({
-      title: "Sector Coordinates Established",
-      description: "Tactical Hub coordinates have been added to the global grid."
-    });
-    setIsAddingHub(false);
-    setNewHub({
-      name: "", city: "", country: "", leaderName: "",
-      email: "", phone: "", offlineMeeting: "", onlineMeetingId: ""
-    });
+      await setDoc(hubRef, payload, { merge: true });
+
+      toast({
+        title: selectedHub ? "Coordinates Synchronized" : "Sector Established",
+        description: "Tactical Hub coordinates have been updated in the global grid."
+      });
+      setIsAddingHub(false);
+      setSelectedHub(null);
+      setHubForm({
+        name: "", city: "", country: "", leaderName: "",
+        email: "", phone: "", offlineMeeting: "", onlineMeetingId: ""
+      });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Protocol Breach" });
+    }
+  };
+
+  const handleDeleteHub = async () => {
+    if (!hubToDelete) return;
+    try {
+      await deleteDoc(doc(firestore, "hubs", hubToDelete));
+      toast({ title: "Sector Signal Terminated" });
+      setHubToDelete(null);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Termination Failed" });
+    }
   };
 
   const handleSignal = (email?: string) => {
@@ -282,6 +327,30 @@ export default function HubDirectory() {
     } else {
       toast({ title: "No Signal Found", description: "This hub has not provided a contact email." });
     }
+  };
+
+  const openEdit = (hub: any) => {
+    setSelectedHub(hub);
+    setHubForm({
+      name: hub.name || "",
+      city: hub.city || "",
+      country: hub.country || "",
+      leaderName: hub.leaderName || "",
+      email: hub.email || "",
+      phone: hub.phone || "",
+      offlineMeeting: hub.offlineMeeting || "",
+      onlineMeetingId: hub.onlineMeetingId || ""
+    });
+    setIsAddingHub(true);
+  };
+
+  const openNew = () => {
+    setSelectedHub(null);
+    setHubForm({
+      name: "", city: "", country: "", leaderName: "",
+      email: "", phone: "", offlineMeeting: "", onlineMeetingId: ""
+    });
+    setIsAddingHub(true);
   };
 
   return (
@@ -323,45 +392,50 @@ export default function HubDirectory() {
           {isAdmin && (
             <Dialog open={isAddingHub} onOpenChange={setIsAddingHub}>
               <DialogTrigger asChild>
-                <Button className="w-full h-14 bg-primary text-white font-black uppercase rounded-2xl tracking-widest text-[10px] shadow-xl">
+                <Button onClick={openNew} className="w-full h-14 bg-primary text-white font-black uppercase rounded-2xl tracking-widest text-[10px] shadow-xl">
                   <Plus className="h-4 w-4 mr-2" /> Establish Sector
                 </Button>
               </DialogTrigger>
               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-lg max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle className="text-3xl font-black uppercase italic">Establish Coordinates</DialogTitle>
+                  <DialogTitle className="text-3xl font-black uppercase italic">{selectedHub ? 'Synchronize Coordinates' : 'Establish Hub'}</DialogTitle>
+                  <DialogDescription className="text-slate-400">
+                    {selectedHub ? "Modify existing sector intelligence." : "Dispatch new hub coordinates to the global grid."}
+                  </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleEstablishHub} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6">
+                <form onSubmit={handleSaveHub} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6">
                   <div className="space-y-2 md:col-span-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Hub Name</Label>
-                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={newHub.name} onChange={(e) => setNewHub({...newHub, name: e.target.value})} required />
+                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={hubForm.name} onChange={(e) => setHubForm({...hubForm, name: e.target.value})} required />
                   </div>
                   <div className="space-y-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">City</Label>
-                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={newHub.city} onChange={(e) => setNewHub({...newHub, city: e.target.value})} required />
+                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={hubForm.city} onChange={(e) => setHubForm({...hubForm, city: e.target.value})} required />
                   </div>
                   <div className="space-y-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Country</Label>
-                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={newHub.country} onChange={(e) => setNewHub({...newHub, country: e.target.value})} required />
+                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={hubForm.country} onChange={(e) => setHubForm({...hubForm, country: e.target.value})} required />
                   </div>
                   <div className="space-y-2 md:col-span-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Commander (Lead)</Label>
-                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={newHub.leaderName} onChange={(e) => setNewHub({...newHub, leaderName: e.target.value})} required />
+                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={hubForm.leaderName} onChange={(e) => setHubForm({...hubForm, leaderName: e.target.value})} required />
                   </div>
                   <div className="space-y-2 md:col-span-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Offline Coordinates</Label>
-                    <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[80px]" placeholder="Meeting address..." value={newHub.offlineMeeting} onChange={(e) => setNewHub({...newHub, offlineMeeting: e.target.value})} />
+                    <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[80px]" placeholder="Meeting address..." value={hubForm.offlineMeeting} onChange={(e) => setHubForm({...hubForm, offlineMeeting: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Contact Phone</Label>
-                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="+265..." value={newHub.phone} onChange={(e) => setNewHub({...newHub, phone: e.target.value})} />
+                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="+265..." value={hubForm.phone} onChange={(e) => setHubForm({...hubForm, phone: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Online Signal ID</Label>
-                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="HUB-ROOM-001" value={newHub.onlineMeetingId} onChange={(e) => setNewHub({...newHub, onlineMeetingId: e.target.value})} />
+                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="HUB-ROOM-001" value={hubForm.onlineMeetingId} onChange={(e) => setHubForm({...hubForm, onlineMeetingId: e.target.value})} />
                   </div>
                   <DialogFooter className="md:col-span-2 pt-4">
-                    <Button type="submit" className="w-full h-12 bg-white text-black font-black uppercase rounded-full">Deploy Coordinates</Button>
+                    <Button type="submit" className="w-full h-12 bg-white text-black font-black uppercase rounded-full">
+                      {selectedHub ? 'Sync Signal' : 'Deploy Coordinates'}
+                    </Button>
                   </DialogFooter>
                 </form>
               </DialogContent>
@@ -386,6 +460,17 @@ export default function HubDirectory() {
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
                 <Shield className="h-64 w-64" />
               </div>
+
+              {isAdmin && (
+                <div className="absolute top-4 left-4 z-30 flex gap-2">
+                  <Button size="icon" className="h-9 w-9 bg-white/10 backdrop-blur-md rounded-full hover:bg-primary transition-all" onClick={() => openEdit(hub)}>
+                    <Edit3 className="h-4 w-4" />
+                  </Button>
+                  <Button size="icon" className="h-9 w-9 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-500 transition-all" onClick={() => setHubToDelete(hub.id)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
 
               <CardHeader className="flex flex-row items-start justify-between p-8 pb-4 relative z-10 gap-4">
                 <div className="space-y-2 min-w-0 flex-1">
@@ -443,6 +528,24 @@ export default function HubDirectory() {
           ))}
         </div>
       )}
+
+      <AlertDialog open={!!hubToDelete} onOpenChange={() => setHubToDelete(null)}>
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
+          <AlertDialogHeader>
+            <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
+              <Trash2 className="h-8 w-8 text-red-500" />
+            </div>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Sector?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400 text-center pt-4">
+              "This action will permanently remove this hub from the global network grid. This action cannot be reversed."
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="pt-8 flex gap-4">
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteHub} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
