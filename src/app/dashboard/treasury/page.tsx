@@ -98,6 +98,7 @@ export default function TreasuryTransparency() {
   const [activeTab, setActiveTab] = useState("overview");
   const [isLoggingExpense, setIsLoggingExpense] = useState(false);
   const [isLoggingIncome, setIsLoggingIncome] = useState(false);
+  const [isIncomeCalendarOpen, setIsIncomeCalendarOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const [expenseForm, setExpenseForm] = useState({
@@ -116,6 +117,11 @@ export default function TreasuryTransparency() {
     date: new Date(),
     note: ""
   });
+
+  // Ensure date is consistent after mount to avoid hydration errors
+  useEffect(() => {
+    setIncomeForm(prev => ({ ...prev, date: new Date() }));
+  }, []);
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
@@ -255,7 +261,7 @@ export default function TreasuryTransparency() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest block">Date of Receipt</Label>
-                        <Popover>
+                        <Popover open={isIncomeCalendarOpen} onOpenChange={setIsIncomeCalendarOpen}>
                           <PopoverTrigger asChild>
                             <Button
                               variant={"outline"}
@@ -268,11 +274,16 @@ export default function TreasuryTransparency() {
                               {incomeForm.date ? format(incomeForm.date, "PPP") : <span>Pick a date</span>}
                             </Button>
                           </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0 rounded-2xl bg-[#0b0e14] border-white/10" align="start">
+                          <PopoverContent className="w-auto p-0 rounded-2xl bg-white border-slate-200" align="start">
                             <Calendar
                               mode="single"
                               selected={incomeForm.date}
-                              onSelect={(date) => date && setIncomeForm({ ...incomeForm, date })}
+                              onSelect={(date) => {
+                                if (date) {
+                                  setIncomeForm({ ...incomeForm, date });
+                                  setIsIncomeCalendarOpen(false);
+                                }
+                              }}
                               initialFocus
                               className="rounded-2xl"
                             />
@@ -341,7 +352,7 @@ export default function TreasuryTransparency() {
                     </div>
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Purpose / Category</Label>
-                      <Select onValueChange={v => setExpenseForm({...expenseForm, category: v})} value={expenseForm.category}>
+                      <Select onValueChange={(v: any) => setExpenseForm({...expenseForm, category: v})} value={expenseForm.category}>
                         <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="OPERATIONAL">OPERATIONAL (Rent, Utilities)</SelectItem>
