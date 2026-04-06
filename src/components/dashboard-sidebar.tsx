@@ -27,7 +27,8 @@ import {
   TrendingUp,
   ShieldAlert,
   UserCheck,
-  BookOpen
+  BookOpen,
+  PieChart
 } from "lucide-react";
 
 import {
@@ -120,6 +121,7 @@ export function DashboardSidebar() {
         { name: "Calendar", href: "/dashboard/leadership/calendar", icon: Calendar },
         { name: "Programs", href: "/dashboard/leadership/programs", icon: LayoutGrid },
         { name: "Giving", href: "/dashboard/giving", icon: Wallet },
+        { name: "Treasury", href: "/dashboard/treasury", icon: PieChart },
       ],
     },
     {
