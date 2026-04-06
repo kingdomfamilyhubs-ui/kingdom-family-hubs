@@ -32,7 +32,8 @@ import {
   MoreVertical,
   Edit3,
   Trash2,
-  Activity
+  Activity,
+  Crown
 } from "lucide-react";
 import { 
   AreaChart, 
