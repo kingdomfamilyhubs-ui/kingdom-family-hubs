@@ -24,7 +24,8 @@ import {
   FileText,
   Banknote,
   Users,
-  Target
+  Target,
+  CheckCircle2
 } from "lucide-react";
 import { 
   AreaChart, 
@@ -86,7 +87,7 @@ export default function TreasuryTransparency() {
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
-  const isAdmin = profile?.roleId === "High Command" || profile?.roleId === "Treasurer";
+  const isAdmin = profile?.roleId === "Admin" || profile?.roleId === "Treasurer";
 
   const transactionsQuery = useMemoFirebase(() => 
     query(collection(firestore, "transactions"), orderBy("createdAt", "desc")),
