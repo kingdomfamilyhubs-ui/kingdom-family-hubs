@@ -17,7 +17,7 @@ import {
   ArrowUpRight, 
   ArrowDownRight, 
   Clock, 
-  Calendar,
+  Calendar as CalendarIcon,
   Loader2, 
   Plus,
   ShieldCheck,
@@ -27,7 +27,8 @@ import {
   Target,
   CheckCircle2,
   Zap,
-  Globe
+  Globe,
+  ChevronDown
 } from "lucide-react";
 import { 
   AreaChart, 
@@ -42,13 +43,23 @@ import {
   Cell
 } from "recharts";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger, 
+  DialogDescription 
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-ZM', { style: 'currency', currency: 'ZMW' }).format(amount);
@@ -102,7 +113,7 @@ export default function TreasuryTransparency() {
     serviceName: "Sunday Gathering",
     isServiceTotal: true,
     userName: "Church Service",
-    date: new Date().toISOString().split('T')[0],
+    date: new Date(),
     note: ""
   });
 
@@ -156,7 +167,6 @@ export default function TreasuryTransparency() {
     setSubmitting(true);
     try {
       const selectedDate = new Date(incomeForm.date);
-      // Ensure the time doesn't cause timezone shifting
       selectedDate.setHours(12, 0, 0, 0);
 
       await addDoc(collection(firestore, "transactions"), {
@@ -175,7 +185,7 @@ export default function TreasuryTransparency() {
       
       toast({ title: "Offering Recorded", description: "The treasury has been synchronized." });
       setIsLoggingIncome(false);
-      setIncomeForm({ ...incomeForm, amount: "", note: "" });
+      setIncomeForm({ ...incomeForm, amount: "", note: "", date: new Date() });
     } catch (e) {
       toast({ variant: "destructive", title: "Logging Failed" });
     } finally {
@@ -244,8 +254,30 @@ export default function TreasuryTransparency() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Date of Receipt</Label>
-                        <Input type="date" required value={incomeForm.date} onChange={e => setIncomeForm({...incomeForm, date: e.target.value})} className="h-12 bg-white/5 border-white/10" />
+                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest block">Date of Receipt</Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "w-full justify-start text-left font-normal bg-white/5 border-white/10 h-12 rounded-xl text-white hover:bg-white/10 hover:text-white",
+                                !incomeForm.date && "text-muted-foreground"
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {incomeForm.date ? format(incomeForm.date, "PPP") : <span>Pick a date</span>}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0 rounded-2xl bg-[#0b0e14] border-white/10" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={incomeForm.date}
+                              onSelect={(date) => date && setIncomeForm({ ...incomeForm, date })}
+                              initialFocus
+                              className="rounded-2xl"
+                            />
+                          </PopoverContent>
+                        </Popover>
                       </div>
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Fund Category</Label>
