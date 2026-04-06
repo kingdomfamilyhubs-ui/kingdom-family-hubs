@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -87,54 +88,54 @@ export function DashboardSidebar() {
 
   const menu = [
     {
-      title: "Command Center",
+      title: "Main Menu",
       items: [
-        { name: "Terminal", href: "/dashboard", icon: LayoutDashboard },
-        { name: "Citizen Feed", href: "/dashboard/feed", icon: ScrollText },
-        { name: "Growth Index", href: "/dashboard/growth", icon: TrendingUp },
-        { name: "Live Broadcast", href: "/dashboard/live", icon: Radio },
+        { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Community Feed", href: "/dashboard/feed", icon: ScrollText },
+        { name: "Growth Progress", href: "/dashboard/growth", icon: TrendingUp },
+        { name: "Live Stream", href: "/dashboard/live", icon: Radio },
         { name: "Royal Life TV", href: "https://royallifetelevision.online.church/", icon: Tv, external: true },
       ],
     },
     {
-      title: "Citizen Sectors",
+      title: "Community",
       items: [
-        { name: "Communities", href: "/dashboard/communities", icon: Network },
+        { name: "Hub Groups", href: "/dashboard/communities", icon: Network },
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
-        { name: "Bible Institute", href: "/dashboard/academy", icon: GraduationCap },
-        { name: "Connect", href: "/dashboard/communications", icon: MessageCircle },
+        { name: "Academy", href: "/dashboard/academy", icon: GraduationCap },
+        { name: "Messages", href: "/dashboard/communications", icon: MessageCircle },
       ],
     },
     {
-      title: "Leadership HQ",
+      title: "Leadership",
       items: [
         { name: "Leadership Hub", href: "/dashboard/leadership", icon: Target },
-        { name: "Mantle Alignment", href: "/dashboard/mentorship", icon: Crown },
+        { name: "Mentorship", href: "/dashboard/mentorship", icon: Crown },
         { name: "Accountability", href: "/dashboard/leadership/accountability", icon: ShieldCheck },
       ],
     },
     {
-      title: "Grid Operations",
+      title: "Operations",
       items: [
-        { name: "Global Calendar", href: "/dashboard/leadership/calendar", icon: Calendar },
-        { name: "Mission Programs", href: "/dashboard/leadership/programs", icon: LayoutGrid },
-        { name: "Stewardship", href: "/dashboard/giving", icon: Wallet },
+        { name: "Calendar", href: "/dashboard/leadership/calendar", icon: Calendar },
+        { name: "Programs", href: "/dashboard/leadership/programs", icon: LayoutGrid },
+        { name: "Giving", href: "/dashboard/giving", icon: Wallet },
       ],
     },
     {
-      title: "High Command",
+      title: "Administration",
       role: "admin",
       items: [
-        { name: "Citizen Registry", href: "/dashboard/admin/users", icon: UserCheck },
-        { name: "Visitor Command", href: "/dashboard/admin/visitors", icon: ShieldAlert },
-        { name: "Module Command", href: "/dashboard/admin/academy", icon: Settings },
-        { name: "Mentorship Command", href: "/dashboard/admin/mentorship", icon: Crown },
-        { name: "Format Command", href: "/dashboard/admin/leadership", icon: MonitorPlay },
+        { name: "Member Registry", href: "/dashboard/admin/users", icon: UserCheck },
+        { name: "Visitor Management", href: "/dashboard/admin/visitors", icon: ShieldAlert },
+        { name: "Academy Management", href: "/dashboard/admin/academy", icon: Settings },
+        { name: "Mentorship Admin", href: "/dashboard/admin/mentorship", icon: Crown },
+        { name: "Meeting Formats", href: "/dashboard/admin/leadership", icon: MonitorPlay },
       ],
     },
   ];
 
-  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen";
+  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
@@ -217,12 +218,12 @@ export function DashboardSidebar() {
           </div>
           <div className="flex flex-col min-w-0 flex-1">
             <span className="text-sm font-black text-white truncate uppercase italic tracking-tight leading-none">{displayName.split(' ')[0]}</span>
-            <span className="text-[8px] font-black text-primary/60 truncate uppercase mt-1 tracking-widest">{profile?.roleId || (isAdmin ? "High Command" : "Member")}</span>
+            <span className="text-[8px] font-black text-primary/60 truncate uppercase mt-1 tracking-widest">{profile?.roleId || (isAdmin ? "Admin" : "Member")}</span>
           </div>
           <button 
             onClick={handleLogout} 
             className="p-2.5 bg-white/5 hover:bg-red-500/20 rounded-xl transition-all text-white/20 hover:text-red-500 group"
-            title="Terminate Link"
+            title="Logout"
           >
             <LogOut className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </button>
