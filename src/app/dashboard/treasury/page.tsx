@@ -25,7 +25,9 @@ import {
   Banknote,
   Users,
   Target,
-  CheckCircle2
+  CheckCircle2,
+  Zap,
+  Globe
 } from "lucide-react";
 import { 
   AreaChart, 
@@ -45,6 +47,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-ZM', { style: 'currency', currency: 'ZMW' }).format(amount);
@@ -52,15 +55,29 @@ const formatCurrency = (amount: number) => {
 
 const formatDate = (date: any) => {
   if (!date) return "N/A";
-  const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-  return d.toLocaleString('en-US', { 
-    month: 'short', 
-    day: 'numeric', 
-    year: 'numeric',
-    hour: '2-digit', 
-    minute: '2-digit' 
-  });
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Recently";
+    return d.toLocaleString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      year: 'numeric',
+      hour: '2-digit', 
+      minute: '2-digit' 
+    });
+  } catch (e) {
+    return "Recently";
+  }
 };
+
+const SERVICES = [
+  "Sunday Gathering",
+  "Wednesday Impartation",
+  "Friday Warfare",
+  "Special Conference",
+  "Hub Meeting",
+  "Global Broadcast"
+];
 
 export default function TreasuryTransparency() {
   const { user } = useUser();
@@ -81,13 +98,17 @@ export default function TreasuryTransparency() {
   const [incomeForm, setIncomeForm] = useState({
     amount: "",
     type: "OFFERING",
-    userName: "Anonymous",
+    serviceName: "Sunday Gathering",
+    isServiceTotal: true,
+    userName: "Church Service",
+    date: new Date().toISOString().split('T')[0],
     note: ""
   });
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
-  const isAdmin = profile?.roleId === "Admin" || profile?.roleId === "Treasurer";
+  
+  const isAdmin = ["Admin", "Treasurer", "High Command", "Coordinator"].includes(profile?.roleId || "");
 
   const transactionsQuery = useMemoFirebase(() => 
     query(collection(firestore, "transactions"), orderBy("createdAt", "desc")),
@@ -133,19 +154,27 @@ export default function TreasuryTransparency() {
     if (!isAdmin) return;
     setSubmitting(true);
     try {
+      const selectedDate = new Date(incomeForm.date);
+      // Ensure the time doesn't cause timezone shifting
+      selectedDate.setHours(12, 0, 0, 0);
+
       await addDoc(collection(firestore, "transactions"), {
         amount: parseFloat(incomeForm.amount),
         type: incomeForm.type,
-        userName: incomeForm.userName,
+        userName: incomeForm.isServiceTotal ? incomeForm.serviceName : (incomeForm.userName || "Individual"),
+        isServiceTotal: incomeForm.isServiceTotal,
         note: incomeForm.note,
         status: "VERIFIED",
         currency: "ZMW",
         currencySymbol: "K",
-        createdAt: serverTimestamp()
+        createdAt: selectedDate,
+        recordedAt: serverTimestamp(),
+        recordedBy: user?.uid
       });
-      toast({ title: "Income Recorded", description: "Contribution added to the treasury." });
+      
+      toast({ title: "Offering Recorded", description: "The treasury has been synchronized." });
       setIsLoggingIncome(false);
-      setIncomeForm({ amount: "", type: "OFFERING", userName: "Anonymous", note: "" });
+      setIncomeForm({ ...incomeForm, amount: "", note: "" });
     } catch (e) {
       toast({ variant: "destructive", title: "Logging Failed" });
     } finally {
@@ -153,9 +182,8 @@ export default function TreasuryTransparency() {
     }
   };
 
-  // Chart Data Preparation
   const chartData = (incomeLogs || []).slice(0, 10).reverse().map(log => ({
-    name: new Date(log.createdAt?.seconds * 1000).toLocaleDateString('en-US', { day: 'numeric', month: 'short' }),
+    name: formatDate(log.createdAt).split(',')[0],
     amount: log.amount
   }));
 
@@ -177,7 +205,7 @@ export default function TreasuryTransparency() {
             </div>
             <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Financial Portal</h2>
             <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">
-              Growing In Faith Global Church commitment to financial transparency and accountability. 
+              Growing In Faith Global Church commitment to financial transparency. 
               Review contributions, spending, and mission-aligned deployments.
             </p>
           </div>
@@ -190,34 +218,73 @@ export default function TreasuryTransparency() {
                     <Plus className="h-4 w-4 mr-2" /> Log Offering
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="rounded-[2.5rem] bg-white p-10 max-w-lg border-none shadow-2xl">
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg shadow-2xl overflow-y-auto max-h-[90vh]">
                   <DialogHeader>
-                    <DialogTitle className="text-2xl font-black uppercase italic">Log Contribution</DialogTitle>
-                    <DialogDescription>Manually record a church contribution.</DialogDescription>
+                    <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] mb-2">
+                      <Banknote className="h-4 w-4" /> Stewardship Log
+                    </div>
+                    <DialogTitle className="text-3xl font-black uppercase italic">Record Contribution</DialogTitle>
+                    <DialogDescription className="text-slate-400">Log service totals or individual offerings.</DialogDescription>
                   </DialogHeader>
-                  <form onSubmit={handleLogIncome} className="space-y-6 pt-4">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Amount (ZMW)</Label>
-                      <Input type="number" required value={incomeForm.amount} onChange={e => setIncomeForm({...incomeForm, amount: e.target.value})} className="h-12 rounded-xl" />
+                  <form onSubmit={handleLogIncome} className="space-y-6 pt-6">
+                    <div className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/10">
+                      <Label htmlFor="service-toggle" className="text-xs font-bold uppercase italic">Service Total Entry</Label>
+                      <Switch 
+                        id="service-toggle" 
+                        checked={incomeForm.isServiceTotal} 
+                        onCheckedChange={v => setIncomeForm({...incomeForm, isServiceTotal: v})} 
+                      />
                     </div>
+
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
-                      <Select onValueChange={v => setIncomeForm({...incomeForm, type: v})} value={incomeForm.type}>
-                        <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="OFFERING">OFFERING</SelectItem>
-                          <SelectItem value="TITHE">TITHE</SelectItem>
-                          <SelectItem value="SEED">SEED</SelectItem>
-                          <SelectItem value="MISSIONS">MISSIONS</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Amount (ZMW)</Label>
+                      <Input type="number" step="0.01" required value={incomeForm.amount} onChange={e => setIncomeForm({...incomeForm, amount: e.target.value})} className="h-14 bg-white/5 border-white/10 text-xl font-black" />
                     </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Date of Receipt</Label>
+                        <Input type="date" required value={incomeForm.date} onChange={e => setIncomeForm({...incomeForm, date: e.target.value})} className="h-12 bg-white/5 border-white/10" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Fund Category</Label>
+                        <Select onValueChange={v => setIncomeForm({...incomeForm, type: v})} value={incomeForm.type}>
+                          <SelectTrigger className="h-12 bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
+                          <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                            <SelectItem value="OFFERING">OFFERING</SelectItem>
+                            <SelectItem value="TITHE">TITHE</SelectItem>
+                            <SelectItem value="SEED">SEED</SelectItem>
+                            <SelectItem value="MISSIONS">MISSIONS</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    {incomeForm.isServiceTotal ? (
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Service Identification</Label>
+                        <Select onValueChange={v => setIncomeForm({...incomeForm, serviceName: v})} value={incomeForm.serviceName}>
+                          <SelectTrigger className="h-12 bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
+                          <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                            {SERVICES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Member Name</Label>
+                        <Input value={incomeForm.userName} onChange={e => setIncomeForm({...incomeForm, userName: e.target.value})} className="h-12 bg-white/5 border-white/10" placeholder="e.g. John Doe" />
+                      </div>
+                    )}
+
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Member Name (Optional)</Label>
-                      <Input value={incomeForm.userName} onChange={e => setIncomeForm({...incomeForm, userName: e.target.value})} className="h-12 rounded-xl" />
+                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Auditor Notes</Label>
+                      <Textarea value={incomeForm.note} onChange={e => setIncomeForm({...incomeForm, note: e.target.value})} className="bg-white/5 border-white/10 min-h-[80px]" placeholder="Specific details regarding this receipt..." />
                     </div>
-                    <Button type="submit" disabled={submitting} className="w-full h-14 bg-primary text-white font-black uppercase rounded-full">
-                      {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Record Income"}
+
+                    <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                      {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2 text-primary" />}
+                      Finalize Entry
                     </Button>
                   </form>
                 </DialogContent>
@@ -225,7 +292,7 @@ export default function TreasuryTransparency() {
 
               <Dialog open={isLoggingExpense} onOpenChange={setIsLoggingExpense}>
                 <DialogTrigger asChild>
-                  <Button variant="outline" className="h-12 px-6 rounded-xl border-2 font-black uppercase text-[10px]">
+                  <Button variant="outline" className="h-12 px-6 rounded-xl border-2 font-black uppercase text-[10px] border-slate-200">
                     <TrendingDown className="h-4 w-4 mr-2" /> Record Expense
                   </Button>
                 </DialogTrigger>
@@ -237,7 +304,7 @@ export default function TreasuryTransparency() {
                   <form onSubmit={handleLogExpense} className="space-y-6 pt-4">
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Amount Spent (ZMW)</Label>
-                      <Input type="number" required value={expenseForm.amount} onChange={e => setExpenseForm({...expenseForm, amount: e.target.value})} className="h-12 rounded-xl" />
+                      <Input type="number" step="0.01" required value={expenseForm.amount} onChange={e => setExpenseForm({...expenseForm, amount: e.target.value})} className="h-12 rounded-xl" />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Purpose / Category</Label>
@@ -267,7 +334,6 @@ export default function TreasuryTransparency() {
         </div>
       </header>
 
-      {/* SUMMARY STATS */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-2">
         <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><TrendingUp className="h-20 w-20 text-emerald-500" /></div>
@@ -371,9 +437,9 @@ export default function TreasuryTransparency() {
           <div className="flex items-center justify-between px-2">
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
               <Banknote className="h-5 w-5 text-primary" />
-              Recent Contributions
+              Receipt Archive
             </h3>
-            <Badge className="bg-emerald-500 text-white border-none font-black text-[10px] uppercase px-4 py-1 rounded-full">Incoming Signals</Badge>
+            <Badge className="bg-emerald-500 text-white border-none font-black text-[10px] uppercase px-4 py-1 rounded-full">Audited Inflow</Badge>
           </div>
           
           <div className="grid grid-cols-1 gap-4">
@@ -386,22 +452,29 @@ export default function TreasuryTransparency() {
             ) : incomeLogs.map((log) => (
               <Card key={log.id} className="rounded-2xl border-none shadow-sm bg-white p-6 hover:shadow-md transition-all">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                  <div className="flex items-center gap-4">
-                    <div className="h-12 w-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
-                      <ArrowUpRight className="h-6 w-6" />
+                  <div className="flex items-center gap-4 min-w-0 flex-1">
+                    <div className={cn(
+                      "h-12 w-12 rounded-xl flex items-center justify-center shrink-0",
+                      log.isServiceTotal ? "bg-primary/10 text-primary" : "bg-emerald-50 text-emerald-600"
+                    )}>
+                      {log.isServiceTotal ? <Globe className="h-6 w-6" /> : <ArrowUpRight className="h-6 w-6" />}
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <h4 className="font-black uppercase italic text-sm">{log.type}</h4>
-                        <Badge variant="ghost" className="text-[8px] font-black uppercase bg-slate-100">{log.method || 'Direct'}</Badge>
+                        <h4 className="font-black uppercase italic text-sm truncate">{log.userName || 'Anonymous'}</h4>
+                        <Badge variant="ghost" className="text-[8px] font-black uppercase bg-slate-100 shrink-0">
+                          {log.isServiceTotal ? 'Service Total' : 'Individual'}
+                        </Badge>
                       </div>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">From: {log.userName || 'Steward'}</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                        Type: {log.type} {log.note && `• ${log.note}`}
+                      </p>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <p className="text-xl font-black text-emerald-600">{formatCurrency(log.amount)}</p>
                     <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest flex items-center justify-end gap-1 mt-1">
-                      <Clock className="h-2 w-2" /> {formatDate(log.createdAt)}
+                      <Clock className="h-2.5 w-2.5" /> {formatDate(log.createdAt)}
                     </p>
                   </div>
                 </div>
@@ -447,10 +520,10 @@ export default function TreasuryTransparency() {
                     <p className="text-2xl font-black text-red-600 leading-none">{formatCurrency(log.amount)}</p>
                     <div className="flex flex-col items-end gap-1">
                       <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                        <Users className="h-2 w-2" /> Authorized by {log.recordedBy}
+                        <Users className="h-2.5 w-2.5" /> Authorized by {log.recordedBy}
                       </span>
                       <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                        <Clock className="h-2 w-2" /> {formatDate(log.createdAt)}
+                        <Clock className="h-2.5 w-2.5" /> {formatDate(log.createdAt)}
                       </span>
                     </div>
                   </div>
@@ -461,7 +534,6 @@ export default function TreasuryTransparency() {
         </TabsContent>
       </Tabs>
 
-      {/* CALL TO ACCOUNTABILITY */}
       <Card className="rounded-[3rem] border-none bg-primary text-white p-12 overflow-hidden relative mx-2 shadow-2xl group">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
           <ShieldCheck className="h-96 w-96" />
