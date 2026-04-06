@@ -18,7 +18,7 @@ import {
   ArrowDownRight, 
   Clock, 
   Calendar,
-  Loader2,
+  Loader2, 
   Plus,
   ShieldCheck,
   FileText,
@@ -48,6 +48,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-ZM', { style: 'currency', currency: 'ZMW' }).format(amount);
@@ -358,7 +359,7 @@ export default function TreasuryTransparency() {
         </Card>
 
         <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:scale-110 transition-transform"><ShieldCheck className="h-20 w-20 text-primary" /></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 group-hover:scale-110 transition-transform"><ShieldCheck className="h-20 w-20 text-primary" /></div>
           <div className="space-y-2 relative z-10">
             <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Treasury Balance</span>
             <h3 className="text-3xl font-black text-white">{formatCurrency(balance)}</h3>
