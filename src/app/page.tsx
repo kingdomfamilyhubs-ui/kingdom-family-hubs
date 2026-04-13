@@ -3,7 +3,9 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Users, Shield, Loader2 } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Users, Shield, Loader2, Target, Zap, Rocket, Globe } from "lucide-react";
 import { useUser } from "@/firebase";
 
 export default function LandingPage() {
@@ -27,7 +29,7 @@ export default function LandingPage() {
             {isLoading ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : user ? (
-              <Link href="/dashboard">Terminal</Link>
+              <Link href="/dashboard">Dashboard</Link>
             ) : (
               <Link href="/login">Join network</Link>
             )}
@@ -42,11 +44,11 @@ export default function LandingPage() {
             {/* Badge */}
             <div className="inline-block bg-white/5 px-8 py-2.5 rounded-full border border-white/10">
               <span className="text-[8px] sm:text-[9px] font-black tracking-[0.4em] text-primary uppercase">
-                KINGDOM FAMILY HUBS NETWORK
+                GROWING IN FAITH GLOBAL CHURCH
               </span>
             </div>
 
-            {/* Headline - NORMALIZED SCALE */}
+            {/* Headline */}
             <div className="space-y-0 flex flex-col items-center">
               <h1 className="text-5xl sm:text-7xl md:text-8xl leading-[0.8] font-headline font-black uppercase tracking-tighter text-white">
                 Your First
@@ -64,7 +66,7 @@ export default function LandingPage() {
 
             {/* Subheadline */}
             <p className="text-slate-400 text-lg sm:text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium italic px-4">
-              A strategic global network of neighborhood communities dedicated to <span className="text-white font-bold not-italic">family transformation</span>, spiritual oversight, and territorial intercession.
+              A strategic global network of community hubs dedicated to <span className="text-white font-bold not-italic">family transformation</span>, leadership training, and spiritual growth.
             </p>
           </div>
 
@@ -77,7 +79,7 @@ export default function LandingPage() {
             ) : user ? (
               <Button asChild size="lg" className="w-full h-14 sm:h-16 rounded-full bg-primary hover:bg-primary/90 text-white font-black uppercase italic tracking-widest text-xs shadow-2xl shadow-primary/20">
                 <Link href="/dashboard" className="flex items-center justify-center gap-3">
-                  Resume Mandate
+                  Resume My Journey
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
@@ -92,7 +94,7 @@ export default function LandingPage() {
                 
                 <Button asChild size="lg" className="w-full h-14 sm:h-16 rounded-full bg-white/10 hover:bg-white/15 text-white font-black uppercase tracking-widest text-xs transition-colors border border-white/5">
                   <Link href="/login">
-                    Citizen Login
+                    Member Login
                   </Link>
                 </Button>
               </>
@@ -100,7 +102,36 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Establish Your Hub Card - NORMALIZED */}
+        {/* VISION & MISSION SECTION */}
+        <section className="w-full max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 px-4 animate-fade-in" style={{ animationDelay: '0.3s' }}>
+          <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 space-y-8 shadow-2xl relative overflow-hidden text-left border border-white/5">
+            <div className="absolute top-0 right-0 p-8 opacity-5"><Target className="h-32 w-32" /></div>
+            <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full w-fit">The Vision</Badge>
+            <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9]">Transforming <br /> Existence</h3>
+            <p className="text-slate-400 text-lg font-medium italic">"We manifest the realities of God's Kingdom in every territory, restoring life and purpose to every community."</p>
+          </Card>
+
+          <Card className="rounded-[3rem] border-none bg-white text-slate-900 p-10 space-y-8 shadow-2xl relative overflow-hidden text-left">
+            <div className="absolute top-0 right-0 p-8 opacity-5"><Zap className="h-32 w-32" /></div>
+            <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full w-fit">The Mission</Badge>
+            <div className="space-y-4">
+              <div className="flex gap-4 items-center">
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-black text-xs">01</div>
+                <span className="font-black uppercase italic text-xl">Save</span>
+              </div>
+              <div className="flex gap-4 items-center">
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-black text-xs">02</div>
+                <span className="font-black uppercase italic text-xl">Equip</span>
+              </div>
+              <div className="flex gap-4 items-center">
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-black text-xs">03</div>
+                <span className="font-black uppercase italic text-xl">Deploy</span>
+              </div>
+            </div>
+          </Card>
+        </section>
+
+        {/* Establish Your Hub Card */}
         <section className="w-full max-w-4xl mx-auto animate-fade-in px-4" style={{ animationDelay: '0.4s' }}>
           <div className="bg-white rounded-[4rem] p-12 sm:p-20 relative overflow-hidden border border-white/10 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.5)]">
             {/* Shield Watermark */}
@@ -119,14 +150,14 @@ export default function LandingPage() {
               </div>
               
               <p className="text-slate-600 text-lg sm:text-xl font-medium leading-relaxed max-w-xl mx-auto italic px-4">
-                We are raising a decentralized force of kingdom families. 
-                Coordinate the first gathering in your neighborhood.
+                We are raising a decentralized group of kingdom families. 
+                Start the first gathering in your neighborhood.
               </p>
 
               <div className="pt-6">
                 <Button asChild size="lg" className="bg-[#0b0e14] text-white hover:bg-black h-14 sm:h-16 px-12 sm:px-20 text-xs font-black uppercase rounded-full shadow-2xl transition-transform hover:scale-105 active:scale-95">
                   <Link href={user ? "/dashboard/hubs" : "/login"}>
-                    {user ? "Establish Signal" : "Apply to Gather"}
+                    {user ? "Join Hub" : "Apply to Start"}
                   </Link>
                 </Button>
               </div>
@@ -144,7 +175,7 @@ export default function LandingPage() {
             </div>
             <div className="flex flex-col leading-none">
               <span className="font-headline text-xl tracking-tighter text-white">Family Hubs</span>
-              <span className="text-[9px] font-black tracking-widest uppercase text-slate-500">The Mandate</span>
+              <span className="text-[9px] font-black tracking-widest uppercase text-slate-500">The Vision</span>
             </div>
           </div>
           <div className="flex flex-wrap justify-center gap-8 sm:gap-12 text-[10px] sm:text-[11px] font-black tracking-[0.3em] uppercase text-slate-500">
@@ -153,7 +184,7 @@ export default function LandingPage() {
             <Link href="/support" className="hover:text-primary transition-colors">Support</Link>
           </div>
           <p className="text-[10px] font-black text-slate-700 uppercase tracking-[0.4em] text-center">
-            © 2026 KINGDOM FAMILY HUBS NETWORK
+            © 2026 GROWING IN FAITH GLOBAL CHURCH
           </p>
         </div>
       </footer>

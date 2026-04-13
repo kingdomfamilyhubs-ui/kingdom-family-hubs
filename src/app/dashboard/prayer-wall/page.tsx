@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -35,10 +36,10 @@ import { useRouter } from "next/navigation";
 
 /** Robust date formatter for consistent grid intelligence */
 const formatSignalDate = (date: any) => {
-  if (!date) return "Dispatching...";
+  if (!date) return "Posting...";
   try {
     const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-    if (isNaN(d.getTime())) return "Active Signal";
+    if (isNaN(d.getTime())) return "Just now";
     return d.toLocaleString('en-US', { 
       month: 'short', 
       day: 'numeric', 
@@ -46,19 +47,19 @@ const formatSignalDate = (date: any) => {
       minute: '2-digit' 
     });
   } catch (e) {
-    return "Active Signal";
+    return "Recently";
   }
 };
 
 /**
  * Global 24/7 Prayer Line terminal.
  */
-function GlobalWarRoomTerminal({ tribe }: { tribe?: string }) {
+function GlobalPrayerLine({ tribe }: { tribe?: string }) {
   const router = useRouter();
-  const GLOBAL_SIGNAL_ID = "GLOBAL-WAR-ROOM-247";
+  const GLOBAL_SIGNAL_ID = "GLOBAL-PRAYER-LINE-247";
 
-  const handleJoin = (type: 'WARFARE' | 'COURTS') => {
-    const title = type === 'WARFARE' ? 'Strategic Warfare' : 'Courts of Heaven';
+  const handleJoin = (type: 'PRAYER' | 'COURTS') => {
+    const title = type === 'PRAYER' ? 'Strategic Prayer' : 'Courts of Heaven';
     router.push(`/dashboard/meetings/${GLOBAL_SIGNAL_ID}?title=${encodeURIComponent(title)}`, { scroll: false });
   };
 
@@ -78,15 +79,15 @@ function GlobalWarRoomTerminal({ tribe }: { tribe?: string }) {
                 Live 24/7 Global Signal
               </Badge>
             </div>
-            <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.85] break-words">The Courts <br /> of Heaven</h2>
+            <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.85] break-words">The Prayer <br /> Line</h2>
             <p className="text-red-200/60 text-sm md:text-base font-medium max-w-xl leading-relaxed italic break-words">
-              "Permanent intercession coordinate for the global body. Enter to wage warfare, issue decrees, and maintain the grid's spiritual shield."
+              "Permanent prayer coordinate for the global body. Enter to pray, issue decrees, and maintain the community's spiritual shield."
             </p>
           </div>
 
           <div className="flex flex-col items-center lg:items-end gap-4 bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-[2rem] min-w-[240px] w-full lg:w-auto">
             <div className="text-center lg:text-right space-y-1 min-w-0 w-full">
-              <span className="text-[10px] font-black uppercase text-red-500 tracking-widest">Intercession Mandate</span>
+              <span className="text-[10px] font-black uppercase text-red-500 tracking-widest">Prayer Mandate</span>
               <p className="text-2xl font-black uppercase italic truncate">{tribe || "UNASSIGNED"} TRIBE</p>
             </div>
             <div className="h-px w-full bg-white/10" />
@@ -99,11 +100,11 @@ function GlobalWarRoomTerminal({ tribe }: { tribe?: string }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Button 
-            onClick={() => handleJoin('WARFARE')}
+            onClick={() => handleJoin('PRAYER')}
             className="h-16 md:h-20 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-black uppercase italic text-xs md:text-sm shadow-2xl flex items-center justify-center gap-4 transition-all hover:scale-[1.02] w-full"
           >
             <Swords className="h-5 w-5 md:h-6 md:w-6 shrink-0" />
-            <span className="truncate">Wage Warfare</span>
+            <span className="truncate">Join Prayer</span>
           </Button>
           <Button 
             onClick={() => handleJoin('COURTS')}
@@ -119,9 +120,9 @@ function GlobalWarRoomTerminal({ tribe }: { tribe?: string }) {
 }
 
 /**
- * Tactical component to display active Hub sessions as live intercession signals.
+ * Tactical component to display active Hub sessions as live prayer signals.
  */
-function LiveIntercessionSignals() {
+function LivePrayerSignals() {
   const firestore = useFirestore();
   const router = useRouter();
   
@@ -138,9 +139,9 @@ function LiveIntercessionSignals() {
       <div className="flex items-center justify-between px-2">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
           <Radio className="h-3 w-3 animate-pulse" />
-          Active Sector Intercessions
+          Active Hub Prayer
         </div>
-        <Badge className="bg-red-600 text-white text-[8px] font-black uppercase animate-pulse border-none">Hub War Rooms</Badge>
+        <Badge className="bg-red-600 text-white text-[8px] font-black uppercase animate-pulse border-none">Hub Prayer Rooms</Badge>
       </div>
       
       <div className="grid grid-cols-1 gap-4">
@@ -157,14 +158,14 @@ function LiveIntercessionSignals() {
                 </div>
                 <div className="space-y-1 min-w-0 flex-1">
                   <h4 className="text-xl font-black uppercase italic leading-none truncate">{hub.name} Sector</h4>
-                  <p className="text-[10px] font-bold text-slate-500 uppercase truncate">Synchronize with local intercessors in {hub.city}.</p>
+                  <p className="text-[10px] font-bold text-slate-500 uppercase truncate">Join local prayer in {hub.city}.</p>
                 </div>
               </div>
               <Button 
-                onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}?title=${encodeURIComponent(hub.name + ' Intercession')}`, { scroll: false })}
+                onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}?title=${encodeURIComponent(hub.name + ' Prayer')}`, { scroll: false })}
                 className="w-full md:w-auto h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100 shrink-0"
               >
-                Join Intercession
+                Join Prayer
                 <ChevronRight className="h-4 w-4 ml-2" />
               </Button>
             </CardContent>
@@ -181,7 +182,7 @@ export default function PrayerWall() {
   const router = useRouter();
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [formData, setFormData] = useState({ title: "", content: "", type: "STRATEGIC" });
+  const [formData, setFormData] = useState({ title: "", content: "", type: "PRAYER" });
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -205,11 +206,11 @@ export default function PrayerWall() {
         intercessors: hasPrayed ? arrayRemove(user.uid) : arrayUnion(user.uid)
       });
       toast({ 
-        title: hasPrayed ? "Coverage Released" : "Strategic Coverage Active", 
-        description: hasPrayed ? "Your intercession signal has been reset." : "You are now covering this objective in prayer." 
+        title: hasPrayed ? "Coverage Released" : "Prayer Active", 
+        description: hasPrayed ? "Your prayer signal has been reset." : "You are now praying for this request." 
       });
     } catch (e: any) {
-      toast({ variant: "destructive", title: "Protocol Error", description: e.message });
+      toast({ variant: "destructive", title: "Update Error", description: e.message });
     }
   };
 
@@ -217,7 +218,7 @@ export default function PrayerWall() {
     e.preventDefault();
     if (!user) return;
 
-    const authorName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Admin";
+    const authorName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
     
     const newReq = {
       userId: user.uid,
@@ -232,8 +233,8 @@ export default function PrayerWall() {
     addDocumentNonBlocking(collection(firestore, "prayer_requests"), newReq);
     
     setIsDialogOpen(false);
-    setFormData({ title: "", content: "", type: "STRATEGIC" });
-    toast({ title: "Intelligence Dispatched", description: "Strategic request mobilized to the network." });
+    setFormData({ title: "", content: "", type: "PRAYER" });
+    toast({ title: "Request Posted", description: "Your prayer request is now visible to the church." });
   };
 
   return (
@@ -243,31 +244,31 @@ export default function PrayerWall() {
           <div className="space-y-3 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[10px] uppercase">
               <Shield className="h-4 w-4" />
-              Intercession Engine
+              Prayer Wall
             </div>
-            <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-[#1a202c] truncate">The War Room</h2>
-            <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-xl">Coordinate global warfare, victory reports, and territorial intercession across the grid.</p>
+            <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-[#1a202c] truncate">Prayer Support</h2>
+            <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-xl">Share prayer requests, victory reports, and join global prayer sessions.</p>
           </div>
           
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="bg-primary text-white rounded-2xl h-14 px-10 font-black uppercase text-[11px] shadow-2xl tracking-widest shrink-0 w-full md:w-auto">
                 <Plus className="h-4 w-4 mr-2" />
-                Mobilize Request
+                Post Request
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 overflow-y-auto max-h-[90vh] w-[95vw]">
               <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic">Dispatch Request</DialogTitle>
+                <DialogTitle className="text-3xl font-black uppercase italic">Share Prayer</DialogTitle>
                 <DialogDescription className="text-slate-500 font-medium pt-2">
-                  Mobilize the global network for a specific strategic objective.
+                  Post a prayer request or a victory report for the church to see.
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-6 pt-6">
-                <RadioGroup defaultValue="STRATEGIC" className="flex flex-wrap gap-6" onValueChange={(val) => setFormData({...formData, type: val})}>
+                <RadioGroup defaultValue="PRAYER" className="flex flex-wrap gap-6" onValueChange={(val) => setFormData({...formData, type: val})}>
                   <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="STRATEGIC" id="prayer" className="border-white" />
-                    <Label htmlFor="prayer" className="font-bold text-sm">STRATEGIC</Label>
+                    <RadioGroupItem value="PRAYER" id="prayer" className="border-white" />
+                    <Label htmlFor="prayer" className="font-bold text-sm">PRAYER</Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="VICTORY" id="praise" className="border-white" />
@@ -275,35 +276,34 @@ export default function PrayerWall() {
                   </div>
                 </RadioGroup>
                 <div className="space-y-2">
-                  <Label className="font-bold uppercase text-[10px] text-slate-500">Objective Title</Label>
+                  <Label className="font-bold uppercase text-[10px] text-slate-500">Title</Label>
                   <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" required value={formData.title} onChange={(e) => setFormData({...formData, title: e.target.value})} />
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-bold uppercase text-[10px] text-slate-500">Intelligence Details</Label>
+                  <Label className="font-bold uppercase text-[10px] text-slate-500">Details</Label>
                   <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={formData.content} onChange={(e) => setFormData({...formData, content: e.target.value})} />
                 </div>
-                <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Post to War Room</Button>
+                <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Post to Wall</Button>
               </form>
             </DialogContent>
           </Dialog>
         </div>
       </header>
 
-      {/* 24/7 GLOBAL PRAYER LINE */}
-      <GlobalWarRoomTerminal tribe={profile?.tribe} />
+      <GlobalPrayerLine tribe={profile?.tribe} />
 
-      <LiveIntercessionSignals />
+      <LivePrayerSignals />
 
       <div className="space-y-8 px-2">
         <div className="flex items-center gap-3 px-2">
           <Clock className="h-5 w-5 text-primary" />
-          <h3 className="text-xl font-black uppercase italic">War Room Feed</h3>
+          <h3 className="text-xl font-black uppercase italic">Recent Requests</h3>
         </div>
 
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-[10px] font-black uppercase text-slate-400 mt-4">Scanning Grid...</p>
+            <p className="text-[10px] font-black uppercase text-slate-400 mt-4">Syncing...</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-8">
@@ -334,7 +334,7 @@ export default function PrayerWall() {
                       </Avatar>
                       <div className="flex flex-col min-w-0">
                         <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white leading-none truncate">{req.author}</span>
-                        <span className="text-[8px] font-bold text-slate-500 uppercase mt-1 truncate">Intercession Author</span>
+                        <span className="text-[8px] font-bold text-slate-500 uppercase mt-1 truncate">Request Author</span>
                       </div>
                     </div>
                   </CardContent>
@@ -348,13 +348,13 @@ export default function PrayerWall() {
                           </div>
                         ))}
                       </div>
-                      <span className="truncate">{req.intercessors?.length || 0} citizens covering</span>
+                      <span className="truncate">{req.intercessors?.length || 0} members praying</span>
                     </div>
                     <Button 
                       className={`w-full sm:w-auto h-12 px-10 rounded-full font-black uppercase text-[10px] transition-all shadow-xl shrink-0 ${hasPrayed ? 'bg-primary text-white hover:bg-primary/90' : 'bg-white text-black hover:bg-slate-100'}`}
                       onClick={() => handlePray(req.id, req.intercessors)}
                     >
-                      {hasPrayed ? <><CheckCircle2 className="h-4 w-4 mr-2" /> Signal Active</> : <><Zap className="h-4 w-4 mr-2" /> Cover Mandate</>}
+                      {hasPrayed ? <><CheckCircle2 className="h-4 w-4 mr-2" /> Praying</> : <><Zap className="h-4 w-4 mr-2" /> I am praying</>}
                     </Button>
                   </CardFooter>
                 </Card>

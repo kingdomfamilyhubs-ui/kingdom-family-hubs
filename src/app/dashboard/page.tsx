@@ -21,7 +21,8 @@ import {
   Calendar as CalendarIcon,
   Shield,
   TrendingUp,
-  Loader2
+  Loader2,
+  Target
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -130,7 +131,7 @@ export default function Dashboard() {
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-4xl" : "text-6xl")}>
           Dashboard
         </h2>
-        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">Your centralized hub for community operations and growth.</p>
+        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">Your centralized hub for church community and growth.</p>
       </header>
 
       {/* QUICK ACTIONS GRID */}
@@ -168,7 +169,7 @@ export default function Dashboard() {
             <div className="h-14 w-14 rounded-2xl bg-white/10 flex items-center justify-center">
               <Network className={cn(isMobile ? "h-6 w-6" : "h-8 w-8")} />
             </div>
-            <span className={cn("font-black uppercase italic leading-none truncate", isMobile ? "text-sm" : "text-lg")}>My Communities</span>
+            <span className={cn("font-black uppercase italic leading-none truncate", isMobile ? "text-sm" : "text-lg")}>My Groups</span>
           </div>
         </Card>
       </div>
@@ -185,10 +186,10 @@ export default function Dashboard() {
             <div className="relative z-10 space-y-10">
               <div className="space-y-3">
                 <Badge className="bg-primary/20 text-primary border-none px-5 py-1.5 font-black text-[11px] uppercase tracking-widest rounded-full">Growth Profile</Badge>
-                <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-none">Growth Summary</h3>
+                <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-none">Growth Progress</h3>
               </div>
               <p className="text-slate-400 text-xl font-medium italic max-w-xl leading-relaxed">
-                "Monitor your progress through our courses and community activities."
+                "Track your spiritual journey through Academy courses and church community activities."
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/growth')}
@@ -233,28 +234,21 @@ export default function Dashboard() {
             </Card>
 
             <Card className="rounded-[2.5rem] border-none bg-white shadow-2xl p-10 space-y-8 overflow-hidden relative group">
-              <div className="absolute -right-6 -top-6 opacity-5 group-hover:scale-110 transition-transform"><Shield className="h-32 w-32" /></div>
+              <div className="absolute -right-6 -top-6 opacity-5 group-hover:scale-110 transition-transform"><Target className="h-32 w-32" /></div>
               <h3 className="text-2xl font-black uppercase italic flex items-center gap-4 relative z-10">
-                <Zap className="h-6 w-6 text-primary" />
-                Account Status
+                <Target className="h-6 w-6 text-primary" />
+                Our Mandate
               </h3>
               <div className="space-y-6 relative z-10">
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl">
-                    <div className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-                    <span className="text-[11px] font-black uppercase text-slate-600">Role: {profile?.roleId || "Member"}</span>
-                  </div>
-                  <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl">
-                    <div className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-                    <span className="text-[11px] font-black uppercase text-slate-600">Hub: {profile?.hubId || "Global"}</span>
-                  </div>
-                </div>
+                <p className="text-sm text-slate-500 font-medium italic leading-relaxed line-clamp-3">
+                  "To help believers discover who they are in Christ and influence generations through Kingdom leadership."
+                </p>
                 <Button 
-                  onClick={() => router.push('/dashboard/profile')}
+                  onClick={() => router.push('/dashboard/mandate')}
                   variant="outline"
                   className="w-full h-14 rounded-2xl font-black uppercase text-[11px] border-2 shadow-sm"
                 >
-                  Edit Profile
+                  View Vision <ArrowRight className="h-4 w-4 ml-2" />
                 </Button>
               </div>
             </Card>
@@ -293,13 +287,13 @@ export default function Dashboard() {
             <div className="relative z-10 space-y-6">
               <h3 className="text-2xl font-black uppercase italic leading-tight">Community Feed</h3>
               <p className="text-white/70 text-sm font-medium leading-relaxed italic">
-                "Connect with other members and see the latest updates from the community."
+                "Connect with other members and see the latest updates from the church community."
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/feed')}
                 className="w-full h-14 bg-white text-black font-black uppercase text-[11px] rounded-2xl shadow-2xl hover:bg-slate-100 transition-transform active:scale-95"
               >
-                Open Social Feed <ChevronRight className="h-4 w-4 ml-2" />
+                Open Feed <ChevronRight className="h-4 w-4 ml-2" />
               </Button>
             </div>
           </Card>

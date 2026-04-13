@@ -28,7 +28,9 @@ import {
   ShieldAlert,
   UserCheck,
   BookOpen,
-  PieChart
+  PieChart,
+  Shield,
+  MapPin
 } from "lucide-react";
 
 import {
@@ -92,7 +94,9 @@ export function DashboardSidebar() {
       title: "Main Menu",
       items: [
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
         { name: "Community Feed", href: "/dashboard/feed", icon: ScrollText },
+        { name: "Prayer Wall", href: "/dashboard/prayer-wall", icon: Shield },
         { name: "Growth Progress", href: "/dashboard/growth", icon: TrendingUp },
         { name: "Live Stream", href: "/dashboard/live", icon: Radio },
         { name: "Royal Life TV", href: "https://royallifetelevision.online.church/", icon: Tv, external: true },
@@ -101,7 +105,8 @@ export function DashboardSidebar() {
     {
       title: "Community",
       items: [
-        { name: "Hub Groups", href: "/dashboard/communities", icon: Network },
+        { name: "Local Hubs", href: "/dashboard/hubs", icon: MapPin },
+        { name: "Digital Groups", href: "/dashboard/communities", icon: Network },
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "Academy", href: "/dashboard/academy", icon: GraduationCap },
         { name: "Messages", href: "/dashboard/communications", icon: MessageCircle },
