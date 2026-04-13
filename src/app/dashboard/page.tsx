@@ -241,7 +241,7 @@ export default function Dashboard() {
               </h3>
               <div className="space-y-6 relative z-10">
                 <p className="text-sm text-slate-500 font-medium italic leading-relaxed line-clamp-3">
-                  "To help believers discover who and what they are in Christ Jesus, and find their God-given purpose and assignment on earth."
+                  "To help believers or Christians to discover who and what they are in Christ Jesus, and to help people to discover their God-given purpose and assignment here on earth."
                 </p>
                 <Button 
                   onClick={() => router.push('/dashboard/mandate')}

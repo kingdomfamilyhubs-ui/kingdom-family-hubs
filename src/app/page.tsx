@@ -107,7 +107,7 @@ export default function LandingPage() {
           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 space-y-8 shadow-2xl relative overflow-hidden text-left border border-white/5">
             <div className="absolute top-0 right-0 p-8 opacity-5"><Target className="h-32 w-32" /></div>
             <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full w-fit">The Vision</Badge>
-            <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9]">Transforming <br /> Existence</h3>
+            <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9]">transforming <br /> non extinct <br /> into existence</h3>
             <p className="text-slate-400 text-sm font-medium italic">"We manifest the realities of God's Kingdom in every territory, restoring life and purpose to every community."</p>
           </Card>
 
@@ -115,7 +115,7 @@ export default function LandingPage() {
             <div className="absolute top-0 right-0 p-8 opacity-10"><Sparkles className="h-32 w-32" /></div>
             <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full w-fit">Our Purpose</Badge>
             <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9]">Identity & <br /> Assignment</h3>
-            <p className="text-white/80 text-sm font-medium italic">"To help believers or Christians discover who and what they are in Christ Jesus, and find their God-given purpose and assignment here on earth."</p>
+            <p className="text-white/80 text-sm font-medium italic">"To help believers or Christians to discover who and what they are in Christ Jesus, and to help people to discover their God-given purpose and assignment here on earth."</p>
           </Card>
 
           <Card className="rounded-[3rem] border-none bg-white text-slate-900 p-10 space-y-8 shadow-2xl relative overflow-hidden text-left">
@@ -175,7 +175,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="py-16 sm:py-24 px-6 border-t border-white/5 mt-16 sm:mt-24 bg-black/20">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12 sm:gap-16">
+        <div className="max-w-7xl auto flex flex-col md:flex-row justify-between items-center gap-12 sm:gap-16 mx-auto">
           <div className="flex items-center gap-4 grayscale opacity-40">
             <div className="bg-primary p-2.5 rounded-xl">
               <Users className="h-6 w-6 text-white" />

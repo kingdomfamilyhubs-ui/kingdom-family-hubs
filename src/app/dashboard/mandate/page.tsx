@@ -79,7 +79,7 @@ export default function ChurchMandatePage() {
             <div className="space-y-4">
               <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">Global Vision</Badge>
               <h3 className="text-3xl md:text-6xl font-black uppercase italic leading-[0.85] tracking-tighter break-words">
-                Transforming <br /> <span className="text-accent">Non-Extinct</span> <br /> Into Existence
+                Transforming <br /> <span className="text-accent">non extinct</span> <br /> into existence
               </h3>
             </div>
             <p className="text-white/70 text-lg md:text-xl font-medium leading-relaxed italic max-w-2xl break-words">
@@ -225,7 +225,7 @@ export default function ChurchMandatePage() {
                 <Badge className="bg-primary/20 text-primary border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">The Assignment</Badge>
               </div>
               <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9] tracking-tighter break-words">
-                Transform Generations <br /> Into <span className="text-primary">Leaders</span>
+                Transform generations <br /> into <span className="text-primary">leaders</span>
               </h3>
             </div>
 
