@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +16,10 @@ import {
   FileText,
   Wifi,
   Zap,
-  ChevronRight
+  ChevronRight,
+  Crown,
+  Calendar,
+  Star
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
@@ -40,6 +44,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PaymentForm } from "@/components/payments/PaymentForm";
+import { cn } from "@/lib/utils";
 
 /** Robust date formatter for consistent grid intelligence */
 const formatSignalDate = (date: any) => {
@@ -64,7 +69,12 @@ export default function StewardshipPage() {
   const { toast } = useToast();
   const [isContributing, setIsContributing] = useState(false);
   const [isDossierOpen, setIsDossierOpen] = useState(false);
-  const [contributionType, setContributionType] = useState<"TITHE" | "SEED" | "OFFERING">("TITHE");
+  const [contributionType, setContributionType] = useState<"TITHE" | "SEED" | "OFFERING" | "MEMBERSHIP">("TITHE");
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setNow(new Date());
+  }, []);
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -119,9 +129,23 @@ export default function StewardshipPage() {
     }
   };
 
+  const checkMonthlyStatus = () => {
+    if (!now || !transactions) return false;
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    
+    return transactions.some(tx => {
+      const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : (tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt));
+      return tx.type === "MEMBERSHIP" && d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+    });
+  };
+
+  const isMembershipActive = checkMonthlyStatus();
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Citizen Steward";
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
   const citizenId = `KHF-${user?.uid?.substring(0, 8).toUpperCase() || 'REF-SYNC'}`;
+
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20 overflow-x-hidden">
@@ -131,138 +155,130 @@ export default function StewardshipPage() {
           Financial Command
         </div>
         <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900 truncate">The Treasury</h2>
-        <p className="text-muted-foreground text-sm font-medium max-w-2xl leading-relaxed">Manage your Kingdom covenant through tithes and strategic resource allocation via Mobile Money or Card.</p>
+        <p className="text-muted-foreground text-sm font-medium max-w-2xl leading-relaxed">Manage your Kingdom covenant through membership, tithes and strategic resource allocation.</p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
         <div className="lg:col-span-5 space-y-8">
-          <Card className="relative border-none bg-gradient-to-br from-[#0b0e14] via-[#1a202c] to-[#0b0e14] text-white overflow-hidden rounded-[2rem] shadow-2xl min-h-[300px] flex flex-col justify-between p-6 md:p-8 border border-white/5">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
-              <Shield className="h-64 w-64" />
+          {/* CITIZENSHIP MEMBERSHIP CARD */}
+          <Card className="relative border-none bg-gradient-to-br from-[#0b0e14] via-[#1a202c] to-[#0b0e14] text-white overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[350px] flex flex-col justify-between p-8 md:p-10 border border-white/5 group">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+              <Crown className="h-80 w-80" />
             </div>
 
             <div className="flex justify-between items-start relative z-10 gap-4">
               <div className="space-y-4 shrink-0">
-                <div className="w-10 h-7 md:w-12 md:h-9 bg-gradient-to-br from-yellow-200 via-yellow-500 to-yellow-600 rounded-md relative overflow-hidden shadow-inner ring-1 ring-white/20">
+                <div className="w-12 h-9 bg-gradient-to-br from-amber-200 via-amber-500 to-amber-600 rounded-md relative overflow-hidden shadow-inner ring-1 ring-white/20">
                   <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-0.5 opacity-30">
                     {[...Array(9)].map((_, i) => <div key={i} className="border border-black/20" />)}
                   </div>
                 </div>
-                <Wifi className="h-5 w-5 md:h-6 md:w-6 text-white/20 rotate-90" />
+                <div className="flex flex-col gap-1">
+                  <span className="text-[7px] font-black text-primary uppercase tracking-[0.2em]">Covenant Pass</span>
+                  <div className="flex items-center gap-1.5">
+                    <div className={cn("h-2 w-2 rounded-full", isMembershipActive ? "bg-emerald-500 animate-pulse" : "bg-red-500")} />
+                    <span className="text-[9px] font-bold uppercase">{isMembershipActive ? "ACTIVE" : "PENDING"}</span>
+                  </div>
+                </div>
               </div>
               <div className="text-right min-w-0 flex-1">
                 <div className="flex items-center gap-2 justify-end">
-                  <span className="text-[9px] md:text-[10px] font-black italic text-primary uppercase tracking-tighter truncate">Family Hub</span>
-                  <div className="h-5 w-5 md:h-6 md:w-6 bg-primary rounded-lg flex items-center justify-center shrink-0">
-                    <Zap className="h-2.5 w-2.5 md:h-3 md:w-3 text-white fill-white" />
+                  <span className="text-[10px] md:text-[12px] font-black italic text-primary uppercase tracking-tighter truncate">Citizenship Card</span>
+                  <div className="h-6 w-6 bg-primary rounded-lg flex items-center justify-center shrink-0">
+                    <Star className="h-3 w-3 text-white fill-white" />
                   </div>
                 </div>
-                <p className="text-[6px] md:text-[7px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1 truncate">Stewardship Priority</p>
+                <p className="text-[7px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1 truncate">Growing In Faith Global Church</p>
               </div>
             </div>
 
-            <div className="relative z-10 py-4 min-w-0 overflow-hidden">
-              <p className="text-xl md:text-2xl font-mono tracking-[0.2em] md:tracking-[0.25em] text-white/90 drop-shadow-lg uppercase truncate">
+            <div className="relative z-10 py-6 min-w-0 overflow-hidden">
+              <p className="text-2xl md:text-3xl font-mono tracking-[0.2em] text-white/90 drop-shadow-lg uppercase truncate">
                 {citizenId.match(/.{1,4}/g)?.join(' ') || citizenId}
               </p>
             </div>
 
             <div className="flex justify-between items-end relative z-10 gap-4">
               <div className="space-y-1 min-w-0 flex-1">
-                <span className="text-[6px] md:text-[7px] font-black text-slate-500 uppercase tracking-widest block">Kingdom Steward</span>
-                <p className="text-base md:text-lg font-black uppercase italic text-white leading-none truncate drop-shadow-md">{displayName}</p>
-                <div className="flex gap-4 mt-2">
+                <span className="text-[7px] text-slate-500 font-black uppercase tracking-widest block">Kingdom Member</span>
+                <p className="text-lg md:text-xl font-black uppercase italic text-white leading-none truncate drop-shadow-md">{displayName}</p>
+                <div className="flex gap-6 mt-4">
                   <div className="space-y-0.5">
-                    <span className="text-[5px] md:text-[6px] text-slate-500 font-black uppercase">Valid Thru</span>
-                    <p className="text-[9px] md:text-[10px] font-bold">ETERNAL</p>
+                    <span className="text-[6px] text-slate-500 font-black uppercase">Member Since</span>
+                    <p className="text-[10px] font-bold">JAN 2026</p>
                   </div>
                   <div className="space-y-0.5">
-                    <span className="text-[5px] md:text-[6px] text-slate-500 font-black uppercase">Status</span>
-                    <p className="text-[9px] md:text-[10px] font-bold text-emerald-400">ACTIVE</p>
+                    <span className="text-[6px] text-slate-500 font-black uppercase">Cycle Status</span>
+                    <p className={cn("text-[10px] font-bold", isMembershipActive ? "text-emerald-400" : "text-amber-400")}>
+                      {isMembershipActive ? "COVENANT MET" : "DUE THIS MONTH"}
+                    </p>
                   </div>
                 </div>
               </div>
               
               <div className="relative shrink-0">
-                <Avatar className="h-16 w-16 md:h-20 md:w-20 rounded-2xl border-2 border-white/20 shadow-2xl relative z-10 overflow-hidden ring-4 ring-[#1a202c]">
+                <Avatar className="h-20 w-20 md:h-24 md:w-24 rounded-[1.8rem] border-2 border-white/20 shadow-2xl relative z-10 overflow-hidden ring-4 ring-[#1a202c]">
                   <AvatarImage src={profilePhoto} className="object-cover" />
-                  <AvatarFallback className="bg-primary text-white font-black text-xl">{displayName[0]}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-white font-black text-2xl">{displayName[0]}</AvatarFallback>
                 </Avatar>
-                <div className="absolute -bottom-1 -right-1 md:-bottom-2 md:-right-2 bg-emerald-500 h-5 w-5 md:h-6 md:w-6 rounded-full border-4 border-[#1a202c] flex items-center justify-center z-20 shadow-lg">
-                  <CheckCircle2 className="h-2.5 w-2.5 md:h-3.5 md:w-3.5 text-white" />
+                <div className={cn(
+                  "absolute -bottom-2 -right-2 h-8 w-8 rounded-full border-4 border-[#1a202c] flex items-center justify-center z-20 shadow-lg transition-colors",
+                  isMembershipActive ? "bg-emerald-500" : "bg-slate-700"
+                )}>
+                  {isMembershipActive ? <CheckCircle2 className="h-4 w-4 text-white" /> : <Shield className="h-4 w-4 text-white/40" />}
                 </div>
               </div>
             </div>
           </Card>
 
-          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 md:p-10 space-y-8">
-            <h3 className="font-black uppercase text-[10px] tracking-widest text-slate-400">Resource Statistics</h3>
-            <div className="space-y-6">
-              <div className="flex justify-between items-center gap-4">
-                <span className="text-sm font-bold text-slate-600 truncate">Active Signals</span>
-                <Badge variant="secondary" className="font-black text-[10px] uppercase shrink-0">{transactions?.length || 0} records</Badge>
-              </div>
-              
-              <Dialog open={isDossierOpen} onOpenChange={setIsDossierOpen}>
-                <DialogTrigger asChild>
-                  <Button className="w-full h-14 bg-slate-950 text-white rounded-full font-black uppercase tracking-widest text-[10px] mt-4 shadow-xl group px-4">
-                    <FileText className="h-4 w-4 mr-2 transition-transform group-hover:scale-110 shrink-0" />
-                    <span className="truncate">View Full Dossier</span>
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-4xl w-[95vw] rounded-[2.5rem] bg-white p-6 md:p-8 max-h-[90vh] overflow-hidden flex flex-col">
-                  <DialogHeader className="pb-6 border-b border-slate-50">
-                    <div className="flex items-center gap-3 text-primary font-black uppercase tracking-widest text-[10px]">
-                      <FileText className="h-4 w-4" /> Stewardship Archive
-                    </div>
-                    <DialogTitle className="text-3xl font-black uppercase italic text-slate-900 mt-2 truncate">Financial Dossier</DialogTitle>
-                    <DialogDescription className="text-slate-500 font-medium line-clamp-1">A comprehensive log of your Kingdom fulfillment protocols.</DialogDescription>
-                  </DialogHeader>
-                  
-                  <div className="flex-1 overflow-hidden mt-6">
-                    <ScrollArea className="h-full pr-4">
-                      {transactions.length === 0 ? (
-                        <div className="text-center py-20 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-                          <p className="text-[10px] font-black uppercase text-slate-400">No archived signals found.</p>
-                        </div>
-                      ) : (
-                        <div className="overflow-x-auto">
-                          <Table>
-                            <TableHeader>
-                              <TableRow className="border-slate-50 hover:bg-transparent">
-                                <TableHead className="text-[10px] font-black uppercase text-slate-400 min-w-[100px]">Date</TableHead>
-                                <TableHead className="text-[10px] font-black uppercase text-slate-400">Protocol</TableHead>
-                                <TableHead className="text-right text-[10px] font-black uppercase text-slate-400">Amount</TableHead>
-                                <TableHead className="text-right text-[10px] font-black uppercase text-slate-400">Method</TableHead>
-                              </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                              {transactions.map((tx) => (
-                                <TableRow key={tx.id} className="border-slate-50 hover:bg-slate-50 transition-colors">
-                                  <TableCell className="text-[10px] font-bold text-slate-600 truncate max-w-[120px]">
-                                    {formatSignalDate(tx.createdAt)}
-                                  </TableCell>
-                                  <TableCell>
-                                    <Badge className="bg-primary/5 text-primary border-none font-black text-[7px] uppercase tracking-widest px-2 py-0.5 shrink-0">
-                                      {tx.type}
-                                    </Badge>
-                                  </TableCell>
-                                  <TableCell className="text-right font-black text-slate-900 truncate">
-                                    {tx.currencySymbol || "K"}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                  </TableCell>
-                                  <TableCell className="text-right">
-                                    <span className="text-[7px] font-black text-slate-400 uppercase truncate max-w-[100px]">{tx.method || "Verified"}</span>
-                                  </TableCell>
-                                </TableRow>
-                              ))}
-                            </TableBody>
-                          </Table>
-                        </div>
-                      )}
-                    </ScrollArea>
+          {/* MONTHLY TRACKER CARD */}
+          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 space-y-8">
+            <div className="flex items-center justify-between">
+              <h3 className="font-black uppercase text-[10px] tracking-widest text-slate-400">Membership Fulfillment Log</h3>
+              <Badge variant="outline" className="text-[8px] font-black border-slate-100">{now?.getFullYear()} Cycle</Badge>
+            </div>
+            
+            <div className="grid grid-cols-4 gap-3">
+              {months.map((month, idx) => {
+                const currentMonthIdx = now?.getMonth() || 0;
+                const isPast = idx < currentMonthIdx;
+                const isCurrent = idx === currentMonthIdx;
+                const isPaid = (rawTransactions || []).some(tx => {
+                  const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : new Date(tx.createdAt);
+                  return tx.type === "MEMBERSHIP" && d.getMonth() === idx && d.getFullYear() === (now?.getFullYear() || 2026);
+                });
+
+                return (
+                  <div 
+                    key={month} 
+                    className={cn(
+                      "flex flex-col items-center justify-center p-3 rounded-2xl border transition-all",
+                      isPaid ? "bg-emerald-50 border-emerald-100 text-emerald-600" : 
+                      isCurrent ? "bg-primary/5 border-primary/20 text-primary animate-pulse" :
+                      "bg-slate-50 border-slate-100 text-slate-300"
+                    )}
+                  >
+                    <span className="text-[9px] font-black uppercase">{month}</span>
+                    {isPaid ? <CheckCircle2 className="h-3 w-3 mt-1" /> : <div className="h-3 w-3 mt-1 rounded-full border-2 border-current opacity-20" />}
                   </div>
-                </DialogContent>
-              </Dialog>
+                );
+              })}
+            </div>
+
+            <div className="pt-4 border-t border-slate-50">
+              {!isMembershipActive ? (
+                <Button 
+                  onClick={() => { setContributionType("MEMBERSHIP"); setIsContributing(true); }}
+                  className="w-full h-14 bg-primary text-white rounded-full font-black uppercase tracking-widest text-[10px] shadow-xl hover:bg-primary/90"
+                >
+                  <Zap className="h-4 w-4 mr-2" /> Fulfill {months[now?.getMonth() || 0]} Membership
+                </Button>
+              ) : (
+                <div className="w-full h-14 bg-emerald-50 rounded-full flex items-center justify-center gap-3 border border-emerald-100">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                  <span className="text-[10px] font-black uppercase text-emerald-600 tracking-widest">Monthly Covenant Active</span>
+                </div>
+              )}
             </div>
           </Card>
         </div>
@@ -281,7 +297,7 @@ export default function StewardshipPage() {
                     <CardTitle className="text-2xl md:text-3xl font-black uppercase italic leading-none truncate">The Tithe</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 space-y-6">
-                    <p className="text-white/70 text-xs font-medium leading-relaxed italic line-clamp-2">"Honor the Lord with your firstfruits via Momo or Card."</p>
+                    <p className="text-white/70 text-xs font-medium leading-relaxed italic line-clamp-2">"Honor the Lord with your firstfruits."</p>
                     <Button className="w-full bg-white text-primary font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Initialize Tithe</Button>
                   </CardContent>
                 </Card>

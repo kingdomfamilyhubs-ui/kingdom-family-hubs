@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -41,7 +42,8 @@ import {
   Banknote,
   TrendingUp,
   Plus,
-  KeyRound
+  KeyRound,
+  Crown
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc, useAuth } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
@@ -145,7 +147,7 @@ export default function ChurchRegisterTerminal() {
   const [targetCitizen, setTargetCitizen] = useState<any>(null);
   const [givingForm, setGivingForm] = useState({
     amount: "",
-    type: "TITHE" as "TITHE" | "SEED" | "OFFERING",
+    type: "TITHE" as "TITHE" | "SEED" | "OFFERING" | "MEMBERSHIP",
     currency: "ZMW"
   });
 
@@ -215,7 +217,7 @@ export default function ChurchRegisterTerminal() {
   if (!isAdmin && !isUserLoading && currentUserProfile) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const calculateGiving = (userId: string) => {
-    if (!nowDate) return { weekly: 0, monthly: 0, annual: 0 };
+    if (!nowDate) return { weekly: 0, monthly: 0, annual: 0, isMembershipPaid: false };
     const userTx = (allTransactions || []).filter(tx => tx.userId === userId && tx.status === "VERIFIED");
     const sum = (txs: any[]) => txs.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
 
@@ -225,10 +227,16 @@ export default function ChurchRegisterTerminal() {
 
     const getParsedDate = (tx: any) => tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt);
 
+    const isMembershipPaid = userTx.some(tx => {
+      const d = getParsedDate(tx);
+      return tx.type === "MEMBERSHIP" && d >= startOfMonth;
+    });
+
     return {
       weekly: sum(userTx.filter(tx => getParsedDate(tx) >= startOfWeek)),
       monthly: sum(userTx.filter(tx => getParsedDate(tx) >= startOfMonth)),
       annual: sum(userTx.filter(tx => getParsedDate(tx) >= startOfYear)),
+      isMembershipPaid
     };
   };
 
@@ -436,7 +444,7 @@ export default function ChurchRegisterTerminal() {
               Institutional Command
             </div>
             <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900 break-words">Church Register</h2>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mt-2 break-words">Mandate Persistence & Follow-up Log</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mt-2 break-words">Membership Persistence & Follow-up Log</p>
           </div>
           
           <div className="flex gap-3">
@@ -691,7 +699,8 @@ export default function ChurchRegisterTerminal() {
                   <TableHeader className="bg-white/5">
                     <TableRow className="hover:bg-transparent border-white/5">
                       <TableHead className="min-w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-500 py-6 pl-8">Citizen Identity</TableHead>
-                      <TableHead className="min-w-[180px] text-[10px] font-black uppercase tracking-widest text-slate-500">Maturity Status</TableHead>
+                      <TableHead className="min-w-[120px] text-[10px] font-black uppercase tracking-widest text-slate-500">Maturity Status</TableHead>
+                      <TableHead className="min-w-[100px] text-[10px] font-black uppercase tracking-widest text-slate-500">Membership</TableHead>
                       <TableHead className="min-w-[100px] text-[10px] font-black uppercase tracking-widest text-slate-500">Presence</TableHead>
                       <TableHead className="min-w-[180px] text-[10px] font-black uppercase tracking-widest text-slate-500">Recommendations</TableHead>
                       <TableHead className="min-w-[180px] text-[10px] font-black uppercase tracking-widest text-slate-500">Giving (W/M/A)</TableHead>
@@ -700,7 +709,7 @@ export default function ChurchRegisterTerminal() {
                   </TableHeader>
                   <TableBody>
                     {filteredUsers.length === 0 ? (
-                      <TableRow className="border-none"><TableCell colSpan={6} className="h-64 text-center text-[10px] font-black uppercase text-slate-600">No citizens detected in the current grid sector.</TableCell></TableRow>
+                      <TableRow className="border-none"><TableCell colSpan={7} className="h-64 text-center text-[10px] font-black uppercase text-slate-600">No citizens detected in the current grid sector.</TableCell></TableRow>
                     ) : (
                       filteredUsers.map((profile) => {
                         const giving = calculateGiving(profile.id);
@@ -732,6 +741,13 @@ export default function ChurchRegisterTerminal() {
                                   <Zap className="h-2 w-2 mr-1" /> Spirit
                                 </Badge>
                               </div>
+                            </TableCell>
+
+                            <TableCell>
+                              <Badge className={cn("text-[7px] font-black border-none", giving.isMembershipPaid ? "bg-emerald-600 text-white" : "bg-red-600/20 text-red-500")}>
+                                {giving.isMembershipPaid ? <CheckCircle2 className="h-2 w-2 mr-1 inline" /> : <AlertCircle className="h-2 w-2 mr-1 inline" />}
+                                {giving.isMembershipPaid ? "ACTIVE" : "PENDING"}
+                              </Badge>
                             </TableCell>
 
                             <TableCell>
@@ -820,6 +836,7 @@ export default function ChurchRegisterTerminal() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                  <SelectItem value="MEMBERSHIP">MONTHLY MEMBERSHIP</SelectItem>
                   <SelectItem value="TITHE">TITHE</SelectItem>
                   <SelectItem value="SEED">SEED</SelectItem>
                   <SelectItem value="OFFERING">OFFERING</SelectItem>

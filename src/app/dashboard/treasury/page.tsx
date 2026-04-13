@@ -36,7 +36,8 @@ import {
   Crown,
   Heart,
   User,
-  AlertCircle
+  AlertCircle,
+  Star
 } from "lucide-react";
 import { 
   AreaChart, 
@@ -116,6 +117,7 @@ const SERVICES = [
 ];
 
 const INCOME_TYPES = [
+  { value: "MEMBERSHIP", label: "MONTHLY MEMBERSHIP" },
   { value: "OFFERING", label: "OFFERING" },
   { value: "CHURCH_TITHE", label: "CHURCH TITHE" },
   { value: "PASTOR_TITHE", label: "PASTOR'S TITHE" },
@@ -193,6 +195,7 @@ export default function TreasuryTransparency() {
   const churchTitheTotal = (incomeLogs || []).filter(l => l.type === "CHURCH_TITHE").reduce((acc, curr) => acc + Number(curr.amount), 0);
   const offeringTotal = (incomeLogs || []).filter(l => l.type === "OFFERING").reduce((acc, curr) => acc + Number(curr.amount), 0);
   const seedTotal = (incomeLogs || []).filter(l => l.type === "SEED").reduce((acc, curr) => acc + Number(curr.amount), 0);
+  const membershipTotal = (incomeLogs || []).filter(l => l.type === "MEMBERSHIP").reduce((acc, curr) => acc + Number(curr.amount), 0);
   const missionsTotal = (incomeLogs || []).filter(l => l.type === "MISSIONS" || l.type === "OTHER_CONTRIBUTION").reduce((acc, curr) => acc + Number(curr.amount), 0);
 
   const handleLogExpense = async (e: React.FormEvent) => {
@@ -389,8 +392,9 @@ export default function TreasuryTransparency() {
       </div>
 
       {/* FUND SEPARATION GRID */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 px-2">
+      <div className="grid grid-cols-2 md:grid-cols-6 gap-4 px-2">
         {[
+          { label: "Membership", value: membershipTotal, color: "text-blue-600", icon: Star },
           { label: "Church Tithes", value: churchTitheTotal, color: "text-amber-500", icon: Crown },
           { label: "Pastor's Tithe", value: pastorTitheTotal, color: "text-purple-500", icon: User },
           { label: "Offerings", value: offeringTotal, color: "text-blue-500", icon: Banknote },
@@ -494,9 +498,10 @@ export default function TreasuryTransparency() {
                     <div className={cn(
                       "h-12 w-12 rounded-xl flex items-center justify-center shrink-0",
                       log.type === 'PASTOR_TITHE' ? 'bg-purple-50 text-purple-600' : 
+                      log.type === 'MEMBERSHIP' ? 'bg-blue-50 text-blue-600' :
                       log.isServiceTotal ? "bg-primary/10 text-primary" : "bg-emerald-50 text-emerald-600"
                     )}>
-                      {log.type === 'PASTOR_TITHE' ? <User className="h-6 w-6" /> : log.isServiceTotal ? <Globe className="h-6 w-6" /> : <ArrowUpRight className="h-6 w-6" />}
+                      {log.type === 'PASTOR_TITHE' ? <User className="h-6 w-6" /> : log.type === 'MEMBERSHIP' ? <Star className="h-6 w-6" /> : log.isServiceTotal ? <Globe className="h-6 w-6" /> : <ArrowUpRight className="h-6 w-6" />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
