@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Users, Shield, Loader2, Target, Zap, Rocket, Globe } from "lucide-react";
+import { ArrowRight, Users, Shield, Loader2, Target, Zap, Rocket, Globe, Sparkles } from "lucide-react";
 import { useUser } from "@/firebase";
 
 export default function LandingPage() {
@@ -103,12 +103,19 @@ export default function LandingPage() {
         </div>
 
         {/* VISION & MISSION SECTION */}
-        <section className="w-full max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 px-4 animate-fade-in" style={{ animationDelay: '0.3s' }}>
+        <section className="w-full max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4 animate-fade-in" style={{ animationDelay: '0.3s' }}>
           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 space-y-8 shadow-2xl relative overflow-hidden text-left border border-white/5">
             <div className="absolute top-0 right-0 p-8 opacity-5"><Target className="h-32 w-32" /></div>
             <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full w-fit">The Vision</Badge>
             <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9]">Transforming <br /> Existence</h3>
-            <p className="text-slate-400 text-lg font-medium italic">"We manifest the realities of God's Kingdom in every territory, restoring life and purpose to every community."</p>
+            <p className="text-slate-400 text-sm font-medium italic">"We manifest the realities of God's Kingdom in every territory, restoring life and purpose to every community."</p>
+          </Card>
+
+          <Card className="rounded-[3rem] border-none bg-primary text-white p-10 space-y-8 shadow-2xl relative overflow-hidden text-left">
+            <div className="absolute top-0 right-0 p-8 opacity-10"><Sparkles className="h-32 w-32" /></div>
+            <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full w-fit">Our Purpose</Badge>
+            <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9]">Identity & <br /> Assignment</h3>
+            <p className="text-white/80 text-sm font-medium italic">"To help believers or Christians discover who and what they are in Christ Jesus, and find their God-given purpose and assignment here on earth."</p>
           </Card>
 
           <Card className="rounded-[3rem] border-none bg-white text-slate-900 p-10 space-y-8 shadow-2xl relative overflow-hidden text-left">
@@ -149,7 +156,7 @@ export default function LandingPage() {
                 </h2>
               </div>
               
-              <p className="text-slate-600 text-lg sm:text-xl font-medium leading-relaxed max-w-xl mx-auto italic px-4">
+              <p className="text-slate-600 text-lg sm:text-xl font-medium leading-relaxed max-xl mx-auto italic px-4">
                 We are raising a decentralized group of kingdom families. 
                 Start the first gathering in your neighborhood.
               </p>

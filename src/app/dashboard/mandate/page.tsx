@@ -196,7 +196,7 @@ export default function ChurchMandatePage() {
             <div className="space-y-4">
               <h4 className="text-3xl font-black uppercase italic text-slate-900 leading-none break-words">Our Purpose</h4>
               <p className="text-slate-500 text-lg font-medium leading-relaxed italic border-l-4 border-primary pl-6 break-words">
-                "To help every member discover exactly who they are in Christ and what they are called to achieve."
+                "To help believers or Christians to discover who and what they are in Christ Jesus, and to help people to discover their God-given purpose and assignment here on earth."
               </p>
             </div>
           </div>
