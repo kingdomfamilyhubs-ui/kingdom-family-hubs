@@ -35,7 +35,8 @@ import {
   Activity,
   Crown,
   Heart,
-  User
+  User,
+  AlertCircle
 } from "lucide-react";
 import { 
   AreaChart, 
@@ -119,7 +120,8 @@ const INCOME_TYPES = [
   { value: "CHURCH_TITHE", label: "CHURCH TITHE" },
   { value: "PASTOR_TITHE", label: "PASTOR'S TITHE" },
   { value: "SEED", label: "SEED" },
-  { value: "MISSIONS", label: "MISSIONS" }
+  { value: "MISSIONS", label: "MISSIONS" },
+  { value: "OTHER_CONTRIBUTION", label: "OTHER CONTRIBUTION" }
 ];
 
 export default function TreasuryTransparency() {
@@ -173,16 +175,25 @@ export default function TreasuryTransparency() {
   );
   const { data: expenditureLogs, isLoading: expensesLoading } = useCollection(expensesQuery);
 
-  const totalIncome = (incomeLogs || []).reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
-  const totalExpenses = (expenditureLogs || []).reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
-  const balance = totalIncome - totalExpenses;
-
-  // Categorized Income Calculations
-  const churchTitheTotal = (incomeLogs || []).filter(l => l.type === "CHURCH_TITHE").reduce((acc, curr) => acc + Number(curr.amount), 0);
+  // Financial Separation Logic
+  // 1. Church Inflow (Everything EXCEPT Pastor's Tithe)
+  const churchIncomeLogs = (incomeLogs || []).filter(l => l.type !== "PASTOR_TITHE");
+  const totalChurchIncome = churchIncomeLogs.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+  
+  // 2. Pastor's Tithe (Isolated Fund)
   const pastorTitheTotal = (incomeLogs || []).filter(l => l.type === "PASTOR_TITHE").reduce((acc, curr) => acc + Number(curr.amount), 0);
+  
+  // 3. Operational Expenses
+  const totalExpenses = (expenditureLogs || []).reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+  
+  // 4. Final Church Balance (Church Inflow - Expenses)
+  const churchBalance = totalChurchIncome - totalExpenses;
+
+  // Granular Fund Totals
+  const churchTitheTotal = (incomeLogs || []).filter(l => l.type === "CHURCH_TITHE").reduce((acc, curr) => acc + Number(curr.amount), 0);
   const offeringTotal = (incomeLogs || []).filter(l => l.type === "OFFERING").reduce((acc, curr) => acc + Number(curr.amount), 0);
   const seedTotal = (incomeLogs || []).filter(l => l.type === "SEED").reduce((acc, curr) => acc + Number(curr.amount), 0);
-  const missionsTotal = (incomeLogs || []).filter(l => l.type === "MISSIONS").reduce((acc, curr) => acc + Number(curr.amount), 0);
+  const missionsTotal = (incomeLogs || []).filter(l => l.type === "MISSIONS" || l.type === "OTHER_CONTRIBUTION").reduce((acc, curr) => acc + Number(curr.amount), 0);
 
   const handleLogExpense = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -266,7 +277,7 @@ export default function TreasuryTransparency() {
     if (!recordToDelete) return;
     setSubmitting(true);
     try {
-      const col = recordToDelete.source === "EXPENSE" ? "expenditures" : "transactions";
+      const col = recordToDelete.type === "EXPENSE" ? "expenditures" : "transactions";
       await deleteDoc(doc(firestore, col, recordToDelete.id));
       toast({ title: "Record Terminated" });
       setRecordToDelete(null);
@@ -325,7 +336,7 @@ export default function TreasuryTransparency() {
             </div>
             <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Financial Portal</h2>
             <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">
-              Real-time accountability for church contributions and mission-aligned deployments.
+              Audited accountability for church contributions and strategic expenditure deployment.
             </p>
           </div>
 
@@ -346,10 +357,10 @@ export default function TreasuryTransparency() {
         <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><TrendingUp className="h-20 w-20 text-emerald-500" /></div>
           <div className="space-y-2 relative z-10">
-            <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Total Income</span>
-            <h3 className="text-3xl font-black text-emerald-600">{formatCurrency(totalIncome)}</h3>
+            <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Church Income</span>
+            <h3 className="text-3xl font-black text-emerald-600">{formatCurrency(totalChurchIncome)}</h3>
             <div className="flex items-center gap-1 text-[9px] font-bold text-emerald-500">
-              <ArrowUpRight className="h-3 w-3" /> All-Time Inflow
+              <ArrowUpRight className="h-3 w-3" /> Operational Inflow
             </div>
           </div>
         </Card>
@@ -368,10 +379,10 @@ export default function TreasuryTransparency() {
         <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 relative overflow-hidden group">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 group-hover:scale-110 transition-transform"><ShieldCheck className="h-20 w-20 text-primary" /></div>
           <div className="space-y-2 relative z-10">
-            <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Net Church Balance</span>
-            <h3 className="text-3xl font-black text-white">{formatCurrency(balance)}</h3>
+            <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Available Balance</span>
+            <h3 className="text-3xl font-black text-white">{formatCurrency(churchBalance)}</h3>
             <div className="flex items-center gap-1 text-[9px] font-bold text-primary">
-              <CheckCircle2 className="h-3 w-3" /> Treasury Shield Active
+              <CheckCircle2 className="h-3 w-3" /> Church Shield Active
             </div>
           </div>
         </Card>
