@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -26,7 +27,7 @@ import {
   ExternalLink,
   Download
 } from "lucide-react";
-import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { useUser, useAuth, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, doc, setDoc, serverTimestamp, addDoc, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -338,7 +339,7 @@ export default function MentorshipHub() {
                             <Textarea required placeholder="Share your mandate and heart for this office..." className="bg-white/5 border-white/10 min-h-[150px] rounded-2xl text-white text-sm p-6 focus:ring-primary" value={intent} onChange={(e) => setIntent(e.target.value)} />
                           </div>
                           <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                            {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Dispatch Application"}
+                            {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />} Dispatch Application
                           </Button>
                         </form>
                       </DialogContent>

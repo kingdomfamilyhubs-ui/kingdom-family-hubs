@@ -86,7 +86,7 @@ function MandateLog() {
   );
   const { data: mandates, isLoading } = useCollection(mandatesQuery);
 
-  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || user?.email === "josephtryson@gmail.com" || profile?.roleId === "Coordinator";
+  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || user?.email === "josephtryson@gmail.com" || profile?.roleId === "Coordinator" || profile?.roleId === "High Command";
 
   const handleDispatchMandate = () => {
     if (!newMandate.trim() || !user) return;
@@ -185,7 +185,7 @@ export default function LeadershipHub() {
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
 
-  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || user?.email === "josephtryson@gmail.com" || profile?.roleId === "Coordinator";
+  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || user?.email === "josephtryson@gmail.com" || profile?.roleId === "Coordinator" || profile?.roleId === "High Command";
 
   const activeMeetingsQuery = useMemoFirebase(() => 
     query(collection(firestore, "hubs"), where("isLive", "==", true)),
@@ -270,7 +270,7 @@ export default function LeadershipHub() {
                   </div>
                   <div className="space-y-1 min-w-0">
                     <h4 className="text-xl font-black uppercase italic leading-none truncate">{brief.name} Briefing</h4>
-                    <div className="flex items-center gap-3 text-[10px] font-bold text-white/60 uppercase truncate">
+                    <div className="flex items-center gap-4 text-[10px] font-bold text-white/60 uppercase truncate">
                       <span className="flex items-center gap-1 shrink-0"><Users className="h-3.5 w-3.5" /> {brief.membersCount || 1} Citizens</span>
                       <span>•</span>
                       <span className="truncate">{brief.city} Sector</span>
@@ -347,14 +347,14 @@ export default function LeadershipHub() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10"><Shield className="h-96 w-96" /></div>
         <div className="relative z-10 space-y-8">
           <div className="space-y-4">
-            <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest">Global Mandate</Badge>
+            <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Global Mandate</Badge>
             <h3 className="text-4xl font-black uppercase italic leading-[0.9]">Territorial Oversight</h3>
             <p className="text-white/70 text-base font-medium leading-relaxed italic">
               "Our mission is to establish the Kingdom grid through localized oversight, peer-to-peer accountability, and tactical spiritual training."
             </p>
           </div>
           <Button 
-            className="w-full h-16 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase text-xs shadow-2xl"
+            className="h-16 px-12 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase text-xs shadow-2xl"
             onClick={() => router.push('/dashboard/leadership/programs')}
           >
             View Yearly Programs

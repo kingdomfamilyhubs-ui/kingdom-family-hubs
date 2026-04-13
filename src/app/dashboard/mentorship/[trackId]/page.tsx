@@ -267,7 +267,7 @@ export default function MentorshipTrackEnvironment() {
                   />
                   <div className="flex justify-end">
                     <Button type="submit" disabled={submitting || !newQuestion.trim()} className="h-10 rounded-full px-6 bg-white text-black font-black uppercase text-[10px]">
-                      {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}
+                      {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
                       Dispatch Signal
                     </Button>
                   </div>
