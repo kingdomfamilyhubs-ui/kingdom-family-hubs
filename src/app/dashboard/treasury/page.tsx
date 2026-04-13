@@ -33,7 +33,9 @@ import {
   Edit3,
   Trash2,
   Activity,
-  Crown
+  Crown,
+  Heart,
+  User
 } from "lucide-react";
 import { 
   AreaChart, 
@@ -112,6 +114,14 @@ const SERVICES = [
   "Global Broadcast"
 ];
 
+const INCOME_TYPES = [
+  { value: "OFFERING", label: "OFFERING" },
+  { value: "CHURCH_TITHE", label: "CHURCH TITHE" },
+  { value: "PASTOR_TITHE", label: "PASTOR'S TITHE" },
+  { value: "SEED", label: "SEED" },
+  { value: "MISSIONS", label: "MISSIONS" }
+];
+
 export default function TreasuryTransparency() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -168,7 +178,8 @@ export default function TreasuryTransparency() {
   const balance = totalIncome - totalExpenses;
 
   // Categorized Income Calculations
-  const titheTotal = (incomeLogs || []).filter(l => l.type === "TITHE").reduce((acc, curr) => acc + Number(curr.amount), 0);
+  const churchTitheTotal = (incomeLogs || []).filter(l => l.type === "CHURCH_TITHE").reduce((acc, curr) => acc + Number(curr.amount), 0);
+  const pastorTitheTotal = (incomeLogs || []).filter(l => l.type === "PASTOR_TITHE").reduce((acc, curr) => acc + Number(curr.amount), 0);
   const offeringTotal = (incomeLogs || []).filter(l => l.type === "OFFERING").reduce((acc, curr) => acc + Number(curr.amount), 0);
   const seedTotal = (incomeLogs || []).filter(l => l.type === "SEED").reduce((acc, curr) => acc + Number(curr.amount), 0);
   const missionsTotal = (incomeLogs || []).filter(l => l.type === "MISSIONS").reduce((acc, curr) => acc + Number(curr.amount), 0);
@@ -231,14 +242,14 @@ export default function TreasuryTransparency() {
 
       if (editingRecord) {
         await updateDoc(doc(firestore, "transactions", editingRecord.id), payload);
-        toast({ title: "Offering Synchronized" });
+        toast({ title: "Record Synchronized" });
       } else {
         await addDoc(collection(firestore, "transactions"), {
           ...payload,
           recordedAt: serverTimestamp(),
           recordedBy: user?.uid
         });
-        toast({ title: "Offering Recorded" });
+        toast({ title: "Contribution Recorded" });
       }
       
       setIsLoggingIncome(false);
@@ -255,7 +266,7 @@ export default function TreasuryTransparency() {
     if (!recordToDelete) return;
     setSubmitting(true);
     try {
-      const col = recordToDelete.type === "EXPENSE" ? "expenditures" : "transactions";
+      const col = recordToDelete.source === "EXPENSE" ? "expenditures" : "transactions";
       await deleteDoc(doc(firestore, col, recordToDelete.id));
       toast({ title: "Record Terminated" });
       setRecordToDelete(null);
@@ -321,7 +332,7 @@ export default function TreasuryTransparency() {
           {isAdmin && (
             <div className="flex flex-wrap gap-3">
               <Button onClick={() => { setEditingRecord(null); setIsLoggingIncome(true); }} className="h-12 px-6 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-lg">
-                <Plus className="h-4 w-4 mr-2" /> Log Offering
+                <Plus className="h-4 w-4 mr-2" /> Log Income
               </Button>
               <Button variant="outline" onClick={() => { setEditingRecord(null); setIsLoggingExpense(true); }} className="h-12 px-6 rounded-xl border-2 font-black uppercase text-[10px] border-slate-200">
                 <TrendingDown className="h-4 w-4 mr-2" /> Record Expense
@@ -357,7 +368,7 @@ export default function TreasuryTransparency() {
         <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 relative overflow-hidden group">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 group-hover:scale-110 transition-transform"><ShieldCheck className="h-20 w-20 text-primary" /></div>
           <div className="space-y-2 relative z-10">
-            <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Net Balance</span>
+            <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Net Church Balance</span>
             <h3 className="text-3xl font-black text-white">{formatCurrency(balance)}</h3>
             <div className="flex items-center gap-1 text-[9px] font-bold text-primary">
               <CheckCircle2 className="h-3 w-3" /> Treasury Shield Active
@@ -367,14 +378,15 @@ export default function TreasuryTransparency() {
       </div>
 
       {/* FUND SEPARATION GRID */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 px-2">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 px-2">
         {[
-          { label: "Tithes", value: titheTotal, color: "text-amber-500", icon: Crown },
+          { label: "Church Tithes", value: churchTitheTotal, color: "text-amber-500", icon: Crown },
+          { label: "Pastor's Tithe", value: pastorTitheTotal, color: "text-purple-500", icon: User },
           { label: "Offerings", value: offeringTotal, color: "text-blue-500", icon: Banknote },
           { label: "Seeds", value: seedTotal, color: "text-emerald-500", icon: Zap },
-          { label: "Missions", value: missionsTotal, color: "text-purple-500", icon: Globe }
+          { label: "Missions", value: missionsTotal, color: "text-primary", icon: Globe }
         ].map((fund) => (
-          <Card key={fund.label} className="rounded-[1.8rem] border-none bg-white shadow-md p-5 flex flex-col gap-2">
+          <Card key={fund.label} className="rounded-[1.8rem] border-none bg-white shadow-md p-5 flex flex-col gap-2 group hover:scale-[1.05] transition-all">
             <div className="flex items-center justify-between">
               <fund.icon className={cn("h-4 w-4", fund.color)} />
               <span className="text-[8px] font-black uppercase text-slate-400 tracking-widest">{fund.label}</span>
@@ -386,9 +398,9 @@ export default function TreasuryTransparency() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8 px-2">
         <TabsList className="bg-slate-100 p-1.5 rounded-[1.5rem] h-16 w-full flex">
-          <TabsTrigger value="overview" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Charts</TabsTrigger>
+          <TabsTrigger value="overview" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Analytics</TabsTrigger>
           <TabsTrigger value="income" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Contributions</TabsTrigger>
-          <TabsTrigger value="expenses" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Expenses</TabsTrigger>
+          <TabsTrigger value="expenses" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Expenditures</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-10 animate-fade-in">
@@ -452,7 +464,7 @@ export default function TreasuryTransparency() {
           <div className="flex items-center justify-between px-2">
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
               <Banknote className="h-5 w-5 text-primary" />
-              Contribution Log
+              Contribution Archive
             </h3>
             <Badge className="bg-emerald-500 text-white border-none font-black text-[10px] uppercase px-4 py-1 rounded-full">Audited</Badge>
           </div>
@@ -462,7 +474,7 @@ export default function TreasuryTransparency() {
               <div className="text-center py-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
             ) : (!incomeLogs || incomeLogs.length === 0) ? (
               <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
-                <p className="text-[10px] font-black uppercase text-slate-400">Contribution Log Clear</p>
+                <p className="text-[10px] font-black uppercase text-slate-400">Contribution Archive Clear</p>
               </div>
             ) : incomeLogs.map((log) => (
               <Card key={log.id} className="rounded-2xl border-none shadow-sm bg-white p-6 hover:shadow-md transition-all">
@@ -470,15 +482,16 @@ export default function TreasuryTransparency() {
                   <div className="flex items-center gap-4 min-w-0 flex-1">
                     <div className={cn(
                       "h-12 w-12 rounded-xl flex items-center justify-center shrink-0",
+                      log.type === 'PASTOR_TITHE' ? 'bg-purple-50 text-purple-600' : 
                       log.isServiceTotal ? "bg-primary/10 text-primary" : "bg-emerald-50 text-emerald-600"
                     )}>
-                      {log.isServiceTotal ? <Globe className="h-6 w-6" /> : <ArrowUpRight className="h-6 w-6" />}
+                      {log.type === 'PASTOR_TITHE' ? <User className="h-6 w-6" /> : log.isServiceTotal ? <Globe className="h-6 w-6" /> : <ArrowUpRight className="h-6 w-6" />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <h4 className="font-black uppercase italic text-sm truncate">{log.userName || 'Anonymous'}</h4>
                         <Badge variant="ghost" className="text-[8px] font-black uppercase bg-slate-100 shrink-0">
-                          {log.type}
+                          {log.type?.replace('_', ' ')}
                         </Badge>
                       </div>
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
@@ -582,7 +595,7 @@ export default function TreasuryTransparency() {
             <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] mb-2">
               <Banknote className="h-4 w-4" /> Stewardship Log
             </div>
-            <DialogTitle className="text-3xl font-black uppercase italic">{editingRecord ? 'Correct' : 'Record'} Offering</DialogTitle>
+            <DialogTitle className="text-3xl font-black uppercase italic">{editingRecord ? 'Edit' : 'Record'} Contribution</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleLogIncome} className="space-y-6 pt-6">
             <div className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/10">
@@ -613,10 +626,7 @@ export default function TreasuryTransparency() {
                 <Select onValueChange={v => setIncomeForm({...incomeForm, type: v})} value={incomeForm.type}>
                   <SelectTrigger className="h-12 bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10">
-                    <SelectItem value="OFFERING">OFFERING</SelectItem>
-                    <SelectItem value="TITHE">TITHE</SelectItem>
-                    <SelectItem value="SEED">SEED</SelectItem>
-                    <SelectItem value="MISSIONS">MISSIONS</SelectItem>
+                    {INCOME_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -638,12 +648,12 @@ export default function TreasuryTransparency() {
               </div>
             )}
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Auditor Notes</Label>
-              <Textarea value={incomeForm.note} onChange={e => setIncomeForm({...incomeForm, note: e.target.value})} className="bg-white/5 border-white/10 min-h-[80px]" placeholder="Specific details..." />
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Treasurer Notes</Label>
+              <Textarea value={incomeForm.note} onChange={e => setIncomeForm({...incomeForm, note: e.target.value})} className="bg-white/5 border-white/10 min-h-[80px]" placeholder="Additional context..." />
             </div>
             <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
               {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2 text-primary" />}
-              {editingRecord ? 'Sync Changes' : 'Finalize Entry'}
+              {editingRecord ? 'Update Record' : 'Finalize Entry'}
             </Button>
           </form>
         </DialogContent>
@@ -678,7 +688,7 @@ export default function TreasuryTransparency() {
               <Textarea required value={expenseForm.description} onChange={e => setExpenseForm({...expenseForm, description: e.target.value})} className="rounded-xl min-h-[100px]" />
             </div>
             <Button type="submit" disabled={submitting} className="w-full h-14 bg-slate-900 text-white font-black uppercase rounded-full">
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : editingRecord ? 'Update Record' : 'Record Expenditure'}
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : editingRecord ? 'Sync Changes' : 'Record Expenditure'}
             </Button>
           </form>
         </DialogContent>
@@ -705,9 +715,9 @@ export default function TreasuryTransparency() {
         <div className="max-w-3xl space-y-8 relative z-10">
           <div className="space-y-4">
             <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Financial Integrity</Badge>
-            <h3 className="text-4xl font-black uppercase italic leading-[0.9] tracking-tighter">Radical Transparency</h3>
+            <h3 className="text-4xl font-black uppercase italic leading-[0.9] tracking-tighter">Transparency Protocol</h3>
             <p className="text-white/70 text-lg font-medium leading-relaxed italic">
-              "We believe that true stewardship requires radical transparency. This portal serves as our public accountability report, ensuring every kwacha is used strategically for the expansion of the Kingdom."
+              "True stewardship requires radical transparency. This portal serves as our public accountability report, ensuring every kwacha is used strategically for the expansion of the Kingdom."
             </p>
           </div>
         </div>
