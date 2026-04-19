@@ -11,8 +11,7 @@ import {
   DropdownMenuContent, 
   DropdownMenuItem, 
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuLabel
+  DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
@@ -24,31 +23,22 @@ import {
   CheckCircle2, 
   Signal,
   UserPlus,
-  Droplets,
   Zap,
-  BookOpen,
-  Heart,
-  Send,
   Edit3,
   Users,
-  Activity,
-  AlertCircle,
   Calendar,
   Swords,
   Globe,
   Phone,
   MessageCircle,
-  Wallet,
-  Banknote,
-  TrendingUp,
-  Plus,
-  KeyRound,
-  Crown,
-  Star
+  Star,
+  Clock,
+  Heart,
+  UserCheck,
+  ClipboardList
 } from "lucide-react";
-import { useUser, useFirestore, useCollection, useDoc, useAuth } from "@/firebase";
-import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
-import { sendPasswordResetEmail } from "firebase/auth";
+import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, orderBy } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import {
@@ -62,10 +52,9 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { 
@@ -76,22 +65,9 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
-const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
-
-const checkIsAdmin = (email?: string | null, phone?: string | null) => {
-  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
-  if (phone) {
-    const cleaned = phone.replace(/\D/g, "");
-    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
-  }
-  return false;
-};
 
 const TRIBES = ["Eagles", "Lions", "Authorities", "All Tribes"];
 const ROLES = [
@@ -102,12 +78,6 @@ const ROLES = [
   { id: "High Command", label: "High Command" }
 ];
 
-const CURRENCIES = [
-  { code: "ZMW", symbol: "K", label: "Zambian Kwacha" },
-  { code: "USD", symbol: "$", label: "US Dollar" },
-  { code: "GBP", symbol: "£", label: "British Pound" },
-];
-
 type ServiceType = "SUNDAY_GATHERING" | "WEDNESDAY_IMPARTATION" | "FRIDAY_WARFARE";
 
 const MANDATE_SERVICES: { id: ServiceType; label: string; icon: any; day: number }[] = [
@@ -116,109 +86,106 @@ const MANDATE_SERVICES: { id: ServiceType; label: string; icon: any; day: number
   { id: "FRIDAY_WARFARE", label: "Friday Warfare", icon: Swords, day: 5 }
 ];
 
+const formatSignalDate = (date: any) => {
+  if (!date) return "N/A";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Recently";
+    return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  } catch (e) {
+    return "Recently";
+  }
+};
+
 export default function ChurchRegisterTerminal() {
-  const { user: currentUser, isUserLoading } = useUser();
-  const auth = useAuth();
+  const { user: currentUser } = useUser();
   const firestore = useFirestore();
-  const router = useRouter();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
-  const [isEnrolling, setIsEnrolling] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [isViewingDossier, setIsViewingDossier] = useState(false);
+  const [activeTab, setActiveTab] = useState("members");
   const [selectedMember, setSelectedMember] = useState<any>(null);
-  const [enrollmentLoading, setEnrollmentLoading] = useState(false);
-  const [activeView, setActiveTab] = useState("members");
+  const [isFollowingUp, setIsFollowingUp] = useState(false);
+  const [isEnrolling, setIsEnrolling] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   
-  const [nowDate, setNowDate] = useState<Date | null>(null);
-  useEffect(() => {
-    setNowDate(new Date());
-  }, []);
+  const [followupForm, setFollowupForm] = useState({
+    type: "PHONE_CALL",
+    summary: "",
+    status: "CONTACTED"
+  });
 
-  const [isLoggingGiving, setIsLoggingGiving] = useState(false);
-  const [targetCitizen, setTargetCitizen] = useState<any>(null);
-  const [givingForm, setGivingForm] = useState({
-    amount: "",
-    type: "TITHE" as "TITHE" | "SEED" | "OFFERING" | "MEMBERSHIP",
-    currency: "ZMW"
+  const [enrollForm, setEnrollForm] = useState({
+    fullName: "",
+    email: "",
+    phoneNumber: "",
+    tribe: "All Tribes",
+    roleId: "Member",
+    gender: "male"
   });
 
   const [selectedService, setSelectedService] = useState<ServiceType>("SUNDAY_GATHERING");
-  const getMostRecentDate = (dayOfWeek: number) => {
-    const d = new Date();
-    const day = d.getDay();
-    const diff = (day < dayOfWeek) ? (7 - dayOfWeek + day) : (day - dayOfWeek);
-    d.setDate(d.getDate() - diff);
-    return d.toISOString().split('T')[0];
-  };
+  const [mandateDate, setMandateDate] = useState<string>(new Date().toISOString().split('T')[0]);
 
-  const [mandateDate, setMandateDate] = useState<string>("");
-  useEffect(() => {
-    const service = MANDATE_SERVICES.find(s => s.id === selectedService);
-    if (service) setMandateDate(getMostRecentDate(service.day));
-  }, [selectedService]);
-
-  const attendanceId = mandateDate ? `${mandateDate}_${selectedService}` : "";
-
-  const [memberForm, setMemberForm] = useState({
-    fullName: "", email: "", phoneNumber: "", tribe: "All Tribes", roleId: "Member",
-    gender: "Male", city: "", country: "Zambia", spiritualInfo: "",
-    isNewCreation: true, waterBaptized: false, spiritBaptized: false, completedCourses: []
-  });
-
-  const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
+  const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
   const transactionsQuery = useMemoFirebase(() => query(collection(firestore, "transactions")), [firestore]);
   const { data: allTransactions } = useCollection(transactionsQuery);
 
-  const globalAttendanceRef = useMemoFirebase(() => 
-    attendanceId ? doc(firestore, "global_attendance", attendanceId) : null,
-    [firestore, attendanceId]
-  );
+  const followupsQuery = useMemoFirebase(() => query(collection(firestore, "followup_logs"), orderBy("createdAt", "desc")), [firestore]);
+  const { data: followups } = useCollection(followupsQuery);
+
+  const attendanceId = `${mandateDate}_${selectedService}`;
+  const globalAttendanceRef = useMemoFirebase(() => doc(firestore, "global_attendance", attendanceId), [firestore, attendanceId]);
   const { data: attendance } = useDoc(globalAttendanceRef);
 
-  const isAdmin = true; // High-level admin view
-
-  const calculateGiving = (userId: string) => {
-    if (!nowDate) return { weekly: 0, monthly: 0, annual: 0, isMembershipPaid: false };
-    const userTx = (allTransactions || []).filter(tx => tx.userId === userId && tx.status === "VERIFIED");
-    const sum = (txs: any[]) => txs.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
-
-    const startOfMonth = new Date(nowDate.getFullYear(), nowDate.getMonth(), 1);
-    const getParsedDate = (tx: any) => tx.createdAt?.toDate ? tx.createdAt.toDate() : (tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt));
-
-    const isMembershipPaid = userTx.some(tx => {
-      const d = getParsedDate(tx);
-      return tx.type === "MEMBERSHIP" && d >= startOfMonth;
-    });
-
-    return { isMembershipPaid };
-  };
-
-  const handleLogGiving = async (e: React.FormEvent) => {
+  const handleLogFollowup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!targetCitizen || !givingForm.amount) return;
+    if (!selectedMember || !currentUser) return;
+    setSubmitting(true);
     try {
-      await addDoc(collection(firestore, "transactions"), {
-        userId: targetCitizen.id,
-        userName: targetCitizen.fullName,
-        amount: parseFloat(givingForm.amount),
-        currency: givingForm.currency,
-        currencySymbol: "K",
-        type: givingForm.type,
-        status: "VERIFIED",
+      await addDoc(collection(firestore, "followup_logs"), {
+        userId: selectedMember.id,
+        userName: selectedMember.fullName,
+        adminId: currentUser.uid,
+        adminName: currentUser.displayName || "Admin",
+        type: followupForm.type,
+        summary: followupForm.summary,
+        status: followupForm.status,
         createdAt: serverTimestamp()
       });
-      toast({ title: "Treasury Sync Active" });
-      setIsLoggingGiving(false);
+      toast({ title: "Follow-up Signal Logged" });
+      setIsFollowingUp(false);
+      setFollowupForm({ type: "PHONE_CALL", summary: "", status: "CONTACTED" });
     } catch (e) {
-      toast({ variant: "destructive", title: "Error" });
+      toast({ variant: "destructive", title: "Sync Failure" });
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const toggleGlobalAttendance = async (memberId: string) => {
-    if (!globalAttendanceRef) return;
+  const handleEnrollMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const newId = doc(collection(firestore, "profiles")).id;
+      await setDoc(doc(firestore, "profiles", newId), {
+        ...enrollForm,
+        id: newId,
+        status: "Active",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      toast({ title: "Member Enrolled" });
+      setIsEnrolling(false);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Enrollment Failed" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const togglePresence = async (memberId: string) => {
     const currentPresent = attendance?.presentUserIds || [];
     const isPresent = currentPresent.includes(memberId);
     const newPresent = isPresent ? currentPresent.filter((id: string) => id !== memberId) : [...currentPresent, memberId];
@@ -230,15 +197,24 @@ export default function ChurchRegisterTerminal() {
         presentUserIds: newPresent,
         updatedAt: serverTimestamp()
       }, { merge: true });
-      toast({ title: isPresent ? "Presence Rescinded" : "Presence Logged" });
     } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failure" });
+      toast({ variant: "destructive", title: "Attendance Sync Failed" });
     }
+  };
+
+  const calculateMembership = (userId: string) => {
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const userTx = (allTransactions || []).filter(tx => {
+      const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : new Date(tx.createdAt);
+      return tx.userId === userId && tx.type === "MEMBERSHIP" && d >= startOfMonth;
+    });
+    return userTx.length > 0;
   };
 
   const filteredUsers = (profiles || []).filter(p => 
     p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.tribe?.toLowerCase().includes(searchTerm.toLowerCase())
+    p.email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -247,113 +223,299 @@ export default function ChurchRegisterTerminal() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
-              <Shield className="h-5 w-5" />
+              <UserCheck className="h-5 w-5" />
               Member Registry
             </div>
-            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Church Register</h2>
+            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Personnel Hub</h2>
           </div>
-          <Button onClick={() => setIsEnrolling(true)} className="h-14 px-8 rounded-2xl bg-primary text-white font-black uppercase text-[10px] shadow-2xl">
-            <UserPlus className="h-4 w-4 mr-2" /> Enroll Member
+          <Button onClick={() => setIsEnrolling(true)} className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
+            <UserPlus className="h-4 w-4 mr-2 text-primary" /> Enroll Personnel
           </Button>
         </div>
 
-        <Tabs value={activeView} onValueChange={setActiveTab} className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex overflow-x-auto scrollbar-hide">
             <TabsTrigger value="members" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Personnel</TabsTrigger>
             <TabsTrigger value="attendance" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Attendance</TabsTrigger>
-            <TabsTrigger value="treasury" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Membership Tracking</TabsTrigger>
+            <TabsTrigger value="followups" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Follow-up</TabsTrigger>
           </TabsList>
-        </Tabs>
 
-        <div className="relative group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input 
-            placeholder="Scan registry..." 
-            className="pl-10 h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
+          <TabsContent value="members" className="mt-8 space-y-6">
+            <div className="relative group">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input 
+                placeholder="Scan registry..." 
+                className="pl-10 h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+
+            <div className="bg-white rounded-[2.5rem] shadow-xl overflow-hidden border border-slate-100">
+              <Table>
+                <TableHeader className="bg-slate-50/50">
+                  <TableRow className="border-slate-100">
+                    <TableHead className="text-[10px] font-black uppercase tracking-widest py-6 pl-8">Member Identity</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-widest">Membership</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-widest">Follow-up</TableHead>
+                    <TableHead className="text-right text-[10px] font-black uppercase tracking-widest pr-8">Protocol</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {profilesLoading ? (
+                    <TableRow><TableCell colSpan={4} className="h-64 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
+                  ) : filteredUsers.length === 0 ? (
+                    <TableRow><TableCell colSpan={4} className="h-64 text-center text-slate-400 uppercase font-black text-[10px]">No personnel matching signal</TableCell></TableRow>
+                  ) : filteredUsers.map((profile) => {
+                    const isPaid = calculateMembership(profile.id);
+                    const lastFollowup = (followups || []).find(f => f.userId === profile.id);
+                    
+                    return (
+                      <TableRow key={profile.id} className="hover:bg-slate-50 transition-colors border-slate-50">
+                        <TableCell className="py-5 pl-8">
+                          <div className="flex items-center gap-4">
+                            <Avatar className="h-12 w-12 rounded-xl ring-2 ring-primary/5 shadow-sm">
+                              <AvatarImage src={profile.photoURL} />
+                              <AvatarFallback className="bg-primary text-white font-black">{profile.fullName?.[0]}</AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-col">
+                              <span className="font-black uppercase italic text-sm text-slate-900">{profile.fullName}</span>
+                              <span className="text-[8px] font-bold text-slate-400 uppercase">{profile.tribe} Sector • {profile.roleId}</span>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={cn("text-[7px] font-black uppercase border-none", isPaid ? "bg-emerald-500 text-white" : "bg-red-500/10 text-red-500")}>
+                            {isPaid ? "Covenant Met" : "Pending"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-col gap-1">
+                            <span className="text-[9px] font-bold text-slate-500 uppercase">{lastFollowup ? formatSignalDate(lastFollowup.createdAt) : "No record"}</span>
+                            {lastFollowup && <Badge variant="outline" className="text-[6px] font-black uppercase w-fit">{lastFollowup.type.replace('_', ' ')}</Badge>}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right pr-8">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100"><MoreHorizontal className="h-5 w-5 text-slate-400" /></Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-2xl">
+                              <DropdownMenuItem className="gap-3 text-xs font-bold uppercase cursor-pointer" onClick={() => { setSelectedMember(profile); setIsFollowingUp(true); }}>
+                                <Heart className="h-4 w-4 text-red-500" /> Start Follow-up
+                              </DropdownMenuItem>
+                              <DropdownMenuItem className="gap-3 text-xs font-bold uppercase cursor-pointer">
+                                <Edit3 className="h-4 w-4 text-primary" /> Edit Dossier
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator className="bg-slate-100" />
+                              <DropdownMenuItem className="gap-3 text-xs font-bold uppercase text-red-500 cursor-pointer" onClick={() => deleteDoc(doc(firestore, "profiles", profile.id))}>
+                                <Trash2 className="h-4 w-4" /> Terminate Link
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="attendance" className="mt-8 space-y-8 animate-fade-in">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-2">
+              <div className="space-y-4">
+                <Label className="text-[10px] font-black uppercase text-slate-500">Service Alignment</Label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {MANDATE_SERVICES.map(s => (
+                    <Button 
+                      key={s.id} 
+                      onClick={() => setSelectedService(s.id)}
+                      variant={selectedService === s.id ? 'default' : 'outline'}
+                      className={cn("h-12 rounded-xl text-[8px] font-black uppercase", selectedService === s.id ? 'bg-primary text-white' : 'border-slate-200 text-slate-400')}
+                    >
+                      <s.icon className="h-3 w-3 mr-2" /> {s.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-4">
+                <Label className="text-[10px] font-black uppercase text-slate-500">Mandate Date</Label>
+                <Input type="date" value={mandateDate} onChange={e => setMandateDate(e.target.value)} className="h-12 rounded-xl" />
+              </div>
+            </div>
+
+            <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden">
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader className="bg-slate-50/50">
+                    <TableRow>
+                      <TableHead className="text-[10px] font-black uppercase py-6 pl-8">Member Identity</TableHead>
+                      <TableHead className="text-right text-[10px] font-black uppercase pr-8">Presence Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredUsers.map(p => {
+                      const isPresent = attendance?.presentUserIds?.includes(p.id);
+                      return (
+                        <TableRow key={p.id} className="border-slate-50">
+                          <TableCell className="py-5 pl-8">
+                            <div className="flex items-center gap-4">
+                              <Avatar className="h-10 w-10"><AvatarFallback>{p.fullName?.[0]}</AvatarFallback></Avatar>
+                              <span className="font-black uppercase italic text-xs">{p.fullName}</span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right pr-8">
+                            <Button 
+                              onClick={() => togglePresence(p.id)}
+                              className={cn("h-10 px-6 rounded-xl font-black uppercase text-[9px] shadow-sm", isPresent ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400')}
+                            >
+                              {isPresent ? <CheckCircle2 className="h-3.5 w-3.5 mr-2" /> : null}
+                              {isPresent ? "Present" : "Mark Present"}
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="followups" className="mt-8 space-y-6 animate-fade-in">
+            <div className="flex items-center justify-between px-2">
+              <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
+                <ClipboardList className="h-5 w-5 text-primary" />
+                Global Follow-up Log
+              </h3>
+              <Badge className="bg-primary/10 text-primary border-none font-black text-[9px] uppercase px-4 py-1">Care Tracking</Badge>
+            </div>
+
+            <div className="grid gap-4">
+              {(!followups || followups.length === 0) ? (
+                <div className="text-center py-20 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
+                  <p className="text-[10px] font-black uppercase text-slate-400">Follow-up history clear</p>
+                </div>
+              ) : followups.map((log) => (
+                <Card key={log.id} className="rounded-3xl border-none shadow-md bg-white p-6 group hover:shadow-lg transition-all">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div className="flex items-center gap-4">
+                      <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+                        {log.type === 'PHONE_CALL' ? <Phone className="h-6 w-6" /> : log.type === 'HOME_VISIT' ? <Globe className="h-6 w-6" /> : <Heart className="h-6 w-6" />}
+                      </div>
+                      <div>
+                        <h4 className="font-black uppercase italic text-sm text-slate-900">Member: {log.userName}</h4>
+                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Managed by {log.adminName} • {formatSignalDate(log.createdAt)}</p>
+                      </div>
+                    </div>
+                    <Badge className={cn("text-[8px] font-black uppercase", log.status === 'CONTACTED' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white')}>
+                      {log.status}
+                    </Badge>
+                  </div>
+                  <div className="mt-4 p-5 rounded-2xl bg-slate-50 border border-slate-100 italic text-xs text-slate-600 leading-relaxed font-medium">
+                    "{log.summary}"
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
       </header>
 
-      <div className="bg-[#0b0e14] text-white rounded-[2.5rem] shadow-2xl overflow-hidden mx-2">
-        <div className="overflow-x-auto w-full">
-          <Table>
-            <TableHeader className="bg-white/5">
-              <TableRow className="hover:bg-transparent border-white/5">
-                <TableHead className="min-w-[200px] text-[10px] font-black uppercase tracking-widest text-slate-500 py-6 pl-8">Member Identity</TableHead>
-                <TableHead className="min-w-[120px] text-[10px] font-black uppercase tracking-widest text-slate-500">Maturity</TableHead>
-                <TableHead className="min-w-[100px] text-[10px] font-black uppercase tracking-widest text-slate-500 text-center">Membership</TableHead>
-                <TableHead className="min-w-[100px] text-[10px] font-black uppercase tracking-widest text-slate-500">Signal</TableHead>
-                <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-500 pr-8">Protocol</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredUsers.length === 0 ? (
-                <TableRow className="border-none"><TableCell colSpan={5} className="h-64 text-center text-[10px] font-black uppercase text-slate-600">No personnel detected.</TableCell></TableRow>
-              ) : (
-                filteredUsers.map((profile) => {
-                  const giving = calculateGiving(profile.id);
-                  const isPresent = attendance?.presentUserIds?.includes(profile.id);
-                  return (
-                    <TableRow key={profile.id} className="hover:bg-white/[0.02] transition-colors border-white/5">
-                      <TableCell className="py-5 pl-8">
-                        <div className="flex items-center gap-4">
-                          <Avatar className="h-12 w-12 ring-2 ring-primary/20"><AvatarImage src={profile.photoURL} /><AvatarFallback>{profile.fullName?.[0]}</AvatarFallback></Avatar>
-                          <div className="flex flex-col">
-                            <span className="font-black uppercase italic text-sm">{profile.fullName}</span>
-                            <span className="text-[8px] font-bold text-slate-500 uppercase">{profile.tribe} Tribe • {profile.roleId}</span>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1.5">
-                          {profile.waterBaptized && <Badge className="bg-emerald-600 text-white text-[7px] font-black uppercase">Water</Badge>}
-                          {profile.spiritBaptized && <Badge className="bg-amber-600 text-white text-[7px] font-black uppercase">Spirit</Badge>}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Badge className={cn("text-[7px] font-black", giving.isMembershipPaid ? "bg-emerald-600 text-white" : "bg-red-600/20 text-red-500")}>
-                          {giving.isMembershipPaid ? <Star className="h-2 w-2 mr-1 inline fill-current" /> : <AlertCircle className="h-2 w-2 mr-1 inline" />}
-                          {giving.isMembershipPaid ? "COVENANT MET" : "PENDING"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={isPresent ? "bg-emerald-600 text-white text-[7px] font-black" : "bg-red-600 text-white text-[7px] font-black"}>
-                          {isPresent ? "PRESENT" : "ABSENT"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right pr-8">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5"><MoreHorizontal className="h-5 w-5 text-slate-500" /></Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-64 bg-[#0b0e14] text-white border-white/10 rounded-2xl">
-                            <DropdownMenuItem className="gap-3 text-xs font-bold uppercase"><Edit3 className="h-4 w-4 text-primary" /> Edit Dossier</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => { setTargetCitizen(profile); setIsLoggingGiving(true); }} className="gap-3 text-xs font-bold uppercase"><Star className="h-4 w-4 text-amber-500" /> Log Membership</DropdownMenuItem>
-                            <DropdownMenuSeparator className="bg-white/5" />
-                            <DropdownMenuItem className="text-red-500 gap-3 text-xs font-bold uppercase"><Trash2 className="h-4 w-4" /> Terminate Link</DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
-
-      <Dialog open={isLoggingGiving} onOpenChange={setIsLoggingGiving}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10">
+      {/* FOLLOW-UP DIALOG */}
+      <Dialog open={isFollowingUp} onOpenChange={setIsFollowingUp}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-3xl font-black uppercase italic">Membership Tracking</DialogTitle>
-            <DialogDescription className="text-slate-400">Recording citizenship fulfillment for {targetCitizen?.fullName}.</DialogDescription>
+            <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] mb-2">
+              <Heart className="h-4 w-4" /> Care Protocol
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic">Follow-up Signal</DialogTitle>
+            <DialogDescription className="text-slate-400">Record outreach details for {selectedMember?.fullName}.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleLogGiving} className="space-y-6 pt-6">
-            <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Amount (ZMW)</Label><Input type="number" required value={givingForm.amount} onChange={e => setGivingForm({...givingForm, amount: e.target.value})} className="h-14 bg-white/5 border-white/10 text-white" /></div>
-            <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Authorize Entry</Button>
+          <form onSubmit={handleLogFollowup} className="space-y-6 pt-6">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase text-slate-500">Contact Type</Label>
+                <Select value={followupForm.type} onValueChange={v => setFollowupForm({...followupForm, type: v})}>
+                  <SelectTrigger className="h-12 bg-white/5 border-white/10 rounded-xl"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white">
+                    <SelectItem value="PHONE_CALL">PHONE CALL</SelectItem>
+                    <SelectItem value="HOME_VISIT">HOME VISIT</SelectItem>
+                    <SelectItem value="PRAYER">PRAYER SESSION</SelectItem>
+                    <SelectItem value="OFFICE_MEETING">OFFICE MEETING</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase text-slate-500">Signal Status</Label>
+                <Select value={followupForm.status} onValueChange={v => setFollowupForm({...followupForm, status: v})}>
+                  <SelectTrigger className="h-12 bg-white/5 border-white/10 rounded-xl"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white">
+                    <SelectItem value="CONTACTED">CONTACTED</SelectItem>
+                    <SelectItem value="UNREACHABLE">UNREACHABLE</SelectItem>
+                    <SelectItem value="FOLLOW_UP_REQUIRED">FURTHER SYNC NEEDED</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Summary</Label>
+              <Textarea 
+                required 
+                className="bg-white/5 border-white/10 min-h-[120px] rounded-2xl text-sm p-4" 
+                placeholder="Details of the conversation or visit..."
+                value={followupForm.summary}
+                onChange={e => setFollowupForm({...followupForm, summary: e.target.value})}
+              />
+            </div>
+            <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Signal className="h-4 w-4 mr-2 text-primary" />}
+              Dispatch Follow-up Log
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* ENROLLMENT DIALOG */}
+      <Dialog open={isEnrolling} onOpenChange={setIsEnrolling}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black uppercase italic">Manual Enrollment</DialogTitle>
+            <DialogDescription className="text-slate-400">Establish new member coordinates in the registry.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEnrollMember} className="space-y-6 pt-4">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500">Full Name</Label>
+              <Input required className="bg-white/5 border-white/10 rounded-xl h-12" value={enrollForm.fullName} onChange={e => setEnrollForm({...enrollForm, fullName: e.target.value})} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase text-slate-500">Tribe Alignment</Label>
+                <Select value={enrollForm.tribe} onValueChange={v => setEnrollForm({...enrollForm, tribe: v})}>
+                  <SelectTrigger className="h-12 bg-white/5 border-white/10 rounded-xl"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white">
+                    {TRIBES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase text-slate-500">Grid Role</Label>
+                <Select value={enrollForm.roleId} onValueChange={v => setEnrollForm({...enrollForm, roleId: v})}>
+                  <SelectTrigger className="h-12 bg-white/5 border-white/10 rounded-xl"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white">
+                    {ROLES.map(r => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500">Phone Signal</Label>
+              <Input className="bg-white/5 border-white/10 rounded-xl h-12" value={enrollForm.phoneNumber} onChange={e => setEnrollForm({...enrollForm, phoneNumber: e.target.value})} />
+            </div>
+            <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Authorize Enrollment"}
+            </Button>
           </form>
         </DialogContent>
       </Dialog>

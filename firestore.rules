@@ -7,9 +7,11 @@ service cloud.firestore {
     }
 
     match /profiles/{userId} { allow read, write: if true; }
+    match /followup_logs/{id} { allow read, write: if true; }
     match /visitor_applications/{id} { allow read, write: if true; }
     match /hubs/{hubId} { allow read, write: if true; }
     match /transactions/{txId} { allow read, write: if true; }
+    match /expenditures/{id} { allow read, write: if true; }
     match /conversations/{convoId} { allow read, write: if true; }
     match /posts/{postId} { allow read, write: if true; }
     match /prayer_requests/{reqId} { allow read, write: if true; }
@@ -21,5 +23,6 @@ service cloud.firestore {
     match /program_alignments/{id} { allow read, write: if true; }
     match /calendar_events/{id} { allow read, write: if true; }
     match /accountability_logs/{id} { allow read, write: if true; }
+    match /global_attendance/{id} { allow read, write: if true; }
   }
 }

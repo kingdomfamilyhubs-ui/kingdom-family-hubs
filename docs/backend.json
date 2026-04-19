@@ -32,20 +32,19 @@
       },
       "required": ["id", "fullName", "roleId", "status", "createdAt", "updatedAt"]
     },
-    "VisitorApplication": {
-      "title": "VisitorApplication",
-      "description": "A visitor's request to enter the GIFGC grid.",
+    "FollowupRecord": {
+      "title": "FollowupRecord",
+      "description": "A log of administrative follow-up with a church member.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
         "userId": { "type": "string" },
-        "fullName": { "type": "string" },
-        "email": { "type": "string" },
-        "type": { "type": "string", "enum": ["LOCAL", "INTERNATIONAL"] },
-        "status": { "type": "string", "enum": ["PENDING", "TRAINING", "CERTIFIED", "DENIED"] },
-        "trainingProgress": { "type": "number" },
-        "visitDate": { "type": "string" },
-        "visitDay": { "type": "string" },
+        "userName": { "type": "string" },
+        "adminId": { "type": "string" },
+        "adminName": { "type": "string" },
+        "type": { "type": "string", "enum": ["PHONE_CALL", "HOME_VISIT", "PRAYER", "OFFICE_MEETING"] },
+        "summary": { "type": "string" },
+        "status": { "type": "string", "enum": ["CONTACTED", "UNREACHABLE", "FOLLOW_UP_REQUIRED"] },
         "createdAt": { "type": "string", "format": "date-time" }
       }
     },
@@ -70,34 +69,6 @@
         "creatorId": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
-    },
-    "AttendanceRecord": {
-      "title": "AttendanceRecord",
-      "description": "A daily log of citizens present at a gathering.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "gatheringType": { "type": "string", "enum": ["GLOBAL", "HUB"] },
-        "hubId": { "type": "string" },
-        "date": { "type": "string" },
-        "presentUserIds": { "type": "array", "items": { "type": "string" } },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "PrayerRequest": {
-      "title": "PrayerRequest",
-      "description": "A strategic prayer objective or victory report shared with the network.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "author": { "type": "string" },
-        "type": { "type": "string", "enum": ["STRATEGIC", "VICTORY"] },
-        "title": { "type": "string" },
-        "content": { "type": "string" },
-        "intercessors": { "type": "array", "items": { "type": "string" } },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
     }
   },
   "auth": {
@@ -105,17 +76,8 @@
   },
   "firestore": {
     "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Global Citizen identification dossier." },
-    "/visitor_applications/{appId}": { "schema": { "$ref": "#/entities/VisitorApplication" }, "description": "Visitor entry logs and training tracking." },
+    "/followup_logs/{logId}": { "schema": { "$ref": "#/entities/FollowupRecord" }, "description": "Record of member outreach and care." },
     "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Global Hub Sector registry." },
-    "/global_attendance/{date}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Global church service register." },
-    "/prayer_requests/{requestId}": { "schema": { "$ref": "#/entities/PrayerRequest" }, "description": "War Room intercession objectives." },
-    "/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Kingdom Treasury records." },
-    "/mentorship_programs/{programId}": { "schema": { "$ref": "#/entities/MentorshipProgram" }, "description": "Five-Fold training tracks." },
-    "/mentorship_applications/{appId}": { "schema": { "$ref": "#/entities/MentorshipApplication" }, "description": "Mantle alignment requests." },
-    "/church_programs/{programId}": { "schema": { "$ref": "#/entities/ChurchProgram" }, "description": "Global church initiatives." },
-    "/program_alignments/{alignmentId}": { "schema": { "$ref": "#/entities/ProgramAlignment" }, "description": "Citizen initiative alignments." },
-    "/calendar_events/{eventId}": { "schema": { "$ref": "#/entities/CalendarEvent" }, "description": "Global church schedule events." },
-    "/accountability_logs/{logId}": { "schema": { "$ref": "#/entities/AccountabilityLog" }, "description": "Leadership oversight records." },
-    "/support_signals/{signalId}": { "schema": { "$ref": "#/entities/SupportSignal" }, "description": "Citizen assistance requests." }
+    "/global_attendance/{date}": { "schema": { "type": "object" }, "description": "Global church service register." }
   }
 }
