@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -30,7 +29,10 @@ import {
   BookOpen,
   PieChart,
   Shield,
-  MapPin
+  MapPin,
+  FileText,
+  Scale,
+  Sitemap
 } from "lucide-react";
 
 import {
@@ -146,7 +148,7 @@ export function DashboardSidebar() {
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
-    <Sidebar className="border-r border-white/5 bg-[#062411] text-white">
+    <Sidebar className="border-r border-white/5 bg-[#0f172a] text-white">
       <SidebarHeader className="h-24 flex items-center px-6 border-b border-white/5">
         <Link href="/dashboard" className="flex items-center gap-4 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
           <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-xl shadow-primary/20">
@@ -221,7 +223,7 @@ export function DashboardSidebar() {
               <AvatarImage src={profilePhoto} className="object-cover" />
               <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
             </Avatar>
-            <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 bg-emerald-500 rounded-full border-2 border-[#062411]" />
+            <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 bg-emerald-500 rounded-full border-2 border-[#0f172a]" />
           </div>
           <div className="flex flex-col min-w-0 flex-1">
             <span className="text-sm font-black text-white truncate uppercase italic tracking-tight leading-none">{displayName.split(' ')[0]}</span>

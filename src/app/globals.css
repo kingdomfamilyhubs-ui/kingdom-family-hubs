@@ -4,34 +4,34 @@
 
 @layer base {
   :root {
-    --background: 135 33% 94%; /* #EBF5EE - Soft Welcome Green */
-    --foreground: 135 50% 5%;
+    --background: 210 40% 98%; /* Light Professional Grey-Blue */
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 135 50% 10%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 135 50% 10%;
-    --primary: 135 56% 27%; /* #1E6C31 - Deep Growth Green */
+    --popover-foreground: 222 47% 11%;
+    --primary: 221 83% 53%; /* Royal Blue */
     --primary-foreground: 0 0% 100%;
-    --secondary: 135 33% 90%;
-    --secondary-foreground: 135 56% 20%;
-    --muted: 135 10% 90%;
-    --muted-foreground: 135 15% 45%;
-    --accent: 89 91% 56%; /* #91F52A - Vibrant Energy Green */
-    --accent-foreground: 135 56% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 135 20% 85%;
-    --input: 135 20% 85%;
-    --ring: 135 56% 27%;
-    --radius: 1rem; /* 16px Base Radius */
-    --sidebar-background: 135 56% 5%;
-    --sidebar-foreground: 135 33% 94%;
-    --sidebar-primary: 135 56% 27%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 48 96% 53%; /* Kingdom Gold */
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 221 83% 53%;
+    --radius: 1rem;
+    --sidebar-background: 222 47% 11%; /* Navy Command */
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 221 83% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 135 56% 15%;
-    --sidebar-accent-foreground: 135 33% 94%;
-    --sidebar-border: 135 56% 15%;
-    --sidebar-ring: 135 56% 27%;
+    --sidebar-accent: 217 33% 17%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217 33% 17%;
+    --sidebar-ring: 221 83% 53%;
   }
 }
 
@@ -40,7 +40,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#f8fafc] text-foreground font-body antialiased;
+    @apply bg-background text-foreground font-body antialiased;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline font-black tracking-tighter uppercase italic leading-[0.9];
@@ -68,12 +68,6 @@
   scrollbar-width: none;
 }
 
-/* Fix for small mobile card padding/alignment */
-.card-content-align {
-  @apply px-8 py-6 md:px-10 md:py-8;
-}
-
-/* Ensure long text doesn't break ID card layout */
 .id-text-wrap {
   word-wrap: break-word;
   overflow-wrap: break-word;
