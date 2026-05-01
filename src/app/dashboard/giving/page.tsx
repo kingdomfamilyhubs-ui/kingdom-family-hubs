@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -149,32 +148,35 @@ export default function StewardshipPage() {
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20 overflow-x-hidden">
-      <header className="space-y-4 px-2">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[10px]">
+      <header className="space-y-4 px-2 text-center md:text-left">
+        <div className="flex items-center justify-center md:justify-start gap-2 text-accent font-black uppercase tracking-widest text-[10px]">
           <Wallet className="h-4 w-4" />
           Financial Command
         </div>
-        <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900 truncate">The Treasury</h2>
+        <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-primary truncate">The Treasury</h2>
         <p className="text-muted-foreground text-sm font-medium max-w-2xl leading-relaxed">Manage your Kingdom covenant through membership, tithes and strategic resource allocation.</p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
         <div className="lg:col-span-5 space-y-8">
-          {/* CITIZENSHIP MEMBERSHIP CARD */}
-          <Card className="relative border-none bg-gradient-to-br from-[#0b0e14] via-[#1a202c] to-[#0b0e14] text-white overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[350px] flex flex-col justify-between p-8 md:p-10 border border-white/5 group">
+          {/* GOLD CITIZENSHIP MEMBERSHIP CARD */}
+          <Card className="relative border-none bg-gradient-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#000] text-white overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[350px] flex flex-col justify-between p-8 md:p-10 border-2 border-accent/20 group">
+            {/* Metallic Overlay */}
+            <div className="absolute inset-0 bg-gold-gradient opacity-[0.03] pointer-events-none group-hover:opacity-[0.05] transition-opacity" />
+            
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
-              <Crown className="h-80 w-80" />
+              <Crown className="h-80 w-80 text-accent" />
             </div>
 
             <div className="flex justify-between items-start relative z-10 gap-4">
               <div className="space-y-4 shrink-0">
-                <div className="w-12 h-9 bg-gradient-to-br from-amber-200 via-amber-500 to-amber-600 rounded-md relative overflow-hidden shadow-inner ring-1 ring-white/20">
+                <div className="w-12 h-9 bg-gold-gradient rounded-md relative overflow-hidden shadow-inner ring-1 ring-white/20">
                   <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-0.5 opacity-30">
                     {[...Array(9)].map((_, i) => <div key={i} className="border border-black/20" />)}
                   </div>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="text-[7px] font-black text-primary uppercase tracking-[0.2em]">Covenant Pass</span>
+                  <span className="text-[7px] font-black text-accent uppercase tracking-[0.2em]">Covenant Pass</span>
                   <div className="flex items-center gap-1.5">
                     <div className={cn("h-2 w-2 rounded-full", isMembershipActive ? "bg-emerald-500 animate-pulse" : "bg-red-500")} />
                     <span className="text-[9px] font-bold uppercase">{isMembershipActive ? "ACTIVE" : "PENDING"}</span>
@@ -183,9 +185,9 @@ export default function StewardshipPage() {
               </div>
               <div className="text-right min-w-0 flex-1">
                 <div className="flex items-center gap-2 justify-end">
-                  <span className="text-[10px] md:text-[12px] font-black italic text-primary uppercase tracking-tighter truncate">Citizenship Card</span>
-                  <div className="h-6 w-6 bg-primary rounded-lg flex items-center justify-center shrink-0">
-                    <Star className="h-3 w-3 text-white fill-white" />
+                  <span className="text-[10px] md:text-[12px] font-black italic text-accent uppercase tracking-tighter truncate">Gold Citizenship</span>
+                  <div className="h-6 w-6 bg-accent rounded-lg flex items-center justify-center shrink-0">
+                    <Star className="h-3 w-3 text-primary fill-primary" />
                   </div>
                 </div>
                 <p className="text-[7px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1 truncate">Growing In Faith Global Church</p>
@@ -193,7 +195,7 @@ export default function StewardshipPage() {
             </div>
 
             <div className="relative z-10 py-6 min-w-0 overflow-hidden">
-              <p className="text-2xl md:text-3xl font-mono tracking-[0.2em] text-white/90 drop-shadow-lg uppercase truncate">
+              <p className="text-2xl md:text-3xl font-mono tracking-[0.2em] text-accent/90 drop-shadow-lg uppercase truncate">
                 {citizenId.match(/.{1,4}/g)?.join(' ') || citizenId}
               </p>
             </div>
@@ -205,11 +207,11 @@ export default function StewardshipPage() {
                 <div className="flex gap-6 mt-4">
                   <div className="space-y-0.5">
                     <span className="text-[6px] text-slate-500 font-black uppercase">Member Since</span>
-                    <p className="text-[10px] font-bold">JAN 2026</p>
+                    <p className="text-[10px] font-bold text-accent">JAN 2026</p>
                   </div>
                   <div className="space-y-0.5">
                     <span className="text-[6px] text-slate-500 font-black uppercase">Cycle Status</span>
-                    <p className={cn("text-[10px] font-bold", isMembershipActive ? "text-emerald-400" : "text-amber-400")}>
+                    <p className={cn("text-[10px] font-bold", isMembershipActive ? "text-emerald-400" : "text-accent")}>
                       {isMembershipActive ? "COVENANT MET" : "DUE THIS MONTH"}
                     </p>
                   </div>
@@ -217,9 +219,9 @@ export default function StewardshipPage() {
               </div>
               
               <div className="relative shrink-0">
-                <Avatar className="h-20 w-20 md:h-24 md:w-24 rounded-[1.8rem] border-2 border-white/20 shadow-2xl relative z-10 overflow-hidden ring-4 ring-[#1a202c]">
+                <Avatar className="h-20 w-20 md:h-24 md:w-24 rounded-[1.8rem] border-2 border-accent/20 shadow-2xl relative z-10 overflow-hidden ring-4 ring-[#1a202c]">
                   <AvatarImage src={profilePhoto} className="object-cover" />
-                  <AvatarFallback className="bg-primary text-white font-black text-2xl">{displayName[0]}</AvatarFallback>
+                  <AvatarFallback className="bg-accent text-primary text-2xl font-black">{displayName[0]}</AvatarFallback>
                 </Avatar>
                 <div className={cn(
                   "absolute -bottom-2 -right-2 h-8 w-8 rounded-full border-4 border-[#1a202c] flex items-center justify-center z-20 shadow-lg transition-colors",
@@ -232,10 +234,10 @@ export default function StewardshipPage() {
           </Card>
 
           {/* MONTHLY TRACKER CARD */}
-          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 space-y-8">
+          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 space-y-8 border border-slate-100">
             <div className="flex items-center justify-between">
-              <h3 className="font-black uppercase text-[10px] tracking-widest text-slate-400">Membership Fulfillment Log</h3>
-              <Badge variant="outline" className="text-[8px] font-black border-slate-100">{now?.getFullYear()} Cycle</Badge>
+              <h3 className="font-black uppercase text-[10px] tracking-widest text-slate-400">Covenant Fulfillment Log</h3>
+              <Badge variant="outline" className="text-[8px] font-black border-slate-100 text-accent">{now?.getFullYear()} Cycle</Badge>
             </div>
             
             <div className="grid grid-cols-4 gap-3">
@@ -253,7 +255,7 @@ export default function StewardshipPage() {
                     key={month} 
                     className={cn(
                       "flex flex-col items-center justify-center p-3 rounded-2xl border transition-all",
-                      isPaid ? "bg-emerald-50 border-emerald-100 text-emerald-600" : 
+                      isPaid ? "bg-accent/10 border-accent/30 text-accent" : 
                       isCurrent ? "bg-primary/5 border-primary/20 text-primary animate-pulse" :
                       "bg-slate-50 border-slate-100 text-slate-300"
                     )}
@@ -291,35 +293,35 @@ export default function StewardshipPage() {
                   className="rounded-[3rem] border-none bg-primary text-white p-8 group hover:scale-[1.02] transition-all cursor-pointer shadow-2xl relative overflow-hidden"
                   onClick={() => setContributionType("TITHE")}
                 >
-                  <div className="absolute top-0 right-0 p-4 opacity-10"><Shield className="h-20 w-20" /></div>
+                  <div className="absolute top-0 right-0 p-4 opacity-10"><Shield className="h-20 w-20 text-accent" /></div>
                   <CardHeader className="p-0 mb-6">
-                    <Badge className="bg-white/20 text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest">Mandatory</Badge>
+                    <Badge className="bg-accent text-primary border-none text-[8px] font-black mb-4 uppercase tracking-widest">Mandatory</Badge>
                     <CardTitle className="text-2xl md:text-3xl font-black uppercase italic leading-none truncate">The Tithe</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 space-y-6">
                     <p className="text-white/70 text-xs font-medium leading-relaxed italic line-clamp-2">"Honor the Lord with your firstfruits."</p>
-                    <Button className="w-full bg-white text-primary font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Initialize Tithe</Button>
+                    <Button className="w-full bg-accent text-primary font-black uppercase tracking-widest text-[10px] h-14 rounded-full border-none">Initialize Tithe</Button>
                   </CardContent>
                 </Card>
               </DialogTrigger>
               <Card 
-                className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 group hover:scale-[1.02] transition-all cursor-pointer shadow-2xl relative overflow-hidden"
+                className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 group hover:scale-[1.02] transition-all cursor-pointer shadow-2xl relative overflow-hidden border border-white/5"
                 onClick={() => { setContributionType("SEED"); setIsContributing(true); }}
               >
-                <div className="absolute top-0 right-0 p-4 opacity-10"><TrendingUp className="h-20 w-20" /></div>
+                <div className="absolute top-0 right-0 p-4 opacity-10"><TrendingUp className="h-20 w-20 text-accent" /></div>
                 <CardHeader className="p-0 mb-6">
-                  <Badge className="bg-primary text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest">Strategic</Badge>
+                  <Badge className="bg-accent text-primary border-none text-[8px] font-black mb-4 uppercase tracking-widest">Strategic</Badge>
                   <CardTitle className="text-2xl md:text-3xl font-black uppercase italic leading-none truncate">Seed Offering</CardTitle>
                 </CardHeader>
                 <CardContent className="p-0 space-y-6">
                   <p className="text-slate-400 text-xs font-medium leading-relaxed italic line-clamp-2">Support global projects through strategic sowing.</p>
-                  <Button className="w-full bg-white text-black font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Sow Seed</Button>
+                  <Button className="w-full bg-white text-primary font-black uppercase tracking-widest text-[10px] h-14 rounded-full">Sow Seed</Button>
                 </CardContent>
               </Card>
               
               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg w-[95vw] overflow-y-auto max-h-[90vh]">
                 <DialogHeader>
-                  <div className="flex items-center gap-3 text-primary font-black uppercase tracking-widest text-[10px] mb-2">
+                  <div className="flex items-center gap-3 text-accent font-black uppercase tracking-widest text-[10px] mb-2">
                     <Zap className="h-4 w-4" /> Stewardship Synchronization
                   </div>
                   <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic">{contributionType} Protocol</DialogTitle>
@@ -333,7 +335,7 @@ export default function StewardshipPage() {
             </Dialog>
           </div>
 
-          <Card className="rounded-[4rem] border-none bg-white shadow-xl overflow-hidden min-h-[400px]">
+          <Card className="rounded-[4rem] border-none bg-white shadow-xl overflow-hidden min-h-[400px] border border-slate-100">
             <CardHeader className="p-8 md:p-12 pb-6 flex flex-row items-center justify-between border-b border-slate-50 gap-4">
               <h3 className="text-2xl md:text-3xl font-black uppercase italic text-primary leading-none truncate">Covenant History</h3>
               <History className="h-6 w-6 text-slate-200 shrink-0" />
@@ -352,10 +354,10 @@ export default function StewardshipPage() {
               ) : (
                 <div className="space-y-4">
                   {transactions.slice(0, 5).map((tx) => (
-                    <div key={tx.id} className="flex items-center justify-between p-5 md:p-6 rounded-[2rem] bg-slate-50 border border-slate-100 group hover:border-primary/20 transition-all gap-4">
+                    <div key={tx.id} className="flex items-center justify-between p-5 md:p-6 rounded-[2rem] bg-slate-50 border border-slate-100 group hover:border-accent/20 transition-all gap-4">
                       <div className="flex items-center gap-4 min-w-0 flex-1">
                         <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 shrink-0 hidden sm:flex">
-                          <Banknote className="h-5 w-5 text-primary" />
+                          <Banknote className="h-5 w-5 text-accent" />
                         </div>
                         <div className="min-w-0">
                           <p className="font-black uppercase italic text-slate-900 leading-none text-sm truncate">{tx.type}</p>

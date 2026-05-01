@@ -4,34 +4,34 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%; /* Light Professional Grey-Blue */
+    --background: 210 40% 98%; 
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 53%; /* Royal Blue */
+    --primary: 222 47% 11%; /* Sovereign Navy */
     --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96%;
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96%;
     --muted-foreground: 215 16% 47%;
-    --accent: 48 96% 53%; /* Kingdom Gold */
+    --accent: 45 100% 50%; /* Metallic Gold */
     --accent-foreground: 222 47% 11%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
     --border: 214 32% 91%;
     --input: 214 32% 91%;
-    --ring: 221 83% 53%;
-    --radius: 1rem;
-    --sidebar-background: 222 47% 11%; /* Navy Command */
+    --ring: 45 100% 50%;
+    --radius: 1.5rem;
+    --sidebar-background: 222 47% 11%; 
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 221 83% 53%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-primary: 45 100% 50%;
+    --sidebar-primary-foreground: 222 47% 11%;
     --sidebar-accent: 217 33% 17%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217 33% 17%;
-    --sidebar-ring: 221 83% 53%;
+    --sidebar-ring: 45 100% 50%;
   }
 }
 
@@ -45,6 +45,14 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline font-black tracking-tighter uppercase italic leading-[0.9];
   }
+}
+
+.bg-gold-gradient {
+  background: linear-gradient(135deg, #d4af37 0%, #f9e27d 50%, #b8860b 100%);
+}
+
+.text-gold {
+  @apply text-[#d4af37];
 }
 
 .animate-fade-in {
