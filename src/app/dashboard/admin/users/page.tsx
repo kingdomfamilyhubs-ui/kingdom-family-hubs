@@ -34,7 +34,10 @@ import {
   Clock,
   Heart,
   UserCheck,
-  ClipboardList
+  ClipboardList,
+  TrendingUp,
+  Activity,
+  AlertCircle
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, orderBy } from "firebase/firestore";
@@ -216,13 +219,22 @@ export default function ChurchRegisterTerminal() {
     p.email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  // COUNTING LOGIC
+  const totalPersonnel = profiles?.length || 0;
+  const alignedPersonnel = (profiles || []).filter(p => calculateMembership(p.id)).length;
+  const presentPersonnel = attendance?.presentUserIds?.length || 0;
+  const pendingFollowups = (profiles || []).filter(p => {
+    const lastFollowup = (followups || []).find(f => f.userId === p.id);
+    return !lastFollowup || lastFollowup.status === "FOLLOW_UP_REQUIRED";
+  }).length;
+
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20 px-1">
-      <header className="space-y-6">
+      <header className="space-y-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
-              <UserCheck className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[9px]">
+              <UserCheck className="h-3.5 w-3.5 text-accent" />
               Member Registry
             </div>
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Personnel Hub</h2>
@@ -230,6 +242,42 @@ export default function ChurchRegisterTerminal() {
           <Button onClick={() => setIsEnrolling(true)} className="h-11 px-8 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-lg">
             <UserPlus className="h-4 w-4 mr-2 text-accent" /> Enroll Personnel
           </Button>
+        </div>
+
+        {/* STATISTICS GRID */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Card className="rounded-2xl border-none bg-primary text-white p-5 shadow-xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><Users className="h-10 w-10" /></div>
+            <div className="relative z-10 space-y-1">
+              <span className="text-[8px] font-black uppercase tracking-widest text-accent/60">Total Force</span>
+              <h4 className="text-2xl font-black italic leading-none">{totalPersonnel}</h4>
+              <p className="text-[7px] font-bold uppercase text-white/40">Registered Citizens</p>
+            </div>
+          </Card>
+          <Card className="rounded-2xl border-none bg-white shadow-xl p-5 border border-slate-100 group">
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><TrendingUp className="h-10 w-10 text-emerald-500" /></div>
+            <div className="relative z-10 space-y-1">
+              <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Covenant Aligned</span>
+              <h4 className="text-2xl font-black italic leading-none text-emerald-600">{alignedPersonnel}</h4>
+              <p className="text-[7px] font-bold uppercase text-slate-400">Membership Synchronized</p>
+            </div>
+          </Card>
+          <Card className="rounded-2xl border-none bg-white shadow-xl p-5 border border-slate-100 group">
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><Activity className="h-10 w-10 text-primary" /></div>
+            <div className="relative z-10 space-y-1">
+              <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Presence Signal</span>
+              <h4 className="text-2xl font-black italic leading-none text-primary">{presentPersonnel}</h4>
+              <p className="text-[7px] font-bold uppercase text-slate-400">Verified Present</p>
+            </div>
+          </Card>
+          <Card className="rounded-2xl border-none bg-white shadow-xl p-5 border border-slate-100 group">
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><AlertCircle className="h-10 w-10 text-red-500" /></div>
+            <div className="relative z-10 space-y-1">
+              <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Attention Required</span>
+              <h4 className="text-2xl font-black italic leading-none text-red-600">{pendingFollowups}</h4>
+              <p className="text-[7px] font-bold uppercase text-slate-400">Care Protocol Pending</p>
+            </div>
+          </Card>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -284,7 +332,7 @@ export default function ChurchRegisterTerminal() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge className={cn("text-[7px] font-black uppercase border-none px-3 py-1", isPaid ? "bg-accent text-white" : "bg-red-500/10 text-red-500")}>
+                          <Badge className={cn("text-[7px] font-black uppercase border-none px-3 py-1", isPaid ? "bg-accent text-white shadow-sm shadow-accent/20" : "bg-red-500/10 text-red-500")}>
                             {isPaid ? "Covenant Met" : "Pending"}
                           </Badge>
                         </TableCell>
