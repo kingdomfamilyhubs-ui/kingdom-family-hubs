@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, addDocumentNonBlocking } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, doc, where } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -118,7 +118,7 @@ function MandateLog() {
           <Card key={post.id} className="rounded-[2rem] border-none shadow-sm bg-white p-6 border border-slate-100">
             <div className="flex justify-between items-start mb-4">
               <div className="flex items-center gap-3">
-                <Avatar className="h-9 w-9 ring-1 ring-slate-100"><AvatarImage src={post.avatar} /><AvatarFallback className="bg-primary/5 text-primary text-[8px] font-black">{post.author[0]}</AvatarFallback></Avatar>
+                <Avatar className="h-9 w-9 ring-1 ring-slate-100"><AvatarFallback className="bg-primary/5 text-primary text-[8px] font-black">{post.author[0]}</AvatarFallback></Avatar>
                 <div>
                   <span className="font-black uppercase italic text-xs block text-slate-900">{post.author}</span>
                   <Badge className="bg-accent/10 text-accent border-none text-[7px] font-black uppercase px-2 py-0.5">{post.role}</Badge>
