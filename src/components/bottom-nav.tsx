@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -29,19 +28,19 @@ export function BottomNav() {
           >
             <div className="relative flex flex-col items-center">
               {isActive && (
-                <div className="absolute -top-1 w-12 h-10 bg-primary/10 rounded-2xl -z-10 transition-all duration-300" />
+                <div className="absolute -top-1 w-12 h-10 bg-accent/10 rounded-2xl -z-10 transition-all duration-300" />
               )}
               <tab.icon
                 className={cn(
                   "h-6 w-6 transition-colors duration-200",
-                  isActive ? "text-primary" : "text-muted-foreground/60"
+                  isActive ? "text-accent" : "text-muted-foreground/60"
                 )}
               />
             </div>
             <span
               className={cn(
                 "text-[9px] font-black tracking-widest transition-colors duration-200 mt-1 uppercase",
-                isActive ? "text-primary" : "text-muted-foreground/60"
+                isActive ? "text-accent" : "text-muted-foreground/60"
               )}
             >
               {tab.label}

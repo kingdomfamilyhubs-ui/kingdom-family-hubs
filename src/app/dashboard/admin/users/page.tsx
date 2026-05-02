@@ -208,7 +208,7 @@ export default function ChurchRegisterTerminal() {
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const userTx = (allTransactions || []).filter(tx => {
-      const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : new Date(tx.createdAt);
+      const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : (tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt));
       return tx.userId === userId && tx.type === "MEMBERSHIP" && d >= startOfMonth;
     });
     return userTx.length > 0;

@@ -148,13 +148,13 @@ export default function SignalHub() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8">
         <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex">
-          <TabsTrigger value="chats" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary">
+          <TabsTrigger value="chats" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-accent data-[state=active]:text-accent-foreground">
             Chats
           </TabsTrigger>
-          <TabsTrigger value="requests" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary relative">
+          <TabsTrigger value="requests" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-accent data-[state=active]:text-accent-foreground relative">
             Requests {friendRequests && friendRequests.length > 0 && <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full text-[8px] flex items-center justify-center text-white font-bold">{friendRequests.length}</span>}
           </TabsTrigger>
-          <TabsTrigger value="search" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary">
+          <TabsTrigger value="search" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-accent data-[state=active]:text-accent-foreground">
             Search
           </TabsTrigger>
         </TabsList>
@@ -217,7 +217,7 @@ export default function SignalHub() {
                     </Avatar>
                     <div>
                       <h4 className="font-black uppercase italic text-sm">{sender?.fullName || "Recruit"}</h4>
-                      <p className="text-[8px] text-slate-400 font-black uppercase mt-1">Tactical Sync Request</p>
+                      <p className="text-[8px] text-slate-400 font-black uppercase mt-1">Tactical Sync request</p>
                     </div>
                   </div>
                   <Button 
