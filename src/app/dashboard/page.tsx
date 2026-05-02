@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -50,42 +49,42 @@ function LiveHubSignals() {
   if (!liveHubs || liveHubs.length === 0) return null;
 
   return (
-    <div className="space-y-6 mb-12 px-2">
+    <div className="space-y-4 mb-10 px-1">
       <div className="flex items-center justify-between px-2">
-        <div className="flex items-center gap-3 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
-          <Radio className="h-4 w-4 animate-pulse" />
-          Active Hubs
+        <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
+          <Radio className="h-3.5 w-3.5 animate-pulse" />
+          Live Hub Broadasts
         </div>
-        <Badge className="bg-red-600 text-white text-[8px] font-black uppercase animate-pulse border-none px-4 py-1">Live Now</Badge>
+        <Badge className="bg-red-600 text-white text-[7px] font-black uppercase animate-pulse border-none px-3 py-0.5">Live Now</Badge>
       </div>
       
-      <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 gap-4">
         {liveHubs.map((hub) => (
-          <Card key={hub.id} className="rounded-[2.5rem] border-none bg-primary text-white shadow-2xl overflow-hidden relative group">
-            <div className="absolute top-0 right-0 p-8 opacity-10">
-              <Radio className="h-24 w-24" />
+          <Card key={hub.id} className="rounded-[1.8rem] border-none bg-primary text-white shadow-xl overflow-hidden relative group">
+            <div className="absolute top-0 right-0 p-6 opacity-5">
+              <Radio className="h-16 w-16" />
             </div>
-            <CardContent className="p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
-              <div className="flex items-center gap-6 min-w-0 w-full flex-1">
-                <div className="h-20 w-20 rounded-[1.8rem] bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center relative shrink-0 shadow-lg">
-                  <Video className="h-10 w-10 text-white" />
-                  <div className="absolute -top-1.5 -right-1.5 h-5 w-5 bg-red-500 rounded-full border-2 border-primary animate-ping" />
+            <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+              <div className="flex items-center gap-5 min-w-0 w-full flex-1">
+                <div className="h-14 w-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center relative shrink-0">
+                  <Video className="h-7 w-7 text-white" />
+                  <div className="absolute -top-1 -right-1 h-3.5 w-3.5 bg-red-500 rounded-full border-2 border-primary animate-ping" />
                 </div>
-                <div className="space-y-2 min-w-0 flex-1">
-                  <h4 className="text-2xl font-black uppercase italic leading-none truncate">{hub.name}</h4>
-                  <div className="flex items-center gap-4 text-[11px] font-bold text-white/60 uppercase truncate">
-                    <span className="flex items-center gap-2 shrink-0"><Users className="h-4 w-4" /> {hub.membersCount || 1} Members</span>
+                <div className="space-y-1 min-w-0 flex-1">
+                  <h4 className="text-xl font-black uppercase italic leading-none truncate">{hub.name}</h4>
+                  <div className="flex items-center gap-3 text-[9px] font-bold text-white/50 uppercase truncate">
+                    <span className="flex items-center gap-1.5 shrink-0"><Users className="h-3 w-3" /> {hub.membersCount || 1} Members</span>
                     <span>•</span>
-                    <span className="truncate">{hub.city} Group</span>
+                    <span className="truncate">{hub.city} Sector</span>
                   </div>
                 </div>
               </div>
               <Button 
                 onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}?title=${encodeURIComponent(hub.name + ' Meeting')}`, { scroll: false })}
-                className="w-full md:w-auto h-16 px-10 bg-white text-primary font-black uppercase text-[11px] rounded-2xl shadow-2xl hover:bg-slate-100 shrink-0"
+                className="w-full md:w-auto h-11 px-8 bg-accent text-white font-black uppercase text-[10px] rounded-xl hover:brightness-110"
               >
-                Join Meeting
-                <ChevronRight className="h-5 w-5 ml-2" />
+                Enter Briefing
+                <ChevronRight className="h-4 w-4 ml-1.5" />
               </Button>
             </CardContent>
           </Card>
@@ -122,133 +121,127 @@ export default function Dashboard() {
   const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
 
   return (
-    <div className="max-w-full space-y-12 animate-fade-in pb-20">
-      <header className="flex flex-col gap-4 px-2">
-        <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[11px] uppercase">
-          <Sparkles className="h-4 w-4" />
-          Welcome back, {currentDisplayName.split(' ')[0]} 👋
+    <div className="max-w-full space-y-10 animate-fade-in pb-16">
+      <header className="flex flex-col gap-3 px-1">
+        <div className="flex items-center gap-2 text-accent font-black tracking-widest text-[9px] uppercase">
+          <Sparkles className="h-3.5 w-3.5" />
+          Authorized Entry: {currentDisplayName.split(' ')[0]}
         </div>
-        <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-4xl" : "text-6xl")}>
-          Dashboard
+        <h2 className={cn("font-black italic uppercase leading-none text-slate-900 tracking-tight", isMobile ? "text-3xl" : "text-5xl")}>
+          Command Terminal
         </h2>
-        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">Your centralized hub for church community and growth.</p>
+        <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-xl italic">Institutional nexus for community alignment and spiritual advancement.</p>
       </header>
 
       {/* QUICK ACTIONS GRID */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-2">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 px-1">
         <Card 
-          className="rounded-[2.2rem] border-none bg-red-600 text-white p-8 shadow-xl hover:scale-[1.03] transition-all cursor-pointer overflow-hidden relative"
+          className="rounded-2xl border-none bg-red-600 text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative group"
           onClick={() => router.push('/dashboard/meetings')}
         >
-          <div className="absolute -right-6 -top-6 opacity-15"><Radio className="h-28 w-28" /></div>
-          <div className="flex flex-col gap-6 relative z-10">
-            <div className="h-14 w-14 rounded-2xl bg-white/10 flex items-center justify-center">
-              <Radio className={cn(isMobile ? "h-6 w-6" : "h-8 w-8")} />
+          <div className="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-all"><Radio className="h-20 w-20" /></div>
+          <div className="flex flex-col gap-4 relative z-10">
+            <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
+              <Radio className="h-5 w-5" />
             </div>
-            <span className={cn("font-black uppercase italic leading-none truncate", isMobile ? "text-sm" : "text-lg")}>Join Live Service</span>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Live Service</span>
           </div>
         </Card>
         <Card 
-          className="rounded-[2.2rem] border-none bg-blue-600 text-white p-8 shadow-xl hover:scale-[1.03] transition-all cursor-pointer overflow-hidden relative"
+          className="rounded-2xl border-none bg-blue-700 text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative group"
           onClick={() => window.open('https://royallifetelevision.online.church/', '_blank')}
         >
-          <div className="absolute -right-6 -top-6 opacity-15"><Tv className="h-28 w-28" /></div>
-          <div className="flex flex-col gap-6 relative z-10">
-            <div className="h-14 w-14 rounded-2xl bg-white/10 flex items-center justify-center">
-              <Tv className={cn(isMobile ? "h-6 w-6" : "h-8 w-8")} />
+          <div className="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-all"><Tv className="h-20 w-20" /></div>
+          <div className="flex flex-col gap-4 relative z-10">
+            <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
+              <Tv className="h-5 w-5" />
             </div>
-            <span className={cn("font-black uppercase italic leading-none truncate", isMobile ? "text-sm" : "text-lg")}>Watch Royal Life TV</span>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Royal Life TV</span>
           </div>
         </Card>
         <Card 
-          className="rounded-[2.2rem] border-none bg-emerald-600 text-white p-8 shadow-xl hover:scale-[1.03] transition-all cursor-pointer overflow-hidden relative"
+          className="rounded-2xl border-none bg-accent text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative group col-span-2 md:col-span-1"
           onClick={() => router.push('/dashboard/communities')}
         >
-          <div className="absolute -right-6 -top-6 opacity-15"><Network className="h-28 w-28" /></div>
-          <div className="flex flex-col gap-6 relative z-10">
-            <div className="h-14 w-14 rounded-2xl bg-white/10 flex items-center justify-center">
-              <Network className={cn(isMobile ? "h-6 w-6" : "h-8 w-8")} />
+          <div className="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-all"><Network className="h-20 w-20" /></div>
+          <div className="flex flex-col gap-4 relative z-10">
+            <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
+              <Network className="h-5 w-5" />
             </div>
-            <span className={cn("font-black uppercase italic leading-none truncate", isMobile ? "text-sm" : "text-lg")}>My Groups</span>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Digital Hubs</span>
           </div>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
-        <div className="lg:col-span-8 space-y-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-1">
+        <div className="lg:col-span-8 space-y-8">
           <LiveHubSignals />
 
           {/* GROWTH SUMMARY */}
-          <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative p-10 md:p-16">
-            <div className="absolute top-0 right-0 p-12 opacity-5">
-              <TrendingUp className="h-64 w-64" />
+          <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-xl overflow-hidden relative p-8 md:p-12 border border-accent/10">
+            <div className="absolute top-0 right-0 p-10 opacity-5">
+              <TrendingUp className="h-48 w-48 text-accent" />
             </div>
-            <div className="relative z-10 space-y-10">
-              <div className="space-y-3">
-                <Badge className="bg-primary/20 text-primary border-none px-5 py-1.5 font-black text-[11px] uppercase tracking-widest rounded-full">Growth Profile</Badge>
-                <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-none">Growth Progress</h3>
+            <div className="relative z-10 space-y-8">
+              <div className="space-y-2">
+                <Badge className="bg-accent/20 text-accent border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Member Profile</Badge>
+                <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Spiritual Growth</h3>
               </div>
-              <p className="text-slate-400 text-xl font-medium italic max-w-xl leading-relaxed">
-                "Track your spiritual journey through Academy courses and church community activities."
+              <p className="text-slate-400 text-sm md:text-base font-medium italic max-w-lg leading-relaxed">
+                "Tracking your transformation coordinates through Bible Institute mastery and community contribution."
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/growth')}
-                className="h-16 px-12 bg-white text-black font-black uppercase text-[11px] rounded-2xl shadow-2xl hover:bg-slate-100 transition-transform active:scale-95"
+                className="h-11 px-10 bg-accent text-white font-black uppercase text-[10px] rounded-xl shadow-xl hover:brightness-110 transition-all"
               >
-                View Full Progress <ChevronRight className="ml-2 h-5 w-5" />
+                Access Full Dossier <ChevronRight className="ml-1.5 h-4 w-4" />
               </Button>
             </div>
           </Card>
 
           {/* QUICK DASHBOARD WIDGETS */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="rounded-[2.5rem] border-none bg-white shadow-2xl p-10 space-y-8 overflow-hidden relative group">
-              <div className="absolute -right-6 -top-6 opacity-5 group-hover:scale-110 transition-transform"><GraduationCap className="h-32 w-32" /></div>
-              <h3 className="text-2xl font-black uppercase italic flex items-center gap-4 relative z-10">
-                <BookOpen className="h-6 w-6 text-primary" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="rounded-[2rem] border-none bg-white shadow-xl p-8 space-y-6 overflow-hidden relative group border-t-4 border-accent">
+              <div className="absolute -right-4 -top-4 opacity-5 group-hover:scale-110 transition-transform"><GraduationCap className="h-24 w-24" /></div>
+              <h3 className="text-lg font-black uppercase italic flex items-center gap-3 relative z-10">
+                <BookOpen className="h-5 w-5 text-accent" />
                 Academy Status
               </h3>
-              <div className="space-y-6 relative z-10">
-                <div className="space-y-3">
-                  <p className="text-base font-black uppercase italic truncate">
-                    {activeProgress?.[0]?.courseTitle || "No Active Course"}
+              <div className="space-y-4 relative z-10">
+                <div className="space-y-2">
+                  <p className="text-xs font-black uppercase italic truncate text-slate-600">
+                    {activeProgress?.[0]?.courseTitle || "No Active Protocol"}
                   </p>
-                  <div className="flex justify-between text-[11px] font-bold text-slate-500 uppercase">
-                    <span>Course Progress</span>
-                    <span className="text-primary font-black">
-                      {activeProgress?.[0] ? "IN PROGRESS" : "IDLE"}
-                    </span>
-                  </div>
-                  <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                    <div className={cn("h-full bg-primary", activeProgress?.[0] ? "animate-pulse w-[40%]" : "w-0")} />
+                  <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div className={cn("h-full bg-accent", activeProgress?.[0] ? "animate-pulse w-[40%]" : "w-0")} />
                   </div>
                 </div>
                 <Button 
                   onClick={() => router.push('/dashboard/academy')}
                   variant="outline"
-                  className="w-full h-14 rounded-2xl font-black uppercase text-[11px] border-2 shadow-sm"
+                  className="w-full h-10 rounded-xl font-bold uppercase text-[9px] border-2"
                 >
-                  Enter Academy <ArrowRight className="h-4 w-4 ml-2" />
+                  Enter Academy <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                 </Button>
               </div>
             </Card>
 
-            <Card className="rounded-[2.5rem] border-none bg-white shadow-2xl p-10 space-y-8 overflow-hidden relative group">
-              <div className="absolute -right-6 -top-6 opacity-5 group-hover:scale-110 transition-transform"><Target className="h-32 w-32" /></div>
-              <h3 className="text-2xl font-black uppercase italic flex items-center gap-4 relative z-10">
-                <Target className="h-6 w-6 text-primary" />
-                Our Mandate
+            <Card className="rounded-[2rem] border-none bg-white shadow-xl p-8 space-y-6 overflow-hidden relative group border-t-4 border-accent">
+              <div className="absolute -right-4 -top-4 opacity-5 group-hover:scale-110 transition-transform"><Target className="h-24 w-24" /></div>
+              <h3 className="text-lg font-black uppercase italic flex items-center gap-3 relative z-10">
+                <Target className="h-5 w-5 text-accent" />
+                Core Mandate
               </h3>
-              <div className="space-y-6 relative z-10">
-                <p className="text-sm text-slate-500 font-medium italic leading-relaxed line-clamp-3">
-                  "To help believers or Christians to discover who and what they are in Christ Jesus, and to help people to discover their God-given purpose and assignment here on earth."
+              <div className="space-y-4 relative z-10">
+                <p className="text-[11px] text-slate-500 font-medium italic leading-relaxed line-clamp-3">
+                  "Helping believers discover their identity in Christ and helping people find their God-given assignment on earth."
                 </p>
                 <Button 
                   onClick={() => router.push('/dashboard/mandate')}
                   variant="outline"
-                  className="w-full h-14 rounded-2xl font-black uppercase text-[11px] border-2 shadow-sm"
+                  className="w-full h-10 rounded-xl font-bold uppercase text-[9px] border-2"
                 >
-                  View Vision <ArrowRight className="h-4 w-4 ml-2" />
+                  Explore Vision <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                 </Button>
               </div>
             </Card>
@@ -256,44 +249,43 @@ export default function Dashboard() {
         </div>
 
         {/* SIDEBAR WIDGETS */}
-        <div className="lg:col-span-4 space-y-10">
+        <div className="lg:col-span-4 space-y-8">
           {/* EVENTS WIDGET */}
-          <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl p-10 space-y-8 border border-white/5">
-            <h3 className="text-2xl font-black uppercase italic flex items-center gap-4">
-              <CalendarIcon className="h-6 w-6 text-primary" />
-              Upcoming Events
+          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 space-y-6 border border-white/5">
+            <h3 className="text-lg font-black uppercase italic flex items-center gap-3">
+              <CalendarIcon className="h-5 w-5 text-accent" />
+              Calendar
             </h3>
-            <div className="space-y-5">
+            <div className="space-y-4">
               {!events || events.length === 0 ? (
-                <p className="text-[11px] font-black uppercase text-slate-500 italic">No scheduled events.</p>
+                <p className="text-[10px] font-bold uppercase text-slate-500 italic">No scheduled signals.</p>
               ) : events.map(event => (
-                <div key={event.id} className="p-5 rounded-2xl bg-white/5 border border-white/5 group hover:border-primary/40 transition-all cursor-pointer">
-                  <span className="text-[9px] font-black text-primary uppercase block mb-2 tracking-widest">{new Date(event.date).toLocaleDateString('en-US', { weekday: 'long' })}</span>
-                  <p className="text-base font-black uppercase italic truncate text-white">{event.title}</p>
-                  <p className="text-[10px] text-slate-500 font-bold uppercase mt-1.5">Church Event</p>
+                <div key={event.id} className="p-4 rounded-xl bg-white/5 border border-white/5 hover:border-accent/30 transition-all cursor-pointer group">
+                  <span className="text-[8px] font-black text-accent uppercase block mb-1.5 tracking-widest">{new Date(event.date).toLocaleDateString('en-US', { weekday: 'long' })}</span>
+                  <p className="text-xs font-black uppercase italic truncate text-white group-hover:text-accent transition-colors">{event.title}</p>
                 </div>
               ))}
             </div>
-            <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/calendar')} className="w-full h-12 rounded-xl text-[10px] font-black uppercase text-slate-500 hover:text-primary hover:bg-white/5">
-              Full Calendar <ChevronRight className="h-4 w-4 ml-1" />
+            <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/calendar')} className="w-full h-10 rounded-xl text-[9px] font-black uppercase text-slate-500 hover:text-accent hover:bg-white/5">
+              Full Schedule <ChevronRight className="h-3.5 w-3.5 ml-1" />
             </Button>
           </Card>
 
           {/* FEED PREVIEW REDIRECT */}
-          <Card className="rounded-[2.5rem] border-none bg-primary text-white shadow-2xl p-10 space-y-8 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-6 opacity-15 group-hover:scale-110 transition-transform">
-              <Network className="h-24 w-24" />
+          <Card className="rounded-[2rem] border-none bg-primary text-white shadow-xl p-8 space-y-6 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:scale-110 transition-transform">
+              <Network className="h-20 w-20 text-accent" />
             </div>
-            <div className="relative z-10 space-y-6">
-              <h3 className="text-2xl font-black uppercase italic leading-tight">Community Feed</h3>
-              <p className="text-white/70 text-sm font-medium leading-relaxed italic">
-                "Connect with other members and see the latest updates from the church community."
+            <div className="relative z-10 space-y-4">
+              <h3 className="text-lg font-black uppercase italic leading-tight">Community Feed</h3>
+              <p className="text-white/60 text-[11px] font-medium leading-relaxed italic">
+                Connect with fellow members and synchronize with the latest church grid updates.
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/feed')}
-                className="w-full h-14 bg-white text-black font-black uppercase text-[11px] rounded-2xl shadow-2xl hover:bg-slate-100 transition-transform active:scale-95"
+                className="w-full h-11 bg-white text-primary font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-accent hover:text-white transition-all"
               >
-                Open Feed <ChevronRight className="h-4 w-4 ml-2" />
+                Enter Feed
               </Button>
             </div>
           </Card>

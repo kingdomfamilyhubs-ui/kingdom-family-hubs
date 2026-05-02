@@ -148,32 +148,32 @@ export function DashboardSidebar() {
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
-    <Sidebar className="border-r border-white/5 bg-[#0f172a] text-white">
-      <SidebarHeader className="h-24 flex items-center px-6 border-b border-white/5">
-        <Link href="/dashboard" className="flex items-center gap-4 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-xl shadow-primary/20">
-            <Users className="h-5 w-5" />
+    <Sidebar className="border-r border-white/5 bg-[#0b0e14] text-white">
+      <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/5">
+        <Link href="/dashboard" className="flex items-center gap-3 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
+          <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-white shadow-lg">
+            <Users className="h-4 w-4" />
           </div>
           <div className="flex flex-col leading-none">
-            <h1 className="text-xl font-headline font-black italic tracking-tighter text-white uppercase leading-none">
+            <h1 className="text-lg font-headline font-black italic tracking-tighter text-white uppercase leading-none">
               Family Hubs
             </h1>
-            <span className="text-[7px] font-bold text-primary uppercase tracking-[0.3em] mt-1.5 whitespace-nowrap">Connect. Grow. Lead. Together.</span>
+            <span className="text-[6px] font-bold text-accent uppercase tracking-[0.2em] mt-1 whitespace-nowrap">GIFGC Global Network</span>
           </div>
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="px-4 pt-8 scrollbar-hide">
+      <SidebarContent className="px-3 pt-6 scrollbar-hide">
         {menu.map((section, i) => {
           if (section.role === "admin" && !isAdmin) return null;
 
           return (
-            <Collapsible key={i} defaultOpen className="group/collapsible mb-6">
+            <Collapsible key={i} defaultOpen className="group/collapsible mb-4">
               <SidebarGroup className="p-0">
                 <CollapsibleTrigger asChild>
-                  <SidebarGroupLabel className="flex w-full items-center justify-between text-[10px] font-black tracking-[0.4em] text-primary/60 uppercase cursor-pointer hover:text-primary transition-colors px-4 mb-3">
+                  <SidebarGroupLabel className="flex w-full items-center justify-between text-[9px] font-black tracking-[0.3em] text-white/40 uppercase cursor-pointer hover:text-accent transition-colors px-4 mb-2">
                     {section.title}
-                    <ChevronDown className="h-3 w-3 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                    <ChevronDown className="h-2.5 w-2.5 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                   </SidebarGroupLabel>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
@@ -182,25 +182,25 @@ export function DashboardSidebar() {
                       {section.items.map((item) => {
                         const isActive = pathname === item.href;
                         return (
-                          <SidebarMenuItem key={item.name} className="px-2 mb-1">
+                          <SidebarMenuItem key={item.name} className="px-1 mb-0.5">
                             <SidebarMenuButton
                               asChild
                               isActive={isActive}
                               className={cn(
-                                "h-11 rounded-xl px-4 transition-all duration-300 group relative",
-                                "hover:bg-white/5 text-white/70 hover:text-white",
-                                isActive ? "bg-primary text-white shadow-lg shadow-primary/20" : ""
+                                "h-10 rounded-lg px-4 transition-all duration-300 group relative",
+                                "hover:bg-white/5 text-white/60 hover:text-accent",
+                                isActive ? "bg-accent/10 text-accent font-bold" : ""
                               )}
                             >
                               {item.external ? (
                                 <a href={item.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3">
-                                  <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-40")} />
-                                  <span className="font-bold text-sm tracking-tight truncate uppercase italic">{item.name}</span>
+                                  <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-30")} />
+                                  <span className="text-xs tracking-tight truncate uppercase italic">{item.name}</span>
                                 </a>
                               ) : (
                                 <Link href={item.href} className="flex items-center gap-3" onClick={() => setOpenMobile(false)}>
-                                  <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-40 group-hover:opacity-100")} />
-                                  <span className="font-bold text-sm tracking-tight truncate uppercase italic">{item.name}</span>
+                                  <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-30 group-hover:opacity-100")} />
+                                  <span className="text-xs tracking-tight truncate uppercase italic">{item.name}</span>
                                 </Link>
                               )}
                             </SidebarMenuButton>
@@ -216,25 +216,24 @@ export function DashboardSidebar() {
         })}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-white/5 p-6 bg-black/20">
-        <div className="flex items-center gap-4">
+      <SidebarFooter className="border-t border-white/5 p-5 bg-black/20">
+        <div className="flex items-center gap-3">
           <div className="relative cursor-pointer group" onClick={() => router.push('/dashboard/profile')}>
-            <Avatar className="h-10 w-10 ring-2 ring-primary/20 group-hover:ring-primary transition-all shadow-lg">
+            <Avatar className="h-9 w-9 rounded-xl ring-1 ring-white/10 group-hover:ring-accent transition-all">
               <AvatarImage src={profilePhoto} className="object-cover" />
-              <AvatarFallback className="bg-primary text-white font-black text-xs">{displayName[0]?.toUpperCase()}</AvatarFallback>
+              <AvatarFallback className="bg-accent text-white font-black text-[10px]">{displayName[0]?.toUpperCase()}</AvatarFallback>
             </Avatar>
-            <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 bg-emerald-500 rounded-full border-2 border-[#0f172a]" />
+            <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-[#0b0e14]" />
           </div>
           <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-sm font-black text-white truncate uppercase italic tracking-tight leading-none">{displayName.split(' ')[0]}</span>
-            <span className="text-[8px] font-black text-primary/60 truncate uppercase mt-1 tracking-widest">{profile?.roleId || (isAdmin ? "Admin" : "Member")}</span>
+            <span className="text-xs font-black text-white truncate uppercase italic tracking-tight leading-none">{displayName.split(' ')[0]}</span>
+            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.roleId || (isAdmin ? "Admin" : "Member")}</span>
           </div>
           <button 
             onClick={handleLogout} 
-            className="p-2.5 bg-white/5 hover:bg-red-500/20 rounded-xl transition-all text-white/20 hover:text-red-500 group"
-            title="Logout"
+            className="p-2 bg-white/5 hover:bg-red-500/20 rounded-lg transition-all text-white/20 hover:text-red-500"
           >
-            <LogOut className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            <LogOut className="h-3.5 w-3.5" />
           </button>
         </div>
       </SidebarFooter>

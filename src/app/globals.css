@@ -16,22 +16,22 @@
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96%;
     --muted-foreground: 215 16% 47%;
-    --accent: 45 100% 50%; /* Metallic Gold */
-    --accent-foreground: 222 47% 11%;
+    --accent: 45 90% 45%; /* Professional Gold */
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
     --border: 214 32% 91%;
     --input: 214 32% 91%;
-    --ring: 45 100% 50%;
-    --radius: 1.5rem;
+    --ring: 45 90% 45%;
+    --radius: 1rem;
     --sidebar-background: 222 47% 11%; 
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 45 100% 50%;
+    --sidebar-primary: 45 90% 45%;
     --sidebar-primary-foreground: 222 47% 11%;
     --sidebar-accent: 217 33% 17%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217 33% 17%;
-    --sidebar-ring: 45 100% 50%;
+    --sidebar-ring: 45 90% 45%;
   }
 }
 
@@ -40,10 +40,10 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body antialiased;
+    @apply bg-background text-foreground font-body antialiased text-[14px] leading-relaxed;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline font-black tracking-tighter uppercase italic leading-[0.9];
+    @apply font-headline font-black tracking-tighter uppercase italic leading-[0.95];
   }
 }
 
@@ -52,20 +52,20 @@
 }
 
 .text-gold {
-  @apply text-[#d4af37];
+  color: hsl(45 90% 45%);
+}
+
+.border-gold {
+  border-color: hsl(45 90% 45%);
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-.glass-card {
-  @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-xl;
 }
 
 .scrollbar-hide::-webkit-scrollbar {
