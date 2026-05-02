@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -218,23 +217,23 @@ export default function ChurchRegisterTerminal() {
   );
 
   return (
-    <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
-      <header className="space-y-6 px-2">
+    <div className="max-w-full space-y-10 animate-fade-in pb-20 px-1">
+      <header className="space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
-              <UserCheck className="h-5 w-5" />
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
+              <UserCheck className="h-3.5 w-3.5" />
               Member Registry
             </div>
-            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Personnel Hub</h2>
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Personnel Hub</h2>
           </div>
-          <Button onClick={() => setIsEnrolling(true)} className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
-            <UserPlus className="h-4 w-4 mr-2 text-primary" /> Enroll Personnel
+          <Button onClick={() => setIsEnrolling(true)} className="h-11 px-8 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-lg">
+            <UserPlus className="h-4 w-4 mr-2 text-accent" /> Enroll Personnel
           </Button>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex overflow-x-auto scrollbar-hide">
+          <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex">
             <TabsTrigger value="members" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Personnel</TabsTrigger>
             <TabsTrigger value="attendance" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Attendance</TabsTrigger>
             <TabsTrigger value="followups" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Follow-up</TabsTrigger>
@@ -245,7 +244,7 @@ export default function ChurchRegisterTerminal() {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
                 placeholder="Scan registry..." 
-                className="pl-10 h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm"
+                className="pl-10 h-12 rounded-xl border-none ring-1 ring-slate-200 bg-white shadow-sm focus-visible:ring-accent"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -255,15 +254,15 @@ export default function ChurchRegisterTerminal() {
               <Table>
                 <TableHeader className="bg-slate-50/50">
                   <TableRow className="border-slate-100">
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest py-6 pl-8">Member Identity</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest">Membership</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest">Follow-up</TableHead>
-                    <TableHead className="text-right text-[10px] font-black uppercase tracking-widest pr-8">Protocol</TableHead>
+                    <TableHead className="text-[9px] font-black uppercase tracking-widest py-5 pl-8">Member Identity</TableHead>
+                    <TableHead className="text-[9px] font-black uppercase tracking-widest">Membership</TableHead>
+                    <TableHead className="text-[9px] font-black uppercase tracking-widest">Follow-up</TableHead>
+                    <TableHead className="text-right text-[9px] font-black uppercase tracking-widest pr-8">Protocol</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {profilesLoading ? (
-                    <TableRow><TableCell colSpan={4} className="h-64 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
+                    <TableRow><TableCell colSpan={4} className="h-64 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-accent" /></TableCell></TableRow>
                   ) : filteredUsers.length === 0 ? (
                     <TableRow><TableCell colSpan={4} className="h-64 text-center text-slate-400 uppercase font-black text-[10px]">No personnel matching signal</TableCell></TableRow>
                   ) : filteredUsers.map((profile) => {
@@ -272,43 +271,43 @@ export default function ChurchRegisterTerminal() {
                     
                     return (
                       <TableRow key={profile.id} className="hover:bg-slate-50 transition-colors border-slate-50">
-                        <TableCell className="py-5 pl-8">
+                        <TableCell className="py-4 pl-8">
                           <div className="flex items-center gap-4">
-                            <Avatar className="h-12 w-12 rounded-xl ring-2 ring-primary/5 shadow-sm">
+                            <Avatar className="h-10 w-10 rounded-xl ring-2 ring-primary/5">
                               <AvatarImage src={profile.photoURL} />
                               <AvatarFallback className="bg-primary text-white font-black">{profile.fullName?.[0]}</AvatarFallback>
                             </Avatar>
                             <div className="flex flex-col">
-                              <span className="font-black uppercase italic text-sm text-slate-900">{profile.fullName}</span>
-                              <span className="text-[8px] font-bold text-slate-400 uppercase">{profile.tribe} Sector • {profile.roleId}</span>
+                              <span className="font-black uppercase italic text-xs text-slate-900">{profile.fullName}</span>
+                              <span className="text-[7px] font-bold text-slate-400 uppercase">{profile.tribe} • {profile.roleId}</span>
                             </div>
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge className={cn("text-[7px] font-black uppercase border-none", isPaid ? "bg-emerald-500 text-white" : "bg-red-500/10 text-red-500")}>
+                          <Badge className={cn("text-[7px] font-black uppercase border-none px-3 py-1", isPaid ? "bg-accent text-white" : "bg-red-500/10 text-red-500")}>
                             {isPaid ? "Covenant Met" : "Pending"}
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <div className="flex flex-col gap-1">
-                            <span className="text-[9px] font-bold text-slate-500 uppercase">{lastFollowup ? formatSignalDate(lastFollowup.createdAt) : "No record"}</span>
-                            {lastFollowup && <Badge variant="outline" className="text-[6px] font-black uppercase w-fit">{lastFollowup.type.replace('_', ' ')}</Badge>}
+                          <div className="flex flex-col">
+                            <span className="text-[8px] font-bold text-slate-500 uppercase">{lastFollowup ? formatSignalDate(lastFollowup.createdAt) : "No record"}</span>
+                            {lastFollowup && <Badge variant="outline" className="text-[6px] font-black uppercase w-fit h-4 mt-1 border-accent/20 text-accent">{lastFollowup.type.replace('_', ' ')}</Badge>}
                           </div>
                         </TableCell>
                         <TableCell className="text-right pr-8">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100"><MoreHorizontal className="h-5 w-5 text-slate-400" /></Button>
+                              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-slate-100"><MoreHorizontal className="h-4 w-4 text-slate-400" /></Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-2xl">
-                              <DropdownMenuItem className="gap-3 text-xs font-bold uppercase cursor-pointer" onClick={() => { setSelectedMember(profile); setIsFollowingUp(true); }}>
+                            <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-2xl border-none">
+                              <DropdownMenuItem className="gap-3 text-xs font-bold uppercase cursor-pointer py-3" onClick={() => { setSelectedMember(profile); setIsFollowingUp(true); }}>
                                 <Heart className="h-4 w-4 text-red-500" /> Start Follow-up
                               </DropdownMenuItem>
-                              <DropdownMenuItem className="gap-3 text-xs font-bold uppercase cursor-pointer">
-                                <Edit3 className="h-4 w-4 text-primary" /> Edit Dossier
+                              <DropdownMenuItem className="gap-3 text-xs font-bold uppercase cursor-pointer py-3">
+                                <Edit3 className="h-4 w-4 text-accent" /> Edit Dossier
                               </DropdownMenuItem>
                               <DropdownMenuSeparator className="bg-slate-100" />
-                              <DropdownMenuItem className="gap-3 text-xs font-bold uppercase text-red-500 cursor-pointer" onClick={() => deleteDoc(doc(firestore, "profiles", profile.id))}>
+                              <DropdownMenuItem className="gap-3 text-xs font-bold uppercase text-red-500 cursor-pointer py-3" onClick={() => deleteDoc(doc(firestore, "profiles", profile.id))}>
                                 <Trash2 className="h-4 w-4" /> Terminate Link
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -322,26 +321,26 @@ export default function ChurchRegisterTerminal() {
             </div>
           </TabsContent>
 
-          <TabsContent value="attendance" className="mt-8 space-y-8 animate-fade-in">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-2">
-              <div className="space-y-4">
-                <Label className="text-[10px] font-black uppercase text-slate-500">Service Alignment</Label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <TabsContent value="attendance" className="mt-8 space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-1">
+              <div className="space-y-3">
+                <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Service Alignment</Label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {MANDATE_SERVICES.map(s => (
                     <Button 
                       key={s.id} 
                       onClick={() => setSelectedService(s.id)}
                       variant={selectedService === s.id ? 'default' : 'outline'}
-                      className={cn("h-12 rounded-xl text-[8px] font-black uppercase", selectedService === s.id ? 'bg-primary text-white' : 'border-slate-200 text-slate-400')}
+                      className={cn("h-11 rounded-xl text-[8px] font-black uppercase", selectedService === s.id ? 'bg-primary text-white' : 'border-slate-100 text-slate-400')}
                     >
-                      <s.icon className="h-3 w-3 mr-2" /> {s.label}
+                      <s.icon className="h-3 w-3 mr-2" /> {s.label.split(' ')[0]}
                     </Button>
                   ))}
                 </div>
               </div>
-              <div className="space-y-4">
-                <Label className="text-[10px] font-black uppercase text-slate-500">Mandate Date</Label>
-                <Input type="date" value={mandateDate} onChange={e => setMandateDate(e.target.value)} className="h-12 rounded-xl" />
+              <div className="space-y-3">
+                <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Mandate Date</Label>
+                <Input type="date" value={mandateDate} onChange={e => setMandateDate(e.target.value)} className="h-11 rounded-xl border-slate-100" />
               </div>
             </div>
 
@@ -350,8 +349,8 @@ export default function ChurchRegisterTerminal() {
                 <Table>
                   <TableHeader className="bg-slate-50/50">
                     <TableRow>
-                      <TableHead className="text-[10px] font-black uppercase py-6 pl-8">Member Identity</TableHead>
-                      <TableHead className="text-right text-[10px] font-black uppercase pr-8">Presence Status</TableHead>
+                      <TableHead className="text-[9px] font-black uppercase py-5 pl-8">Member Identity</TableHead>
+                      <TableHead className="text-right text-[9px] font-black uppercase pr-8">Presence Status</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -359,19 +358,19 @@ export default function ChurchRegisterTerminal() {
                       const isPresent = attendance?.presentUserIds?.includes(p.id);
                       return (
                         <TableRow key={p.id} className="border-slate-50">
-                          <TableCell className="py-5 pl-8">
-                            <div className="flex items-center gap-4">
-                              <Avatar className="h-10 w-10"><AvatarFallback>{p.fullName?.[0]}</AvatarFallback></Avatar>
-                              <span className="font-black uppercase italic text-xs">{p.fullName}</span>
+                          <TableCell className="py-4 pl-8">
+                            <div className="flex items-center gap-3">
+                              <Avatar className="h-9 w-9 rounded-xl"><AvatarFallback className="bg-primary/5 text-primary font-black text-xs">{p.fullName?.[0]}</AvatarFallback></Avatar>
+                              <span className="font-black uppercase italic text-xs text-slate-700">{p.fullName}</span>
                             </div>
                           </TableCell>
                           <TableCell className="text-right pr-8">
                             <Button 
                               onClick={() => togglePresence(p.id)}
-                              className={cn("h-10 px-6 rounded-xl font-black uppercase text-[9px] shadow-sm", isPresent ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400')}
+                              className={cn("h-10 px-6 rounded-xl font-black uppercase text-[9px] shadow-sm", isPresent ? 'bg-emerald-500 text-white' : 'bg-slate-50 text-slate-400')}
                             >
                               {isPresent ? <CheckCircle2 className="h-3.5 w-3.5 mr-2" /> : null}
-                              {isPresent ? "Present" : "Mark Present"}
+                              {isPresent ? "Present" : "Mark Presence"}
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -383,13 +382,13 @@ export default function ChurchRegisterTerminal() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="followups" className="mt-8 space-y-6 animate-fade-in">
+          <TabsContent value="followups" className="mt-8 space-y-6">
             <div className="flex items-center justify-between px-2">
               <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
-                <ClipboardList className="h-5 w-5 text-primary" />
+                <ClipboardList className="h-5 w-5 text-accent" />
                 Global Follow-up Log
               </h3>
-              <Badge className="bg-primary/10 text-primary border-none font-black text-[9px] uppercase px-4 py-1">Care Tracking</Badge>
+              <Badge className="bg-accent/10 text-accent border-none font-black text-[8px] uppercase px-4 py-1">Care Tracking</Badge>
             </div>
 
             <div className="grid gap-4">
@@ -398,22 +397,22 @@ export default function ChurchRegisterTerminal() {
                   <p className="text-[10px] font-black uppercase text-slate-400">Follow-up history clear</p>
                 </div>
               ) : followups.map((log) => (
-                <Card key={log.id} className="rounded-3xl border-none shadow-md bg-white p-6 group hover:shadow-lg transition-all">
+                <Card key={log.id} className="rounded-3xl border-none shadow-md bg-white p-6 group hover:shadow-lg transition-all border border-slate-50">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
-                        {log.type === 'PHONE_CALL' ? <Phone className="h-6 w-6" /> : log.type === 'HOME_VISIT' ? <Globe className="h-6 w-6" /> : <Heart className="h-6 w-6" />}
+                      <div className="h-11 w-11 rounded-2xl bg-primary/10 flex items-center justify-center text-accent">
+                        {log.type === 'PHONE_CALL' ? <Phone className="h-5 w-5" /> : log.type === 'HOME_VISIT' ? <Globe className="h-5 w-5" /> : <Heart className="h-5 w-5" />}
                       </div>
                       <div>
-                        <h4 className="font-black uppercase italic text-sm text-slate-900">Member: {log.userName}</h4>
-                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Managed by {log.adminName} • {formatSignalDate(log.createdAt)}</p>
+                        <h4 className="font-black uppercase italic text-sm text-slate-900">{log.userName}</h4>
+                        <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">By {log.adminName} • {formatSignalDate(log.createdAt)}</p>
                       </div>
                     </div>
-                    <Badge className={cn("text-[8px] font-black uppercase", log.status === 'CONTACTED' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white')}>
+                    <Badge className={cn("text-[7px] font-black uppercase px-3 py-1", log.status === 'CONTACTED' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white')}>
                       {log.status}
                     </Badge>
                   </div>
-                  <div className="mt-4 p-5 rounded-2xl bg-slate-50 border border-slate-100 italic text-xs text-slate-600 leading-relaxed font-medium">
+                  <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 italic text-xs text-slate-600 leading-relaxed font-medium">
                     "{log.summary}"
                   </div>
                 </Card>
@@ -427,19 +426,18 @@ export default function ChurchRegisterTerminal() {
       <Dialog open={isFollowingUp} onOpenChange={setIsFollowingUp}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader>
-            <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] mb-2">
-              <Heart className="h-4 w-4" /> Care Protocol
+            <div className="flex items-center gap-2 text-accent font-black uppercase text-[9px] mb-2">
+              <Heart className="h-3 w-3" /> Care Protocol
             </div>
             <DialogTitle className="text-3xl font-black uppercase italic">Follow-up Signal</DialogTitle>
-            <DialogDescription className="text-slate-400">Record outreach details for {selectedMember?.fullName}.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleLogFollowup} className="space-y-6 pt-6">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase text-slate-500">Contact Type</Label>
+                <Label className="text-[9px] font-black uppercase text-slate-500">Contact Type</Label>
                 <Select value={followupForm.type} onValueChange={v => setFollowupForm({...followupForm, type: v})}>
-                  <SelectTrigger className="h-12 bg-white/5 border-white/10 rounded-xl"><SelectValue /></SelectTrigger>
-                  <SelectContent className="bg-[#0b0e14] text-white">
+                  <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                     <SelectItem value="PHONE_CALL">PHONE CALL</SelectItem>
                     <SelectItem value="HOME_VISIT">HOME VISIT</SelectItem>
                     <SelectItem value="PRAYER">PRAYER SESSION</SelectItem>
@@ -448,29 +446,29 @@ export default function ChurchRegisterTerminal() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase text-slate-500">Signal Status</Label>
+                <Label className="text-[9px] font-black uppercase text-slate-500">Signal Status</Label>
                 <Select value={followupForm.status} onValueChange={v => setFollowupForm({...followupForm, status: v})}>
-                  <SelectTrigger className="h-12 bg-white/5 border-white/10 rounded-xl"><SelectValue /></SelectTrigger>
-                  <SelectContent className="bg-[#0b0e14] text-white">
+                  <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                     <SelectItem value="CONTACTED">CONTACTED</SelectItem>
                     <SelectItem value="UNREACHABLE">UNREACHABLE</SelectItem>
-                    <SelectItem value="FOLLOW_UP_REQUIRED">FURTHER SYNC NEEDED</SelectItem>
+                    <SelectItem value="FOLLOW_UP_REQUIRED">FURTHER SYNC</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Summary</Label>
+              <Label className="text-[9px] font-black uppercase text-slate-500">Summary</Label>
               <Textarea 
                 required 
-                className="bg-white/5 border-white/10 min-h-[120px] rounded-2xl text-sm p-4" 
-                placeholder="Details of the conversation or visit..."
+                className="bg-white/5 border-white/10 min-h-[120px] rounded-2xl text-xs p-4" 
+                placeholder="Details of the conversation..."
                 value={followupForm.summary}
                 onChange={e => setFollowupForm({...followupForm, summary: e.target.value})}
               />
             </div>
-            <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Signal className="h-4 w-4 mr-2 text-primary" />}
+            <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[11px]">
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Signal className="h-4 w-4 mr-2 text-accent" />}
               Dispatch Follow-up Log
             </Button>
           </form>
@@ -479,41 +477,36 @@ export default function ChurchRegisterTerminal() {
 
       {/* ENROLLMENT DIALOG */}
       <Dialog open={isEnrolling} onOpenChange={setIsEnrolling}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-black uppercase italic">Manual Enrollment</DialogTitle>
-            <DialogDescription className="text-slate-400">Establish new member coordinates in the registry.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleEnrollMember} className="space-y-6 pt-4">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500">Full Name</Label>
-              <Input required className="bg-white/5 border-white/10 rounded-xl h-12" value={enrollForm.fullName} onChange={e => setEnrollForm({...enrollForm, fullName: e.target.value})} />
+              <Label className="text-[9px] font-black uppercase text-slate-500">Full Name</Label>
+              <Input required className="bg-white/5 border-white/10 rounded-xl h-11 text-xs" value={enrollForm.fullName} onChange={e => setEnrollForm({...enrollForm, fullName: e.target.value})} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase text-slate-500">Tribe Alignment</Label>
+                <Label className="text-[9px] font-black uppercase text-slate-500">Tribe</Label>
                 <Select value={enrollForm.tribe} onValueChange={v => setEnrollForm({...enrollForm, tribe: v})}>
-                  <SelectTrigger className="h-12 bg-white/5 border-white/10 rounded-xl"><SelectValue /></SelectTrigger>
-                  <SelectContent className="bg-[#0b0e14] text-white">
+                  <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                     {TRIBES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase text-slate-500">Grid Role</Label>
+                <Label className="text-[9px] font-black uppercase text-slate-500">Role</Label>
                 <Select value={enrollForm.roleId} onValueChange={v => setEnrollForm({...enrollForm, roleId: v})}>
-                  <SelectTrigger className="h-12 bg-white/5 border-white/10 rounded-xl"><SelectValue /></SelectTrigger>
-                  <SelectContent className="bg-[#0b0e14] text-white">
+                  <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                     {ROLES.map(r => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
             </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500">Phone Signal</Label>
-              <Input className="bg-white/5 border-white/10 rounded-xl h-12" value={enrollForm.phoneNumber} onChange={e => setEnrollForm({...enrollForm, phoneNumber: e.target.value})} />
-            </div>
-            <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+            <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px]">
               {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Authorize Enrollment"}
             </Button>
           </form>
