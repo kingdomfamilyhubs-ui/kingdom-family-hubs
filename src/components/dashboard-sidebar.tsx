@@ -32,7 +32,7 @@ import {
   MapPin,
   FileText,
   Scale,
-  Sitemap
+  Waypoints
 } from "lucide-react";
 
 import {
