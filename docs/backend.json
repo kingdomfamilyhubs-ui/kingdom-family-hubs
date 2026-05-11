@@ -3,7 +3,7 @@
   "entities": {
     "User": {
       "title": "User",
-      "description": "Represents a citizen account in the Kingdom Family Hub, including personal details, tribe, and status.",
+      "description": "Represents a member account in the Kingdom Family Hub, including personal details, tribe, and status.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -31,6 +31,24 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "fullName", "roleId", "status", "createdAt", "updatedAt"]
+    },
+    "BibleStudy": {
+      "title": "Bible Study",
+      "description": "A scheduled group study of the Bible.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "leaderName": { "type": "string" },
+        "day": { "type": "string" },
+        "time": { "type": "string" },
+        "location": { "type": "string" },
+        "meetingUrl": { "type": "string" },
+        "memberIds": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
     },
     "FollowupRecord": {
       "title": "FollowupRecord",
@@ -75,9 +93,10 @@
     "providers": ["password", "phone", "anonymous"]
   },
   "firestore": {
-    "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Global Citizen identification dossier." },
+    "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Member identification and profile." },
     "/followup_logs/{logId}": { "schema": { "$ref": "#/entities/FollowupRecord" }, "description": "Record of member outreach and care." },
-    "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Global Hub Sector registry." },
+    "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Local hub sector registry." },
+    "/bible_studies/{studyId}": { "schema": { "$ref": "#/entities/BibleStudy" }, "description": "Bible study group registry." },
     "/global_attendance/{date}": { "schema": { "type": "object" }, "description": "Global church service register." }
   }
 }

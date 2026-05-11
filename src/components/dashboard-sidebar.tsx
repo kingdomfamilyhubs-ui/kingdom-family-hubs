@@ -33,7 +33,8 @@ import {
   FileText,
   Scale,
   Waypoints,
-  Home
+  Home,
+  BookMarked
 } from "lucide-react";
 
 import {
@@ -110,6 +111,7 @@ export function DashboardSidebar() {
       items: [
         { name: "Local Hubs", href: "/dashboard/hubs", icon: MapPin },
         { name: "Groups", href: "/dashboard/communities", icon: Network },
+        { name: "Bible Study", href: "/dashboard/bible-study", icon: BookMarked },
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "Academy", href: "/dashboard/academy", icon: GraduationCap },
         { name: "Messages", href: "/dashboard/communications", icon: MessageCircle },
