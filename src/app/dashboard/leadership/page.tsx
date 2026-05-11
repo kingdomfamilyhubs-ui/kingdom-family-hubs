@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { useRouter } from "next/navigation";
 import { 
   Users, 
   Search, 
@@ -31,144 +29,200 @@ import {
   Scale,
   Waypoints,
   FileText,
-  Crown
+  Crown,
+  BookOpen,
+  BarChart2,
+  HelpCircle,
+  CheckCircle2,
+  Activity,
+  User,
+  Clock
 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useUser, useFirestore, useCollection, useDoc, addDocumentNonBlocking } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc, where } from "firebase/firestore";
-import { useMemoFirebase } from "@/firebase/provider";
-import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { collection, query, orderBy, serverTimestamp, doc, addDoc, updateDoc, where, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
+import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 const PRINCIPLES = [
-  { id: 1, title: "Recruit", description: "Mobilizing members into the global grid.", icon: Users, color: "bg-blue-500" },
-  { id: 2, title: "Identify", description: "Discerning giftings and tribe alignment.", icon: Search, color: "bg-amber-500" },
-  { id: 3, title: "Equip", description: "Training via Bible Institute protocols.", icon: GraduationCap, color: "bg-emerald-500" },
-  { id: 4, title: "Deploy", description: "Dispatching into territorial purpose.", icon: Rocket, color: "bg-accent" }
+  { id: 1, title: "Recruit", description: "Mobilizing new members into the church network.", icon: Users, color: "bg-blue-500" },
+  { id: 2, title: "Identify", description: "Discerning giftings and individual purpose.", icon: Search, color: "bg-amber-500" },
+  { id: 3, title: "Equip", description: "Training through Bible Institute courses.", icon: GraduationCap, color: "bg-emerald-500" },
+  { id: 4, title: "Deploy", description: "Supporting members in their specific mission.", icon: Rocket, color: "bg-accent" }
 ];
 
 const STRUCTURE = [
-  { role: "High Command", title: "Global Visionary", responsibility: "Strategic oversight, mandate definition, and apostolic governance.", icon: Crown },
-  { role: "Coordinator", title: "Sector Commander", responsibility: "Localized leadership oversight and region mission paths.", icon: Compass },
-  { role: "Secretary", title: "Grid Intelligence", responsibility: "Communication management and institutional record keeping.", icon: FileText },
-  { role: "Treasurer", title: "Treasury Steward", responsibility: "Financial accountability and citizenship membership tracking.", icon: Scale }
+  { role: "Leadership", title: "Global Visionary", responsibility: "Strategic oversight and church governance.", icon: Crown },
+  { role: "Coordinator", title: "Regional Lead", responsibility: "Regional leadership oversight and regional mission paths.", icon: Compass },
+  { role: "Secretary", title: "Administration", responsibility: "Communication and institutional record keeping.", icon: FileText },
+  { role: "Treasurer", title: "Finance Steward", responsibility: "Financial accountability and membership tracking.", icon: Scale }
 ];
 
-function MandateLog() {
-  const { user } = useUser();
-  const firestore = useFirestore();
-  const { toast } = useToast();
-  const [newMandate, setNewMandate] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
-  const { data: profile } = useDoc(profileRef);
-
-  const mandatesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "leadership_posts"), orderBy("createdAt", "desc")),
-    [firestore]
-  );
-  const { data: mandates } = useCollection(mandatesQuery);
-
-  const isAdmin = profile?.roleId === "Coordinator" || profile?.roleId === "High Command";
-
-  const handleDispatchMandate = () => {
-    if (!newMandate.trim() || !user) return;
-    setIsSubmitting(true);
-    const postData = {
-      userId: user.uid,
-      author: profile?.fullName || user.displayName || "Leader",
-      role: profile?.roleId || "Coordinator",
-      avatar: profile?.photoURL || user.photoURL || "",
-      content: newMandate,
-      createdAt: serverTimestamp()
-    };
-    addDocumentNonBlocking(collection(firestore, "leadership_posts"), postData);
-    setNewMandate("");
-    setIsSubmitting(false);
-    toast({ title: "Mandate Dispatched" });
-  };
-
-  return (
-    <div className="space-y-6">
-      <h3 className="text-lg font-black uppercase italic flex items-center gap-3">
-        <MessageCircle className="h-4 w-4 text-accent" />
-        Leadership Signal
-      </h3>
-      {isAdmin && (
-        <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 border border-slate-100">
-          <Textarea 
-            placeholder="Dispatch strategic signal..." 
-            className="resize-none min-h-[80px] bg-slate-50 border-none rounded-xl text-xs p-4 mb-4 focus-visible:ring-accent"
-            value={newMandate}
-            onChange={(e) => setNewMandate(e.target.value)}
-          />
-          <div className="flex justify-end">
-            <Button onClick={handleDispatchMandate} disabled={isSubmitting || !newMandate.trim()} className="h-10 rounded-xl px-6 bg-primary text-white font-black uppercase text-[10px] shadow-lg">
-              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Dispatch Signal"}
-            </Button>
-          </div>
-        </Card>
-      )}
-      <div className="space-y-4">
-        {mandates?.map((post) => (
-          <Card key={post.id} className="rounded-[2rem] border-none shadow-sm bg-white p-6 border border-slate-100">
-            <div className="flex justify-between items-start mb-4">
-              <div className="flex items-center gap-3">
-                <Avatar className="h-9 w-9 ring-1 ring-slate-100"><AvatarFallback className="bg-primary/5 text-primary text-[8px] font-black">{post.author[0]}</AvatarFallback></Avatar>
-                <div>
-                  <span className="font-black uppercase italic text-xs block text-slate-900">{post.author}</span>
-                  <Badge className="bg-accent/10 text-accent border-none text-[7px] font-black uppercase px-2 py-0.5">{post.role}</Badge>
-                </div>
-              </div>
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed italic border-l-2 border-accent/30 pl-4">"{post.content}"</p>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
-}
+const formatMsgTime = (date: any) => {
+  if (!date) return "Just now";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    return "Recently";
+  }
+};
 
 export default function LeadershipHub() {
   const router = useRouter();
   const firestore = useFirestore();
   const { user } = useUser();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
+  const [newMessage, setNewMessage] = useState("");
+  const [newQuestion, setNewQuestion] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [isAddingArticle, setIsAddingArticle] = useState(false);
+  const [isCreatingPoll, setIsCreatingPoll] = useState(false);
+  
+  const [articleForm, setArticleForm] = useState({ title: "", content: "" });
+  const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
 
-  const liveHubsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "hubs"), where("isLive", "==", true)),
-    [firestore]
-  );
+  // COLLECTIONS
+  const messagesQuery = useMemoFirebase(() => query(collection(firestore, "leadership_discussions"), orderBy("createdAt", "asc")), [firestore]);
+  const { data: messages } = useCollection(messagesQuery);
+
+  const articlesQuery = useMemoFirebase(() => query(collection(firestore, "leadership_articles"), orderBy("createdAt", "desc")), [firestore]);
+  const { data: articles } = useCollection(articlesQuery);
+
+  const pollsQuery = useMemoFirebase(() => query(collection(firestore, "leadership_polls"), orderBy("createdAt", "desc")), [firestore]);
+  const { data: polls } = useCollection(pollsQuery);
+
+  const qaQuery = useMemoFirebase(() => query(collection(firestore, "leadership_qa"), orderBy("createdAt", "desc")), [firestore]);
+  const { data: qaItems } = useCollection(qaQuery);
+
+  const liveHubsQuery = useMemoFirebase(() => query(collection(firestore, "hubs"), where("isLive", "==", true)), [firestore]);
   const { data: liveBriefings } = useCollection(liveHubsQuery);
 
-  const isAdmin = profile?.roleId === "Coordinator" || profile?.roleId === "High Command";
+  const isAdmin = ["High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
+
+  // HANDLERS
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMessage.trim() || !user) return;
+    try {
+      await addDoc(collection(firestore, "leadership_discussions"), {
+        senderId: user.uid,
+        senderName: profile?.fullName || user.displayName || "Leader",
+        text: newMessage,
+        createdAt: serverTimestamp()
+      });
+      setNewMessage("");
+    } catch (e) { toast({ variant: "destructive", title: "Failed to send message" }); }
+  };
+
+  const handlePostQuestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newQuestion.trim() || !user) return;
+    setSubmitting(true);
+    try {
+      await addDoc(collection(firestore, "leadership_qa"), {
+        userId: user.uid,
+        userName: profile?.fullName || user.displayName || "Leader",
+        question: newQuestion,
+        answer: "",
+        status: "PENDING",
+        createdAt: serverTimestamp()
+      });
+      setNewQuestion("");
+      toast({ title: "Question Posted" });
+    } catch (e) { toast({ variant: "destructive", title: "Failed to post question" }); }
+    finally { setSubmitting(false); }
+  };
+
+  const handleCreateArticle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!articleForm.title.trim() || !articleForm.content.trim()) return;
+    setSubmitting(true);
+    try {
+      await addDoc(collection(firestore, "leadership_articles"), {
+        ...articleForm,
+        author: profile?.fullName || "Leadership HQ",
+        createdAt: serverTimestamp()
+      });
+      setIsAddingArticle(false);
+      setArticleForm({ title: "", content: "" });
+      toast({ title: "Article Published" });
+    } catch (e) { toast({ variant: "destructive", title: "Failed to publish article" }); }
+    finally { setSubmitting(false); }
+  };
+
+  const handleCreatePoll = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pollForm.question.trim() || pollForm.options.some(o => !o.trim())) return;
+    setSubmitting(true);
+    try {
+      await addDoc(collection(firestore, "leadership_polls"), {
+        question: pollForm.question,
+        options: pollForm.options.map(o => ({ text: o, votes: [] })),
+        createdAt: serverTimestamp()
+      });
+      setIsCreatingPoll(false);
+      setPollForm({ question: "", options: ["", ""] });
+      toast({ title: "Poll Created" });
+    } catch (e) { toast({ variant: "destructive", title: "Failed to create poll" }); }
+    finally { setSubmitting(false); }
+  };
+
+  const handleVote = async (pollId: string, optionIdx: number) => {
+    if (!user) return;
+    const pollRef = doc(firestore, "leadership_polls", pollId);
+    const poll = polls?.find(p => p.id === pollId);
+    if (!poll) return;
+
+    const newOptions = [...poll.options];
+    newOptions.forEach((opt, idx) => {
+      newOptions[idx].votes = (opt.votes || []).filter((id: string) => id !== user.uid);
+    });
+    newOptions[optionIdx].votes.push(user.uid);
+
+    try {
+      await updateDoc(pollRef, { options: newOptions });
+      toast({ title: "Vote Recorded" });
+    } catch (e) { toast({ variant: "destructive", title: "Vote Failed" }); }
+  };
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
       <header className="space-y-4 px-1">
         <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
           <Shield className="h-3.5 w-3.5" />
-          High Command Terminal
+          Leadership Command Hub
         </div>
         <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Leadership Hub</h2>
         <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">
-          Identifying, equipping, and deploying people into their God-given purpose and assignment.
+          Identifying, equipping, and deploying members into their God-given purpose and assignment.
         </p>
       </header>
 
       <div className="px-1">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10">
-          <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-12 w-full flex">
+          <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-14 w-full flex overflow-x-auto scrollbar-hide">
             <TabsTrigger value="overview" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Overview</TabsTrigger>
             <TabsTrigger value="structure" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Structure</TabsTrigger>
-            <TabsTrigger value="briefings" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Boardroom</TabsTrigger>
+            <TabsTrigger value="discussion" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Discussion</TabsTrigger>
+            <TabsTrigger value="articles" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Articles</TabsTrigger>
+            <TabsTrigger value="polls" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Polls</TabsTrigger>
+            <TabsTrigger value="qa" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Q&A</TabsTrigger>
+            <TabsTrigger value="boardroom" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Boardroom</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-10 animate-fade-in">
@@ -187,31 +241,26 @@ export default function LeadershipHub() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-              <div className="lg:col-span-7 space-y-8">
-                <div className="flex items-center gap-3 px-1">
-                  <Network className="h-4 w-4 text-accent" />
-                  <h3 className="text-lg font-black uppercase italic">Tactical Sectors</h3>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {[
-                    { title: "Meeting Protocols", href: "/dashboard/leadership/meeting-formats", icon: Layout, desc: "Instructional Briefings" },
-                    { title: "Command Calendar", href: "/dashboard/leadership/calendar", icon: Calendar, desc: "Deployment Schedule" },
-                    { title: "Global Mentorship", href: "/dashboard/mentorship", icon: Crown, desc: "Mantle Alignment" },
-                    { title: "Accountability", href: "/dashboard/leadership/accountability", icon: ShieldCheck, desc: "Oversight Logs" }
-                  ].map((sector) => (
-                    <Card key={sector.title} className="rounded-[2rem] border-none shadow-sm bg-white hover:bg-slate-50 transition-all cursor-pointer group p-5 border border-slate-100" onClick={() => router.push(sector.href)}>
-                      <div className="h-10 w-10 rounded-xl bg-slate-900 flex items-center justify-center text-accent mb-4 group-hover:scale-110 transition-transform shadow-lg">
-                        <sector.icon className="h-5 w-5" />
-                      </div>
-                      <h4 className="font-black uppercase italic text-xs mb-1 text-slate-900">{sector.title}</h4>
-                      <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{sector.desc}</p>
-                    </Card>
-                  ))}
-                </div>
+            <div className="space-y-6">
+              <div className="flex items-center gap-3 px-1">
+                <Network className="h-4 w-4 text-accent" />
+                <h3 className="text-lg font-black uppercase italic">Leadership Sectors</h3>
               </div>
-              <div className="lg:col-span-5">
-                <MandateLog />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  { title: "Meeting Protocols", href: "/dashboard/leadership/meeting-formats", icon: Layout, desc: "Instructional Briefings" },
+                  { title: "Event Calendar", href: "/dashboard/leadership/calendar", icon: Calendar, desc: "Global Schedule" },
+                  { title: "Mentorship", href: "/dashboard/mentorship", icon: Crown, desc: "Mantle Alignment" },
+                  { title: "Accountability", href: "/dashboard/leadership/accountability", icon: ShieldCheck, desc: "Oversight Logs" }
+                ].map((sector) => (
+                  <Card key={sector.title} className="rounded-[2rem] border-none shadow-sm bg-white hover:bg-slate-50 transition-all cursor-pointer group p-5 border border-slate-100" onClick={() => router.push(sector.href)}>
+                    <div className="h-10 w-10 rounded-xl bg-slate-900 flex items-center justify-center text-accent mb-4 group-hover:scale-110 transition-transform shadow-lg">
+                      <sector.icon className="h-5 w-5" />
+                    </div>
+                    <h4 className="font-black uppercase italic text-xs mb-1 text-slate-900">{sector.title}</h4>
+                    <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{sector.desc}</p>
+                  </Card>
+                ))}
               </div>
             </div>
           </TabsContent>
@@ -219,7 +268,7 @@ export default function LeadershipHub() {
           <TabsContent value="structure" className="space-y-8 animate-fade-in">
             <div className="flex items-center gap-3 px-1">
               <Waypoints className="h-4 w-4 text-accent" />
-              <h3 className="text-lg font-black uppercase italic">Grid Command Structure</h3>
+              <h3 className="text-lg font-black uppercase italic">Church Structure</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {STRUCTURE.map((pos) => (
@@ -241,12 +290,231 @@ export default function LeadershipHub() {
             </div>
           </TabsContent>
 
-          <TabsContent value="briefings" className="space-y-8 animate-fade-in">
+          <TabsContent value="discussion" className="animate-fade-in space-y-6">
+            <Card className="rounded-[2.5rem] border-none bg-white shadow-xl flex flex-col h-[550px] border border-slate-100">
+              <ScrollArea className="flex-1 p-8">
+                <div className="space-y-6">
+                  {(!messages || messages.length === 0) ? (
+                    <div className="text-center py-20 opacity-20">
+                      <MessageCircle className="h-12 w-12 mx-auto mb-4" />
+                      <p className="text-[10px] font-black uppercase">No leadership discussion started.</p>
+                    </div>
+                  ) : messages.map((msg) => {
+                    const isMe = msg.senderId === user?.uid;
+                    return (
+                      <div key={msg.id} className={cn("flex flex-col max-w-[80%]", isMe ? "ml-auto items-end" : "items-start")}>
+                        {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
+                        <div className={cn("p-4 rounded-2xl shadow-sm", isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-slate-50 text-slate-900 rounded-tl-none border border-slate-100")}>
+                          <p className="text-sm font-medium">{msg.text}</p>
+                          <span className="text-[7px] font-black uppercase opacity-30 mt-2 block">{formatMsgTime(msg.createdAt)}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </ScrollArea>
+              <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50">
+                <div className="relative">
+                  <Input placeholder="Share a strategic insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
+                  <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button>
+                </div>
+              </form>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="articles" className="animate-fade-in space-y-6">
+            <div className="flex justify-between items-center px-2">
+              <h3 className="text-xl font-black uppercase italic">Leadership Articles</h3>
+              {isAdmin && (
+                <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
+                  <DialogTrigger asChild>
+                    <Button size="sm" className="h-10 bg-accent text-white font-black uppercase text-[9px] rounded-xl shadow-lg">Add Briefing</Button>
+                  </DialogTrigger>
+                  <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10">
+                    <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">New Briefing</DialogTitle></DialogHeader>
+                    <form onSubmit={handleCreateArticle} className="space-y-4 pt-4">
+                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Title</Label><Input required className="bg-white/5 border-white/10 h-11 text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} /></div>
+                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Content</Label><Textarea required className="bg-white/5 border-white/10 min-h-[200px] text-white text-xs" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} /></div>
+                      <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Publish Briefing</Button>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              )}
+            </div>
+            <div className="grid grid-cols-1 gap-6">
+              {(!articles || articles.length === 0) ? (
+                <div className="p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
+                  <FileText className="h-10 w-10 mx-auto text-slate-200 mb-2" />
+                  <p className="text-[10px] font-black uppercase text-slate-400">No briefings published yet.</p>
+                </div>
+              ) : (
+                articles.map((article) => (
+                  <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white p-8 space-y-4 border border-slate-50 group hover:shadow-xl transition-all">
+                    <div className="flex justify-between items-start">
+                      <div className="space-y-1">
+                        <h4 className="text-xl font-black uppercase italic text-slate-900">{article.title}</h4>
+                        <div className="flex items-center gap-2 text-[8px] font-black text-slate-400 uppercase tracking-widest">
+                          <User className="h-3 w-3 text-accent" /> {article.author} • <Clock className="h-3 w-3" /> {formatMsgTime(article.createdAt)}
+                        </div>
+                      </div>
+                      <Badge variant="ghost" className="text-[8px] font-black uppercase bg-slate-50 text-accent">OFFICIAL</Badge>
+                    </div>
+                    <p className="text-sm text-slate-600 leading-relaxed italic whitespace-pre-wrap">"{article.content}"</p>
+                  </Card>
+                ))
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="polls" className="animate-fade-in space-y-6">
+            <div className="flex justify-between items-center px-2">
+              <h3 className="text-xl font-black uppercase italic">Leadership Polls</h3>
+              {isAdmin && (
+                <Dialog open={isCreatingPoll} onOpenChange={setIsCreatingPoll}>
+                  <DialogTrigger asChild>
+                    <Button size="sm" className="h-10 bg-accent text-white font-black uppercase text-[9px] rounded-xl shadow-lg">Create Poll</Button>
+                  </DialogTrigger>
+                  <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10">
+                    <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Strategic Inquiry</DialogTitle></DialogHeader>
+                    <form onSubmit={handleCreatePoll} className="space-y-6 pt-4">
+                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Question</Label><Input required className="bg-white/5 border-white/10 h-11 text-white" value={pollForm.question} onChange={e => setPollForm({...pollForm, question: e.target.value})} /></div>
+                      <div className="space-y-4">
+                        {pollForm.options.map((opt, idx) => (
+                          <Input key={idx} required placeholder={`Option ${idx+1}`} className="bg-white/5 border-white/10 h-11 text-white text-xs" value={opt} onChange={e => {
+                            const next = [...pollForm.options]; next[idx] = e.target.value; setPollForm({...pollForm, options: next});
+                          }} />
+                        ))}
+                        <Button variant="ghost" className="text-accent text-[10px] font-black uppercase p-0" onClick={() => setPollForm({...pollForm, options: [...pollForm.options, ""]})}>+ Add Option</Button>
+                      </div>
+                      <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Dispatch Poll</Button>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              )}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {(!polls || polls.length === 0) ? (
+                <div className="col-span-full p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
+                  <BarChart2 className="h-10 w-10 mx-auto text-slate-200 mb-2" />
+                  <p className="text-[10px] font-black uppercase text-slate-400">No active strategic inquiries.</p>
+                </div>
+              ) : (
+                polls.map((poll) => (
+                  <Card key={poll.id} className="rounded-[2rem] border-none shadow-lg bg-[#0b0e14] text-white p-8 space-y-6 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-4 opacity-5"><Activity className="h-16 w-16" /></div>
+                    <div className="space-y-1 relative z-10">
+                      <Badge className="bg-accent/20 text-accent border-none text-[7px] font-black uppercase tracking-widest">Leadership Poll</Badge>
+                      <h4 className="text-lg font-black uppercase italic leading-tight">{poll.question}</h4>
+                    </div>
+                    <div className="space-y-3 relative z-10">
+                      {poll.options.map((opt: any, idx: number) => {
+                        const votes = opt.votes?.length || 0;
+                        const totalVotes = poll.options.reduce((acc: number, curr: any) => acc + (curr.votes?.length || 0), 0);
+                        const percent = totalVotes > 0 ? (votes / totalVotes) * 100 : 0;
+                        const hasVoted = user && opt.votes?.includes(user.uid);
+
+                        return (
+                          <div key={idx} className="space-y-1">
+                            <Button 
+                              onClick={() => handleVote(poll.id, idx)}
+                              variant="ghost" 
+                              className={cn("w-full h-12 justify-between rounded-xl border border-white/5 font-bold text-[10px] hover:bg-white/10", hasVoted && "bg-accent/30 border-accent")}
+                            >
+                              <span className="truncate pr-2">{opt.text}</span>
+                              <span className="opacity-50 shrink-0">{votes} votes</span>
+                            </Button>
+                            <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                              <div className="h-full bg-accent" style={{ width: `${percent}%` }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </Card>
+                ))
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="qa" className="animate-fade-in space-y-10">
+            <Card className="rounded-[2rem] border-none bg-primary text-white p-8 relative overflow-hidden shadow-2xl">
+              <div className="absolute top-0 right-0 p-4 opacity-5"><HelpCircle className="h-24 w-24" /></div>
+              <form onSubmit={handlePostQuestion} className="space-y-4 relative z-10">
+                <h3 className="text-xl font-black uppercase italic">Leadership Inquiry</h3>
+                <Textarea 
+                  placeholder="Submit a question for high-level oversight..." 
+                  className="bg-white/10 border-none rounded-2xl min-h-[100px] text-white p-4 focus:ring-1 focus:ring-white/20"
+                  value={newQuestion}
+                  onChange={e => setNewQuestion(e.target.value)}
+                />
+                <div className="flex justify-end">
+                  <Button type="submit" disabled={submitting || !newQuestion.trim()} className="h-11 px-8 bg-white text-primary rounded-xl font-black uppercase text-[10px] shadow-xl">
+                    Submit Question
+                  </Button>
+                </div>
+              </form>
+            </Card>
+
+            <div className="space-y-4">
+              {qaItems?.map((item) => (
+                <Card key={item.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100 p-6 space-y-4 group hover:shadow-md transition-all">
+                  <div className="flex justify-between items-start">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-8 w-8"><AvatarFallback className="bg-slate-100 text-primary text-[8px] font-black">{item.userName?.[0] || '?'}</AvatarFallback></Avatar>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-black uppercase italic">{item.userName}</span>
+                        <span className="text-[7px] font-bold text-slate-400 uppercase">{formatMsgTime(item.createdAt)}</span>
+                      </div>
+                    </div>
+                    {item.answer && <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black px-2 py-0.5 rounded-full">ANSWERED</Badge>}
+                  </div>
+                  <p className="text-sm font-bold text-slate-900 leading-relaxed italic border-l-2 border-accent/20 pl-4">Q: {item.question}</p>
+                  
+                  {item.answer && (
+                    <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100 space-y-2 relative overflow-hidden">
+                      <div className="absolute top-0 right-0 p-4 opacity-5"><ShieldCheck className="h-12 w-12 text-primary" /></div>
+                      <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px] tracking-widest">
+                        <CheckCircle2 className="h-3 w-3" /> Command Response:
+                      </div>
+                      <p className="text-xs text-slate-600 italic leading-relaxed font-medium">"{item.answer}"</p>
+                    </div>
+                  )}
+
+                  {isAdmin && !item.answer && (
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button variant="ghost" className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg border border-accent/10">Provide Response</Button>
+                      </DialogTrigger>
+                      <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 shadow-2xl">
+                        <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Command Response</DialogTitle></DialogHeader>
+                        <div className="space-y-6 mt-4">
+                          <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
+                          <div className="space-y-2">
+                            <Label className="text-[9px] font-black uppercase text-slate-500">Official Response</Label>
+                            <Textarea id="qa-ans" className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" placeholder="Type authoritative answer..." />
+                          </div>
+                          <Button className="w-full bg-white text-black font-black uppercase h-14 rounded-full shadow-xl" onClick={async () => {
+                            const input = document.getElementById('qa-ans') as HTMLTextAreaElement;
+                            const ans = input?.value;
+                            if (!ans) return;
+                            await updateDoc(doc(firestore, "leadership_qa", item.id), { answer: ans, status: "ANSWERED" });
+                            toast({ title: "Response Posted" });
+                          }}>Submit to Portal</Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  )}
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="boardroom" className="space-y-8 animate-fade-in">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-1">
               <div className="space-y-1">
                 <h3 className="text-lg font-black uppercase italic flex items-center gap-3">
                   <MonitorPlay className="h-5 w-5 text-accent" />
-                  Live Boardroom Signals
+                  Live Meeting Signals
                 </h3>
               </div>
               {isAdmin && (
@@ -257,29 +525,29 @@ export default function LeadershipHub() {
                   }} 
                   className="h-10 px-8 bg-primary text-white font-black uppercase rounded-xl shadow-xl text-[10px]"
                 >
-                  <Plus className="h-4 w-4 mr-2 text-accent" /> Start Boardroom
+                  <Plus className="h-4 w-4 mr-2 text-accent" /> Start New Meeting
                 </Button>
               )}
             </div>
 
             {(!liveBriefings || liveBriefings.length === 0) ? (
-              <Card className="rounded-[3rem] border-none bg-slate-900 text-white p-12 text-center space-y-6">
+              <Card className="rounded-[3rem] border-none bg-slate-900 text-white p-12 text-center space-y-6 shadow-2xl">
                 <div className="h-14 w-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
                   <Video className="h-7 w-7 text-slate-700" />
                 </div>
                 <div className="space-y-1">
                   <h4 className="text-lg font-black uppercase italic">Boardroom Clear</h4>
-                  <p className="text-slate-500 text-xs font-medium italic">"No active strategic signals detected."</p>
+                  <p className="text-slate-500 text-xs font-medium italic">"No active meeting signals detected."</p>
                 </div>
               </Card>
             ) : (
               <div className="grid grid-cols-1 gap-4">
                 {liveBriefings.map((brief) => (
-                  <Card key={brief.id} className="rounded-[2rem] border-none bg-primary text-white p-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden border-l-4 border-accent">
+                  <Card key={brief.id} className="rounded-[2rem] border-none bg-primary text-white p-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden border-l-4 border-accent transition-all hover:scale-[1.01]">
                     <div className="flex items-center gap-5 relative z-10 min-w-0 flex-1">
                       <div className="h-14 w-14 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center relative shrink-0">
                         <MonitorPlay className="h-7 w-7 text-white" />
-                        <div className="absolute -top-1 -right-1 h-3.5 w-3.5 bg-red-500 rounded-full border-2 border-primary animate-ping" />
+                        <div className="absolute -top-1 -right-1 h-3.5 w-3.5 bg-red-500 rounded-full border-primary animate-ping" />
                       </div>
                       <div className="space-y-1 min-w-0 flex-1">
                         <h4 className="text-lg font-black uppercase italic leading-none truncate">{brief.name} Briefing</h4>
@@ -287,7 +555,7 @@ export default function LeadershipHub() {
                       </div>
                     </div>
                     <Button onClick={() => router.push(`/dashboard/meetings/${brief.id}?title=${encodeURIComponent(brief.name)}`, { scroll: false })} className="h-10 px-8 bg-white text-primary font-black uppercase text-[10px] rounded-xl shadow-xl w-full md:w-auto hover:bg-accent hover:text-white transition-all">
-                      Join Boardroom
+                      Join Meeting
                     </Button>
                   </Card>
                 ))}
