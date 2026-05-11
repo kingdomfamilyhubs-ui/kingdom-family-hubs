@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -20,6 +19,7 @@ import {
   Edit3, 
   Trash2,
   ChevronRight,
+  ChevronDown,
   User,
   BookMarked,
   Video,
@@ -50,6 +50,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 export default function BibleStudyHub() {
@@ -353,7 +359,7 @@ export default function BibleStudyHub() {
                   {isMember ? (
                     <div className="space-y-2 w-full">
                       <Button 
-                        onClick={() => handleAttend(study)}
+                        onClick={() => handleAttend(study)} 
                         className="w-full h-11 bg-accent text-white rounded-xl font-black uppercase text-[10px] shadow-lg hover:brightness-110"
                       >
                         <Video className="h-4 w-4 mr-2" /> Attend Meeting
@@ -401,10 +407,3 @@ export default function BibleStudyHub() {
     </div>
   );
 }
-
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
