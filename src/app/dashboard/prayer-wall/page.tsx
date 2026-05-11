@@ -21,7 +21,10 @@ import {
   Flame, 
   Swords, 
   Gavel,
-  Zap
+  Zap,
+  MoreHorizontal,
+  Trash2,
+  Edit3
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
@@ -29,10 +32,27 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, where } from "firebase/firestore";
-import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { cn } from "@/lib/utils";
 
 /** Robust date formatter for consistent grid intelligence */
 const formatSignalDate = (date: any) => {
@@ -179,10 +199,13 @@ function LivePrayerSignals() {
 export default function PrayerWall() {
   const { user } = useUser();
   const firestore = useFirestore();
-  const router = useRouter();
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [formData, setFormData] = useState({ title: "", content: "", type: "PRAYER" });
+  
+  const [editingRequest, setEditingRequest] = useState<any>(null);
+  const [requestToDelete, setRequestToDelete] = useState<string | null>(null);
+  const [editFormData, setEditFormData] = useState({ title: "", content: "", type: "PRAYER" });
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -237,6 +260,26 @@ export default function PrayerWall() {
     toast({ title: "Request Posted", description: "Your prayer request is now visible to the church." });
   };
 
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRequest) return;
+    updateDocumentNonBlocking(doc(firestore, "prayer_requests", editingRequest.id), {
+      ...editFormData,
+      updatedAt: serverTimestamp()
+    });
+    setEditingRequest(null);
+    toast({ title: "Request Updated" });
+  };
+
+  const handleDelete = () => {
+    if (!requestToDelete) return;
+    deleteDocumentNonBlocking(doc(firestore, "prayer_requests", requestToDelete));
+    setRequestToDelete(null);
+    toast({ title: "Request Terminated" });
+  };
+
+  const isAdmin = profile?.roleId === "High Command";
+
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
       <header className="flex flex-col gap-6 px-2">
@@ -247,7 +290,7 @@ export default function PrayerWall() {
               Prayer Wall
             </div>
             <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-[#1a202c] truncate">Prayer Support</h2>
-            <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-xl">Share prayer requests, victory reports, and join global prayer sessions.</p>
+            <p className="text-muted-foreground text-sm font-medium leading-relaxed max-xl">Share prayer requests, victory reports, and join global prayer sessions.</p>
           </div>
           
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -309,6 +352,8 @@ export default function PrayerWall() {
           <div className="grid grid-cols-1 gap-8">
             {requests?.map((req) => {
               const hasPrayed = (req.intercessors || []).includes(user?.uid);
+              const isAuthor = user?.uid === req.userId;
+              
               return (
                 <Card key={req.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl flex flex-col relative group mx-2">
                   <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
@@ -316,9 +361,37 @@ export default function PrayerWall() {
                   </div>
                   
                   <CardHeader className="flex flex-row items-center justify-between p-6 md:p-8 pb-4 relative z-10 gap-4">
-                    <Badge className={req.type === "VICTORY" ? "bg-emerald-500 text-white border-none text-[8px] uppercase px-4 py-1.5 rounded-full shrink-0" : "bg-primary text-white border-none text-[8px] uppercase px-4 py-1.5 rounded-full shrink-0"}>
-                      {req.type}
-                    </Badge>
+                    <div className="flex items-center gap-3">
+                      <Badge className={req.type === "VICTORY" ? "bg-emerald-500 text-white border-none text-[8px] uppercase px-4 py-1.5 rounded-full shrink-0" : "bg-primary text-white border-none text-[8px] uppercase px-4 py-1.5 rounded-full shrink-0"}>
+                        {req.type}
+                      </Badge>
+                      {(isAuthor || isAdmin) && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-white/20 hover:text-white rounded-full h-8 w-8">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48 bg-[#0b0e14] text-white border-white/10 rounded-2xl p-2 shadow-2xl">
+                            <DropdownMenuItem 
+                              onClick={() => {
+                                setEditingRequest(req);
+                                setEditFormData({ title: req.title, content: req.content, type: req.type });
+                              }}
+                              className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer"
+                            >
+                              <Edit3 className="h-4 w-4 text-primary" /> Edit Request
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={() => setRequestToDelete(req.id)}
+                              className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3"
+                            >
+                              <Trash2 className="h-4 w-4" /> Delete Request
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </div>
                     <div className="flex items-center text-[10px] font-black text-slate-500 uppercase truncate max-w-[150px]">
                       <Clock className="h-3 w-3 mr-2 shrink-0" />
                       {formatSignalDate(req.createdAt)}
@@ -351,7 +424,10 @@ export default function PrayerWall() {
                       <span className="truncate">{req.intercessors?.length || 0} members praying</span>
                     </div>
                     <Button 
-                      className={`w-full sm:w-auto h-12 px-10 rounded-full font-black uppercase text-[10px] transition-all shadow-xl shrink-0 ${hasPrayed ? 'bg-primary text-white hover:bg-primary/90' : 'bg-white text-black hover:bg-slate-100'}`}
+                      className={cn(
+                        "w-full sm:w-auto h-12 px-10 rounded-full font-black uppercase text-[10px] transition-all shadow-xl shrink-0",
+                        hasPrayed ? 'bg-primary text-white hover:bg-primary/90' : 'bg-white text-black hover:bg-slate-100'
+                      )}
                       onClick={() => handlePray(req.id, req.intercessors)}
                     >
                       {hasPrayed ? <><CheckCircle2 className="h-4 w-4 mr-2" /> Praying</> : <><Zap className="h-4 w-4 mr-2" /> I am praying</>}
@@ -363,6 +439,56 @@ export default function PrayerWall() {
           </div>
         )}
       </div>
+
+      {/* EDIT DIALOG */}
+      <Dialog open={!!editingRequest} onOpenChange={(v) => !v && setEditingRequest(null)}>
+        <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 w-[95vw]">
+          <DialogHeader>
+            <DialogTitle className="text-3xl font-black uppercase italic text-primary">Modify Signal</DialogTitle>
+            <DialogDescription className="text-slate-500">Correct the tactical intelligence for your request.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleUpdate} className="space-y-6 pt-6">
+            <RadioGroup value={editFormData.type} className="flex flex-wrap gap-6" onValueChange={(val) => setEditFormData({...editFormData, type: val})}>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="PRAYER" id="edit-prayer" className="border-white" />
+                <Label htmlFor="edit-prayer" className="font-bold text-sm">PRAYER</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="VICTORY" id="edit-praise" className="border-white" />
+                <Label htmlFor="edit-praise" className="font-bold text-sm">VICTORY</Label>
+              </div>
+            </RadioGroup>
+            <div className="space-y-2">
+              <Label className="font-bold uppercase text-[10px] text-slate-500">Title</Label>
+              <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" required value={editFormData.title} onChange={(e) => setEditFormData({...editFormData, title: e.target.value})} />
+            </div>
+            <div className="space-y-2">
+              <Label className="font-bold uppercase text-[10px] text-slate-500">Details</Label>
+              <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={editFormData.content} onChange={(e) => setEditFormData({...editFormData, content: e.target.value})} />
+            </div>
+            <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Sync Signal</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* DELETE ALERT */}
+      <AlertDialog open={!!requestToDelete} onOpenChange={(v) => !v && setRequestToDelete(null)}>
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
+          <AlertDialogHeader>
+            <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
+              <Trash2 className="h-8 w-8 text-red-500" />
+            </div>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400 text-center pt-4">
+              "This action will permanently remove this prayer request from the wall. All intercessor alignments will be lost."
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="pt-8 flex gap-4">
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
