@@ -20,7 +20,9 @@ import {
   ChevronRight,
   ShieldCheck,
   Flame,
-  Activity
+  Activity,
+  Anchor,
+  BookOpen
 } from "lucide-react";
 import { useUser } from "@/firebase";
 import { cn } from "@/lib/utils";
@@ -28,7 +30,7 @@ import { cn } from "@/lib/utils";
 /**
  * Professional Institutional Landing Interface
  * Refined with Sovereign Navy and Metallic Gold palette.
- * Wording aligned exactly with user-provided Mandate.
+ * Re-arranged for maximum neatness and clarity.
  */
 export default function LandingPage() {
   const { user, isLoading } = useUser();
@@ -65,7 +67,7 @@ export default function LandingPage() {
 
       {/* HERO SECTOR: THE PRIMARY SIGNAL */}
       <main className="flex-1 pt-16 md:pt-20">
-        <section className="relative min-h-[90vh] flex flex-col items-center justify-center px-6 text-center overflow-hidden bg-[#020617]">
+        <section className="relative min-h-[85vh] flex flex-col items-center justify-center px-6 text-center overflow-hidden bg-[#020617]">
           {/* Advanced Visual Grid Background */}
           <div className="absolute inset-0 opacity-10 pointer-events-none">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,hsl(var(--accent))_0%,transparent_50%)] opacity-20" />
@@ -79,83 +81,74 @@ export default function LandingPage() {
             </svg>
           </div>
 
-          <div className="max-w-6xl mx-auto space-y-12 relative z-10 animate-fade-in">
-            <div className="space-y-8">
+          <div className="max-w-5xl mx-auto space-y-12 relative z-10 animate-fade-in">
+            <div className="space-y-6">
               <Badge className="bg-accent/10 text-accent border border-accent/20 px-6 py-1.5 font-black text-[10px] uppercase tracking-[0.4em] rounded-full">
                 Growing In Faith Global Church
               </Badge>
 
               <div className="space-y-1">
-                <h1 className="text-5xl sm:text-7xl md:text-9xl font-headline font-black uppercase tracking-tighter text-white leading-none">
+                <h1 className="text-5xl sm:text-7xl md:text-8xl font-headline font-black uppercase tracking-tighter text-white leading-[0.9]">
                   Transforming
                 </h1>
-                <h1 className="text-5xl sm:text-7xl md:text-9xl font-headline font-black italic uppercase tracking-tighter text-accent leading-none">
+                <h1 className="text-5xl sm:text-7xl md:text-8xl font-headline font-black italic uppercase tracking-tighter text-accent leading-[0.9]">
                   Non Extinct
                 </h1>
-                <h1 className="text-5xl sm:text-7xl md:text-9xl font-headline font-black uppercase tracking-tighter text-slate-600 leading-none">
+                <h1 className="text-5xl sm:text-7xl md:text-8xl font-headline font-black uppercase tracking-tighter text-slate-600 leading-[0.9]">
                   Into Existence
                 </h1>
               </div>
 
-              <p className="text-slate-400 text-base md:text-lg max-w-3xl mx-auto leading-relaxed font-medium italic px-4">
-                "We help believers or Christians to discover who and what they are in Christ Jesus, and to help people to discover their <span className="text-accent font-bold not-italic">God-given purpose</span> and assignment here on earth."
+              <p className="text-slate-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed font-medium italic px-4">
+                "Restoring life and purpose to every community through the manifestation of Kingdom realities."
               </p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md mx-auto">
-              <Button asChild size="lg" className="w-full sm:flex-1 h-14 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all group">
+              <Button asChild size="lg" className="w-full sm:flex-1 h-12 bg-white text-primary hover:bg-accent hover:text-white rounded-xl font-black uppercase italic text-[10px] shadow-2xl transition-all group">
                 <Link href="/login" className="flex items-center justify-center gap-3">
                   Initialize Citizenship
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto h-14 px-10 rounded-2xl border-white/10 text-white hover:bg-white/5 font-black uppercase text-[10px] tracking-widest transition-all">
+              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto h-12 px-8 rounded-xl border-white/10 text-white hover:bg-white/5 font-black uppercase text-[9px] tracking-widest transition-all">
                 <Link href="/login">Commander Login</Link>
               </Button>
             </div>
           </div>
-
-          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce opacity-20">
-            <ChevronRight className="h-6 w-6 rotate-90 text-white" />
-          </div>
         </section>
 
-        {/* MISSION & VISION SECTOR */}
-        <section className="py-24 px-6 max-w-7xl mx-auto space-y-24">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-            {/* VISION CARD */}
-            <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 space-y-8 shadow-2xl relative overflow-hidden group border-t-4 border-accent">
-              <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-                <Globe className="h-32 w-32" />
-              </div>
-              <Badge className="bg-accent/10 text-accent border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full w-fit">The Vision</Badge>
-              <h3 className="text-3xl font-black uppercase italic leading-[0.9] tracking-tight">Transforming <br /> Non Extinct <br /> Into Existence</h3>
-              <p className="text-slate-400 text-xs font-medium italic leading-relaxed">"Manifesting the realities of God's Kingdom in every territory, restoring life and purpose to every community."</p>
+        {/* CORE MANDATE GRID: VISION, PURPOSE, ASSIGNMENT */}
+        <section className="py-24 px-6 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-24">
+            {/* VISION SECTOR */}
+            <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 space-y-6 shadow-xl relative overflow-hidden border-t-4 border-accent h-full flex flex-col">
+              <div className="absolute top-0 right-0 p-6 opacity-5"><Globe className="h-24 w-24" /></div>
+              <Badge className="bg-accent/10 text-accent border-none px-4 py-1 font-black text-[8px] uppercase tracking-widest rounded-full w-fit">The Vision</Badge>
+              <h3 className="text-2xl font-black uppercase italic leading-none tracking-tight">Transforming <br /> Non Extinct <br /> Into Existence</h3>
+              <p className="text-slate-400 text-xs font-medium italic leading-relaxed flex-1">"Manifesting the realities of God's Kingdom in every territory, restoring life and purpose where hope has grown faint."</p>
             </Card>
 
-            {/* PURPOSE CARD */}
-            <Card className="rounded-[3rem] border-none bg-primary text-white p-10 space-y-8 shadow-2xl relative overflow-hidden group border-t-4 border-accent">
-              <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
-                <Sparkles className="h-32 w-32 text-accent" />
-              </div>
-              <Badge className="bg-white/10 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full w-fit">Our Purpose</Badge>
-              <h3 className="text-3xl font-black uppercase italic leading-[0.9] tracking-tight">Identity & <br /> Purpose</h3>
-              <p className="text-white/60 text-xs font-medium italic leading-relaxed">"To help believers or Christians to discover who and what they are in Christ Jesus, and to help people to discover their God-given purpose and assignment here on earth."</p>
+            {/* PURPOSE SECTOR */}
+            <Card className="rounded-[2.5rem] border-none bg-primary text-white p-8 space-y-6 shadow-xl relative overflow-hidden border-t-4 border-accent h-full flex flex-col">
+              <div className="absolute top-0 right-0 p-6 opacity-10"><Sparkles className="h-24 w-24 text-accent" /></div>
+              <Badge className="bg-white/10 text-white border-none px-4 py-1 font-black text-[8px] uppercase tracking-widest rounded-full w-fit">Our Purpose</Badge>
+              <h3 className="text-2xl font-black uppercase italic leading-none tracking-tight">Identity & <br /> Purpose</h3>
+              <p className="text-white/60 text-xs font-medium italic leading-relaxed flex-1">"To help believers or Christians to discover who and what they are in Christ Jesus, and to help people to discover their God-given purpose and assignment here on earth."</p>
             </Card>
 
-            {/* ASSIGNMENT CARD */}
-            <Card className="rounded-[3rem] border-none bg-white text-slate-900 p-10 space-y-8 shadow-2xl relative overflow-hidden group border-t-4 border-accent ring-1 ring-slate-100">
-              <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-                <Target className="h-32 w-32" />
-              </div>
-              <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full w-fit">The Assignment</Badge>
-              <div className="space-y-4">
-                <h3 className="text-3xl font-black uppercase italic leading-[0.9] tracking-tight">Transform <br /> Generations <br /> Into Leaders</h3>
-                <div className="pt-4 space-y-3">
+            {/* ASSIGNMENT SECTOR */}
+            <Card className="rounded-[2.5rem] border-none bg-white text-slate-900 p-8 space-y-6 shadow-xl relative overflow-hidden border-t-4 border-accent ring-1 ring-slate-100 h-full flex flex-col">
+              <div className="absolute top-0 right-0 p-6 opacity-5"><Target className="h-24 w-24" /></div>
+              <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[8px] uppercase tracking-widest rounded-full w-fit">The Assignment</Badge>
+              <div className="space-y-4 flex-1 flex flex-col">
+                <h3 className="text-2xl font-black uppercase italic leading-none tracking-tight">Raise A Force</h3>
+                <p className="text-slate-500 text-xs font-medium italic leading-relaxed">"Raising a force that will lead and influence the earth with Kingdom principles, lifestyle, and culture."</p>
+                <div className="pt-4 grid grid-cols-2 gap-2 mt-auto">
                   {["Recruit", "Identify", "Equip", "Deploy"].map((step, i) => (
-                    <div key={step} className="flex items-center gap-3">
-                      <div className="h-5 w-5 rounded-lg bg-primary text-white flex items-center justify-center font-black text-[9px]">0{i+1}</div>
-                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{step}</span>
+                    <div key={step} className="flex items-center gap-2">
+                      <div className="h-4 w-4 rounded-md bg-primary text-white flex items-center justify-center font-black text-[8px]">0{i+1}</div>
+                      <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">{step}</span>
                     </div>
                   ))}
                 </div>
@@ -163,58 +156,95 @@ export default function LandingPage() {
             </Card>
           </div>
 
-          {/* HUB ESTABLISHMENT CALL */}
-          <div className="relative rounded-[4rem] overflow-hidden shadow-2xl border border-slate-100 group">
-            <div className="absolute inset-0">
+          {/* MISSION SECTOR: SAVE, EQUIP, DEPLOY */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-24">
+            <div className="space-y-8 px-4">
+              <div className="space-y-4">
+                <Badge className="bg-primary/5 text-primary border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Our Mission</Badge>
+                <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-none tracking-tighter">Strategic <br /> <span className="text-primary">Mobilization</span></h2>
+              </div>
+              
+              <div className="space-y-6">
+                {[
+                  { title: "Save", desc: "Helping people find hope and purpose through faith in Christ Jesus.", icon: Flame },
+                  { title: "Equip", desc: "Training and empowering members through Bible Institute protocols.", icon: BookOpen },
+                  { title: "Deploy", desc: "Dispatching citizens to fulfill their God-given assignments.", icon: Rocket }
+                ].map((item, idx) => (
+                  <div key={item.title} className="flex gap-6 items-start group">
+                    <div className="h-12 w-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-sm shrink-0 font-black">
+                      0{idx + 1}
+                    </div>
+                    <div className="space-y-1">
+                      <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none">{item.title}</h4>
+                      <p className="text-xs text-slate-500 font-medium italic leading-relaxed">"{item.desc}"</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative rounded-[3rem] overflow-hidden shadow-2xl h-[500px]">
               <img 
-                src="https://picsum.photos/seed/hub88/1200/800" 
-                className="w-full h-full object-cover opacity-5 grayscale group-hover:grayscale-0 group-hover:opacity-10 transition-all duration-1000" 
-                alt="Leadership" 
-                data-ai-hint="community oversight"
+                src="https://picsum.photos/seed/deploy22/800/1000" 
+                className="w-full h-full object-cover grayscale opacity-20" 
+                alt="Mission" 
+                data-ai-hint="global mission"
               />
-              <div className="absolute inset-0 bg-gradient-to-br from-white via-white/95 to-slate-50" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent" />
+              <div className="absolute bottom-10 left-10 right-10 space-y-4">
+                <Badge className="bg-accent text-white border-none px-3 py-1 font-black text-[8px] uppercase tracking-widest">Global Reach</Badge>
+                <h4 className="text-2xl font-black text-white uppercase italic leading-none">Establishing Territories</h4>
+                <p className="text-white/60 text-xs italic">A force that leads with Kingdom lifestyle and culture.</p>
+              </div>
+            </div>
+          </div>
+
+          {/* HUB ESTABLISHMENT CALL */}
+          <Card className="relative rounded-[3.5rem] overflow-hidden bg-primary text-white border-none p-10 md:p-20 shadow-2xl group text-center">
+            <div className="absolute inset-0 opacity-10 pointer-events-none">
+              <Zap className="h-[400px] w-[400px] absolute -top-20 -right-20 rotate-12" />
             </div>
             
-            <div className="relative z-10 p-10 md:p-20 flex flex-col items-center text-center space-y-10">
+            <div className="relative z-10 max-w-3xl mx-auto space-y-10">
               <div className="space-y-4">
-                <div className="flex items-center justify-center gap-3 text-primary font-black uppercase tracking-[0.4em] text-[10px]">
-                  <ShieldCheck className="h-5 w-5" />
+                <div className="flex items-center justify-center gap-3 text-accent font-black uppercase tracking-[0.4em] text-[9px]">
+                  <ShieldCheck className="h-4 w-4" />
                   Territorial Expansion
                 </div>
-                <h2 className="text-4xl md:text-7xl font-black uppercase italic text-slate-900 tracking-tighter leading-none">
-                  Establish <br /> <span className="text-accent">Your Hub</span>
+                <h2 className="text-4xl md:text-7xl font-black uppercase italic text-white tracking-tighter leading-none">
+                  Establish <br /> Your Hub
                 </h2>
-                <p className="text-slate-500 text-lg md:text-xl font-medium max-w-2xl mx-auto italic">
-                  "Raising a force that will lead and influence the earth with Kingdom principles, lifestyle, and culture."
+                <p className="text-white/60 text-base md:text-lg font-medium max-w-xl mx-auto italic">
+                  "Join the force leading and influencing the earth with Kingdom principles."
                 </p>
               </div>
 
-              <Button asChild className="h-16 px-16 bg-[#020617] text-white hover:bg-accent rounded-2xl font-black uppercase text-xs shadow-2xl transition-all hover:scale-105 active:scale-95">
+              <Button asChild className="h-14 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase text-[10px] shadow-2xl transition-all">
                 <Link href="/login">Establish First Signal</Link>
               </Button>
             </div>
-          </div>
+          </Card>
         </section>
       </main>
 
       {/* INSTITUTIONAL FOOTER */}
-      <footer className="bg-[#0b0e14] text-white py-20 px-6 mt-auto">
-        <div className="max-w-7xl mx-auto flex flex-col gap-16">
+      <footer className="bg-[#0b0e14] text-white py-16 px-6 mt-auto">
+        <div className="max-w-7xl mx-auto space-y-12">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
             <div className="flex items-center gap-4">
-              <div className="bg-accent p-3 rounded-2xl">
+              <div className="bg-accent p-3 rounded-2xl shadow-lg shadow-accent/10">
                 <Users className="h-6 w-6 text-primary" />
               </div>
               <div className="flex flex-col leading-none">
                 <span className="font-headline text-2xl tracking-tighter text-white uppercase italic">Family Hubs</span>
-                <span className="text-[9px] font-black tracking-[0.3em] uppercase text-accent mt-1.5">The Global Mandate</span>
+                <span className="text-[9px] font-black tracking-[0.3em] uppercase text-accent mt-1.5">The Global Mandate Network</span>
               </div>
             </div>
             
-            <div className="flex flex-wrap gap-8 md:gap-12">
-              <Link href="/privacy" className="text-[10px] font-black uppercase text-slate-500 hover:text-white tracking-widest transition-colors">Privacy</Link>
-              <Link href="/terms" className="text-[10px] font-black uppercase text-slate-500 hover:text-white tracking-widest transition-colors">Terms</Link>
-              <Link href="/support" className="text-[10px] font-black uppercase text-slate-500 hover:text-white tracking-widest transition-colors">Support</Link>
+            <div className="flex flex-wrap gap-8">
+              <Link href="/privacy" className="text-[9px] font-black uppercase text-slate-500 hover:text-white tracking-widest transition-colors">Privacy Protocol</Link>
+              <Link href="/terms" className="text-[9px] font-black uppercase text-slate-500 hover:text-white tracking-widest transition-colors">Terms of Alignment</Link>
+              <Link href="/support" className="text-[9px] font-black uppercase text-slate-500 hover:text-white tracking-widest transition-colors">Support Terminal</Link>
             </div>
           </div>
 
@@ -224,7 +254,7 @@ export default function LandingPage() {
               <p className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-600">Growing In Faith Global Church © 2026</p>
             </div>
             <div className="flex items-center gap-4">
-              <Badge variant="outline" className="border-white/10 text-slate-500 font-black text-[8px] uppercase tracking-widest px-4">Sector: Global HQ</Badge>
+              <Badge variant="outline" className="border-white/10 text-slate-500 font-black text-[8px] uppercase tracking-widest px-4">Authorized Hub: Global HQ</Badge>
               <Badge variant="outline" className="border-white/10 text-slate-500 font-black text-[8px] uppercase tracking-widest px-4">Signal: Verified</Badge>
             </div>
           </div>
