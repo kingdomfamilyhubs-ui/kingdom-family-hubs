@@ -24,11 +24,12 @@ import {
   Zap,
   MoreHorizontal,
   Trash2,
-  Edit3
+  Edit3,
+  Filter
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, where } from "firebase/firestore";
@@ -54,7 +55,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 
-/** Robust date formatter for consistent grid intelligence */
 const formatSignalDate = (date: any) => {
   if (!date) return "Posting...";
   try {
@@ -71,9 +71,6 @@ const formatSignalDate = (date: any) => {
   }
 };
 
-/**
- * Global 24/7 Prayer Line terminal.
- */
 function GlobalPrayerLine({ tribe }: { tribe?: string }) {
   const router = useRouter();
   const GLOBAL_SIGNAL_ID = "GLOBAL-PRAYER-LINE-247";
@@ -139,9 +136,6 @@ function GlobalPrayerLine({ tribe }: { tribe?: string }) {
   );
 }
 
-/**
- * Tactical component to display active Hub sessions as live prayer signals.
- */
 function LivePrayerSignals() {
   const firestore = useFirestore();
   const router = useRouter();
@@ -201,6 +195,7 @@ export default function PrayerWall() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [filter, setFilter] = useState("ALL");
   const [formData, setFormData] = useState({ title: "", content: "", type: "PRAYER" });
   
   const [editingRequest, setEditingRequest] = useState<any>(null);
@@ -218,6 +213,11 @@ export default function PrayerWall() {
     [firestore]
   );
   const { data: requests, isLoading } = useCollection(requestsQuery);
+
+  const filteredRequests = (requests || []).filter(req => {
+    if (filter === "ALL") return true;
+    return req.type === filter;
+  });
 
   const handlePray = async (requestId: string, currentIntercessors: string[]) => {
     if (!user) return;
@@ -307,17 +307,16 @@ export default function PrayerWall() {
                   Post a prayer request or a victory report for the church to see.
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-6 pt-6">
-                <RadioGroup defaultValue="PRAYER" className="flex flex-wrap gap-6" onValueChange={(val) => setFormData({...formData, type: val})}>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="PRAYER" id="prayer" className="border-white" />
-                    <Label htmlFor="prayer" className="font-bold text-sm">PRAYER</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="VICTORY" id="praise" className="border-white" />
-                    <Label htmlFor="praise" className="font-bold text-sm">VICTORY</Label>
-                  </div>
-                </RadioGroup>
+              <form onSubmit={handleSubmit} className="space-y-8 pt-6">
+                <div className="space-y-4">
+                   <Label className="font-bold uppercase text-[10px] text-slate-500 tracking-widest">Select Protocol Type</Label>
+                   <Tabs value={formData.type} onValueChange={(val) => setFormData({...formData, type: val})} className="w-full">
+                     <TabsList className="grid w-full grid-cols-2 bg-white/5 p-1 rounded-xl h-12">
+                       <TabsTrigger value="PRAYER" className="rounded-lg font-black uppercase text-[10px] italic">PRAYER REQUEST</TabsTrigger>
+                       <TabsTrigger value="VICTORY" className="rounded-lg font-black uppercase text-[10px] italic">VICTORY REPORT</TabsTrigger>
+                     </TabsList>
+                   </Tabs>
+                </div>
                 <div className="space-y-2">
                   <Label className="font-bold uppercase text-[10px] text-slate-500">Title</Label>
                   <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" required value={formData.title} onChange={(e) => setFormData({...formData, title: e.target.value})} />
@@ -338,9 +337,19 @@ export default function PrayerWall() {
       <LivePrayerSignals />
 
       <div className="space-y-8 px-2">
-        <div className="flex items-center gap-3 px-2">
-          <Clock className="h-5 w-5 text-primary" />
-          <h3 className="text-xl font-black uppercase italic">Recent Requests</h3>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-2">
+          <div className="flex items-center gap-3">
+            <Clock className="h-5 w-5 text-primary" />
+            <h3 className="text-xl font-black uppercase italic">Wall Signals</h3>
+          </div>
+          
+          <Tabs value={filter} onValueChange={setFilter} className="w-full md:w-auto">
+            <TabsList className="bg-slate-100 p-1 rounded-2xl h-12 w-full md:w-auto grid grid-cols-3 md:flex">
+              <TabsTrigger value="ALL" className="rounded-xl font-black uppercase italic text-[9px] px-6">ALL SIGNALS</TabsTrigger>
+              <TabsTrigger value="PRAYER" className="rounded-xl font-black uppercase italic text-[9px] px-6">PRAYERS</TabsTrigger>
+              <TabsTrigger value="VICTORY" className="rounded-xl font-black uppercase italic text-[9px] px-6">VICTORIES</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
 
         {isLoading ? (
@@ -348,9 +357,14 @@ export default function PrayerWall() {
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <p className="text-[10px] font-black uppercase text-slate-400 mt-4">Syncing...</p>
           </div>
+        ) : filteredRequests.length === 0 ? (
+          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-2">
+            <Filter className="h-12 w-12 mx-auto text-slate-200 mb-4" />
+            <h3 className="text-lg font-black uppercase italic text-slate-300">No {filter.toLowerCase()} signals matching focus.</h3>
+          </div>
         ) : (
           <div className="grid grid-cols-1 gap-8">
-            {requests?.map((req) => {
+            {filteredRequests.map((req) => {
               const hasPrayed = (req.intercessors || []).includes(user?.uid);
               const isAuthor = user?.uid === req.userId;
               
@@ -440,24 +454,22 @@ export default function PrayerWall() {
         )}
       </div>
 
-      {/* EDIT DIALOG */}
       <Dialog open={!!editingRequest} onOpenChange={(v) => !v && setEditingRequest(null)}>
         <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 w-[95vw]">
           <DialogHeader>
             <DialogTitle className="text-3xl font-black uppercase italic text-primary">Modify Signal</DialogTitle>
             <DialogDescription className="text-slate-500">Correct the tactical intelligence for your request.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleUpdate} className="space-y-6 pt-6">
-            <RadioGroup value={editFormData.type} className="flex flex-wrap gap-6" onValueChange={(val) => setEditFormData({...editFormData, type: val})}>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="PRAYER" id="edit-prayer" className="border-white" />
-                <Label htmlFor="edit-prayer" className="font-bold text-sm">PRAYER</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="VICTORY" id="edit-praise" className="border-white" />
-                <Label htmlFor="edit-praise" className="font-bold text-sm">VICTORY</Label>
-              </div>
-            </RadioGroup>
+          <form onSubmit={handleUpdate} className="space-y-8 pt-6">
+            <div className="space-y-4">
+               <Label className="font-bold uppercase text-[10px] text-slate-500 tracking-widest">Protocol Type</Label>
+               <Tabs value={editFormData.type} onValueChange={(val) => setEditFormData({...editFormData, type: val})} className="w-full">
+                 <TabsList className="grid w-full grid-cols-2 bg-white/5 p-1 rounded-xl h-12">
+                   <TabsTrigger value="PRAYER" className="rounded-lg font-black uppercase text-[10px] italic">PRAYER</TabsTrigger>
+                   <TabsTrigger value="VICTORY" className="rounded-lg font-black uppercase text-[10px] italic">VICTORY</TabsTrigger>
+                 </TabsList>
+               </Tabs>
+            </div>
             <div className="space-y-2">
               <Label className="font-bold uppercase text-[10px] text-slate-500">Title</Label>
               <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" required value={editFormData.title} onChange={(e) => setEditFormData({...editFormData, title: e.target.value})} />
@@ -471,7 +483,6 @@ export default function PrayerWall() {
         </DialogContent>
       </Dialog>
 
-      {/* DELETE ALERT */}
       <AlertDialog open={!!requestToDelete} onOpenChange={(v) => !v && setRequestToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
           <AlertDialogHeader>
