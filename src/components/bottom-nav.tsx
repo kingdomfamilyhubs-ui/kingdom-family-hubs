@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, MessageSquare, Shield, User, BookOpen, MapPin } from "lucide-react";
+import { Home, MessageSquare, Shield, User, BookOpen, MapPin, ScrollText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
-  { label: "HOME", href: "/dashboard", icon: Home },
+  { label: "HOME", href: "/dashboard/feed", icon: Home },
   { label: "HUBS", href: "/dashboard/hubs", icon: MapPin },
   { label: "PRAYER", href: "/dashboard/prayer-wall", icon: Shield },
   { label: "ACADEMY", href: "/dashboard/academy", icon: BookOpen },

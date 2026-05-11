@@ -32,7 +32,8 @@ import {
   MapPin,
   FileText,
   Scale,
-  Waypoints
+  Waypoints,
+  Home
 } from "lucide-react";
 
 import {
@@ -95,9 +96,9 @@ export function DashboardSidebar() {
     {
       title: "Main Menu",
       items: [
-        { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Home", href: "/dashboard/feed", icon: Home },
+        { name: "Command Hub", href: "/dashboard", icon: LayoutDashboard },
         { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
-        { name: "Community Feed", href: "/dashboard/feed", icon: ScrollText },
         { name: "Prayer Wall", href: "/dashboard/prayer-wall", icon: Shield },
         { name: "Growth Progress", href: "/dashboard/growth", icon: TrendingUp },
         { name: "Live Stream", href: "/dashboard/live", icon: Radio },
