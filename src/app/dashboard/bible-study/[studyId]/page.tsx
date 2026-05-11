@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { 
   BookOpen, 
@@ -95,7 +95,7 @@ export default function BibleStudyPortal() {
         createdAt: serverTimestamp()
       });
       setNewMessage("");
-    } catch (e) { toast({ variant: "destructive", title: "Failed to send" }); }
+    } catch (e) { toast({ variant: "destructive", title: "Failed to send message" }); }
   };
 
   const handlePostQuestion = async (e: React.FormEvent) => {
@@ -113,7 +113,7 @@ export default function BibleStudyPortal() {
       });
       setNewQuestion("");
       toast({ title: "Question Posted" });
-    } catch (e) { toast({ variant: "destructive", title: "Failed to post" }); }
+    } catch (e) { toast({ variant: "destructive", title: "Failed to post question" }); }
     finally { setSubmitting(false); }
   };
 
@@ -130,7 +130,7 @@ export default function BibleStudyPortal() {
       setIsAddingArticle(false);
       setArticleForm({ title: "", content: "" });
       toast({ title: "Article Published" });
-    } catch (e) { toast({ variant: "destructive", title: "Failed to publish" }); }
+    } catch (e) { toast({ variant: "destructive", title: "Failed to publish article" }); }
     finally { setSubmitting(false); }
   };
 
@@ -146,7 +146,7 @@ export default function BibleStudyPortal() {
       });
       setIsCreatingPoll(false);
       setPollForm({ question: "", options: ["", ""] });
-      toast({ title: "Poll Dispatched" });
+      toast({ title: "Poll Created" });
     } catch (e) { toast({ variant: "destructive", title: "Failed to create poll" }); }
     finally { setSubmitting(false); }
   };
@@ -158,11 +158,9 @@ export default function BibleStudyPortal() {
     if (!poll) return;
 
     const newOptions = [...poll.options];
-    // Remove user from all other options first
     newOptions.forEach((opt, idx) => {
       newOptions[idx].votes = (opt.votes || []).filter((id: string) => id !== user.uid);
     });
-    // Add to selected
     newOptions[optionIdx].votes.push(user.uid);
 
     try {
@@ -177,7 +175,7 @@ export default function BibleStudyPortal() {
   };
 
   if (studyLoading) return <div className="p-32 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>;
-  if (!study) return <div className="p-32 text-center font-black uppercase">Study Not Found</div>;
+  if (!study) return <div className="p-32 text-center font-black uppercase">Study Group Not Found</div>;
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20">
@@ -186,7 +184,7 @@ export default function BibleStudyPortal() {
           <ChevronLeft className="h-4 w-4 mr-2" /> Back to Hub
         </Button>
         <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">
-          Member Portal
+          Bible Study Portal
         </Badge>
       </header>
 
@@ -197,7 +195,7 @@ export default function BibleStudyPortal() {
         <div className="relative z-10 space-y-8">
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
-              <ShieldCheck className="h-4 w-4" /> Scripture Portal
+              <ShieldCheck className="h-4 w-4" /> Study Portal Active
             </div>
             <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none">{study.title}</h1>
             <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
@@ -206,7 +204,7 @@ export default function BibleStudyPortal() {
             </div>
           </div>
           
-          <Button onClick={handleAttend} className="h-16 rounded-2xl bg-primary text-white font-black uppercase text-xs shadow-xl px-10">
+          <Button onClick={handleAttend} className="h-16 rounded-2xl bg-accent text-white font-black uppercase text-xs shadow-xl px-10 hover:brightness-110">
             <Video className="h-5 w-5 mr-3" /> Attend Live Meeting
           </Button>
         </div>
@@ -220,9 +218,8 @@ export default function BibleStudyPortal() {
           <TabsTrigger value="qa" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2"><HelpCircle className="h-3.5 w-3.5" /> Q&A</TabsTrigger>
         </TabsList>
 
-        {/* DISCUSSION CONTENT */}
         <TabsContent value="discussion" className="animate-fade-in space-y-6">
-          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl flex flex-col h-[500px]">
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl flex flex-col h-[500px] border border-slate-100">
             <ScrollArea className="flex-1 p-8">
               <div className="space-y-6">
                 {messages?.map((msg) => {
@@ -242,20 +239,19 @@ export default function BibleStudyPortal() {
             <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50">
               <div className="relative">
                 <Input placeholder="Share an insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
-                <Button type="submit" size="icon" className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-primary"><Send className="h-4 w-4" /></Button>
+                <Button type="submit" size="icon" className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button>
               </div>
             </form>
           </Card>
         </TabsContent>
 
-        {/* ARTICLES CONTENT */}
         <TabsContent value="articles" className="animate-fade-in space-y-6">
           <div className="flex justify-between items-center px-2">
             <h3 className="text-xl font-black uppercase italic">Study Articles</h3>
             {isAdmin && (
               <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
                 <DialogTrigger asChild>
-                  <Button size="sm" className="h-10 bg-primary text-white font-black uppercase text-[9px] rounded-xl">Add Article</Button>
+                  <Button size="sm" className="h-10 bg-accent text-white font-black uppercase text-[9px] rounded-xl">Add Article</Button>
                 </DialogTrigger>
                 <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10">
                   <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">New Article</DialogTitle></DialogHeader>
@@ -269,31 +265,32 @@ export default function BibleStudyPortal() {
             )}
           </div>
           <div className="grid grid-cols-1 gap-4">
-            {articles?.length === 0 ? (
+            {(!articles || articles.length === 0) ? (
               <div className="p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
                 <FileText className="h-10 w-10 mx-auto text-slate-200 mb-2" />
                 <p className="text-[10px] font-black uppercase text-slate-400">No articles posted yet.</p>
               </div>
-            ) : articles?.map((article) => (
-              <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white p-8 space-y-4 border border-slate-50">
-                <div className="flex justify-between items-start">
-                  <h4 className="text-xl font-black uppercase italic">{article.title}</h4>
-                  <Badge variant="ghost" className="text-[8px] font-black uppercase bg-slate-50 text-slate-400">Published {formatMsgTime(article.createdAt)}</Badge>
-                </div>
-                <p className="text-sm text-slate-600 leading-relaxed italic whitespace-pre-wrap">"{article.content}"</p>
-              </Card>
-            ))}
+            ) : (
+              articles.map((article) => (
+                <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white p-8 space-y-4 border border-slate-50">
+                  <div className="flex justify-between items-start">
+                    <h4 className="text-xl font-black uppercase italic">{article.title}</h4>
+                    <Badge variant="ghost" className="text-[8px] font-black uppercase bg-slate-50 text-slate-400">Published {formatMsgTime(article.createdAt)}</Badge>
+                  </div>
+                  <p className="text-sm text-slate-600 leading-relaxed italic whitespace-pre-wrap">"{article.content}"</p>
+                </Card>
+              ))
+            )}
           </div>
         </TabsContent>
 
-        {/* POLLS CONTENT */}
         <TabsContent value="polls" className="animate-fade-in space-y-6">
           <div className="flex justify-between items-center px-2">
-            <h3 className="text-xl font-black uppercase italic">Community Polls</h3>
+            <h3 className="text-xl font-black uppercase italic">Study Polls</h3>
             {isAdmin && (
               <Dialog open={isCreatingPoll} onOpenChange={setIsCreatingPoll}>
                 <DialogTrigger asChild>
-                  <Button size="sm" className="h-10 bg-primary text-white font-black uppercase text-[9px] rounded-xl">Create Poll</Button>
+                  <Button size="sm" className="h-10 bg-accent text-white font-black uppercase text-[9px] rounded-xl">Create Poll</Button>
                 </DialogTrigger>
                 <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10">
                   <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">New Poll</DialogTitle></DialogHeader>
@@ -305,7 +302,7 @@ export default function BibleStudyPortal() {
                           const next = [...pollForm.options]; next[idx] = e.target.value; setPollForm({...pollForm, options: next});
                         }} />
                       ))}
-                      <Button variant="ghost" className="text-primary text-[10px] font-black uppercase p-0" onClick={() => setPollForm({...pollForm, options: [...pollForm.options, ""]})}>+ Add Option</Button>
+                      <Button variant="ghost" className="text-accent text-[10px] font-black uppercase p-0" onClick={() => setPollForm({...pollForm, options: [...pollForm.options, ""]})}>+ Add Option</Button>
                     </div>
                     <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Dispatch Poll</Button>
                   </form>
@@ -314,47 +311,48 @@ export default function BibleStudyPortal() {
             )}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {polls?.length === 0 ? (
+            {(!polls || polls.length === 0) ? (
               <div className="col-span-full p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
                 <BarChart2 className="h-10 w-10 mx-auto text-slate-200 mb-2" />
                 <p className="text-[10px] font-black uppercase text-slate-400">No active polls.</p>
               </div>
-            ) : polls?.map((poll) => (
-              <Card key={poll.id} className="rounded-[2rem] border-none shadow-lg bg-[#0b0e14] text-white p-8 space-y-6">
-                <div className="space-y-1">
-                  <Badge className="bg-primary/20 text-primary border-none text-[7px] font-black uppercase">Study Poll</Badge>
-                  <h4 className="text-lg font-black uppercase italic leading-tight">{poll.question}</h4>
-                </div>
-                <div className="space-y-3">
-                  {poll.options.map((opt: any, idx: number) => {
-                    const votes = opt.votes?.length || 0;
-                    const totalVotes = poll.options.reduce((acc: number, curr: any) => acc + (curr.votes?.length || 0), 0);
-                    const percent = totalVotes > 0 ? (votes / totalVotes) * 100 : 0;
-                    const hasVoted = opt.votes?.includes(user?.uid);
+            ) : (
+              polls.map((poll) => (
+                <Card key={poll.id} className="rounded-[2rem] border-none shadow-lg bg-[#0b0e14] text-white p-8 space-y-6">
+                  <div className="space-y-1">
+                    <Badge className="bg-accent/20 text-accent border-none text-[7px] font-black uppercase">Study Poll</Badge>
+                    <h4 className="text-lg font-black uppercase italic leading-tight">{poll.question}</h4>
+                  </div>
+                  <div className="space-y-3">
+                    {poll.options.map((opt: any, idx: number) => {
+                      const votes = opt.votes?.length || 0;
+                      const totalVotes = poll.options.reduce((acc: number, curr: any) => acc + (curr.votes?.length || 0), 0);
+                      const percent = totalVotes > 0 ? (votes / totalVotes) * 100 : 0;
+                      const hasVoted = user && opt.votes?.includes(user.uid);
 
-                    return (
-                      <div key={idx} className="space-y-1">
-                        <Button 
-                          onClick={() => handleVote(poll.id, idx)}
-                          variant="ghost" 
-                          className={cn("w-full h-12 justify-between rounded-xl border border-white/5 font-bold text-[10px] hover:bg-white/10", hasVoted && "bg-primary/30 border-primary")}
-                        >
-                          <span>{opt.text}</span>
-                          <span className="opacity-50">{votes} votes</span>
-                        </Button>
-                        <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
-                          <div className="h-full bg-primary" style={{ width: `${percent}%` }} />
+                      return (
+                        <div key={idx} className="space-y-1">
+                          <Button 
+                            onClick={() => handleVote(poll.id, idx)}
+                            variant="ghost" 
+                            className={cn("w-full h-12 justify-between rounded-xl border border-white/5 font-bold text-[10px] hover:bg-white/10", hasVoted && "bg-accent/30 border-accent")}
+                          >
+                            <span>{opt.text}</span>
+                            <span className="opacity-50">{votes} votes</span>
+                          </Button>
+                          <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                            <div className="h-full bg-accent" style={{ width: `${percent}%` }} />
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </Card>
-            ))}
+                      );
+                    })}
+                  </div>
+                </Card>
+              ))
+            )}
           </div>
         </TabsContent>
 
-        {/* QA CONTENT */}
         <TabsContent value="qa" className="animate-fade-in space-y-10">
           <Card className="rounded-[2rem] border-none bg-primary text-white p-8 relative overflow-hidden shadow-2xl">
             <div className="absolute top-0 right-0 p-4 opacity-5"><HelpCircle className="h-24 w-24" /></div>
@@ -376,11 +374,11 @@ export default function BibleStudyPortal() {
 
           <div className="space-y-4">
             {qaItems?.map((item) => (
-              <Card key={item.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-50">
+              <Card key={item.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100">
                 <div className="p-6 space-y-4">
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8"><AvatarFallback className="bg-slate-100 text-primary text-[8px] font-black">{item.userName[0]}</AvatarFallback></Avatar>
+                      <Avatar className="h-8 w-8"><AvatarFallback className="bg-slate-100 text-primary text-[8px] font-black">{item.userName?.[0] || '?'}</AvatarFallback></Avatar>
                       <div className="flex flex-col">
                         <span className="text-xs font-black uppercase italic">{item.userName}</span>
                         <span className="text-[7px] font-bold text-slate-400 uppercase">{formatMsgTime(item.createdAt)}</span>
@@ -402,7 +400,7 @@ export default function BibleStudyPortal() {
                   {isAdmin && !item.answer && (
                     <Dialog>
                       <DialogTrigger asChild>
-                        <Button variant="ghost" className="h-9 px-4 text-primary font-black uppercase text-[9px] hover:bg-primary/5 rounded-lg">Provide Answer</Button>
+                        <Button variant="ghost" className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg">Provide Answer</Button>
                       </DialogTrigger>
                       <DialogContent className="rounded-2xl bg-[#0b0e14] text-white border-none p-8">
                         <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Answer Question</DialogTitle></DialogHeader>
@@ -410,7 +408,8 @@ export default function BibleStudyPortal() {
                           <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
                           <Textarea id="qa-ans" className="bg-white/5 border-white/10 rounded-xl text-white text-xs" placeholder="Type answer..." />
                           <Button className="w-full bg-white text-black font-black uppercase h-11 rounded-full" onClick={async () => {
-                            const ans = (document.getElementById('qa-ans') as HTMLTextAreaElement).value;
+                            const input = document.getElementById('qa-ans') as HTMLTextAreaElement;
+                            const ans = input?.value;
                             if (!ans) return;
                             await updateDoc(doc(firestore, "bible_studies", studyId as string, "qa", item.id), { answer: ans, status: "ANSWERED" });
                             toast({ title: "Answer Posted" });
@@ -423,7 +422,7 @@ export default function BibleStudyPortal() {
               </Card>
             ))}
           </div>
-        </div>
+        </TabsContent>
       </Tabs>
     </div>
   );
