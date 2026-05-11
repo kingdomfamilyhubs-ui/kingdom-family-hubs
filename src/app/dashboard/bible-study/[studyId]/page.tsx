@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -19,8 +20,10 @@ import {
   Zap,
   MoreVertical,
   Trash2,
+  Edit3,
   CheckCircle2,
-  Users
+  Users,
+  ChevronRight
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,7 +36,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +50,13 @@ const formatMsgTime = (date: any) => {
   }
 };
 
+const calculateReadingTime = (content: string) => {
+  const wordsPerMinute = 200;
+  const words = content.split(/\s+/).length;
+  const minutes = Math.ceil(words / wordsPerMinute);
+  return `${minutes} min read`;
+};
+
 export default function BibleStudyPortal() {
   const { studyId } = useParams();
   const router = useRouter();
@@ -58,10 +68,13 @@ export default function BibleStudyPortal() {
   const [newMessage, setNewMessage] = useState("");
   const [newQuestion, setNewQuestion] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [isAddingArticle, setIsAddingArticle] = useState(false);
-  const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   
+  // Editorial States
+  const [isAddingArticle, setIsAddingArticle] = useState(false);
+  const [editingArticle, setEditingArticle] = useState<any>(null);
   const [articleForm, setArticleForm] = useState({ title: "", content: "" });
+  
+  const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
 
   const studyRef = useMemoFirebase(() => doc(firestore, "bible_studies", studyId as string), [firestore, studyId]);
@@ -117,21 +130,37 @@ export default function BibleStudyPortal() {
     finally { setSubmitting(false); }
   };
 
-  const handleCreateArticle = async (e: React.FormEvent) => {
+  const handleSaveArticle = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!articleForm.title.trim() || !articleForm.content.trim()) return;
     setSubmitting(true);
     try {
-      await addDoc(collection(firestore, "bible_studies", studyId as string, "articles"), {
-        ...articleForm,
-        author: profile?.fullName || "Leader",
-        createdAt: serverTimestamp()
-      });
+      if (editingArticle) {
+        await updateDoc(doc(firestore, "bible_studies", studyId as string, "articles", editingArticle.id), {
+          ...articleForm,
+          updatedAt: serverTimestamp()
+        });
+        toast({ title: "Article Updated" });
+      } else {
+        await addDoc(collection(firestore, "bible_studies", studyId as string, "articles"), {
+          ...articleForm,
+          author: profile?.fullName || "Leader",
+          createdAt: serverTimestamp()
+        });
+        toast({ title: "Article Published" });
+      }
       setIsAddingArticle(false);
+      setEditingArticle(null);
       setArticleForm({ title: "", content: "" });
-      toast({ title: "Article Published" });
-    } catch (e) { toast({ variant: "destructive", title: "Failed to publish article" }); }
+    } catch (e) { toast({ variant: "destructive", title: "Operation failed" }); }
     finally { setSubmitting(false); }
+  };
+
+  const handleDeleteArticle = async (id: string) => {
+    try {
+      await deleteDoc(doc(firestore, "bible_studies", studyId as string, "articles", id));
+      toast({ title: "Article Removed" });
+    } catch (e) { toast({ variant: "destructive", title: "Deletion failed" }); }
   };
 
   const handleCreatePoll = async (e: React.FormEvent) => {
@@ -249,22 +278,35 @@ export default function BibleStudyPortal() {
           <div className="flex justify-between items-center px-2">
             <h3 className="text-xl font-black uppercase italic">Study Articles</h3>
             {isAdmin && (
-              <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
+              <Dialog open={isAddingArticle || !!editingArticle} onOpenChange={(v) => { if(!v) { setIsAddingArticle(false); setEditingArticle(null); setArticleForm({ title: "", content: "" }); } else { setIsAddingArticle(true); } }}>
                 <DialogTrigger asChild>
                   <Button size="sm" className="h-10 bg-accent text-white font-black uppercase text-[9px] rounded-xl">Add Article</Button>
                 </DialogTrigger>
-                <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10">
-                  <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">New Article</DialogTitle></DialogHeader>
-                  <form onSubmit={handleCreateArticle} className="space-y-4 pt-4">
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Title</Label><Input required className="bg-white/5 border-white/10 h-11 text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Content</Label><Textarea required className="bg-white/5 border-white/10 min-h-[200px] text-white text-xs" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} /></div>
-                    <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Publish</Button>
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle className="text-2xl font-black uppercase italic">{editingArticle ? 'Edit Article' : 'New Article'}</DialogTitle>
+                    <DialogDescription className="text-slate-400">Publish professional educational content for the study group.</DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Title</Label>
+                      <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
+                      <Textarea required className="bg-white/5 border-white/10 min-h-[300px] text-white text-sm leading-relaxed p-6" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} />
+                    </div>
+                    <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+                      {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                      {editingArticle ? 'Update Publication' : 'Publish to Group'}
+                    </Button>
                   </form>
                 </DialogContent>
               </Dialog>
             )}
           </div>
-          <div className="grid grid-cols-1 gap-4">
+          
+          <div className="grid grid-cols-1 gap-6">
             {(!articles || articles.length === 0) ? (
               <div className="p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
                 <FileText className="h-10 w-10 mx-auto text-slate-200 mb-2" />
@@ -272,12 +314,39 @@ export default function BibleStudyPortal() {
               </div>
             ) : (
               articles.map((article) => (
-                <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white p-8 space-y-4 border border-slate-50">
-                  <div className="flex justify-between items-start">
-                    <h4 className="text-xl font-black uppercase italic">{article.title}</h4>
-                    <Badge variant="ghost" className="text-[8px] font-black uppercase bg-slate-50 text-slate-400">Published {formatMsgTime(article.createdAt)}</Badge>
+                <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl">
+                  <div className="p-8 space-y-6">
+                    <div className="flex justify-between items-start">
+                      <div className="space-y-1">
+                        <h4 className="text-2xl font-black uppercase italic text-slate-900">{article.title}</h4>
+                        <div className="flex items-center gap-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                          <span className="flex items-center gap-1.5"><User className="h-3 w-3 text-accent" /> {article.author}</span>
+                          <span>•</span>
+                          <span className="flex items-center gap-1.5"><Clock className="h-3 w-3 text-accent" /> {calculateReadingTime(article.content)}</span>
+                        </div>
+                      </div>
+                      {isAdmin && (
+                        <div className="flex gap-2">
+                          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-slate-100" onClick={() => {
+                            setEditingArticle(article);
+                            setArticleForm({ title: article.title, content: article.content });
+                          }}>
+                            <Edit3 className="h-4 w-4 text-accent" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-red-50" onClick={() => handleDeleteArticle(article.id)}>
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                    <div className="prose prose-slate max-w-none">
+                      <p className="text-slate-600 leading-relaxed italic whitespace-pre-wrap">"{article.content}"</p>
+                    </div>
+                    <div className="pt-6 border-t border-slate-50 flex items-center justify-between text-[8px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                      <span>GIFGC Publication</span>
+                      <span>Signal Verified: {formatMsgTime(article.createdAt)}</span>
+                    </div>
                   </div>
-                  <p className="text-sm text-slate-600 leading-relaxed italic whitespace-pre-wrap">"{article.content}"</p>
                 </Card>
               ))
             )}

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -30,10 +31,13 @@ import {
   Clock,
   User,
   Zap,
-  FileText
+  FileText,
+  Edit3,
+  Trash2,
+  ShieldCheck
 } from "lucide-react";
-import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, where, doc, setDoc, serverTimestamp, addDoc, orderBy, updateDoc } from "firebase/firestore";
+import { useUser, useAuth, useFirestore, useCollection, useDoc } from "@/firebase";
+import { collection, query, where, doc, setDoc, serverTimestamp, addDoc, orderBy, updateDoc, deleteDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -71,6 +75,13 @@ const formatMsgTime = (date: any) => {
   }
 };
 
+const calculateReadingTime = (content: string) => {
+  const wordsPerMinute = 200;
+  const words = content.split(/\s+/).length;
+  const minutes = Math.ceil(words / wordsPerMinute);
+  return `${minutes} min read`;
+};
+
 export default function MentorshipHub() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -85,12 +96,15 @@ export default function MentorshipHub() {
   const [sessionNote, setSessionNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [selectedLibraryItem, setSelectedLibraryItem] = useState<any>(null);
+  
+  // Editorial States
   const [newMessage, setNewMessage] = useState("");
   const [newQuestion, setNewQuestion] = useState("");
   const [isAddingArticle, setIsAddingArticle] = useState(false);
-  const [isCreatingPoll, setIsCreatingPoll] = useState(false);
-  
+  const [editingArticle, setEditingArticle] = useState<any>(null);
   const [articleForm, setArticleForm] = useState({ title: "", content: "" });
+  
+  const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
 
   const profileRef = useMemoFirebase(() => 
@@ -167,21 +181,37 @@ export default function MentorshipHub() {
     finally { setSubmitting(false); }
   };
 
-  const handleCreateArticle = async (e: React.FormEvent) => {
+  const handleSaveArticle = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!articleForm.title.trim() || !articleForm.content.trim()) return;
     setSubmitting(true);
     try {
-      await addDoc(collection(firestore, "mentorship_articles"), {
-        ...articleForm,
-        author: profile?.fullName || "Mentorship HQ",
-        createdAt: serverTimestamp()
-      });
+      if (editingArticle) {
+        await updateDoc(doc(firestore, "mentorship_articles", editingArticle.id), {
+          ...articleForm,
+          updatedAt: serverTimestamp()
+        });
+        toast({ title: "Briefing Updated" });
+      } else {
+        await addDoc(collection(firestore, "mentorship_articles"), {
+          ...articleForm,
+          author: profile?.fullName || "Mentorship HQ",
+          createdAt: serverTimestamp()
+        });
+        toast({ title: "Briefing Published" });
+      }
       setIsAddingArticle(false);
+      setEditingArticle(null);
       setArticleForm({ title: "", content: "" });
-      toast({ title: "Article Published" });
-    } catch (e) { toast({ variant: "destructive", title: "Failed to publish article" }); }
+    } catch (e) { toast({ variant: "destructive", title: "Operation failed" }); }
     finally { setSubmitting(false); }
+  };
+
+  const handleDeleteArticle = async (id: string) => {
+    try {
+      await deleteDoc(doc(firestore, "mentorship_articles", id));
+      toast({ title: "Article Removed" });
+    } catch (e) { toast({ variant: "destructive", title: "Deletion failed" }); }
   };
 
   const handleCreatePoll = async (e: React.FormEvent) => {
@@ -340,7 +370,6 @@ export default function MentorshipHub() {
               The Five Fold Offices
             </h3>
             {OFFICES.map((office) => {
-              const officePrograms = programs?.filter(p => p.office === office.id) || [];
               const currentApp = applications?.find(a => a.office === office.id);
               const isApproved = currentApp?.status === "APPROVED";
               const isPending = currentApp?.status === "PENDING";
@@ -436,24 +465,31 @@ export default function MentorshipHub() {
 
         <TabsContent value="articles" className="animate-fade-in space-y-6">
           <div className="flex justify-between items-center px-2">
-            <h3 className="text-xl font-black uppercase italic">Mentorship Articles</h3>
+            <h3 className="text-xl font-black uppercase italic">Mentorship Briefings</h3>
             {isAdmin && (
-              <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
+              <Dialog open={isAddingArticle || !!editingArticle} onOpenChange={(v) => { if(!v) { setIsAddingArticle(false); setEditingArticle(null); setArticleForm({ title: "", content: "" }); } else { setIsAddingArticle(true); } }}>
                 <DialogTrigger asChild>
                   <Button size="sm" className="h-10 bg-accent text-white font-black uppercase text-[9px] rounded-xl shadow-lg">Add Briefing</Button>
                 </DialogTrigger>
-                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10">
-                  <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">New Briefing</DialogTitle></DialogHeader>
-                  <form onSubmit={handleCreateArticle} className="space-y-4 pt-4">
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-3xl">
+                  <DialogHeader>
+                    <DialogTitle className="text-2xl font-black uppercase italic">{editingArticle ? 'Edit Briefing' : 'New Briefing'}</DialogTitle>
+                    <DialogDescription className="text-slate-400">Publish professional mentorship content for all members.</DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Title</Label><Input required className="bg-white/5 border-white/10 h-11 text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Content</Label><Textarea required className="bg-white/5 border-white/10 min-h-[200px] text-white text-xs" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} /></div>
-                    <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Publish Briefing</Button>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Content</Label><Textarea required className="bg-white/5 border-white/10 min-h-[300px] text-white text-sm leading-relaxed p-6" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} /></div>
+                    <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                      {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                      {editingArticle ? 'Update Publication' : 'Publish Briefing'}
+                    </Button>
                   </form>
                 </DialogContent>
               </Dialog>
             )}
           </div>
-          <div className="grid grid-cols-1 gap-6">
+          
+          <div className="grid grid-cols-1 gap-8">
             {(!articles || articles.length === 0) ? (
               <div className="p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
                 <FileText className="h-10 w-10 mx-auto text-slate-200 mb-2" />
@@ -461,17 +497,38 @@ export default function MentorshipHub() {
               </div>
             ) : (
               articles.map((article) => (
-                <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white p-8 space-y-4 border border-slate-50 group hover:shadow-xl transition-all">
-                  <div className="flex justify-between items-start">
-                    <div className="space-y-1">
-                      <h4 className="text-xl font-black uppercase italic text-slate-900">{article.title}</h4>
-                      <div className="flex items-center gap-2 text-[8px] font-black text-slate-400 uppercase tracking-widest">
-                        <User className="h-3 w-3 text-accent" /> {article.author} • <Clock className="h-3 w-3" /> {formatMsgTime(article.createdAt)}
+                <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl">
+                  <div className="p-10 space-y-6">
+                    <div className="flex justify-between items-start">
+                      <div className="space-y-2">
+                        <h4 className="text-3xl font-black uppercase italic text-slate-900 leading-none">{article.title}</h4>
+                        <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                          <span className="flex items-center gap-2"><User className="h-3.5 w-3.5 text-accent" /> {article.author}</span>
+                          <span className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-accent" /> {calculateReadingTime(article.content)}</span>
+                        </div>
                       </div>
+                      {isAdmin && (
+                        <div className="flex gap-2">
+                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100" onClick={() => {
+                            setEditingArticle(article);
+                            setArticleForm({ title: article.title, content: article.content });
+                          }}>
+                            <Edit3 className="h-5 w-5 text-accent" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-red-50" onClick={() => handleDeleteArticle(article.id)}>
+                            <Trash2 className="h-5 w-5 text-red-500" />
+                          </Button>
+                        </div>
+                      )}
                     </div>
-                    <Badge variant="ghost" className="text-[8px] font-black uppercase bg-slate-50 text-accent">OFFICIAL</Badge>
+                    <div className="prose prose-slate max-w-none">
+                      <p className="text-base text-slate-600 leading-relaxed italic whitespace-pre-wrap border-l-4 border-accent/20 pl-8">"{article.content}"</p>
+                    </div>
+                    <div className="pt-8 border-t border-slate-50 flex items-center justify-between text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">
+                      <span className="flex items-center gap-2"><ShieldCheck className="h-3 w-3 text-primary" /> OFFICIAL MENTORSHIP BRIEFING</span>
+                      <span>DISPATCHED: {formatMsgTime(article.createdAt)}</span>
+                    </div>
                   </div>
-                  <p className="text-sm text-slate-600 leading-relaxed italic whitespace-pre-wrap">"{article.content}"</p>
                 </Card>
               ))
             )}
