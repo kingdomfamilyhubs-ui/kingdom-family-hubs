@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -21,11 +22,11 @@ import {
   Trash2,
   Edit3,
   X,
-  CalendarCheck
+  CalendarCheck,
+  RotateCcw
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, doc, serverTimestamp, deleteDoc, setDoc } from "firebase/firestore";
-import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -86,12 +87,13 @@ export default function GlobalCalendar() {
   const [isEditing, setIsEditing] = useState(false);
   const [eventToDelete, setEventToDelete] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     title: "",
     date: "",
     type: "GLOBAL",
     description: "",
-    location: "Global Grid"
+    location: "Online"
   });
 
   // Hydration protection
@@ -113,7 +115,7 @@ export default function GlobalCalendar() {
   );
   const { data: events, isLoading } = useCollection(eventsQuery);
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.roleId === "High Command";
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.roleId === "High Command" || profile?.roleId === "Coordinator";
 
   const handleSaveEvent = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,7 +132,7 @@ export default function GlobalCalendar() {
         updatedAt: serverTimestamp()
       }, { merge: true });
 
-      toast({ title: selectedEvent ? "Event Corrected" : "Event Dispatched" });
+      toast({ title: selectedEvent ? "Event Updated" : "Event Added" });
       setIsEditing(false);
       setSelectedEvent(null);
       setForm({
@@ -138,10 +140,10 @@ export default function GlobalCalendar() {
         date: new Date().toISOString().split('T')[0],
         type: "GLOBAL",
         description: "",
-        location: "Global Grid"
+        location: "Online"
       });
     } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
+      toast({ variant: "destructive", title: "Save Failed" });
     }
   };
 
@@ -149,10 +151,32 @@ export default function GlobalCalendar() {
     if (!eventToDelete) return;
     try {
       await deleteDoc(doc(firestore, "calendar_events", eventToDelete));
-      toast({ title: "Signal Terminated" });
+      toast({ title: "Event Deleted" });
       setEventToDelete(null);
     } catch (e) {
-      toast({ variant: "destructive", title: "Termination Failed" });
+      toast({ variant: "destructive", title: "Failed to delete" });
+    }
+  };
+
+  const handleClearPastEvents = async () => {
+    if (!isAdmin || !events) return;
+    const today = new Date().toISOString().split('T')[0];
+    const pastEvents = events.filter(e => e.date < today);
+    
+    if (pastEvents.length === 0) {
+      toast({ title: "Calendar Up to Date", description: "No past events found to remove." });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const promises = pastEvents.map(e => deleteDoc(doc(firestore, "calendar_events", e.id)));
+      await Promise.all(promises);
+      toast({ title: "Clean Up Complete", description: `Removed ${pastEvents.length} past events.` });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Clean Up Failed" });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -175,7 +199,7 @@ export default function GlobalCalendar() {
       date: new Date().toISOString().split('T')[0],
       type: "GLOBAL",
       description: "",
-      location: "Global Grid"
+      location: "Online"
     });
     setIsEditing(true);
   };
@@ -185,121 +209,141 @@ export default function GlobalCalendar() {
   const upcomingEvents = events?.filter(e => e.date >= new Date().toISOString().split('T')[0]) || [];
 
   return (
-    <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
-      <header className="space-y-4 px-2">
-        <div className="flex items-center justify-between">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
+      <header className="space-y-4 px-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-              <CalendarIcon className="h-4 w-4" />
-              Command Calendar
+            <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
+              <CalendarIcon className="h-3.5 w-3.5" />
+              Church Calendar
             </div>
-            <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Global Schedule</h2>
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Events Schedule</h2>
           </div>
           
           {isAdmin && (
-            <Button 
-              variant="outline" 
-              className={`h-12 rounded-xl font-black uppercase text-[10px] gap-2 border-2 ${isManaging ? 'bg-primary text-white border-primary' : 'text-slate-400 border-slate-200'}`}
-              onClick={() => setIsManaging(!isManaging)}
-            >
-              <CalendarCheck className="h-4 w-4" />
-              {isManaging ? "Close Terminal" : "Event Command"}
-            </Button>
+            <div className="flex gap-3">
+              <Button 
+                variant="outline" 
+                className={cn(
+                  "h-11 px-6 rounded-xl font-black uppercase text-[10px] gap-2 border-2",
+                  isManaging ? 'bg-primary text-white border-primary' : 'text-slate-400 border-slate-200'
+                )}
+                onClick={() => setIsManaging(!isManaging)}
+              >
+                <CalendarCheck className="h-4 w-4" />
+                {isManaging ? "Close Manager" : "Manage Events"}
+              </Button>
+            </div>
           )}
         </div>
-        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">
-          Coordinate with the global GIFGC schedule. Align your local Hub with church-wide initiatives and mandate cycles.
+        <p className="text-muted-foreground text-xs font-medium max-w-2xl italic">
+          Keep track of church gatherings, conferences, and program schedules.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-1">
         <div className="lg:col-span-5 space-y-8">
-          <Card className="rounded-[3rem] border-none bg-white shadow-2xl p-8 overflow-hidden">
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50">
             <div className="space-y-6">
-              <h3 className="text-2xl font-black uppercase italic text-primary leading-none">Grid Interface</h3>
+              <h3 className="text-xl font-black uppercase italic text-primary leading-none">Select Date</h3>
               <Calendar
                 mode="single"
                 selected={date}
                 onSelect={setDate}
                 className="rounded-md border-none p-0 w-full"
                 classNames={{
-                  day_selected: "bg-primary text-white font-black hover:bg-primary rounded-xl",
+                  day_selected: "bg-accent text-white font-black hover:bg-accent rounded-xl",
                   day_today: "bg-slate-100 text-primary font-black rounded-xl",
-                  day: "h-12 w-12 text-sm font-bold rounded-xl hover:bg-slate-50 transition-colors",
-                  head_cell: "text-slate-400 font-black uppercase tracking-widest text-[9px] p-2",
-                  caption_label: "text-lg font-black uppercase tracking-tight mb-4",
+                  day: "h-11 w-11 text-xs font-bold rounded-xl hover:bg-slate-50 transition-colors",
+                  head_cell: "text-slate-400 font-black uppercase tracking-widest text-[8px] p-2",
+                  caption_label: "text-base font-black uppercase tracking-tight mb-4",
                 }}
               />
             </div>
           </Card>
 
           {isManaging && isAdmin && (
-            <div className="animate-in fade-in slide-in-from-top-4 duration-500">
+            <div className="flex flex-col gap-3 animate-in fade-in slide-in-from-top-4 duration-500">
               <Dialog open={isEditing} onOpenChange={setIsEditing}>
                 <DialogTrigger asChild>
-                  <Button onClick={openNew} className="w-full h-16 bg-primary text-white font-black uppercase rounded-[1.5rem] shadow-2xl tracking-widest text-xs">
-                    <Plus className="h-5 w-5 mr-2" />
-                    Dispatch New Event
+                  <Button onClick={openNew} className="w-full h-14 bg-primary text-white font-black uppercase rounded-2xl shadow-xl text-[10px]">
+                    <Plus className="h-4 w-4 mr-2 text-accent" />
+                    Add New Event
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
                   <DialogHeader>
-                    <DialogTitle className="text-3xl font-black uppercase italic">
-                      {selectedEvent ? 'Correct Signal' : 'Schedule Dispatch'}
+                    <DialogTitle className="text-2xl font-black uppercase italic text-white">
+                      {selectedEvent ? 'Edit Event' : 'Add Event'}
                     </DialogTitle>
                     <DialogDescription className="text-slate-400">
-                      Coordinate tactical events for the global body.
+                      Enter the details for the church event.
                     </DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleSaveEvent} className="space-y-6 pt-6">
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Event Title</Label>
+                      <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Event Title</Label>
                       <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={(e) => setForm({...form, title: e.target.value})} required />
                     </div>
                     
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Date</Label>
+                        <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Date</Label>
                         <Input type="date" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.date} onChange={(e) => setForm({...form, date: e.target.value})} required />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Type</Label>
+                        <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Category</Label>
                         <Select onValueChange={(v) => setForm({...form, type: v})} value={form.type}>
                           <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
-                            <SelectValue placeholder="Type" />
+                            <SelectValue placeholder="Select" />
                           </SelectTrigger>
                           <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                             <SelectItem value="GLOBAL">GLOBAL</SelectItem>
                             <SelectItem value="MINISTRY">MINISTRY</SelectItem>
-                            <SelectItem value="DEPLOY">DEPLOY</SelectItem>
-                            <SelectItem value="LOCAL">LOCAL</SelectItem>
+                            <SelectItem value="DEPLOY">DEPLOYMENT</SelectItem>
+                            <SelectItem value="LOCAL">LOCAL HUB</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Intelligence Details</Label>
+                      <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Location</Label>
+                      <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.location} onChange={(e) => setForm({...form, location: e.target.value})} />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Event Description</Label>
                       <Textarea className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} required />
                     </div>
 
-                    <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                      {selectedEvent ? 'Update Signal' : 'Dispatch Event'}
+                    <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px]">
+                      {selectedEvent ? 'Update Event' : 'Add Event'}
                     </Button>
                   </form>
                 </DialogContent>
               </Dialog>
+
+              <Button 
+                variant="outline" 
+                onClick={handleClearPastEvents}
+                disabled={loading}
+                className="w-full h-14 border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white rounded-2xl font-black uppercase text-[10px] border-2"
+              >
+                {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <RotateCcw className="h-4 w-4 mr-2" />}
+                Delete All Past Events
+              </Button>
             </div>
           )}
         </div>
 
         <div className="lg:col-span-7 space-y-8">
           <div className="flex items-center justify-between px-2">
-            <h3 className="text-2xl font-black uppercase italic flex items-center gap-3">
-              <Globe className="h-6 w-6 text-primary" />
-              {date ? date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : 'Upcoming Signals'}
+            <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
+              <Globe className="h-5 w-5 text-accent" />
+              {date ? date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : 'Upcoming Events'}
             </h3>
-            <Badge className="bg-slate-100 text-slate-500 border-none font-black text-[10px] uppercase px-3 py-1">
+            <Badge className="bg-accent/10 text-accent border-none font-black text-[9px] uppercase px-3 py-1">
               {filteredEvents.length} Active
             </Badge>
           </div>
@@ -308,44 +352,44 @@ export default function GlobalCalendar() {
             {isLoading ? (
               <div className="py-20 text-center opacity-30"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></div>
             ) : filteredEvents.length === 0 ? (
-              <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
-                <p className="text-[10px] font-black uppercase text-slate-400">No events scheduled for this coordinate.</p>
+              <div className="text-center py-24 bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
+                <p className="text-[10px] font-black uppercase text-slate-400">No events scheduled for this day.</p>
               </div>
             ) : (
               filteredEvents.map((event) => {
                 const Icon = EVENT_ICONS[event.type] || Globe;
                 return (
-                  <Card key={event.id} className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group hover:scale-[1.01] transition-all relative">
+                  <Card key={event.id} className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group hover:scale-[1.01] transition-all relative border border-slate-50">
                     {isManaging && isAdmin && (
                       <div className="absolute top-4 right-4 z-30 flex gap-2">
-                        <Button size="icon" variant="ghost" className="h-9 w-9 bg-slate-100 rounded-full hover:bg-primary hover:text-white transition-colors" onClick={() => openEdit(event)}>
+                        <Button size="icon" variant="ghost" className="h-9 w-9 bg-slate-50 rounded-full hover:bg-accent hover:text-white transition-colors" onClick={() => openEdit(event)}>
                           <Edit3 className="h-4 w-4" />
                         </Button>
-                        <Button size="icon" variant="ghost" className="h-9 w-9 bg-slate-100 rounded-full hover:bg-red-500 hover:text-white transition-colors" onClick={() => setEventToDelete(event.id)}>
+                        <Button size="icon" variant="ghost" className="h-9 w-9 bg-slate-50 rounded-full hover:bg-red-500 hover:text-white transition-colors" onClick={() => setEventToDelete(event.id)}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     )}
                     <CardContent className="p-8 flex flex-col md:flex-row md:items-center justify-between gap-8">
                       <div className="flex items-start gap-6">
-                        <div className="h-16 w-16 rounded-[1.5rem] bg-slate-900 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
-                          <Icon className="h-8 w-8" />
+                        <div className="h-14 w-14 rounded-2xl bg-primary flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-colors shrink-0 shadow-lg">
+                          <Icon className="h-6 w-6" />
                         </div>
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-3">
-                            <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black uppercase tracking-widest px-2 py-0.5">{event.type}</Badge>
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{event.location || 'Global Grid'}</span>
+                        <div className="space-y-2 min-w-0">
+                          <div className="flex items-center gap-3 flex-wrap">
+                            <Badge className="bg-accent/10 text-accent border-none text-[7px] font-black uppercase tracking-widest px-2 py-0.5">{event.type}</Badge>
+                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest truncate">{event.location || 'Online'}</span>
                           </div>
-                          <h4 className="text-2xl font-black uppercase italic text-slate-900 leading-none">{event.title}</h4>
-                          <p className="text-slate-500 text-sm font-medium leading-relaxed italic line-clamp-2">"{event.description}"</p>
+                          <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none truncate">{event.title}</h4>
+                          <p className="text-slate-500 text-xs font-medium leading-relaxed italic line-clamp-2">"{event.description}"</p>
                         </div>
                       </div>
                       <Button 
-                        className="h-14 px-8 bg-slate-900 text-white rounded-2xl font-black uppercase text-[10px] hover:bg-primary transition-colors whitespace-nowrap"
-                        onClick={() => toast({ title: "Aligned", description: "Event coordinates saved." })}
+                        className="h-12 px-8 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] hover:bg-accent transition-all whitespace-nowrap shadow-xl"
+                        onClick={() => toast({ title: "Registered", description: "You are now attending this event." })}
                       >
-                        Align Now
-                        <ChevronRight className="ml-2 h-4 w-4" />
+                        Attend
+                        <ChevronRight className="ml-2 h-3.5 w-3.5" />
                       </Button>
                     </CardContent>
                   </Card>
@@ -360,36 +404,34 @@ export default function GlobalCalendar() {
                 <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
                   <Trash2 className="h-8 w-8 text-red-500" />
                 </div>
-                <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Event?</AlertDialogTitle>
-                <AlertDialogDescription className="text-slate-400 text-center pt-4">
-                  "This action will remove the scheduled coordinate from the global calendar."
+                <AlertDialogTitle className="text-xl font-black uppercase italic text-center">Delete Event?</AlertDialogTitle>
+                <AlertDialogDescription className="text-slate-400 text-center pt-4 italic">
+                  "This will permanently remove the event from the church calendar."
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter className="pt-8 flex gap-4">
-                <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1">Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteEvent} className="bg-red-600 rounded-full flex-1">Terminate</AlertDialogAction>
+                <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-[10px] font-black uppercase">Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteEvent} className="bg-red-600 rounded-full flex-1 h-12 text-[10px] font-black uppercase">Delete</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
 
           {filteredEvents.length === 0 && upcomingEvents.length > 0 && (
             <div className="space-y-6 pt-10 border-t border-slate-100">
-              <h3 className="text-lg font-black uppercase italic text-slate-400 px-2">Upcoming Global Signals</h3>
+              <h3 className="text-sm font-black uppercase italic text-slate-400 px-2 tracking-widest">Upcoming Events</h3>
               <div className="grid gap-4">
                 {upcomingEvents.slice(0, 3).map((event) => (
-                  <div key={event.id} className="flex items-center justify-between p-6 rounded-2xl bg-white shadow-sm border border-slate-50">
+                  <div key={event.id} className="flex items-center justify-between p-6 rounded-2xl bg-white shadow-sm border border-slate-50 group hover:border-accent/20 transition-all cursor-pointer" onClick={() => setDate(new Date(event.date))}>
                     <div className="flex items-center gap-4">
-                      <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400">
-                        <CalendarIcon className="h-5 w-5" />
+                      <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-accent/10 group-hover:text-accent transition-colors">
+                        <CalendarIcon className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="font-black uppercase italic text-sm text-slate-900">{event.title}</p>
-                        <p className="text-[9px] font-bold text-slate-400 uppercase">{new Date(event.date).toLocaleDateString()}</p>
+                        <p className="font-black uppercase italic text-xs text-slate-900">{event.title}</p>
+                        <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{format(new Date(event.date), "EEE, MMM do")}</p>
                       </div>
                     </div>
-                    <Button variant="ghost" className="text-primary font-black uppercase text-[10px]" onClick={() => setDate(new Date(event.date))}>
-                      View
-                    </Button>
+                    <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-accent" />
                   </div>
                 ))}
               </div>
