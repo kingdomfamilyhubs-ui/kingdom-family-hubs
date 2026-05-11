@@ -21,12 +21,15 @@ import {
   Trash2,
   ChevronRight,
   User,
-  BookMarked
+  BookMarked,
+  Video,
+  Globe
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 import {
   Dialog,
   DialogContent,
@@ -53,8 +56,8 @@ export default function BibleStudyHub() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
-  const [isManaging, setIsManaging] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedStudy, setSelectedStudy] = useState<any>(null);
   const [studyToDelete, setStudyToDelete] = useState<string | null>(null);
@@ -141,6 +144,21 @@ export default function BibleStudyHub() {
     }
   };
 
+  const handleAttend = (study: any) => {
+    if (study.location === "Online") {
+      if (study.meetingUrl) {
+        window.open(study.meetingUrl, "_blank");
+      } else {
+        router.push(`/dashboard/meetings/${study.id}?title=${encodeURIComponent(study.title + ' Study')}`);
+      }
+    } else {
+      toast({ 
+        title: "In-Person Meeting", 
+        description: `This group meets at: ${study.location}. Check the scheduled time.` 
+      });
+    }
+  };
+
   const resetForm = () => {
     setForm({
       title: "",
@@ -214,6 +232,14 @@ export default function BibleStudyHub() {
                       </div>
                     </div>
                     <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Location (or 'Online')</Label>
+                      <Input required className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-xs" value={form.location} onChange={e => setForm({...form, location: e.target.value})} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Online Link (Optional)</Label>
+                      <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-xs" placeholder="https://..." value={form.meetingUrl} onChange={e => setForm({...form, meetingUrl: e.target.value})} />
+                    </div>
+                    <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Study Leader</Label>
                       <Input required className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-xs" value={form.leaderName} onChange={e => setForm({...form, leaderName: e.target.value})} />
                     </div>
@@ -257,6 +283,7 @@ export default function BibleStudyHub() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-2">
           {filteredStudies.map((study) => {
             const isMember = study.memberIds?.includes(user?.uid);
+            const isOnline = study.location?.toLowerCase().includes("online");
             
             return (
               <Card key={study.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100">
@@ -265,16 +292,30 @@ export default function BibleStudyHub() {
                     <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary shadow-sm group-hover:scale-110 transition-transform">
                       <BookMarked className="h-7 w-7" />
                     </div>
-                    {isAdmin && (
-                      <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-slate-100" onClick={() => openEdit(study)}>
-                          <Edit3 className="h-4 w-4 text-slate-400" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-red-50" onClick={() => setStudyToDelete(study.id)}>
-                          <Trash2 className="h-4 w-4 text-red-500" />
-                        </Button>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-1">
+                      {isOnline ? (
+                        <Badge className="bg-emerald-100 text-emerald-600 border-none text-[7px] font-black uppercase px-2 py-0.5">Online</Badge>
+                      ) : (
+                        <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase px-2 py-0.5">In-Person</Badge>
+                      )}
+                      {isAdmin && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                              <ChevronDown className="h-4 w-4 text-slate-400" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1">
+                            <DropdownMenuItem onClick={() => openEdit(study)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2">
+                              <Edit3 className="h-3.5 w-3.5" /> Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setStudyToDelete(study.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer focus:bg-red-500/10 py-2">
+                              <Trash2 className="h-3.5 w-3.5" /> Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </div>
                   </div>
                   <CardTitle className="text-2xl font-black uppercase italic leading-none group-hover:text-primary transition-colors truncate">{study.title}</CardTitle>
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2 flex items-center gap-2">
@@ -285,7 +326,7 @@ export default function BibleStudyHub() {
                 <CardContent className="px-8 py-0 flex-1 space-y-6">
                   <p className="text-xs text-slate-500 leading-relaxed italic line-clamp-3">"{study.description || 'Join us for an in-depth exploration of scriptural truths.'}"</p>
                   
-                  <div className="grid grid-cols-2 gap-4 border-t border-slate-50 pt-6">
+                  <div className="space-y-3 border-t border-slate-50 pt-6">
                     <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
                       <Calendar className="h-4 w-4 text-primary" />
                       {study.day}
@@ -293,6 +334,10 @@ export default function BibleStudyHub() {
                     <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
                       <Clock className="h-4 w-4 text-primary" />
                       {study.time}
+                    </div>
+                    <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
+                      <MapPin className="h-4 w-4 text-primary" />
+                      {study.location}
                     </div>
                   </div>
                 </CardContent>
@@ -302,18 +347,33 @@ export default function BibleStudyHub() {
                       <Users className="h-4 w-4 text-primary" />
                       {study.memberIds?.length || 0} Members
                     </div>
-                    {isMember && <Badge className="bg-emerald-50 text-emerald-600 border-none px-3 py-1 font-black text-[7px] uppercase">Enrolled</Badge>}
+                    {isMember && <Badge className="bg-emerald-50 text-emerald-600 border-none px-3 py-1 font-black text-[7px] uppercase">Member</Badge>}
                   </div>
-                  <Button 
-                    onClick={() => handleJoinLeave(study)} 
-                    variant={isMember ? "outline" : "default"}
-                    className={cn(
-                      "w-full h-11 rounded-xl font-black uppercase text-[10px] transition-all",
-                      isMember ? "border-2 border-primary/20 text-primary hover:bg-red-50 hover:border-red-200 hover:text-red-500" : "bg-primary text-white hover:bg-accent"
-                    )}
-                  >
-                    {isMember ? "Leave Study Group" : "Join Bible Study"}
-                  </Button>
+                  
+                  {isMember ? (
+                    <div className="space-y-2 w-full">
+                      <Button 
+                        onClick={() => handleAttend(study)}
+                        className="w-full h-11 bg-accent text-white rounded-xl font-black uppercase text-[10px] shadow-lg hover:brightness-110"
+                      >
+                        <Video className="h-4 w-4 mr-2" /> Attend Meeting
+                      </Button>
+                      <Button 
+                        onClick={() => handleJoinLeave(study)} 
+                        variant="ghost"
+                        className="w-full h-11 rounded-xl font-black uppercase text-[9px] text-slate-400 hover:text-red-500"
+                      >
+                        Leave Study Group
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button 
+                      onClick={() => handleJoinLeave(study)} 
+                      className="w-full h-11 bg-primary text-white hover:bg-accent rounded-xl font-black uppercase text-[10px] shadow-lg transition-all"
+                    >
+                      Join Bible Study
+                    </Button>
+                  )}
                 </CardFooter>
               </Card>
             );
@@ -341,3 +401,10 @@ export default function BibleStudyHub() {
     </div>
   );
 }
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
