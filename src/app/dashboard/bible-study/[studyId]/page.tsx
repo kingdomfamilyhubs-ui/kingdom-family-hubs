@@ -1,0 +1,430 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { 
+  BookOpen, 
+  MessageCircle, 
+  BarChart2, 
+  HelpCircle, 
+  ChevronLeft, 
+  Video, 
+  Send, 
+  Plus, 
+  Loader2, 
+  User, 
+  Clock, 
+  FileText, 
+  ShieldCheck,
+  Zap,
+  MoreVertical,
+  Trash2,
+  CheckCircle2,
+  Users
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy, serverTimestamp, doc, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+
+const formatMsgTime = (date: any) => {
+  if (!date) return "Just now";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    return "Recently";
+  }
+};
+
+export default function BibleStudyPortal() {
+  const { studyId } = useParams();
+  const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  
+  const [activeTab, setActiveTab] = useState("discussion");
+  const [newMessage, setNewMessage] = useState("");
+  const [newQuestion, setNewQuestion] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [isAddingArticle, setIsAddingArticle] = useState(false);
+  const [isCreatingPoll, setIsCreatingPoll] = useState(false);
+  
+  const [articleForm, setArticleForm] = useState({ title: "", content: "" });
+  const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
+
+  const studyRef = useMemoFirebase(() => doc(firestore, "bible_studies", studyId as string), [firestore, studyId]);
+  const { data: study, isLoading: studyLoading } = useDoc(studyRef);
+
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
+
+  const articlesQuery = useMemoFirebase(() => query(collection(firestore, "bible_studies", studyId as string, "articles"), orderBy("createdAt", "desc")), [firestore, studyId]);
+  const { data: articles } = useCollection(articlesQuery);
+
+  const messagesQuery = useMemoFirebase(() => query(collection(firestore, "bible_studies", studyId as string, "messages"), orderBy("createdAt", "asc")), [firestore, studyId]);
+  const { data: messages } = useCollection(messagesQuery);
+
+  const pollsQuery = useMemoFirebase(() => query(collection(firestore, "bible_studies", studyId as string, "polls"), orderBy("createdAt", "desc")), [firestore, studyId]);
+  const { data: polls } = useCollection(pollsQuery);
+
+  const qaQuery = useMemoFirebase(() => query(collection(firestore, "bible_studies", studyId as string, "qa"), orderBy("createdAt", "desc")), [firestore, studyId]);
+  const { data: qaItems } = useCollection(qaQuery);
+
+  const isAdmin = ["High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "") || profile?.fullName === study?.leaderName;
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMessage.trim() || !user) return;
+    try {
+      await addDoc(collection(firestore, "bible_studies", studyId as string, "messages"), {
+        senderId: user.uid,
+        senderName: profile?.fullName || user.displayName || "Member",
+        text: newMessage,
+        createdAt: serverTimestamp()
+      });
+      setNewMessage("");
+    } catch (e) { toast({ variant: "destructive", title: "Failed to send" }); }
+  };
+
+  const handlePostQuestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newQuestion.trim() || !user) return;
+    setSubmitting(true);
+    try {
+      await addDoc(collection(firestore, "bible_studies", studyId as string, "qa"), {
+        userId: user.uid,
+        userName: profile?.fullName || user.displayName || "Member",
+        question: newQuestion,
+        answer: "",
+        status: "PENDING",
+        createdAt: serverTimestamp()
+      });
+      setNewQuestion("");
+      toast({ title: "Question Posted" });
+    } catch (e) { toast({ variant: "destructive", title: "Failed to post" }); }
+    finally { setSubmitting(false); }
+  };
+
+  const handleCreateArticle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!articleForm.title.trim() || !articleForm.content.trim()) return;
+    setSubmitting(true);
+    try {
+      await addDoc(collection(firestore, "bible_studies", studyId as string, "articles"), {
+        ...articleForm,
+        author: profile?.fullName || "Leader",
+        createdAt: serverTimestamp()
+      });
+      setIsAddingArticle(false);
+      setArticleForm({ title: "", content: "" });
+      toast({ title: "Article Published" });
+    } catch (e) { toast({ variant: "destructive", title: "Failed to publish" }); }
+    finally { setSubmitting(false); }
+  };
+
+  const handleCreatePoll = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pollForm.question.trim() || pollForm.options.some(o => !o.trim())) return;
+    setSubmitting(true);
+    try {
+      await addDoc(collection(firestore, "bible_studies", studyId as string, "polls"), {
+        question: pollForm.question,
+        options: pollForm.options.map(o => ({ text: o, votes: [] })),
+        createdAt: serverTimestamp()
+      });
+      setIsCreatingPoll(false);
+      setPollForm({ question: "", options: ["", ""] });
+      toast({ title: "Poll Dispatched" });
+    } catch (e) { toast({ variant: "destructive", title: "Failed to create poll" }); }
+    finally { setSubmitting(false); }
+  };
+
+  const handleVote = async (pollId: string, optionIdx: number) => {
+    if (!user) return;
+    const pollRef = doc(firestore, "bible_studies", studyId as string, "polls", pollId);
+    const poll = polls?.find(p => p.id === pollId);
+    if (!poll) return;
+
+    const newOptions = [...poll.options];
+    // Remove user from all other options first
+    newOptions.forEach((opt, idx) => {
+      newOptions[idx].votes = (opt.votes || []).filter((id: string) => id !== user.uid);
+    });
+    // Add to selected
+    newOptions[optionIdx].votes.push(user.uid);
+
+    try {
+      await updateDoc(pollRef, { options: newOptions });
+      toast({ title: "Vote Recorded" });
+    } catch (e) { toast({ variant: "destructive", title: "Vote Failed" }); }
+  };
+
+  const handleAttend = () => {
+    if (study?.meetingUrl) window.open(study.meetingUrl, "_blank");
+    else router.push(`/dashboard/meetings/${studyId}?title=${encodeURIComponent(study?.title + ' Study')}`, { scroll: false });
+  };
+
+  if (studyLoading) return <div className="p-32 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>;
+  if (!study) return <div className="p-32 text-center font-black uppercase">Study Not Found</div>;
+
+  return (
+    <div className="max-w-full space-y-8 animate-fade-in pb-20">
+      <header className="flex items-center justify-between px-2">
+        <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push('/dashboard/bible-study')}>
+          <ChevronLeft className="h-4 w-4 mr-2" /> Back to Hub
+        </Button>
+        <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">
+          Member Portal
+        </Badge>
+      </header>
+
+      <div className="relative rounded-[2.5rem] overflow-hidden bg-slate-900 text-white p-8 md:p-12 shadow-2xl">
+        <div className="absolute top-0 right-0 p-8 opacity-5">
+          <BookOpen className="h-48 w-48" />
+        </div>
+        <div className="relative z-10 space-y-8">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
+              <ShieldCheck className="h-4 w-4" /> Scripture Portal
+            </div>
+            <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none">{study.title}</h1>
+            <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
+              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full"><User className="h-3.5 w-3.5 text-primary" /> Leader: {study.leaderName}</span>
+              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full"><Clock className="h-3.5 w-3.5 text-primary" /> {study.day} @ {study.time}</span>
+            </div>
+          </div>
+          
+          <Button onClick={handleAttend} className="h-16 rounded-2xl bg-primary text-white font-black uppercase text-xs shadow-xl px-10">
+            <Video className="h-5 w-5 mr-3" /> Attend Live Meeting
+          </Button>
+        </div>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8 px-2">
+        <TabsList className="bg-slate-100 p-1.5 rounded-[1.5rem] h-16 w-full flex">
+          <TabsTrigger value="discussion" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2"><MessageCircle className="h-3.5 w-3.5" /> Discussion</TabsTrigger>
+          <TabsTrigger value="articles" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2"><FileText className="h-3.5 w-3.5" /> Articles</TabsTrigger>
+          <TabsTrigger value="polls" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2"><BarChart2 className="h-3.5 w-3.5" /> Polls</TabsTrigger>
+          <TabsTrigger value="qa" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2"><HelpCircle className="h-3.5 w-3.5" /> Q&A</TabsTrigger>
+        </TabsList>
+
+        {/* DISCUSSION CONTENT */}
+        <TabsContent value="discussion" className="animate-fade-in space-y-6">
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl flex flex-col h-[500px]">
+            <ScrollArea className="flex-1 p-8">
+              <div className="space-y-6">
+                {messages?.map((msg) => {
+                  const isMe = msg.senderId === user?.uid;
+                  return (
+                    <div key={msg.id} className={cn("flex flex-col max-w-[80%]", isMe ? "ml-auto items-end" : "items-start")}>
+                      {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
+                      <div className={cn("p-4 rounded-2xl shadow-sm", isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-slate-50 text-slate-900 rounded-tl-none border border-slate-100")}>
+                        <p className="text-sm font-medium">{msg.text}</p>
+                        <span className="text-[7px] font-black uppercase opacity-30 mt-2 block">{formatMsgTime(msg.createdAt)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </ScrollArea>
+            <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50">
+              <div className="relative">
+                <Input placeholder="Share an insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
+                <Button type="submit" size="icon" className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-primary"><Send className="h-4 w-4" /></Button>
+              </div>
+            </form>
+          </Card>
+        </TabsContent>
+
+        {/* ARTICLES CONTENT */}
+        <TabsContent value="articles" className="animate-fade-in space-y-6">
+          <div className="flex justify-between items-center px-2">
+            <h3 className="text-xl font-black uppercase italic">Study Articles</h3>
+            {isAdmin && (
+              <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="h-10 bg-primary text-white font-black uppercase text-[9px] rounded-xl">Add Article</Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10">
+                  <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">New Article</DialogTitle></DialogHeader>
+                  <form onSubmit={handleCreateArticle} className="space-y-4 pt-4">
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Title</Label><Input required className="bg-white/5 border-white/10 h-11 text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Content</Label><Textarea required className="bg-white/5 border-white/10 min-h-[200px] text-white text-xs" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} /></div>
+                    <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Publish</Button>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            )}
+          </div>
+          <div className="grid grid-cols-1 gap-4">
+            {articles?.length === 0 ? (
+              <div className="p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
+                <FileText className="h-10 w-10 mx-auto text-slate-200 mb-2" />
+                <p className="text-[10px] font-black uppercase text-slate-400">No articles posted yet.</p>
+              </div>
+            ) : articles?.map((article) => (
+              <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white p-8 space-y-4 border border-slate-50">
+                <div className="flex justify-between items-start">
+                  <h4 className="text-xl font-black uppercase italic">{article.title}</h4>
+                  <Badge variant="ghost" className="text-[8px] font-black uppercase bg-slate-50 text-slate-400">Published {formatMsgTime(article.createdAt)}</Badge>
+                </div>
+                <p className="text-sm text-slate-600 leading-relaxed italic whitespace-pre-wrap">"{article.content}"</p>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        {/* POLLS CONTENT */}
+        <TabsContent value="polls" className="animate-fade-in space-y-6">
+          <div className="flex justify-between items-center px-2">
+            <h3 className="text-xl font-black uppercase italic">Community Polls</h3>
+            {isAdmin && (
+              <Dialog open={isCreatingPoll} onOpenChange={setIsCreatingPoll}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="h-10 bg-primary text-white font-black uppercase text-[9px] rounded-xl">Create Poll</Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10">
+                  <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">New Poll</DialogTitle></DialogHeader>
+                  <form onSubmit={handleCreatePoll} className="space-y-6 pt-4">
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Question</Label><Input required className="bg-white/5 border-white/10 h-11 text-white" value={pollForm.question} onChange={e => setPollForm({...pollForm, question: e.target.value})} /></div>
+                    <div className="space-y-4">
+                      {pollForm.options.map((opt, idx) => (
+                        <Input key={idx} required placeholder={`Option ${idx+1}`} className="bg-white/5 border-white/10 h-11 text-white text-xs" value={opt} onChange={e => {
+                          const next = [...pollForm.options]; next[idx] = e.target.value; setPollForm({...pollForm, options: next});
+                        }} />
+                      ))}
+                      <Button variant="ghost" className="text-primary text-[10px] font-black uppercase p-0" onClick={() => setPollForm({...pollForm, options: [...pollForm.options, ""]})}>+ Add Option</Button>
+                    </div>
+                    <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Dispatch Poll</Button>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            )}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {polls?.length === 0 ? (
+              <div className="col-span-full p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
+                <BarChart2 className="h-10 w-10 mx-auto text-slate-200 mb-2" />
+                <p className="text-[10px] font-black uppercase text-slate-400">No active polls.</p>
+              </div>
+            ) : polls?.map((poll) => (
+              <Card key={poll.id} className="rounded-[2rem] border-none shadow-lg bg-[#0b0e14] text-white p-8 space-y-6">
+                <div className="space-y-1">
+                  <Badge className="bg-primary/20 text-primary border-none text-[7px] font-black uppercase">Study Poll</Badge>
+                  <h4 className="text-lg font-black uppercase italic leading-tight">{poll.question}</h4>
+                </div>
+                <div className="space-y-3">
+                  {poll.options.map((opt: any, idx: number) => {
+                    const votes = opt.votes?.length || 0;
+                    const totalVotes = poll.options.reduce((acc: number, curr: any) => acc + (curr.votes?.length || 0), 0);
+                    const percent = totalVotes > 0 ? (votes / totalVotes) * 100 : 0;
+                    const hasVoted = opt.votes?.includes(user?.uid);
+
+                    return (
+                      <div key={idx} className="space-y-1">
+                        <Button 
+                          onClick={() => handleVote(poll.id, idx)}
+                          variant="ghost" 
+                          className={cn("w-full h-12 justify-between rounded-xl border border-white/5 font-bold text-[10px] hover:bg-white/10", hasVoted && "bg-primary/30 border-primary")}
+                        >
+                          <span>{opt.text}</span>
+                          <span className="opacity-50">{votes} votes</span>
+                        </Button>
+                        <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                          <div className="h-full bg-primary" style={{ width: `${percent}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        {/* QA CONTENT */}
+        <TabsContent value="qa" className="animate-fade-in space-y-10">
+          <Card className="rounded-[2rem] border-none bg-primary text-white p-8 relative overflow-hidden shadow-2xl">
+            <div className="absolute top-0 right-0 p-4 opacity-5"><HelpCircle className="h-24 w-24" /></div>
+            <form onSubmit={handlePostQuestion} className="space-y-4 relative z-10">
+              <h3 className="text-xl font-black uppercase italic">Ask a Question</h3>
+              <Textarea 
+                placeholder="Submit a question for the study leader..." 
+                className="bg-white/10 border-none rounded-2xl min-h-[100px] text-white p-4 focus:ring-1 focus:ring-white/20"
+                value={newQuestion}
+                onChange={e => setNewQuestion(e.target.value)}
+              />
+              <div className="flex justify-end">
+                <Button type="submit" disabled={submitting || !newQuestion.trim()} className="h-11 px-8 bg-white text-primary rounded-xl font-black uppercase text-[10px]">
+                  Submit Question
+                </Button>
+              </div>
+            </form>
+          </Card>
+
+          <div className="space-y-4">
+            {qaItems?.map((item) => (
+              <Card key={item.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-50">
+                <div className="p-6 space-y-4">
+                  <div className="flex justify-between items-start">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-8 w-8"><AvatarFallback className="bg-slate-100 text-primary text-[8px] font-black">{item.userName[0]}</AvatarFallback></Avatar>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-black uppercase italic">{item.userName}</span>
+                        <span className="text-[7px] font-bold text-slate-400 uppercase">{formatMsgTime(item.createdAt)}</span>
+                      </div>
+                    </div>
+                    {item.answer && <Badge className="bg-emerald-100 text-emerald-600 border-none text-[7px] font-black px-2">ANSWERED</Badge>}
+                  </div>
+                  <p className="text-sm font-bold text-slate-900 leading-relaxed italic">Q: {item.question}</p>
+                  
+                  {item.answer && (
+                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2">
+                      <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px]">
+                        <CheckCircle2 className="h-3 w-3" /> Leader Answer:
+                      </div>
+                      <p className="text-xs text-slate-600 italic leading-relaxed">"{item.answer}"</p>
+                    </div>
+                  )}
+
+                  {isAdmin && !item.answer && (
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button variant="ghost" className="h-9 px-4 text-primary font-black uppercase text-[9px] hover:bg-primary/5 rounded-lg">Provide Answer</Button>
+                      </DialogTrigger>
+                      <DialogContent className="rounded-2xl bg-[#0b0e14] text-white border-none p-8">
+                        <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Answer Question</DialogTitle></DialogHeader>
+                        <div className="space-y-4 mt-4">
+                          <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
+                          <Textarea id="qa-ans" className="bg-white/5 border-white/10 rounded-xl text-white text-xs" placeholder="Type answer..." />
+                          <Button className="w-full bg-white text-black font-black uppercase h-11 rounded-full" onClick={async () => {
+                            const ans = (document.getElementById('qa-ans') as HTMLTextAreaElement).value;
+                            if (!ans) return;
+                            await updateDoc(doc(firestore, "bible_studies", studyId as string, "qa", item.id), { answer: ans, status: "ANSWERED" });
+                            toast({ title: "Answer Posted" });
+                          }}>Submit Answer</Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </Tabs>
+    </div>
+  );
+}

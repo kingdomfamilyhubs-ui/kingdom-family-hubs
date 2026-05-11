@@ -1,10 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { 
   BookOpen, 
   Search, 
@@ -13,18 +9,21 @@ import {
   Calendar, 
   Clock, 
   MapPin, 
-  ExternalLink, 
   ShieldCheck, 
   Loader2, 
   Edit3, 
   Trash2,
-  ChevronRight,
   ChevronDown,
   User,
   BookMarked,
   Video,
-  Globe
+  ArrowRight,
+  Layout
 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -150,21 +149,6 @@ export default function BibleStudyHub() {
     }
   };
 
-  const handleAttend = (study: any) => {
-    if (study.location === "Online") {
-      if (study.meetingUrl) {
-        window.open(study.meetingUrl, "_blank");
-      } else {
-        router.push(`/dashboard/meetings/${study.id}?title=${encodeURIComponent(study.title + ' Study')}`);
-      }
-    } else {
-      toast({ 
-        title: "In-Person Meeting", 
-        description: `This group meets at: ${study.location}. Check the scheduled time.` 
-      });
-    }
-  };
-
   const resetForm = () => {
     setForm({
       title: "",
@@ -206,7 +190,7 @@ export default function BibleStudyHub() {
               Bible Study Hub
             </div>
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Scripture Groups</h2>
-            <p className="text-muted-foreground text-xs font-medium max-w-xl">Deepen your understanding of God's Word with our community study groups.</p>
+            <p className="text-muted-foreground text-xs font-medium max-w-xl">Join a community group to study God's Word together.</p>
           </div>
           
           {isAdmin && (
@@ -278,7 +262,7 @@ export default function BibleStudyHub() {
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Scanning Grid...</p>
+          <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Searching Hub...</p>
         </div>
       ) : filteredStudies.length === 0 ? (
         <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-2">
@@ -357,21 +341,12 @@ export default function BibleStudyHub() {
                   </div>
                   
                   {isMember ? (
-                    <div className="space-y-2 w-full">
-                      <Button 
-                        onClick={() => handleAttend(study)} 
-                        className="w-full h-11 bg-accent text-white rounded-xl font-black uppercase text-[10px] shadow-lg hover:brightness-110"
-                      >
-                        <Video className="h-4 w-4 mr-2" /> Attend Meeting
-                      </Button>
-                      <Button 
-                        onClick={() => handleJoinLeave(study)} 
-                        variant="ghost"
-                        className="w-full h-11 rounded-xl font-black uppercase text-[9px] text-slate-400 hover:text-red-500"
-                      >
-                        Leave Study Group
-                      </Button>
-                    </div>
+                    <Button 
+                      onClick={() => router.push(`/dashboard/bible-study/${study.id}`)} 
+                      className="w-full h-11 bg-accent text-white rounded-xl font-black uppercase text-[10px] shadow-lg hover:brightness-110"
+                    >
+                      <Layout className="h-4 w-4 mr-2" /> Open Study Portal
+                    </Button>
                   ) : (
                     <Button 
                       onClick={() => handleJoinLeave(study)} 
@@ -395,7 +370,7 @@ export default function BibleStudyHub() {
             </div>
             <AlertDialogTitle className="text-2xl md:text-3xl font-black uppercase italic text-center">Terminate Group?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-sm md:text-base font-medium italic pt-4 text-center leading-relaxed">
-              "This action will permanently remove this Bible study group from the directory. Members will no longer have access to the schedule."
+              "This action will permanently remove this Bible study group from the hub."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex flex-col sm:flex-row gap-4">
