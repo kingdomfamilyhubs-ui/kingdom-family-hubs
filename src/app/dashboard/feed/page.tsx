@@ -56,8 +56,8 @@ import {
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 
-const formatSignalDate = (date: any) => {
-  if (!date) return "Posting...";
+const formatDate = (date: any) => {
+  if (!date) return "Just now";
   try {
     const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
     if (isNaN(d.getTime())) return "Just now";
@@ -72,7 +72,7 @@ const formatSignalDate = (date: any) => {
   }
 };
 
-export default function CitizenFeed() {
+export default function CommunityFeed() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -117,7 +117,7 @@ export default function CitizenFeed() {
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
     setNewPostContent("");
     setIsSubmitting(false);
-    toast({ title: "Post Submitted" });
+    toast({ title: "Post Shared" });
   };
 
   const handleUpdatePost = async () => {
@@ -203,7 +203,7 @@ export default function CitizenFeed() {
                   <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-primary text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full">{post.role}</Badge>
                 </div>
                 <div className="flex items-center gap-2 mt-1.5 text-slate-400 font-black text-[8px] md:text-[10px] uppercase tracking-widest">
-                  <Clock className="h-3 w-3 md:h-3.5 md:w-3.5 text-primary" /> {formatSignalDate(post.createdAt)}
+                  <Clock className="h-3 w-3 md:h-3.5 md:w-3.5 text-primary" /> {formatDate(post.createdAt)}
                 </div>
               </div>
               <DropdownMenu>

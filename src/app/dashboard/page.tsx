@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -36,7 +37,7 @@ import {
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 
-function LiveHubSignals() {
+function LiveHubStreams() {
   const firestore = useFirestore();
   const router = useRouter();
   
@@ -53,7 +54,7 @@ function LiveHubSignals() {
       <div className="flex items-center justify-between px-2">
         <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
           <Radio className="h-3.5 w-3.5 animate-pulse" />
-          Live Hub Broadasts
+          Live Hub Broadcasts
         </div>
         <Badge className="bg-red-600 text-white text-[7px] font-black uppercase animate-pulse border-none px-3 py-0.5">Live Now</Badge>
       </div>
@@ -75,7 +76,7 @@ function LiveHubSignals() {
                   <div className="flex items-center gap-3 text-[9px] font-bold text-white/50 uppercase truncate">
                     <span className="flex items-center gap-1.5 shrink-0"><Users className="h-3 w-3" /> {hub.membersCount || 1} Members</span>
                     <span>•</span>
-                    <span className="truncate">{hub.city} Sector</span>
+                    <span className="truncate">{hub.city} Location</span>
                   </div>
                 </div>
               </div>
@@ -83,7 +84,7 @@ function LiveHubSignals() {
                 onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}?title=${encodeURIComponent(hub.name + ' Meeting')}`, { scroll: false })}
                 className="w-full md:w-auto h-11 px-8 bg-accent text-white font-black uppercase text-[10px] rounded-xl hover:brightness-110"
               >
-                Enter Briefing
+                Join Meeting
                 <ChevronRight className="h-4 w-4 ml-1.5" />
               </Button>
             </CardContent>
@@ -125,12 +126,12 @@ export default function Dashboard() {
       <header className="flex flex-col gap-3 px-1">
         <div className="flex items-center gap-2 text-accent font-black tracking-widest text-[9px] uppercase">
           <Sparkles className="h-3.5 w-3.5" />
-          Authorized Entry: {currentDisplayName.split(' ')[0]}
+          Welcome back, {currentDisplayName.split(' ')[0]}
         </div>
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900 tracking-tight", isMobile ? "text-3xl" : "text-5xl")}>
-          Command Terminal
+          Dashboard
         </h2>
-        <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-xl italic">Institutional nexus for community alignment and spiritual advancement.</p>
+        <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-xl italic">Manage your community activities and track your progress here.</p>
       </header>
 
       {/* QUICK ACTIONS GRID */}
@@ -168,14 +169,14 @@ export default function Dashboard() {
             <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
               <Network className="h-5 w-5" />
             </div>
-            <span className="font-black uppercase italic text-[11px] leading-none truncate">Digital Hubs</span>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Community Groups</span>
           </div>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-1">
         <div className="lg:col-span-8 space-y-8">
-          <LiveHubSignals />
+          <LiveHubStreams />
 
           {/* GROWTH SUMMARY */}
           <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-xl overflow-hidden relative p-8 md:p-12 border border-accent/10">
@@ -184,17 +185,17 @@ export default function Dashboard() {
             </div>
             <div className="relative z-10 space-y-8">
               <div className="space-y-2">
-                <Badge className="bg-accent/20 text-accent border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Member Profile</Badge>
+                <Badge className="bg-accent/20 text-accent border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">My Progress</Badge>
                 <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Spiritual Growth</h3>
               </div>
               <p className="text-slate-400 text-sm md:text-base font-medium italic max-w-lg leading-relaxed">
-                "Tracking your transformation coordinates through Bible Institute mastery and community contribution."
+                "Track your spiritual journey through Academy courses and community participation."
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/growth')}
                 className="h-11 px-10 bg-accent text-white font-black uppercase text-[10px] rounded-xl shadow-xl hover:brightness-110 transition-all"
               >
-                Access Full Dossier <ChevronRight className="ml-1.5 h-4 w-4" />
+                View Full Profile <ChevronRight className="ml-1.5 h-4 w-4" />
               </Button>
             </div>
           </Card>
@@ -210,7 +211,7 @@ export default function Dashboard() {
               <div className="space-y-4 relative z-10">
                 <div className="space-y-2">
                   <p className="text-xs font-black uppercase italic truncate text-slate-600">
-                    {activeProgress?.[0]?.courseTitle || "No Active Protocol"}
+                    {activeProgress?.[0]?.courseTitle || "No Active Course"}
                   </p>
                   <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                     <div className={cn("h-full bg-accent", activeProgress?.[0] ? "animate-pulse w-[40%]" : "w-0")} />
@@ -230,11 +231,11 @@ export default function Dashboard() {
               <div className="absolute -right-4 -top-4 opacity-5 group-hover:scale-110 transition-transform"><Target className="h-24 w-24" /></div>
               <h3 className="text-lg font-black uppercase italic flex items-center gap-3 relative z-10">
                 <Target className="h-5 w-5 text-accent" />
-                Core Mandate
+                Our Vision
               </h3>
               <div className="space-y-4 relative z-10">
                 <p className="text-[11px] text-slate-500 font-medium italic leading-relaxed line-clamp-3">
-                  "Helping believers discover their identity in Christ and helping people find their God-given assignment on earth."
+                  "Helping believers discover their identity in Christ and find their God-given purpose on earth."
                 </p>
                 <Button 
                   onClick={() => router.push('/dashboard/mandate')}
@@ -258,7 +259,7 @@ export default function Dashboard() {
             </h3>
             <div className="space-y-4">
               {!events || events.length === 0 ? (
-                <p className="text-[10px] font-bold uppercase text-slate-500 italic">No scheduled signals.</p>
+                <p className="text-[10px] font-bold uppercase text-slate-500 italic">No upcoming events.</p>
               ) : events.map(event => (
                 <div key={event.id} className="p-4 rounded-xl bg-white/5 border border-white/5 hover:border-accent/30 transition-all cursor-pointer group">
                   <span className="text-[8px] font-black text-accent uppercase block mb-1.5 tracking-widest">{new Date(event.date).toLocaleDateString('en-US', { weekday: 'long' })}</span>
@@ -279,13 +280,13 @@ export default function Dashboard() {
             <div className="relative z-10 space-y-4">
               <h3 className="text-lg font-black uppercase italic leading-tight">Community Feed</h3>
               <p className="text-white/60 text-[11px] font-medium leading-relaxed italic">
-                Connect with fellow members and synchronize with the latest church grid updates.
+                Connect with fellow members and see the latest updates from the church.
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/feed')}
                 className="w-full h-11 bg-white text-primary font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-accent hover:text-white transition-all"
               >
-                Enter Feed
+                Go to Feed
               </Button>
             </div>
           </Card>

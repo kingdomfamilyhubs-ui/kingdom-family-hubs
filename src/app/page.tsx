@@ -40,7 +40,7 @@ export default function LandingPage() {
             </div>
             <div className="flex flex-col leading-none">
               <span className="font-headline text-sm md:text-xl italic tracking-tighter text-slate-900 uppercase">Family Hubs</span>
-              <span className="text-[6px] md:text-[8px] font-black tracking-widest text-accent uppercase mt-1">Global Mandate</span>
+              <span className="text-[6px] md:text-[8px] font-black tracking-widest text-accent uppercase mt-1">Global Network</span>
             </div>
           </div>
           
@@ -50,9 +50,9 @@ export default function LandingPage() {
               {isLoading ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
               ) : user ? (
-                <Link href="/dashboard">Access Terminal</Link>
+                <Link href="/dashboard">Access Dashboard</Link>
               ) : (
-                <Link href="/login">Connect</Link>
+                <Link href="/login">Connect Now</Link>
               )}
             </Button>
           </div>
@@ -101,7 +101,7 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-sm mx-auto px-4">
               <Button asChild size="lg" className="w-full sm:flex-1 h-14 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase italic text-[11px] shadow-2xl transition-all group">
                 <Link href="/login" className="flex items-center justify-center gap-3">
-                  Initialize Citizenship
+                  Join Our Community
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 shrink-0" />
                 </Link>
               </Button>
@@ -113,7 +113,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 space-y-6 shadow-xl relative overflow-hidden border-t-4 border-accent h-full flex flex-col">
               <div className="absolute top-0 right-0 p-6 opacity-5"><Globe className="h-24 w-24" /></div>
-              <Badge className="bg-accent/10 text-accent border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full w-fit">The Vision</Badge>
+              <Badge className="bg-accent/10 text-accent border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full w-fit">Our Vision</Badge>
               <h3 className="text-2xl font-black uppercase italic leading-none tracking-tight">Transforming <br /> Non Extinct <br /> Into Existence</h3>
               <p className="text-slate-400 text-sm font-medium italic leading-relaxed flex-1">"Manifesting the realities of God's Kingdom in every territory, restoring life and purpose where hope has grown faint."</p>
             </Card>
@@ -122,17 +122,17 @@ export default function LandingPage() {
               <div className="absolute top-0 right-0 p-6 opacity-10"><Sparkles className="h-24 w-24 text-accent" /></div>
               <Badge className="bg-white/10 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full w-fit">Our Purpose</Badge>
               <h3 className="text-2xl font-black uppercase italic leading-none tracking-tight">Identity & <br /> Purpose</h3>
-              <p className="text-white/60 text-sm font-medium italic leading-relaxed flex-1">"To help believers or Christians to discover who and what they are in Christ Jesus, and to help people to discover their God-given purpose and assignment here on earth."</p>
+              <p className="text-white/60 text-sm font-medium italic leading-relaxed flex-1">"To help believers discover who and what they are in Christ Jesus, and to help people find their God-given purpose and assignment on earth."</p>
             </Card>
 
             <Card className="rounded-[3rem] border-none bg-white text-slate-900 p-10 space-y-6 shadow-xl relative overflow-hidden border-t-4 border-accent ring-1 ring-slate-100 h-full flex flex-col">
               <div className="absolute top-0 right-0 p-6 opacity-5"><Target className="h-24 w-24" /></div>
-              <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full w-fit">The Assignment</Badge>
+              <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full w-fit">The Goal</Badge>
               <div className="space-y-4 flex-1 flex flex-col">
-                <h3 className="text-2xl font-black uppercase italic leading-none tracking-tight">Raise A Force</h3>
+                <h3 className="text-2xl font-black uppercase italic leading-none tracking-tight">Raising Leaders</h3>
                 <p className="text-slate-500 text-sm font-medium italic leading-relaxed mb-6">"Raising a force that will lead and influence the earth with Kingdom principles, lifestyle, and culture."</p>
                 <div className="grid grid-cols-2 gap-4 mt-auto">
-                  {["Recruit", "Identify", "Equip", "Deploy"].map((step, i) => (
+                  {["Connect", "Identify", "Equip", "Deploy"].map((step, i) => (
                     <div key={step} className="flex items-center gap-3">
                       <div className="h-6 w-6 rounded-lg bg-primary text-white flex items-center justify-center font-black text-[10px]">0{i+1}</div>
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{step}</span>
@@ -147,14 +147,14 @@ export default function LandingPage() {
             <div className="space-y-10">
               <div className="space-y-6">
                 <Badge className="bg-primary/5 text-primary border-none px-6 py-2 font-black text-[10px] uppercase tracking-widest rounded-full">Our Mission</Badge>
-                <h2 className="text-4xl md:text-7xl font-black uppercase italic leading-none tracking-tighter">Strategic <br /> <span className="text-primary">Mobilization</span></h2>
+                <h2 className="text-4xl md:text-7xl font-black uppercase italic leading-none tracking-tighter">Community <br /> <span className="text-primary">Engagement</span></h2>
               </div>
               
               <div className="space-y-8">
                 {[
                   { title: "Save", desc: "Helping people find hope and purpose through faith in Christ Jesus.", icon: Flame },
-                  { title: "Equip", desc: "Training and empowering members through Bible Institute protocols.", icon: BookOpen },
-                  { title: "Deploy", desc: "Dispatching citizens to fulfill their God-given assignments.", icon: Rocket }
+                  { title: "Equip", desc: "Training and empowering members through Bible Institute courses.", icon: BookOpen },
+                  { title: "Deploy", desc: "Supporting members as they fulfill their God-given assignments.", icon: Rocket }
                 ].map((item, idx) => (
                   <div key={item.title} className="flex gap-8 items-start group">
                     <div className="h-14 w-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-sm shrink-0 font-black text-lg">
@@ -180,7 +180,7 @@ export default function LandingPage() {
               <div className="absolute bottom-10 left-10 right-10 space-y-4">
                 <Badge className="bg-accent text-white border-none px-4 py-1.5 font-black text-[10px] uppercase tracking-widest">Global Reach</Badge>
                 <h4 className="text-3xl font-black text-white uppercase italic leading-none">Establishing Territories</h4>
-                <p className="text-white/60 text-sm italic leading-relaxed">Raising an apostolic force to lead and influence the earth with Kingdom principles and culture.</p>
+                <p className="text-white/60 text-sm italic leading-relaxed">Raising a dedicated team to lead and influence the earth with Kingdom principles and culture.</p>
               </div>
             </div>
           </div>
@@ -194,18 +194,18 @@ export default function LandingPage() {
               <div className="space-y-6">
                 <div className="flex items-center justify-center gap-3 text-accent font-black uppercase tracking-[0.4em] text-[10px]">
                   <ShieldCheck className="h-5 w-5" />
-                  Territorial Expansion
+                  Expansion
                 </div>
                 <h2 className="text-4xl md:text-8xl font-black uppercase italic text-white tracking-tighter leading-none">
-                  Establish <br /> Your Hub
+                  Join a <br /> Local Hub
                 </h2>
                 <p className="text-white/60 text-base md:text-xl font-medium max-w-xl mx-auto italic leading-relaxed">
-                  "Join the force leading and influencing the earth with Kingdom principles, lifestyle, and culture."
+                  "Connect with the network leading and influencing the earth with Kingdom principles and culture."
                 </p>
               </div>
 
               <Button asChild className="h-16 px-16 bg-white text-primary hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95">
-                <Link href="/login">Establish First Signal</Link>
+                <Link href="/login">Get Started Now</Link>
               </Button>
             </div>
           </Card>
@@ -221,7 +221,7 @@ export default function LandingPage() {
               </div>
               <div className="flex flex-col leading-none">
                 <span className="font-headline text-2xl md:text-3xl tracking-tighter text-white uppercase italic">Family Hubs</span>
-                <span className="text-[10px] font-black tracking-[0.4em] uppercase text-accent mt-2">The Global Mandate Network</span>
+                <span className="text-[10px] font-black tracking-[0.4em] uppercase text-accent mt-2">The Global Network</span>
               </div>
             </div>
             
@@ -234,10 +234,10 @@ export default function LandingPage() {
                 </div>
               </div>
               <div className="space-y-6">
-                <h5 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Protocols</h5>
+                <h5 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Links</h5>
                 <div className="flex flex-col gap-4">
-                  <Link href="/privacy" className="text-[11px] font-black uppercase text-slate-400 hover:text-white transition-colors">Privacy</Link>
-                  <Link href="/terms" className="text-[11px] font-black uppercase text-slate-400 hover:text-white transition-colors">Alignment</Link>
+                  <Link href="/privacy" className="text-[11px] font-black uppercase text-slate-400 hover:text-white transition-colors">Privacy Policy</Link>
+                  <Link href="/terms" className="text-[11px] font-black uppercase text-slate-400 hover:text-white transition-colors">Terms of Use</Link>
                 </div>
               </div>
             </div>
@@ -249,7 +249,7 @@ export default function LandingPage() {
               <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-700">Growing In Faith Global Church © 2026</p>
             </div>
             <div className="flex items-center gap-4 flex-wrap justify-center">
-              <Badge variant="outline" className="border-white/10 text-slate-600 font-black text-[9px] uppercase tracking-widest px-6 py-2 rounded-full">Authorized Hub: Global HQ</Badge>
+              <Badge variant="outline" className="border-white/10 text-slate-600 font-black text-[9px] uppercase tracking-widest px-6 py-2 rounded-full">Global Headquarters</Badge>
             </div>
           </div>
         </div>

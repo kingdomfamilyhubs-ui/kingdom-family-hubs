@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -74,21 +75,21 @@ import { cn } from "@/lib/utils";
 const TRIBES = ["Eagles", "Lions", "Authorities", "All Tribes"];
 const ROLES = [
   { id: "Member", label: "Member" },
-  { id: "Secretary", label: "Grid Secretary" },
-  { id: "Treasurer", label: "Grid Treasurer" },
-  { id: "Coordinator", label: "Sector Commander" },
-  { id: "High Command", label: "High Command" }
+  { id: "Secretary", label: "Secretary" },
+  { id: "Treasurer", label: "Treasurer" },
+  { id: "Coordinator", label: "Coordinator" },
+  { id: "High Command", label: "Leadership" }
 ];
 
 type ServiceType = "SUNDAY_GATHERING" | "WEDNESDAY_IMPARTATION" | "FRIDAY_WARFARE";
 
 const MANDATE_SERVICES: { id: ServiceType; label: string; icon: any; day: number }[] = [
-  { id: "SUNDAY_GATHERING", label: "Sunday Gathering", icon: Globe, day: 0 },
-  { id: "WEDNESDAY_IMPARTATION", label: "Wednesday Impartation", icon: Zap, day: 3 },
-  { id: "FRIDAY_WARFARE", label: "Friday Warfare", icon: Swords, day: 5 }
+  { id: "SUNDAY_GATHERING", label: "Sunday Service", icon: Globe, day: 0 },
+  { id: "WEDNESDAY_IMPARTATION", label: "Wednesday Service", icon: Zap, day: 3 },
+  { id: "FRIDAY_WARFARE", label: "Friday Meeting", icon: Swords, day: 5 }
 ];
 
-const formatSignalDate = (date: any) => {
+const formatDate = (date: any) => {
   if (!date) return "N/A";
   try {
     const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
@@ -99,7 +100,7 @@ const formatSignalDate = (date: any) => {
   }
 };
 
-export default function ChurchRegisterTerminal() {
+export default function MemberRegistry() {
   const { user: currentUser } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -156,11 +157,11 @@ export default function ChurchRegisterTerminal() {
         status: followupForm.status,
         createdAt: serverTimestamp()
       });
-      toast({ title: "Follow-up Signal Logged" });
+      toast({ title: "Follow-up Logged" });
       setIsFollowingUp(false);
       setFollowupForm({ type: "PHONE_CALL", summary: "", status: "CONTACTED" });
     } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failure" });
+      toast({ variant: "destructive", title: "Failed to log" });
     } finally {
       setSubmitting(false);
     }
@@ -178,10 +179,10 @@ export default function ChurchRegisterTerminal() {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
-      toast({ title: "Member Enrolled" });
+      toast({ title: "Member Added" });
       setIsEnrolling(false);
     } catch (e) {
-      toast({ variant: "destructive", title: "Enrollment Failed" });
+      toast({ variant: "destructive", title: "Failed to add member" });
     } finally {
       setSubmitting(false);
     }
@@ -200,7 +201,7 @@ export default function ChurchRegisterTerminal() {
         updatedAt: serverTimestamp()
       }, { merge: true });
     } catch (e) {
-      toast({ variant: "destructive", title: "Attendance Sync Failed" });
+      toast({ variant: "destructive", title: "Update Failed" });
     }
   };
 
@@ -219,10 +220,9 @@ export default function ChurchRegisterTerminal() {
     p.email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // COUNTING LOGIC
-  const totalPersonnel = profiles?.length || 0;
-  const alignedPersonnel = (profiles || []).filter(p => calculateMembership(p.id)).length;
-  const presentPersonnel = attendance?.presentUserIds?.length || 0;
+  const totalMembers = profiles?.length || 0;
+  const activePaidMembers = (profiles || []).filter(p => calculateMembership(p.id)).length;
+  const presentMembers = attendance?.presentUserIds?.length || 0;
   const pendingFollowups = (profiles || []).filter(p => {
     const lastFollowup = (followups || []).find(f => f.userId === p.id);
     return !lastFollowup || lastFollowup.status === "FOLLOW_UP_REQUIRED";
@@ -235,54 +235,53 @@ export default function ChurchRegisterTerminal() {
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-[9px]">
               <UserCheck className="h-3.5 w-3.5 text-accent" />
-              Member Registry
+              Member Directory
             </div>
-            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Personnel Hub</h2>
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Members</h2>
           </div>
           <Button onClick={() => setIsEnrolling(true)} className="h-11 px-8 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-lg">
-            <UserPlus className="h-4 w-4 mr-2 text-accent" /> Enroll Personnel
+            <UserPlus className="h-4 w-4 mr-2 text-accent" /> Add New Member
           </Button>
         </div>
 
-        {/* STATISTICS GRID */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Card className="rounded-2xl border-none bg-primary text-white p-5 shadow-xl relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><Users className="h-10 w-10" /></div>
             <div className="relative z-10 space-y-1">
-              <span className="text-[8px] font-black uppercase tracking-widest text-accent/60">Total Force</span>
-              <h4 className="text-2xl font-black italic leading-none">{totalPersonnel}</h4>
-              <p className="text-[7px] font-bold uppercase text-white/40">Registered Citizens</p>
+              <span className="text-[8px] font-black uppercase tracking-widest text-accent/60">Total Members</span>
+              <h4 className="text-2xl font-black italic leading-none">{totalMembers}</h4>
+              <p className="text-[7px] font-bold uppercase text-white/40">Registered People</p>
             </div>
           </Card>
           <Card className="rounded-2xl border-none bg-white shadow-xl p-5 border border-slate-100 group">
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><TrendingUp className="h-10 w-10 text-emerald-500" /></div>
             <div className="relative z-10 space-y-1">
-              <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Covenant Aligned</span>
-              <h4 className="text-2xl font-black italic leading-none text-emerald-600">{alignedPersonnel}</h4>
-              <p className="text-[7px] font-bold uppercase text-slate-400">Membership Synchronized</p>
+              <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Membership Paid</span>
+              <h4 className="text-2xl font-black italic leading-none text-emerald-600">{activePaidMembers}</h4>
+              <p className="text-[7px] font-bold uppercase text-slate-400">Monthly Commitment</p>
             </div>
           </Card>
           <Card className="rounded-2xl border-none bg-white shadow-xl p-5 border border-slate-100 group">
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><Activity className="h-10 w-10 text-primary" /></div>
             <div className="relative z-10 space-y-1">
-              <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Presence Signal</span>
-              <h4 className="text-2xl font-black italic leading-none text-primary">{presentPersonnel}</h4>
-              <p className="text-[7px] font-bold uppercase text-slate-400">Verified Present</p>
+              <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Attendance</span>
+              <h4 className="text-2xl font-black italic leading-none text-primary">{presentMembers}</h4>
+              <p className="text-[7px] font-bold uppercase text-slate-400">Current Presence</p>
             </div>
           </Card>
           <Card className="rounded-2xl border-none bg-white shadow-xl p-5 border border-slate-100 group">
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><AlertCircle className="h-10 w-10 text-red-500" /></div>
             <div className="relative z-10 space-y-1">
-              <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Attention Required</span>
+              <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Attention Needed</span>
               <h4 className="text-2xl font-black italic leading-none text-red-600">{pendingFollowups}</h4>
-              <p className="text-[7px] font-bold uppercase text-slate-400">Care Protocol Pending</p>
+              <p className="text-[7px] font-bold uppercase text-slate-400">Pending Outreach</p>
             </div>
           </Card>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex">
-            <TabsTrigger value="members" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Personnel</TabsTrigger>
+            <TabsTrigger value="members" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Registry</TabsTrigger>
             <TabsTrigger value="attendance" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Attendance</TabsTrigger>
             <TabsTrigger value="followups" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Follow-up</TabsTrigger>
           </TabsList>
@@ -291,7 +290,7 @@ export default function ChurchRegisterTerminal() {
             <div className="relative group">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
-                placeholder="Scan registry..." 
+                placeholder="Search by name or email..." 
                 className="pl-10 h-12 rounded-xl border-none ring-1 ring-slate-200 bg-white shadow-sm focus-visible:ring-accent"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -302,17 +301,17 @@ export default function ChurchRegisterTerminal() {
               <Table>
                 <TableHeader className="bg-slate-50/50">
                   <TableRow className="border-slate-100">
-                    <TableHead className="text-[9px] font-black uppercase tracking-widest py-5 pl-8">Member Identity</TableHead>
+                    <TableHead className="text-[9px] font-black uppercase tracking-widest py-5 pl-8">Member Name</TableHead>
                     <TableHead className="text-[9px] font-black uppercase tracking-widest">Membership</TableHead>
-                    <TableHead className="text-[9px] font-black uppercase tracking-widest">Follow-up</TableHead>
-                    <TableHead className="text-right text-[9px] font-black uppercase tracking-widest pr-8">Protocol</TableHead>
+                    <TableHead className="text-[9px] font-black uppercase tracking-widest">Last Follow-up</TableHead>
+                    <TableHead className="text-right text-[9px] font-black uppercase tracking-widest pr-8">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {profilesLoading ? (
                     <TableRow><TableCell colSpan={4} className="h-64 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-accent" /></TableCell></TableRow>
                   ) : filteredUsers.length === 0 ? (
-                    <TableRow><TableCell colSpan={4} className="h-64 text-center text-slate-400 uppercase font-black text-[10px]">No personnel matching signal</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={4} className="h-64 text-center text-slate-400 uppercase font-black text-[10px]">No members found</TableCell></TableRow>
                   ) : filteredUsers.map((profile) => {
                     const isPaid = calculateMembership(profile.id);
                     const lastFollowup = (followups || []).find(f => f.userId === profile.id);
@@ -333,12 +332,12 @@ export default function ChurchRegisterTerminal() {
                         </TableCell>
                         <TableCell>
                           <Badge className={cn("text-[7px] font-black uppercase border-none px-3 py-1", isPaid ? "bg-accent text-white shadow-sm shadow-accent/20" : "bg-red-500/10 text-red-500")}>
-                            {isPaid ? "Covenant Met" : "Pending"}
+                            {isPaid ? "Paid" : "Pending"}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-col">
-                            <span className="text-[8px] font-bold text-slate-500 uppercase">{lastFollowup ? formatSignalDate(lastFollowup.createdAt) : "No record"}</span>
+                            <span className="text-[8px] font-bold text-slate-500 uppercase">{lastFollowup ? formatDate(lastFollowup.createdAt) : "No history"}</span>
                             {lastFollowup && <Badge variant="outline" className="text-[6px] font-black uppercase w-fit h-4 mt-1 border-accent/20 text-accent">{lastFollowup.type.replace('_', ' ')}</Badge>}
                           </div>
                         </TableCell>
@@ -352,11 +351,11 @@ export default function ChurchRegisterTerminal() {
                                 <Heart className="h-4 w-4 text-red-500" /> Start Follow-up
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-3 text-xs font-bold uppercase cursor-pointer py-3">
-                                <Edit3 className="h-4 w-4 text-accent" /> Edit Dossier
+                                <Edit3 className="h-4 w-4 text-accent" /> Edit Profile
                               </DropdownMenuItem>
                               <DropdownMenuSeparator className="bg-slate-100" />
                               <DropdownMenuItem className="gap-3 text-xs font-bold uppercase text-red-500 cursor-pointer py-3" onClick={() => deleteDoc(doc(firestore, "profiles", profile.id))}>
-                                <Trash2 className="h-4 w-4" /> Terminate Link
+                                <Trash2 className="h-4 w-4" /> Remove Member
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -372,7 +371,7 @@ export default function ChurchRegisterTerminal() {
           <TabsContent value="attendance" className="mt-8 space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-1">
               <div className="space-y-3">
-                <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Service Alignment</Label>
+                <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Select Service</Label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {MANDATE_SERVICES.map(s => (
                     <Button 
@@ -387,7 +386,7 @@ export default function ChurchRegisterTerminal() {
                 </div>
               </div>
               <div className="space-y-3">
-                <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Mandate Date</Label>
+                <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Date</Label>
                 <Input type="date" value={mandateDate} onChange={e => setMandateDate(e.target.value)} className="h-11 rounded-xl border-slate-100" />
               </div>
             </div>
@@ -398,7 +397,7 @@ export default function ChurchRegisterTerminal() {
                   <TableHeader className="bg-slate-50/50">
                     <TableRow>
                       <TableHead className="text-[9px] font-black uppercase py-5 pl-8">Member Identity</TableHead>
-                      <TableHead className="text-right text-[9px] font-black uppercase pr-8">Presence Status</TableHead>
+                      <TableHead className="text-right text-[9px] font-black uppercase pr-8">Status</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -418,7 +417,7 @@ export default function ChurchRegisterTerminal() {
                               className={cn("h-10 px-6 rounded-xl font-black uppercase text-[9px] shadow-sm", isPresent ? 'bg-emerald-500 text-white' : 'bg-slate-50 text-slate-400')}
                             >
                               {isPresent ? <CheckCircle2 className="h-3.5 w-3.5 mr-2" /> : null}
-                              {isPresent ? "Present" : "Mark Presence"}
+                              {isPresent ? "Present" : "Mark Present"}
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -434,15 +433,15 @@ export default function ChurchRegisterTerminal() {
             <div className="flex items-center justify-between px-2">
               <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
                 <ClipboardList className="h-5 w-5 text-accent" />
-                Global Follow-up Log
+                Member Follow-up Log
               </h3>
-              <Badge className="bg-accent/10 text-accent border-none font-black text-[8px] uppercase px-4 py-1">Care Tracking</Badge>
+              <Badge className="bg-accent/10 text-accent border-none font-black text-[8px] uppercase px-4 py-1">Outreach Status</Badge>
             </div>
 
             <div className="grid gap-4">
               {(!followups || followups.length === 0) ? (
                 <div className="text-center py-20 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
-                  <p className="text-[10px] font-black uppercase text-slate-400">Follow-up history clear</p>
+                  <p className="text-[10px] font-black uppercase text-slate-400">No follow-up history found</p>
                 </div>
               ) : followups.map((log) => (
                 <Card key={log.id} className="rounded-3xl border-none shadow-md bg-white p-6 group hover:shadow-lg transition-all border border-slate-50">
@@ -453,7 +452,7 @@ export default function ChurchRegisterTerminal() {
                       </div>
                       <div>
                         <h4 className="font-black uppercase italic text-sm text-slate-900">{log.userName}</h4>
-                        <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">By {log.adminName} • {formatSignalDate(log.createdAt)}</p>
+                        <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">By {log.adminName} • {formatDate(log.createdAt)}</p>
                       </div>
                     </div>
                     <Badge className={cn("text-[7px] font-black uppercase px-3 py-1", log.status === 'CONTACTED' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white')}>
@@ -475,9 +474,9 @@ export default function ChurchRegisterTerminal() {
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader>
             <div className="flex items-center gap-2 text-accent font-black uppercase text-[9px] mb-2">
-              <Heart className="h-3 w-3" /> Care Protocol
+              <Heart className="h-3 w-3" /> Outreach Protocol
             </div>
-            <DialogTitle className="text-3xl font-black uppercase italic">Follow-up Signal</DialogTitle>
+            <DialogTitle className="text-3xl font-black uppercase italic">Log Follow-up</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleLogFollowup} className="space-y-6 pt-6">
             <div className="grid grid-cols-2 gap-4">
@@ -494,13 +493,13 @@ export default function ChurchRegisterTerminal() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-[9px] font-black uppercase text-slate-500">Signal Status</Label>
+                <Label className="text-[9px] font-black uppercase text-slate-500">Status</Label>
                 <Select value={followupForm.status} onValueChange={v => setFollowupForm({...followupForm, status: v})}>
                   <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10">
                     <SelectItem value="CONTACTED">CONTACTED</SelectItem>
                     <SelectItem value="UNREACHABLE">UNREACHABLE</SelectItem>
-                    <SelectItem value="FOLLOW_UP_REQUIRED">FURTHER SYNC</SelectItem>
+                    <SelectItem value="FOLLOW_UP_REQUIRED">MORE FOLLOW-UP</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -510,14 +509,13 @@ export default function ChurchRegisterTerminal() {
               <Textarea 
                 required 
                 className="bg-white/5 border-white/10 min-h-[120px] rounded-2xl text-xs p-4" 
-                placeholder="Details of the conversation..."
+                placeholder="Details of the outreach..."
                 value={followupForm.summary}
                 onChange={e => setFollowupForm({...followupForm, summary: e.target.value})}
               />
             </div>
             <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[11px]">
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Signal className="h-4 w-4 mr-2 text-accent" />}
-              Dispatch Follow-up Log
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Save Follow-up Entry"}
             </Button>
           </form>
         </DialogContent>
@@ -527,16 +525,16 @@ export default function ChurchRegisterTerminal() {
       <Dialog open={isEnrolling} onOpenChange={setIsEnrolling}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black uppercase italic">Manual Enrollment</DialogTitle>
+            <DialogTitle className="text-2xl font-black uppercase italic">Add New Member</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleEnrollMember} className="space-y-6 pt-4">
             <div className="space-y-2">
-              <Label className="text-[9px] font-black uppercase text-slate-500">Full Name</Label>
+              <Label className="text-[9px] font-black text-slate-500 uppercase">Full Name</Label>
               <Input required className="bg-white/5 border-white/10 rounded-xl h-11 text-xs" value={enrollForm.fullName} onChange={e => setEnrollForm({...enrollForm, fullName: e.target.value})} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-[9px] font-black uppercase text-slate-500">Tribe</Label>
+                <Label className="text-[9px] font-black text-slate-500 uppercase">Tribe</Label>
                 <Select value={enrollForm.tribe} onValueChange={v => setEnrollForm({...enrollForm, tribe: v})}>
                   <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10">
@@ -545,7 +543,7 @@ export default function ChurchRegisterTerminal() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-[9px] font-black uppercase text-slate-500">Role</Label>
+                <Label className="text-[9px] font-black text-slate-500 uppercase">Role</Label>
                 <Select value={enrollForm.roleId} onValueChange={v => setEnrollForm({...enrollForm, roleId: v})}>
                   <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10">
@@ -555,7 +553,7 @@ export default function ChurchRegisterTerminal() {
               </div>
             </div>
             <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full text-[11px]">
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Authorize Enrollment"}
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Confirm and Save"}
             </Button>
           </form>
         </DialogContent>

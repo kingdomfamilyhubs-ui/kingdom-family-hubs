@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,7 +37,6 @@ import { collection, query, orderBy, serverTimestamp, doc, updateDoc, arrayUnion
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,8 +55,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 
-const formatSignalDate = (date: any) => {
-  if (!date) return "Posting...";
+const formatDate = (date: any) => {
+  if (!date) return "Just now";
   try {
     const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
     if (isNaN(d.getTime())) return "Just now";
@@ -71,13 +71,13 @@ const formatSignalDate = (date: any) => {
   }
 };
 
-function GlobalPrayerLine({ tribe }: { tribe?: string }) {
+function DailyPrayerMeeting({ tribe }: { tribe?: string }) {
   const router = useRouter();
-  const GLOBAL_SIGNAL_ID = "GLOBAL-PRAYER-LINE-247";
+  const MEETING_ID = "PRAYER-WALL-DAILY";
 
   const handleJoin = (type: 'PRAYER' | 'COURTS') => {
     const title = type === 'PRAYER' ? 'Strategic Prayer' : 'Courts of Heaven';
-    router.push(`/dashboard/meetings/${GLOBAL_SIGNAL_ID}?title=${encodeURIComponent(title)}`, { scroll: false });
+    router.push(`/dashboard/meetings/${MEETING_ID}?title=${encodeURIComponent(title)}`, { scroll: false });
   };
 
   return (
@@ -93,24 +93,24 @@ function GlobalPrayerLine({ tribe }: { tribe?: string }) {
             <div className="flex items-center gap-3">
               <div className="h-3 w-3 bg-red-500 rounded-full animate-ping shrink-0" />
               <Badge className="bg-red-600 text-white border-none font-black text-[10px] uppercase tracking-[0.3em] px-4 py-1.5 rounded-full shrink-0">
-                Live 24/7 Global Signal
+                Daily Prayer Meeting
               </Badge>
             </div>
-            <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.85] break-words">The Prayer <br /> Line</h2>
+            <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.85] break-words">Join Our <br /> Prayer Line</h2>
             <p className="text-red-200/60 text-sm md:text-base font-medium max-w-xl leading-relaxed italic break-words">
-              "Permanent prayer coordinate for the global body. Enter to pray, issue decrees, and maintain the community's spiritual shield."
+              "Connect with the community daily for prayer and worship. Join the call to pray together."
             </p>
           </div>
 
           <div className="flex flex-col items-center lg:items-end gap-4 bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-[2rem] min-w-[240px] w-full lg:w-auto">
             <div className="text-center lg:text-right space-y-1 min-w-0 w-full">
-              <span className="text-[10px] font-black uppercase text-red-500 tracking-widest">Prayer Mandate</span>
-              <p className="text-2xl font-black uppercase italic truncate">{tribe || "UNASSIGNED"} TRIBE</p>
+              <span className="text-[10px] font-black uppercase text-red-500 tracking-widest">Active Tribe</span>
+              <p className="text-2xl font-black uppercase italic truncate">{tribe || "GLOBAL"}</p>
             </div>
             <div className="h-px w-full bg-white/10" />
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-red-500" />
-              <span className="text-[10px] font-black uppercase tracking-widest">Multiple Signals Active</span>
+              <span className="text-[10px] font-black uppercase tracking-widest">Meeting in Session</span>
             </div>
           </div>
         </div>
@@ -121,72 +121,18 @@ function GlobalPrayerLine({ tribe }: { tribe?: string }) {
             className="h-16 md:h-20 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-black uppercase italic text-xs md:text-sm shadow-2xl flex items-center justify-center gap-4 transition-all hover:scale-[1.02] w-full"
           >
             <Swords className="h-5 w-5 md:h-6 md:w-6 shrink-0" />
-            <span className="truncate">Join Prayer</span>
+            <span className="truncate">Join Prayer Meeting</span>
           </Button>
           <Button 
             onClick={() => handleJoin('COURTS')}
             className="h-16 md:h-20 bg-white text-red-950 hover:bg-slate-100 rounded-2xl font-black uppercase italic text-xs md:text-sm shadow-2xl flex items-center justify-center gap-4 transition-all hover:scale-[1.02] w-full"
           >
             <Gavel className="h-5 w-5 md:h-6 md:w-6 shrink-0" />
-            <span className="truncate">Enter the Courts</span>
+            <span className="truncate">Enter Prayer Court</span>
           </Button>
         </div>
       </CardContent>
     </Card>
-  );
-}
-
-function LivePrayerSignals() {
-  const firestore = useFirestore();
-  const router = useRouter();
-  
-  const liveHubsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "hubs"), where("isLive", "==", true)),
-    [firestore]
-  );
-  const { data: liveHubs } = useCollection(liveHubsQuery);
-
-  if (!liveHubs || liveHubs.length === 0) return null;
-
-  return (
-    <div className="space-y-4 mb-10 px-2">
-      <div className="flex items-center justify-between px-2">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.2em] text-[10px]">
-          <Radio className="h-3 w-3 animate-pulse" />
-          Active Hub Prayer
-        </div>
-        <Badge className="bg-red-600 text-white text-[8px] font-black uppercase animate-pulse border-none">Hub Prayer Rooms</Badge>
-      </div>
-      
-      <div className="grid grid-cols-1 gap-4">
-        {liveHubs.map((hub) => (
-          <Card key={hub.id} className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl overflow-hidden relative group border border-white/5">
-            <div className="absolute top-0 right-0 p-6 opacity-5">
-              <Radio className="h-20 w-20" />
-            </div>
-            <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-              <div className="flex items-center gap-5 min-w-0 w-full flex-1">
-                <div className="h-16 w-16 rounded-[1.5rem] bg-white/5 backdrop-blur-xl border border-white/10 flex items-center justify-center relative shrink-0">
-                  <Video className="h-8 w-8 text-primary" />
-                  <div className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full border-2 border-[#0b0e14] animate-ping" />
-                </div>
-                <div className="space-y-1 min-w-0 flex-1">
-                  <h4 className="text-xl font-black uppercase italic leading-none truncate">{hub.name} Sector</h4>
-                  <p className="text-[10px] font-bold text-slate-500 uppercase truncate">Join local prayer in {hub.city}.</p>
-                </div>
-              </div>
-              <Button 
-                onClick={() => router.push(`/dashboard/meetings/${hub.onlineMeetingId || hub.id}?title=${encodeURIComponent(hub.name + ' Prayer')}`, { scroll: false })}
-                className="w-full md:w-auto h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-slate-100 shrink-0"
-              >
-                Join Prayer
-                <ChevronRight className="h-4 w-4 ml-2" />
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -229,11 +175,11 @@ export default function PrayerWall() {
         intercessors: hasPrayed ? arrayRemove(user.uid) : arrayUnion(user.uid)
       });
       toast({ 
-        title: hasPrayed ? "Coverage Released" : "Prayer Active", 
-        description: hasPrayed ? "Your prayer signal has been reset." : "You are now praying for this request." 
+        title: hasPrayed ? "Prayer Removed" : "Prayer Active", 
+        description: hasPrayed ? "You are no longer marked as praying for this." : "You have joined in prayer for this request." 
       });
     } catch (e: any) {
-      toast({ variant: "destructive", title: "Update Error", description: e.message });
+      toast({ variant: "destructive", title: "Update Error" });
     }
   };
 
@@ -257,7 +203,7 @@ export default function PrayerWall() {
     
     setIsDialogOpen(false);
     setFormData({ title: "", content: "", type: "PRAYER" });
-    toast({ title: "Request Posted", description: "Your prayer request is now visible to the church." });
+    toast({ title: "Prayer Shared", description: "Your request has been posted on the wall." });
   };
 
   const handleUpdate = (e: React.FormEvent) => {
@@ -275,7 +221,7 @@ export default function PrayerWall() {
     if (!requestToDelete) return;
     deleteDocumentNonBlocking(doc(firestore, "prayer_requests", requestToDelete));
     setRequestToDelete(null);
-    toast({ title: "Request Terminated" });
+    toast({ title: "Request Deleted" });
   };
 
   const isAdmin = profile?.roleId === "High Command";
@@ -287,29 +233,29 @@ export default function PrayerWall() {
           <div className="space-y-3 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[10px] uppercase">
               <Shield className="h-4 w-4" />
-              Prayer Wall
+              Prayer Support
             </div>
-            <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-[#1a202c] truncate">Prayer Support</h2>
-            <p className="text-muted-foreground text-sm font-medium leading-relaxed max-xl">Share prayer requests, victory reports, and join global prayer sessions.</p>
+            <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-[#1a202c] truncate">Prayer Wall</h2>
+            <p className="text-muted-foreground text-sm font-medium leading-relaxed max-xl">Share prayer requests, victories, and pray for one another.</p>
           </div>
           
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="bg-primary text-white rounded-2xl h-14 px-10 font-black uppercase text-[11px] shadow-2xl tracking-widest shrink-0 w-full md:w-auto">
                 <Plus className="h-4 w-4 mr-2" />
-                Post Request
+                Share Prayer
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 overflow-y-auto max-h-[90vh] w-[95vw]">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-black uppercase italic">Share Prayer</DialogTitle>
                 <DialogDescription className="text-slate-500 font-medium pt-2">
-                  Post a prayer request or a victory report for the church to see.
+                  Post a prayer request or a testimony of victory.
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-8 pt-6">
                 <div className="space-y-4">
-                   <Label className="font-bold uppercase text-[10px] text-slate-500 tracking-widest">Select Protocol Type</Label>
+                   <Label className="font-bold uppercase text-[10px] text-slate-500 tracking-widest">Post Type</Label>
                    <Tabs value={formData.type} onValueChange={(val) => setFormData({...formData, type: val})} className="w-full">
                      <TabsList className="grid w-full grid-cols-2 bg-white/5 p-1 rounded-xl h-12">
                        <TabsTrigger value="PRAYER" className="rounded-lg font-black uppercase text-[10px] italic">PRAYER REQUEST</TabsTrigger>
@@ -318,34 +264,32 @@ export default function PrayerWall() {
                    </Tabs>
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-bold uppercase text-[10px] text-slate-500">Title</Label>
+                  <Label className="font-bold uppercase text-[10px] text-slate-500">Subject</Label>
                   <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" required value={formData.title} onChange={(e) => setFormData({...formData, title: e.target.value})} />
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-bold uppercase text-[10px] text-slate-500">Details</Label>
+                  <Label className="font-bold uppercase text-[10px] text-slate-500">Description</Label>
                   <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={formData.content} onChange={(e) => setFormData({...formData, content: e.target.value})} />
                 </div>
-                <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Post to Wall</Button>
+                <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Share with Church</Button>
               </form>
             </DialogContent>
           </Dialog>
         </div>
       </header>
 
-      <GlobalPrayerLine tribe={profile?.tribe} />
-
-      <LivePrayerSignals />
+      <DailyPrayerMeeting tribe={profile?.tribe} />
 
       <div className="space-y-8 px-2">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-2">
           <div className="flex items-center gap-3">
             <Clock className="h-5 w-5 text-primary" />
-            <h3 className="text-xl font-black uppercase italic">Wall Signals</h3>
+            <h3 className="text-xl font-black uppercase italic">Current Requests</h3>
           </div>
           
           <Tabs value={filter} onValueChange={setFilter} className="w-full md:w-auto">
             <TabsList className="bg-slate-100 p-1 rounded-2xl h-12 w-full md:w-auto grid grid-cols-3 md:flex">
-              <TabsTrigger value="ALL" className="rounded-xl font-black uppercase italic text-[9px] px-6">ALL SIGNALS</TabsTrigger>
+              <TabsTrigger value="ALL" className="rounded-xl font-black uppercase italic text-[9px] px-6">ALL</TabsTrigger>
               <TabsTrigger value="PRAYER" className="rounded-xl font-black uppercase italic text-[9px] px-6">PRAYERS</TabsTrigger>
               <TabsTrigger value="VICTORY" className="rounded-xl font-black uppercase italic text-[9px] px-6">VICTORIES</TabsTrigger>
             </TabsList>
@@ -355,12 +299,12 @@ export default function PrayerWall() {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-[10px] font-black uppercase text-slate-400 mt-4">Syncing...</p>
+            <p className="text-[10px] font-black uppercase text-slate-400 mt-4">Loading...</p>
           </div>
         ) : filteredRequests.length === 0 ? (
           <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-2">
             <Filter className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-            <h3 className="text-lg font-black uppercase italic text-slate-300">No {filter.toLowerCase()} signals matching focus.</h3>
+            <h3 className="text-lg font-black uppercase italic text-slate-300">No prayer requests yet.</h3>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-8">
@@ -408,7 +352,7 @@ export default function PrayerWall() {
                     </div>
                     <div className="flex items-center text-[10px] font-black text-slate-500 uppercase truncate max-w-[150px]">
                       <Clock className="h-3 w-3 mr-2 shrink-0" />
-                      {formatSignalDate(req.createdAt)}
+                      {formatDate(req.createdAt)}
                     </div>
                   </CardHeader>
 
@@ -421,7 +365,7 @@ export default function PrayerWall() {
                       </Avatar>
                       <div className="flex flex-col min-w-0">
                         <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white leading-none truncate">{req.author}</span>
-                        <span className="text-[8px] font-bold text-slate-500 uppercase mt-1 truncate">Request Author</span>
+                        <span className="text-[8px] font-bold text-slate-500 uppercase mt-1 truncate">Member</span>
                       </div>
                     </div>
                   </CardContent>
@@ -435,7 +379,7 @@ export default function PrayerWall() {
                           </div>
                         ))}
                       </div>
-                      <span className="truncate">{req.intercessors?.length || 0} members praying</span>
+                      <span className="truncate">{req.intercessors?.length || 0} praying</span>
                     </div>
                     <Button 
                       className={cn(
@@ -444,7 +388,7 @@ export default function PrayerWall() {
                       )}
                       onClick={() => handlePray(req.id, req.intercessors)}
                     >
-                      {hasPrayed ? <><CheckCircle2 className="h-4 w-4 mr-2" /> Praying</> : <><Zap className="h-4 w-4 mr-2" /> I am praying</>}
+                      {hasPrayed ? <><CheckCircle2 className="h-4 w-4 mr-2" /> I've Prayed</> : <><Zap className="h-4 w-4 mr-2" /> I am Praying</>}
                     </Button>
                   </CardFooter>
                 </Card>
@@ -457,12 +401,12 @@ export default function PrayerWall() {
       <Dialog open={!!editingRequest} onOpenChange={(v) => !v && setEditingRequest(null)}>
         <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 w-[95vw]">
           <DialogHeader>
-            <DialogTitle className="text-3xl font-black uppercase italic text-primary">Modify Signal</DialogTitle>
-            <DialogDescription className="text-slate-500">Correct the tactical intelligence for your request.</DialogDescription>
+            <DialogTitle className="text-3xl font-black uppercase italic text-primary">Edit Request</DialogTitle>
+            <DialogDescription className="text-slate-500">Update your prayer request details.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleUpdate} className="space-y-8 pt-6">
             <div className="space-y-4">
-               <Label className="font-bold uppercase text-[10px] text-slate-500 tracking-widest">Protocol Type</Label>
+               <Label className="font-bold uppercase text-[10px] text-slate-500 tracking-widest">Type</Label>
                <Tabs value={editFormData.type} onValueChange={(val) => setEditFormData({...editFormData, type: val})} className="w-full">
                  <TabsList className="grid w-full grid-cols-2 bg-white/5 p-1 rounded-xl h-12">
                    <TabsTrigger value="PRAYER" className="rounded-lg font-black uppercase text-[10px] italic">PRAYER</TabsTrigger>
@@ -471,14 +415,14 @@ export default function PrayerWall() {
                </Tabs>
             </div>
             <div className="space-y-2">
-              <Label className="font-bold uppercase text-[10px] text-slate-500">Title</Label>
+              <Label className="font-bold uppercase text-[10px] text-slate-500">Subject</Label>
               <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" required value={editFormData.title} onChange={(e) => setEditFormData({...editFormData, title: e.target.value})} />
             </div>
             <div className="space-y-2">
-              <Label className="font-bold uppercase text-[10px] text-slate-500">Details</Label>
+              <Label className="font-bold uppercase text-[10px] text-slate-500">Description</Label>
               <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={editFormData.content} onChange={(e) => setEditFormData({...editFormData, content: e.target.value})} />
             </div>
-            <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Sync Signal</Button>
+            <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Update Post</Button>
           </form>
         </DialogContent>
       </Dialog>
@@ -489,14 +433,14 @@ export default function PrayerWall() {
             <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
               <Trash2 className="h-8 w-8 text-red-500" />
             </div>
-            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Delete Request?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-center pt-4">
-              "This action will permanently remove this prayer request from the wall. All intercessor alignments will be lost."
+              "This action will permanently remove this prayer request from the wall. This cannot be undone."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex gap-4">
             <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
+            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 font-black uppercase text-[10px]">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

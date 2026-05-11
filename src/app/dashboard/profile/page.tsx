@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
@@ -48,18 +49,6 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
-const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
-
-const checkIsAdmin = (email?: string | null, phone?: string | null) => {
-  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
-  if (phone) {
-    const cleaned = phone.replace(/\D/g, "");
-    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
-  }
-  return false;
-};
 
 const TRIBES = [
   { id: "Eagles", label: "Eagles", icon: Bird },
@@ -128,32 +117,16 @@ export default function ProfilePage() {
 
     try {
       await updateProfile(user, { displayName: editForm.fullName });
-      const isAdminUser = checkIsAdmin(user.email, user.phoneNumber);
-      
       const updateData = { 
         ...editForm, 
-        updatedAt: new Date().toISOString(),
-        roleId: isAdminUser ? "High Command" : (profile?.roleId || "Member"),
-        status: isAdminUser ? "Active" : (profile?.status || "Active")
+        updatedAt: new Date().toISOString()
       };
 
-      if (profile) {
-        await updateDoc(profileRef, updateData);
-      } else {
-        await setDoc(profileRef, {
-          ...updateData,
-          id: user.uid,
-          email: user.email,
-          phoneNumber: user.phoneNumber || "",
-          createdAt: new Date().toISOString(),
-          hubId: "Global Network"
-        }, { merge: true });
-      }
-
-      toast({ title: "Dossier Updated" });
+      await updateDoc(profileRef, updateData);
+      toast({ title: "Profile Updated" });
       setIsEditing(false);
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Protocol Breach" });
+      toast({ variant: "destructive", title: "Update Failed" });
     }
   };
 
@@ -162,7 +135,7 @@ export default function ProfilePage() {
     if (!user || !user.email) return;
     
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      toast({ variant: "destructive", title: "Sync Error", description: "Passwords do not match." });
+      toast({ variant: "destructive", title: "Error", description: "Passwords do not match." });
       return;
     }
 
@@ -172,11 +145,11 @@ export default function ProfilePage() {
       await reauthenticateWithCredential(user, credential);
       await updatePassword(user, passwordForm.newPassword);
       
-      toast({ title: "Credentials Updated", description: "Your security access key has been changed." });
+      toast({ title: "Password Updated", description: "Your login password has been changed." });
       setIsChangingPassword(false);
       setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Security Alert", description: error.message || "Failed to update access key." });
+      toast({ variant: "destructive", title: "Security Alert", description: error.message || "Failed to update password." });
     } finally {
       setPasswordLoading(false);
     }
@@ -193,9 +166,9 @@ export default function ProfilePage() {
       setPreviewUrl(base64);
       try {
         await updateDoc(profileRef, { photoURL: base64, updatedAt: new Date().toISOString() });
-        toast({ title: "Identity Updated" });
+        toast({ title: "Photo Updated" });
       } catch (error: any) {
-        toast({ variant: "destructive", title: "Protocol Error" });
+        toast({ variant: "destructive", title: "Upload Failed" });
       } finally {
         setIsUploading(false);
       }
@@ -203,26 +176,24 @@ export default function ProfilePage() {
     reader.readAsDataURL(file);
   };
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || 
-                  checkIsAdmin(profile?.email, profile?.phoneNumber);
-  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || user?.phoneNumber || "Citizen Admin";
+  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
   const profilePhoto = previewUrl || profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`;
   const tribeData = TRIBES.find(t => t.id === (profile?.tribe || "All Tribes")) || TRIBES[3];
-  const citizenId = `KHF-${user?.uid?.substring(0, 8).toUpperCase() || 'REF-SYNC'}`;
-  const isVerified = profile?.status === "Active" || isAdmin;
+  const memberId = `ID: ${user?.uid?.substring(0, 8).toUpperCase() || 'NEW'}`;
+  const isVerified = profile?.status === "Active";
 
   const isPasswordUser = user?.providerData.some(p => p.providerId === 'password');
 
-  if (profileLoading) return <div className="p-20 text-center uppercase font-black text-slate-400">Syncing Profile...</div>;
+  if (profileLoading) return <div className="p-20 text-center uppercase font-black text-slate-400">Loading Profile...</div>;
 
   return (
     <div className="max-w-full mx-auto space-y-10 animate-fade-in pb-20 px-1">
       <header className="space-y-2 text-center">
         <div className="flex items-center justify-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
           <ShieldCheck className="h-3.5 w-3.5" />
-          Command Profile
+          Member Profile
         </div>
-        <h2 className="text-3xl font-black italic uppercase leading-none text-slate-900">Citizen Intel</h2>
+        <h2 className="text-3xl font-black italic uppercase leading-none text-slate-900">My Account</h2>
       </header>
 
       <div className="flex flex-col items-center gap-10">
@@ -235,7 +206,7 @@ export default function ProfilePage() {
             
             <CardHeader className="p-6 pb-2 border-b border-white/5 relative z-10 flex flex-row justify-between items-start">
               <div className="space-y-1">
-                <span className="text-[7px] font-black tracking-[0.4em] text-accent uppercase">Identity Card</span>
+                <span className="text-[7px] font-black tracking-[0.4em] text-accent uppercase">Membership Card</span>
                 <CardTitle className="text-base font-black uppercase italic leading-none text-white">Kingdom Hub</CardTitle>
               </div>
               <Badge className={cn("font-black text-[7px] px-2 py-0.5 uppercase tracking-widest flex items-center gap-1 border-none", isVerified ? "bg-accent/20 text-accent" : "bg-yellow-500/20 text-yellow-500")}>
@@ -264,11 +235,11 @@ export default function ProfilePage() {
 
                 <div className="w-full grid grid-cols-2 gap-4 border-t border-white/5 pt-6">
                   <div className="text-left space-y-0.5 min-w-0">
-                    <span className="text-[6px] font-black text-slate-500 uppercase tracking-widest block">Clearance</span>
-                    <p className="text-[9px] font-bold text-white uppercase truncate">{profile?.roleId || (isAdmin ? "High Command" : "Member")}</p>
+                    <span className="text-[6px] font-black text-slate-500 uppercase tracking-widest block">Role</span>
+                    <p className="text-[9px] font-bold text-white uppercase truncate">{profile?.roleId || "Member"}</p>
                   </div>
                   <div className="text-right space-y-0.5 min-w-0">
-                    <span className="text-[6px] font-black text-slate-500 uppercase tracking-widest block">Sector</span>
+                    <span className="text-[6px] font-black text-slate-500 uppercase tracking-widest block">Location</span>
                     <p className="text-[9px] font-bold text-white uppercase truncate">{profile?.hubId || "Global"}</p>
                   </div>
                 </div>
@@ -277,7 +248,7 @@ export default function ProfilePage() {
                   <div className="p-3 bg-white rounded-2xl shadow-inner"><QrCode className="h-14 w-14 text-black" strokeWidth={1.5} /></div>
                   <div className="flex items-center gap-1.5 text-[7px] font-black text-slate-500 uppercase tracking-widest animate-pulse">
                     <ScanLine className="h-2 w-2 text-accent" />
-                    <span className="truncate">Signal ID: {citizenId}</span>
+                    <span className="truncate">Member {memberId}</span>
                   </div>
                 </div>
               </div>
@@ -286,26 +257,26 @@ export default function ProfilePage() {
         </div>
 
         <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-6 space-y-4 w-full max-w-sm border border-slate-100">
-          <h3 className="font-black uppercase text-[9px] tracking-widest text-slate-400 mb-2 px-2">Management Terminal</h3>
+          <h3 className="font-black uppercase text-[9px] tracking-widest text-slate-400 mb-2 px-2">Account Settings</h3>
           <div className="space-y-2">
             <Dialog open={isEditing} onOpenChange={setIsEditing}>
               <DialogTrigger asChild>
                 <Button variant="outline" className="w-full justify-start h-11 rounded-xl font-bold text-[10px] bg-slate-50 border-none group px-5">
-                  <Edit3 className="h-3.5 w-3.5 mr-3 text-accent transition-transform group-hover:rotate-12" /> <span className="truncate">Update Dossier</span>
+                  <Edit3 className="h-3.5 w-3.5 mr-3 text-accent transition-transform group-hover:rotate-12" /> <span className="truncate">Edit Profile Details</span>
                 </Button>
               </DialogTrigger>
               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
-                <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Update Coordinates</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Update Profile</DialogTitle></DialogHeader>
                 <form onSubmit={handleUpdateProfile} className="space-y-6 pt-4">
-                  <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">Full Legal Name</Label><Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-xs" value={editForm.fullName} onChange={(e) => setEditForm({...editForm, fullName: e.target.value})} required /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">Tribe Alignment</Label>
+                  <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">Full Name</Label><Input required className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-xs" value={editForm.fullName} onChange={(e) => setEditForm({...editForm, fullName: e.target.value})} /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">Tribe</Label>
                     <Select onValueChange={(v) => setEditForm({...editForm, tribe: v})} defaultValue={editForm.tribe}>
                       <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-xs"><SelectValue /></SelectTrigger>
                       <SelectContent className="bg-[#0b0e14] text-white border-white/10">{TRIBES.map(t => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">Ministry Info</Label><Textarea className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" value={editForm.spiritualInfo} onChange={(e) => setEditForm({...editForm, spiritualInfo: e.target.value})} /></div>
-                  <Button type="submit" className="w-full h-12 bg-white text-black font-black uppercase rounded-full text-[10px] shadow-xl">Synchronize Coordinates</Button>
+                  <Button type="submit" className="w-full h-12 bg-white text-black font-black uppercase rounded-full text-[10px] shadow-xl">Save Changes</Button>
                 </form>
               </DialogContent>
             </Dialog>
@@ -314,22 +285,22 @@ export default function ProfilePage() {
               <Dialog open={isChangingPassword} onOpenChange={setIsChangingPassword}>
                 <DialogTrigger asChild>
                   <Button variant="outline" className="w-full justify-start h-11 rounded-xl font-bold text-[10px] bg-slate-50 border-none group px-5">
-                    <KeyRound className="h-3.5 w-3.5 mr-3 text-accent transition-transform group-hover:rotate-12" /> <span className="truncate">Security Credentials</span>
+                    <KeyRound className="h-3.5 w-3.5 mr-3 text-accent transition-transform group-hover:rotate-12" /> <span className="truncate">Change Password</span>
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 shadow-2xl">
-                  <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Access Key Update</DialogTitle></DialogHeader>
+                  <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Security Update</DialogTitle></DialogHeader>
                   <form onSubmit={handleChangePassword} className="space-y-6 pt-4">
-                    <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">Current Access Key</Label><Input type="password" required className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={passwordForm.currentPassword} onChange={e => setPasswordForm({...passwordForm, currentPassword: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">New Tactical Key</Label><Input type="password" required className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={passwordForm.newPassword} onChange={e => setPasswordForm({...passwordForm, newPassword: e.target.value})} /></div>
-                    <Button type="submit" disabled={passwordLoading} className="w-full h-12 bg-white text-black font-black uppercase rounded-full text-[10px] shadow-xl">{passwordLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Authorize Change"}</Button>
+                    <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">Current Password</Label><Input type="password" required className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={passwordForm.currentPassword} onChange={e => setPasswordForm({...passwordForm, currentPassword: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">New Password</Label><Input type="password" required className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={passwordForm.newPassword} onChange={e => setPasswordForm({...passwordForm, newPassword: e.target.value})} /></div>
+                    <Button type="submit" disabled={passwordLoading} className="w-full h-12 bg-white text-black font-black uppercase rounded-full text-[10px] shadow-xl">{passwordLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update Password"}</Button>
                   </form>
                 </DialogContent>
               </Dialog>
             )}
 
             <Button variant="ghost" onClick={handleLogout} className="w-full justify-start h-11 rounded-xl text-red-600 font-bold text-[10px] group px-5">
-              <LogOut className="h-3.5 w-3.5 mr-3 transition-transform group-hover:translate-x-1" /> <span className="truncate">Terminate Signal Link</span>
+              <LogOut className="h-3.5 w-3.5 mr-3 transition-transform group-hover:translate-x-1" /> <span className="truncate">Log Out of Account</span>
             </Button>
           </div>
         </Card>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -9,7 +10,6 @@ import {
   Network,
   GraduationCap,
   MessageCircle,
-  ScrollText,
   UserPlus,
   Target,
   Crown,
@@ -97,11 +97,11 @@ export function DashboardSidebar() {
       title: "Main Menu",
       items: [
         { name: "Home", href: "/dashboard/feed", icon: Home },
-        { name: "Command Hub", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
         { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
         { name: "Prayer Wall", href: "/dashboard/prayer-wall", icon: Shield },
-        { name: "Growth Progress", href: "/dashboard/growth", icon: TrendingUp },
-        { name: "Live Stream", href: "/dashboard/live", icon: Radio },
+        { name: "My Progress", href: "/dashboard/growth", icon: TrendingUp },
+        { name: "Live Streams", href: "/dashboard/live", icon: Radio },
         { name: "Royal Life TV", href: "https://royallifetelevision.online.church/", icon: Tv, external: true },
       ],
     },
@@ -109,7 +109,7 @@ export function DashboardSidebar() {
       title: "Community",
       items: [
         { name: "Local Hubs", href: "/dashboard/hubs", icon: MapPin },
-        { name: "Digital Groups", href: "/dashboard/communities", icon: Network },
+        { name: "Groups", href: "/dashboard/communities", icon: Network },
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "Academy", href: "/dashboard/academy", icon: GraduationCap },
         { name: "Messages", href: "/dashboard/communications", icon: MessageCircle },
@@ -138,9 +138,9 @@ export function DashboardSidebar() {
       items: [
         { name: "Member Registry", href: "/dashboard/admin/users", icon: UserCheck },
         { name: "Visitor Management", href: "/dashboard/admin/visitors", icon: ShieldAlert },
-        { name: "Academy Management", href: "/dashboard/admin/academy", icon: Settings },
+        { name: "Academy Admin", href: "/dashboard/admin/academy", icon: Settings },
         { name: "Mentorship Admin", href: "/dashboard/admin/mentorship", icon: Crown },
-        { name: "Meeting Formats", href: "/dashboard/admin/leadership", icon: MonitorPlay },
+        { name: "Meetings Admin", href: "/dashboard/admin/leadership", icon: MonitorPlay },
       ],
     },
   ];
@@ -159,7 +159,7 @@ export function DashboardSidebar() {
             <h1 className="text-lg font-headline font-black italic tracking-tighter text-white uppercase leading-none">
               Family Hubs
             </h1>
-            <span className="text-[6px] font-bold text-accent uppercase tracking-[0.2em] mt-1 whitespace-nowrap">GIFGC Global Network</span>
+            <span className="text-[6px] font-bold text-accent uppercase tracking-[0.2em] mt-1 whitespace-nowrap">Global Network</span>
           </div>
         </Link>
       </SidebarHeader>
