@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -24,11 +25,14 @@ import {
   Flame,
   Rocket,
   QrCode,
-  Fingerprint
+  Fingerprint,
+  Users,
+  Search,
+  Trophy
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, where, serverTimestamp, doc, addDoc, orderBy } from "firebase/firestore";
+import { collection, query, where, serverTimestamp, doc, addDoc, orderBy, getDocs } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
@@ -42,6 +46,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PaymentForm } from "@/components/payments/PaymentForm";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 const formatDate = (date: any) => {
@@ -74,6 +79,135 @@ const PARTNERSHIP_BENEFITS = [
   { title: "Global Events", desc: "VIP seating and priority registration for all Global Conferences.", icon: Globe },
   { title: "Spiritual Impartation", desc: "Priority coordinate for direct prophecy and alignment sessions.", icon: Flame }
 ];
+
+function WallOfHonor() {
+  const firestore = useFirestore();
+  const [partners, setPartners] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPartners = async () => {
+      try {
+        // Query for transactions that indicate partnership (GOLD, PLATINUM, etc)
+        const q = query(collection(firestore, "transactions"), where("status", "==", "VERIFIED"));
+        const snap = await getDocs(q);
+        
+        // Group by user and find their highest tier
+        const partnerMap = new Map();
+        
+        for (const d of snap.docs) {
+          const data = d.data();
+          if (["GOLD", "PLATINUM", "SILVER", "BRONZE", "GENERAL_PARTNER"].includes(data.type)) {
+            const current = partnerMap.get(data.userId) || { amount: 0, type: data.type, userName: data.userName };
+            partnerMap.set(data.userId, {
+              ...current,
+              amount: current.amount + data.amount,
+              type: data.type // For prototype we'll just take the latest type
+            });
+          }
+        }
+
+        const partnerList = await Promise.all(Array.from(partnerMap.entries()).map(async ([uid, data]) => {
+          const pRef = doc(firestore, "profiles", uid);
+          const pSnap = await getDocs(query(collection(firestore, "profiles"), where("id", "==", uid)));
+          const profile = pSnap.docs[0]?.data();
+          return {
+            uid,
+            ...data,
+            photoURL: profile?.photoURL,
+            tribe: profile?.tribe || "Global"
+          };
+        }));
+
+        setPartners(partnerList.sort((a, b) => b.amount - a.amount));
+      } catch (e) {
+        console.error("Wall of Honor Sync Failure", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPartners();
+  }, [firestore]);
+
+  if (loading) return <div className="py-20 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-accent opacity-20" /></div>;
+
+  return (
+    <div className="space-y-12 py-10">
+      <div className="text-center space-y-4 max-w-2xl mx-auto px-4">
+        <div className="inline-flex items-center gap-2 bg-accent/10 text-accent border border-accent/20 px-6 py-2 rounded-full">
+          <Trophy className="h-4 w-4" />
+          <span className="text-[10px] font-black uppercase tracking-[0.4em]">Prophetic Hall of Fame</span>
+        </div>
+        <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-none text-slate-900 tracking-tighter">Wall of Honor</h3>
+        <p className="text-muted-foreground text-sm font-medium italic">"Celebrating the strategic alignment of citizens who empower the global mission grid."</p>
+      </div>
+
+      {partners.length === 0 ? (
+        <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200 mx-4">
+          <Shield className="h-12 w-12 mx-auto text-slate-200 mb-4" />
+          <p className="text-[10px] font-black uppercase text-slate-400">Awaiting Signal Synchronization</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 px-4">
+          {partners.map((partner) => {
+            const isGold = partner.type === "GOLD";
+            return (
+              <div key={partner.uid} className="flex flex-col items-center gap-4 group">
+                <div className="relative">
+                  <div className={cn(
+                    "absolute -inset-1 rounded-[2rem] blur opacity-0 group-hover:opacity-30 transition duration-500",
+                    isGold ? "bg-accent" : "bg-primary"
+                  )} />
+                  <Avatar className={cn(
+                    "h-24 w-24 md:h-32 md:w-32 rounded-[2rem] border-4 transition-all duration-500 group-hover:scale-105",
+                    isGold ? "border-accent shadow-[0_0_20px_rgba(212,175,55,0.3)]" : "border-white shadow-xl"
+                  )}>
+                    <AvatarImage src={partner.photoURL} className="object-cover" />
+                    <AvatarFallback className="bg-[#0b0e14] text-white text-2xl font-black">
+                      {partner.userName?.[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  {isGold && (
+                    <div className="absolute -top-3 -right-3 h-10 w-10 bg-accent rounded-full flex items-center justify-center border-4 border-white shadow-xl">
+                      <Crown className="h-5 w-5 text-white" />
+                    </div>
+                  )}
+                </div>
+                <div className="text-center space-y-1">
+                  <p className="text-xs font-black uppercase italic text-slate-900 truncate max-w-[120px]">{partner.userName}</p>
+                  <div className="flex items-center justify-center gap-1.5">
+                    <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-accent">{partner.type}</Badge>
+                    <span className="text-[6px] text-slate-400 font-bold uppercase tracking-widest">{partner.tribe}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="px-4">
+        <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 relative overflow-hidden group">
+           <div className="absolute top-0 right-0 p-10 opacity-5 group-hover:opacity-10 transition-opacity">
+             <ShieldCheck className="h-32 w-32 text-accent" />
+           </div>
+           <div className="relative z-10 max-w-2xl space-y-6">
+             <h4 className="text-2xl font-black uppercase italic leading-none">Mantle Recognition</h4>
+             <p className="text-slate-400 text-sm font-medium italic leading-relaxed">
+               "God is not unrighteous to forget your work and labor of love, which ye have shewed toward his name." 
+               Partnership is a tactical coordination that ensures the grid's expansion is unbroken.
+             </p>
+             <div className="flex items-center gap-4 text-emerald-500 bg-emerald-500/10 px-6 py-2 rounded-full border border-emerald-500/20 w-fit">
+                <CheckCircle2 className="h-4 w-4" />
+                <span className="text-[9px] font-black uppercase tracking-[0.2em]">Institutional Stewardship Certified</span>
+             </div>
+           </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
 
 export default function GivingPage() {
   const { user } = useUser();
@@ -321,7 +455,7 @@ export default function GivingPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="partnership" className="animate-fade-in space-y-12">
+        <TabsContent value="partnership" className="animate-fade-in space-y-24">
           <div className="max-w-6xl mx-auto space-y-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
               <div className="lg:col-span-5 flex justify-center">
@@ -471,6 +605,11 @@ export default function GivingPage() {
                   </div>
                 </Card>
               </div>
+            </div>
+            
+            {/* WALL OF HONOR INTEGRATION */}
+            <div className="pt-12 border-t border-slate-100">
+               <WallOfHonor />
             </div>
           </div>
         </TabsContent>
