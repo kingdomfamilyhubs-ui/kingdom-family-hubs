@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { 
   Mic, 
@@ -38,11 +38,7 @@ const servers = {
   iceCandidatePoolSize: 10,
 };
 
-/**
- * High-Fidelity WhatsApp Clone Call Interface with Stabilized WebRTC Signaling.
- * Features buffered ICE candidates and race-condition prevention for absolute reliability.
- */
-export default function WhatsAppCallClone() {
+function CallInterfaceContent() {
   const { callId } = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -429,5 +425,13 @@ export default function WhatsAppCallClone() {
         .mirror { transform: scaleX(-1); }
       `}</style>
     </div>
+  );
+}
+
+export default function WhatsAppCallClone() {
+  return (
+    <Suspense fallback={<div className="fixed inset-0 bg-[#075E54] flex flex-col items-center justify-center p-6 text-white uppercase font-black tracking-widest">Initialising Secure Line...</div>}>
+      <CallInterfaceContent />
+    </Suspense>
   );
 }
