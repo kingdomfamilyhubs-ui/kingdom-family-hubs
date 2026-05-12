@@ -501,7 +501,7 @@ export default function MentorshipHub() {
                   <div className="p-10 space-y-6">
                     <div className="flex justify-between items-start">
                       <div className="space-y-3">
-                        <h4 className="text-3xl font-headline font-black uppercase italic text-slate-900 leading-none tracking-tighter">
+                        <h4 className="text-3xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter">
                           {article.title}
                         </h4>
                         <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
@@ -533,7 +533,7 @@ export default function MentorshipHub() {
                       <p className="text-base text-slate-600 leading-relaxed italic whitespace-pre-wrap border-l-4 border-accent/20 pl-8">"{article.content}"</p>
                     </div>
                     <div className="pt-8 border-t border-slate-50 flex items-center justify-between text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">
-                      <span className="flex items-center gap-2"><ShieldCheck className="h-3 w-3 text-primary" /> OFFICIAL MENTORSHIP BRIEFING</span>
+                      <span className="flex items-center gap-2"><ShieldCheck className="h-3 w-3 text-primary" /> GROWING IN FAITH GLOBAL CHURCH</span>
                       <span>DISPATCHED: {formatMsgTime(article.createdAt)}</span>
                     </div>
                   </div>
