@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -17,7 +18,8 @@ import {
   Clock,
   Sparkles,
   ChevronLeft,
-  Edit3
+  Edit3,
+  UserPlus
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -111,7 +113,8 @@ export default function CommunityFeed() {
       content: newPostContent,
       createdAt: serverTimestamp(),
       verifiedBy: [],
-      briefs: []
+      briefs: [],
+      type: "NORMAL"
     };
 
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
@@ -201,54 +204,69 @@ export default function CommunityFeed() {
             <Loader2 className="h-12 w-12 animate-spin text-primary opacity-30" />
             <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.3em]">Loading Feed...</p>
           </div>
-        ) : (posts || []).map((post) => (
-          <Card key={post.id} className="rounded-[3rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-xl group border border-white/5 hover:shadow-2xl transition-all duration-500 animate-in fade-in slide-in-from-bottom-6 duration-700">
-            <CardHeader className="flex flex-row items-center gap-4 md:gap-6 p-6 md:p-10 pb-2">
-              <Avatar className="h-12 w-12 md:h-14 md:w-14 ring-4 ring-white/5 shrink-0"><AvatarImage src={post.avatar} className="object-cover" /><AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback></Avatar>
-              <div className="flex flex-col min-w-0 flex-1">
-                <div className="flex items-center gap-2 md:gap-3 flex-wrap min-w-0">
-                  <span className="font-black text-lg md:text-xl uppercase italic truncate max-w-[150px] md:max-w-[300px] text-white">{post.author}</span>
-                  <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-primary text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full">{post.role}</Badge>
+        ) : (posts || []).map((post) => {
+          const isIntro = post.type === "INTRODUCTION";
+          
+          return (
+            <Card key={post.id} className={cn(
+              "rounded-[3rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-xl group border border-white/5 hover:shadow-2xl transition-all duration-500 animate-in fade-in slide-in-from-bottom-6 duration-700",
+              isIntro && "border-primary/40 ring-1 ring-primary/20"
+            )}>
+              <CardHeader className="flex flex-row items-center gap-4 md:gap-6 p-6 md:p-10 pb-2">
+                <Avatar className="h-12 w-12 md:h-14 md:w-14 ring-4 ring-white/5 shrink-0"><AvatarImage src={post.avatar} className="object-cover" /><AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback></Avatar>
+                <div className="flex flex-col min-w-0 flex-1">
+                  <div className="flex items-center gap-2 md:gap-3 flex-wrap min-w-0">
+                    <span className="font-black text-lg md:text-xl uppercase italic truncate max-w-[150px] md:max-w-[300px] text-white">{post.author}</span>
+                    <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-primary text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full">{post.role}</Badge>
+                    {isIntro && (
+                      <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-accent text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full flex items-center gap-1">
+                        <UserPlus className="h-3 w-3" /> NEW CITIZEN
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 mt-1.5 text-slate-400 font-black text-[8px] md:text-[10px] uppercase tracking-widest">
+                    <Clock className="h-3 w-3 md:h-3.5 md:w-3.5 text-primary" /> {formatDate(post.createdAt)}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 mt-1.5 text-slate-400 font-black text-[8px] md:text-[10px] uppercase tracking-widest">
-                  <Clock className="h-3 w-3 md:h-3.5 md:w-3.5 text-primary" /> {formatDate(post.createdAt)}
-                </div>
-              </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="text-white/20 hover:text-white rounded-full h-10 w-10">
-                    <MoreHorizontal className="h-6 w-6" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64 bg-[#0b0e14] text-white rounded-[1.5rem] p-2 shadow-2xl border-white/10">
-                  {user?.uid === post.userId && (
-                    <DropdownMenuItem onClick={() => { setEditingPost(post); setEditContent(post.content); }} className="rounded-xl h-12 font-bold text-xs gap-3 px-4 focus:bg-white/5 cursor-pointer">
-                      <Edit3 className="h-4 w-4 text-primary" /> Edit Post
-                    </DropdownMenuItem>
-                  )}
-                  {(user?.uid === post.userId || profile?.roleId === "High Command") && (
-                    <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-12 font-bold text-xs gap-3 px-4">
-                      <Trash2 className="h-4 w-4" /> Delete Post
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </CardHeader>
-            <CardContent className="px-6 md:px-10 py-6 md:py-8">
-              <p className="text-base md:text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-primary/20 pl-6 md:pl-8 break-words">
-                "{post.content}"
-              </p>
-            </CardContent>
-            <CardFooter className="px-6 md:px-10 py-6 md:py-8 border-t border-white/5 flex gap-4 md:gap-6">
-              <Button variant="ghost" size="sm" className="rounded-full h-10 md:h-12 px-6 md:px-8 font-black text-[9px] md:text-[11px] uppercase bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-white/5">
-                <Heart className="h-3.5 w-3.5 md:h-4 md:w-4 mr-2" /> Like
-              </Button>
-              <Button variant="ghost" size="sm" className="rounded-full h-10 md:h-12 px-6 md:px-8 font-black text-[9px] md:text-[11px] uppercase bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-white/5">
-                <MessageCircle className="h-3.5 w-3.5 md:h-4 md:w-4 mr-2" /> Comment
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="text-white/20 hover:text-white rounded-full h-10 w-10">
+                      <MoreHorizontal className="h-6 w-6" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-64 bg-[#0b0e14] text-white rounded-[1.5rem] p-2 shadow-2xl border-white/10">
+                    {user?.uid === post.userId && (
+                      <DropdownMenuItem onClick={() => { setEditingPost(post); setEditContent(post.content); }} className="rounded-xl h-12 font-bold text-xs gap-3 px-4 focus:bg-white/5 cursor-pointer">
+                        <Edit3 className="h-4 w-4 text-primary" /> Edit Post
+                      </DropdownMenuItem>
+                    )}
+                    {(user?.uid === post.userId || profile?.roleId === "High Command") && (
+                      <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-12 font-bold text-xs gap-3 px-4">
+                        <Trash2 className="h-4 w-4" /> Delete Post
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </CardHeader>
+              <CardContent className="px-6 md:px-10 py-6 md:py-8">
+                <p className={cn(
+                  "text-base md:text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-primary/20 pl-6 md:pl-8 break-words",
+                  isIntro && "text-white"
+                )}>
+                  "{post.content}"
+                </p>
+              </CardContent>
+              <CardFooter className="px-6 md:px-10 py-6 md:py-8 border-t border-white/5 flex gap-4 md:gap-6">
+                <Button variant="ghost" size="sm" className="rounded-full h-10 md:h-12 px-6 md:px-8 font-black text-[9px] md:text-[11px] uppercase bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-white/5">
+                  <Heart className="h-3.5 w-3.5 md:h-4 md:w-4 mr-2" /> Like
+                </Button>
+                <Button variant="ghost" size="sm" className="rounded-full h-10 md:h-12 px-6 md:px-8 font-black text-[9px] md:text-[11px] uppercase bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-white/5">
+                  <MessageCircle className="h-3.5 w-3.5 md:h-4 md:w-4 mr-2" /> Comment
+                </Button>
+              </CardFooter>
+            </Card>
+          );
+        })}
       </div>
 
       <Dialog open={!!editingPost} onOpenChange={() => setEditingPost(null)}>

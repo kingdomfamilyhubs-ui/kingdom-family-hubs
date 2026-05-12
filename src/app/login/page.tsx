@@ -12,7 +12,7 @@ import {
   ConfirmationResult
 } from "firebase/auth";
 import { useAuth, useFirestore, useUser } from "@/firebase";
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp, addDoc, collection } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardFooter, CardContent } from "@/components/ui/card";
@@ -24,6 +24,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
+import { sendNotification } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
@@ -207,7 +208,7 @@ export default function LoginPage() {
       const userPhone = phoneNumber || auth.currentUser.phoneNumber || "";
       const isAdmin = checkIsAdmin(userEmail, userPhone);
 
-      await setDoc(doc(firestore, "profiles", userId), {
+      const profileData = {
         id: userId,
         fullName: formData.fullName,
         email: userEmail,
@@ -227,6 +228,28 @@ export default function LoginPage() {
         lastLoginAt: serverTimestamp(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
+      };
+
+      await setDoc(doc(firestore, "profiles", userId), profileData);
+
+      // 1. Create Introduction Post for the Community
+      await addDoc(collection(firestore, "posts"), {
+        userId: userId,
+        author: formData.fullName,
+        role: profileData.roleId,
+        avatar: formData.photoBase64,
+        content: `Grace and peace! I am ${formData.fullName}, and I have just synchronized with the Growing In Faith Global Church grid. I am aligned with the ${formData.tribe} Tribe. Looking forward to our collective transformation!`,
+        createdAt: serverTimestamp(),
+        type: "INTRODUCTION",
+        verifiedBy: [],
+        briefs: []
+      });
+
+      // 2. Send Private Welcome Notification
+      await sendNotification(firestore, userId, {
+        title: "Citizenship Established",
+        message: `Welcome to the grid, ${formData.fullName.split(' ')[0]}! Your identity is verified. Access the Academy or find a local Hub to begin your alignment.`,
+        type: "SUCCESS"
       });
 
       setStep("COMPLETE");
@@ -319,14 +342,14 @@ export default function LoginPage() {
             <RadioGroup defaultValue="member" className="grid grid-cols-2 gap-4" onValueChange={(v) => setFormData({ ...formData, role: v })}>
               <div>
                 <RadioGroupItem value="leader" id="leader" className="peer sr-only" />
-                <Label htmlFor="leader" className="flex flex-col items-center justify-between rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/10 transition-all cursor-pointer h-full">
+                <Label htmlFor="leader" className="flex flex-col items-center justify-between rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/10 transition-all cursor-pointer h-full text-center">
                   <Shield className="mb-3 h-8 w-8 text-primary" />
                   <span className="text-[10px] font-black uppercase italic">Leader</span>
                 </Label>
               </div>
               <div>
                 <RadioGroupItem value="member" id="member" className="peer sr-only" />
-                <Label htmlFor="member" className="flex flex-col items-center justify-between rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/10 transition-all cursor-pointer h-full">
+                <Label htmlFor="member" className="flex flex-col items-center justify-between rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/10 transition-all cursor-pointer h-full text-center">
                   <Users className="mb-3 h-8 w-8 text-primary" />
                   <span className="text-[10px] font-black uppercase italic">Member</span>
                 </Label>
