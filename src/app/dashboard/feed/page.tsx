@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,9 @@ import {
   Sparkles,
   ChevronLeft,
   Edit3,
-  UserPlus
+  UserPlus,
+  ShieldCheck,
+  CheckCircle2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -30,6 +32,10 @@ import {
   query, 
   orderBy, 
   serverTimestamp, 
+  updateDoc,
+  arrayUnion,
+  arrayRemove,
+  addDoc
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
@@ -44,7 +50,6 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -54,7 +59,10 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 
@@ -74,6 +82,90 @@ const formatDate = (date: any) => {
   }
 };
 
+const formatMsgTime = (date: any) => {
+  if (!date) return "Just now";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    return "Recently";
+  }
+};
+
+function PostComments({ postId, authorId, postContent }: { postId?: string, authorId?: string, postContent?: string }) {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [newComment, setNewMessage] = useState("");
+  
+  const commentsQuery = useMemoFirebase(() => {
+    if (!firestore || !postId) return null;
+    return query(collection(firestore, "posts", postId, "comments"), orderBy("createdAt", "asc"));
+  }, [firestore, postId]);
+  
+  const { data: comments } = useCollection(commentsQuery);
+
+  const handlePostComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newComment.trim() || !user || !postId) return;
+    try {
+      await addDoc(collection(firestore, "posts", postId, "comments"), {
+        userId: user.uid,
+        userName: user.displayName || "Citizen",
+        text: newComment,
+        createdAt: serverTimestamp()
+      });
+
+      // Notify Author
+      if (authorId && authorId !== user.uid) {
+        sendNotification(firestore, authorId, {
+          title: "New Reflection",
+          message: `${user.displayName || 'A member'} shared a reflection on your post.`,
+          type: "MESSAGE"
+        });
+      }
+
+      setNewMessage("");
+    } catch (e) {
+      toast({ variant: "destructive", title: "Failed to post comment" });
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-[400px] gap-4">
+      <ScrollArea className="flex-1 pr-4">
+        <div className="space-y-4">
+          {(!comments || comments.length === 0) ? (
+            <div className="text-center py-10 opacity-30">
+              <MessageCircle className="h-8 w-8 mx-auto mb-2" />
+              <p className="text-[10px] font-black uppercase">No reflections shared yet</p>
+            </div>
+          ) : comments.map((c) => (
+            <div key={c.id} className="bg-slate-900/50 p-4 rounded-xl border border-white/5">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-[9px] font-black uppercase text-primary">{c.userName}</span>
+                <span className="text-[8px] text-slate-500">{formatMsgTime(c.createdAt)}</span>
+              </div>
+              <p className="text-xs text-slate-300 font-medium italic leading-relaxed">"{c.text}"</p>
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+      <form onSubmit={handlePostComment} className="relative mt-2">
+        <Input 
+          placeholder="Share your reflection..." 
+          className="h-11 rounded-xl bg-white/5 border-white/10 text-white text-xs pr-12" 
+          value={newComment}
+          onChange={e => setNewMessage(e.target.value)}
+        />
+        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1 top-1 h-9 w-9 rounded-lg bg-primary">
+          <Send className="h-4 w-4" />
+        </Button>
+      </form>
+    </div>
+  );
+}
+
 export default function CommunityFeed() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -87,6 +179,7 @@ export default function CommunityFeed() {
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
   const [editingPost, setEditingPost] = useState<any>(null);
   const [editContent, setEditContent] = useState("");
+  const [selectedPostForComments, setSelectedPostForComments] = useState<any>(null);
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -112,6 +205,7 @@ export default function CommunityFeed() {
       avatar: profile?.photoURL || user?.photoURL || "",
       content: newPostContent,
       createdAt: serverTimestamp(),
+      likes: [],
       verifiedBy: [],
       briefs: [],
       type: "NORMAL"
@@ -131,11 +225,33 @@ export default function CommunityFeed() {
     toast({ title: "Post Shared" });
   };
 
+  const handleLikePost = async (post: any) => {
+    if (!user) return;
+    const isLiked = (post.likes || []).includes(user.uid);
+    const postRef = doc(firestore, "posts", post.id);
+
+    try {
+      await updateDoc(postRef, {
+        likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
+      });
+
+      if (!isLiked && post.userId && post.userId !== user.uid) {
+        sendNotification(firestore, post.userId, {
+          title: "Post Liked",
+          message: `${user.displayName || 'A member'} appreciated your update.`,
+          type: "SUCCESS"
+        });
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "Operation failed" });
+    }
+  };
+
   const handleUpdatePost = async () => {
     if (!editingPost || !editContent.trim()) return;
     setIsSubmitting(true);
     try {
-      await updateDocumentNonBlocking(doc(firestore, "posts", editingPost.id), {
+      await updateDoc(doc(firestore, "posts", editingPost.id), {
         content: editContent,
         updatedAt: serverTimestamp()
       });
@@ -206,6 +322,7 @@ export default function CommunityFeed() {
           </div>
         ) : (posts || []).map((post) => {
           const isIntro = post.type === "INTRODUCTION";
+          const isLiked = user && (post.likes || []).includes(user.uid);
           
           return (
             <Card key={post.id} className={cn(
@@ -257,10 +374,23 @@ export default function CommunityFeed() {
                 </p>
               </CardContent>
               <CardFooter className="px-6 md:px-10 py-6 md:py-8 border-t border-white/5 flex gap-4 md:gap-6">
-                <Button variant="ghost" size="sm" className="rounded-full h-10 md:h-12 px-6 md:px-8 font-black text-[9px] md:text-[11px] uppercase bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-white/5">
-                  <Heart className="h-3.5 w-3.5 md:h-4 md:w-4 mr-2" /> Like
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className={cn(
+                    "rounded-full h-10 md:h-12 px-6 md:px-8 font-black text-[9px] md:text-[11px] uppercase transition-all border border-white/5",
+                    isLiked ? "bg-red-600/10 text-red-500 border-red-500/20" : "bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary"
+                  )}
+                  onClick={() => handleLikePost(post)}
+                >
+                  <Heart className={cn("h-3.5 w-3.5 md:h-4 md:w-4 mr-2", isLiked && "fill-current")} /> {post.likes?.length || 0}
                 </Button>
-                <Button variant="ghost" size="sm" className="rounded-full h-10 md:h-12 px-6 md:px-8 font-black text-[9px] md:text-[11px] uppercase bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-white/5">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="rounded-full h-10 md:h-12 px-6 md:px-8 font-black text-[9px] md:text-[11px] uppercase bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-white/5"
+                  onClick={() => setSelectedPostForComments(post)}
+                >
                   <MessageCircle className="h-3.5 w-3.5 md:h-4 md:w-4 mr-2" /> Comment
                 </Button>
               </CardFooter>
@@ -269,6 +399,7 @@ export default function CommunityFeed() {
         })}
       </div>
 
+      {/* EDIT DIALOG */}
       <Dialog open={!!editingPost} onOpenChange={() => setEditingPost(null)}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 max-w-lg">
           <DialogHeader>
@@ -287,6 +418,37 @@ export default function CommunityFeed() {
         </DialogContent>
       </Dialog>
 
+      {/* COMMENT TERMINAL */}
+      <Dialog open={!!selectedPostForComments} onOpenChange={(v) => !v && setSelectedPostForComments(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl h-[80vh] flex flex-col overflow-hidden shadow-2xl">
+          <DialogHeader className="shrink-0 mb-6">
+            <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] tracking-widest mb-2">
+              <MessageCircle className="h-4 w-4" /> Post Reflections
+            </div>
+            <DialogTitle className="text-2xl font-black uppercase italic leading-none">Community Sync</DialogTitle>
+          </DialogHeader>
+          
+          <ScrollArea className="flex-1 pr-4 mb-6">
+            <div className="space-y-8">
+              <div className="p-6 rounded-3xl bg-white/5 border border-white/5 italic text-slate-300 text-sm leading-relaxed">
+                "{selectedPostForComments?.content}"
+              </div>
+              <div className="h-px bg-white/5 w-full" />
+              <PostComments 
+                postId={selectedPostForComments?.id} 
+                authorId={selectedPostForComments?.userId}
+                postContent={selectedPostForComments?.content}
+              />
+            </div>
+          </ScrollArea>
+          
+          <Button onClick={() => setSelectedPostForComments(null)} className="w-full h-14 bg-white text-black rounded-full font-black uppercase text-[10px] shrink-0">
+            Acknowledge Signals
+          </Button>
+        </DialogContent>
+      </Dialog>
+
+      {/* DELETE ALERT */}
       <AlertDialog open={!!postToDelete} onOpenChange={() => setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-white/10 p-10 md:p-12 shadow-2xl max-w-[90vw]">
           <AlertDialogHeader>
