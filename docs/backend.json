@@ -32,6 +32,35 @@
       },
       "required": ["id", "fullName", "roleId", "status", "createdAt", "updatedAt"]
     },
+    "StoreItem": {
+      "title": "Store Item",
+      "description": "A premium spiritual resource available for purchase.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "type": { "type": "string", "enum": ["BOOK", "AUDIO", "VIDEO", "MANTLE"] },
+        "imageUrl": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "LibraryItem": {
+      "title": "Library Item",
+      "description": "A free spiritual resource in the global repository.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string", "enum": ["PDF", "ARTICLE", "REFERENCE"] },
+        "imageUrl": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "BibleStudy": {
       "title": "Bible Study",
       "description": "A scheduled group study of the Bible.",
@@ -94,6 +123,8 @@
   },
   "firestore": {
     "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Member identification and profile." },
+    "/store/{itemId}": { "schema": { "$ref": "#/entities/StoreItem" }, "description": "Digital marketplace items." },
+    "/library/{itemId}": { "schema": { "$ref": "#/entities/LibraryItem" }, "description": "Global repository resources." },
     "/followup_logs/{logId}": { "schema": { "$ref": "#/entities/FollowupRecord" }, "description": "Record of member outreach and care." },
     "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Local hub sector registry." },
     "/bible_studies/{studyId}": { "schema": { "$ref": "#/entities/BibleStudy" }, "description": "Bible study group registry." },

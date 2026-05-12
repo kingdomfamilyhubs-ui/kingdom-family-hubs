@@ -35,7 +35,9 @@ import {
   Waypoints,
   Home,
   BookMarked,
-  Sparkles
+  Sparkles,
+  ShoppingBag,
+  Library
 } from "lucide-react";
 
 import {
@@ -116,6 +118,8 @@ export function DashboardSidebar() {
         { name: "Bible Study", href: "/dashboard/bible-study", icon: BookMarked },
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "Academy", href: "/dashboard/academy", icon: GraduationCap },
+        { name: "Digital Store", href: "/dashboard/store", icon: ShoppingBag },
+        { name: "Global Library", href: "/dashboard/library", icon: Library },
         { name: "Messages", href: "/dashboard/communications", icon: MessageCircle },
       ],
     },
@@ -144,6 +148,7 @@ export function DashboardSidebar() {
         { name: "Visitor Management", href: "/dashboard/admin/visitors", icon: ShieldAlert },
         { name: "Academy Admin", href: "/dashboard/admin/academy", icon: Settings },
         { name: "Mentorship Admin", href: "/dashboard/admin/mentorship", icon: Crown },
+        { name: "Vault Admin", href: "/dashboard/admin/vault", icon: Library },
         { name: "Meetings Admin", href: "/dashboard/admin/leadership", icon: MonitorPlay },
       ],
     },
