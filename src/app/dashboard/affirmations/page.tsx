@@ -13,7 +13,9 @@ import {
   ShieldCheck, 
   Quote,
   Flame,
-  Crown
+  Crown,
+  Loader2,
+  BookMarked
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AFFIRMATIONS, type Affirmation } from "@/lib/affirmations";
@@ -22,25 +24,25 @@ import { motion, AnimatePresence } from "framer-motion";
 /**
  * Realm of Affirmation
  * A high-fidelity atmospheric terminal for prophetic identity alignment.
+ * Updated to handle a massive canonical library.
  */
 export default function AffirmationRealm() {
   const router = useRouter();
   const [current, setCurrent] = useState<Affirmation | null>(null);
   const [isRotating, setIsRotating] = useState(false);
 
-  // Initialize random affirmation after mount to avoid hydration mismatch
   useEffect(() => {
     handleNewDeclaration();
   }, []);
 
   const handleNewDeclaration = () => {
     setIsRotating(true);
-    // Simulate "Synchronization" delay
+    // Simulate "Canonical Sync" delay
     setTimeout(() => {
       const randomIndex = Math.floor(Math.random() * AFFIRMATIONS.length);
       setCurrent(AFFIRMATIONS[randomIndex]);
       setIsRotating(false);
-    }, 400);
+    }, 500);
   };
 
   return (
@@ -57,18 +59,17 @@ export default function AffirmationRealm() {
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-accent font-black uppercase tracking-[0.3em] text-[10px]">
             <Sparkles className="h-4 w-4" />
-            Identity Synchronization
+            Canonical Synchronization
           </div>
-          <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Affirmations</h2>
+          <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Decrees</h2>
           <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
-            "Declare your true identity in Christ and stabilize your spirit in the truth of the Word."
+            "Direct access to {AFFIRMATIONS.length}+ biblically anchored decrees covering Genesis to Revelation."
           </p>
         </div>
       </header>
 
       <section className="px-2">
-        <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-10 md:p-20 relative overflow-hidden shadow-2xl min-h-[500px] flex flex-col items-center justify-center text-center group">
-          {/* ATMOSPHERIC OVERLAYS */}
+        <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-10 md:p-20 relative overflow-hidden shadow-2xl min-h-[550px] flex flex-col items-center justify-center text-center group">
           <div className="absolute inset-0 bg-gold-gradient opacity-[0.03] pointer-events-none" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
             <Crown className="h-[500px] w-[500px] text-accent" />
@@ -84,22 +85,26 @@ export default function AffirmationRealm() {
                 transition={{ duration: 0.6, ease: "easeOut" }}
                 className="relative z-10 space-y-10 w-full max-w-4xl"
               >
-                <div className="flex justify-center mb-8">
+                <div className="flex flex-col items-center gap-6 mb-8">
                   <div className="h-16 w-16 rounded-[1.5rem] bg-accent/20 flex items-center justify-center border border-accent/20 shadow-[0_0_30px_rgba(212,175,55,0.2)]">
                     <Quote className="h-8 w-8 text-accent" />
                   </div>
+                  <Badge variant="outline" className="border-accent/20 text-accent font-black uppercase text-[8px] tracking-[0.4em] px-4 py-1 flex items-center gap-2">
+                    <BookMarked className="h-3 w-3" />
+                    {current.category}
+                  </Badge>
                 </div>
 
-                <div className="space-y-6">
-                  <h3 className="text-3xl md:text-6xl lg:text-7xl font-black uppercase italic leading-[0.85] tracking-tighter text-white drop-shadow-2xl">
+                <div className="space-y-8">
+                  <h3 className="text-3xl md:text-5xl lg:text-7xl font-black uppercase italic leading-[1] tracking-tighter text-white drop-shadow-2xl">
                     {current.text}
                   </h3>
-                  <div className="flex items-center justify-center gap-3">
-                    <div className="h-px w-8 bg-accent/30" />
-                    <Badge className="bg-accent text-primary border-none font-black text-[10px] md:text-xs uppercase tracking-widest px-6 py-2 rounded-full shadow-xl">
+                  <div className="flex items-center justify-center gap-4">
+                    <div className="h-px w-12 bg-accent/30" />
+                    <span className="text-accent font-black text-xs md:text-sm uppercase tracking-[0.2em]">
                       {current.reference}
-                    </Badge>
-                    <div className="h-px w-8 bg-accent/30" />
+                    </span>
+                    <div className="h-px w-12 bg-accent/30" />
                   </div>
                 </div>
 
@@ -114,12 +119,12 @@ export default function AffirmationRealm() {
                     ) : (
                       <RotateCcw className="h-5 w-5 mr-3 group-hover:rotate-180 transition-transform duration-500" />
                     )}
-                    Synchronize Next Decree
+                    Next Prophetic Signal
                   </Button>
                   
                   <div className="flex items-center gap-3 text-emerald-500 bg-emerald-500/10 px-6 py-2 rounded-full border border-emerald-500/20">
                     <ShieldCheck className="h-4 w-4" />
-                    <span className="text-[9px] font-black uppercase tracking-[0.3em]">Verified Canonical Signal</span>
+                    <span className="text-[9px] font-black uppercase tracking-[0.3em]">Institutional Anchor Verified</span>
                   </div>
                 </div>
               </motion.div>
@@ -134,9 +139,9 @@ export default function AffirmationRealm() {
              <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform">
                <Flame className="h-6 w-6" />
              </div>
-             <h4 className="text-xl font-black uppercase italic leading-none">Power of Decree</h4>
+             <h4 className="text-xl font-black uppercase italic leading-none text-slate-900">The Living Word</h4>
              <p className="text-xs text-slate-500 font-medium italic leading-relaxed">
-               "Death and life are in the power of the tongue. Your alignment starts with your speech."
+               "These decrees are extracted from the 66 books of the Word of God to stabilize your identity."
              </p>
           </div>
         </Card>
@@ -146,9 +151,9 @@ export default function AffirmationRealm() {
              <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform">
                <Zap className="h-6 w-6" />
              </div>
-             <h4 className="text-xl font-black uppercase italic leading-none">Daily Protocol</h4>
+             <h4 className="text-xl font-black uppercase italic leading-none text-slate-900">Identity Sync</h4>
              <p className="text-xs text-slate-500 font-medium italic leading-relaxed">
-               "Visit the Realm daily to reset your mental coordinates to the Kingdom standard."
+               "Man shall not live by bread alone, but by every word that proceeds from the mouth of God."
              </p>
           </div>
         </Card>
@@ -158,18 +163,21 @@ export default function AffirmationRealm() {
              <div className="h-12 w-12 rounded-2xl bg-accent flex items-center justify-center text-primary shadow-lg group-hover:scale-110 transition-transform">
                <ShieldCheck className="h-6 w-6" />
              </div>
-             <h4 className="text-xl font-black uppercase italic leading-none">Signal Security</h4>
+             <h4 className="text-xl font-black uppercase italic leading-none">Grid Security</h4>
              <p className="text-slate-400 text-xs font-medium italic leading-relaxed">
-               "Affirmations are the primary defense against external territorial interference."
+               "Daily decrees ensure your spiritual coordinates remain aligned with the Kingdom mandate."
              </p>
           </div>
         </Card>
       </section>
 
       <footer className="text-center pt-10">
-        <div className="inline-flex items-center gap-4 px-8 py-3 bg-slate-100 rounded-full border border-slate-200">
-          <Sparkles className="h-5 w-5 text-accent shrink-0" />
-          <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">Decree Verified</span>
+        <div className="inline-flex flex-col items-center gap-4 px-10 py-6 bg-slate-100 rounded-[2.5rem] border border-slate-200">
+          <div className="flex items-center gap-4">
+            <Sparkles className="h-5 w-5 text-accent shrink-0" />
+            <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">66 Books • 1 Signal</span>
+          </div>
+          <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Growing In Faith Global Church • 2026</p>
         </div>
       </footer>
     </div>
