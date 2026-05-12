@@ -39,7 +39,8 @@ import {
   User,
   Clock,
   Edit3,
-  Trash2
+  Trash2,
+  Heart
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -88,6 +89,69 @@ const calculateReadingTime = (content: string) => {
   return `${minutes} min read`;
 };
 
+function ArticleComments({ articleId }: { articleId: string }) {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [newComment, setNewMessage] = useState("");
+  
+  const commentsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "leadership_articles", articleId, "comments"), orderBy("createdAt", "asc")),
+    [firestore, articleId]
+  );
+  const { data: comments } = useCollection(commentsQuery);
+
+  const handlePostComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newComment.trim() || !user) return;
+    try {
+      await addDoc(collection(firestore, "leadership_articles", articleId, "comments"), {
+        userId: user.uid,
+        userName: user.displayName || "Leader",
+        text: newComment,
+        createdAt: serverTimestamp()
+      });
+      setNewMessage("");
+    } catch (e) {
+      toast({ variant: "destructive", title: "Failed to post comment" });
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-[400px] gap-4">
+      <ScrollArea className="flex-1 pr-4">
+        <div className="space-y-4">
+          {(!comments || comments.length === 0) ? (
+            <div className="text-center py-10 opacity-30">
+              <MessageCircle className="h-8 w-8 mx-auto mb-2" />
+              <p className="text-[10px] font-black uppercase">No comments yet</p>
+            </div>
+          ) : comments.map((c) => (
+            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
+                <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
+              </div>
+              <p className="text-xs text-slate-600 font-medium italic">"{c.text}"</p>
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+      <form onSubmit={handlePostComment} className="relative mt-2">
+        <Input 
+          placeholder="Share your reflection..." 
+          className="h-11 rounded-xl bg-white border-slate-200 text-xs pr-12" 
+          value={newComment}
+          onChange={e => setNewMessage(e.target.value)}
+        />
+        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1 top-1 h-9 w-9 rounded-lg bg-primary">
+          <Send className="h-4 w-4" />
+        </Button>
+      </form>
+    </div>
+  );
+}
+
 export default function LeadershipHub() {
   const router = useRouter();
   const firestore = useFirestore();
@@ -98,7 +162,6 @@ export default function LeadershipHub() {
   const [newQuestion, setNewQuestion] = useState("");
   const [submitting, setSubmitting] = useState(false);
   
-  // Editorial States
   const [isAddingArticle, setIsAddingArticle] = useState(false);
   const [editingArticle, setEditingArticle] = useState<any>(null);
   const [articleForm, setArticleForm] = useState({ title: "", content: "" });
@@ -174,6 +237,7 @@ export default function LeadershipHub() {
         await addDoc(collection(firestore, "leadership_articles"), {
           ...articleForm,
           author: profile?.fullName || "Leadership HQ",
+          likes: [],
           createdAt: serverTimestamp()
         });
         toast({ title: "Briefing Published" });
@@ -190,6 +254,19 @@ export default function LeadershipHub() {
       await deleteDoc(doc(firestore, "leadership_articles", id));
       toast({ title: "Article Removed" });
     } catch (e) { toast({ variant: "destructive", title: "Deletion failed" }); }
+  };
+
+  const handleLikeArticle = async (article: any) => {
+    if (!user) return;
+    const isLiked = (article.likes || []).includes(user.uid);
+    const articleRef = doc(firestore, "leadership_articles", article.id);
+    try {
+      await updateDoc(articleRef, {
+        likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
+      });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Like failed" });
+    }
   };
 
   const handleCreatePoll = async (e: React.FormEvent) => {
@@ -388,54 +465,89 @@ export default function LeadershipHub() {
                   <p className="text-[10px] font-black uppercase text-slate-400">No briefings published yet.</p>
                 </div>
               ) : (
-                articles.map((article) => (
-                  <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl">
-                    <div className="p-10 space-y-6">
-                      <div className="flex justify-between items-start">
-                        <div className="space-y-3">
-                          <h4 className="text-3xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter">
-                            {article.title}
-                          </h4>
-                          <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            <span className="flex items-center gap-2">
-                              <User className="h-3.5 w-3.5 text-accent" /> 
-                              {article.author}
-                            </span>
-                            <span className="flex items-center gap-2">
-                              <Clock className="h-3.5 w-3.5 text-accent" /> 
-                              {calculateReadingTime(article.content)}
-                            </span>
+                articles.map((article) => {
+                  const isLiked = user && (article.likes || []).includes(user.uid);
+                  return (
+                    <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl">
+                      <div className="p-10 space-y-6">
+                        <div className="flex justify-between items-start">
+                          <div className="space-y-3">
+                            <h4 className="text-3xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter">
+                              {article.title}
+                            </h4>
+                            <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                              <span className="flex items-center gap-2">
+                                <User className="h-3.5 w-3.5 text-accent" /> 
+                                {article.author}
+                              </span>
+                              <span className="flex items-center gap-2">
+                                <Clock className="h-3.5 w-3.5 text-accent" /> 
+                                {calculateReadingTime(article.content)}
+                              </span>
+                            </div>
                           </div>
+                          {isAdmin && (
+                            <div className="flex gap-2">
+                              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100" onClick={() => {
+                                setEditingArticle(article);
+                                setArticleForm({ title: article.title, content: article.content });
+                              }}>
+                                <Edit3 className="h-5 w-5 text-accent" />
+                              </Button>
+                              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-red-50" onClick={() => handleDeleteArticle(article.id)}>
+                                <Trash2 className="h-5 w-5 text-red-500" />
+                              </Button>
+                            </div>
+                          )}
                         </div>
-                        {isAdmin && (
-                          <div className="flex gap-2">
-                            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100" onClick={() => {
-                              setEditingArticle(article);
-                              setArticleForm({ title: article.title, content: article.content });
-                            }}>
-                              <Edit3 className="h-5 w-5 text-accent" />
-                            </Button>
-                            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-red-50" onClick={() => handleDeleteArticle(article.id)}>
-                              <Trash2 className="h-5 w-5 text-red-500" />
-                            </Button>
-                          </div>
-                        )}
+                        <div className="prose prose-slate max-w-none">
+                          <p className="text-base text-slate-600 leading-relaxed italic whitespace-pre-wrap border-l-4 border-accent/20 pl-8">
+                            "{article.content}"
+                          </p>
+                        </div>
+                        
+                        <div className="flex items-center gap-4 pt-4">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className={cn("rounded-full h-10 px-6 font-black text-[10px] uppercase gap-2", isLiked ? "bg-red-50 text-red-500" : "bg-slate-50 text-slate-400")}
+                            onClick={() => handleLikeArticle(article)}
+                          >
+                            <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
+                            {article.likes?.length || 0} Likes
+                          </Button>
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="rounded-full h-10 px-6 font-black text-[10px] uppercase gap-2 bg-slate-50 text-slate-400"
+                              >
+                                <MessageCircle className="h-4 w-4" />
+                                Comment
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="rounded-[2.5rem] bg-white border-none p-10 max-w-lg">
+                              <DialogHeader>
+                                <DialogTitle className="text-2xl font-black uppercase italic">Leader Reflections</DialogTitle>
+                                <DialogDescription className="text-slate-400 italic">"{article.title}"</DialogDescription>
+                              </DialogHeader>
+                              <ArticleComments articleId={article.id} />
+                            </DialogContent>
+                          </Dialog>
+                        </div>
+
+                        <div className="pt-8 border-t border-slate-50 flex items-center justify-between text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">
+                          <span className="flex items-center gap-2">
+                            <ShieldCheck className="h-3 w-3 text-emerald-500" /> 
+                            GROWING IN FAITH GLOBAL CHURCH
+                          </span>
+                          <span>DISPATCHED: {formatMsgTime(article.createdAt)}</span>
+                        </div>
                       </div>
-                      <div className="prose prose-slate max-w-none">
-                        <p className="text-base text-slate-600 leading-relaxed italic whitespace-pre-wrap border-l-4 border-accent/20 pl-8">
-                          "{article.content}"
-                        </p>
-                      </div>
-                      <div className="pt-8 border-t border-slate-50 flex items-center justify-between text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">
-                        <span className="flex items-center gap-2">
-                          <ShieldCheck className="h-3 w-3 text-emerald-500" /> 
-                          GROWING IN FAITH GLOBAL CHURCH
-                        </span>
-                        <span>DISPATCHED: {formatMsgTime(article.createdAt)}</span>
-                      </div>
-                    </div>
-                  </Card>
-                ))
+                    </Card>
+                  );
+                })
               )}
             </div>
           </TabsContent>
