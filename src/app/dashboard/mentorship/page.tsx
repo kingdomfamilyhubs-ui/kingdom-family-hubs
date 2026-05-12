@@ -125,7 +125,7 @@ function ArticleComments({ articleId }: { articleId: string }) {
     try {
       await addDoc(collection(firestore, "mentorship_articles", articleId, "comments"), {
         userId: user.uid,
-        userName: user.displayName || "Member",
+        userName: user.displayName || "Leader",
         text: newComment,
         createdAt: serverTimestamp()
       });

@@ -51,6 +51,12 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 const formatMsgTime = (date: any) => {
@@ -459,8 +465,8 @@ export default function BibleStudyPortal() {
                       </div>
                       
                       <div className="flex items-center gap-4 text-[8px] font-bold text-slate-400 uppercase tracking-widest">
-                        <span className="flex items-center gap-1.5"><User className="h-3 w-3 text-accent" /> {article.author}</span>
-                        <span className="flex items-center gap-1.5"><Clock className="h-3 w-3 text-accent" /> {calculateReadingTime(article.content)}</span>
+                        <span className="flex items-center gap-1.5"><User className="h-3.5 w-3.5 text-accent" /> {article.author}</span>
+                        <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-accent" /> {calculateReadingTime(article.content)}</span>
                       </div>
 
                       <p className="text-xs text-slate-500 italic line-clamp-2 mt-2">"{article.content?.substring(0, 100)}..."</p>
