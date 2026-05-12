@@ -44,11 +44,11 @@ const FOUNDERS = [
     specialty: "Apostolic Governance"
   },
   {
-    name: "Pastor Norah Tryson",
-    role: "Co-Founder & Spiritual Matriarch",
-    bio: "A pillar of faith and co-visionary of the Global Hub Network. Pastor Norah focuses on shepherding the family structure, ensuring spiritual maturity and character alignment across all tribes.",
+    name: "Prophetess Norah Tryson",
+    role: "Co-Founder & Leading Prophetess",
+    bio: "A pillar of faith and a sharp prophetic voice for the Global Hub Network. Prophetess Norah focuses on spiritual alignment, ensuring the community remains sensitive to the voice of God while shepherding family structures toward maturity.",
     photo: "https://picsum.photos/seed/norah/400/400",
-    specialty: "Pastoral Care & Character Training"
+    specialty: "Prophetic Insight & Character Training"
   }
 ];
 
@@ -285,7 +285,7 @@ export default function ChurchMandatePage() {
               <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">01</div>
               <div className="space-y-1 min-w-0 flex-1">
                 <span className="text-base font-black uppercase italic break-words">Save</span>
-                <p className="text-xs text-slate-400 font-medium break-words">Helping people find hope and purpose through faith.</p>
+                <p className="text-xs text-slate-400 font-medium break-words">Helping people find hope and purpose through faith in Christ Jesus.</p>
               </div>
             </div>
             <div className="flex gap-6 items-start">
