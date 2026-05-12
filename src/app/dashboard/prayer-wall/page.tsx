@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,14 +26,18 @@ import {
   MoreHorizontal,
   Trash2,
   Edit3,
-  Filter
+  Filter,
+  MessageCircle,
+  Send,
+  X,
+  Star
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, where } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, where, addDoc } from "firebase/firestore";
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -53,6 +57,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 const formatDate = (date: any) => {
@@ -136,6 +141,69 @@ function DailyPrayerMeeting({ tribe }: { tribe?: string }) {
   );
 }
 
+function VictoryComments({ requestId }: { requestId: string }) {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [newComment, setNewMessage] = useState("");
+  
+  const commentsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "prayer_requests", requestId, "comments"), orderBy("createdAt", "asc")),
+    [firestore, requestId]
+  );
+  const { data: comments } = useCollection(commentsQuery);
+
+  const handlePostComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newComment.trim() || !user) return;
+    try {
+      await addDoc(collection(firestore, "prayer_requests", requestId, "comments"), {
+        userId: user.uid,
+        userName: user.displayName || "Member",
+        text: newComment,
+        createdAt: serverTimestamp()
+      });
+      setNewMessage("");
+    } catch (e) {
+      toast({ variant: "destructive", title: "Failed to post comment" });
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-[400px] gap-4">
+      <ScrollArea className="flex-1 pr-4">
+        <div className="space-y-4">
+          {(!comments || comments.length === 0) ? (
+            <div className="text-center py-10 opacity-30">
+              <MessageCircle className="h-8 w-8 mx-auto mb-2" />
+              <p className="text-[10px] font-black uppercase">No reflections yet</p>
+            </div>
+          ) : comments.map((c) => (
+            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
+                <span className="text-[8px] text-slate-400">{formatDate(c.createdAt)}</span>
+              </div>
+              <p className="text-xs text-slate-600 font-medium italic">"{c.text}"</p>
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+      <form onSubmit={handlePostComment} className="relative mt-2">
+        <Input 
+          placeholder="Share your Amen or reflection..." 
+          className="h-11 rounded-xl bg-white border-slate-200 text-xs pr-12" 
+          value={newComment}
+          onChange={e => setNewMessage(e.target.value)}
+        />
+        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1 top-1 h-9 w-9 rounded-lg bg-primary">
+          <Send className="h-4 w-4" />
+        </Button>
+      </form>
+    </div>
+  );
+}
+
 export default function PrayerWall() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -146,6 +214,7 @@ export default function PrayerWall() {
   
   const [editingRequest, setEditingRequest] = useState<any>(null);
   const [requestToDelete, setRequestToDelete] = useState<string | null>(null);
+  const [selectedVictory, setSelectedVictory] = useState<any>(null);
   const [editFormData, setEditFormData] = useState({ title: "", content: "", type: "PRAYER" });
 
   const profileRef = useMemoFirebase(() => 
@@ -183,6 +252,21 @@ export default function PrayerWall() {
     }
   };
 
+  const handleCelebrate = async (req: any) => {
+    if (!user) return;
+    const hasCelebrated = (req.likes || []).includes(user.uid);
+    const requestRef = doc(firestore, "prayer_requests", req.id);
+
+    try {
+      await updateDoc(requestRef, {
+        likes: hasCelebrated ? arrayRemove(user.uid) : arrayUnion(user.uid)
+      });
+      toast({ title: hasCelebrated ? "Celebration Removed" : "Victory Celebrated!" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Update Error" });
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -196,6 +280,7 @@ export default function PrayerWall() {
       content: formData.content,
       author: authorName,
       intercessors: [],
+      likes: [],
       createdAt: serverTimestamp()
     };
 
@@ -309,18 +394,24 @@ export default function PrayerWall() {
         ) : (
           <div className="grid grid-cols-1 gap-8">
             {filteredRequests.map((req) => {
-              const hasPrayed = (req.intercessors || []).includes(user?.uid);
+              const isVictory = req.type === "VICTORY";
               const isAuthor = user?.uid === req.userId;
               
               return (
-                <Card key={req.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl flex flex-col relative group mx-2">
+                <Card key={req.id} className={cn(
+                  "rounded-[2.5rem] border-none shadow-2xl flex flex-col relative group mx-2 overflow-hidden",
+                  isVictory ? "bg-[#051a14] border-l-8 border-emerald-500" : "bg-[#0b0e14]"
+                )}>
                   <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
-                    <Shield className="h-64 w-64" />
+                    {isVictory ? <Zap className="h-64 w-64 text-emerald-500" /> : <Shield className="h-64 w-64 text-primary" />}
                   </div>
                   
                   <CardHeader className="flex flex-row items-center justify-between p-6 md:p-8 pb-4 relative z-10 gap-4">
                     <div className="flex items-center gap-3">
-                      <Badge className={req.type === "VICTORY" ? "bg-emerald-500 text-white border-none text-[8px] uppercase px-4 py-1.5 rounded-full shrink-0" : "bg-primary text-white border-none text-[8px] uppercase px-4 py-1.5 rounded-full shrink-0"}>
+                      <Badge className={cn(
+                        "border-none text-[8px] uppercase px-4 py-1.5 rounded-full shrink-0 font-black",
+                        isVictory ? "bg-emerald-500 text-white" : "bg-primary text-white"
+                      )}>
                         {req.type}
                       </Badge>
                       {(isAuthor || isAdmin) && (
@@ -338,13 +429,13 @@ export default function PrayerWall() {
                               }}
                               className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer"
                             >
-                              <Edit3 className="h-4 w-4 text-primary" /> Edit Request
+                              <Edit3 className="h-4 w-4 text-primary" /> Edit Post
                             </DropdownMenuItem>
                             <DropdownMenuItem 
                               onClick={() => setRequestToDelete(req.id)}
                               className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3"
                             >
-                              <Trash2 className="h-4 w-4" /> Delete Request
+                              <Trash2 className="h-4 w-4" /> Delete Post
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -357,7 +448,10 @@ export default function PrayerWall() {
                   </CardHeader>
 
                   <CardContent className="flex-1 space-y-6 px-6 md:px-10 relative z-10 min-w-0">
-                    <h3 className="text-xl md:text-3xl font-black italic uppercase leading-tight group-hover:text-primary transition-colors truncate max-w-full">{req.title}</h3>
+                    <h3 className={cn(
+                      "text-xl md:text-3xl font-black italic uppercase leading-tight group-hover:text-primary transition-colors truncate max-w-full",
+                      isVictory ? "text-emerald-400" : "text-white"
+                    )}>{req.title}</h3>
                     <p className="text-slate-400 font-medium leading-relaxed italic text-sm md:text-base whitespace-pre-wrap break-words">"{req.content}"</p>
                     <div className="flex items-center gap-3 pt-6 border-t border-white/5 min-w-0">
                       <Avatar className="h-10 w-10 ring-2 ring-white/5 shrink-0">
@@ -371,25 +465,56 @@ export default function PrayerWall() {
                   </CardContent>
 
                   <CardFooter className="p-6 md:p-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-6 relative z-10 bg-white/[0.02] mt-6">
-                    <div className="flex items-center gap-3 text-slate-400 font-black text-[10px] uppercase w-full sm:w-auto">
-                      <div className="flex -space-x-2 shrink-0">
-                        {[...Array(Math.min(3, req.intercessors?.length || 0))].map((_, i) => (
-                          <div key={i} className="h-6 w-6 rounded-full border-2 border-[#0b0e14] bg-primary flex items-center justify-center text-[8px]">
-                            <Users className="h-3 w-3 text-white" />
+                    {isVictory ? (
+                      <>
+                        <div className="flex items-center gap-3 text-emerald-500/60 font-black text-[10px] uppercase w-full sm:w-auto">
+                          <Star className="h-4 w-4 shrink-0 fill-emerald-500" />
+                          <span className="truncate">{req.likes?.length || 0} celebrations</span>
+                        </div>
+                        <div className="flex gap-3 w-full sm:w-auto">
+                          <Button 
+                            className={cn(
+                              "flex-1 sm:flex-none h-12 px-8 rounded-full font-black uppercase text-[10px] transition-all",
+                              (req.likes || []).includes(user?.uid) ? 'bg-emerald-500 text-white' : 'bg-white text-black'
+                            )}
+                            onClick={() => handleCelebrate(req)}
+                          >
+                            <Heart className={cn("h-4 w-4 mr-2", (req.likes || []).includes(user?.uid) && "fill-current")} />
+                            Celebrate
+                          </Button>
+                          <Button 
+                            variant="outline"
+                            className="flex-1 sm:flex-none h-12 px-8 rounded-full font-black uppercase text-[10px] bg-transparent border-white/10 text-white hover:bg-white/5"
+                            onClick={() => setSelectedVictory(req)}
+                          >
+                            <MessageCircle className="h-4 w-4 mr-2" />
+                            Reflections
+                          </Button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-3 text-slate-400 font-black text-[10px] uppercase w-full sm:w-auto">
+                          <div className="flex -space-x-2 shrink-0">
+                            {[...Array(Math.min(3, req.intercessors?.length || 0))].map((_, i) => (
+                              <div key={i} className="h-6 w-6 rounded-full border-2 border-[#0b0e14] bg-primary flex items-center justify-center text-[8px]">
+                                <Users className="h-3 w-3 text-white" />
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                      <span className="truncate">{req.intercessors?.length || 0} praying</span>
-                    </div>
-                    <Button 
-                      className={cn(
-                        "w-full sm:w-auto h-12 px-10 rounded-full font-black uppercase text-[10px] transition-all shadow-xl shrink-0",
-                        hasPrayed ? 'bg-primary text-white hover:bg-primary/90' : 'bg-white text-black hover:bg-slate-100'
-                      )}
-                      onClick={() => handlePray(req.id, req.intercessors)}
-                    >
-                      {hasPrayed ? <><CheckCircle2 className="h-4 w-4 mr-2" /> I've Prayed</> : <><Zap className="h-4 w-4 mr-2" /> I am Praying</>}
-                    </Button>
+                          <span className="truncate">{req.intercessors?.length || 0} praying</span>
+                        </div>
+                        <Button 
+                          className={cn(
+                            "w-full sm:w-auto h-12 px-10 rounded-full font-black uppercase text-[10px] transition-all shadow-xl shrink-0",
+                            (req.intercessors || []).includes(user?.uid) ? 'bg-primary text-white hover:bg-primary/90' : 'bg-white text-black hover:bg-slate-100'
+                          )}
+                          onClick={() => handlePray(req.id, req.intercessors)}
+                        >
+                          {(req.intercessors || []).includes(user?.uid) ? <><CheckCircle2 className="h-4 w-4 mr-2" /> I've Prayed</> : <><Zap className="h-4 w-4 mr-2" /> I am Praying</>}
+                        </Button>
+                      </>
+                    )}
                   </CardFooter>
                 </Card>
               );
@@ -427,15 +552,44 @@ export default function PrayerWall() {
         </DialogContent>
       </Dialog>
 
+      {/* VICTORY REFLECTION TERMINAL */}
+      <Dialog open={!!selectedVictory} onOpenChange={(v) => !v && setSelectedVictory(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-2xl h-[80vh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="p-8 bg-emerald-600 text-white shrink-0 relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-6 opacity-20"><Star className="h-32 w-32" /></div>
+            <div className="relative z-10 space-y-2">
+              <Badge className="bg-white/20 text-white border-none font-black text-[9px] uppercase tracking-widest px-3 py-1">Victory Report</Badge>
+              <DialogTitle className="text-2xl font-black uppercase italic leading-none">{selectedVictory?.title}</DialogTitle>
+              <p className="text-emerald-100 text-[9px] font-bold uppercase tracking-widest">Shared by {selectedVictory?.author}</p>
+            </div>
+          </div>
+          <ScrollArea className="flex-1 p-8">
+            <div className="space-y-8">
+              <div className="prose prose-slate max-w-none">
+                <p className="text-slate-600 font-medium italic leading-relaxed border-l-4 border-emerald-500/20 pl-6 text-sm">
+                  "{selectedVictory?.content}"
+                </p>
+              </div>
+              <div className="pt-8 border-t border-slate-100">
+                <h4 className="text-sm font-black uppercase italic text-slate-900 mb-6 flex items-center gap-2">
+                  <MessageCircle className="h-4 w-4 text-emerald-500" /> Member Reflections
+                </h4>
+                <VictoryComments requestId={selectedVictory?.id} />
+              </div>
+            </div>
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
       <AlertDialog open={!!requestToDelete} onOpenChange={(v) => !v && setRequestToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
           <AlertDialogHeader>
             <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
               <Trash2 className="h-8 w-8 text-red-500" />
             </div>
-            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Delete Request?</AlertDialogTitle>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Delete Post?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-center pt-4">
-              "This action will permanently remove this prayer request from the wall. This cannot be undone."
+              "This action will permanently remove this prayer request or victory from the wall."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex gap-4">
