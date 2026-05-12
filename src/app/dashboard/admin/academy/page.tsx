@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -12,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion, UserCheck, ImageIcon, Camera, Upload, Check, XCircle, Banknote } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { sendNotification } from "@/lib/notifications";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -263,6 +263,18 @@ export default function AdminAcademyManager() {
 
       await setDoc(doc(firestore, "courses", courseId), courseData, { merge: true });
       
+      // Notify All Users (Small loop for prototype scale)
+      if (!selectedCourse) {
+        const profilesSnap = await getDocs(collection(firestore, "profiles"));
+        profilesSnap.forEach(profileDoc => {
+          sendNotification(firestore, profileDoc.id, {
+            title: "New Module Deployed",
+            message: `The Academy has established a new protocol: ${newCourse.title}. Start your alignment now.`,
+            type: "ANNOUNCEMENT"
+          });
+        });
+      }
+
       setIsAddingCourse(false);
       setIsEditingCourse(false);
       setSelectedCourse(null);
@@ -387,7 +399,7 @@ export default function AdminAcademyManager() {
   const handleAddQuizQuestion = () => {
     setLessonForm({
       ...lessonForm,
-      quizQuestions: [...lessonForm.quizQuestions, { type: "MULTIPLE_CHOICE", question: "", options: ["", "", "", ""], correctAnswer: 0 }]
+      quizQuestions: [...lessonForm.quizQuestions, { type: "MULTIPLE_CHOICE", question: "", options: ["", ""] , correctAnswer: 0 }]
     });
   };
 
@@ -440,6 +452,13 @@ export default function AdminAcademyManager() {
         status: "VERIFIED",
         updatedAt: serverTimestamp(),
         verifiedBy: user.uid
+      });
+
+      // Notify Student
+      sendNotification(firestore, sub.userId, {
+        title: "Grading Complete",
+        message: `Your assessment for ${sub.lessonTitle} has been verified. Final Score: ${finalScore}/${sub.total}.`,
+        type: "SUCCESS"
       });
 
       toast({ title: "Mastery Verified", description: `Final Score: ${finalScore}/${sub.total}` });

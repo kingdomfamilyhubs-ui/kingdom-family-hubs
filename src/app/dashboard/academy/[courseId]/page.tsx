@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
+import { sendNotification } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -148,6 +149,13 @@ export default function CourseOverview() {
         lastCompletionDate: "",
         enrolledAt: serverTimestamp(),
         updatedAt: serverTimestamp()
+      });
+
+      // Notify User
+      sendNotification(firestore, user.uid, {
+        title: "Course Alignment Verified",
+        message: `You have successfully enrolled in: ${course.title}. Protocol established.`,
+        type: "SUCCESS"
       });
       
       toast({ title: "Enrollment Verified", description: "You are now strategically aligned with this protocol." });

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -32,6 +31,7 @@ import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, serverTimestamp, doc, addDoc, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
+import { sendNotification } from "@/lib/notifications";
 import {
   Dialog,
   DialogContent,
@@ -122,6 +122,17 @@ export default function GivingPage() {
   const memberId = `KH-${user?.uid?.substring(0, 8).toUpperCase() || 'REF'}`;
 
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  const handlePaymentSuccess = (amount: string, method: string) => {
+    setIsContributing(false);
+    if (user) {
+      sendNotification(firestore, user.uid, {
+        title: "Stewardship Logged",
+        message: `Your contribution of ZMW ${amount} via ${method} has been received and verified.`,
+        type: "SUCCESS"
+      });
+    }
+  };
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20 px-1">
@@ -482,7 +493,7 @@ export default function GivingPage() {
             <PaymentForm 
               defaultType={contributionType} 
               metadata={{ frequency: partnershipFrequency, source: activeTab.toUpperCase() }}
-              onSuccess={() => setIsContributing(false)} 
+              onSuccess={handlePaymentSuccess} 
             />
           </div>
         </DialogContent>

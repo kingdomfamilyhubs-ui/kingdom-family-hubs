@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -39,6 +38,7 @@ import { Label } from "@/components/ui/label";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, where, addDoc } from "firebase/firestore";
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { sendNotification } from "@/lib/notifications";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -141,7 +141,7 @@ function DailyPrayerMeeting({ tribe }: { tribe?: string }) {
   );
 }
 
-function VictoryComments({ requestId }: { requestId?: string }) {
+function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: string, authorId?: string, victoryTitle?: string }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -164,6 +164,16 @@ function VictoryComments({ requestId }: { requestId?: string }) {
         text: newComment,
         createdAt: serverTimestamp()
       });
+
+      // Notify Author
+      if (authorId && authorId !== user.uid) {
+        sendNotification(firestore, authorId, {
+          title: "New Reflection",
+          message: `${user.displayName || 'A member'} reflected on your victory: ${victoryTitle}`,
+          type: "MESSAGE"
+        });
+      }
+
       setNewMessage("");
     } catch (e) {
       toast({ variant: "destructive", title: "Failed to post comment" });
@@ -235,7 +245,7 @@ export default function PrayerWall() {
     return req.type === filter;
   });
 
-  const handlePray = async (requestId: string, currentIntercessors: string[]) => {
+  const handlePray = async (requestId: string, currentIntercessors: string[], reqUserId: string, reqTitle: string) => {
     if (!user) return;
     const hasPrayed = (currentIntercessors || []).includes(user.uid);
     const requestRef = doc(firestore, "prayer_requests", requestId);
@@ -244,6 +254,15 @@ export default function PrayerWall() {
       await updateDoc(requestRef, {
         intercessors: hasPrayed ? arrayRemove(user.uid) : arrayUnion(user.uid)
       });
+      
+      if (!hasPrayed && reqUserId !== user.uid) {
+        sendNotification(firestore, reqUserId, {
+          title: "Intercession Active",
+          message: `${user.displayName || 'A member'} is praying for your request: ${reqTitle}`,
+          type: "SUCCESS"
+        });
+      }
+
       toast({ 
         title: hasPrayed ? "Prayer Removed" : "Prayer Active", 
         description: hasPrayed ? "You are no longer marked as praying for this." : "You have joined in prayer for this request." 
@@ -262,6 +281,15 @@ export default function PrayerWall() {
       await updateDoc(requestRef, {
         likes: hasCelebrated ? arrayRemove(user.uid) : arrayUnion(user.uid)
       });
+
+      if (!hasCelebrated && req.userId !== user.uid) {
+        sendNotification(firestore, req.userId, {
+          title: "Victory Celebrated",
+          message: `${user.displayName || 'A member'} celebrated your victory: ${req.title}`,
+          type: "SUCCESS"
+        });
+      }
+
       toast({ title: hasCelebrated ? "Celebration Removed" : "Victory Celebrated!" });
     } catch (e) {
       toast({ variant: "destructive", title: "Update Error" });
@@ -510,7 +538,7 @@ export default function PrayerWall() {
                             "w-full sm:w-auto h-12 px-10 rounded-full font-black uppercase text-[10px] transition-all shadow-xl shrink-0",
                             (req.intercessors || []).includes(user?.uid) ? 'bg-primary text-white hover:bg-primary/90' : 'bg-white text-black hover:bg-slate-100'
                           )}
-                          onClick={() => handlePray(req.id, req.intercessors)}
+                          onClick={() => handlePray(req.id, req.intercessors, req.userId, req.title)}
                         >
                           {(req.intercessors || []).includes(user?.uid) ? <><CheckCircle2 className="h-4 w-4 mr-2" /> I've Prayed</> : <><Zap className="h-4 w-4 mr-2" /> I am Praying</>}
                         </Button>
@@ -575,7 +603,11 @@ export default function PrayerWall() {
                 <h4 className="text-sm font-black uppercase italic text-slate-900 mb-6 flex items-center gap-2">
                   <MessageCircle className="h-4 w-4 text-emerald-500" /> Member Reflections
                 </h4>
-                <VictoryComments requestId={selectedVictory?.id} />
+                <VictoryComments 
+                  requestId={selectedVictory?.id} 
+                  authorId={selectedVictory?.userId}
+                  victoryTitle={selectedVictory?.title}
+                />
               </div>
             </div>
           </ScrollArea>

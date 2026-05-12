@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -31,6 +30,7 @@ import {
   serverTimestamp, 
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+import { sendNotification } from "@/lib/notifications";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -115,6 +115,14 @@ export default function CommunityFeed() {
     };
 
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
+    
+    // Notify User
+    sendNotification(firestore, user.uid, {
+      title: "Post Dispatched",
+      message: "Your update has been shared with the community.",
+      type: "SUCCESS"
+    });
+
     setNewPostContent("");
     setIsSubmitting(false);
     toast({ title: "Post Shared" });

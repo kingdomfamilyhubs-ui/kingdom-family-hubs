@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -42,6 +41,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+import { sendNotification } from "@/lib/notifications";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { 
@@ -87,7 +87,7 @@ function getCategoryPhoto(category: string, id: string) {
   return `https://picsum.photos/seed/${id}/800/400`;
 }
 
-function ArticleComments({ studyId, articleId }: { studyId: string, articleId?: string }) {
+function ArticleComments({ studyId, articleId, authorId, articleTitle }: { studyId: string, articleId?: string, authorId?: string, articleTitle?: string }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -110,6 +110,16 @@ function ArticleComments({ studyId, articleId }: { studyId: string, articleId?: 
         text: newComment,
         createdAt: serverTimestamp()
       });
+
+      // Notify Author
+      if (authorId && authorId !== user.uid) {
+        sendNotification(firestore, authorId, {
+          title: "New Reflection",
+          message: `${user.displayName || 'A member'} reflected on your article: ${articleTitle}`,
+          type: "MESSAGE"
+        });
+      }
+
       setNewMessage("");
     } catch (e) {
       toast({ variant: "destructive", title: "Failed to post comment" });
@@ -239,6 +249,7 @@ export default function BibleStudyPortal() {
         await addDoc(collection(firestore, "bible_studies", studyId as string, "articles"), {
           ...articleForm,
           author: profile?.fullName || "Leader",
+          authorId: user?.uid,
           likes: [],
           createdAt: serverTimestamp()
         });
@@ -266,6 +277,14 @@ export default function BibleStudyPortal() {
       await updateDoc(articleRef, {
         likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
       });
+
+      if (!isLiked && article.authorId && article.authorId !== user.uid) {
+        sendNotification(firestore, article.authorId, {
+          title: "Article Liked",
+          message: `${user.displayName || 'A member'} liked your article: ${article.title}`,
+          type: "SUCCESS"
+        });
+      }
     } catch (e) {
       toast({ variant: "destructive", title: "Like failed" });
     }
@@ -624,6 +643,14 @@ export default function BibleStudyPortal() {
                             const ans = input?.value;
                             if (!ans) return;
                             await updateDoc(doc(firestore, "bible_studies", studyId as string, "qa", item.id), { answer: ans, status: "ANSWERED" });
+                            
+                            // Notify User
+                            sendNotification(firestore, item.userId, {
+                              title: "Question Answered",
+                              message: `A leader has answered your question in the ${study?.title} portal.`,
+                              type: "SUCCESS"
+                            });
+
                             toast({ title: "Answer Posted" });
                           }}>Submit Answer</Button>
                         </div>
@@ -674,7 +701,12 @@ export default function BibleStudyPortal() {
                 <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
                   <MessageCircle className="h-6 w-6 text-accent" /> Member Reflections
                 </h4>
-                <ArticleComments studyId={studyId as string} articleId={selectedArticle?.id} />
+                <ArticleComments 
+                  studyId={studyId as string} 
+                  articleId={selectedArticle?.id} 
+                  authorId={selectedArticle?.authorId}
+                  articleTitle={selectedArticle?.title}
+                />
               </div>
             </div>
           </ScrollArea>
