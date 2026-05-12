@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -5,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, UserCheck, PlayCircle, Lock } from "lucide-react";
+import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, UserCheck, PlayCircle, Lock, Calendar } from "lucide-react";
 import { useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, orderBy, where } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -92,14 +93,25 @@ export default function AcademyBrowser() {
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20">
       <header className="flex flex-col gap-6 px-1">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[10px]">
-            <GraduationCap className="h-4 w-4" />
-            Bible Institute
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[10px]">
+              <GraduationCap className="h-4 w-4" />
+              Bible Institute
+            </div>
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Module Grid</h2>
+            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">Equipping members for territorial governance and spiritual transformation.</p>
           </div>
-          <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Module Grid</h2>
-          <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">Equipping members for territorial governance and spiritual transformation.</p>
+          
+          <Button 
+            onClick={() => router.push('/dashboard/academy/reading-plan')}
+            className="h-12 px-8 bg-[#0b0e14] text-white font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-black transition-all shrink-0"
+          >
+            <Calendar className="h-4 w-4 mr-2 text-primary" />
+            Bible Reading Plan
+          </Button>
         </div>
+        
         <div className="relative group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-accent transition-colors" />
           <Input 
