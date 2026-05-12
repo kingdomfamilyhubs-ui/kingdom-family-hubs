@@ -156,7 +156,7 @@ export function PaymentForm({ defaultType, onSuccess, metadata = {} }: PaymentFo
           ) : (
             <Zap className="h-5 w-5 text-primary mr-2" />
           )}
-          Authorize {defaultType} Dispatch
+          Authorize {defaultType.replace('_', ' ')} Dispatch
         </Button>
         <p className="text-[8px] text-center text-slate-500 uppercase tracking-widest mt-4 flex items-center justify-center gap-2">
           <ShieldCheck className="h-3 w-3 text-emerald-500" />

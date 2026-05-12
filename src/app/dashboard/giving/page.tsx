@@ -13,17 +13,21 @@ import {
   TrendingUp, 
   Loader2,
   CheckCircle2,
-  FileText,
-  Wifi,
   Zap,
   ChevronRight,
   Crown,
+  Star,
+  ShieldCheck,
+  Award,
   Calendar,
-  Star
+  Heart,
+  Globe,
+  Flame,
+  Rocket
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, where, serverTimestamp, doc, addDoc } from "firebase/firestore";
+import { collection, query, where, serverTimestamp, doc, addDoc, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -34,7 +38,7 @@ import {
   DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PaymentForm } from "@/components/payments/PaymentForm";
 import { cn } from "@/lib/utils";
 
@@ -54,12 +58,29 @@ const formatDate = (date: any) => {
   }
 };
 
+const PARTNERSHIP_TIERS = [
+  { id: "GOLD", label: "Gold", amount: 5000, color: "text-amber-500", bg: "bg-amber-500/10", border: "border-amber-500/20", icon: Crown },
+  { id: "PLATINUM", label: "Platinum", amount: 3000, suffix: "+", color: "text-slate-300", bg: "bg-slate-300/10", border: "border-slate-300/20", icon: Award },
+  { id: "SILVER", label: "Silver", amount: 2000, suffix: "+", color: "text-slate-400", bg: "bg-slate-400/10", border: "border-slate-400/20", icon: ShieldCheck },
+  { id: "BRONZE", label: "Bronze", amount: 500, suffix: "+", color: "text-orange-400", bg: "bg-orange-400/10", border: "border-orange-400/20", icon: Heart }
+];
+
+const PARTNERSHIP_BENEFITS = [
+  { title: "Strategic Briefings", desc: "Access to exclusive monthly leadership updates from High Command.", icon: Zap },
+  { title: "Priority Enrollment", desc: "First-tier access to Academy modules and specialized training.", icon: Rocket },
+  { title: "Wall of Honor", desc: "Permanent digital recognition in the Global Network Hall of Fame.", icon: Star },
+  { title: "Global Events", desc: "VIP seating and priority registration for all Global Conferences.", icon: Globe },
+  { title: "Spiritual Impartation", desc: "Priority coordinate for direct prophecy and alignment sessions.", icon: Flame }
+];
+
 export default function GivingPage() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState("stewardship");
   const [isContributing, setIsContributing] = useState(false);
-  const [contributionType, setContributionType] = useState<"TITHE" | "SEED" | "OFFERING" | "MEMBERSHIP">("TITHE");
+  const [contributionType, setContributionType] = useState<string>("TITHE");
+  const [partnershipFrequency, setPartnershipFrequency] = useState<string>("MONTHLY");
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -75,29 +96,19 @@ export default function GivingPage() {
   const txQuery = useMemoFirebase(() => 
     user ? query(
       collection(firestore, "transactions"),
-      where("userId", "==", user.uid)
+      where("userId", "==", user.uid),
+      orderBy("createdAt", "desc")
     ) : null,
     [firestore, user]
   );
   const { data: rawTransactions, isLoading } = useCollection(txQuery);
 
-  const transactions = (rawTransactions || []).sort((a, b) => {
-    const getTime = (obj: any) => {
-      if (!obj) return 0;
-      if (obj.toMillis) return obj.toMillis();
-      if (obj.seconds) return obj.seconds * 1000;
-      const d = new Date(obj);
-      return isNaN(d.getTime()) ? 0 : d.getTime();
-    };
-    return getTime(b.createdAt) - getTime(a.createdAt);
-  });
-
   const checkMonthlyStatus = () => {
-    if (!now || !transactions) return false;
+    if (!now || !rawTransactions) return false;
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
     
-    return transactions.some(tx => {
+    return rawTransactions.some(tx => {
       const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : (tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt));
       return tx.type === "MEMBERSHIP" && d.getMonth() === currentMonth && d.getFullYear() === currentYear;
     });
@@ -111,194 +122,337 @@ export default function GivingPage() {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   return (
-    <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-10 animate-fade-in pb-20 px-1">
+    <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20 px-1">
       <header className="space-y-3 px-1">
         <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
           <Wallet className="h-3.5 w-3.5" />
           Finances
         </div>
-        <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-primary">Giving & Finance</h2>
-        <p className="text-muted-foreground text-xs font-medium max-w-2xl leading-relaxed">Securely manage your tithes, offerings, and membership commitments.</p>
+        <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-primary">Stewardship</h2>
+        <p className="text-muted-foreground text-xs font-medium max-w-2xl leading-relaxed">Securely manage your contributions and institutional partnerships.</p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-1">
-        <div className="lg:col-span-5 space-y-6">
-          <Card className="relative border-none bg-gradient-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#000] text-white overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[320px] flex flex-col justify-between p-8 border-2 border-accent/20 group">
-            <div className="absolute inset-0 bg-gold-gradient opacity-[0.03] pointer-events-none" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:scale-105 transition-transform duration-1000">
-              <Crown className="h-64 w-64 text-accent" />
-            </div>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-12">
+        <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-14 w-full md:w-fit flex mb-8">
+          <TabsTrigger value="stewardship" className="flex-1 md:w-48 rounded-xl font-black uppercase italic text-[10px]">Stewardship</TabsTrigger>
+          <TabsTrigger value="partnership" className="flex-1 md:w-48 rounded-xl font-black uppercase italic text-[10px]">Partnership</TabsTrigger>
+        </TabsList>
 
-            <div className="flex justify-between items-start relative z-10">
-              <div className="space-y-3">
-                <div className="w-10 h-7 bg-gold-gradient rounded-md shadow-inner ring-1 ring-white/20" />
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[6px] font-black text-accent uppercase tracking-[0.3em]">Membership Status</span>
-                  <div className="flex items-center gap-1.5">
-                    <div className={cn("h-1.5 w-1.5 rounded-full", isMembershipActive ? "bg-emerald-500 animate-pulse" : "bg-red-500")} />
-                    <span className="text-[8px] font-bold uppercase">{isMembershipActive ? "ACTIVE" : "PENDING"}</span>
-                  </div>
+        <TabsContent value="stewardship" className="animate-fade-in space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-1">
+            <div className="lg:col-span-5 space-y-8">
+              <Card className="relative border-none bg-gradient-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#000] text-white overflow-hidden rounded-[3rem] shadow-2xl min-h-[350px] flex flex-col justify-between p-10 border-2 border-accent/20 group">
+                <div className="absolute inset-0 bg-gold-gradient opacity-[0.03] pointer-events-none" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+                  <Crown className="h-64 w-64 text-accent" />
                 </div>
-              </div>
-              <div className="text-right">
-                <div className="flex items-center gap-2 justify-end">
-                  <span className="text-[10px] font-black italic text-accent uppercase tracking-tighter">Gold Member</span>
-                  <Star className="h-3 w-3 text-accent fill-accent" />
-                </div>
-                <p className="text-[6px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1">Growing In Faith Global Church</p>
-              </div>
-            </div>
 
-            <div className="relative z-10 py-4">
-              <p className="text-xl md:text-2xl font-mono tracking-[0.25em] text-accent/90 drop-shadow-lg uppercase">
-                {memberId.match(/.{1,4}/g)?.join(' ') || memberId}
-              </p>
-            </div>
-
-            <div className="flex justify-between items-end relative z-10">
-              <div className="space-y-1 min-w-0 flex-1 pr-4">
-                <span className="text-[6px] text-slate-500 font-black uppercase tracking-widest block">Church Member</span>
-                <p className="text-base md:text-lg font-black uppercase italic text-white truncate">{displayName}</p>
-              </div>
-              
-              <div className="relative shrink-0">
-                <Avatar className="h-16 w-16 rounded-2xl border-2 border-accent/20 shadow-2xl relative z-10 ring-4 ring-[#1a202c]">
-                  <AvatarImage src={profilePhoto} className="object-cover" />
-                  <AvatarFallback className="bg-accent text-primary text-xl font-black">{displayName[0]}</AvatarFallback>
-                </Avatar>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 border border-slate-100">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black uppercase text-[9px] tracking-widest text-slate-400">Monthly Giving Log</h3>
-              <Badge variant="outline" className="text-[7px] font-black border-slate-100 text-accent">{now?.getFullYear()}</Badge>
-            </div>
-            
-            <div className="grid grid-cols-4 gap-2">
-              {months.map((month, idx) => {
-                const currentMonthIdx = now?.getMonth() || 0;
-                const isCurrent = idx === currentMonthIdx;
-                const isPaid = (rawTransactions || []).some(tx => {
-                  const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : new Date(tx.createdAt);
-                  return tx.type === "MEMBERSHIP" && d.getMonth() === idx && d.getFullYear() === (now?.getFullYear() || 2026);
-                });
-
-                return (
-                  <div 
-                    key={month} 
-                    className={cn(
-                      "flex flex-col items-center justify-center py-2 rounded-xl border transition-all",
-                      isPaid ? "bg-accent/10 border-accent/30 text-accent" : 
-                      isCurrent ? "bg-primary/5 border-primary/20 text-primary" :
-                      "bg-slate-50 border-slate-100 text-slate-300"
-                    )}
-                  >
-                    <span className="text-[8px] font-black uppercase">{month}</span>
-                    {isPaid ? <CheckCircle2 className="h-3 w-3 mt-1" /> : <div className="h-3 w-3 mt-1 rounded-full border border-current opacity-20" />}
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="pt-4 border-t border-slate-50">
-              {!isMembershipActive ? (
-                <Button 
-                  onClick={() => { setContributionType("MEMBERSHIP"); setIsContributing(true); }}
-                  className="w-full h-11 bg-primary text-white rounded-xl font-black uppercase tracking-widest text-[9px] shadow-xl hover:bg-accent hover:text-white transition-all"
-                >
-                  <Zap className="h-4 w-4 mr-2" /> Pay {months[now?.getMonth() || 0]} Membership
-                </Button>
-              ) : (
-                <div className="w-full h-11 bg-emerald-50 rounded-xl flex items-center justify-center gap-2 border border-emerald-100">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                  <span className="text-[9px] font-black uppercase text-emerald-600 tracking-widest">Completed</span>
-                </div>
-              )}
-            </div>
-          </Card>
-        </div>
-
-        <div className="lg:col-span-7 space-y-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Dialog open={isContributing} onOpenChange={setIsContributing}>
-              <DialogTrigger asChild>
-                <Card 
-                  className="rounded-[2.5rem] border-none bg-primary text-white p-8 group hover:scale-[1.02] transition-all cursor-pointer shadow-xl relative overflow-hidden border-l-4 border-accent"
-                  onClick={() => setContributionType("TITHE")}
-                >
-                  <div className="absolute top-0 right-0 p-4 opacity-10"><Shield className="h-16 w-16 text-accent" /></div>
-                  <CardHeader className="p-0 mb-4">
-                    <Badge className="bg-accent text-white border-none text-[7px] font-black mb-3 uppercase tracking-widest px-2 py-0.5 w-fit">Mandatory</Badge>
-                    <CardTitle className="text-2xl font-black uppercase italic leading-none">Give Tithe</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-0">
-                    <p className="text-white/60 text-[11px] font-medium italic mb-6">"Honor the Lord with your firstfruits."</p>
-                    <Button className="w-full h-11 bg-accent text-white font-black uppercase tracking-widest text-[9px] rounded-xl border-none">Give Now</Button>
-                  </CardContent>
-                </Card>
-              </DialogTrigger>
-              <Card 
-                className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 group hover:scale-[1.02] transition-all cursor-pointer shadow-xl relative overflow-hidden border border-white/5"
-                onClick={() => { setContributionType("SEED"); setIsContributing(true); }}
-              >
-                <div className="absolute top-0 right-0 p-4 opacity-10"><TrendingUp className="h-16 w-16 text-accent" /></div>
-                <CardHeader className="p-0 mb-4">
-                  <Badge className="bg-white/10 text-accent border-none text-[7px] font-black mb-3 uppercase tracking-widest px-2 py-0.5 w-fit">Strategic</Badge>
-                  <CardTitle className="text-2xl font-black uppercase italic leading-none">Seed Sowing</CardTitle>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <p className="text-slate-500 text-[11px] font-medium italic mb-6">Support church projects through special seeds.</p>
-                  <Button className="w-full h-11 bg-white text-black font-black uppercase tracking-widest text-[9px] rounded-xl">Sow Now</Button>
-                </CardContent>
-              </Card>
-              
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg shadow-2xl">
-                <DialogHeader>
-                  <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px] mb-2"><Zap className="h-3.5 w-3.5" /> Payment Portal</div>
-                  <DialogTitle className="text-2xl font-black uppercase italic">{contributionType} Donation</DialogTitle>
-                </DialogHeader>
-                <PaymentForm defaultType={contributionType} onSuccess={() => setIsContributing(false)} />
-              </DialogContent>
-            </Dialog>
-          </div>
-
-          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden min-h-[350px] border border-slate-100">
-            <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
-              <h3 className="text-xl font-black uppercase italic text-primary">Giving History</h3>
-              <History className="h-5 w-5 text-slate-200" />
-            </CardHeader>
-            <CardContent className="p-6 space-y-4">
-              {isLoading ? (
-                <div className="flex flex-col items-center justify-center py-20 opacity-30"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
-              ) : (!transactions || transactions.length === 0) ? (
-                <div className="text-center py-20 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-100">
-                  <h3 className="text-xs font-black uppercase italic text-slate-300">No records found</h3>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {transactions.slice(0, 5).map((tx) => (
-                    <div key={tx.id} className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-accent/20 transition-all gap-4">
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="bg-white p-2 rounded-xl shadow-sm shrink-0"><Banknote className="h-4 w-4 text-accent" /></div>
-                        <div className="min-w-0">
-                          <p className="font-black uppercase italic text-slate-900 text-xs truncate">{tx.type}</p>
-                          <p className="text-[7px] font-bold text-slate-400 mt-1 uppercase tracking-widest truncate">{formatDate(tx.createdAt)} • {tx.method}</p>
-                        </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <p className="font-black text-primary text-sm">K{Number(tx.amount).toLocaleString()}</p>
-                        <Badge variant="ghost" className="text-[6px] text-emerald-500 font-black uppercase p-0 mt-0.5 flex items-center justify-end gap-1"><CheckCircle2 className="h-2 w-2" /> Completed</Badge>
+                <div className="flex justify-between items-start relative z-10">
+                  <div className="space-y-4">
+                    <div className="w-12 h-8 bg-gold-gradient rounded-md shadow-inner ring-1 ring-white/20" />
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[7px] font-black text-accent uppercase tracking-[0.4em]">Membership Status</span>
+                      <div className="flex items-center gap-2">
+                        <div className={cn("h-2 w-2 rounded-full", isMembershipActive ? "bg-emerald-500 animate-pulse" : "bg-red-500")} />
+                        <span className="text-[10px] font-bold uppercase">{isMembershipActive ? "ACTIVE" : "PENDING"}</span>
                       </div>
                     </div>
-                  ))}
+                  </div>
+                  <div className="text-right">
+                    <div className="flex items-center gap-2 justify-end">
+                      <span className="text-xs font-black italic text-accent uppercase tracking-tighter">Gold Member</span>
+                      <Star className="h-4 w-4 text-accent fill-accent" />
+                    </div>
+                    <p className="text-[7px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1">Growing In Faith Global Church</p>
+                  </div>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+
+                <div className="relative z-10 py-6">
+                  <p className="text-2xl md:text-3xl font-mono tracking-[0.3em] text-accent/90 drop-shadow-lg uppercase">
+                    {memberId.match(/.{1,4}/g)?.join(' ') || memberId}
+                  </p>
+                </div>
+
+                <div className="flex justify-between items-end relative z-10">
+                  <div className="space-y-1 min-w-0 flex-1 pr-4">
+                    <span className="text-[7px] text-slate-500 font-black uppercase tracking-widest block">Institutional Personnel</span>
+                    <p className="text-xl md:text-2xl font-black uppercase italic text-white truncate">{displayName}</p>
+                  </div>
+                  
+                  <div className="relative shrink-0">
+                    <Avatar className="h-20 w-20 rounded-3xl border-2 border-accent/20 shadow-2xl relative z-10 ring-4 ring-[#1a202c]">
+                      <AvatarImage src={profilePhoto} className="object-cover" />
+                      <AvatarFallback className="bg-accent text-primary text-2xl font-black">{displayName[0]}</AvatarFallback>
+                    </Avatar>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 border border-slate-100">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-black uppercase text-[10px] tracking-widest text-slate-400">Monthly Fulfillment</h3>
+                  <Badge variant="outline" className="text-[8px] font-black border-slate-100 text-accent">{now?.getFullYear()}</Badge>
+                </div>
+                
+                <div className="grid grid-cols-4 gap-3">
+                  {months.map((month, idx) => {
+                    const currentMonthIdx = now?.getMonth() || 0;
+                    const isCurrent = idx === currentMonthIdx;
+                    const isPaid = (rawTransactions || []).some(tx => {
+                      const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : new Date(tx.createdAt);
+                      return tx.type === "MEMBERSHIP" && d.getMonth() === idx && d.getFullYear() === (now?.getFullYear() || 2026);
+                    });
+
+                    return (
+                      <div 
+                        key={month} 
+                        className={cn(
+                          "flex flex-col items-center justify-center py-3 rounded-xl border transition-all",
+                          isPaid ? "bg-accent/10 border-accent/30 text-accent" : 
+                          isCurrent ? "bg-primary/5 border-primary/20 text-primary" :
+                          "bg-slate-50 border-slate-100 text-slate-300"
+                        )}
+                      >
+                        <span className="text-[9px] font-black uppercase">{month}</span>
+                        {isPaid ? <CheckCircle2 className="h-3.5 w-3.5 mt-1.5" /> : <div className="h-3.5 w-3.5 mt-1.5 rounded-full border border-current opacity-20" />}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="pt-4 border-t border-slate-50">
+                  {!isMembershipActive ? (
+                    <Button 
+                      onClick={() => { setContributionType("MEMBERSHIP"); setIsContributing(true); }}
+                      className="w-full h-12 bg-primary text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl hover:bg-accent hover:text-white transition-all"
+                    >
+                      <Zap className="h-4 w-4 mr-2" /> Pay {months[now?.getMonth() || 0]} Membership
+                    </Button>
+                  ) : (
+                    <div className="w-full h-12 bg-emerald-50 rounded-2xl flex items-center justify-center gap-3 border border-emerald-100">
+                      <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                      <span className="text-[10px] font-black uppercase text-emerald-600 tracking-widest">Active Alignment</span>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            </div>
+
+            <div className="lg:col-span-7 space-y-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <Card 
+                  className="rounded-[3rem] border-none bg-primary text-white p-10 group hover:scale-[1.02] transition-all cursor-pointer shadow-xl relative overflow-hidden border-l-8 border-accent"
+                  onClick={() => { setContributionType("TITHE"); setIsContributing(true); }}
+                >
+                  <div className="absolute top-0 right-0 p-6 opacity-10"><Shield className="h-20 w-20 text-accent" /></div>
+                  <CardHeader className="p-0 mb-6">
+                    <Badge className="bg-accent text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Mandatory</Badge>
+                    <CardTitle className="text-3xl font-black uppercase italic leading-none">Give Tithe</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <p className="text-white/60 text-xs font-medium italic mb-8">"Honor the Lord with your firstfruits and the grid will be secured."</p>
+                    <Button className="w-full h-12 bg-accent text-white font-black uppercase tracking-widest text-[10px] rounded-2xl border-none">Give Now</Button>
+                  </CardContent>
+                </Card>
+                
+                <Card 
+                  className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 group hover:scale-[1.02] transition-all cursor-pointer shadow-xl relative overflow-hidden border border-white/5"
+                  onClick={() => { setContributionType("SEED"); setIsContributing(true); }}
+                >
+                  <div className="absolute top-0 right-0 p-6 opacity-10"><TrendingUp className="h-20 w-20 text-accent" /></div>
+                  <CardHeader className="p-0 mb-6">
+                    <Badge className="bg-white/10 text-accent border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Strategic</Badge>
+                    <CardTitle className="text-3xl font-black uppercase italic leading-none">Seed Sowing</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <p className="text-slate-500 text-xs font-medium italic mb-8">Establish prophetic coordinates for church expansion projects.</p>
+                    <Button className="w-full h-12 bg-white text-black font-black uppercase tracking-widest text-[10px] rounded-2xl">Sow Now</Button>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <Card className="rounded-[3rem] border-none bg-white shadow-xl overflow-hidden min-h-[400px] border border-slate-100">
+                <CardHeader className="p-10 border-b border-slate-50 flex flex-row items-center justify-between">
+                  <h3 className="text-2xl font-black uppercase italic text-primary">Stewardship Archive</h3>
+                  <History className="h-6 w-6 text-slate-200" />
+                </CardHeader>
+                <CardContent className="p-8 space-y-6">
+                  {isLoading ? (
+                    <div className="flex flex-col items-center justify-center py-24 opacity-30"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
+                  ) : (!rawTransactions || rawTransactions.length === 0) ? (
+                    <div className="text-center py-24 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100">
+                      <h3 className="text-sm font-black uppercase italic text-slate-300">Archive Empty</h3>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {rawTransactions.slice(0, 5).map((tx) => (
+                        <div key={tx.id} className="flex items-center justify-between p-5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-accent/30 transition-all gap-6 group">
+                          <div className="flex items-center gap-5 min-w-0 flex-1">
+                            <div className="bg-white p-3 rounded-2xl shadow-sm shrink-0 group-hover:bg-accent group-hover:text-white transition-colors"><Banknote className="h-6 w-6" /></div>
+                            <div className="min-w-0">
+                              <p className="font-black uppercase italic text-slate-900 text-sm truncate">{tx.type}</p>
+                              <p className="text-[9px] font-bold text-slate-400 mt-1 uppercase tracking-widest truncate">{formatDate(tx.createdAt)} • {tx.method}</p>
+                            </div>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <p className="font-black text-primary text-base">K{Number(tx.amount).toLocaleString()}</p>
+                            <Badge variant="ghost" className="text-[7px] text-emerald-500 font-black uppercase p-0 mt-1 flex items-center justify-end gap-1"><CheckCircle2 className="h-2.5 w-2.5" /> VERIFIED</Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="partnership" className="animate-fade-in space-y-12">
+          <div className="max-w-6xl mx-auto space-y-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+              <div className="lg:col-span-5 flex justify-center">
+                <Card className="w-full max-w-[400px] aspect-[1/1.5] bg-white rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.25)] relative overflow-hidden border-[12px] border-[#2a2a2a] group">
+                  {/* GOLD GRADIENT SHAPES - MIRRORING IMAGE AESTHETIC */}
+                  <div className="absolute -left-[20%] -top-[10%] w-[80%] h-[50%] bg-gold-gradient rotate-[15deg] opacity-90 blur-[1px]" 
+                       style={{ clipPath: 'ellipse(50% 80% at 20% 50%)' }} />
+                  <div className="absolute -left-[18%] -top-[8%] w-[75%] h-[48%] bg-white rotate-[15deg]" 
+                       style={{ clipPath: 'ellipse(50% 80% at 20% 50%)' }} />
+                  
+                  <div className="absolute -right-[10%] bottom-0 w-[40%] h-[40%] bg-gold-gradient opacity-80" 
+                       style={{ clipPath: 'polygon(100% 0, 0 100%, 100% 100%)' }} />
+                  <div className="absolute -right-[8%] bottom-0 w-[38%] h-[38%] bg-white" 
+                       style={{ clipPath: 'polygon(100% 0, 0 100%, 100% 100%)' }} />
+
+                  <div className="absolute inset-0 flex flex-col items-center p-8 text-center z-10 pt-20">
+                    <div className="relative mb-6">
+                      <div className="h-28 w-28 rounded-full bg-gold-gradient p-1 shadow-2xl animate-pulse">
+                        <div className="h-full w-full rounded-full bg-white flex items-center justify-center border-4 border-white/50">
+                          <Crown className="h-12 w-12 text-[#b8860b]" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 mb-8">
+                      <h3 className="text-base font-black text-slate-900 uppercase tracking-[0.2em] leading-tight">Growing In Faith</h3>
+                      <h3 className="text-base font-black text-slate-900 uppercase tracking-[0.2em] leading-tight">Global Church</h3>
+                      <p className="text-[8px] font-black italic text-[#b8860b] uppercase mt-2 tracking-widest">"I Have A Covenant With God"</p>
+                      <p className="text-[7px] font-bold text-slate-400 uppercase tracking-widest">(Gal 6:9), (Deut 8:18)</p>
+                    </div>
+
+                    <div className="space-y-1 mb-10">
+                      <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tighter italic">Partnership</h2>
+                      <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tighter">Card</h2>
+                    </div>
+
+                    <div className="w-full space-y-3 px-4">
+                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-4">Categories</p>
+                      {PARTNERSHIP_TIERS.map((tier, idx) => (
+                        <div key={tier.id} className="flex items-center justify-between py-2 border-b border-slate-100 group/item cursor-pointer hover:bg-slate-50 px-2 rounded-lg transition-all" onClick={() => { setContributionType(tier.id); setIsContributing(true); }}>
+                          <div className="flex items-center gap-3">
+                            <span className="text-[10px] font-black text-slate-400">{idx + 1}.</span>
+                            <span className={cn("text-[11px] font-black uppercase italic", tier.color)}>{tier.label} = K{tier.amount}{tier.suffix}</span>
+                          </div>
+                          <div className="h-3 w-3 rounded-sm border-2 border-slate-200" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div className="absolute bottom-6 left-0 right-0 flex justify-center opacity-10">
+                     <Shield className="h-32 w-32" />
+                  </div>
+                </Card>
+              </div>
+
+              <div className="lg:col-span-7 space-y-10">
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3 px-2">
+                    <Calendar className="h-6 w-6 text-accent" />
+                    <h3 className="text-2xl font-black uppercase italic">Select Frequency</h3>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 px-1">
+                    {["DAILY", "WEEKLY", "MONTHLY", "YEARLY"].map((freq) => (
+                      <Button 
+                        key={freq}
+                        onClick={() => setPartnershipFrequency(freq)}
+                        variant="outline"
+                        className={cn(
+                          "h-14 rounded-2xl font-black uppercase italic text-[10px] border-2 transition-all",
+                          partnershipFrequency === freq ? "bg-[#0b0e14] text-white border-[#0b0e14] shadow-xl scale-[1.02]" : "bg-white text-slate-400 border-slate-100"
+                        )}
+                      >
+                        {freq}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3 px-2">
+                    <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+                    <h3 className="text-2xl font-black uppercase italic">Partnership Benefits</h3>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4">
+                    {PARTNERSHIP_BENEFITS.map((benefit) => (
+                      <Card key={benefit.title} className="rounded-3xl border-none bg-white shadow-md p-6 hover:shadow-lg transition-all group border border-slate-50">
+                        <div className="flex gap-6 items-start">
+                          <div className="h-12 w-12 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shrink-0 shadow-sm">
+                            <benefit.icon className="h-6 w-6" />
+                          </div>
+                          <div className="space-y-1">
+                            <h4 className="text-base font-black uppercase italic text-slate-900 leading-none">{benefit.title}</h4>
+                            <p className="text-xs text-slate-500 font-medium italic leading-relaxed">"{benefit.desc}"</p>
+                          </div>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+
+                <Card className="rounded-[3rem] border-none bg-primary text-white p-10 relative overflow-hidden shadow-2xl">
+                  <div className="absolute top-0 right-0 p-10 opacity-5"><Rocket className="h-32 w-32" /></div>
+                  <div className="relative z-10 space-y-6">
+                    <div className="space-y-2">
+                      <h4 className="text-2xl font-black uppercase italic leading-none">Initialize Partnership</h4>
+                      <p className="text-white/60 text-sm font-medium italic">"Your contribution directly empowers the global mission grid."</p>
+                    </div>
+                    <Button 
+                      onClick={() => { setContributionType("GENERAL_PARTNER"); setIsContributing(true); }}
+                      className="h-14 px-12 bg-accent text-white font-black uppercase italic text-xs rounded-2xl shadow-2xl hover:brightness-110"
+                    >
+                      Establish Alignment
+                    </Button>
+                  </div>
+                </Card>
+              </div>
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* GLOBAL PAYMENT TERMINAL */}
+      <Dialog open={isContributing} onOpenChange={setIsContributing}>
+        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-8 md:p-12 max-w-lg shadow-2xl overflow-y-auto max-h-[90vh]">
+          <DialogHeader className="flex flex-col items-center text-center">
+            <div className="h-20 w-20 rounded-[2rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl mb-4">
+              <Zap className="h-10 w-10 text-primary" />
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic leading-none">Stewardship Protocol</DialogTitle>
+            <DialogDescription className="text-slate-500 font-medium pt-2">
+              Dispatching: <strong>{contributionType.replace('_', ' ')}</strong> 
+              {activeTab === 'partnership' && ` (${partnershipFrequency})`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-8">
+            <PaymentForm 
+              defaultType={contributionType} 
+              metadata={{ frequency: partnershipFrequency, source: activeTab.toUpperCase() }}
+              onSuccess={() => setIsContributing(false)} 
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
