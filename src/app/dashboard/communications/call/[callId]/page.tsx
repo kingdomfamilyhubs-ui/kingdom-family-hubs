@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -38,8 +39,8 @@ const servers = {
 };
 
 /**
- * High-Fidelity WhatsApp Clone Call Interface with Full WebRTC Signaling.
- * Features professional waiting sounds and persistent encrypted links.
+ * High-Fidelity WhatsApp Clone Call Interface with Stabilized WebRTC Signaling.
+ * Features buffered ICE candidates and race-condition prevention for absolute reliability.
  */
 export default function WhatsAppCallClone() {
   const { callId } = useParams();
@@ -61,12 +62,14 @@ export default function WhatsAppCallClone() {
   const outgoingAudioRef = useRef<HTMLAudioElement>(null);
   const ringingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
+  // SIGNALING STATE
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(callType === "AUDIO");
   const [isSpeakerOn, setIsSpeakerOn] = useState(true);
   const [callDuration, setCallDuration] = useState(0);
   const [status, setStatus] = useState<string>("RINGING");
   const [remoteStreamActive, setRemoteStreamActive] = useState(false);
+  const candidateQueue = useRef<any[]>([]);
 
   const callRef = useMemoFirebase(() => doc(firestore, "calls", callId as string), [firestore, callId]);
   const { data: callData } = useDoc(callRef);
@@ -74,7 +77,7 @@ export default function WhatsAppCallClone() {
   const targetProfileRef = useMemoFirebase(() => targetId ? doc(firestore, "profiles", targetId) : null, [firestore, targetId]);
   const { data: targetProfile } = useDoc(targetProfileRef);
 
-  // Body Scroll Lock & Cleanup
+  // 1. LIFECYCLE: Body Scroll Lock
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => {
@@ -83,23 +86,32 @@ export default function WhatsAppCallClone() {
     };
   }, []);
 
-  // 1. Initialize Peer Connection
+  // 2. INITIALIZE PEER CONNECTION
   useEffect(() => {
-    pc.current = new RTCPeerConnection(servers);
-    remoteStream.current = new MediaStream();
+    if (!pc.current) {
+      pc.current = new RTCPeerConnection(servers);
+      remoteStream.current = new MediaStream();
 
-    pc.current.ontrack = (event) => {
-      event.streams[0].getTracks().forEach((track) => {
-        remoteStream.current?.addTrack(track);
-      });
-      setRemoteStreamActive(true);
-      if (remoteVideoRef.current) {
-        remoteVideoRef.current.srcObject = remoteStream.current;
-      }
-    };
-  }, []);
+      pc.current.ontrack = (event) => {
+        event.streams[0].getTracks().forEach((track) => {
+          remoteStream.current?.addTrack(track);
+        });
+        setRemoteStreamActive(true);
+        if (remoteVideoRef.current) {
+          remoteVideoRef.current.srcObject = remoteStream.current;
+        }
+      };
 
-  // 2. Initialize Call (If Caller)
+      pc.current.onicecandidate = (event) => {
+        if (event.candidate && callRef) {
+          const colName = isIncoming ? "receiverCandidates" : "callerCandidates";
+          addDoc(collection(callRef, colName), event.candidate.toJSON());
+        }
+      };
+    }
+  }, [callRef, isIncoming]);
+
+  // 3. CALLER: Initialize Call Record
   useEffect(() => {
     if (!user || isIncoming || !targetId || !callRef) return;
 
@@ -115,12 +127,10 @@ export default function WhatsAppCallClone() {
         updatedAt: serverTimestamp()
       });
 
-      // Start Professional Digital Pulse Waiting Audio
       if (outgoingAudioRef.current) {
         outgoingAudioRef.current.play().catch(() => {});
       }
 
-      // Ringing Timeout (30 seconds)
       ringingTimeoutRef.current = setTimeout(() => {
         handleMissedCall();
       }, 30000);
@@ -131,30 +141,33 @@ export default function WhatsAppCallClone() {
     return () => {
       if (ringingTimeoutRef.current) clearTimeout(ringingTimeoutRef.current);
     };
-  }, [user, isIncoming, targetId]);
+  }, [user, isIncoming, targetId, callRef]);
 
-  // 3. Status Change Logic
+  // 4. MAIN SYNC: Handle Status Transitions
   useEffect(() => {
     if (!callData) return;
     setStatus(callData.status);
 
-    if (callData.status === "CONNECTED") {
-      // Clear Ringing Protocols
-      if (ringingTimeoutRef.current) {
-        clearTimeout(ringingTimeoutRef.current);
-        ringingTimeoutRef.current = null;
-      }
-      if (outgoingAudioRef.current) {
-        outgoingAudioRef.current.pause();
-        outgoingAudioRef.current.currentTime = 0;
-      }
+    if (callData.status === "CONNECTED" && status !== "CONNECTED") {
+      cleanupRinging();
       initMedia();
     } else if (["REJECTED", "ENDED", "MISSED"].includes(callData.status)) {
       terminateSession();
     }
   }, [callData]);
 
-  // 4. Signaling Listeners
+  const cleanupRinging = () => {
+    if (ringingTimeoutRef.current) {
+      clearTimeout(ringingTimeoutRef.current);
+      ringingTimeoutRef.current = null;
+    }
+    if (outgoingAudioRef.current) {
+      outgoingAudioRef.current.pause();
+      outgoingAudioRef.current.currentTime = 0;
+    }
+  };
+
+  // 5. SIGNALING: Listen for Offer/Answer and ICE Candidates
   useEffect(() => {
     if (!callRef || !pc.current) return;
 
@@ -162,9 +175,22 @@ export default function WhatsAppCallClone() {
       const data = snapshot.data();
       if (!data) return;
 
+      // Caller: Listen for Answer
       if (!isIncoming && data.answer && !pc.current?.currentRemoteDescription) {
         const answerDescription = new RTCSessionDescription(data.answer);
-        pc.current?.setRemoteDescription(answerDescription);
+        await pc.current?.setRemoteDescription(answerDescription);
+        processQueuedCandidates();
+      }
+      
+      // Receiver: Listen for Offer (in case initMedia hasn't handled it)
+      if (isIncoming && data.offer && !pc.current?.currentRemoteDescription && status === "CONNECTED") {
+        await pc.current?.setRemoteDescription(new RTCSessionDescription(data.offer));
+        processQueuedCandidates();
+        const answerDescription = await pc.current?.createAnswer();
+        await pc.current?.setLocalDescription(answerDescription);
+        await updateDoc(callRef, { 
+          answer: { type: answerDescription?.type, sdp: answerDescription?.sdp } 
+        });
       }
     });
 
@@ -172,8 +198,12 @@ export default function WhatsAppCallClone() {
     const unsubIce = onSnapshot(candidatesCol, (snapshot) => {
       snapshot.docChanges().forEach((change) => {
         if (change.type === "added") {
-          const candidate = new RTCIceCandidate(change.doc.data());
-          pc.current?.addIceCandidate(candidate).catch(() => {});
+          const candidateData = change.doc.data();
+          if (pc.current?.remoteDescription) {
+            pc.current.addIceCandidate(new RTCIceCandidate(candidateData)).catch(e => console.error("ICE sync failed", e));
+          } else {
+            candidateQueue.current.push(candidateData);
+          }
         }
       });
     });
@@ -182,8 +212,18 @@ export default function WhatsAppCallClone() {
       unsub();
       unsubIce();
     };
-  }, [callRef, isIncoming]);
+  }, [callRef, isIncoming, status]);
 
+  const processQueuedCandidates = () => {
+    if (pc.current) {
+      candidateQueue.current.forEach(candidate => {
+        pc.current?.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
+      });
+      candidateQueue.current = [];
+    }
+  };
+
+  // 6. MEDIA: Get User Tracks
   const initMedia = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -201,10 +241,12 @@ export default function WhatsAppCallClone() {
       });
 
       if (isIncoming) {
+        // Receiver Flow
         const snapshot = await getDoc(callRef);
         const data = snapshot.data();
         if (data?.offer) {
           await pc.current?.setRemoteDescription(new RTCSessionDescription(data.offer));
+          processQueuedCandidates();
           const answerDescription = await pc.current?.createAnswer();
           await pc.current?.setLocalDescription(answerDescription);
           await updateDoc(callRef, { 
@@ -212,22 +254,16 @@ export default function WhatsAppCallClone() {
           });
         }
       } else {
+        // Caller Flow
         const offerDescription = await pc.current?.createOffer();
         await pc.current?.setLocalDescription(offerDescription);
         await updateDoc(callRef, { 
           offer: { type: offerDescription?.type, sdp: offerDescription?.sdp } 
         });
       }
-
-      pc.current!.onicecandidate = (event) => {
-        if (event.candidate) {
-          const colName = isIncoming ? "receiverCandidates" : "callerCandidates";
-          addDoc(collection(callRef, colName), event.candidate.toJSON());
-        }
-      };
-
     } catch (e) {
-      toast({ variant: "destructive", title: "Hardware Access Denied" });
+      toast({ variant: "destructive", title: "Hardware Access Denied", description: "Signal blocked. Check permissions." });
+      handleEndCall();
     }
   };
 
@@ -243,14 +279,6 @@ export default function WhatsAppCallClone() {
       createdAt: serverTimestamp()
     });
 
-    addDoc(collection(firestore, "users", targetId!, "notifications"), {
-      title: "Missed Call",
-      message: `You missed a ${callType.toLowerCase()} call from ${user.displayName || 'a citizen'}.`,
-      type: "ALERT",
-      read: false,
-      createdAt: serverTimestamp()
-    });
-
     terminateSession();
   };
 
@@ -262,11 +290,13 @@ export default function WhatsAppCallClone() {
   };
 
   const terminateSession = () => {
+    cleanupRinging();
     if (localStream.current) {
       localStream.current.getTracks().forEach(track => track.stop());
     }
     if (pc.current) {
       pc.current.close();
+      pc.current = null;
     }
     router.back();
   };
@@ -324,7 +354,7 @@ export default function WhatsAppCallClone() {
         </div>
         <h2 className="text-3xl font-black uppercase italic tracking-tighter">{targetName}</h2>
         <span className="text-sm font-medium opacity-90 animate-pulse">
-          {status === "RINGING" ? "Ringing..." : status === "CONNECTED" ? (remoteStreamActive ? formatTime(callDuration) : "Connecting...") : "Ending..."}
+          {status === "RINGING" ? "Ringing..." : status === "CONNECTED" ? (remoteStreamActive ? formatTime(callDuration) : "Connecting Signal...") : "Ending Protocol..."}
         </span>
       </header>
 
