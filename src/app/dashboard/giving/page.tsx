@@ -23,7 +23,9 @@ import {
   Heart,
   Globe,
   Flame,
-  Rocket
+  Rocket,
+  QrCode,
+  Fingerprint
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
@@ -312,55 +314,87 @@ export default function GivingPage() {
           <div className="max-w-6xl mx-auto space-y-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
               <div className="lg:col-span-5 flex justify-center">
-                <Card className="w-full max-w-[400px] aspect-[1/1.5] bg-white rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.25)] relative overflow-hidden border-[12px] border-[#2a2a2a] group">
-                  {/* GOLD GRADIENT SHAPES - MIRRORING IMAGE AESTHETIC */}
-                  <div className="absolute -left-[20%] -top-[10%] w-[80%] h-[50%] bg-gold-gradient rotate-[15deg] opacity-90 blur-[1px]" 
-                       style={{ clipPath: 'ellipse(50% 80% at 20% 50%)' }} />
-                  <div className="absolute -left-[18%] -top-[8%] w-[75%] h-[48%] bg-white rotate-[15deg]" 
-                       style={{ clipPath: 'ellipse(50% 80% at 20% 50%)' }} />
+                <Card className="w-full max-w-[420px] aspect-[1/1.5] bg-[#0b0e14] rounded-[2.5rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.4)] relative overflow-hidden border-[1px] border-white/10 group">
+                  {/* HIGH-FIDELITY OVERLAYS */}
+                  <div className="absolute -left-[20%] -top-[10%] w-[80%] h-[50%] bg-gold-gradient rotate-[15deg] opacity-40 blur-[40px] pointer-events-none" />
+                  <div className="absolute -right-[10%] bottom-[5%] w-[60%] h-[40%] bg-gold-gradient rotate-[-12deg] opacity-20 blur-[60px] pointer-events-none" />
                   
-                  <div className="absolute -right-[10%] bottom-0 w-[40%] h-[40%] bg-gold-gradient opacity-80" 
-                       style={{ clipPath: 'polygon(100% 0, 0 100%, 100% 100%)' }} />
-                  <div className="absolute -right-[8%] bottom-0 w-[38%] h-[38%] bg-white" 
-                       style={{ clipPath: 'polygon(100% 0, 0 100%, 100% 100%)' }} />
+                  {/* METALLIC GOLD HEADER STRIP */}
+                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-gold-gradient" />
 
-                  <div className="absolute inset-0 flex flex-col items-center p-8 text-center z-10 pt-20">
-                    <div className="relative mb-6">
-                      <div className="h-28 w-28 rounded-full bg-gold-gradient p-1 shadow-2xl animate-pulse">
-                        <div className="h-full w-full rounded-full bg-white flex items-center justify-center border-4 border-white/50">
-                          <Crown className="h-12 w-12 text-[#b8860b]" />
+                  <div className="absolute inset-0 flex flex-col p-10 z-10">
+                    <div className="flex justify-between items-start mb-12">
+                      <div className="space-y-1">
+                        <h4 className="text-[10px] font-black text-white uppercase tracking-[0.4em] leading-tight">Partnership</h4>
+                        <h4 className="text-[10px] font-black text-accent uppercase tracking-[0.4em] leading-tight">Protocol</h4>
+                      </div>
+                      <div className="h-10 w-14 bg-gold-gradient rounded-md shadow-inner flex items-center justify-center p-0.5">
+                        <div className="w-full h-full bg-[#0b0e14]/20 rounded-[4px] border border-white/20 flex items-center justify-center">
+                           <Fingerprint className="h-6 w-6 text-white/40" strokeWidth={1} />
                         </div>
                       </div>
                     </div>
 
-                    <div className="space-y-2 mb-8">
-                      <h3 className="text-base font-black text-slate-900 uppercase tracking-[0.2em] leading-tight">Growing In Faith</h3>
-                      <h3 className="text-base font-black text-slate-900 uppercase tracking-[0.2em] leading-tight">Global Church</h3>
-                      <p className="text-[8px] font-black italic text-[#b8860b] uppercase mt-2 tracking-widest">"I Have A Covenant With God"</p>
-                      <p className="text-[7px] font-bold text-slate-400 uppercase tracking-widest">(Gal 6:9), (Deut 8:18)</p>
-                    </div>
-
-                    <div className="space-y-1 mb-10">
-                      <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tighter italic">Partnership</h2>
-                      <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tighter">Card</h2>
-                    </div>
-
-                    <div className="w-full space-y-3 px-4">
-                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-4">Categories</p>
-                      {PARTNERSHIP_TIERS.map((tier, idx) => (
-                        <div key={tier.id} className="flex items-center justify-between py-2 border-b border-slate-100 group/item cursor-pointer hover:bg-slate-50 px-2 rounded-lg transition-all" onClick={() => { setContributionType(tier.id); setIsContributing(true); }}>
-                          <div className="flex items-center gap-3">
-                            <span className="text-[10px] font-black text-slate-400">{idx + 1}.</span>
-                            <span className={cn("text-[11px] font-black uppercase italic", tier.color)}>{tier.label} = K{tier.amount}{tier.suffix}</span>
+                    <div className="flex flex-col items-center text-center mb-10">
+                      <div className="relative mb-6">
+                        <div className="h-28 w-28 rounded-full bg-gold-gradient p-1 shadow-[0_0_40px_rgba(212,175,55,0.2)]">
+                          <div className="h-full w-full rounded-full bg-[#0b0e14] flex items-center justify-center border-2 border-accent/20">
+                            <Crown className="h-12 w-12 text-accent" />
                           </div>
-                          <div className="h-3 w-3 rounded-sm border-2 border-slate-200" />
                         </div>
-                      ))}
+                        <div className="absolute -bottom-2 -right-2 h-10 w-10 bg-white rounded-full flex items-center justify-center shadow-xl">
+                           <ShieldCheck className="h-6 w-6 text-primary" />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <h3 className="text-lg font-black text-white uppercase tracking-[0.2em] leading-none Archivo Black">Growing In Faith</h3>
+                        <h3 className="text-lg font-black text-white uppercase tracking-[0.2em] leading-none Archivo Black">Global Church</h3>
+                        <p className="text-[8px] font-black italic text-accent uppercase mt-3 tracking-[0.2em] opacity-80">"Transforming Non-Extinct into Existence"</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 mb-10 pt-6 border-t border-white/5">
+                      <span className="text-[7px] font-black text-slate-500 uppercase tracking-[0.4em]">Official Personnel</span>
+                      <h2 className="text-2xl font-black text-white uppercase italic tracking-tighter truncate w-full">{displayName}</h2>
+                      <div className="flex items-center gap-3">
+                        <div className="h-1 flex-1 bg-white/5 rounded-full overflow-hidden">
+                           <div className="h-full w-2/3 bg-gold-gradient" />
+                        </div>
+                        <span className="text-[7px] font-black text-accent uppercase tracking-widest">Mastery ID: {memberId}</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-auto space-y-6">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-4">
+                           <p className="text-[7px] font-black text-slate-500 uppercase tracking-widest">Alignment Levels</p>
+                           <div className="space-y-2">
+                             {PARTNERSHIP_TIERS.slice(0, 3).map((tier) => (
+                               <div 
+                                 key={tier.id} 
+                                 className="flex items-center gap-2 group/tier cursor-pointer"
+                                 onClick={() => { setContributionType(tier.id); setIsContributing(true); }}
+                               >
+                                 <div className="h-1.5 w-1.5 rounded-full bg-accent/40 group-hover/tier:bg-accent transition-colors" />
+                                 <span className="text-[8px] font-black text-white/60 group-hover/tier:text-white uppercase transition-colors">{tier.label}</span>
+                               </div>
+                             ))}
+                           </div>
+                        </div>
+                        <div className="flex flex-col items-end justify-end">
+                           <div className="p-3 bg-white rounded-xl shadow-2xl mb-2">
+                              <QrCode className="h-12 w-12 text-black" strokeWidth={1.5} />
+                           </div>
+                           <span className="text-[6px] font-black text-slate-500 uppercase tracking-[0.2em]">Verify Link</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   
-                  <div className="absolute bottom-6 left-0 right-0 flex justify-center opacity-10">
-                     <Shield className="h-32 w-32" />
+                  {/* WATERMARK SHIELD */}
+                  <div className="absolute -bottom-10 -left-10 opacity-5 pointer-events-none">
+                     <Shield className="h-48 w-48 text-white" />
                   </div>
                 </Card>
               </div>
