@@ -39,7 +39,7 @@ import {
   MoreVertical
 } from "lucide-react";
 import { useUser, useAuth, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, where, doc, setDoc, serverTimestamp, addDoc, orderBy, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { collection, query, orderBy, where, doc, setDoc, serverTimestamp, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
@@ -132,7 +132,6 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
         createdAt: serverTimestamp()
       });
 
-      // Notify Author
       if (authorId && authorId !== user.uid) {
         sendNotification(firestore, authorId, {
           title: "New Reflection Received",
@@ -537,7 +536,7 @@ export default function MentorshipHub() {
                                 </Button>
                               </form>
                             </DialogContent>
-                          </Select>
+                          </Dialog>
                         )}
                       </div>
                     </CardContent>
@@ -814,7 +813,6 @@ export default function MentorshipHub() {
                             if (!ans) return;
                             await updateDoc(doc(firestore, "mentorship_qa", item.id), { answer: ans, status: "ANSWERED" });
                             
-                            // Notify User
                             sendNotification(firestore, item.userId, {
                               title: "Mentorship Signal Received",
                               message: "A leader has provided an official response to your inquiry in the Mentorship Hub.",
@@ -877,7 +875,6 @@ export default function MentorshipHub() {
         </Tabs>
       </div>
 
-      {/* ARTICLE READING TERMINAL */}
       <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
@@ -935,7 +932,6 @@ export default function MentorshipHub() {
         </DialogContent>
       </Dialog>
 
-      {/* LIBRARY ITEM DIALOG */}
       <Dialog open={!!selectedLibraryItem} onOpenChange={(v) => !v && setSelectedLibraryItem(null)}>
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 md:p-10 bg-[#0b0e14] text-white shrink-0">
@@ -985,3 +981,4 @@ export default function MentorshipHub() {
     </div>
   );
 }
+

@@ -255,6 +255,14 @@ function BriefingRoomContent() {
     setMessage("");
   };
 
+  const handleLeave = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+    }
+    router.back();
+    toast({ title: "Signal Terminated", description: "You have left the briefing room." });
+  };
+
   const currentDisplayName = profile?.fullName || user?.displayName || "Citizen";
   const currentPhoto = profile?.photoURL || user?.photoURL || "";
 
@@ -429,3 +437,4 @@ export default function InternalBriefingRoom() {
     </Suspense>
   );
 }
+
