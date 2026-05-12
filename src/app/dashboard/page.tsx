@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,8 @@ import {
   Shield,
   TrendingUp,
   Loader2,
-  Target
+  Target,
+  Crown
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -36,6 +37,45 @@ import {
 } from "firebase/firestore";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
+import { AFFIRMATIONS } from "@/lib/affirmations";
+
+function AffirmationWidget() {
+  const router = useRouter();
+  const [affirmation, setAffirmation] = useState<any>(null);
+
+  useEffect(() => {
+    const random = AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)];
+    setAffirmation(random);
+  }, []);
+
+  if (!affirmation) return null;
+
+  return (
+    <Card 
+      className="rounded-[2rem] border-none bg-gradient-to-br from-[#0b0e14] via-[#1a1a1a] to-[#0b0e14] text-white p-8 shadow-2xl relative overflow-hidden group cursor-pointer mb-10 border-t-2 border-accent/20"
+      onClick={() => router.push('/dashboard/affirmations')}
+    >
+      <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+        <Crown className="h-20 w-20 text-accent" />
+      </div>
+      <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="space-y-4 text-center md:text-left flex-1 min-w-0 w-full">
+          <div className="flex items-center justify-center md:justify-start gap-3">
+            <Sparkles className="h-4 w-4 text-accent animate-pulse" />
+            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-accent">Affirmation of the Moment</span>
+          </div>
+          <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-none truncate max-w-full drop-shadow-lg">
+            {affirmation.text}
+          </h3>
+          <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{affirmation.reference}</p>
+        </div>
+        <Button className="h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shrink-0 group-hover:bg-accent group-hover:text-white transition-all shadow-xl">
+          Enter Realm <ArrowRight className="ml-2 h-4 w-4" />
+        </Button>
+      </div>
+    </Card>
+  );
+}
 
 function LiveHubStreams() {
   const firestore = useFirestore();
@@ -131,7 +171,7 @@ export default function Dashboard() {
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900 tracking-tight", isMobile ? "text-3xl" : "text-5xl")}>
           Dashboard
         </h2>
-        <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-xl italic">Manage your community activities and track your progress here.</p>
+        <p className="text-muted-foreground text-xs font-medium leading-relaxed max-xl italic">Manage your community activities and track your progress here.</p>
       </header>
 
       {/* QUICK ACTIONS GRID */}
@@ -176,6 +216,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-1">
         <div className="lg:col-span-8 space-y-8">
+          <AffirmationWidget />
           <LiveHubStreams />
 
           {/* GROWTH SUMMARY */}

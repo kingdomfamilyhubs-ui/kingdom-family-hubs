@@ -34,7 +34,8 @@ import {
   Scale,
   Waypoints,
   Home,
-  BookMarked
+  BookMarked,
+  Sparkles
 } from "lucide-react";
 
 import {
@@ -99,6 +100,7 @@ export function DashboardSidebar() {
       items: [
         { name: "Home", href: "/dashboard/feed", icon: Home },
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Affirmations", href: "/dashboard/affirmations", icon: Sparkles },
         { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
         { name: "Prayer Wall", href: "/dashboard/prayer-wall", icon: Shield },
         { name: "My Progress", href: "/dashboard/growth", icon: TrendingUp },

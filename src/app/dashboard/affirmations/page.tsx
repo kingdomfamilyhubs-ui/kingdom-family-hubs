@@ -1,0 +1,177 @@
+
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Zap, 
+  Sparkles, 
+  ChevronLeft, 
+  RotateCcw, 
+  ShieldCheck, 
+  Quote,
+  Flame,
+  Crown
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { AFFIRMATIONS, type Affirmation } from "@/lib/affirmations";
+import { motion, AnimatePresence } from "framer-motion";
+
+/**
+ * Realm of Affirmation
+ * A high-fidelity atmospheric terminal for prophetic identity alignment.
+ */
+export default function AffirmationRealm() {
+  const router = useRouter();
+  const [current, setCurrent] = useState<Affirmation | null>(null);
+  const [isRotating, setIsRotating] = useState(false);
+
+  // Initialize random affirmation after mount to avoid hydration mismatch
+  useEffect(() => {
+    handleNewDeclaration();
+  }, []);
+
+  const handleNewDeclaration = () => {
+    setIsRotating(true);
+    // Simulate "Synchronization" delay
+    setTimeout(() => {
+      const randomIndex = Math.floor(Math.random() * AFFIRMATIONS.length);
+      setCurrent(AFFIRMATIONS[randomIndex]);
+      setIsRotating(false);
+    }, 400);
+  };
+
+  return (
+    <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
+      <header className="space-y-4 px-2">
+        <div className="flex items-center justify-between">
+          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push('/dashboard')}>
+            <ChevronLeft className="h-4 w-4 mr-2" /> Back to Dashboard
+          </Button>
+          <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">
+            Prophetic Realm
+          </Badge>
+        </div>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-accent font-black uppercase tracking-[0.3em] text-[10px]">
+            <Sparkles className="h-4 w-4" />
+            Identity Synchronization
+          </div>
+          <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Affirmations</h2>
+          <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
+            "Declare your true identity in Christ and stabilize your spirit in the truth of the Word."
+          </p>
+        </div>
+      </header>
+
+      <section className="px-2">
+        <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-10 md:p-20 relative overflow-hidden shadow-2xl min-h-[500px] flex flex-col items-center justify-center text-center group">
+          {/* ATMOSPHERIC OVERLAYS */}
+          <div className="absolute inset-0 bg-gold-gradient opacity-[0.03] pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+            <Crown className="h-[500px] w-[500px] text-accent" />
+          </div>
+
+          <AnimatePresence mode="wait">
+            {current && (
+              <motion.div 
+                key={current.text}
+                initial={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0, scale: 1.05, filter: "blur(10px)" }}
+                transition={{ duration: 0.6, ease: "easeOut" }}
+                className="relative z-10 space-y-10 w-full max-w-4xl"
+              >
+                <div className="flex justify-center mb-8">
+                  <div className="h-16 w-16 rounded-[1.5rem] bg-accent/20 flex items-center justify-center border border-accent/20 shadow-[0_0_30px_rgba(212,175,55,0.2)]">
+                    <Quote className="h-8 w-8 text-accent" />
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <h3 className="text-3xl md:text-6xl lg:text-7xl font-black uppercase italic leading-[0.85] tracking-tighter text-white drop-shadow-2xl">
+                    {current.text}
+                  </h3>
+                  <div className="flex items-center justify-center gap-3">
+                    <div className="h-px w-8 bg-accent/30" />
+                    <Badge className="bg-accent text-primary border-none font-black text-[10px] md:text-xs uppercase tracking-widest px-6 py-2 rounded-full shadow-xl">
+                      {current.reference}
+                    </Badge>
+                    <div className="h-px w-8 bg-accent/30" />
+                  </div>
+                </div>
+
+                <div className="pt-12 flex flex-col items-center gap-6">
+                  <Button 
+                    onClick={handleNewDeclaration}
+                    disabled={isRotating}
+                    className="h-16 px-12 bg-white text-black hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 group"
+                  >
+                    {isRotating ? (
+                      <Loader2 className="h-5 w-5 animate-spin mr-3" />
+                    ) : (
+                      <RotateCcw className="h-5 w-5 mr-3 group-hover:rotate-180 transition-transform duration-500" />
+                    )}
+                    Synchronize Next Decree
+                  </Button>
+                  
+                  <div className="flex items-center gap-3 text-emerald-500 bg-emerald-500/10 px-6 py-2 rounded-full border border-emerald-500/20">
+                    <ShieldCheck className="h-4 w-4" />
+                    <span className="text-[9px] font-black uppercase tracking-[0.3em]">Verified Canonical Signal</span>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </Card>
+      </section>
+
+      <section className="px-2 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card className="rounded-[2.5rem] border-none bg-white p-8 shadow-xl border border-slate-100 group">
+          <div className="space-y-4">
+             <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform">
+               <Flame className="h-6 w-6" />
+             </div>
+             <h4 className="text-xl font-black uppercase italic leading-none">Power of Decree</h4>
+             <p className="text-xs text-slate-500 font-medium italic leading-relaxed">
+               "Death and life are in the power of the tongue. Your alignment starts with your speech."
+             </p>
+          </div>
+        </Card>
+        
+        <Card className="rounded-[2.5rem] border-none bg-white p-8 shadow-xl border border-slate-100 group">
+          <div className="space-y-4">
+             <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform">
+               <Zap className="h-6 w-6" />
+             </div>
+             <h4 className="text-xl font-black uppercase italic leading-none">Daily Protocol</h4>
+             <p className="text-xs text-slate-500 font-medium italic leading-relaxed">
+               "Visit the Realm daily to reset your mental coordinates to the Kingdom standard."
+             </p>
+          </div>
+        </Card>
+
+        <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 shadow-xl border border-white/5 group">
+          <div className="space-y-4">
+             <div className="h-12 w-12 rounded-2xl bg-accent flex items-center justify-center text-primary shadow-lg group-hover:scale-110 transition-transform">
+               <ShieldCheck className="h-6 w-6" />
+             </div>
+             <h4 className="text-xl font-black uppercase italic leading-none">Signal Security</h4>
+             <p className="text-slate-400 text-xs font-medium italic leading-relaxed">
+               "Affirmations are the primary defense against external territorial interference."
+             </p>
+          </div>
+        </Card>
+      </section>
+
+      <footer className="text-center pt-10">
+        <div className="inline-flex items-center gap-4 px-8 py-3 bg-slate-100 rounded-full border border-slate-200">
+          <Sparkles className="h-5 w-5 text-accent shrink-0" />
+          <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">Decree Verified</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
