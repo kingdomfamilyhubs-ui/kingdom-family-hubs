@@ -23,11 +23,17 @@ import {
   Radio,
   BookOpen,
   Sword,
-  Home
+  Home,
+  Star,
+  Quote,
+  Verified,
+  UserCheck,
+  ShieldCheck
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const DAILY_PROGRAMS = [
   { time: "05:00 AM", title: "Global Prayer Session", type: "PRAYER", icon: Flame, description: "Worldwide prayer to strengthen our community." },
@@ -43,11 +49,28 @@ const WEEKLY_PROGRAMS = [
   { day: "Sunday", title: "Global Service", focus: "Community", icon: Globe }
 ];
 
+const LEADERS = [
+  {
+    name: "Apostle Joseph Tryson",
+    role: "Founder & Global Visionary",
+    bio: "A dedicated servant of the Lord with a mandate to transform the non-extinct into existence. Apostle Joseph provides strategic oversight and spiritual governance to the global network.",
+    photo: "https://picsum.photos/seed/joseph/400/400",
+    specialty: "Apostolic Governance"
+  },
+  {
+    name: "Senior Leadership Team",
+    role: "The Executive Council",
+    bio: "Comprised of seasoned Coordinators, Secretaries, and Treasurers who maintain the integrity of the grid across all sectors.",
+    photo: "https://picsum.photos/seed/leaders/400/400",
+    specialty: "Institutional Management"
+  }
+];
+
 export default function ChurchMandatePage() {
   const router = useRouter();
 
   return (
-    <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
+    <div className="max-w-full space-y-16 animate-fade-in pb-24 overflow-x-hidden">
       {/* HEADER: INSTITUTIONAL BRANDING */}
       <header className="space-y-4 px-2">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
@@ -87,6 +110,93 @@ export default function ChurchMandatePage() {
             </p>
           </div>
         </Card>
+      </section>
+
+      {/* LEADERSHIP COMMAND: FOUNDERS & LEADERS */}
+      <section className="px-2 space-y-10">
+        <div className="flex items-center justify-between px-2">
+          <div className="flex items-center gap-3">
+            <Crown className="h-6 w-6 text-primary" />
+            <h3 className="text-2xl font-black uppercase italic text-slate-900">Leadership Command</h3>
+          </div>
+          <Badge className="bg-accent/10 text-accent border-none font-black text-[9px] uppercase px-4 py-1">Authorized Dossiers</Badge>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* PRIMARY FOUNDER CARD */}
+          <Card className="lg:col-span-7 rounded-[3.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden group border-t-4 border-accent relative">
+            <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
+              <Verified className="h-64 w-64 text-accent" />
+            </div>
+            <CardContent className="p-8 md:p-12 space-y-10 relative z-10">
+              <div className="flex flex-col md:flex-row items-center gap-8 md:items-start text-center md:text-left">
+                <Avatar className="h-32 w-32 md:h-48 md:w-48 rounded-[2.5rem] border-4 border-accent/20 shadow-2xl ring-4 ring-white/5 shrink-0">
+                  <AvatarImage src={LEADERS[0].photo} className="object-cover" />
+                  <AvatarFallback className="bg-primary text-white text-4xl font-black">JT</AvatarFallback>
+                </Avatar>
+                <div className="space-y-4 min-w-0">
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">Founder</span>
+                    <h4 className="text-3xl md:text-5xl font-black uppercase italic leading-none">{LEADERS[0].name}</h4>
+                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{LEADERS[0].role}</p>
+                  </div>
+                  <div className="flex items-center justify-center md:justify-start gap-2 text-emerald-500 bg-emerald-500/10 px-4 py-1.5 rounded-full border border-emerald-500/20 w-fit">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <span className="text-[8px] font-black uppercase tracking-widest">Verified Global Mandate</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="space-y-6 relative">
+                <div className="absolute -left-6 top-0 opacity-10"><Quote className="h-10 w-10 text-accent rotate-180" /></div>
+                <p className="text-lg md:text-xl font-medium text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-8">
+                  "{LEADERS[0].bio}"
+                </p>
+                <div className="flex items-center gap-4 pt-4 border-t border-white/5">
+                  <div className="flex items-center gap-2">
+                    <Star className="h-4 w-4 text-accent fill-accent" />
+                    <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Specialization: {LEADERS[0].specialty}</span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* LEADERSHIP CONTEXT */}
+          <div className="lg:col-span-5 space-y-8">
+            <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 border border-slate-50 h-full flex flex-col justify-between group">
+              <div className="space-y-6">
+                <div className="h-16 w-16 rounded-2xl bg-slate-50 flex items-center justify-center text-primary border border-slate-100 group-hover:scale-110 transition-transform">
+                  <Users className="h-8 w-8" />
+                </div>
+                <div className="space-y-4">
+                  <h4 className="text-2xl font-black uppercase italic text-slate-900 leading-none">The Collective</h4>
+                  <p className="text-slate-500 text-sm font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6">
+                    "Raising a force that will lead and influence the earth with Kingdom principles, lifestyle, and culture requires a unified leadership structure."
+                  </p>
+                </div>
+                <div className="space-y-4">
+                  {[
+                    { label: "Accountability", icon: ShieldCheck },
+                    { label: "Transparency", icon: Globe },
+                    { label: "Excellence", icon: Sparkles }
+                  ].map((val) => (
+                    <div key={val.label} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <val.icon className="h-4 w-4 text-primary" />
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-600">{val.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <Button 
+                onClick={() => router.push('/dashboard/leadership')}
+                className="w-full mt-10 h-14 bg-[#0b0e14] text-white hover:bg-black rounded-2xl font-black uppercase text-[10px]"
+              >
+                View Leadership Hub <ChevronRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Card>
+          </div>
+        </div>
       </section>
 
       {/* TACTICAL PROGRAMS: DAILY & WEEKLY */}
@@ -165,21 +275,21 @@ export default function ChurchMandatePage() {
           <div className="space-y-6 relative z-10">
             <div className="flex gap-6 items-start">
               <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">01</div>
-              <div className="space-y-1 min-w-0">
+              <div className="space-y-1 min-w-0 flex-1">
                 <span className="text-base font-black uppercase italic break-words">Save</span>
                 <p className="text-xs text-slate-400 font-medium break-words">Helping people find hope and purpose through faith.</p>
               </div>
             </div>
             <div className="flex gap-6 items-start">
               <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">02</div>
-              <div className="space-y-1 min-w-0">
+              <div className="space-y-1 min-w-0 flex-1">
                 <span className="text-base font-black uppercase italic break-words">Equip</span>
                 <p className="text-xs text-slate-400 font-medium break-words">Training and empowering members through Bible Institute courses.</p>
               </div>
             </div>
             <div className="flex gap-6 items-start">
               <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">03</div>
-              <div className="space-y-1 min-w-0">
+              <div className="space-y-1 min-w-0 flex-1">
                 <span className="text-base font-black uppercase italic break-words">Deploy</span>
                 <p className="text-xs text-slate-400 font-medium break-words">Supporting members as they fulfill their divine assignment on earth.</p>
               </div>
@@ -218,7 +328,7 @@ export default function ChurchMandatePage() {
           <div className="absolute bottom-0 right-0 p-12 opacity-5">
             <Crown className="h-[400px] w-[400px]" />
           </div>
-          <div className="max-w-4xl space-y-12 relative z-10">
+          <div className="max-w-4xl mx-auto space-y-12 relative z-10">
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <Globe className="h-6 w-6 text-primary animate-pulse" />
