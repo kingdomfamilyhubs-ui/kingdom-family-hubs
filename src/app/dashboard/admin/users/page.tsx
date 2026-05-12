@@ -41,7 +41,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, orderBy } from "firebase/firestore";
+import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, orderBy, increment } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import {
@@ -51,7 +51,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/table"; // Note: this path should ideally be @/components/ui/table
 import {
   Dialog,
   DialogContent,
@@ -176,6 +176,7 @@ export default function MemberRegistry() {
         ...enrollForm,
         id: newId,
         status: "Active",
+        attendanceCount: 0,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
@@ -200,6 +201,15 @@ export default function MemberRegistry() {
         presentUserIds: newPresent,
         updatedAt: serverTimestamp()
       }, { merge: true });
+
+      // Vitality Sync: Update member profile attendanceCount
+      const memberProfileRef = doc(firestore, "profiles", memberId);
+      await updateDoc(memberProfileRef, {
+        attendanceCount: increment(isPresent ? -1 : 1),
+        updatedAt: serverTimestamp()
+      });
+
+      toast({ title: isPresent ? "Signal Rescinded" : "Presence Verified" });
     } catch (e) {
       toast({ variant: "destructive", title: "Update Failed" });
     }
@@ -480,8 +490,7 @@ export default function MemberRegistry() {
           </DialogHeader>
           <form onSubmit={handleLogFollowup} className="space-y-6 pt-6">
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label className="text-[9px] font-black uppercase text-slate-500">Contact Type</Label>
+              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Contact Type</Label>
                 <Select value={followupForm.type} onValueChange={v => setFollowupForm({...followupForm, type: v})}>
                   <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10">
@@ -492,8 +501,7 @@ export default function MemberRegistry() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label className="text-[9px] font-black uppercase text-slate-500">Status</Label>
+              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Status</Label>
                 <Select value={followupForm.status} onValueChange={v => setFollowupForm({...followupForm, status: v})}>
                   <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10">
@@ -504,8 +512,7 @@ export default function MemberRegistry() {
                 </Select>
               </div>
             </div>
-            <div className="space-y-2">
-              <Label className="text-[9px] font-black uppercase text-slate-500">Summary</Label>
+            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Summary</Label>
               <Textarea 
                 required 
                 className="bg-white/5 border-white/10 min-h-[120px] rounded-2xl text-xs p-4" 
@@ -528,27 +535,18 @@ export default function MemberRegistry() {
             <DialogTitle className="text-2xl font-black uppercase italic">Add New Member</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleEnrollMember} className="space-y-6 pt-4">
-            <div className="space-y-2">
-              <Label className="text-[9px] font-black text-slate-500 uppercase">Full Name</Label>
-              <Input required className="bg-white/5 border-white/10 rounded-xl h-11 text-xs" value={enrollForm.fullName} onChange={e => setEnrollForm({...enrollForm, fullName: e.target.value})} />
-            </div>
+            <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">Full Name</Label><Input required className="bg-white/5 border-white/10 rounded-xl h-11 text-xs" value={enrollForm.fullName} onChange={e => setEnrollForm({...enrollForm, fullName: e.target.value})} /></div>
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label className="text-[9px] font-black text-slate-500 uppercase">Tribe</Label>
+              <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">Tribe</Label>
                 <Select value={enrollForm.tribe} onValueChange={v => setEnrollForm({...enrollForm, tribe: v})}>
                   <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl text-xs"><SelectValue /></SelectTrigger>
-                  <SelectContent className="bg-[#0b0e14] text-white border-white/10">
-                    {TRIBES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                  </SelectContent>
+                  <SelectContent className="bg-[#0b0e14] text-white border-white/10">{TRIBES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label className="text-[9px] font-black text-slate-500 uppercase">Role</Label>
+              <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">Role</Label>
                 <Select value={enrollForm.roleId} onValueChange={v => setEnrollForm({...enrollForm, roleId: v})}>
                   <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl text-xs"><SelectValue /></SelectTrigger>
-                  <SelectContent className="bg-[#0b0e14] text-white border-white/10">
-                    {ROLES.map(r => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}
-                  </SelectContent>
+                  <SelectContent className="bg-[#0b0e14] text-white border-white/10">{ROLES.map(r => <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>

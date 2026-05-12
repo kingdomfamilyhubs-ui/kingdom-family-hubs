@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useCollection, useUser } from "@/firebase";
-import { doc, query, collection, where, updateDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, query, collection, where, updateDoc, setDoc, serverTimestamp, increment } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -150,6 +150,14 @@ export default function HubSectorDashboard() {
         presentUserIds: newPresent,
         updatedAt: serverTimestamp()
       }, { merge: true });
+
+      // Update Member's Profile attendanceCount for Growth vitality
+      const memberProfileRef = doc(firestore, "profiles", memberId);
+      await updateDoc(memberProfileRef, {
+        attendanceCount: increment(isPresent ? -1 : 1),
+        updatedAt: serverTimestamp()
+      });
+
       toast({ title: isPresent ? "Signal Rescinded" : "Presence Logged" });
     } catch (e: any) {
       toast({ variant: "destructive", title: "Sync Failure" });
@@ -323,7 +331,7 @@ export default function HubSectorDashboard() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-slate-50">
-                    <div className="space-y-3 min-w-0">
+                    <div className="space-y-3 min-w-0 flex-1">
                       <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-[0.2em]">
                         <Sparkles className="h-4 w-4 shrink-0" /> Spiritual Dossier
                       </div>
@@ -331,7 +339,7 @@ export default function HubSectorDashboard() {
                         "{member.spiritualInfo || "Spiritual coordinates pending sync."}"
                       </p>
                     </div>
-                    <div className="space-y-3 min-w-0">
+                    <div className="space-y-3 min-w-0 flex-1">
                       <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-[0.2em]">
                         <MapPin className="h-4 w-4 shrink-0" /> Territorial Link
                       </div>
@@ -347,7 +355,6 @@ export default function HubSectorDashboard() {
         </TabsContent>
 
         <TabsContent value="attendance" className="animate-fade-in space-y-8">
-          {/* SECTOR TELEMETRY STATS */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
               <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">

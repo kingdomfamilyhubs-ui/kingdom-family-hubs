@@ -3,8 +3,8 @@
 
 import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useDoc, useFirestore, useUser } from "@/firebase";
-import { doc, updateDoc, arrayUnion, setDoc, serverTimestamp } from "firebase/firestore";
+import { useDoc, useFirestore, useUser, useCollection } from "@/firebase";
+import { doc, updateDoc, arrayUnion, setDoc, serverTimestamp, collection, query } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +39,12 @@ export default function LessonPlayer() {
 
   const lessonRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string, "lessons", lessonId as string), [firestore, courseId, lessonId]);
   const { data: lesson, isLoading } = useDoc(lessonRef);
+
+  const allLessonsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "courses", courseId as string, "lessons")),
+    [firestore, courseId]
+  );
+  const { data: allLessons } = useCollection(allLessonsQuery);
 
   const progressRef = useMemoFirebase(() => 
     user ? doc(firestore, "progress", `${user.uid}_${courseId}`) : null,
@@ -156,8 +162,17 @@ export default function LessonPlayer() {
     const now = new Date();
     const todayStr = now.toISOString().split('T')[0];
     
+    const nextCompletedLessons = isNewCompletion 
+      ? [...(progress?.completedLessons || []), lessonId]
+      : progress?.completedLessons || [];
+
+    // Check if this action completes the whole course
+    const allLessonIds = (allLessons || []).map(l => l.id);
+    const isNowCompleted = allLessonIds.length > 0 && allLessonIds.every(id => nextCompletedLessons.includes(id));
+    
     let updatePayload: any = {
       completedLessons: arrayUnion(lessonId),
+      isCompleted: isNowCompleted,
       updatedAt: serverTimestamp()
     };
 
@@ -172,10 +187,21 @@ export default function LessonPlayer() {
     
     try {
       await updateDoc(progressRef, updatePayload);
-      toast({ 
-        title: "Module Completed", 
-        description: isNewCompletion ? `Intelligence captured (${updatePayload.dailyCount}/6 for today).` : "Intelligence re-verified." 
-      });
+      
+      if (isNowCompleted && !progress.isCompleted) {
+        toast({ title: "Protocol Mastered!", description: "You have completed the entire module. Growth index updated." });
+        sendNotification(firestore, user.uid, {
+          title: "Mastery Certified",
+          message: `Congratulations! You have mastered the protocol for ${progress.courseTitle || 'this module'}.`,
+          type: "SUCCESS"
+        });
+      } else {
+        toast({ 
+          title: "Module Completed", 
+          description: isNewCompletion ? `Intelligence captured (${updatePayload.dailyCount}/6 for today).` : "Intelligence re-verified." 
+        });
+      }
+      
       router.push(`/dashboard/academy/${courseId}`);
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });

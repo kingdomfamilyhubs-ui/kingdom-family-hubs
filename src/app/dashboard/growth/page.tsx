@@ -21,7 +21,8 @@ import {
   ChevronRight,
   Sparkles,
   Crown,
-  Clock
+  Clock,
+  MessageCircle
 } from "lucide-react";
 import { calculateGrowth } from "@/lib/growth";
 
@@ -33,7 +34,7 @@ export default function GrowthDashboard() {
     user ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
-  const { data: profile } = useDoc(profileRef);
+  const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
 
   const txQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "transactions"), where("userId", "==", user.uid)) : null,
@@ -53,45 +54,65 @@ export default function GrowthDashboard() {
   );
   const { data: prayers } = useCollection(prayerQuery);
 
+  const allPrayersQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "prayer_requests"), where("intercessors", "array-contains", user.uid)) : null,
+    [firestore, user]
+  );
+  const { data: intercessions } = useCollection(allPrayersQuery);
+
+  const postsQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "posts"), where("userId", "==", user.uid)) : null,
+    [firestore, user]
+  );
+  const { data: posts } = useCollection(postsQuery);
+
+  if (profileLoading) return (
+    <div className="flex flex-col items-center justify-center py-32 gap-4">
+      <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      <p className="text-[10px] font-black uppercase text-slate-400">Syncing Growth Index...</p>
+    </div>
+  );
+
   const completedCoursesCount = (allProgress || []).filter(p => p.isCompleted).length;
 
   const metrics = calculateGrowth({
     completedCoursesCount: completedCoursesCount,
     prayerRequestsCount: prayers?.length || 0,
+    intercessionCount: intercessions?.length || 0,
     transactionsCount: transactions?.length || 0,
-    attendanceCount: (profile as any)?.attendanceCount || 0
+    attendanceCount: (profile as any)?.attendanceCount || 0,
+    postsCount: posts?.length || 0
   });
 
   const recentActivity = [
     ...(prayers || []).map(p => ({ id: p.id, type: "PRAYER", title: "Prayer Dispatch", date: p.createdAt })),
     ...(transactions || []).map(t => ({ id: t.id, type: "GIVING", title: `${t.type} Logged`, date: t.createdAt })),
     ...(allProgress || []).map(p => ({ id: p.id, type: "COURSE", title: `Alignment: ${p.courseTitle}`, date: p.updatedAt })),
+    ...(posts || []).map(p => ({ id: p.id, type: "ENGAGEMENT", title: "Community Signal", date: p.createdAt })),
   ].sort((a, b) => {
     const tA = a.date?.seconds || 0;
     const tB = b.date?.seconds || 0;
     return tB - tA;
   }).slice(0, 5);
 
-  if (!user) return null;
-
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-2">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
           <TrendingUp className="h-4 w-4" />
           Spiritual Intelligence
         </div>
         <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Growth Profile</h2>
-        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">
-          Visualizing your transformation through Kingdom protocols and territorial assignment.
+        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
+          "Visualizing your transformation through Kingdom protocols and territorial assignment."
         </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-2">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-1">
         <div className="lg:col-span-4">
           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden h-full flex flex-col items-center justify-center text-center">
             <div className="absolute top-0 right-0 p-8 opacity-5">
-              <Shield className="h-48 w-48" />
+              <Shield className="h-48 w-48 text-accent" />
             </div>
             
             <div className="relative z-10 space-y-8 w-full">
@@ -127,7 +148,7 @@ export default function GrowthDashboard() {
                 </div>
                 <div className="text-right space-y-1">
                   <span className="text-[8px] font-black text-slate-500 uppercase">Sector</span>
-                  <p className="text-xs font-bold text-white uppercase">{profile?.tribe || "Global"}</p>
+                  <p className="text-xs font-bold text-white uppercase truncate">{profile?.tribe || "Global"}</p>
                 </div>
               </div>
             </div>
@@ -137,14 +158,14 @@ export default function GrowthDashboard() {
         <div className="lg:col-span-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <GrowthCard 
-              title="Prayer Life" 
+              title="Spiritual Devotion" 
               value={metrics.prayerScore} 
-              max={25} 
+              max={20} 
               icon={<Flame className="h-6 w-6" />} 
               color="bg-red-500" 
             />
             <GrowthCard 
-              title="Bible Study" 
+              title="Bible Mastery" 
               value={metrics.studyScore} 
               max={25} 
               icon={<BookOpen className="h-6 w-6" />} 
@@ -158,16 +179,16 @@ export default function GrowthDashboard() {
               color="bg-amber-500" 
             />
             <GrowthCard 
-              title="Attendance" 
+              title="Presence Signal" 
               value={metrics.attendanceScore} 
-              max={25} 
+              max={20} 
               icon={<Users className="h-6 w-6" />} 
               color="bg-emerald-500" 
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8">
+            <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50">
               <CardHeader className="p-0 mb-6">
                 <CardTitle className="text-xl font-black uppercase italic flex items-center gap-3">
                   <Clock className="h-5 w-5 text-primary" />
@@ -180,16 +201,19 @@ export default function GrowthDashboard() {
             </Card>
 
             <Card className="rounded-[2.5rem] border-none bg-primary text-white p-8 relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:scale-110 transition-transform"><Crown className="h-24 w-24" /></div>
+              <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:scale-110 transition-transform"><Crown className="h-24 w-24 text-accent" /></div>
               <div className="relative z-10 space-y-6">
                 <div className="space-y-2">
                   <h4 className="text-xl font-black uppercase italic leading-none">Next Milestone</h4>
-                  <p className="text-xs text-white/70 font-medium italic">"Complete your next Bible Institute module to achieve 'Committed' status."</p>
+                  <p className="text-xs text-white/70 font-medium italic">"Achieve {metrics.totalScore + 10} points to synchronize with the next Mastery Tier."</p>
                 </div>
                 <div className="pt-4">
-                  <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[8px] uppercase tracking-widest mb-4">Tactical Goal</Badge>
+                  <div className="flex justify-between items-center mb-2">
+                    <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[8px] uppercase tracking-widest">Tactical Goal</Badge>
+                    <span className="text-[10px] font-black">{Math.round((metrics.totalScore / 100) * 100)}%</span>
+                  </div>
                   <div className="h-1.5 w-full bg-black/20 rounded-full overflow-hidden">
-                    <div className="h-full bg-white w-[75%]" />
+                    <div className="h-full bg-white transition-all duration-1000" style={{ width: `${metrics.totalScore}%` }} />
                   </div>
                 </div>
               </div>
