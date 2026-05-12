@@ -51,7 +51,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/table"; // Note: this path should ideally be @/components/ui/table
+} from "@/components/ui/table";
 import {
   Dialog,
   DialogContent,
@@ -481,7 +481,7 @@ export default function MemberRegistry() {
 
       {/* FOLLOW-UP DIALOG */}
       <Dialog open={isFollowingUp} onOpenChange={setIsFollowingUp}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-lg shadow-2xl">
           <DialogHeader>
             <div className="flex items-center gap-2 text-accent font-black uppercase text-[9px] mb-2">
               <Heart className="h-3 w-3" /> Outreach Protocol
@@ -530,7 +530,7 @@ export default function MemberRegistry() {
 
       {/* ENROLLMENT DIALOG */}
       <Dialog open={isEnrolling} onOpenChange={setIsEnrolling}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-lg shadow-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-black uppercase italic">Add New Member</DialogTitle>
           </DialogHeader>
