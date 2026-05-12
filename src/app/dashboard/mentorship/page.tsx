@@ -500,11 +500,19 @@ export default function MentorshipHub() {
                 <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl">
                   <div className="p-10 space-y-6">
                     <div className="flex justify-between items-start">
-                      <div className="space-y-2">
-                        <h4 className="text-3xl font-black uppercase italic text-slate-900 leading-none">{article.title}</h4>
+                      <div className="space-y-3">
+                        <h4 className="text-3xl font-headline font-black uppercase italic text-slate-900 leading-none tracking-tighter">
+                          {article.title}
+                        </h4>
                         <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                          <span className="flex items-center gap-2"><User className="h-3.5 w-3.5 text-accent" /> {article.author}</span>
-                          <span className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-accent" /> {calculateReadingTime(article.content)}</span>
+                          <span className="flex items-center gap-2">
+                            <User className="h-3.5 w-3.5 text-accent" /> 
+                            {article.author}
+                          </span>
+                          <span className="flex items-center gap-2">
+                            <Clock className="h-3.5 w-3.5 text-accent" /> 
+                            {calculateReadingTime(article.content)}
+                          </span>
                         </div>
                       </div>
                       {isAdmin && (

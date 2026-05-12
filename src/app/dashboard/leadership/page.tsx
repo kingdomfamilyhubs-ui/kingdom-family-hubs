@@ -169,14 +169,14 @@ export default function LeadershipHub() {
           ...articleForm,
           updatedAt: serverTimestamp()
         });
-        toast({ title: "Article Updated" });
+        toast({ title: "Briefing Updated" });
       } else {
         await addDoc(collection(firestore, "leadership_articles"), {
           ...articleForm,
           author: profile?.fullName || "Leadership HQ",
           createdAt: serverTimestamp()
         });
-        toast({ title: "Article Published" });
+        toast({ title: "Briefing Published" });
       }
       setIsAddingArticle(false);
       setEditingArticle(null);
@@ -392,11 +392,19 @@ export default function LeadershipHub() {
                   <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl">
                     <div className="p-10 space-y-6">
                       <div className="flex justify-between items-start">
-                        <div className="space-y-2">
-                          <h4 className="text-3xl font-black uppercase italic text-slate-900 leading-none">{article.title}</h4>
+                        <div className="space-y-3">
+                          <h4 className="text-3xl font-headline font-black uppercase italic text-slate-900 leading-none tracking-tighter">
+                            {article.title}
+                          </h4>
                           <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            <span className="flex items-center gap-2"><User className="h-3.5 w-3.5 text-accent" /> {article.author}</span>
-                            <span className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-accent" /> {calculateReadingTime(article.content)}</span>
+                            <span className="flex items-center gap-2">
+                              <User className="h-3.5 w-3.5 text-accent" /> 
+                              {article.author}
+                            </span>
+                            <span className="flex items-center gap-2">
+                              <Clock className="h-3.5 w-3.5 text-accent" /> 
+                              {calculateReadingTime(article.content)}
+                            </span>
                           </div>
                         </div>
                         {isAdmin && (
@@ -414,10 +422,15 @@ export default function LeadershipHub() {
                         )}
                       </div>
                       <div className="prose prose-slate max-w-none">
-                        <p className="text-base text-slate-600 leading-relaxed italic whitespace-pre-wrap border-l-4 border-accent/20 pl-8">"{article.content}"</p>
+                        <p className="text-base text-slate-600 leading-relaxed italic whitespace-pre-wrap border-l-4 border-accent/20 pl-8">
+                          "{article.content}"
+                        </p>
                       </div>
                       <div className="pt-8 border-t border-slate-50 flex items-center justify-between text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">
-                        <span className="flex items-center gap-2"><ShieldCheck className="h-3 w-3 text-emerald-500" /> OFFICIAL LEADERSHIP SIGNAL</span>
+                        <span className="flex items-center gap-2">
+                          <ShieldCheck className="h-3 w-3 text-emerald-500" /> 
+                          OFFICIAL LEADERSHIP SIGNAL
+                        </span>
                         <span>DISPATCHED: {formatMsgTime(article.createdAt)}</span>
                       </div>
                     </div>

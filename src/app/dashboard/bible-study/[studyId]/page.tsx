@@ -210,7 +210,7 @@ export default function BibleStudyPortal() {
     <div className="max-w-full space-y-8 animate-fade-in pb-20">
       <header className="flex items-center justify-between px-2">
         <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push('/dashboard/bible-study')}>
-          <ChevronLeft className="h-4 w-4 mr-2" /> Back to Hub
+          <ChevronLeft className="h-4 w-4 mr-2" /> Back
         </Button>
         <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">
           Bible Study Portal
@@ -306,7 +306,7 @@ export default function BibleStudyPortal() {
             )}
           </div>
           
-          <div className="grid grid-cols-1 gap-6">
+          <div className="grid grid-cols-1 gap-8">
             {(!articles || articles.length === 0) ? (
               <div className="p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
                 <FileText className="h-10 w-10 mx-auto text-slate-200 mb-2" />
@@ -314,37 +314,49 @@ export default function BibleStudyPortal() {
               </div>
             ) : (
               articles.map((article) => (
-                <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl">
-                  <div className="p-8 space-y-6">
+                <Card key={article.id} className="rounded-[3rem] border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl">
+                  <div className="p-10 space-y-6">
                     <div className="flex justify-between items-start">
-                      <div className="space-y-1">
-                        <h4 className="text-2xl font-black uppercase italic text-slate-900">{article.title}</h4>
-                        <div className="flex items-center gap-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-                          <span className="flex items-center gap-1.5"><User className="h-3 w-3 text-accent" /> {article.author}</span>
-                          <span>•</span>
-                          <span className="flex items-center gap-1.5"><Clock className="h-3 w-3 text-accent" /> {calculateReadingTime(article.content)}</span>
+                      <div className="space-y-3">
+                        <h4 className="text-3xl font-headline font-black uppercase italic text-slate-900 leading-none tracking-tighter">
+                          {article.title}
+                        </h4>
+                        <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                          <span className="flex items-center gap-2">
+                            <User className="h-3.5 w-3.5 text-accent" /> 
+                            {article.author}
+                          </span>
+                          <span className="flex items-center gap-2">
+                            <Clock className="h-3.5 w-3.5 text-accent" /> 
+                            {calculateReadingTime(article.content)}
+                          </span>
                         </div>
                       </div>
                       {isAdmin && (
                         <div className="flex gap-2">
-                          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-slate-100" onClick={() => {
+                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100" onClick={() => {
                             setEditingArticle(article);
                             setArticleForm({ title: article.title, content: article.content });
                           }}>
-                            <Edit3 className="h-4 w-4 text-accent" />
+                            <Edit3 className="h-5 w-5 text-accent" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-red-50" onClick={() => handleDeleteArticle(article.id)}>
-                            <Trash2 className="h-4 w-4 text-red-500" />
+                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-red-50" onClick={() => handleDeleteArticle(article.id)}>
+                            <Trash2 className="h-5 w-5 text-red-500" />
                           </Button>
                         </div>
                       )}
                     </div>
                     <div className="prose prose-slate max-w-none">
-                      <p className="text-slate-600 leading-relaxed italic whitespace-pre-wrap">"{article.content}"</p>
+                      <p className="text-base text-slate-600 leading-relaxed italic whitespace-pre-wrap border-l-4 border-accent/20 pl-8">
+                        "{article.content}"
+                      </p>
                     </div>
-                    <div className="pt-6 border-t border-slate-50 flex items-center justify-between text-[8px] font-black text-slate-400 uppercase tracking-[0.2em]">
-                      <span>GIFGC Publication</span>
-                      <span>Signal Verified: {formatMsgTime(article.createdAt)}</span>
+                    <div className="pt-8 border-t border-slate-50 flex items-center justify-between text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">
+                      <span className="flex items-center gap-2">
+                        <ShieldCheck className="h-3 w-3 text-emerald-500" /> 
+                        OFFICIAL STUDY PUBLICATION
+                      </span>
+                      <span>VERIFIED: {formatMsgTime(article.createdAt)}</span>
                     </div>
                   </div>
                 </Card>
