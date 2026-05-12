@@ -69,6 +69,7 @@ import {
   DialogTitle,
   DialogDescription
 } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useResponsive } from "@/hooks/use-responsive";
@@ -349,7 +350,7 @@ export default function CommunityFeed() {
             <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.3em]">Loading Feed...</p>
           </div>
         ) : (posts || []).map((post) => {
-          const isIntro = post.type === "INTRODUCTION";
+          const isIntro = post.type === "INTRODUCTION" || post.type === "WELCOME";
           const isQuote = post.type === "QUOTE";
           const isTeaching = post.type === "TEACHING";
           const isNews = post.type === "NEWS";
