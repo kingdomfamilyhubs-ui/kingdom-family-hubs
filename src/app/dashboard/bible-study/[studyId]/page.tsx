@@ -87,21 +87,22 @@ function getCategoryPhoto(category: string, id: string) {
   return `https://picsum.photos/seed/${id}/800/400`;
 }
 
-function ArticleComments({ studyId, articleId }: { studyId: string, articleId: string }) {
+function ArticleComments({ studyId, articleId }: { studyId: string, articleId?: string }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [newComment, setNewMessage] = useState("");
   
-  const commentsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "bible_studies", studyId, "articles", articleId, "comments"), orderBy("createdAt", "asc")),
-    [firestore, studyId, articleId]
-  );
+  const commentsQuery = useMemoFirebase(() => {
+    if (!firestore || !studyId || !articleId) return null;
+    return query(collection(firestore, "bible_studies", studyId, "articles", articleId, "comments"), orderBy("createdAt", "asc"));
+  }, [firestore, studyId, articleId]);
+  
   const { data: comments } = useCollection(commentsQuery);
 
   const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newComment.trim() || !user) return;
+    if (!newComment.trim() || !user || !articleId) return;
     try {
       await addDoc(collection(firestore, "bible_studies", studyId, "articles", articleId, "comments"), {
         userId: user.uid,

@@ -113,21 +113,22 @@ const calculateReadingTime = (content: string) => {
   return `${minutes} min read`;
 };
 
-function ArticleComments({ articleId }: { articleId: string }) {
+function ArticleComments({ articleId }: { articleId?: string }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [newComment, setNewMessage] = useState("");
   
-  const commentsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "leadership_articles", articleId, "comments"), orderBy("createdAt", "asc")),
-    [firestore, articleId]
-  );
+  const commentsQuery = useMemoFirebase(() => {
+    if (!firestore || !articleId) return null;
+    return query(collection(firestore, "leadership_articles", articleId, "comments"), orderBy("createdAt", "asc"));
+  }, [firestore, articleId]);
+  
   const { data: comments } = useCollection(commentsQuery);
 
   const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newComment.trim() || !user) return;
+    if (!newComment.trim() || !user || !articleId) return;
     try {
       await addDoc(collection(firestore, "leadership_articles", articleId, "comments"), {
         userId: user.uid,

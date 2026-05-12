@@ -141,21 +141,22 @@ function DailyPrayerMeeting({ tribe }: { tribe?: string }) {
   );
 }
 
-function VictoryComments({ requestId }: { requestId: string }) {
+function VictoryComments({ requestId }: { requestId?: string }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [newComment, setNewMessage] = useState("");
   
-  const commentsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "prayer_requests", requestId, "comments"), orderBy("createdAt", "asc")),
-    [firestore, requestId]
-  );
+  const commentsQuery = useMemoFirebase(() => {
+    if (!firestore || !requestId) return null;
+    return query(collection(firestore, "prayer_requests", requestId, "comments"), orderBy("createdAt", "asc"));
+  }, [firestore, requestId]);
+  
   const { data: comments } = useCollection(commentsQuery);
 
   const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newComment.trim() || !user) return;
+    if (!newComment.trim() || !user || !requestId) return;
     try {
       await addDoc(collection(firestore, "prayer_requests", requestId, "comments"), {
         userId: user.uid,
