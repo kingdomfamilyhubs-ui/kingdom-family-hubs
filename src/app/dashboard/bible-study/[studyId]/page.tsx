@@ -24,7 +24,12 @@ import {
   CheckCircle2,
   Users,
   ChevronRight,
-  Heart
+  Heart,
+  Image as ImageIcon,
+  Library,
+  ExternalLink,
+  Download,
+  Shield
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,6 +44,13 @@ import { collection, query, orderBy, serverTimestamp, doc, addDoc, updateDoc, de
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 const formatMsgTime = (date: any) => {
@@ -53,10 +65,21 @@ const formatMsgTime = (date: any) => {
 
 const calculateReadingTime = (content: string) => {
   const wordsPerMinute = 200;
-  const words = content.split(/\s+/).length;
+  const words = content?.split(/\s+/).length || 0;
   const minutes = Math.ceil(words / wordsPerMinute);
   return `${minutes} min read`;
 };
+
+const CATEGORIES = ["Scripture", "Doctrine", "Application", "Leadership", "Finance", "Lifestyle"];
+
+function getCategoryPhoto(category: string, id: string) {
+  const c = category?.toLowerCase() || "general";
+  if (c.includes("scripture") || c.includes("doctrine")) return `https://picsum.photos/seed/bible_${id}/800/400`;
+  if (c.includes("leadership")) return `https://picsum.photos/seed/lead_${id}/800/400`;
+  if (c.includes("finance")) return `https://picsum.photos/seed/finance_${id}/800/400`;
+  if (c.includes("lifestyle")) return `https://picsum.photos/seed/life_${id}/800/400`;
+  return `https://picsum.photos/seed/${id}/800/400`;
+}
 
 function ArticleComments({ studyId, articleId }: { studyId: string, articleId: string }) {
   const { user } = useUser();
@@ -135,7 +158,8 @@ export default function BibleStudyPortal() {
   
   const [isAddingArticle, setIsAddingArticle] = useState(false);
   const [editingArticle, setEditingArticle] = useState<any>(null);
-  const [articleForm, setArticleForm] = useState({ title: "", content: "" });
+  const [selectedArticle, setSelectedArticle] = useState<any>(null);
+  const [articleForm, setArticleForm] = useState({ title: "", content: "", category: "Scripture" });
   
   const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
@@ -215,7 +239,7 @@ export default function BibleStudyPortal() {
       }
       setIsAddingArticle(false);
       setEditingArticle(null);
-      setArticleForm({ title: "", content: "" });
+      setArticleForm({ title: "", content: "", category: "Scripture" });
     } catch (e) { toast({ variant: "destructive", title: "Operation failed" }); }
     finally { setSubmitting(false); }
   };
@@ -345,7 +369,7 @@ export default function BibleStudyPortal() {
             <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50">
               <div className="relative">
                 <Input placeholder="Share an insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
-                <Button type="submit" size="icon" className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button>
+                <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button>
               </div>
             </form>
           </Card>
@@ -355,7 +379,7 @@ export default function BibleStudyPortal() {
           <div className="flex justify-between items-center px-2">
             <h3 className="text-xl font-black uppercase italic">Study Articles</h3>
             {isAdmin && (
-              <Dialog open={isAddingArticle || !!editingArticle} onOpenChange={(v) => { if(!v) { setIsAddingArticle(false); setEditingArticle(null); setArticleForm({ title: "", content: "" }); } else { setIsAddingArticle(true); } }}>
+              <Dialog open={isAddingArticle || !!editingArticle} onOpenChange={(v) => { if(!v) { setIsAddingArticle(false); setEditingArticle(null); setArticleForm({ title: "", content: "", category: "Scripture" }); } else { setIsAddingArticle(true); } }}>
                 <DialogTrigger asChild>
                   <Button size="sm" className="h-10 bg-accent text-white font-black uppercase text-[9px] rounded-xl shadow-lg">Add Article</Button>
                 </DialogTrigger>
@@ -365,6 +389,17 @@ export default function BibleStudyPortal() {
                     <DialogDescription className="text-slate-400">Publish professional educational content for the study group.</DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
+                      <Select value={articleForm.category} onValueChange={(v) => setArticleForm({...articleForm, category: v})}>
+                        <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                          {CATEGORIES.map(c => <SelectItem key={c} value={c} className="uppercase font-bold text-[10px]">{c}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Title</Label>
                       <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} />
@@ -383,9 +418,9 @@ export default function BibleStudyPortal() {
             )}
           </div>
           
-          <div className="grid grid-cols-1 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {(!articles || articles.length === 0) ? (
-              <div className="p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
+              <div className="col-span-full p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
                 <FileText className="h-10 w-10 mx-auto text-slate-200 mb-2" />
                 <p className="text-[10px] font-black uppercase text-slate-400">No articles posted yet.</p>
               </div>
@@ -393,81 +428,58 @@ export default function BibleStudyPortal() {
               articles.map((article) => {
                 const isLiked = user && (article.likes || []).includes(user.uid);
                 return (
-                  <Card key={article.id} className="rounded-[3rem] border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl">
-                    <div className="p-10 space-y-6">
-                      <div className="flex justify-between items-start">
-                        <div className="space-y-3">
-                          <h4 className="text-3xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter">
-                            {article.title}
-                          </h4>
-                          <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            <span className="flex items-center gap-2">
-                              <User className="h-3.5 w-3.5 text-accent" /> 
-                              {article.author}
-                            </span>
-                            <span className="flex items-center gap-2">
-                              <Clock className="h-3.5 w-3.5 text-accent" /> 
-                              {calculateReadingTime(article.content)}
-                            </span>
-                          </div>
-                        </div>
+                  <Card key={article.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl flex flex-col h-full">
+                    <div className="aspect-video relative overflow-hidden bg-slate-100">
+                      <img 
+                        src={getCategoryPhoto(article.category, article.id)} 
+                        alt={article.title} 
+                        className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700" 
+                        data-ai-hint="bible study article cover"
+                      />
+                      <div className="absolute top-4 right-4">
+                        <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category || 'Scripture'}</Badge>
+                      </div>
+                    </div>
+                    <div className="p-6 space-y-4 flex-1 flex flex-col">
+                      <div className="flex justify-between items-start gap-4">
+                        <h4 className="text-xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter truncate">
+                          {article.title}
+                        </h4>
                         {isAdmin && (
-                          <div className="flex gap-2">
-                            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100" onClick={() => {
-                              setEditingArticle(article);
-                              setArticleForm({ title: article.title, content: article.content });
-                            }}>
-                              <Edit3 className="h-5 w-5 text-accent" />
-                            </Button>
-                            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-red-50" onClick={() => handleDeleteArticle(article.id)}>
-                              <Trash2 className="h-5 w-5 text-red-500" />
-                            </Button>
-                          </div>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-slate-100"><MoreVertical className="h-4 w-4 text-slate-400" /></Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-32 rounded-xl">
+                              <DropdownMenuItem onClick={() => { setEditingArticle(article); setArticleForm({ title: article.title, content: article.content, category: article.category || "Scripture" }); }} className="text-[10px] font-black uppercase py-2">Edit</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleDeleteArticle(article.id)} className="text-[10px] font-black uppercase text-red-500 py-2">Delete</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         )}
                       </div>
-                      <div className="prose prose-slate max-w-none">
-                        <p className="text-base text-slate-600 leading-relaxed italic whitespace-pre-wrap border-l-4 border-accent/20 pl-8">
-                          "{article.content}"
-                        </p>
-                      </div>
                       
-                      <div className="flex items-center gap-4 pt-4">
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className={cn("rounded-full h-10 px-6 font-black text-[10px] uppercase gap-2", isLiked ? "bg-red-50 text-red-500" : "bg-slate-50 text-slate-400")}
-                          onClick={() => handleLikeArticle(article)}
-                        >
-                          <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
-                          {article.likes?.length || 0} Likes
-                        </Button>
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              className="rounded-full h-10 px-6 font-black text-[10px] uppercase gap-2 bg-slate-50 text-slate-400"
-                            >
-                              <MessageCircle className="h-4 w-4" />
-                              Comment
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent className="rounded-[2.5rem] bg-white border-none p-10 max-w-lg">
-                            <DialogHeader>
-                              <DialogTitle className="text-2xl font-black uppercase italic">Member Reflections</DialogTitle>
-                              <DialogDescription className="text-slate-400 italic">"{article.title}"</DialogDescription>
-                            </DialogHeader>
-                            <ArticleComments studyId={studyId as string} articleId={article.id} />
-                          </DialogContent>
-                        </Dialog>
+                      <div className="flex items-center gap-4 text-[8px] font-bold text-slate-400 uppercase tracking-widest">
+                        <span className="flex items-center gap-1.5"><User className="h-3 w-3 text-accent" /> {article.author}</span>
+                        <span className="flex items-center gap-1.5"><Clock className="h-3 w-3 text-accent" /> {calculateReadingTime(article.content)}</span>
                       </div>
 
-                      <div className="pt-8 border-t border-slate-50 flex items-center justify-between text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">
-                        <span className="flex items-center gap-2">
-                          <ShieldCheck className="h-3 w-3 text-emerald-500" /> 
-                          GROWING IN FAITH GLOBAL CHURCH
-                        </span>
-                        <span>VERIFIED: {formatMsgTime(article.createdAt)}</span>
+                      <p className="text-xs text-slate-500 italic line-clamp-2 mt-2">"{article.content?.substring(0, 100)}..."</p>
+                      
+                      <div className="mt-auto pt-6 flex flex-col gap-3">
+                        <Button 
+                          onClick={() => setSelectedArticle(article)}
+                          className="w-full h-11 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-lg hover:bg-accent transition-all"
+                        >
+                          Read Full Publication
+                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button variant="ghost" size="sm" className={cn("flex-1 h-9 rounded-xl font-black text-[9px] uppercase gap-2", isLiked ? "bg-red-50 text-red-500" : "bg-slate-50 text-slate-400")} onClick={() => handleLikeArticle(article)}>
+                            <Heart className={cn("h-3 w-3", isLiked && "fill-current")} /> {article.likes?.length || 0}
+                          </Button>
+                          <Button variant="ghost" size="sm" className="flex-1 h-9 rounded-xl font-black text-[9px] uppercase gap-2 bg-slate-50 text-slate-400" onClick={() => setSelectedArticle(article)}>
+                            <MessageCircle className="h-3 w-3" /> Reflections
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </Card>
@@ -483,7 +495,7 @@ export default function BibleStudyPortal() {
             {isAdmin && (
               <Dialog open={isCreatingPoll} onOpenChange={setIsCreatingPoll}>
                 <DialogTrigger asChild>
-                  <Button size="sm" className="h-10 bg-accent text-white font-black uppercase text-[9px] rounded-xl">Create Poll</Button>
+                  <Button size="sm" className="h-10 bg-accent text-white font-black uppercase text-[9px] rounded-xl shadow-lg">Create Poll</Button>
                 </DialogTrigger>
                 <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10">
                   <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">New Poll</DialogTitle></DialogHeader>
@@ -617,6 +629,60 @@ export default function BibleStudyPortal() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* ARTICLE READING TERMINAL */}
+      <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
+            <div className="absolute inset-0 z-0">
+               <img src={getCategoryPhoto(selectedArticle?.category, selectedArticle?.id)} className="w-full h-full object-cover opacity-20" alt="" />
+               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
+            </div>
+            <div className="relative z-10 space-y-4">
+              <div className="flex items-center gap-3">
+                <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
+                  {selectedArticle?.category || 'Scripture'}
+                </Badge>
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Growing In Faith Global Church</span>
+              </div>
+              <DialogTitle className="text-3xl md:text-5xl font-headline font-black uppercase italic leading-[0.9] tracking-tighter">
+                {selectedArticle?.title}
+              </DialogTitle>
+              <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
+                <span className="flex items-center gap-2"><User className="h-4 w-4 text-accent" /> {selectedArticle?.author}</span>
+                <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-accent" /> {calculateReadingTime(selectedArticle?.content)}</span>
+              </div>
+            </div>
+          </div>
+          
+          <ScrollArea className="flex-1 p-8 md:p-16 bg-white">
+            <div className="max-w-3xl mx-auto space-y-12">
+              <div className="prose prose-slate max-w-none">
+                <p className="text-lg md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap break-words">
+                  {selectedArticle?.content}
+                </p>
+              </div>
+
+              <div className="pt-12 border-t border-slate-100">
+                <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
+                  <MessageCircle className="h-6 w-6 text-accent" /> Member Reflections
+                </h4>
+                <ArticleComments studyId={studyId as string} articleId={selectedArticle?.id} />
+              </div>
+            </div>
+          </ScrollArea>
+          
+          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-6">
+            <div className="flex items-center gap-3">
+              <ShieldCheck className="h-5 w-5 text-emerald-500" />
+              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Verified Institutional Publication</span>
+            </div>
+            <Button onClick={() => setSelectedArticle(null)} className="w-full sm:w-auto h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all">
+              Acknowledge Briefing
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

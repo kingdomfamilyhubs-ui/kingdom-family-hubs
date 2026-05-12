@@ -35,7 +35,8 @@ import {
   Edit3,
   Trash2,
   ShieldCheck,
-  Heart
+  Heart,
+  MoreVertical
 } from "lucide-react";
 import { useUser, useAuth, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, doc, setDoc, serverTimestamp, addDoc, orderBy, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
@@ -50,12 +51,25 @@ import {
   DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 const OFFICES = [
@@ -65,6 +79,16 @@ const OFFICES = [
   { id: "PASTOR", title: "Pastoral", icon: Shield, color: "bg-emerald-500", description: "Shepherding, care, and family stabilization.", role: "The Guardian" },
   { id: "TEACHER", title: "Teaching", icon: BookOpen, color: "bg-blue-500", description: "Instruction, doctrine, and system clarity.", role: "The Architect" }
 ];
+
+const CATEGORIES = ["Mantle", "Office", "Character", "Doctrine", "Prophetic", "Global"];
+
+function getCategoryPhoto(category: string, id: string) {
+  const c = category?.toLowerCase() || "general";
+  if (c.includes("mantle") || c.includes("office")) return `https://picsum.photos/seed/mantle_${id}/800/400`;
+  if (c.includes("character")) return `https://picsum.photos/seed/char_${id}/800/400`;
+  if (c.includes("prophetic")) return `https://picsum.photos/seed/prophet_${id}/800/400`;
+  return `https://picsum.photos/seed/mentorship_${id}/800/400`;
+}
 
 const formatMsgTime = (date: any) => {
   if (!date) return "Just now";
@@ -78,7 +102,7 @@ const formatMsgTime = (date: any) => {
 
 const calculateReadingTime = (content: string) => {
   const wordsPerMinute = 200;
-  const words = content.split(/\s+/).length;
+  const words = content?.split(/\s+/).length || 0;
   const minutes = Math.ceil(words / wordsPerMinute);
   return `${minutes} min read`;
 };
@@ -165,7 +189,8 @@ export default function MentorshipHub() {
   const [newQuestion, setNewQuestion] = useState("");
   const [isAddingArticle, setIsAddingArticle] = useState(false);
   const [editingArticle, setEditingArticle] = useState<any>(null);
-  const [articleForm, setArticleForm] = useState({ title: "", content: "" });
+  const [selectedArticle, setSelectedArticle] = useState<any>(null);
+  const [articleForm, setArticleForm] = useState({ title: "", content: "", category: "Mantle" });
   
   const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
@@ -181,12 +206,6 @@ export default function MentorshipHub() {
     [firestore, user]
   );
   const { data: applications } = useCollection(appsQuery);
-
-  const programsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "mentorship_programs")),
-    [firestore]
-  );
-  const { data: programs } = useCollection(programsQuery);
 
   const globalLibraryQuery = useMemoFirebase(() => 
     query(collection(firestore, "global_library"), orderBy("createdAt", "desc")),
@@ -264,7 +283,7 @@ export default function MentorshipHub() {
       }
       setIsAddingArticle(false);
       setEditingArticle(null);
-      setArticleForm({ title: "", content: "" });
+      setArticleForm({ title: "", content: "", category: "Mantle" });
     } catch (e) { toast({ variant: "destructive", title: "Operation failed" }); }
     finally { setSubmitting(false); }
   };
@@ -542,7 +561,7 @@ export default function MentorshipHub() {
           <div className="flex justify-between items-center px-2">
             <h3 className="text-xl font-black uppercase italic">Mentorship Briefings</h3>
             {isAdmin && (
-              <Dialog open={isAddingArticle || !!editingArticle} onOpenChange={(v) => { if(!v) { setIsAddingArticle(false); setEditingArticle(null); setArticleForm({ title: "", content: "" }); } else { setIsAddingArticle(true); } }}>
+              <Dialog open={isAddingArticle || !!editingArticle} onOpenChange={(v) => { if(!v) { setIsAddingArticle(false); setEditingArticle(null); setArticleForm({ title: "", content: "", category: "Mantle" }); } else { setIsAddingArticle(true); } }}>
                 <DialogTrigger asChild>
                   <Button size="sm" className="h-10 bg-accent text-white font-black uppercase text-[9px] rounded-xl shadow-lg">Add Briefing</Button>
                 </DialogTrigger>
@@ -552,6 +571,17 @@ export default function MentorshipHub() {
                     <DialogDescription className="text-slate-400">Publish professional mentorship content for all members.</DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
+                      <Select value={articleForm.category} onValueChange={(v) => setArticleForm({...articleForm, category: v})}>
+                        <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                          {CATEGORIES.map(c => <SelectItem key={c} value={c} className="uppercase font-bold text-[10px]">{c}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Title</Label><Input required className="bg-white/5 border-white/10 h-11 text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} /></div>
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Content</Label><Textarea required className="bg-white/5 border-white/10 min-h-[300px] text-white text-sm leading-relaxed p-6" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} /></div>
                     <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
@@ -564,9 +594,9 @@ export default function MentorshipHub() {
             )}
           </div>
           
-          <div className="grid grid-cols-1 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {(!articles || articles.length === 0) ? (
-              <div className="p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
+              <div className="col-span-full p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
                 <FileText className="h-10 w-10 mx-auto text-slate-200 mb-2" />
                 <p className="text-[10px] font-black uppercase text-slate-400">No briefings published yet.</p>
               </div>
@@ -574,76 +604,52 @@ export default function MentorshipHub() {
               articles.map((article) => {
                 const isLiked = user && (article.likes || []).includes(user.uid);
                 return (
-                  <Card key={article.id} className="rounded-3xl border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl">
-                    <div className="p-10 space-y-6">
-                      <div className="flex justify-between items-start">
-                        <div className="space-y-3">
-                          <h4 className="text-3xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter">
-                            {article.title}
-                          </h4>
-                          <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            <span className="flex items-center gap-2">
-                              <User className="h-3.5 w-3.5 text-accent" /> 
-                              {article.author}
-                            </span>
-                            <span className="flex items-center gap-2">
-                              <Clock className="h-3.5 w-3.5 text-accent" /> 
-                              {calculateReadingTime(article.content)}
-                            </span>
-                          </div>
-                        </div>
+                  <Card key={article.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl flex flex-col h-full">
+                    <div className="aspect-video relative overflow-hidden bg-slate-100">
+                      <img src={getCategoryPhoto(article.category, article.id)} alt="" className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700" />
+                      <div className="absolute top-4 right-4">
+                        <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category || 'Mantle'}</Badge>
+                      </div>
+                    </div>
+                    <div className="p-6 space-y-4 flex-1 flex flex-col">
+                      <div className="flex justify-between items-start gap-4">
+                        <h4 className="text-xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter truncate">
+                          {article.title}
+                        </h4>
                         {isAdmin && (
-                          <div className="flex gap-2">
-                            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100" onClick={() => {
-                              setEditingArticle(article);
-                              setArticleForm({ title: article.title, content: article.content });
-                            }}>
-                              <Edit3 className="h-5 w-5 text-accent" />
-                            </Button>
-                            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-red-50" onClick={() => handleDeleteArticle(article.id)}>
-                              <Trash2 className="h-5 w-5 text-red-500" />
-                            </Button>
-                          </div>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-slate-100"><MoreVertical className="h-4 w-4 text-slate-400" /></Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-32 rounded-xl">
+                              <DropdownMenuItem onClick={() => { setEditingArticle(article); setArticleForm({ title: article.title, content: article.content, category: article.category || "Mantle" }); }} className="text-[10px] font-black uppercase py-2">Edit</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleDeleteArticle(article.id)} className="text-[10px] font-black uppercase text-red-500 py-2">Delete</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         )}
                       </div>
-                      <div className="prose prose-slate max-w-none">
-                        <p className="text-base text-slate-600 leading-relaxed italic whitespace-pre-wrap border-l-4 border-accent/20 pl-8">"{article.content}"</p>
-                      </div>
-                      
-                      <div className="flex items-center gap-4 pt-4">
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className={cn("rounded-full h-10 px-6 font-black text-[10px] uppercase gap-2", isLiked ? "bg-red-50 text-red-500" : "bg-slate-50 text-slate-400")}
-                          onClick={() => handleLikeArticle(article)}
-                        >
-                          <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
-                          {article.likes?.length || 0} Likes
-                        </Button>
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              className="rounded-full h-10 px-6 font-black text-[10px] uppercase gap-2 bg-slate-50 text-slate-400"
-                            >
-                              <MessageCircle className="h-4 w-4" />
-                              Comment
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent className="rounded-[2.5rem] bg-white border-none p-10 max-w-lg">
-                            <DialogHeader>
-                              <DialogTitle className="text-2xl font-black uppercase italic">Member Reflections</DialogTitle>
-                              <DialogDescription className="text-slate-400 italic">"{article.title}"</DialogDescription>
-                            </DialogHeader>
-                            <ArticleComments articleId={article.id} />
-                          </DialogContent>
-                        </Dialog>
+                      <div className="flex items-center gap-4 text-[8px] font-bold text-slate-400 uppercase tracking-widest">
+                        <span className="flex items-center gap-1.5"><User className="h-3.5 w-3.5 text-accent" /> {article.author}</span>
+                        <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-accent" /> {calculateReadingTime(article.content)}</span>
                       </div>
 
-                      <div className="pt-8 border-t border-slate-50 flex items-center justify-between text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">
-                        <span className="flex items-center gap-2"><ShieldCheck className="h-3 w-3 text-primary" /> GROWING IN FAITH GLOBAL CHURCH</span>
-                        <span>DISPATCHED: {formatMsgTime(article.createdAt)}</span>
+                      <p className="text-xs text-slate-500 italic line-clamp-2 mt-2">"{article.content?.substring(0, 100)}..."</p>
+                      
+                      <div className="mt-auto pt-6 flex flex-col gap-3">
+                        <Button 
+                          onClick={() => setSelectedArticle(article)}
+                          className="w-full h-11 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-lg hover:bg-accent transition-all"
+                        >
+                          Read Full Publication
+                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button variant="ghost" size="sm" className={cn("flex-1 h-9 rounded-xl font-black text-[9px] uppercase gap-2", isLiked ? "bg-red-50 text-red-500" : "bg-slate-50 text-slate-400")} onClick={() => handleLikeArticle(article)}>
+                            <Heart className={cn("h-3 w-3", isLiked && "fill-current")} /> {article.likes?.length || 0}
+                          </Button>
+                          <Button variant="ghost" size="sm" className="flex-1 h-9 rounded-xl font-black text-[9px] uppercase gap-2 bg-slate-50 text-slate-400" onClick={() => setSelectedArticle(article)}>
+                            <MessageCircle className="h-3 w-3" /> Reflections
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </Card>
@@ -840,6 +846,61 @@ export default function MentorshipHub() {
         </TabsContent>
       </Tabs>
 
+      {/* ARTICLE READING TERMINAL */}
+      <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
+            <div className="absolute inset-0 z-0">
+               <img src={getCategoryPhoto(selectedArticle?.category, selectedArticle?.id)} className="w-full h-full object-cover opacity-20" alt="" />
+               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
+            </div>
+            <div className="relative z-10 space-y-4">
+              <div className="flex items-center gap-3">
+                <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
+                  {selectedArticle?.category || 'Mantle'}
+                </Badge>
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] truncate">Growing In Faith Global Church</span>
+              </div>
+              <DialogTitle className="text-3xl md:text-5xl font-headline font-black uppercase italic leading-[0.9] tracking-tighter">
+                {selectedArticle?.title}
+              </DialogTitle>
+              <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
+                <span className="flex items-center gap-2"><User className="h-4 w-4 text-accent" /> {selectedArticle?.author}</span>
+                <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-accent" /> {calculateReadingTime(selectedArticle?.content)}</span>
+              </div>
+            </div>
+          </div>
+          
+          <ScrollArea className="flex-1 p-8 md:p-16 bg-white">
+            <div className="max-w-3xl mx-auto space-y-12">
+              <div className="prose prose-slate max-w-none">
+                <p className="text-lg md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap break-words">
+                  {selectedArticle?.content}
+                </p>
+              </div>
+
+              <div className="pt-12 border-t border-slate-100">
+                <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
+                  <MessageCircle className="h-6 w-6 text-accent" /> Member Reflections
+                </h4>
+                <ArticleComments articleId={selectedArticle?.id} />
+              </div>
+            </div>
+          </ScrollArea>
+          
+          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-4">
+            <div className="flex items-center gap-2 min-w-0">
+              <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" />
+              <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] truncate">Verified Mentorship Publication</span>
+            </div>
+            <Button onClick={() => setSelectedArticle(null)} className="w-full sm:w-auto h-12 px-10 bg-black text-white rounded-xl font-black uppercase text-[10px] shrink-0">
+              Acknowledge Briefing
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* LIBRARY ITEM DIALOG (Same as existing but ensures consistent UI) */}
       <Dialog open={!!selectedLibraryItem} onOpenChange={(v) => !v && setSelectedLibraryItem(null)}>
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 md:p-10 bg-[#0b0e14] text-white shrink-0">
@@ -878,7 +939,7 @@ export default function MentorshipHub() {
           <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-4">
             <div className="flex items-center gap-2 min-w-0">
               <Shield className="h-4 w-4 text-primary shrink-0" />
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest truncate">Growing In Faith Global Church</span>
+              <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] truncate">Growing In Faith Global Church</span>
             </div>
             <Button onClick={() => setSelectedLibraryItem(null)} className="w-full sm:w-auto h-12 px-8 bg-black text-white rounded-xl font-black uppercase text-[10px] shrink-0">
               Close Document
