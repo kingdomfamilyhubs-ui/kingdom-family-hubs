@@ -42,6 +42,7 @@ import { useUser, useAuth, useFirestore, useCollection, useDoc } from "@/firebas
 import { collection, query, where, doc, setDoc, serverTimestamp, addDoc, orderBy, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
+import { sendNotification } from "@/lib/notifications";
 import { useRouter } from "next/navigation";
 import {
   Dialog,
@@ -107,7 +108,7 @@ const calculateReadingTime = (content: string) => {
   return `${minutes} min read`;
 };
 
-function ArticleComments({ articleId }: { articleId?: string }) {
+function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: string, authorId?: string, articleTitle?: string }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -126,10 +127,20 @@ function ArticleComments({ articleId }: { articleId?: string }) {
     try {
       await addDoc(collection(firestore, "mentorship_articles", articleId, "comments"), {
         userId: user.uid,
-        userName: user.displayName || "Leader",
+        userName: user.displayName || "Member",
         text: newComment,
         createdAt: serverTimestamp()
       });
+
+      // Notify Author
+      if (authorId && authorId !== user.uid) {
+        sendNotification(firestore, authorId, {
+          title: "New Reflection Received",
+          message: `${user.displayName || 'A member'} shared a reflection on your briefing: ${articleTitle}`,
+          type: "MESSAGE"
+        });
+      }
+
       setNewMessage("");
     } catch (e) {
       toast({ variant: "destructive", title: "Failed to post comment" });
@@ -143,7 +154,7 @@ function ArticleComments({ articleId }: { articleId?: string }) {
           {(!comments || comments.length === 0) ? (
             <div className="text-center py-10 opacity-30">
               <MessageCircle className="h-8 w-8 mx-auto mb-2" />
-              <p className="text-[10px] font-black uppercase">No comments yet</p>
+              <p className="text-[10px] font-black uppercase">No reflections yet</p>
             </div>
           ) : comments.map((c) => (
             <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
@@ -277,6 +288,7 @@ export default function MentorshipHub() {
         await addDoc(collection(firestore, "mentorship_articles"), {
           ...articleForm,
           author: profile?.fullName || "Mentorship HQ",
+          authorId: user?.uid,
           likes: [],
           createdAt: serverTimestamp()
         });
@@ -304,6 +316,14 @@ export default function MentorshipHub() {
       await updateDoc(articleRef, {
         likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
       });
+
+      if (!isLiked && article.authorId && article.authorId !== user.uid) {
+        sendNotification(firestore, article.authorId, {
+          title: "Mentorship Briefing Liked",
+          message: `${user.displayName || 'A member'} appreciated your briefing: ${article.title}`,
+          type: "SUCCESS"
+        });
+      }
     } catch (e) {
       toast({ variant: "destructive", title: "Like failed" });
     }
@@ -517,7 +537,7 @@ export default function MentorshipHub() {
                                 </Button>
                               </form>
                             </DialogContent>
-                          </Dialog>
+                          </Select>
                         )}
                       </div>
                     </CardContent>
@@ -793,6 +813,14 @@ export default function MentorshipHub() {
                             const ans = input?.value;
                             if (!ans) return;
                             await updateDoc(doc(firestore, "mentorship_qa", item.id), { answer: ans, status: "ANSWERED" });
+                            
+                            // Notify User
+                            sendNotification(firestore, item.userId, {
+                              title: "Mentorship Signal Received",
+                              message: "A leader has provided an official response to your inquiry in the Mentorship Hub.",
+                              type: "SUCCESS"
+                            });
+
                             toast({ title: "Answer Posted" });
                           }}>Submit Response</Button>
                         </div>
@@ -886,7 +914,11 @@ export default function MentorshipHub() {
                 <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
                   <MessageCircle className="h-6 w-6 text-accent" /> Member Reflections
                 </h4>
-                <ArticleComments articleId={selectedArticle?.id} />
+                <ArticleComments 
+                  articleId={selectedArticle?.id} 
+                  authorId={selectedArticle?.authorId}
+                  articleTitle={selectedArticle?.title}
+                />
               </div>
             </div>
           </ScrollArea>
@@ -903,7 +935,7 @@ export default function MentorshipHub() {
         </DialogContent>
       </Dialog>
 
-      {/* LIBRARY ITEM DIALOG (Same as existing but ensures consistent UI) */}
+      {/* LIBRARY ITEM DIALOG */}
       <Dialog open={!!selectedLibraryItem} onOpenChange={(v) => !v && setSelectedLibraryItem(null)}>
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 md:p-10 bg-[#0b0e14] text-white shrink-0">

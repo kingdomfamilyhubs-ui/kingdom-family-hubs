@@ -70,6 +70,7 @@ import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, addDoc, updateDoc, where, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
+import { sendNotification } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 
 const PRINCIPLES = [
@@ -113,7 +114,7 @@ const calculateReadingTime = (content: string) => {
   return `${minutes} min read`;
 };
 
-function ArticleComments({ articleId }: { articleId?: string }) {
+function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: string, authorId?: string, articleTitle?: string }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -136,6 +137,16 @@ function ArticleComments({ articleId }: { articleId?: string }) {
         text: newComment,
         createdAt: serverTimestamp()
       });
+
+      // Notify Author
+      if (authorId && authorId !== user.uid) {
+        sendNotification(firestore, authorId, {
+          title: "New Briefing Reflection",
+          message: `${user.displayName || 'A leader'} shared a reflection on: ${articleTitle}`,
+          type: "MESSAGE"
+        });
+      }
+
       setNewMessage("");
     } catch (e) {
       toast({ variant: "destructive", title: "Failed to post comment" });
@@ -149,7 +160,7 @@ function ArticleComments({ articleId }: { articleId?: string }) {
           {(!comments || comments.length === 0) ? (
             <div className="text-center py-10 opacity-30">
               <MessageCircle className="h-8 w-8 mx-auto mb-2" />
-              <p className="text-[10px] font-black uppercase">No comments yet</p>
+              <p className="text-[10px] font-black uppercase">No reflections shared yet</p>
             </div>
           ) : comments.map((c) => (
             <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
@@ -164,7 +175,7 @@ function ArticleComments({ articleId }: { articleId?: string }) {
       </ScrollArea>
       <form onSubmit={handlePostComment} className="relative mt-2">
         <Input 
-          placeholder="Share your reflection..." 
+          placeholder="Share your strategic reflection..." 
           className="h-11 rounded-xl bg-white border-slate-200 text-xs pr-12" 
           value={newComment}
           onChange={e => setNewMessage(e.target.value)}
@@ -263,6 +274,7 @@ export default function LeadershipHub() {
         await addDoc(collection(firestore, "leadership_articles"), {
           ...articleForm,
           author: profile?.fullName || "Leadership HQ",
+          authorId: user?.uid,
           likes: [],
           createdAt: serverTimestamp()
         });
@@ -290,6 +302,14 @@ export default function LeadershipHub() {
       await updateDoc(articleRef, {
         likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
       });
+
+      if (!isLiked && article.authorId && article.authorId !== user.uid) {
+        sendNotification(firestore, article.authorId, {
+          title: "Strategic Briefing Liked",
+          message: `${user.displayName || 'A leader'} appreciated your briefing: ${article.title}`,
+          type: "SUCCESS"
+        });
+      }
     } catch (e) {
       toast({ variant: "destructive", title: "Like failed" });
     }
@@ -692,6 +712,14 @@ export default function LeadershipHub() {
                             const ans = input?.value;
                             if (!ans) return;
                             await updateDoc(doc(firestore, "leadership_qa", item.id), { answer: ans, status: "ANSWERED" });
+                            
+                            // Notify User
+                            sendNotification(firestore, item.userId, {
+                              title: "Command Intelligence Received",
+                              message: "High Command has responded to your strategic inquiry in the Leadership Hub.",
+                              type: "SUCCESS"
+                            });
+
                             toast({ title: "Response Posted" });
                           }}>Submit to Portal</Button>
                         </div>
@@ -772,7 +800,7 @@ export default function LeadershipHub() {
                 <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
                   {selectedArticle?.category || 'Governance'}
                 </Badge>
-                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Growing In Faith Global Church</span>
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] truncate">Growing In Faith Global Church</span>
               </div>
               <DialogTitle className="text-3xl md:text-5xl font-headline font-black uppercase italic leading-[0.9] tracking-tighter">
                 {selectedArticle?.title}
@@ -796,7 +824,11 @@ export default function LeadershipHub() {
                 <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
                   <MessageCircle className="h-6 w-6 text-accent" /> Leader Reflections
                 </h4>
-                <ArticleComments articleId={selectedArticle?.id} />
+                <ArticleComments 
+                  articleId={selectedArticle?.id} 
+                  authorId={selectedArticle?.authorId}
+                  articleTitle={selectedArticle?.title}
+                />
               </div>
             </div>
           </ScrollArea>

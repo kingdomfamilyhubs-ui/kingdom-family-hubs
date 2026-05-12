@@ -210,7 +210,7 @@ export default function CommunityFeed() {
           return (
             <Card key={post.id} className={cn(
               "rounded-[3rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-xl group border border-white/5 hover:shadow-2xl transition-all duration-500 animate-in fade-in slide-in-from-bottom-6 duration-700",
-              isIntro && "border-primary/40 ring-1 ring-primary/20"
+              isIntro ? "border-primary/40 ring-2 ring-primary/20 bg-gradient-to-br from-[#0b0e14] via-[#0f172a] to-[#0b0e14]" : ""
             )}>
               <CardHeader className="flex flex-row items-center gap-4 md:gap-6 p-6 md:p-10 pb-2">
                 <Avatar className="h-12 w-12 md:h-14 md:w-14 ring-4 ring-white/5 shrink-0"><AvatarImage src={post.avatar} className="object-cover" /><AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback></Avatar>
@@ -219,7 +219,7 @@ export default function CommunityFeed() {
                     <span className="font-black text-lg md:text-xl uppercase italic truncate max-w-[150px] md:max-w-[300px] text-white">{post.author}</span>
                     <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-primary text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full">{post.role}</Badge>
                     {isIntro && (
-                      <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-accent text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full flex items-center gap-1">
+                      <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-accent text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full flex items-center gap-1 shadow-[0_0_15px_rgba(212,175,55,0.3)]">
                         <UserPlus className="h-3 w-3" /> NEW CITIZEN
                       </Badge>
                     )}
@@ -251,7 +251,7 @@ export default function CommunityFeed() {
               <CardContent className="px-6 md:px-10 py-6 md:py-8">
                 <p className={cn(
                   "text-base md:text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-primary/20 pl-6 md:pl-8 break-words",
-                  isIntro && "text-white"
+                  isIntro && "text-white drop-shadow-sm"
                 )}>
                   "{post.content}"
                 </p>
