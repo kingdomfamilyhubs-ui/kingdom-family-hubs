@@ -17,7 +17,8 @@ import {
   Trophy,
   Rocket,
   Bird,
-  Heart
+  Heart,
+  CheckCircle2
 } from "lucide-react";
 import { BIBLE_STORIES } from "@/lib/kids-content";
 import { cn } from "@/lib/utils";
