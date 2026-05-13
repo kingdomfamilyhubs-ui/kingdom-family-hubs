@@ -59,7 +59,7 @@ export default function GlobalLiveHub() {
   const liveSessions = (allSessions || []).filter(s => s.status === "LIVE");
   const scheduledSessions = (allSessions || []).filter(s => s.status === "SCHEDULED");
 
-  // Default selection intelligence
+  // Default selection intelligence - Prioritize the latest LIVE signal
   useEffect(() => {
     if (liveSessions.length > 0 && !selectedSessionId) {
       setSelectedSessionId(liveSessions[0].id);
@@ -154,9 +154,10 @@ export default function GlobalLiveHub() {
                   </div>
                 ) : currentSession.type === 'EXTERNAL' ? (
                   <iframe 
+                    key={currentSession.id + currentSession.externalUrl}
                     src={getEmbedUrl(currentSession.externalUrl)}
                     className="w-full h-full border-none"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                   />
                 ) : (
