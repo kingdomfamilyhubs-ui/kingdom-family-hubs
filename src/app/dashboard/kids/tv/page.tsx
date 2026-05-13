@@ -2,18 +2,36 @@
 "use client";
 
 import React from "react";
-import { ChevronLeft, Tv, Shield, Radio, Share2, Maximize2, Signal, Wifi, Zap, Star } from "lucide-react";
+import { ChevronLeft, Tv, Shield, Radio, Share2, Maximize2, Signal, Wifi, Zap, Star, Loader2, MonitorPlay } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where, orderBy, limit } from "firebase/firestore";
+import { getEmbedUrl } from "@/lib/live";
 
 /**
  * Royal Kids TV Internal Terminal
  * Dedicated internal broadcast environment for Kingdom Hero curriculum content.
+ * Now synchronized with the LiveSessions grid for dynamic updates.
  */
 export default function RoyalKidsTV() {
   const router = useRouter();
+  const firestore = useFirestore();
+
+  // Query for the latest KIDS network live or scheduled session
+  const kidsTvQuery = useMemoFirebase(() => 
+    query(
+      collection(firestore, "liveSessions"), 
+      where("targetNetwork", "==", "KIDS"),
+      orderBy("createdAt", "desc"),
+      limit(1)
+    ),
+    [firestore]
+  );
+  const { data: sessions, isLoading } = useCollection(kidsTvQuery);
+  const activeSession = sessions?.[0];
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20 overflow-x-hidden">
@@ -40,18 +58,43 @@ export default function RoyalKidsTV() {
 
       <section className="px-2">
         <Card className="rounded-[3rem] md:rounded-[4rem] border-none bg-[#0b0e14] shadow-2xl overflow-hidden relative aspect-video group border-4 border-white/5">
-          {/* Placeholder for Kids TV Content - High-quality institutional feed */}
-          <iframe 
-            src="https://www.youtube.com/embed/videoseries?list=PLvG63IqR9k8ZIDqW_iYfA9SNo6zH6E_6T&autoplay=1&mute=1" 
-            className="w-full h-full border-none"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
+          {isLoading ? (
+            <div className="w-full h-full flex flex-col items-center justify-center gap-4 text-white">
+              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+              <p className="text-[10px] font-black uppercase tracking-[0.4em]">Establishing Link...</p>
+            </div>
+          ) : activeSession && activeSession.status === "LIVE" ? (
+            <iframe 
+              src={getEmbedUrl(activeSession.externalUrl)} 
+              className="w-full h-full border-none"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-8 bg-gradient-to-br from-[#0b0e14] via-[#1e1e1e] to-[#0b0e14]">
+               <div className="relative">
+                 <div className="h-32 w-32 rounded-[2.5rem] bg-primary/10 border border-primary/20 flex items-center justify-center">
+                    <MonitorPlay className="h-16 w-16 text-primary animate-pulse" />
+                 </div>
+                 <div className="absolute -top-2 -right-2 h-10 w-10 bg-red-600 rounded-full flex items-center justify-center text-white font-black text-[10px] border-4 border-[#0b0e14]">OFF</div>
+               </div>
+               <div className="space-y-3">
+                 <h3 className="text-3xl font-black uppercase italic text-white leading-none">Hero Hub Standby</h3>
+                 <p className="text-slate-500 text-sm font-medium italic max-w-sm mx-auto">"The satellite is scanning for the next Kingdom Adventure signal. Check back shortly for a live transmission."</p>
+               </div>
+               <div className="flex items-center gap-3 px-6 py-2 bg-white/5 rounded-full border border-white/5">
+                  <Wifi className="h-4 w-4 text-slate-600" />
+                  <span className="text-[9px] font-black uppercase text-slate-600 tracking-[0.2em]">Signal Search Active</span>
+               </div>
+            </div>
+          )}
           
-          <div className="absolute top-6 left-6 md:top-10 md:left-10 flex items-center gap-3 px-6 py-2.5 bg-accent/90 backdrop-blur-xl text-primary rounded-full z-30 shadow-2xl border border-accent/50 animate-pulse pointer-events-none">
-            <Wifi className="h-4 w-4 text-primary shrink-0" />
-            <span className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.2em]">KIDS HERO SIGNAL ACTIVE</span>
-          </div>
+          {activeSession?.status === "LIVE" && (
+            <div className="absolute top-6 left-6 md:top-10 md:left-10 flex items-center gap-3 px-6 py-2.5 bg-accent/90 backdrop-blur-xl text-primary rounded-full z-30 shadow-2xl border border-accent/50 animate-pulse pointer-events-none">
+              <Wifi className="h-4 w-4 text-primary shrink-0" />
+              <span className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.2em]">KIDS HERO SIGNAL ACTIVE</span>
+            </div>
+          )}
         </Card>
       </section>
 
@@ -88,9 +131,9 @@ export default function RoyalKidsTV() {
             <div className="h-12 w-12 rounded-2xl bg-white/5 text-primary flex items-center justify-center">
               <Share2 className="h-6 w-6" />
             </div>
-            <h4 className="text-xl font-black uppercase italic leading-none">Global Kingdom</h4>
+            <h4 className="text-xl font-black uppercase italic leading-none">Global Coverage</h4>
             <p className="text-slate-400 text-xs font-medium italic leading-relaxed">
-              Connecting children across the global hub network through a shared sound of existence.
+              Broadcasting the Kingdom lifestyle and culture to every citizen in the network grid across the earth.
             </p>
           </div>
         </Card>

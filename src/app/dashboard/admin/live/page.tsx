@@ -18,12 +18,14 @@ import {
   Globe, 
   Zap, 
   MonitorPlay,
-  Loader2
+  Loader2,
+  Gamepad2,
+  Network
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectSelectItem, SelectTrigger, SelectValue, SelectItem } from "@/components/ui/select";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +46,8 @@ export default function LiveBroadcastAdmin() {
     externalUrl: "",
     status: "SCHEDULED" as "SCHEDULED" | "LIVE",
     scheduledAt: "",
-    hostName: "Leadership HQ"
+    hostName: "Leadership HQ",
+    targetNetwork: "GLOBAL" as "GLOBAL" | "KIDS"
   });
 
   const sessionsQuery = useMemoFirebase(() => 
@@ -72,7 +75,7 @@ export default function LiveBroadcastAdmin() {
       
       toast({ title: "Broadcast Dispatched", description: "Signal synchronized with the global grid." });
       setIsAdding(false);
-      setForm({ title: "", description: "", type: "EXTERNAL", externalUrl: "", status: "SCHEDULED", scheduledAt: "", hostName: "Leadership HQ" });
+      setForm({ title: "", description: "", type: "EXTERNAL", externalUrl: "", status: "SCHEDULED", scheduledAt: "", hostName: "Leadership HQ", targetNetwork: "GLOBAL" });
     } catch (e) {
       toast({ variant: "destructive", title: "Dispatch Failed" });
     } finally {
@@ -126,17 +129,31 @@ export default function LiveBroadcastAdmin() {
                 <DialogDescription className="text-slate-500 font-medium">Input tactical coordinates for the global broadcast.</DialogDescription>
               </DialogHeader>
               <form onSubmit={handleDispatch} className="space-y-6 pt-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Transmission Type</Label>
-                  <Select value={form.type} onValueChange={(v: any) => setForm({...form, type: v})}>
-                    <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                      <SelectItem value="EXTERNAL">EXTERNAL (YouTube/Vimeo/FB)</SelectItem>
-                      <SelectItem value="WEBRTC">INTERNAL (WebRTC Stage)</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Target Network</Label>
+                    <Select value={form.targetNetwork} onValueChange={(v: any) => setForm({...form, targetNetwork: v})}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                        <SelectItem value="GLOBAL" className="text-[10px] font-black uppercase">GLOBAL NETWORK</SelectItem>
+                        <SelectItem value="KIDS" className="text-[10px] font-black uppercase">KIDS NETWORK (Royal TV)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Transmission Type</Label>
+                    <Select value={form.type} onValueChange={(v: any) => setForm({...form, type: v})}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                        <SelectItem value="EXTERNAL" className="text-[10px] font-black uppercase">EXTERNAL LINK</SelectItem>
+                        <SelectItem value="WEBRTC" className="text-[10px] font-black uppercase">INTERNAL STAGE</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
 
                 <div className="space-y-2">
@@ -159,8 +176,8 @@ export default function LiveBroadcastAdmin() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                        <SelectItem value="SCHEDULED">SCHEDULED</SelectItem>
-                        <SelectItem value="LIVE">LIVE NOW</SelectItem>
+                        <SelectItem value="SCHEDULED" className="text-[10px] font-black uppercase">SCHEDULED</SelectItem>
+                        <SelectItem value="LIVE" className="text-[10px] font-black uppercase">LIVE NOW</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -200,8 +217,12 @@ export default function LiveBroadcastAdmin() {
                 <div className="p-8 space-y-6 flex-1">
                   <div className="flex justify-between items-start">
                     <div className="flex gap-2 flex-wrap">
-                      <Badge className={cn("text-[7px] font-black uppercase border-none px-3 py-1", s.status === 'LIVE' ? 'bg-red-600 text-white animate-pulse' : 'bg-slate-100 text-slate-500')}>{s.status}</Badge>
-                      <Badge variant="outline" className="text-[7px] font-black uppercase border-slate-200 text-slate-400">{s.type}</Badge>
+                      <Badge className={cn("text-[7px] font-black uppercase border-none px-3 py-1", s.status === 'LIVE' ? 'bg-red-600 text-white animate-pulse' : 'bg-slate-100 text-slate-500')}>
+                        {s.status}
+                      </Badge>
+                      <Badge variant="outline" className={cn("text-[7px] font-black uppercase border-slate-200", s.targetNetwork === 'KIDS' ? 'text-primary border-primary/20 bg-primary/5' : 'text-slate-400')}>
+                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : 'GLOBAL'}
+                      </Badge>
                     </div>
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl text-red-500 hover:bg-red-50" onClick={() => handleDelete(s.id)}>
@@ -211,7 +232,10 @@ export default function LiveBroadcastAdmin() {
                   </div>
                   
                   <div className="space-y-2">
-                    <h3 className="text-xl font-black uppercase italic leading-none text-slate-900 truncate">{s.title}</h3>
+                    <div className="flex items-center gap-2">
+                      {s.targetNetwork === 'KIDS' && <Gamepad2 className="h-4 w-4 text-primary" />}
+                      <h3 className="text-xl font-black uppercase italic leading-none text-slate-900 truncate">{s.title}</h3>
+                    </div>
                     <p className="text-xs text-slate-500 line-clamp-2 italic">"{s.description || 'No detailed intel.'}"</p>
                   </div>
 
@@ -223,7 +247,7 @@ export default function LiveBroadcastAdmin() {
                       </div>
                     )}
                     <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
-                      <Globe className="h-3.5 w-3.5 text-primary" />
+                      <Network className="h-3.5 w-3.5 text-primary" />
                       {s.type === 'EXTERNAL' ? (s.externalUrl.length > 30 ? s.externalUrl.substring(0, 30) + '...' : s.externalUrl) : 'Internal Network'}
                     </div>
                   </div>
@@ -231,12 +255,12 @@ export default function LiveBroadcastAdmin() {
                 
                 <div className="p-6 bg-slate-50 border-t border-slate-100 flex gap-2">
                   {s.status === 'SCHEDULED' && (
-                    <Button className="flex-1 h-10 bg-emerald-600 text-white font-black uppercase text-[9px] rounded-xl" onClick={() => handleUpdateStatus(s.id, "LIVE")}>
+                    <Button className="flex-1 h-10 bg-emerald-600 text-white font-black uppercase text-[9px] rounded-xl shadow-md" onClick={() => handleUpdateStatus(s.id, "LIVE")}>
                       Ignite Signal
                     </Button>
                   )}
                   {s.status === 'LIVE' && (
-                    <Button className="flex-1 h-10 bg-amber-600 text-white font-black uppercase text-[9px] rounded-xl" onClick={() => handleUpdateStatus(s.id, "ENDED")}>
+                    <Button className="flex-1 h-10 bg-amber-600 text-white font-black uppercase text-[9px] rounded-xl shadow-md" onClick={() => handleUpdateStatus(s.id, "ENDED")}>
                       End Session
                     </Button>
                   )}
