@@ -104,7 +104,7 @@ export function DashboardSidebar() {
       items: [
         { name: "Home", href: "/dashboard/feed", icon: Home },
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-        { name: "Holy Bible", href: "/dashboard/bible", icon: Book },
+        { name: "Spirit Life Bible", href: "/dashboard/bible", icon: Book },
         { name: "Affirmations", href: "/dashboard/affirmations", icon: Sparkles },
         { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
         { name: "Prayer Wall", href: "/dashboard/prayer-wall", icon: Shield },

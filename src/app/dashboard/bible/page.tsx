@@ -95,11 +95,11 @@ export default function HolyBibleTerminal() {
         <header className="space-y-4 px-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
             <Book className="h-4 w-4" />
-            The Holy Bible
+            Spirit Life Bible
           </div>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2">
-              <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Scripture</h2>
+              <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Spirit Life Bible</h2>
               <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
                 "Direct access to the 66-book canon. Equip your spirit with multi-translation intelligence."
               </p>

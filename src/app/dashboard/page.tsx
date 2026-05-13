@@ -189,7 +189,7 @@ export default function Dashboard() {
             <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
               <Book className="h-5 w-5" />
             </div>
-            <span className="font-black uppercase italic text-[11px] leading-none truncate">Holy Bible</span>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Spirit Life Bible</span>
           </div>
         </Card>
         <Card 
