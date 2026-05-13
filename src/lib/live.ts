@@ -1,3 +1,4 @@
+
 import { 
   collection, 
   doc, 
@@ -10,12 +11,14 @@ import {
   orderBy, 
   addDoc,
   type Firestore,
-  increment
+  increment,
+  arrayUnion,
+  arrayRemove
 } from "firebase/firestore";
 
 /**
  * Tactical logic for GIFGC Live Broadcast synchronization.
- * Updated to align with 'liveSessions' protocol.
+ * Updated to align with 'liveSessions' protocol and external media.
  */
 
 export const createLiveSession = async (firestore: Firestore, id: string, data: any) => {
@@ -23,8 +26,10 @@ export const createLiveSession = async (firestore: Firestore, id: string, data: 
   await setDoc(sessionRef, {
     ...data,
     id,
-    status: "LIVE",
+    status: data.status || "LIVE",
+    type: data.type || "WEBRTC",
     viewerCount: 0,
+    likes: [],
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   });
@@ -48,13 +53,21 @@ export const joinLiveSession = async (firestore: Firestore, sessionId: string, u
 
 export const leaveLiveSession = async (firestore: Firestore, sessionId: string, userId: string) => {
   try {
-    await deleteDoc(doc(firestore, "liveSessions", sessionId, "participants", userId));
-    await updateDoc(doc(firestore, "liveSessions", sessionId), {
+    const sessionRef = doc(firestore, "liveSessions", sessionId);
+    await deleteDoc(doc(sessionRef, "participants", userId));
+    await updateDoc(sessionRef, {
       viewerCount: increment(-1)
     });
   } catch (e) {
     console.error("Signal termination error:", e);
   }
+};
+
+export const toggleLikeBroadcast = async (firestore: Firestore, sessionId: string, userId: string, hasLiked: boolean) => {
+  const sessionRef = doc(firestore, "liveSessions", sessionId);
+  await updateDoc(sessionRef, {
+    likes: hasLiked ? arrayRemove(userId) : arrayUnion(userId)
+  });
 };
 
 export const sendLiveReaction = async (firestore: Firestore, sessionId: string, emoji: string) => {
@@ -85,9 +98,6 @@ export const endLiveSession = async (firestore: Firestore, sessionId: string) =>
   });
 };
 
-/**
- * Dispatches a message to the live session broadcast.
- */
 export const sendLiveMessage = async (firestore: Firestore, sessionId: string, text: string, sender: string) => {
   await addDoc(collection(firestore, "liveSessions", sessionId, "messages"), {
     text,
@@ -96,9 +106,6 @@ export const sendLiveMessage = async (firestore: Firestore, sessionId: string, t
   });
 };
 
-/**
- * Listens for live messages in a session.
- */
 export const listenLiveMessages = (firestore: Firestore, sessionId: string, callback: (msgs: any[]) => void) => {
   const q = query(
     collection(firestore, "liveSessions", sessionId, "messages"),
@@ -107,4 +114,32 @@ export const listenLiveMessages = (firestore: Firestore, sessionId: string, call
   return onSnapshot(q, (snapshot) => {
     callback(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
   });
+};
+
+/**
+ * Parses external video signals for embed compatibility.
+ */
+export const getEmbedUrl = (url: string) => {
+  if (!url) return "";
+  
+  // YouTube Signal
+  if (url.includes("youtube.com/watch?v=")) {
+    return url.replace("watch?v=", "embed/");
+  }
+  if (url.includes("youtu.be/")) {
+    return url.replace("youtu.be/", "www.youtube.com/embed/");
+  }
+  
+  // Vimeo Signal
+  if (url.includes("vimeo.com/")) {
+    const id = url.split("/").pop();
+    return `https://player.vimeo.com/video/${id}`;
+  }
+  
+  // Facebook Signal (Limited support via direct link)
+  if (url.includes("facebook.com/")) {
+    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}`;
+  }
+  
+  return url;
 };

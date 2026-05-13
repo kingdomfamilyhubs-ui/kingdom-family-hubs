@@ -153,6 +153,7 @@ export function DashboardSidebar() {
         { name: "Academy Admin", href: "/dashboard/admin/academy", icon: Settings },
         { name: "Mentorship Admin", href: "/dashboard/admin/mentorship", icon: Crown },
         { name: "Vault Admin", href: "/dashboard/admin/vault", icon: Library },
+        { name: "Live Admin", href: "/dashboard/admin/live", icon: Radio },
         { name: "Meetings Admin", href: "/dashboard/admin/leadership", icon: MonitorPlay },
       ],
     },
