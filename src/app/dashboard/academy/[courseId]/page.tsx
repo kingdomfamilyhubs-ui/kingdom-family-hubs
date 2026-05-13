@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -28,7 +29,8 @@ import {
   PlayCircle,
   AlertCircle,
   Clock,
-  Banknote
+  Banknote,
+  Crown
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -109,6 +111,16 @@ export default function CourseOverview() {
   );
   const { data: allUserProgress } = useCollection(allUserProgressQuery);
 
+  const txQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "transactions"), where("userId", "==", user.uid), where("status", "==", "VERIFIED")) : null,
+    [firestore, user]
+  );
+  const { data: userTransactions } = useCollection(txQuery);
+
+  const isPartner = React.useMemo(() => {
+    return userTransactions?.some(tx => ["GOLD", "PLATINUM"].includes(tx.type));
+  }, [userTransactions]);
+
   if (!isMounted || courseLoading || progressLoading) return (
     <div className="flex flex-col items-center justify-center py-32">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -120,7 +132,7 @@ export default function CourseOverview() {
 
   const isEnrolled = !!progress;
   const activeEnrollment = (allUserProgress || []).find(p => !p.isCompleted && p.courseId !== courseId);
-  const isBlockedByOther = !!activeEnrollment;
+  const isBlockedByOther = !!activeEnrollment && !isPartner;
   const isPaid = !course.price || (progress?.isPaid);
 
   const handleEnroll = async () => {
@@ -151,7 +163,6 @@ export default function CourseOverview() {
         updatedAt: serverTimestamp()
       });
 
-      // Notify User
       sendNotification(firestore, user.uid, {
         title: "Course Alignment Verified",
         message: `You have successfully enrolled in: ${course.title}. Protocol established.`,
@@ -203,6 +214,8 @@ export default function CourseOverview() {
     const allPrevDone = previousLessons.every(l => completedArray.includes(l.id));
     if (!allPrevDone) return false;
 
+    if (isPartner) return true;
+
     const now = new Date();
     const todayStr = now.toISOString().split('T')[0];
     
@@ -230,9 +243,16 @@ export default function CourseOverview() {
         <Button variant="ghost" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push(`/dashboard/academy`)}>
           <ChevronLeft className="h-4 w-4 mr-2" /> Back
         </Button>
-        <Badge className="bg-primary text-white uppercase font-black px-4 py-1.5 rounded-full text-[10px] tracking-widest">
-          Course Overview
-        </Badge>
+        <div className="flex gap-2">
+          {isPartner && (
+            <Badge className="bg-accent text-white uppercase font-black px-4 py-1.5 rounded-full text-[8px] tracking-widest flex items-center gap-1.5">
+              <Crown className="h-3 w-3" /> Priority Access
+            </Badge>
+          )}
+          <Badge className="bg-primary text-white uppercase font-black px-4 py-1.5 rounded-full text-[10px] tracking-widest">
+            Course Overview
+          </Badge>
+        </div>
       </header>
 
       <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-10 shadow-2xl min-h-[350px] flex flex-col justify-end">
@@ -241,7 +261,6 @@ export default function CourseOverview() {
             src={course.thumbnailUrl || getThematicBanner(course.title, course.id as string)} 
             className="w-full h-full object-cover opacity-30 group-hover:opacity-40 transition-opacity duration-700" 
             alt={course.title}
-            data-ai-hint="thematic bible institute banner"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
         </div>

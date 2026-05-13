@@ -28,7 +28,8 @@ import {
   Fingerprint,
   Users,
   Search,
-  Trophy
+  Trophy,
+  Lock
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
@@ -73,11 +74,11 @@ const PARTNERSHIP_TIERS = [
 ];
 
 const PARTNERSHIP_BENEFITS = [
-  { title: "Strategic Briefings", desc: "Access to exclusive monthly leadership updates from High Command.", icon: Zap },
-  { title: "Priority Enrollment", desc: "First-tier access to Academy modules and specialized training.", icon: Rocket },
-  { title: "Wall of Honor", desc: "Permanent digital recognition in the Global Network Hall of Fame.", icon: Star },
-  { title: "Global Events", desc: "VIP seating and priority registration for all Global Conferences.", icon: Globe },
-  { title: "Spiritual Impartation", desc: "Priority coordinate for direct prophecy and alignment sessions.", icon: Flame }
+  { id: "BRIEFING", title: "Strategic Briefings", desc: "Access to exclusive monthly leadership updates from High Command.", icon: Zap, requiredTier: "BRONZE" },
+  { id: "PRIORITY", title: "Priority Enrollment", desc: "Accelerated access to Academy modules and specialized training.", icon: Rocket, requiredTier: "PLATINUM" },
+  { id: "HONOR", title: "Wall of Honor", desc: "Permanent digital recognition in the Global Network Hall of Fame.", icon: Star, requiredTier: "ANY" },
+  { id: "EVENTS", title: "Global Events", desc: "VIP seating and priority registration for all Global Conferences.", icon: Globe, requiredTier: "SILVER" },
+  { id: "IMPARTATION", title: "Spiritual Impartation", desc: "Priority coordinate for direct prophecy and alignment sessions.", icon: Flame, requiredTier: "GOLD" }
 ];
 
 function WallOfHonor() {
@@ -88,11 +89,8 @@ function WallOfHonor() {
   useEffect(() => {
     const fetchPartners = async () => {
       try {
-        // Query for transactions that indicate partnership (GOLD, PLATINUM, etc)
         const q = query(collection(firestore, "transactions"), where("status", "==", "VERIFIED"));
         const snap = await getDocs(q);
-        
-        // Group by user and find their highest tier
         const partnerMap = new Map();
         
         for (const d of snap.docs) {
@@ -101,8 +99,8 @@ function WallOfHonor() {
             const current = partnerMap.get(data.userId) || { amount: 0, type: data.type, userName: data.userName };
             partnerMap.set(data.userId, {
               ...current,
-              amount: current.amount + data.amount,
-              type: data.type // For prototype we'll just take the latest type
+              amount: current.amount + (Number(data.amount) || 0),
+              type: data.type 
             });
           }
         }
@@ -186,25 +184,6 @@ function WallOfHonor() {
           })}
         </div>
       )}
-
-      <div className="px-4">
-        <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 relative overflow-hidden group">
-           <div className="absolute top-0 right-0 p-10 opacity-5 group-hover:opacity-10 transition-opacity">
-             <ShieldCheck className="h-32 w-32 text-accent" />
-           </div>
-           <div className="relative z-10 max-w-2xl space-y-6">
-             <h4 className="text-2xl font-black uppercase italic leading-none">Mantle Recognition</h4>
-             <p className="text-slate-400 text-sm font-medium italic leading-relaxed">
-               "God is not unrighteous to forget your work and labor of love, which ye have shewed toward his name." 
-               Partnership is a tactical coordination that ensures the grid's expansion is unbroken.
-             </p>
-             <div className="flex items-center gap-4 text-emerald-500 bg-emerald-500/10 px-6 py-2 rounded-full border border-emerald-500/20 w-fit">
-                <CheckCircle2 className="h-4 w-4" />
-                <span className="text-[9px] font-black uppercase tracking-[0.2em]">Institutional Stewardship Certified</span>
-             </div>
-           </div>
-        </Card>
-      </div>
     </div>
   );
 }
@@ -238,6 +217,23 @@ export default function GivingPage() {
     [firestore, user]
   );
   const { data: rawTransactions, isLoading } = useCollection(txQuery);
+
+  const userTier = React.useMemo(() => {
+    if (!rawTransactions) return null;
+    const verified = rawTransactions.filter(tx => tx.status === "VERIFIED");
+    if (verified.some(t => t.type === "GOLD")) return "GOLD";
+    if (verified.some(t => t.type === "PLATINUM")) return "PLATINUM";
+    if (verified.some(t => t.type === "SILVER")) return "SILVER";
+    if (verified.some(t => t.type === "BRONZE" || t.type === "GENERAL_PARTNER")) return "BRONZE";
+    return null;
+  }, [rawTransactions]);
+
+  const isBenefitUnlocked = (benefit: any) => {
+    if (!userTier) return false;
+    if (benefit.requiredTier === "ANY") return true;
+    const tierLevels: Record<string, number> = { "BRONZE": 1, "SILVER": 2, "PLATINUM": 3, "GOLD": 4 };
+    return tierLevels[userTier] >= tierLevels[benefit.requiredTier];
+  };
 
   const checkMonthlyStatus = () => {
     if (!now || !rawTransactions) return false;
@@ -307,8 +303,8 @@ export default function GivingPage() {
                   </div>
                   <div className="text-right">
                     <div className="flex items-center gap-2 justify-end">
-                      <span className="text-xs font-black italic text-accent uppercase tracking-tighter">Gold Member</span>
-                      <Star className="h-4 w-4 text-accent fill-accent" />
+                      <span className="text-xs font-black italic text-accent uppercase tracking-tighter">{userTier || 'Standard'} Member</span>
+                      <Star className={cn("h-4 w-4 text-accent", userTier && "fill-accent")} />
                     </div>
                     <p className="text-[7px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1">Growing In Faith Global Church</p>
                   </div>
@@ -460,11 +456,8 @@ export default function GivingPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
               <div className="lg:col-span-5 flex justify-center">
                 <Card className="w-full max-w-[420px] aspect-[1/1.5] bg-[#0b0e14] rounded-[2.5rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.4)] relative overflow-hidden border-[1px] border-white/10 group">
-                  {/* HIGH-FIDELITY OVERLAYS */}
                   <div className="absolute -left-[20%] -top-[10%] w-[80%] h-[50%] bg-gold-gradient rotate-[15deg] opacity-40 blur-[40px] pointer-events-none" />
                   <div className="absolute -right-[10%] bottom-[5%] w-[60%] h-[40%] bg-gold-gradient rotate-[-12deg] opacity-20 blur-[60px] pointer-events-none" />
-                  
-                  {/* METALLIC GOLD HEADER STRIP */}
                   <div className="absolute top-0 left-0 right-0 h-1.5 bg-gold-gradient" />
 
                   <div className="absolute inset-0 flex flex-col p-10 z-10">
@@ -493,8 +486,8 @@ export default function GivingPage() {
                       </div>
 
                       <div className="space-y-1.5">
-                        <h3 className="text-lg font-black text-white uppercase tracking-[0.2em] leading-none Archivo Black">Growing In Faith</h3>
-                        <h3 className="text-lg font-black text-white uppercase tracking-[0.2em] leading-none Archivo Black">Global Church</h3>
+                        <h3 className="text-lg font-black text-white uppercase tracking-[0.2em] leading-none">Growing In Faith</h3>
+                        <h3 className="text-lg font-black text-white uppercase tracking-[0.2em] leading-none">Global Church</h3>
                         <p className="text-[8px] font-black italic text-accent uppercase mt-3 tracking-[0.2em] opacity-80">"Transforming Non-Extinct into Existence"</p>
                       </div>
                     </div>
@@ -504,9 +497,9 @@ export default function GivingPage() {
                       <h2 className="text-2xl font-black text-white uppercase italic tracking-tighter truncate w-full">{displayName}</h2>
                       <div className="flex items-center gap-3">
                         <div className="h-1 flex-1 bg-white/5 rounded-full overflow-hidden">
-                           <div className="h-full w-2/3 bg-gold-gradient" />
+                           <div className={cn("h-full bg-gold-gradient transition-all duration-1000", userTier ? "w-full" : "w-1/3")} />
                         </div>
-                        <span className="text-[7px] font-black text-accent uppercase tracking-widest">Mastery ID: {memberId}</span>
+                        <span className="text-[7px] font-black text-accent uppercase tracking-widest">{userTier || 'Standard'} Tier • {memberId}</span>
                       </div>
                     </div>
 
@@ -518,11 +511,14 @@ export default function GivingPage() {
                              {PARTNERSHIP_TIERS.slice(0, 3).map((tier) => (
                                <div 
                                  key={tier.id} 
-                                 className="flex items-center gap-2 group/tier cursor-pointer"
+                                 className={cn(
+                                   "flex items-center gap-2 group/tier cursor-pointer transition-opacity",
+                                   userTier && tier.amount <= (PARTNERSHIP_TIERS.find(t => t.id === userTier)?.amount || 0) ? "opacity-100" : "opacity-40 hover:opacity-70"
+                                 )}
                                  onClick={() => { setContributionType(tier.id); setIsContributing(true); }}
                                >
-                                 <div className="h-1.5 w-1.5 rounded-full bg-accent/40 group-hover/tier:bg-accent transition-colors" />
-                                 <span className="text-[8px] font-black text-white/60 group-hover/tier:text-white uppercase transition-colors">{tier.label}</span>
+                                 <div className={cn("h-1.5 w-1.5 rounded-full", userTier && tier.amount <= (PARTNERSHIP_TIERS.find(t => t.id === userTier)?.amount || 0) ? "bg-accent" : "bg-accent/20")} />
+                                 <span className="text-[8px] font-black text-white uppercase">{tier.label}</span>
                                </div>
                              ))}
                            </div>
@@ -536,8 +532,6 @@ export default function GivingPage() {
                       </div>
                     </div>
                   </div>
-                  
-                  {/* WATERMARK SHIELD */}
                   <div className="absolute -bottom-10 -left-10 opacity-5 pointer-events-none">
                      <Shield className="h-48 w-48 text-white" />
                   </div>
@@ -547,45 +541,40 @@ export default function GivingPage() {
               <div className="lg:col-span-7 space-y-10">
                 <div className="space-y-6">
                   <div className="flex items-center gap-3 px-2">
-                    <Calendar className="h-6 w-6 text-accent" />
-                    <h3 className="text-2xl font-black uppercase italic">Select Frequency</h3>
-                  </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 px-1">
-                    {["DAILY", "WEEKLY", "MONTHLY", "YEARLY"].map((freq) => (
-                      <Button 
-                        key={freq}
-                        onClick={() => setPartnershipFrequency(freq)}
-                        variant="outline"
-                        className={cn(
-                          "h-14 rounded-2xl font-black uppercase italic text-[10px] border-2 transition-all",
-                          partnershipFrequency === freq ? "bg-[#0b0e14] text-white border-[#0b0e14] shadow-xl scale-[1.02]" : "bg-white text-slate-400 border-slate-100"
-                        )}
-                      >
-                        {freq}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-6">
-                  <div className="flex items-center gap-3 px-2">
                     <CheckCircle2 className="h-6 w-6 text-emerald-500" />
-                    <h3 className="text-2xl font-black uppercase italic">Partnership Benefits</h3>
+                    <h3 className="text-2xl font-black uppercase italic">Unlocked Benefits</h3>
                   </div>
                   <div className="grid grid-cols-1 gap-4">
-                    {PARTNERSHIP_BENEFITS.map((benefit) => (
-                      <Card key={benefit.title} className="rounded-3xl border-none bg-white shadow-md p-6 hover:shadow-lg transition-all group border border-slate-50">
-                        <div className="flex gap-6 items-start">
-                          <div className="h-12 w-12 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shrink-0 shadow-sm">
-                            <benefit.icon className="h-6 w-6" />
+                    {PARTNERSHIP_BENEFITS.map((benefit) => {
+                      const unlocked = isBenefitUnlocked(benefit);
+                      return (
+                        <Card key={benefit.id} className={cn(
+                          "rounded-3xl border-none p-6 transition-all group border flex items-center justify-between",
+                          unlocked ? "bg-white shadow-md border-slate-50" : "bg-slate-50 opacity-50 border-dashed border-slate-200"
+                        )}>
+                          <div className="flex gap-6 items-start">
+                            <div className={cn(
+                              "h-12 w-12 rounded-2xl flex items-center justify-center shadow-sm shrink-0 transition-all",
+                              unlocked ? "bg-primary text-white" : "bg-slate-200 text-slate-400"
+                            )}>
+                              <benefit.icon className="h-6 w-6" />
+                            </div>
+                            <div className="space-y-1">
+                              <h4 className={cn("text-base font-black uppercase italic leading-none", unlocked ? "text-slate-900" : "text-slate-500")}>{benefit.title}</h4>
+                              <p className="text-xs text-slate-500 font-medium italic leading-relaxed">"{benefit.desc}"</p>
+                              <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-slate-400">Required: {benefit.requiredTier}</Badge>
+                            </div>
                           </div>
-                          <div className="space-y-1">
-                            <h4 className="text-base font-black uppercase italic text-slate-900 leading-none">{benefit.title}</h4>
-                            <p className="text-xs text-slate-500 font-medium italic leading-relaxed">"{benefit.desc}"</p>
-                          </div>
-                        </div>
-                      </Card>
-                    ))}
+                          {unlocked ? (
+                            <div className="h-10 w-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-500 shrink-0">
+                               <ShieldCheck className="h-5 w-5" />
+                            </div>
+                          ) : (
+                            <Lock className="h-5 w-5 text-slate-300 shrink-0" />
+                          )}
+                        </Card>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -593,8 +582,8 @@ export default function GivingPage() {
                   <div className="absolute top-0 right-0 p-10 opacity-5"><Rocket className="h-32 w-32" /></div>
                   <div className="relative z-10 space-y-6">
                     <div className="space-y-2">
-                      <h4 className="text-2xl font-black uppercase italic leading-none">Initialize Partnership</h4>
-                      <p className="text-white/60 text-sm font-medium italic">"Your contribution directly empowers the global mission grid."</p>
+                      <h4 className="text-2xl font-black uppercase italic leading-none">Initialize Alignment</h4>
+                      <p className="text-white/60 text-sm font-medium italic">"Every partner is a tactical force that ensures the global church signal remains unbroken."</p>
                     </div>
                     <Button 
                       onClick={() => { setContributionType("GENERAL_PARTNER"); setIsContributing(true); }}
@@ -607,7 +596,6 @@ export default function GivingPage() {
               </div>
             </div>
             
-            {/* WALL OF HONOR INTEGRATION */}
             <div className="pt-12 border-t border-slate-100">
                <WallOfHonor />
             </div>
@@ -615,7 +603,6 @@ export default function GivingPage() {
         </TabsContent>
       </Tabs>
 
-      {/* GLOBAL PAYMENT TERMINAL */}
       <Dialog open={isContributing} onOpenChange={setIsContributing}>
         <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-8 md:p-12 max-w-lg shadow-2xl overflow-y-auto max-h-[90vh]">
           <DialogHeader className="flex flex-col items-center text-center">

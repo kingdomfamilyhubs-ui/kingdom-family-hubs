@@ -218,6 +218,16 @@ export default function MentorshipHub() {
   );
   const { data: applications } = useCollection(appsQuery);
 
+  const txQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "transactions"), where("userId", "==", user.uid), where("status", "==", "VERIFIED")) : null,
+    [firestore, user]
+  );
+  const { data: userTransactions } = useCollection(txQuery);
+
+  const isPartner = React.useMemo(() => {
+    return userTransactions?.some(tx => ["GOLD", "PLATINUM", "SILVER", "BRONZE"].includes(tx.type));
+  }, [userTransactions]);
+
   const globalLibraryQuery = useMemoFirebase(() => 
     query(collection(firestore, "global_library"), orderBy("createdAt", "desc")),
     [firestore]
@@ -377,6 +387,7 @@ export default function MentorshipHub() {
         office: selectedOffice,
         intent,
         status: "PENDING",
+        isPriority: isPartner,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
@@ -403,10 +414,11 @@ export default function MentorshipHub() {
         office: activeAlignment.office,
         note: sessionNote,
         status: "PENDING",
+        isPriority: isPartner,
         createdAt: serverTimestamp()
       });
 
-      toast({ title: "Session Requested", description: "Leadership has been notified of your request." });
+      toast({ title: "Session Requested", description: isPartner ? "Priority signal dispatched to HQ." : "Leadership has been notified." });
       setIsRequestingSession(false);
       setSessionNote("");
     } catch (e) {
@@ -419,11 +431,20 @@ export default function MentorshipHub() {
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
       <header className="space-y-4 px-1">
-        <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
-          <Crown className="h-3.5 w-3.5" />
-          The Five Fold
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
+              <Crown className="h-3.5 w-3.5" />
+              The Five Fold
+            </div>
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Mentorship Hub</h2>
+          </div>
+          {isPartner && (
+            <Badge className="bg-accent/20 text-accent border-none px-6 py-2 rounded-full font-black uppercase text-[9px] tracking-widest flex items-center gap-2 shadow-sm shrink-0">
+               <Zap className="h-4 w-4 fill-accent" /> Accelerated Alignment Active
+            </Badge>
+          )}
         </div>
-        <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Mentorship Hub</h2>
         <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">
           Discover and align with the Five Fold offices. Engage with resources and leadership for your spiritual development.
         </p>
@@ -455,21 +476,24 @@ export default function MentorshipHub() {
                     </Button>
                     <Dialog open={isRequestingSession} onOpenChange={setIsRequestingSession}>
                       <DialogTrigger asChild>
-                        <Button className="h-16 bg-black/30 hover:bg-black/40 text-white rounded-2xl font-black uppercase italic text-xs border border-white/10 flex items-center justify-center gap-3 w-full">
-                          <Calendar className="h-5 w-5 shrink-0" /> Request Session
+                        <Button className="h-16 bg-black/30 hover:bg-black/40 text-white rounded-2xl font-black uppercase italic text-xs border border-white/10 flex items-center justify-center gap-3 w-full relative">
+                          {isPartner && <div className="absolute -top-2 -right-2 h-6 w-6 bg-accent rounded-full flex items-center justify-center text-primary animate-pulse shadow-lg"><Zap className="h-3 w-3 fill-primary" /></div>}
+                          <Calendar className="h-5 w-5 shrink-0" /> Request {isPartner ? 'Priority' : 'Direct'} Session
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
                         <DialogHeader>
                           <DialogTitle className="text-2xl font-black uppercase italic">Meeting Request</DialogTitle>
-                          <DialogDescription className="text-slate-400">Request a private mentorship session with a church leader.</DialogDescription>
+                          <DialogDescription className="text-slate-400">
+                            {isPartner ? "Initializing high-priority session signal for institutional partners." : "Request a private mentorship session with a church leader."}
+                          </DialogDescription>
                         </DialogHeader>
                         <form onSubmit={handleRequestSession} className="space-y-6 pt-6">
                           <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Session Note</Label>
                             <Textarea required placeholder="What would you like to discuss?" className="bg-white/5 border-white/10 rounded-2xl text-sm p-4" value={sessionNote} onChange={(e) => setSessionNote(e.target.value)} />
                           </div>
                           <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
-                            {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />} Send Request
+                            {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />} Send {isPartner ? 'Priority' : ''} Request
                           </Button>
                         </form>
                       </DialogContent>
@@ -519,13 +543,17 @@ export default function MentorshipHub() {
                         ) : (
                           <Dialog open={isApplying && selectedOffice === office.id} onOpenChange={(v) => { setIsApplying(v); setSelectedOffice(v ? office.id : null); }}>
                             <DialogTrigger asChild>
-                              <Button className="w-full h-14 bg-white text-black font-black uppercase text-[11px] rounded-2xl shadow-2xl hover:bg-slate-100">Request Mentorship</Button>
+                              <Button className="w-full h-14 bg-white text-black font-black uppercase text-[11px] rounded-2xl shadow-2xl hover:bg-slate-100">
+                                Request Mentorship {isPartner && <Zap className="h-3.5 w-3.5 ml-2 text-primary" />}
+                              </Button>
                             </DialogTrigger>
                             <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
                               <DialogHeader>
                                 <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2"><office.icon className="h-4 w-4" /> Office Alignment</div>
                                 <DialogTitle className="text-3xl font-black uppercase italic leading-none">{office.title} Alignment</DialogTitle>
-                                <DialogDescription className="text-slate-400 font-medium pt-2">Tell us about your heart for this specific office.</DialogDescription>
+                                <DialogDescription className="text-slate-400 font-medium pt-2">
+                                  {isPartner ? "Your partnership status entitles you to priority alignment vetting." : "Tell us about your heart for this specific office."}
+                                </DialogDescription>
                               </DialogHeader>
                               <form onSubmit={handleApply} className="space-y-6 pt-6">
                                 <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Statement of Purpose</Label>
@@ -981,4 +1009,3 @@ export default function MentorshipHub() {
     </div>
   );
 }
-

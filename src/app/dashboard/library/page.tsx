@@ -21,7 +21,9 @@ import {
   Bookmark,
   Clock,
   ExternalLink,
-  History
+  History,
+  Lock,
+  Crown
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
@@ -47,6 +49,16 @@ export default function GlobalLibrary() {
   );
   const { data: items, isLoading } = useCollection(libraryQuery);
 
+  const txQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "transactions"), where("userId", "==", user.uid), where("status", "==", "VERIFIED")) : null,
+    [firestore, user]
+  );
+  const { data: userTransactions } = useCollection(txQuery);
+
+  const isPartner = React.useMemo(() => {
+    return userTransactions?.some(tx => ["GOLD", "PLATINUM", "SILVER", "BRONZE"].includes(tx.type));
+  }, [userTransactions]);
+
   const filteredItems = (items || []).filter(item => {
     const matchesSearch = item.title?.toLowerCase().includes(searchTerm.toLowerCase()) || 
                           item.description?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -55,6 +67,14 @@ export default function GlobalLibrary() {
   });
 
   const handleOpenResource = (item: any) => {
+    if (item.isPartnerOnly && !isPartner) {
+      toast({ 
+        variant: "destructive", 
+        title: "Access Shield Active", 
+        description: "This restricted coordinate is only available to institutional partners." 
+      });
+      return;
+    }
     setSelectedItem(item);
   };
 
@@ -82,9 +102,11 @@ export default function GlobalLibrary() {
             </p>
           </div>
           
-          <Badge className="bg-primary/5 text-primary border-primary/10 px-4 py-2 font-black text-[10px] uppercase rounded-full w-fit">
-            Open Signal • Verified
-          </Badge>
+          {isPartner && (
+            <Badge className="bg-accent/20 text-accent border-none px-6 py-2 font-black text-[9px] uppercase rounded-full flex items-center gap-2 shadow-sm">
+              <Crown className="h-3 w-3" /> Partner Decryption Active
+            </Badge>
+          )}
         </div>
         
         <div className="flex flex-col md:flex-row gap-4 pt-4">
@@ -122,11 +144,19 @@ export default function GlobalLibrary() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-2">
           {filteredItems.map((item) => (
-            <Card key={item.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group border border-slate-100">
+            <Card key={item.id} className={cn(
+              "rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group border border-slate-100",
+              item.isPartnerOnly && !isPartner && "opacity-60"
+            )}>
               <div className="aspect-video relative overflow-hidden bg-slate-100 shrink-0">
                 <img src={item.imageUrl || `https://picsum.photos/seed/lib_${item.id}/800/400`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />
-                <div className="absolute top-4 right-4">
+                <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
                   <Badge className="bg-primary/90 backdrop-blur-md text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{item.type}</Badge>
+                  {item.isPartnerOnly && (
+                    <Badge className="bg-accent text-white border-none font-black text-[6px] uppercase px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <Lock className="h-2 w-2" /> Partner Only
+                    </Badge>
+                  )}
                 </div>
               </div>
               <CardContent className="p-8 flex-1 flex flex-col justify-between space-y-6">
@@ -142,9 +172,12 @@ export default function GlobalLibrary() {
                   </div>
                   <Button 
                     onClick={() => handleOpenResource(item)}
-                    className="w-full h-11 bg-slate-100 hover:bg-primary hover:text-white text-slate-600 rounded-xl font-black uppercase text-[9px] transition-all"
+                    className={cn(
+                      "w-full h-11 rounded-xl font-black uppercase text-[9px] transition-all",
+                      item.isPartnerOnly && !isPartner ? "bg-slate-200 text-slate-400" : "bg-slate-100 hover:bg-primary hover:text-white text-slate-600"
+                    )}
                   >
-                    Open Resource <ChevronRight className="ml-2 h-3.5 w-3.5" />
+                    {item.isPartnerOnly && !isPartner ? "Mantle Required" : "Open Resource"} <ChevronRight className="ml-2 h-3.5 w-3.5" />
                   </Button>
                 </div>
               </CardContent>
@@ -165,7 +198,11 @@ export default function GlobalLibrary() {
                 <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
                   {selectedItem?.type}
                 </Badge>
-                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Institutional Intelligence</span>
+                {selectedItem?.isPartnerOnly && (
+                  <Badge className="bg-accent text-white border-none font-black text-[8px] uppercase px-4 py-1.5 rounded-full">
+                    Partner Exclusive
+                  </Badge>
+                )}
               </div>
               <DialogTitle className="text-3xl md:text-5xl font-black uppercase italic leading-none">{selectedItem?.title}</DialogTitle>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-2">Published By GIFGC Command • 2026</p>
@@ -210,7 +247,7 @@ export default function GlobalLibrary() {
               <ShieldCheck className="h-5 w-5 text-emerald-500" />
               <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Institutional Vault Access Verified</span>
             </div>
-            <Button onClick={() => setSelectedItem(null)} className="w-full sm:w-auto h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-xl">
+            <Button onClick={() => setSelectedItem(null)} className="w-full sm:w-auto h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all">
               Acknowledge Briefing
             </Button>
           </div>
