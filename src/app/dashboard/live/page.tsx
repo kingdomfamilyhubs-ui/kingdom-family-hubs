@@ -29,7 +29,10 @@ import {
   Flame,
   ArrowRight,
   Globe,
-  Clock
+  Clock,
+  PlayCircle,
+  Activity,
+  Tv
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -45,8 +48,6 @@ export default function GlobalLiveHub() {
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [isJoined, setIsJoined] = useState(false);
   const [stageStream, setStageStream] = useState<MediaStream | null>(null);
-  const [isMuted, setIsMuted] = useState(false);
-  const [isVideoOff, setIsVideoOff] = useState(false);
 
   // Scan all potential broadcasts
   const sessionsQuery = useMemoFirebase(() => 
@@ -55,23 +56,19 @@ export default function GlobalLiveHub() {
   );
   const { data: allSessions, isLoading } = useCollection(sessionsQuery);
 
-  const liveSessions = allSessions?.filter(s => s.status === "LIVE") || [];
-  const scheduledSessions = allSessions?.filter(s => s.status === "SCHEDULED") || [];
+  const liveSessions = (allSessions || []).filter(s => s.status === "LIVE");
+  const scheduledSessions = (allSessions || []).filter(s => s.status === "SCHEDULED");
 
-  // Default to first live session if none selected
+  // Default selection intelligence
   useEffect(() => {
     if (liveSessions.length > 0 && !selectedSessionId) {
       setSelectedSessionId(liveSessions[0].id);
+    } else if (scheduledSessions.length > 0 && !selectedSessionId) {
+      setSelectedSessionId(scheduledSessions[0].id);
     }
-  }, [liveSessions, selectedSessionId]);
+  }, [liveSessions, scheduledSessions, selectedSessionId]);
 
   const currentSession = allSessions?.find(s => s.id === selectedSessionId);
-
-  const myParticipantRef = useMemoFirebase(() => 
-    (currentSession?.status === "LIVE" && user) ? doc(firestore, "liveSessions", currentSession.id, "participants", user.uid) : null,
-    [firestore, currentSession, user]
-  );
-  const { data: myStatus } = useDoc(myParticipantRef);
 
   useEffect(() => {
     if (currentSession?.status === "LIVE" && user && !isJoined) {
@@ -84,12 +81,24 @@ export default function GlobalLiveHub() {
         leaveLiveSession(firestore, selectedSessionId, user.uid);
       }
     };
-  }, [currentSession?.status, user, firestore, selectedSessionId, isJoined]);
+  }, [currentSession?.id, currentSession?.status, user, firestore, selectedSessionId, isJoined]);
 
   const handleLike = () => {
     if (!user || !selectedSessionId || !currentSession) return;
     const hasLiked = currentSession.likes?.includes(user.uid);
     toggleLikeBroadcast(firestore, selectedSessionId, user.uid, !!hasLiked);
+  };
+
+  const handleSwitchSignal = (id: string) => {
+    if (id === selectedSessionId) return;
+    
+    // Cleanup old signal
+    if (isJoined && selectedSessionId && user) {
+      leaveLiveSession(firestore, selectedSessionId, user.uid);
+      setIsJoined(false);
+    }
+    
+    setSelectedSessionId(id);
   };
 
   if (isLoading) return (
@@ -110,7 +119,7 @@ export default function GlobalLiveHub() {
             </div>
             <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Broadcasts</h2>
           </div>
-          <div className="flex gap-3">
+          <div className="flex items-center gap-3">
              <Badge className="bg-primary text-white border-none px-6 py-2 font-black text-[10px] uppercase rounded-full shadow-lg">Network Feed Active</Badge>
           </div>
         </div>
@@ -119,19 +128,31 @@ export default function GlobalLiveHub() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-1">
         {/* MAIN BROADCAST SECTOR */}
         <div className="lg:col-span-8 space-y-10">
-          {!currentSession || currentSession.status !== "LIVE" ? (
+          {!currentSession ? (
             <div className="aspect-video bg-[#0b0e14] rounded-[3rem] shadow-2xl flex flex-col items-center justify-center text-center p-12 relative overflow-hidden border-2 border-white/5">
               <div className="absolute top-0 right-0 p-10 opacity-5"><Signal className="h-48 w-48 text-slate-700" /></div>
               <div className="h-24 w-24 rounded-[2rem] bg-white/5 flex items-center justify-center mb-8">
                 <Radio className="h-10 w-10 text-slate-600" />
               </div>
-              <h3 className="text-3xl font-black uppercase italic text-white mb-2">No Active Signal</h3>
-              <p className="text-slate-500 font-medium italic max-w-sm">"The global broadcast grid is currently silent. Check the scheduled briefings below."</p>
+              <h3 className="text-3xl font-black uppercase italic text-white mb-2">No Signal Detected</h3>
+              <p className="text-slate-500 font-medium italic max-w-sm">"Establish a broadcast in the admin terminal to ignite the global grid."</p>
             </div>
           ) : (
-            <div className="space-y-8">
-              <div className="relative aspect-video rounded-[3rem] overflow-hidden shadow-2xl border-4 border-[#0b0e14]">
-                {currentSession.type === 'EXTERNAL' ? (
+            <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
+              <div className="relative aspect-video rounded-[3rem] overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black">
+                {currentSession.status === "SCHEDULED" ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-6">
+                    <div className="h-20 w-20 rounded-3xl bg-primary/10 flex items-center justify-center border border-primary/20">
+                      <Clock className="h-10 w-10 text-primary animate-pulse" />
+                    </div>
+                    <div className="space-y-2">
+                      <h4 className="text-2xl font-black uppercase italic text-white">Transmission Scheduled</h4>
+                      <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">
+                        {currentSession.scheduledAt ? format(new Date(currentSession.scheduledAt), "PPP p") : "Ignition Time TBA"}
+                      </p>
+                    </div>
+                  </div>
+                ) : currentSession.type === 'EXTERNAL' ? (
                   <iframe 
                     src={getEmbedUrl(currentSession.externalUrl)}
                     className="w-full h-full border-none"
@@ -142,10 +163,12 @@ export default function GlobalLiveHub() {
                   <LivePlayer stream={stageStream} isMirror={!!stageStream} className="h-full" />
                 )}
                 
-                <div className="absolute top-8 left-8 flex items-center gap-3 px-6 py-2.5 bg-red-600/90 backdrop-blur-xl text-white rounded-full z-30 shadow-2xl border border-red-500/50 animate-pulse">
-                  <div className="h-2 w-2 bg-white rounded-full animate-ping" />
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em]">LIVE GLOBAL TRANSMISSION</span>
-                </div>
+                {currentSession.status === "LIVE" && (
+                  <div className="absolute top-8 left-8 flex items-center gap-3 px-6 py-2.5 bg-red-600/90 backdrop-blur-xl text-white rounded-full z-30 shadow-2xl border border-red-500/50 animate-pulse">
+                    <div className="h-2 w-2 bg-white rounded-full animate-ping" />
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em]">LIVE GLOBAL TRANSMISSION</span>
+                  </div>
+                )}
 
                 <div className="absolute bottom-8 right-8 z-30">
                   <Button 
@@ -160,19 +183,46 @@ export default function GlobalLiveHub() {
                   </Button>
                 </div>
 
-                {currentSession.type === 'WEBRTC' && <Reactions sessionId={currentSession.id} />}
+                {currentSession.status === "LIVE" && currentSession.type === 'WEBRTC' && <Reactions sessionId={currentSession.id} />}
               </div>
 
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-4">
-                <div className="space-y-2">
-                  <h3 className="text-3xl font-black uppercase italic text-slate-900 leading-none">{currentSession.title}</h3>
+                <div className="space-y-2 min-w-0 flex-1">
+                  <h3 className="text-3xl font-black uppercase italic text-slate-900 leading-none truncate">{currentSession.title}</h3>
                   <div className="flex items-center gap-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    <span className="flex items-center gap-2"><Users className="h-3.5 w-3.5 text-primary" /> {currentSession.viewerCount || 0} Joined</span>
+                    <span className="flex items-center gap-2"><Users className="h-3.5 w-3.5 text-primary" /> {currentSession.viewerCount || 0} Citizens</span>
                     <span>•</span>
-                    <span className="flex items-center gap-2"><Globe className="h-3.5 w-3.5 text-primary" /> Sector HQ</span>
+                    <span className="flex items-center gap-2"><Globe className="h-3.5 w-3.5 text-primary" /> {currentSession.hostName || 'Sector HQ'}</span>
                   </div>
                 </div>
-                {currentSession.type === 'WEBRTC' && <RaiseHand sessionId={currentSession.id} />}
+                {currentSession.status === "LIVE" && currentSession.type === 'WEBRTC' && <RaiseHand sessionId={currentSession.id} />}
+              </div>
+            </div>
+          )}
+
+          {/* ACTIVE SIGNAL SELECTOR */}
+          {liveSessions.length > 1 && (
+            <div className="space-y-4 pt-10 border-t border-slate-100">
+              <div className="flex items-center gap-3 px-2">
+                <Signal className="h-5 w-5 text-red-500" />
+                <h3 className="text-xl font-black uppercase italic">Switch Signal</h3>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {liveSessions.map(session => (
+                  <Card 
+                    key={session.id} 
+                    className={cn(
+                      "rounded-2xl border-none shadow-md p-5 cursor-pointer transition-all hover:scale-105",
+                      selectedSessionId === session.id ? "bg-primary text-white" : "bg-white hover:bg-slate-50"
+                    )}
+                    onClick={() => handleSwitchSignal(session.id)}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+                      <span className="text-[10px] font-black uppercase truncate">{session.title}</span>
+                    </div>
+                  </Card>
+                ))}
               </div>
             </div>
           )}
@@ -187,10 +237,13 @@ export default function GlobalLiveHub() {
             <div className="grid grid-cols-1 gap-4">
               {scheduledSessions.length === 0 ? (
                 <div className="p-10 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
-                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No upcoming coordinates</p>
+                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No upcoming coordinates dispatched.</p>
                 </div>
               ) : scheduledSessions.map((s) => (
-                <Card key={s.id} className="rounded-[2rem] border-none shadow-md bg-white p-8 group hover:shadow-xl transition-all border border-slate-50">
+                <Card key={s.id} className={cn(
+                  "rounded-[2rem] border-none shadow-md p-8 group transition-all border border-slate-50 relative overflow-hidden",
+                  selectedSessionId === s.id ? "bg-primary/5 border-primary/20" : "bg-white hover:shadow-xl"
+                )}>
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
                     <div className="flex items-center gap-6 min-w-0 flex-1">
                       <div className="h-16 w-16 rounded-[1.5rem] bg-slate-900 flex items-center justify-center text-primary shadow-lg shrink-0 group-hover:scale-110 transition-transform">
@@ -198,7 +251,7 @@ export default function GlobalLiveHub() {
                       </div>
                       <div className="space-y-2 min-w-0">
                         <div className="flex items-center gap-3">
-                          <Badge className="bg-primary/5 text-primary border-none px-3 py-1 text-[8px] font-black uppercase tracking-widest">Scheduled</Badge>
+                          <Badge className="bg-primary/5 text-primary border-none px-3 py-1 text-[8px] font-black uppercase tracking-widest">Upcoming</Badge>
                           <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{s.type} PROTOCOL</span>
                         </div>
                         <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none truncate">{s.title}</h4>
@@ -206,11 +259,12 @@ export default function GlobalLiveHub() {
                       </div>
                     </div>
                     <Button 
-                      variant="outline" 
-                      className="h-12 px-8 rounded-xl border-2 font-black uppercase text-[10px] hover:bg-primary hover:text-white hover:border-primary transition-all shadow-xl"
-                      onClick={() => toast({ title: "Reminder Initialized", description: "You will be alerted when this signal ignites." })}
+                      variant={selectedSessionId === s.id ? "default" : "outline"}
+                      className="h-12 px-8 rounded-xl border-2 font-black uppercase text-[10px] transition-all shadow-xl"
+                      onClick={() => handleSwitchSignal(s.id)}
                     >
-                      Set Reminder
+                      {selectedSessionId === s.id ? "Syncing..." : "View Details"}
+                      <ChevronRight className="ml-2 h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </Card>
@@ -222,7 +276,7 @@ export default function GlobalLiveHub() {
         {/* INTERACTIVE SECTOR */}
         <div className="lg:col-span-4 space-y-8">
           <div className="h-[600px]">
-            {selectedSessionId && currentSession?.status === "LIVE" ? (
+            {selectedSessionId ? (
               <LiveChat sessionId={selectedSessionId} />
             ) : (
               <Card className="h-full rounded-[2.5rem] bg-slate-100 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center p-12 text-center gap-6">
@@ -230,16 +284,16 @@ export default function GlobalLiveHub() {
                   <Loader2 className="h-8 w-8 text-slate-300 animate-spin" />
                 </div>
                 <div className="space-y-2">
-                  <h4 className="text-sm font-black uppercase italic text-slate-400">Comms Encrypted</h4>
-                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">"Join an active broadcast to synchronize with the community frequency."</p>
+                  <h4 className="text-sm font-black uppercase italic text-slate-400">Comms Offline</h4>
+                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">"Select a broadcast to synchronize with the community frequency."</p>
                 </div>
               </Card>
             )}
           </div>
           
           <div className="h-[300px]">
-            {selectedSessionId && currentSession?.status === "LIVE" ? (
-              <Participants sessionId={selectedSessionId} hostId={currentSession.hostId || "HQ"} />
+            {selectedSessionId ? (
+              <Participants sessionId={selectedSessionId} hostId={currentSession?.hostId || "HQ"} />
             ) : (
               <Card className="h-full rounded-[2.5rem] bg-[#0b0e14] p-10 flex flex-col items-center justify-center text-center gap-6 relative overflow-hidden">
                 <div className="absolute top-0 right-0 p-6 opacity-5"><Shield className="h-24 w-24 text-primary" /></div>

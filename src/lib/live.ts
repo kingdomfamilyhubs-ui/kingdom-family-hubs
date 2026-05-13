@@ -124,10 +124,16 @@ export const getEmbedUrl = (url: string) => {
   
   // YouTube Signal
   if (url.includes("youtube.com/watch?v=")) {
-    return url.replace("watch?v=", "embed/");
+    const videoId = url.split("v=")[1]?.split("&")[0];
+    return `https://www.youtube.com/embed/${videoId}`;
+  }
+  if (url.includes("youtube.com/live/")) {
+    const videoId = url.split("/live/")[1]?.split("?")[0];
+    return `https://www.youtube.com/embed/${videoId}`;
   }
   if (url.includes("youtu.be/")) {
-    return url.replace("youtu.be/", "www.youtube.com/embed/");
+    const videoId = url.split("youtu.be/")[1]?.split("?")[0];
+    return `https://www.youtube.com/embed/${videoId}`;
   }
   
   // Vimeo Signal
