@@ -49,24 +49,30 @@ export default function GlobalLiveHub() {
   const [isJoined, setIsJoined] = useState(false);
   const [stageStream, setStageStream] = useState<MediaStream | null>(null);
 
-  // Scan all potential broadcasts
+  // PROTOCOL: Fetch all sessions and sort by creation to avoid composite index requirements in the prototype stage.
   const sessionsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "liveSessions"), where("status", "in", ["LIVE", "SCHEDULED"]), orderBy("createdAt", "desc")),
+    query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc")),
     [firestore]
   );
-  const { data: allSessions, isLoading } = useCollection(sessionsQuery);
+  const { data: allRawSessions, isLoading } = useCollection(sessionsQuery);
 
-  const liveSessions = (allSessions || []).filter(s => s.status === "LIVE");
-  const scheduledSessions = (allSessions || []).filter(s => s.status === "SCHEDULED");
+  // TACTICAL FILTERING: Separate LIVE and SCHEDULED signals in-memory.
+  const liveSessions = (allRawSessions || []).filter(s => s.status === "LIVE");
+  const scheduledSessions = (allRawSessions || []).filter(s => s.status === "SCHEDULED");
+  const allSessions = [...liveSessions, ...scheduledSessions];
 
   // Default selection intelligence - Prioritize the latest LIVE signal
   useEffect(() => {
-    if (liveSessions.length > 0 && !selectedSessionId) {
-      setSelectedSessionId(liveSessions[0].id);
+    if (liveSessions.length > 0) {
+      // If there's a live session and we haven't selected one, or we're on a scheduled one, switch to live.
+      const currentSession = allSessions.find(s => s.id === selectedSessionId);
+      if (!selectedSessionId || currentSession?.status !== "LIVE") {
+        setSelectedSessionId(liveSessions[0].id);
+      }
     } else if (scheduledSessions.length > 0 && !selectedSessionId) {
       setSelectedSessionId(scheduledSessions[0].id);
     }
-  }, [liveSessions, scheduledSessions, selectedSessionId]);
+  }, [allRawSessions, selectedSessionId]);
 
   const currentSession = allSessions?.find(s => s.id === selectedSessionId);
 
@@ -154,7 +160,7 @@ export default function GlobalLiveHub() {
                   </div>
                 ) : currentSession.type === 'EXTERNAL' ? (
                   <iframe 
-                    key={currentSession.id + currentSession.externalUrl}
+                    key={currentSession.id + (currentSession.externalUrl || '')}
                     src={getEmbedUrl(currentSession.externalUrl)}
                     className="w-full h-full border-none"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
