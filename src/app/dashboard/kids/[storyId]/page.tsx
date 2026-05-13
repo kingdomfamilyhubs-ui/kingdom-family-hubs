@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { BIBLE_STORIES } from "@/lib/kids-content";
 import { Button } from "@/components/ui/button";
@@ -18,16 +18,20 @@ import {
   CheckCircle2, 
   Volume2,
   Gamepad2,
-  BookOpen
+  BookOpen,
+  Loader2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
 
 export default function StoryTheater() {
   const { storyId } = useParams();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
+  const [loadingAudio, setLoadingAudio] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const story = BIBLE_STORIES.find(s => s.id === storyId);
 
@@ -38,6 +42,10 @@ export default function StoryTheater() {
   const currentPart = story.parts[step];
 
   const handleNext = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
     if (step < totalSteps - 1) {
       setStep(step + 1);
     } else {
@@ -46,7 +54,49 @@ export default function StoryTheater() {
   };
 
   const handleBack = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
     if (step > 0) setStep(step - 1);
+  };
+
+  const playStoryAudio = async () => {
+    if (loadingAudio) return;
+    
+    setLoadingAudio(true);
+    try {
+      const result = await generateStoryAudio({ text: currentPart.text });
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      const audio = new Audio(result.audioUri);
+      audioRef.current = audio;
+      audio.play();
+    } catch (e) {
+      console.error("Audio generation failed:", e);
+    } finally {
+      setLoadingAudio(false);
+    }
+  };
+
+  const playVerseAudio = async () => {
+    if (loadingAudio) return;
+    
+    setLoadingAudio(true);
+    try {
+      const result = await generateStoryAudio({ text: story.memoryVerse });
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      const audio = new Audio(result.audioUri);
+      audioRef.current = audio;
+      audio.play();
+    } catch (e) {
+      console.error("Audio generation failed:", e);
+    } finally {
+      setLoadingAudio(false);
+    }
   };
 
   if (isFinished) {
@@ -68,7 +118,7 @@ export default function StoryTheater() {
           <p className="text-slate-500 text-lg font-medium italic">"You've completed the {story.title} adventure!"</p>
         </div>
 
-        <Card className="rounded-[3rem] border-none bg-emerald-500 text-white p-8 md:p-12 shadow-xl border-b-8 border-emerald-700">
+        <Card className="rounded-[3rem] border-none bg-emerald-500 text-white p-8 md:p-12 shadow-xl border-b-8 border-emerald-700 relative group">
            <div className="space-y-6">
              <div className="flex items-center justify-center gap-3">
                <BookOpen className="h-6 w-6" />
@@ -79,6 +129,15 @@ export default function StoryTheater() {
              </h3>
              <Badge className="bg-white/20 text-white border-none font-black text-[10px] uppercase px-4 py-1.5 rounded-full">{story.reference}</Badge>
            </div>
+           <Button 
+             variant="ghost" 
+             size="icon" 
+             className="absolute top-4 right-4 h-12 w-12 rounded-2xl text-white hover:bg-white/10"
+             onClick={playVerseAudio}
+             disabled={loadingAudio}
+           >
+             {loadingAudio ? <Loader2 className="h-6 w-6 animate-spin" /> : <Volume2 className="h-6 w-6" />}
+           </Button>
         </Card>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -117,8 +176,14 @@ export default function StoryTheater() {
             </div>
           </div>
         </div>
-        <Button variant="ghost" size="icon" className="h-12 w-12 rounded-2xl text-primary bg-slate-50">
-          <Volume2 className="h-6 w-6" />
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="h-12 w-12 rounded-2xl text-primary bg-slate-50"
+          onClick={playStoryAudio}
+          disabled={loadingAudio}
+        >
+          {loadingAudio ? <Loader2 className="h-6 w-6 animate-spin" /> : <Volume2 className="h-6 w-6" />}
         </Button>
       </header>
 

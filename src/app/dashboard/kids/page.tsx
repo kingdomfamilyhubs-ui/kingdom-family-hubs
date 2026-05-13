@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,14 +18,34 @@ import {
   Rocket,
   Bird,
   Heart,
-  CheckCircle2
+  CheckCircle2,
+  Volume2,
+  Loader2
 } from "lucide-react";
 import { BIBLE_STORIES } from "@/lib/kids-content";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
 
 export default function KidsAdventureMap() {
   const router = useRouter();
+  const [loadingAudio, setLoadingAudio] = useState(false);
+
+  const playVerseAudio = async () => {
+    if (loadingAudio) return;
+    setLoadingAudio(true);
+    try {
+      const { audioUri } = await generateStoryAudio({ 
+        text: "Children, obey your parents in the Lord, for this is right." 
+      });
+      const audio = new Audio(audioUri);
+      audio.play();
+    } catch (e) {
+      console.error("Audio failed", e);
+    } finally {
+      setLoadingAudio(false);
+    }
+  };
 
   return (
     <div className="max-w-6xl mx-auto space-y-12 animate-fade-in pb-32">
@@ -104,7 +124,16 @@ export default function KidsAdventureMap() {
                 <p className="text-slate-400 text-lg italic font-medium">"Power up your heart with today's Memory Verse!"</p>
               </div>
 
-              <div className="bg-white/5 border-2 border-dashed border-white/10 p-10 rounded-[3rem] text-center space-y-6">
+              <div className="bg-white/5 border-2 border-dashed border-white/10 p-10 rounded-[3rem] text-center space-y-6 relative group">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="absolute top-4 right-4 h-10 w-10 rounded-xl text-primary bg-white/5 hover:bg-white/10"
+                  onClick={playVerseAudio}
+                  disabled={loadingAudio}
+                >
+                  {loadingAudio ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
+                </Button>
                 <p className="text-2xl md:text-4xl font-black uppercase italic text-yellow-500 leading-tight">
                   "Children, obey your parents in the Lord, for this is right."
                 </p>
