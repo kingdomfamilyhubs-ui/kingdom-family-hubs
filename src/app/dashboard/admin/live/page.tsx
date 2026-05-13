@@ -3,7 +3,7 @@
 
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, query, orderBy, deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +32,7 @@ import { useMemoFirebase } from "@/firebase/provider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
