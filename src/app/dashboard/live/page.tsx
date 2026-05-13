@@ -1,10 +1,9 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
-import { joinLiveSession, leaveLiveSession, toggleLikeBroadcast, getEmbedUrl } from "@/lib/live";
+import { joinLiveSession, leaveLiveSession, toggleLikeBroadcast, getEmbedUrl, sendLiveReaction } from "@/lib/live";
 import { LivePlayer } from "@/components/live/LivePlayer";
 import { LiveChat } from "@/components/live/LiveChat";
 import { Participants } from "@/components/live/Participants";
@@ -25,12 +24,24 @@ import {
   Flame, 
   ChevronRight, 
   Globe, 
-  Clock 
+  Clock,
+  Zap,
+  Star,
+  Sparkles,
+  Bird
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { Card } from "@/components/ui/card";
+
+const REACTION_EMOJIS = [
+  { char: "🔥", icon: Flame, color: "text-orange-500" },
+  { char: "❤️", icon: Heart, color: "text-red-500" },
+  { char: "⚡", icon: Zap, color: "text-yellow-500" },
+  { char: "🦅", icon: Bird, color: "text-primary" },
+  { char: "✨", icon: Sparkles, color: "text-emerald-500" }
+];
 
 export default function GlobalLiveHub() {
   const { user } = useUser();
@@ -40,8 +51,6 @@ export default function GlobalLiveHub() {
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [isJoined, setIsJoined] = useState(false);
 
-  // Simplified query to avoid index requirements in prototype stage.
-  // We filter status in memory to ensure immediate reactivity.
   const sessionsQuery = useMemoFirebase(() => 
     query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc")),
     [firestore]
@@ -52,7 +61,6 @@ export default function GlobalLiveHub() {
   const scheduledSessions = (allRawSessions || []).filter(s => s.status === "SCHEDULED");
   const allSessions = [...liveSessions, ...scheduledSessions];
 
-  // Auto-select the first LIVE signal or first SCHEDULED if none are live
   useEffect(() => {
     if (!selectedSessionId && allSessions.length > 0) {
       if (liveSessions.length > 0) {
@@ -82,6 +90,11 @@ export default function GlobalLiveHub() {
     if (!user || !selectedSessionId || !currentSession) return;
     const hasLiked = currentSession.likes?.includes(user.uid);
     toggleLikeBroadcast(firestore, selectedSessionId, user.uid, !!hasLiked);
+  };
+
+  const handleReaction = (emoji: string) => {
+    if (!selectedSessionId) return;
+    sendLiveReaction(firestore, selectedSessionId, emoji);
   };
 
   const handleSwitchSignal = (id: string) => {
@@ -116,7 +129,7 @@ export default function GlobalLiveHub() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-1">
-        <div className="lg:col-span-8 space-y-8">
+        <div className="lg:col-span-8 space-y-10">
           {!currentSession ? (
             <div className="aspect-video bg-[#0b0e14] rounded-[3rem] shadow-2xl flex flex-col items-center justify-center text-center p-12 relative overflow-hidden border-2 border-white/5">
               <div className="absolute top-0 right-0 p-10 opacity-5"><Signal className="h-48 w-48 text-slate-700" /></div>
@@ -127,8 +140,8 @@ export default function GlobalLiveHub() {
               <p className="text-slate-500 font-medium italic max-w-sm">"Establish a broadcast in the admin terminal to ignite the global grid."</p>
             </div>
           ) : (
-            <div className="space-y-6 animate-in fade-in zoom-in-95 duration-500">
-              {/* STATUS INDICATOR (ABOVE PLAYER) */}
+            <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
+              {/* STATUS INDICATOR */}
               <div className="flex items-center justify-between px-4">
                 {currentSession.status === "LIVE" ? (
                   <div className="flex items-center gap-3 px-4 py-1.5 bg-red-600 text-white rounded-full shadow-lg animate-pulse">
@@ -143,7 +156,7 @@ export default function GlobalLiveHub() {
                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Signal ID: {currentSession.id.substring(0, 8)}</span>
               </div>
 
-              {/* PLAYER TERMINAL */}
+              {/* PLAYER TERMINAL - CLEAN MODE */}
               <div className="relative aspect-video rounded-[3rem] overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black">
                 {currentSession.status === "SCHEDULED" ? (
                   <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-6">
@@ -172,31 +185,51 @@ export default function GlobalLiveHub() {
                 {currentSession.status === "LIVE" && <Reactions sessionId={currentSession.id} />}
               </div>
 
-              {/* COMMAND ROW (BELOW PLAYER) */}
-              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 px-4 pt-4">
-                <div className="space-y-3 min-w-0 flex-1">
-                  <h3 className="text-3xl md:text-4xl font-black uppercase italic text-slate-900 leading-none truncate max-w-full">
-                    {currentSession.title}
-                  </h3>
-                  <div className="flex items-center gap-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> {currentSession.viewerCount || 0} Citizens</span>
-                    <span className="flex items-center gap-2"><Globe className="h-4 w-4 text-primary" /> {currentSession.hostName || 'Leadership HQ'}</span>
+              {/* TACTICAL ENGAGEMENT BAR - PROFESSIONAL PLACEMENT */}
+              <div className="space-y-8">
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 px-4">
+                  <div className="space-y-3 min-w-0 flex-1">
+                    <h3 className="text-3xl md:text-5xl font-black uppercase italic text-slate-900 leading-none truncate max-w-full">
+                      {currentSession.title}
+                    </h3>
+                    <div className="flex items-center gap-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                      <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> {currentSession.viewerCount || 0} Citizens</span>
+                      <span className="flex items-center gap-2"><Globe className="h-4 w-4 text-primary" /> {currentSession.hostName || 'Leadership HQ'}</span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0 w-full md:w-auto">
-                  <Button 
-                    onClick={handleLike}
-                    className={cn(
-                      "flex-1 md:flex-none h-14 px-10 rounded-2xl font-black uppercase text-xs shadow-xl transition-all active:scale-95 border-none",
-                      currentSession.likes?.includes(user?.uid) ? 'bg-primary text-accent' : 'bg-slate-100 text-slate-400 hover:bg-primary hover:text-white'
-                    )}
-                  >
-                    <Flame className={cn("h-5 w-5 mr-3", currentSession.likes?.includes(user?.uid) && "fill-current")} />
-                    Ignite ({currentSession.likes?.length || 0})
-                  </Button>
-                  {currentSession.status === "LIVE" && currentSession.type === 'WEBRTC' && <RaiseHand sessionId={currentSession.id} />}
-                </div>
+                <Card className="rounded-[2.5rem] bg-[#0b0e14] p-6 border-none shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8 mx-2 border-t-2 border-accent/20">
+                  {/* Reaction Controls */}
+                  <div className="flex items-center gap-4 bg-white/5 p-3 rounded-2xl border border-white/5">
+                    {REACTION_EMOJIS.map((e) => (
+                      <Button 
+                        key={e.char} 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-10 w-10 md:h-12 md:w-12 rounded-full hover:bg-white/10 transition-all active:scale-90"
+                        onClick={() => handleReaction(e.char)}
+                        disabled={currentSession.status !== "LIVE"}
+                      >
+                        <e.icon className={cn("h-5 w-5 md:h-6 md:w-6", e.color)} />
+                      </Button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-4 w-full md:w-auto">
+                    {currentSession.status === "LIVE" && currentSession.type === 'WEBRTC' && <RaiseHand sessionId={currentSession.id} />}
+                    <Button 
+                      onClick={handleLike}
+                      className={cn(
+                        "flex-1 md:flex-none h-14 px-12 rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all active:scale-95 border-none",
+                        currentSession.likes?.includes(user?.uid) ? 'bg-primary text-accent' : 'bg-white text-black hover:bg-slate-100'
+                      )}
+                    >
+                      <Flame className={cn("h-5 w-5 mr-3", currentSession.likes?.includes(user?.uid) && "fill-current")} />
+                      Ignite ({currentSession.likes?.length || 0})
+                    </Button>
+                  </div>
+                </Card>
               </div>
             </div>
           )}
