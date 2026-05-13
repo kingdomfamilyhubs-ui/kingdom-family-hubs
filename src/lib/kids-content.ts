@@ -74,5 +74,59 @@ export const BIBLE_STORIES: BibleStory[] = [
       { text: "With just one stone and his sling, David defeated the giant in the name of the Lord!", imageHint: "david defeating giant" },
       { text: "The whole army saw that God is powerful. David became a hero and later a King.", imageHint: "david hero" }
     ]
+  },
+  {
+    id: "promised-king",
+    title: "The Promised King",
+    subtitle: "Jesus is Born!",
+    summary: "The story of how God's greatest gift arrived in a small stable in Bethlehem.",
+    color: "bg-purple-500",
+    icon: "👑",
+    memoryVerse: "Today in the town of David a Savior has been born to you.",
+    reference: "Luke 2:11",
+    parts: [
+      { text: "An angel named Gabriel told Mary she would have a very special baby. He would be the Son of God!", imageHint: "angel gabriel mary" },
+      { text: "Mary and Joseph traveled to Bethlehem. It was a long journey, and they were very tired.", imageHint: "journey to bethlehem" },
+      { text: "There was no room at the inn, so they stayed in a stable with the animals.", imageHint: "bethlehem stable" },
+      { text: "Baby Jesus was born! Mary wrapped Him up and laid Him in a manger filled with hay.", imageHint: "baby jesus manger" },
+      { text: "Shepherds and Wise Men came from far away to worship the new King.", imageHint: "shepherds kings worship" },
+      { text: "Jesus is the light of the world, God's promise come true for everyone!", imageHint: "jesus king light" }
+    ]
+  },
+  {
+    id: "big-picnic",
+    title: "A Big Picnic",
+    subtitle: "The Great Miracle",
+    summary: "Watch Jesus turn a small boy's lunch into a giant feast for thousands of people.",
+    color: "bg-pink-500",
+    icon: "🍞",
+    memoryVerse: "I am the bread of life.",
+    reference: "John 6:35",
+    parts: [
+      { text: "A huge crowd of people came to hear Jesus teach. Soon, everyone was very, very hungry.", imageHint: "jesus teaching crowd" },
+      { text: "A little boy had a small lunch: just five small loaves of bread and two little fish.", imageHint: "boy lunch bread fish" },
+      { text: "The disciples wondered, 'How can this little bit of food feed so many people?'", imageHint: "disciples confused" },
+      { text: "Jesus took the lunch, looked up to heaven, and gave thanks to God.", imageHint: "jesus praying food" },
+      { text: "A miracle happened! The food kept growing and growing until everyone was full!", imageHint: "miracle feeding crowd" },
+      { text: "They even gathered twelve baskets of leftovers. God always gives us more than enough!", imageHint: "baskets leftovers picnic" }
+    ]
+  },
+  {
+    id: "daniel-den",
+    title: "Daniel's Courage",
+    subtitle: "Faith in the Den",
+    summary: "See how Daniel's habit of prayer and trust in God kept him safe in a den of lions.",
+    color: "bg-orange-500",
+    icon: "🦁",
+    memoryVerse: "My God sent his angel, and he shut the mouths of the lions.",
+    reference: "Daniel 6:22",
+    parts: [
+      { text: "Daniel loved God and prayed three times every day. He was a great leader in the palace.", imageHint: "daniel praying" },
+      { text: "Some people were jealous. They made a law that no one could pray to anyone but the King.", imageHint: "bad law palace" },
+      { text: "Daniel kept praying to God anyway. He knew God was more important than any human law.", imageHint: "daniel brave prayer" },
+      { text: "The King was sad, but he had to put Daniel into a den filled with hungry lions!", imageHint: "lions den cave" },
+      { text: "The next morning, the King ran to the den. 'Daniel, did your God save you?'", imageHint: "king lions den" },
+      { text: "Daniel was safe! God sent an angel to shut the lions' mouths. Daniel was a hero of faith!", imageHint: "daniel lions angel" }
+    ]
   }
 ];

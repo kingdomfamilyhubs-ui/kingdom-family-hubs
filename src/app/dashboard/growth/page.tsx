@@ -22,7 +22,8 @@ import {
   Sparkles,
   Crown,
   Clock,
-  MessageCircle
+  MessageCircle,
+  Gamepad2
 } from "lucide-react";
 import { calculateGrowth } from "@/lib/growth";
 
@@ -81,7 +82,8 @@ export default function GrowthDashboard() {
     intercessionCount: intercessions?.length || 0,
     transactionsCount: transactions?.length || 0,
     attendanceCount: (profile as any)?.attendanceCount || 0,
-    postsCount: posts?.length || 0
+    postsCount: posts?.length || 0,
+    kidsAdventuresCount: (profile as any)?.kidsAdventuresCount || 0
   });
 
   const recentActivity = [
@@ -179,10 +181,10 @@ export default function GrowthDashboard() {
               color="bg-amber-500" 
             />
             <GrowthCard 
-              title="Presence Signal" 
-              value={metrics.attendanceScore} 
+              title="Hero Adventures" 
+              value={metrics.kidsScore} 
               max={20} 
-              icon={<Users className="h-6 w-6" />} 
+              icon={<Gamepad2 className="h-6 w-6" />} 
               color="bg-emerald-500" 
             />
           </div>
