@@ -1,8 +1,8 @@
 
 /**
- * @fileOverview Kids Ministry Intelligence
- * Authoritative Bible stories for the next generation of Kingdom leaders.
- * Expanded to cover the full canonical arc from Genesis to Revelation.
+ * @fileOverview Kids Ministry Curriculum Intelligence
+ * Authoritative Bible lessons for the next generation of Kingdom leaders.
+ * Covers the full canonical arc with professional educational depth.
  */
 
 export interface StoryPart {
@@ -20,6 +20,11 @@ export interface BibleStory {
   memoryVerse: string;
   reference: string;
   parts: StoryPart[];
+  // Advanced Curriculum Fields
+  lessonObjective: string;
+  studyNotes: string[];
+  reflectionQuestions: string[];
+  lifeApplication: string;
 }
 
 export const BIBLE_STORIES: BibleStory[] = [
@@ -32,6 +37,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "🌱",
     memoryVerse: "In the beginning, God created the heavens and the earth.",
     reference: "Genesis 1:1",
+    lessonObjective: "To understand that God is the Sovereign Creator and Author of all existence.",
+    studyNotes: [
+      "God created the world 'Ex Nihilo' (out of nothing).",
+      "Mankind was made in God's image to have authority over the earth.",
+      "The Sabbath rest shows us that God values rest and synchronization."
+    ],
+    reflectionQuestions: [
+      "Why do you think God chose to make us in His image?",
+      "Which part of creation is your favorite and why?",
+      "How does it feel to know that the God who made stars also made you?"
+    ],
+    lifeApplication: "This week, take care of God's creation by helping in your garden or keeping your room clean, honoring the order God established.",
     parts: [
       { text: "In the beginning, there was nothing at all. But God was there. He spoke, and light appeared!", imageHint: "creation light" },
       { text: "God made the sky, the land, and the seas. He filled the world with beautiful plants and tall trees.", imageHint: "creation nature" },
@@ -50,6 +67,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "🚢",
     memoryVerse: "Noah did everything just as God commanded him.",
     reference: "Genesis 6:22",
+    lessonObjective: "To learn the importance of obedience and the faithfulness of God's promises.",
+    studyNotes: [
+      "Noah obeyed God even when people laughed at him.",
+      "The Ark represents God's protection for those who listen to Him.",
+      "The Rainbow is a global sign of a permanent covenant."
+    ],
+    reflectionQuestions: [
+      "Was it easy for Noah to build the ark? Why?",
+      "What is a promise you have made to someone?",
+      "How can we listen for God's instructions today?"
+    ],
+    lifeApplication: "Practice 'Instant Obedience' this week. When your parents ask you to do something, do it right away with a joyful heart.",
     parts: [
       { text: "God told Noah to build a GIANT boat called an Ark. It took a long, long time, but Noah obeyed.", imageHint: "noah building ark" },
       { text: "Animals came from everywhere! Two by two, they walked into the boat.", imageHint: "noah animals" },
@@ -68,6 +97,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "🌊",
     memoryVerse: "The Lord will fight for you; you need only to be still.",
     reference: "Exodus 14:14",
+    lessonObjective: "To discover that God provides a way of escape and deliverance for His people.",
+    studyNotes: [
+      "Pharaoh represented the world system that wanted to keep God's people bound.",
+      "The staff of Moses was a physical tool for a spiritual demonstration.",
+      "Crossing the sea shows us moving from the old life into the new Kingdom life."
+    ],
+    reflectionQuestions: [
+      "What did the people think when they saw the sea in front of them?",
+      "What do you do when you are afraid?",
+      "How did God show His power at the Red Sea?"
+    ],
+    lifeApplication: "If you face a 'big problem' this week, remember to be still and ask God for His help before you worry.",
     parts: [
       { text: "God's people were in a place where they weren't happy. God chose Moses to lead them to a new home.", imageHint: "moses leading people" },
       { text: "They came to a giant sea and were stuck. But God told Moses, 'Raise your staff!'", imageHint: "moses red sea" },
@@ -85,6 +126,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "⚔️",
     memoryVerse: "The Lord is my shepherd; I shall not want.",
     reference: "Psalm 23:1",
+    lessonObjective: "To understand that spiritual authority is more powerful than physical size.",
+    studyNotes: [
+      "David prepared in secret (the lion and bear) for a public victory (Goliath).",
+      "Goliath relied on his own armor, but David relied on the Name of the Lord.",
+      "Being a 'Kingdom Hero' starts with small acts of faithfulness."
+    ],
+    reflectionQuestions: [
+      "Why wasn't David afraid of the giant?",
+      "What are some 'giants' (scary things) kids face today?",
+      "How can we prepare ourselves to be brave?"
+    ],
+    lifeApplication: "Identify one thing that scares you and speak the Name of Jesus over it today, just like David did.",
     parts: [
       { text: "David was a young shepherd boy who loved God. He watched over his sheep every day.", imageHint: "david shepherd sheep" },
       { text: "A giant soldier named Goliath was scaring everyone. He was very, very big!", imageHint: "goliath giant" },
@@ -102,6 +155,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "👑",
     memoryVerse: "For such a time as this.",
     reference: "Esther 4:14",
+    lessonObjective: "To recognize that God places us in specific positions for strategic Kingdom purposes.",
+    studyNotes: [
+      "Esther used fasting and prayer to prepare for her mission.",
+      "She had to choose courage over comfort to save her family.",
+      "God can use anyone, regardless of their background, to lead."
+    ],
+    reflectionQuestions: [
+      "How did Esther show courage?",
+      "What does it mean to be a 'Queen' or 'King' in God's Kingdom?",
+      "Is there someone you can stand up for this week?"
+    ],
+    lifeApplication: "Find an opportunity to be a 'Kingdom Representative' at school by being kind to someone who is being left out.",
     parts: [
       { text: "Esther was a beautiful girl who became the Queen of a big kingdom.", imageHint: "queen esther crown" },
       { text: "A mean man had a bad plan to hurt God's people. Esther's cousin told her, 'You must help!'", imageHint: "esther cousin talking" },
@@ -119,6 +184,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "🐳",
     memoryVerse: "Salvation comes from the Lord.",
     reference: "Jonah 2:9",
+    lessonObjective: "To learn that God's mission cannot be ignored and His mercy is for everyone.",
+    studyNotes: [
+      "Running from God's assignment leads to a storm.",
+      "Even in the 'belly of the fish,' God hears our prayers.",
+      "God's mercy extends to cities and people we might not like."
+    ],
+    reflectionQuestions: [
+      "Why did Jonah try to hide from God?",
+      "Can we ever really hide from God?",
+      "How did God show mercy to Jonah?"
+    ],
+    lifeApplication: "If you have been avoiding a chore or an assignment, decide today to finish it with a heart for God.",
     parts: [
       { text: "God told Jonah to go to a city called Nineveh, but Jonah didn't want to go. He ran away on a boat!", imageHint: "jonah boat storm" },
       { text: "A big storm came. Jonah knew it was because he didn't obey. He was thrown into the sea.", imageHint: "jonah sea" },
@@ -136,6 +213,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "🦁",
     memoryVerse: "My God sent his angel, and he shut the mouths of the lions.",
     reference: "Daniel 6:22",
+    lessonObjective: "To establish a consistent discipline of prayer and uncompromising faith.",
+    studyNotes: [
+      "Daniel's power came from his daily discipline of prayer.",
+      "Integrity means doing the right thing even when it's dangerous.",
+      "God is the Defender of those who honor Him in foreign territories."
+    ],
+    reflectionQuestions: [
+      "What was Daniel's secret weapon?",
+      "How can we build a habit of praying every day?",
+      "Have you ever seen an angel's work in your life?"
+    ],
+    lifeApplication: "Set a 'Prayer Signal' timer today—maybe after school or before bed—to spend just 5 minutes talking to God.",
     parts: [
       { text: "Daniel loved God and prayed three times every day. He was a great leader in the palace.", imageHint: "daniel praying" },
       { text: "Some people were jealous. They made a law that no one could pray to anyone but the King.", imageHint: "bad law palace" },
@@ -154,6 +243,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "✨",
     memoryVerse: "Today in the town of David a Savior has been born to you.",
     reference: "Luke 2:11",
+    lessonObjective: "To recognize that Jesus is the Ultimate King and the fulfillment of all God's promises.",
+    studyNotes: [
+      "Bethlehem means 'House of Bread'—Jesus is the Bread of Life.",
+      "The lowly stable shows that Jesus came for everyone, from shepherds to kings.",
+      "Incarnation means God became a human child to walk with us."
+    ],
+    reflectionQuestions: [
+      "Why did Jesus choose to be born in a stable?",
+      "What is the best gift you have ever received?",
+      "How can we welcome Jesus into our homes today?"
+    ],
+    lifeApplication: "Practice humility this week by putting others first, just as Jesus became humble for us.",
     parts: [
       { text: "An angel named Gabriel told Mary she would have a very special baby. He would be the Son of God!", imageHint: "angel gabriel mary" },
       { text: "Mary and Joseph traveled to Bethlehem. It was a long journey, and they were very tired.", imageHint: "journey to bethlehem" },
@@ -172,6 +273,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "🍞",
     memoryVerse: "I am the bread of life.",
     reference: "John 6:35",
+    lessonObjective: "To learn that God can multiply our small offerings into a great provision.",
+    studyNotes: [
+      "Jesus cares about our physical needs as much as our spiritual ones.",
+      "One small gift in the hands of Jesus is enough to feed a city.",
+      "Abundance is a Kingdom standard—there were 12 baskets left over."
+    ],
+    reflectionQuestions: [
+      "How did the little boy feel giving away his only lunch?",
+      "What 'small thing' do you have that God could use?",
+      "Does God always give us more than we need?"
+    ],
+    lifeApplication: "Share something small this week—a snack, a toy, or a kind word—and watch how God uses it to bless someone else.",
     parts: [
       { text: "A huge crowd of people came to hear Jesus teach. Soon, everyone was very, very hungry.", imageHint: "jesus teaching crowd" },
       { text: "A little boy had a small lunch: just five small loaves of bread and two little fish.", imageHint: "boy lunch bread fish" },
@@ -190,6 +303,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "☀️",
     memoryVerse: "He is not here; he has risen!",
     reference: "Luke 24:6",
+    lessonObjective: "To celebrate the victory of life over death and the promise of eternal life.",
+    studyNotes: [
+      "The Resurrection is the foundation of our entire faith system.",
+      "The empty tomb is the greatest 'Victory Signal' in history.",
+      "Because Jesus lives, we have authority over all darkness."
+    ],
+    reflectionQuestions: [
+      "How did the friends feel when they saw Jesus alive?",
+      "Why is the empty tomb good news for us today?",
+      "What does 'He is Risen' mean to you?"
+    ],
+    lifeApplication: "Celebrate 'Victory Life' today by sharing a big smile and telling someone, 'Jesus is alive and He loves you!'" ,
     parts: [
       { text: "Jesus died on a cross because He loves us so much. His friends were very sad.", imageHint: "jesus friends sad" },
       { text: "They put Jesus in a tomb and covered the door with a giant, heavy stone.", imageHint: "tomb giant stone" },
@@ -208,6 +333,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "💡",
     memoryVerse: "I can do all things through Christ who strengthens me.",
     reference: "Philippians 4:13",
+    lessonObjective: "To understand that God can transform anyone and give them a global mission.",
+    studyNotes: [
+      "Conversion is a total shift in direction—Saul became Paul.",
+      "A bright light (truth) is often needed to correct a wrong path.",
+      "One transformed person can start churches across continents."
+    ],
+    reflectionQuestions: [
+      "What happened to Saul on the road to Damascus?",
+      "Can God change a person's heart if they are mean?",
+      "What is a 'big change' you've experienced?"
+    ],
+    lifeApplication: "Write a short 'Letter of Grace' (like Paul did) to a friend or sibling telling them one thing you appreciate about them.",
     parts: [
       { text: "There was a man named Saul who was mean to people who followed Jesus.", imageHint: "saul looking angry" },
       { text: "One day, while walking on a road, a LIGHT from heaven flashed around him. It was brighter than the sun!", imageHint: "saul bright light" },
@@ -225,6 +362,18 @@ export const BIBLE_STORIES: BibleStory[] = [
     icon: "🏰",
     memoryVerse: "He will wipe every tear from their eyes.",
     reference: "Revelation 21:4",
+    lessonObjective: "To provide hope and a vision for the eternal Kingdom of God.",
+    studyNotes: [
+      "Heaven is a real place with real structure and beauty.",
+      "God's glory is the primary power source (no need for the sun).",
+      "The 'End' of the Bible is actually the beginning of our forever story."
+    ],
+    reflectionQuestions: [
+      "What will the new city look like?",
+      "How does it feel to know God will wipe away every tear?",
+      "Who are you excited to see in the beautiful city?"
+    ],
+    lifeApplication: "Draw a picture of what you think the Beautiful City looks like and hang it on your wall to remind you of your eternal home.",
     parts: [
       { text: "John had a vision of a beautiful new city coming down from heaven. It was made of gold and jewels!", imageHint: "golden city heaven" },
       { text: "In this city, God lives right there with His people. We can see Him face to face!", imageHint: "god with people" },
