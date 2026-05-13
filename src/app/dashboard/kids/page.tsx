@@ -1,0 +1,147 @@
+
+"use client";
+
+import React from "react";
+import { useRouter } from "next/navigation";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Star, 
+  Play, 
+  Map as MapIcon, 
+  Sparkles, 
+  ChevronRight, 
+  Crown,
+  Gamepad2,
+  Trophy,
+  Rocket,
+  Bird,
+  Heart
+} from "lucide-react";
+import { BIBLE_STORIES } from "@/lib/kids-content";
+import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
+
+export default function KidsAdventureMap() {
+  const router = useRouter();
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-12 animate-fade-in pb-32">
+      <header className="text-center space-y-4 px-4">
+        <div className="inline-flex items-center gap-3 bg-primary/10 text-primary px-6 py-2 rounded-full border-2 border-primary/20">
+          <Sparkles className="h-5 w-5 text-yellow-500 animate-pulse" />
+          <span className="text-xs font-black uppercase tracking-[0.3em]">Kids Ministry HQ</span>
+        </div>
+        <h1 className="text-5xl md:text-8xl font-black italic uppercase text-slate-900 leading-none tracking-tighter">
+          Adventure <span className="text-primary">Map</span>
+        </h1>
+        <p className="text-slate-500 text-lg md:text-xl font-medium italic">"Explore the Bible and become a Kingdom Hero!"</p>
+      </header>
+
+      {/* THE ADVENTURE GRID */}
+      <section className="px-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {BIBLE_STORIES.map((story, idx) => (
+            <motion.div
+              key={story.id}
+              whileHover={{ scale: 1.05, rotate: idx % 2 === 0 ? 1 : -1 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Card 
+                className={cn(
+                  "rounded-[3rem] border-none shadow-2xl overflow-hidden cursor-pointer h-full flex flex-col group relative",
+                  story.color
+                )}
+                onClick={() => router.push(`/dashboard/kids/${story.id}`)}
+              >
+                <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-125 transition-transform duration-700">
+                  <Star className="h-32 w-32 text-white fill-white" />
+                </div>
+                
+                <div className="p-10 space-y-6 flex-1 text-white relative z-10">
+                  <div className="flex justify-between items-start">
+                    <div className="h-20 w-20 rounded-3xl bg-white/20 backdrop-blur-xl flex items-center justify-center text-4xl shadow-xl">
+                      {story.icon}
+                    </div>
+                    <Badge className="bg-white text-slate-900 border-none font-black text-[9px] uppercase px-4 py-1.5 rounded-full">
+                      Level {idx + 1}
+                    </Badge>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <h3 className="text-3xl font-black uppercase italic leading-none">{story.title}</h3>
+                    <p className="text-[10px] font-black uppercase tracking-widest opacity-80">{story.subtitle}</p>
+                  </div>
+                  
+                  <p className="text-sm font-medium leading-relaxed italic opacity-90">
+                    "{story.summary}"
+                  </p>
+                </div>
+
+                <div className="p-10 pt-0 relative z-10">
+                  <Button className="w-full h-16 bg-white text-slate-900 hover:bg-slate-100 rounded-2xl font-black uppercase italic text-xs shadow-xl flex items-center justify-center gap-3">
+                    <Play className="h-5 w-5 fill-current" /> Start Adventure
+                  </Button>
+                </div>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* DAILY QUEST SECTOR */}
+      <section className="px-2">
+        <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-10 md:p-20 relative overflow-hidden shadow-2xl group">
+          <div className="absolute top-0 right-0 p-12 opacity-5"><Trophy className="h-64 w-64 text-yellow-500" /></div>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
+            <div className="space-y-8">
+              <div className="space-y-4">
+                <Badge className="bg-yellow-500 text-black border-none px-6 py-2 font-black text-[10px] uppercase tracking-widest rounded-full">Daily Quest</Badge>
+                <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-none">Hero Training</h2>
+                <p className="text-slate-400 text-lg italic font-medium">"Power up your heart with today's Memory Verse!"</p>
+              </div>
+
+              <div className="bg-white/5 border-2 border-dashed border-white/10 p-10 rounded-[3rem] text-center space-y-6">
+                <p className="text-2xl md:text-4xl font-black uppercase italic text-yellow-500 leading-tight">
+                  "Children, obey your parents in the Lord, for this is right."
+                </p>
+                <div className="flex items-center justify-center gap-3">
+                   <Badge variant="outline" className="text-xs font-black border-white/20 text-slate-400">Ephesians 6:1</Badge>
+                </div>
+              </div>
+
+              <Button className="w-full h-16 bg-primary text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl hover:scale-105 transition-all">
+                <CheckCircle2 className="h-5 w-5 mr-3" /> I Memorized It!
+              </Button>
+            </div>
+
+            <div className="hidden lg:grid grid-cols-2 gap-4">
+              {[
+                { label: "Wisdom", icon: Bird, color: "bg-blue-500" },
+                { label: "Courage", icon: Crown, color: "bg-red-500" },
+                { label: "Love", icon: Heart, color: "bg-pink-500" },
+                { label: "Faith", icon: Rocket, color: "bg-purple-500" }
+              ].map((attr) => (
+                <div key={attr.label} className="p-8 rounded-[2.5rem] bg-white/5 border border-white/10 flex flex-col items-center justify-center text-center gap-4 hover:bg-white/10 transition-all">
+                  <div className={cn("h-14 w-14 rounded-2xl flex items-center justify-center text-white", attr.color)}>
+                    <attr.icon className="h-7 w-7" />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em]">{attr.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      </section>
+
+      <footer className="text-center py-10 space-y-4">
+        <div className="inline-flex items-center gap-3 px-8 py-3 bg-slate-100 rounded-full border border-slate-200">
+          <Gamepad2 className="h-5 w-5 text-primary" />
+          <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">More Adventures Coming Soon</span>
+        </div>
+      </footer>
+    </div>
+  );
+}

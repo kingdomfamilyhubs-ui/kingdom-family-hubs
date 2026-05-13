@@ -23,7 +23,10 @@ import {
   TrendingUp,
   Loader2,
   Target,
-  Crown
+  Crown,
+  ShoppingBag,
+  Library,
+  Gamepad2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -175,7 +178,7 @@ export default function Dashboard() {
       </header>
 
       {/* QUICK ACTIONS GRID */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 px-1">
+      <div className="grid grid-cols-2 md:grid-cols-6 gap-4 px-1">
         <Card 
           className="rounded-2xl border-none bg-red-600 text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative group"
           onClick={() => router.push('/dashboard/meetings')}
@@ -201,7 +204,43 @@ export default function Dashboard() {
           </div>
         </Card>
         <Card 
-          className="rounded-2xl border-none bg-accent text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative group col-span-2 md:col-span-1"
+          className="rounded-2xl border-none bg-emerald-500 text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative group"
+          onClick={() => router.push('/dashboard/kids')}
+        >
+          <div className="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-all"><Gamepad2 className="h-20 w-20" /></div>
+          <div className="flex flex-col gap-4 relative z-10">
+            <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
+              <Gamepad2 className="h-5 w-5" />
+            </div>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Kids Zone</span>
+          </div>
+        </Card>
+        <Card 
+          className="rounded-2xl border-none bg-emerald-600 text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative group"
+          onClick={() => router.push('/dashboard/store')}
+        >
+          <div className="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-all"><ShoppingBag className="h-20 w-20" /></div>
+          <div className="flex flex-col gap-4 relative z-10">
+            <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
+              <ShoppingBag className="h-5 w-5" />
+            </div>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Digital Store</span>
+          </div>
+        </Card>
+        <Card 
+          className="rounded-2xl border-none bg-indigo-600 text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative group"
+          onClick={() => router.push('/dashboard/library')}
+        >
+          <div className="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-all"><Library className="h-20 w-20" /></div>
+          <div className="flex flex-col gap-4 relative z-10">
+            <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
+              <Library className="h-5 w-5" />
+            </div>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Global Library</span>
+          </div>
+        </Card>
+        <Card 
+          className="rounded-2xl border-none bg-accent text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative group"
           onClick={() => router.push('/dashboard/communities')}
         >
           <div className="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-all"><Network className="h-20 w-20" /></div>
@@ -209,7 +248,7 @@ export default function Dashboard() {
             <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
               <Network className="h-5 w-5" />
             </div>
-            <span className="font-black uppercase italic text-[11px] leading-none truncate">Community Groups</span>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Groups</span>
           </div>
         </Card>
       </div>

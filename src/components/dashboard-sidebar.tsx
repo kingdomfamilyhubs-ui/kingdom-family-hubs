@@ -37,7 +37,8 @@ import {
   BookMarked,
   Sparkles,
   ShoppingBag,
-  Library
+  Library,
+  Gamepad2
 } from "lucide-react";
 
 import {
@@ -116,6 +117,7 @@ export function DashboardSidebar() {
         { name: "Local Hubs", href: "/dashboard/hubs", icon: MapPin },
         { name: "Groups", href: "/dashboard/communities", icon: Network },
         { name: "Bible Study", href: "/dashboard/bible-study", icon: BookMarked },
+        { name: "Kids Ministry", href: "/dashboard/kids", icon: Gamepad2 },
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "Academy", href: "/dashboard/academy", icon: GraduationCap },
         { name: "Digital Store", href: "/dashboard/store", icon: ShoppingBag },
