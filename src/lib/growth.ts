@@ -2,7 +2,7 @@
 /**
  * @fileOverview Growth Profile Engine
  * Logic for calculating spiritual maturity scores and growth levels.
- * Updated to be "active and alive" for all app activities.
+ * Updated to include Kids Ministry Adventures.
  */
 
 export type GrowthLevel = "Beginner" | "Growing" | "Committed" | "Leader";
@@ -13,6 +13,7 @@ export interface GrowthMetrics {
   givingScore: number;
   attendanceScore: number;
   engagementScore: number;
+  kidsScore: number;
   totalScore: number;
   level: GrowthLevel;
   levelIcon: string;
@@ -28,6 +29,7 @@ export function calculateGrowth(data: {
   transactionsCount: number;
   attendanceCount: number;
   postsCount: number;
+  kidsAdventuresCount: number;
 }): GrowthMetrics {
   // Spiritual Devotion (Prayer & Intercession)
   const prayerScore = Math.min((data.prayerRequestsCount * 3) + (data.intercessionCount * 2), 20);
@@ -43,8 +45,12 @@ export function calculateGrowth(data: {
 
   // Engagement (Community & Post activity)
   const engagementScore = Math.min(data.postsCount * 2, 10);
+
+  // Kids Adventure Mastery (The next generation)
+  const kidsScore = Math.min(data.kidsAdventuresCount * 5, 20);
   
-  const totalScore = prayerScore + studyScore + givingScore + attendanceScore + engagementScore;
+  const rawTotal = prayerScore + studyScore + givingScore + attendanceScore + engagementScore + kidsScore;
+  const totalScore = Math.min(rawTotal, 100);
   
   let level: GrowthLevel = "Beginner";
   let levelIcon = "🌱";
@@ -66,6 +72,7 @@ export function calculateGrowth(data: {
     givingScore,
     attendanceScore,
     engagementScore,
+    kidsScore,
     totalScore,
     level,
     levelIcon

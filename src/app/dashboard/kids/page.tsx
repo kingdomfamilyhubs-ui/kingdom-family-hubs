@@ -20,16 +20,25 @@ import {
   Heart,
   CheckCircle2,
   Volume2,
-  Loader2
+  Loader2,
+  Zap,
+  ShieldCheck
 } from "lucide-react";
 import { BIBLE_STORIES } from "@/lib/kids-content";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
+import { useUser, useFirestore } from "@/firebase";
+import { doc, setDoc, serverTimestamp, increment } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
 
 export default function KidsAdventureMap() {
   const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
   const [loadingAudio, setLoadingAudio] = useState(false);
+  const [memorized, setMemorized] = useState(false);
 
   const playVerseAudio = async () => {
     if (loadingAudio) return;
@@ -47,13 +56,50 @@ export default function KidsAdventureMap() {
     }
   };
 
+  const handleMemorized = async () => {
+    if (!user || memorized) return;
+    setMemorized(true);
+    try {
+      const profileRef = doc(firestore, "profiles", user.uid);
+      await setDoc(profileRef, { 
+        kidsAdventuresCount: increment(1),
+        updatedAt: serverTimestamp() 
+      }, { merge: true });
+      
+      toast({ 
+        title: "Hero Impartation!", 
+        description: "You've earned a growth point for your memory verse mastery!" 
+      });
+    } catch (e) {
+      console.error("Progress sync failed", e);
+    }
+  };
+
   return (
-    <div className="max-w-6xl mx-auto space-y-12 animate-fade-in pb-32">
-      <header className="text-center space-y-4 px-4">
-        <div className="inline-flex items-center gap-3 bg-primary/10 text-primary px-6 py-2 rounded-full border-2 border-primary/20">
+    <div className="max-w-6xl mx-auto space-y-12 animate-fade-in pb-32 relative">
+      {/* MISSION PATH SVG - BACKGROUND LAYER */}
+      <div className="absolute inset-0 pointer-events-none z-0 hidden lg:block overflow-visible" style={{ top: '300px' }}>
+        <svg width="100%" height="800" viewBox="0 0 1000 800" fill="none" className="opacity-10">
+          <path 
+            d="M 150 100 C 400 100, 600 300, 850 300 S 150 500, 150 700 S 600 900, 850 900" 
+            stroke="currentColor" 
+            strokeWidth="20" 
+            strokeLinecap="round" 
+            strokeDasharray="40 40"
+            className="text-primary animate-[dash_60s_linear_infinite]"
+          />
+        </svg>
+      </div>
+
+      <header className="text-center space-y-4 px-4 relative z-10">
+        <motion.div 
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="inline-flex items-center gap-3 bg-primary/10 text-primary px-6 py-2 rounded-full border-2 border-primary/20"
+        >
           <Sparkles className="h-5 w-5 text-yellow-500 animate-pulse" />
           <span className="text-xs font-black uppercase tracking-[0.3em]">Kids Ministry HQ</span>
-        </div>
+        </motion.div>
         <h1 className="text-5xl md:text-8xl font-black italic uppercase text-slate-900 leading-none tracking-tighter">
           Adventure <span className="text-primary">Map</span>
         </h1>
@@ -61,13 +107,17 @@ export default function KidsAdventureMap() {
       </header>
 
       {/* THE ADVENTURE GRID */}
-      <section className="px-2">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <section className="px-2 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
           {BIBLE_STORIES.map((story, idx) => (
             <motion.div
               key={story.id}
+              initial={{ y: 50, opacity: 0 }}
+              whileInView={{ y: 0, opacity: 1 }}
+              viewport={{ once: true }}
               whileHover={{ scale: 1.05, rotate: idx % 2 === 0 ? 1 : -1 }}
               whileTap={{ scale: 0.95 }}
+              transition={{ delay: idx * 0.1 }}
             >
               <Card 
                 className={cn(
@@ -101,8 +151,8 @@ export default function KidsAdventureMap() {
                 </div>
 
                 <div className="p-10 pt-0 relative z-10">
-                  <Button className="w-full h-16 bg-white text-slate-900 hover:bg-slate-100 rounded-2xl font-black uppercase italic text-xs shadow-xl flex items-center justify-center gap-3">
-                    <Play className="h-5 w-5 fill-current" /> Start Adventure
+                  <Button className="w-full h-16 bg-white text-slate-900 hover:bg-slate-100 rounded-2xl font-black uppercase italic text-xs shadow-xl flex items-center justify-center gap-3 group">
+                    <Play className="h-5 w-5 fill-current transition-transform group-hover:scale-125" /> Start Adventure
                   </Button>
                 </div>
               </Card>
@@ -112,7 +162,7 @@ export default function KidsAdventureMap() {
       </section>
 
       {/* DAILY QUEST SECTOR */}
-      <section className="px-2">
+      <section className="px-2 relative z-10">
         <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-10 md:p-20 relative overflow-hidden shadow-2xl group">
           <div className="absolute top-0 right-0 p-12 opacity-5"><Trophy className="h-64 w-64 text-yellow-500" /></div>
           
@@ -134,17 +184,31 @@ export default function KidsAdventureMap() {
                 >
                   {loadingAudio ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
                 </Button>
-                <p className="text-2xl md:text-4xl font-black uppercase italic text-yellow-500 leading-tight">
+                <motion.p 
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  className="text-2xl md:text-4xl font-black uppercase italic text-yellow-500 leading-tight"
+                >
                   "Children, obey your parents in the Lord, for this is right."
-                </p>
+                </motion.p>
                 <div className="flex items-center justify-center gap-3">
                    <Badge variant="outline" className="text-xs font-black border-white/20 text-slate-400">Ephesians 6:1</Badge>
                 </div>
               </div>
 
-              <Button className="w-full h-16 bg-primary text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl hover:scale-105 transition-all">
-                <CheckCircle2 className="h-5 w-5 mr-3" /> I Memorized It!
-              </Button>
+              {memorized ? (
+                <div className="w-full h-16 bg-emerald-500/20 border-2 border-emerald-500/30 rounded-2xl flex items-center justify-center gap-3">
+                  <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+                  <span className="text-emerald-500 font-black uppercase italic text-xs">Quest Mastered!</span>
+                </div>
+              ) : (
+                <Button 
+                  onClick={handleMemorized}
+                  className="w-full h-16 bg-primary text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl hover:scale-105 transition-all group"
+                >
+                  <ShieldCheck className="h-5 w-5 mr-3 transition-transform group-hover:scale-125" /> I Memorized It!
+                </Button>
+              )}
             </div>
 
             <div className="hidden lg:grid grid-cols-2 gap-4">
@@ -154,12 +218,16 @@ export default function KidsAdventureMap() {
                 { label: "Love", icon: Heart, color: "bg-pink-500" },
                 { label: "Faith", icon: Rocket, color: "bg-purple-500" }
               ].map((attr) => (
-                <div key={attr.label} className="p-8 rounded-[2.5rem] bg-white/5 border border-white/10 flex flex-col items-center justify-center text-center gap-4 hover:bg-white/10 transition-all">
-                  <div className={cn("h-14 w-14 rounded-2xl flex items-center justify-center text-white", attr.color)}>
+                <motion.div 
+                  key={attr.label}
+                  whileHover={{ y: -5 }}
+                  className="p-8 rounded-[2.5rem] bg-white/5 border border-white/10 flex flex-col items-center justify-center text-center gap-4 hover:bg-white/10 transition-all"
+                >
+                  <div className={cn("h-14 w-14 rounded-2xl flex items-center justify-center text-white shadow-xl", attr.color)}>
                     <attr.icon className="h-7 w-7" />
                   </div>
                   <span className="text-[10px] font-black uppercase tracking-[0.3em]">{attr.label}</span>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -172,6 +240,12 @@ export default function KidsAdventureMap() {
           <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">More Adventures Coming Soon</span>
         </div>
       </footer>
+
+      <style jsx global>{`
+        @keyframes dash {
+          to { stroke-dashoffset: -1000; }
+        }
+      `}</style>
     </div>
   );
 }

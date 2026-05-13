@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { BIBLE_STORIES } from "@/lib/kids-content";
 import { Button } from "@/components/ui/button";
@@ -19,18 +19,25 @@ import {
   Volume2,
   Gamepad2,
   BookOpen,
-  Loader2
+  Loader2,
+  Zap
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
+import { useUser, useFirestore } from "@/firebase";
+import { doc, setDoc, serverTimestamp, increment } from "firebase/firestore";
 
 export default function StoryTheater() {
   const { storyId } = useParams();
   const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  
   const [step, setStep] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
   const [loadingAudio, setLoadingAudio] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const story = BIBLE_STORIES.find(s => s.id === storyId);
@@ -41,7 +48,7 @@ export default function StoryTheater() {
   const progress = ((step + 1) / totalSteps) * 100;
   const currentPart = story.parts[step];
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current = null;
@@ -49,7 +56,26 @@ export default function StoryTheater() {
     if (step < totalSteps - 1) {
       setStep(step + 1);
     } else {
+      await handleCompleteAdventure();
+    }
+  };
+
+  const handleCompleteAdventure = async () => {
+    if (!user) return;
+    setIsSyncing(true);
+    try {
+      const profileRef = doc(firestore, "profiles", user.uid);
+      await setDoc(profileRef, { 
+        kidsAdventuresCount: increment(1),
+        updatedAt: serverTimestamp() 
+      }, { merge: true });
+      
       setIsFinished(true);
+    } catch (e) {
+      console.error("Adventure sync failed", e);
+      setIsFinished(true); // Still finish even if sync fails for better UX
+    } finally {
+      setIsSyncing(false);
     }
   };
 
@@ -118,8 +144,9 @@ export default function StoryTheater() {
           <p className="text-slate-500 text-lg font-medium italic">"You've completed the {story.title} adventure!"</p>
         </div>
 
-        <Card className="rounded-[3rem] border-none bg-emerald-500 text-white p-8 md:p-12 shadow-xl border-b-8 border-emerald-700 relative group">
-           <div className="space-y-6">
+        <Card className="rounded-[3rem] border-none bg-emerald-500 text-white p-8 md:p-12 shadow-xl border-b-8 border-emerald-700 relative group overflow-hidden">
+           <div className="absolute top-0 right-0 p-6 opacity-10"><Zap className="h-32 w-32" /></div>
+           <div className="space-y-6 relative z-10">
              <div className="flex items-center justify-center gap-3">
                <BookOpen className="h-6 w-6" />
                <span className="text-xs font-black uppercase tracking-widest">Memory Verse Reward</span>
@@ -248,11 +275,13 @@ export default function StoryTheater() {
 
         <Button 
           onClick={handleNext}
+          disabled={isSyncing}
           className={cn(
-            "h-14 px-12 rounded-2xl text-white font-black uppercase text-[10px] shadow-xl transition-all active:scale-95",
+            "h-14 px-12 rounded-2xl text-white font-black uppercase text-[10px] shadow-xl transition-all active:scale-95 flex items-center justify-center gap-2",
             story.color
           )}
         >
+          {isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           {step === totalSteps - 1 ? "Finish!" : "Next Page"}
           <ChevronRight className="ml-2 h-4 w-4" />
         </Button>
