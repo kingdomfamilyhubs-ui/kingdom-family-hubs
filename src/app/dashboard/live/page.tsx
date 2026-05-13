@@ -27,7 +27,9 @@ import {
   ExternalLink,
   Signal,
   Flame,
-  ArrowRight
+  ArrowRight,
+  Globe,
+  Clock
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
