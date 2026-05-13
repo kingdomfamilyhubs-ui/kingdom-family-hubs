@@ -27,7 +27,9 @@ import {
   ShoppingBag,
   Library,
   Gamepad2,
-  Book
+  Book,
+  MonitorPlay,
+  Signal
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -77,6 +79,50 @@ function AffirmationWidget() {
           Enter Realm <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </div>
+    </Card>
+  );
+}
+
+function GlobalBroadcastPreview() {
+  const firestore = useFirestore();
+  const router = useRouter();
+  
+  // Simplified query for prototype stability (Index-free)
+  const sessionsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(5)),
+    [firestore]
+  );
+  const { data: allSessions } = useCollection(sessionsQuery);
+  const liveSession = (allSessions || []).find(s => s.status === "LIVE");
+
+  if (!liveSession) return null;
+
+  return (
+    <Card className="rounded-[2rem] border-none bg-red-600 text-white shadow-2xl overflow-hidden relative group mb-10 animate-in slide-in-from-top-4 duration-700">
+      <div className="absolute top-0 right-0 p-8 opacity-10">
+        <MonitorPlay className="h-24 w-24 animate-pulse" />
+      </div>
+      <CardContent className="p-8 flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
+        <div className="flex items-center gap-6 min-w-0 flex-1">
+          <div className="h-16 w-16 rounded-2xl bg-white/20 backdrop-blur-xl border border-white/20 flex items-center justify-center relative shrink-0">
+            <Signal className="h-8 w-8 text-white" />
+            <div className="absolute -top-1 -right-1 h-4 w-4 bg-white rounded-full border-2 border-red-600 animate-ping" />
+          </div>
+          <div className="space-y-1 min-w-0 flex-1">
+            <Badge className="bg-white text-red-600 border-none text-[8px] font-black uppercase tracking-[0.3em] px-3 py-1 mb-2">Live Global Transmission</Badge>
+            <h4 className="text-2xl font-black uppercase italic leading-none truncate">{liveSession.title}</h4>
+            <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest flex items-center gap-2">
+              <Users className="h-3 w-3" /> {liveSession.viewerCount || 0} Citizens Synchronized
+            </p>
+          </div>
+        </div>
+        <Button 
+          onClick={() => router.push('/dashboard/live')}
+          className="w-full md:w-auto h-14 px-10 bg-white text-red-600 font-black uppercase text-[11px] rounded-2xl shadow-xl hover:bg-slate-100 transition-all hover:scale-105 active:scale-95"
+        >
+          Watch Signal Now <ChevronRight className="ml-2 h-4 w-4" />
+        </Button>
+      </CardContent>
     </Card>
   );
 }
@@ -194,7 +240,7 @@ export default function Dashboard() {
         </Card>
         <Card 
           className="rounded-2xl border-none bg-red-600 text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative group"
-          onClick={() => router.push('/dashboard/meetings')}
+          onClick={() => router.push('/dashboard/live')}
         >
           <div className="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-all"><Radio className="h-20 w-20" /></div>
           <div className="flex flex-col gap-4 relative z-10">
@@ -256,6 +302,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-1">
         <div className="lg:col-span-8 space-y-8">
+          <GlobalBroadcastPreview />
           <AffirmationWidget />
           <LiveHubStreams />
 
@@ -342,7 +389,7 @@ export default function Dashboard() {
               {!events || events.length === 0 ? (
                 <p className="text-[10px] font-bold uppercase text-slate-500 italic">No upcoming events.</p>
               ) : events.map(event => (
-                <div key={event.id} className="p-4 rounded-xl bg-white/5 border border-white/5 hover:border-accent/30 transition-all cursor-pointer group">
+                <div key={event.id} className="p-4 rounded-xl bg-white/5 border border-white/5 hover:border-accent/30 transition-all cursor-pointer group" onClick={() => router.push('/dashboard/leadership/calendar')}>
                   <span className="text-[8px] font-black text-accent uppercase block mb-1.5 tracking-widest">{new Date(event.date).toLocaleDateString('en-US', { weekday: 'long' })}</span>
                   <p className="text-xs font-black uppercase italic truncate text-white group-hover:text-accent transition-colors">{event.title}</p>
                 </div>
