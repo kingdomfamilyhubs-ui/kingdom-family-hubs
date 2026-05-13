@@ -22,7 +22,10 @@ import {
   Volume2,
   Loader2,
   Zap,
-  ShieldCheck
+  ShieldCheck,
+  Tv,
+  MonitorPlay,
+  Wifi
 } from "lucide-react";
 import { BIBLE_STORIES } from "@/lib/kids-content";
 import { cn } from "@/lib/utils";
@@ -106,8 +109,57 @@ export default function KidsAdventureMap() {
         <p className="text-slate-500 text-lg md:text-xl font-medium italic">"Explore the Bible and become a Kingdom Hero!"</p>
       </header>
 
+      {/* ROYAL KIDS TV BROADCAST SECTOR */}
+      <section className="px-2 relative z-10">
+        <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative group border-t-4 border-accent">
+          <div className="absolute top-0 right-0 p-12 opacity-10 group-hover:scale-125 transition-transform duration-700">
+            <Tv className="h-48 w-48 text-accent" />
+          </div>
+          <CardContent className="p-8 md:p-16 flex flex-col lg:flex-row items-center justify-between gap-10 relative z-10">
+            <div className="space-y-6 flex-1 min-w-0">
+              <div className="flex items-center gap-4">
+                <div className="h-14 w-14 rounded-2xl bg-accent text-primary flex items-center justify-center shadow-lg animate-pulse">
+                  <MonitorPlay className="h-7 w-7" />
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-3">
+                    <Badge className="bg-red-600 text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full animate-pulse">LIVE BROADCAST</Badge>
+                    <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Signal Active</span>
+                  </div>
+                  <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-none">Royal Kids TV</h2>
+                </div>
+              </div>
+              <p className="text-slate-400 text-lg md:text-xl font-medium italic leading-relaxed max-w-xl">
+                "24/7 Kingdom adventures, cartoons, and spiritual briefings. The sound of the next generation."
+              </p>
+              <Button 
+                onClick={() => router.push('/dashboard/kids/tv')}
+                className="h-16 px-12 bg-white text-black hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 group/btn"
+              >
+                <Wifi className="h-5 w-5 mr-3 text-primary group-hover/btn:text-white" />
+                Watch Kids TV Now
+              </Button>
+            </div>
+            <div className="hidden lg:block w-[400px] h-[300px] rounded-[2.5rem] overflow-hidden border-8 border-white/5 shadow-2xl bg-black relative">
+              <img 
+                src="https://picsum.photos/seed/kidstv/800/600" 
+                className="w-full h-full object-cover opacity-40 grayscale"
+                alt="TV Preview"
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                 <Play className="h-16 w-16 text-white/50" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </section>
+
       {/* THE ADVENTURE GRID */}
       <section className="px-2 relative z-10">
+        <div className="flex items-center gap-3 mb-10 px-4">
+          <Gamepad2 className="h-6 w-6 text-primary" />
+          <h3 className="text-2xl font-black uppercase italic text-slate-900">Adventure Missions</h3>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
           {BIBLE_STORIES.map((story, idx) => (
             <motion.div
