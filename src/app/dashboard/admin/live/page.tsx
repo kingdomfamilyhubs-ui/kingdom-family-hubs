@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,23 +14,16 @@ import {
   Plus, 
   Trash2, 
   Radio, 
-  Video, 
-  Clock, 
   Calendar, 
   Globe, 
-  ExternalLink, 
   Zap, 
-  ShieldCheck, 
   MonitorPlay,
-  Loader2,
-  X,
-  PlayCircle
+  Loader2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 

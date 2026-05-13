@@ -127,7 +127,8 @@ export const getEmbedUrl = (url: string) => {
   const ytRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=|shorts\/|live\/)|youtu\.be\/|m\.youtube\.com\/watch\?v=)([^"&?\/\s]{11})/;
   const ytMatch = url.match(ytRegex);
   if (ytMatch && ytMatch[1]) {
-    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1`;
+    // Add autoplay and parameters for better experience
+    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1&showinfo=0`;
   }
 
   // Vimeo Signal
