@@ -206,7 +206,7 @@ export default function Dashboard() {
         </Card>
         <Card 
           className="rounded-2xl border-none bg-blue-700 text-white p-6 shadow-lg hover:scale-[1.02] transition-all cursor-pointer overflow-hidden relative group"
-          onClick={() => window.open('https://royallifetelevision.online.church/', '_blank')}
+          onClick={() => router.push('/dashboard/tv')}
         >
           <div className="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-all"><Tv className="h-20 w-20" /></div>
           <div className="flex flex-col gap-4 relative z-10">
