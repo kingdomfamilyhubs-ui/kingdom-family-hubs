@@ -1,8 +1,9 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy } from "firebase/firestore";
+import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy, limit } from "firebase/firestore";
 import { joinLiveSession, leaveLiveSession, toggleLikeBroadcast, getEmbedUrl, sendLiveReaction } from "@/lib/live";
 import { LivePlayer } from "@/components/live/LivePlayer";
 import { LiveChat } from "@/components/live/LiveChat";
@@ -51,14 +52,16 @@ export default function GlobalLiveHub() {
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [isJoined, setIsJoined] = useState(false);
 
+  // Index-Free Protocol: Fetch all recent signals and filter by targetNetwork client-side
   const sessionsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc")),
+    query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(20)),
     [firestore]
   );
   const { data: allRawSessions, isLoading } = useCollection(sessionsQuery);
 
-  const liveSessions = (allRawSessions || []).filter(s => s.status === "LIVE");
-  const scheduledSessions = (allRawSessions || []).filter(s => s.status === "SCHEDULED");
+  const globalSessions = (allRawSessions || []).filter(s => s.targetNetwork === "GLOBAL" || !s.targetNetwork);
+  const liveSessions = globalSessions.filter(s => s.status === "LIVE");
+  const scheduledSessions = globalSessions.filter(s => s.status === "SCHEDULED");
   const allSessions = [...liveSessions, ...scheduledSessions];
 
   useEffect(() => {
@@ -69,7 +72,7 @@ export default function GlobalLiveHub() {
         setSelectedSessionId(scheduledSessions[0].id);
       }
     }
-  }, [allRawSessions, selectedSessionId]);
+  }, [allRawSessions, selectedSessionId, allSessions.length, liveSessions.length]);
 
   const currentSession = allSessions?.find(s => s.id === selectedSessionId);
 
@@ -120,9 +123,9 @@ export default function GlobalLiveHub() {
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <Radio className="h-4 w-4 animate-pulse" />
-              Live Hub
+              Global Hub
             </div>
-            <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Broadcasts</h2>
+            <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Live Services</h2>
           </div>
           <Badge className="bg-primary text-white border-none px-6 py-2 font-black text-[10px] uppercase rounded-full shadow-lg">Network Feed Active</Badge>
         </div>
@@ -136,27 +139,25 @@ export default function GlobalLiveHub() {
               <div className="h-24 w-24 rounded-[2rem] bg-white/5 flex items-center justify-center mb-8">
                 <Radio className="h-10 w-10 text-slate-600" />
               </div>
-              <h3 className="text-3xl font-black uppercase italic text-white mb-2">No Signal Detected</h3>
-              <p className="text-slate-500 font-medium italic max-w-sm">"Establish a broadcast in the admin terminal to ignite the global grid."</p>
+              <h3 className="text-3xl font-black uppercase italic text-white mb-2">No Active Signal</h3>
+              <p className="text-slate-500 font-medium italic max-w-sm">"Establish a global broadcast in the admin terminal to ignite the network grid."</p>
             </div>
           ) : (
             <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
-              {/* STATUS INDICATOR */}
               <div className="flex items-center justify-between px-4">
                 {currentSession.status === "LIVE" ? (
                   <div className="flex items-center gap-3 px-4 py-1.5 bg-red-600 text-white rounded-full shadow-lg animate-pulse">
                     <div className="h-1.5 w-1.5 bg-white rounded-full animate-ping" />
-                    <span className="text-[9px] font-black uppercase tracking-[0.2em]">Live Global Transmission</span>
+                    <span className="text-[9px] font-black uppercase tracking-widest">Live Global Transmission</span>
                   </div>
                 ) : (
                   <Badge className="bg-slate-100 text-slate-500 border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
-                    <Clock className="h-3 w-3 mr-2" /> Scheduled
+                    <Clock className="h-3 w-3 mr-2" /> Upcoming Briefing
                   </Badge>
                 )}
                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Signal ID: {currentSession.id.substring(0, 8)}</span>
               </div>
 
-              {/* PLAYER TERMINAL - CLEAN MODE */}
               <div className="relative aspect-video rounded-[3rem] overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black">
                 {currentSession.status === "SCHEDULED" ? (
                   <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-6">
@@ -185,7 +186,6 @@ export default function GlobalLiveHub() {
                 {currentSession.status === "LIVE" && <Reactions sessionId={currentSession.id} />}
               </div>
 
-              {/* TACTICAL ENGAGEMENT BAR - PROFESSIONAL PLACEMENT */}
               <div className="space-y-8">
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 px-4">
                   <div className="space-y-3 min-w-0 flex-1">
@@ -200,7 +200,6 @@ export default function GlobalLiveHub() {
                 </div>
 
                 <Card className="rounded-[2.5rem] bg-[#0b0e14] p-6 border-none shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8 mx-2 border-t-2 border-accent/20">
-                  {/* Reaction Controls */}
                   <div className="flex items-center gap-4 bg-white/5 p-3 rounded-2xl border border-white/5">
                     {REACTION_EMOJIS.map((e) => (
                       <Button 
@@ -234,7 +233,6 @@ export default function GlobalLiveHub() {
             </div>
           )}
 
-          {/* ACTIVE SIGNAL SELECTOR */}
           <div className="space-y-4 pt-12 border-t border-slate-100">
             <div className="flex items-center gap-3 px-2">
               <Signal className="h-5 w-5 text-primary" />

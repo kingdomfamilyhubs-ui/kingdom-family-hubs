@@ -25,7 +25,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
-import { Select, SelectContent, SelectSelectItem, SelectTrigger, SelectValue, SelectItem } from "@/components/ui/select";
+import { Select, SelectContent, SelectTrigger, SelectValue, SelectItem } from "@/components/ui/select";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -73,7 +73,7 @@ export default function LiveBroadcastAdmin() {
         updatedAt: serverTimestamp()
       });
       
-      toast({ title: "Broadcast Dispatched", description: "Signal synchronized with the global grid." });
+      toast({ title: "Broadcast Dispatched", description: `Signal synchronized with the ${form.targetNetwork === 'KIDS' ? 'Royal Kids TV' : 'Global Hub'}.` });
       setIsAdding(false);
       setForm({ title: "", description: "", type: "EXTERNAL", externalUrl: "", status: "SCHEDULED", scheduledAt: "", hostName: "Leadership HQ", targetNetwork: "GLOBAL" });
     } catch (e) {
@@ -137,8 +137,8 @@ export default function LiveBroadcastAdmin() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                        <SelectItem value="GLOBAL" className="text-[10px] font-black uppercase">GLOBAL NETWORK</SelectItem>
-                        <SelectItem value="KIDS" className="text-[10px] font-black uppercase">KIDS NETWORK (Royal TV)</SelectItem>
+                        <SelectItem value="GLOBAL" className="text-[10px] font-black uppercase">GLOBAL HUB</SelectItem>
+                        <SelectItem value="KIDS" className="text-[10px] font-black uppercase">KIDS TV</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -164,7 +164,8 @@ export default function LiveBroadcastAdmin() {
                 {form.type === "EXTERNAL" && (
                   <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
                     <Label className="text-[10px] font-black uppercase text-slate-500">External Video URL</Label>
-                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.externalUrl} onChange={e => setForm({...form, externalUrl: e.target.value})} placeholder="https://youtube.com/watch?v=..." />
+                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.externalUrl} onChange={e => setForm({...form, externalUrl: e.target.value})} placeholder="YouTube / Vimeo link..." />
+                    <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest px-1">Links for Royal Kids TV must have 'KIDS NETWORK' target selected.</p>
                   </div>
                 )}
 
@@ -221,7 +222,7 @@ export default function LiveBroadcastAdmin() {
                         {s.status}
                       </Badge>
                       <Badge variant="outline" className={cn("text-[7px] font-black uppercase border-slate-200", s.targetNetwork === 'KIDS' ? 'text-primary border-primary/20 bg-primary/5' : 'text-slate-400')}>
-                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : 'GLOBAL'}
+                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : 'GLOBAL HUB'}
                       </Badge>
                     </div>
                     <div className="flex gap-1">
@@ -248,7 +249,7 @@ export default function LiveBroadcastAdmin() {
                     )}
                     <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
                       <Network className="h-3.5 w-3.5 text-primary" />
-                      {s.type === 'EXTERNAL' ? (s.externalUrl.length > 30 ? s.externalUrl.substring(0, 30) + '...' : s.externalUrl) : 'Internal Network'}
+                      {s.type === 'EXTERNAL' ? (s.externalUrl.length > 30 ? s.externalUrl.substring(0, 30) + '...' : s.externalUrl) : 'Internal WebRTC'}
                     </div>
                   </div>
                 </div>

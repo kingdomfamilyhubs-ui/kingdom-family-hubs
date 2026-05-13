@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, orderBy, limit } from "firebase/firestore";
+import { collection, query, orderBy, limit } from "firebase/firestore";
 import { getEmbedUrl } from "@/lib/live";
 
 /**
@@ -20,18 +20,15 @@ export default function RoyalKidsTV() {
   const router = useRouter();
   const firestore = useFirestore();
 
-  // Query for the latest KIDS network live or scheduled session
+  // Index-Free Protocol: Fetch recent signals and filter for KIDS targetNetwork client-side
   const kidsTvQuery = useMemoFirebase(() => 
-    query(
-      collection(firestore, "liveSessions"), 
-      where("targetNetwork", "==", "KIDS"),
-      orderBy("createdAt", "desc"),
-      limit(1)
-    ),
+    query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(10)),
     [firestore]
   );
   const { data: sessions, isLoading } = useCollection(kidsTvQuery);
-  const activeSession = sessions?.[0];
+  
+  // Find the most recent signal explicitly targeting the KIDS network
+  const activeSession = (sessions || []).find(s => s.targetNetwork === "KIDS");
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20 overflow-x-hidden">

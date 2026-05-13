@@ -87,13 +87,14 @@ function GlobalBroadcastPreview() {
   const firestore = useFirestore();
   const router = useRouter();
   
-  // Simplified query for prototype stability (Index-free)
   const sessionsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(5)),
+    query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(10)),
     [firestore]
   );
   const { data: allSessions } = useCollection(sessionsQuery);
-  const liveSession = (allSessions || []).find(s => s.status === "LIVE");
+  
+  // Dashboard preview only shows GLOBAL signals
+  const liveSession = (allSessions || []).find(s => s.status === "LIVE" && (s.targetNetwork === "GLOBAL" || !s.targetNetwork));
 
   if (!liveSession) return null;
 
