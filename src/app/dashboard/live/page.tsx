@@ -116,7 +116,7 @@ export default function GlobalLiveHub() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-1">
-        <div className="lg:col-span-8 space-y-10">
+        <div className="lg:col-span-8 space-y-8">
           {!currentSession ? (
             <div className="aspect-video bg-[#0b0e14] rounded-[3rem] shadow-2xl flex flex-col items-center justify-center text-center p-12 relative overflow-hidden border-2 border-white/5">
               <div className="absolute top-0 right-0 p-10 opacity-5"><Signal className="h-48 w-48 text-slate-700" /></div>
@@ -127,7 +127,23 @@ export default function GlobalLiveHub() {
               <p className="text-slate-500 font-medium italic max-w-sm">"Establish a broadcast in the admin terminal to ignite the global grid."</p>
             </div>
           ) : (
-            <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
+            <div className="space-y-6 animate-in fade-in zoom-in-95 duration-500">
+              {/* STATUS INDICATOR (ABOVE PLAYER) */}
+              <div className="flex items-center justify-between px-4">
+                {currentSession.status === "LIVE" ? (
+                  <div className="flex items-center gap-3 px-4 py-1.5 bg-red-600 text-white rounded-full shadow-lg animate-pulse">
+                    <div className="h-1.5 w-1.5 bg-white rounded-full animate-ping" />
+                    <span className="text-[9px] font-black uppercase tracking-[0.2em]">Live Global Transmission</span>
+                  </div>
+                ) : (
+                  <Badge className="bg-slate-100 text-slate-500 border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
+                    <Clock className="h-3 w-3 mr-2" /> Scheduled
+                  </Badge>
+                )}
+                <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Signal ID: {currentSession.id.substring(0, 8)}</span>
+              </div>
+
+              {/* PLAYER TERMINAL */}
               <div className="relative aspect-video rounded-[3rem] overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black">
                 {currentSession.status === "SCHEDULED" ? (
                   <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-6">
@@ -153,45 +169,40 @@ export default function GlobalLiveHub() {
                   <LivePlayer stream={null} className="h-full" />
                 )}
                 
-                {currentSession.status === "LIVE" && (
-                  <div className="absolute top-8 left-8 flex items-center gap-3 px-6 py-2.5 bg-red-600/90 backdrop-blur-xl text-white rounded-full z-30 shadow-2xl border border-red-500/50 animate-pulse">
-                    <div className="h-2 w-2 bg-white rounded-full animate-ping" />
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em]">LIVE GLOBAL TRANSMISSION</span>
-                  </div>
-                )}
-
-                <div className="absolute bottom-8 right-8 z-30">
-                  <Button 
-                    onClick={handleLike}
-                    className={cn(
-                      "h-14 px-10 rounded-2xl font-black uppercase text-xs shadow-2xl transition-all active:scale-90",
-                      currentSession.likes?.includes(user?.uid) ? 'bg-red-600 text-white' : 'bg-white text-black hover:bg-red-50 hover:text-red-600'
-                    )}
-                  >
-                    <Flame className={cn("h-5 w-5 mr-3", currentSession.likes?.includes(user?.uid) && "fill-current")} />
-                    Ignite Signal ({currentSession.likes?.length || 0})
-                  </Button>
-                </div>
-
                 {currentSession.status === "LIVE" && <Reactions sessionId={currentSession.id} />}
               </div>
 
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-4">
-                <div className="space-y-2 min-w-0 flex-1">
-                  <h3 className="text-3xl font-black uppercase italic text-slate-900 leading-none truncate">{currentSession.title}</h3>
-                  <div className="flex items-center gap-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    <span className="flex items-center gap-2"><Users className="h-3.5 w-3.5 text-primary" /> {currentSession.viewerCount || 0} Citizens</span>
-                    <span>•</span>
-                    <span className="flex items-center gap-2"><Globe className="h-3.5 w-3.5 text-primary" /> {currentSession.hostName || 'Sector HQ'}</span>
+              {/* COMMAND ROW (BELOW PLAYER) */}
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 px-4 pt-4">
+                <div className="space-y-3 min-w-0 flex-1">
+                  <h3 className="text-3xl md:text-4xl font-black uppercase italic text-slate-900 leading-none truncate max-w-full">
+                    {currentSession.title}
+                  </h3>
+                  <div className="flex items-center gap-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> {currentSession.viewerCount || 0} Citizens</span>
+                    <span className="flex items-center gap-2"><Globe className="h-4 w-4 text-primary" /> {currentSession.hostName || 'Leadership HQ'}</span>
                   </div>
                 </div>
-                {currentSession.status === "LIVE" && currentSession.type === 'WEBRTC' && <RaiseHand sessionId={currentSession.id} />}
+
+                <div className="flex items-center gap-3 shrink-0 w-full md:w-auto">
+                  <Button 
+                    onClick={handleLike}
+                    className={cn(
+                      "flex-1 md:flex-none h-14 px-10 rounded-2xl font-black uppercase text-xs shadow-xl transition-all active:scale-95 border-none",
+                      currentSession.likes?.includes(user?.uid) ? 'bg-primary text-accent' : 'bg-slate-100 text-slate-400 hover:bg-primary hover:text-white'
+                    )}
+                  >
+                    <Flame className={cn("h-5 w-5 mr-3", currentSession.likes?.includes(user?.uid) && "fill-current")} />
+                    Ignite ({currentSession.likes?.length || 0})
+                  </Button>
+                  {currentSession.status === "LIVE" && currentSession.type === 'WEBRTC' && <RaiseHand sessionId={currentSession.id} />}
+                </div>
               </div>
             </div>
           )}
 
           {/* ACTIVE SIGNAL SELECTOR */}
-          <div className="space-y-4 pt-10 border-t border-slate-100">
+          <div className="space-y-4 pt-12 border-t border-slate-100">
             <div className="flex items-center gap-3 px-2">
               <Signal className="h-5 w-5 text-primary" />
               <h3 className="text-xl font-black uppercase italic">Available Signals</h3>
@@ -201,7 +212,7 @@ export default function GlobalLiveHub() {
                 <Card 
                   key={session.id} 
                   className={cn(
-                    "rounded-2xl border-none shadow-md p-5 cursor-pointer transition-all hover:scale-105",
+                    "rounded-[1.5rem] border-none shadow-md p-5 cursor-pointer transition-all hover:scale-105",
                     selectedSessionId === session.id ? "bg-[#0b0e14] text-white" : "bg-white hover:bg-slate-50 border border-slate-50"
                   )}
                   onClick={() => handleSwitchSignal(session.id)}
