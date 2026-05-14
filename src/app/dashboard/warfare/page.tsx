@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -22,7 +23,8 @@ import {
   TrendingUp,
   AlertCircle,
   Wifi,
-  Loader2
+  Loader2,
+  ArrowRight
 } from "lucide-react";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where, limit } from "firebase/firestore";
@@ -30,6 +32,10 @@ import { cn } from "@/lib/utils";
 import { WARFARE_DATA } from "@/lib/warfare-content";
 import { motion } from "framer-motion";
 
+/**
+ * Tactical Signal Detection Banner
+ * Replaces the basic button with a high-fidelity command alert.
+ */
 function LiveWarfareAlerter() {
   const firestore = useFirestore();
   const router = useRouter();
@@ -42,14 +48,48 @@ function LiveWarfareAlerter() {
 
   if (!liveSessions || liveSessions.length === 0) return null;
 
+  const session = liveSessions[0];
+
   return (
-    <Button 
-      onClick={() => router.push('/dashboard/warfare/live')}
-      className="h-12 px-6 bg-red-600 text-white font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-red-700 transition-all shrink-0 animate-pulse border-2 border-white/20"
+    <motion.div 
+      initial={{ scale: 0.95, opacity: 0, y: -20 }}
+      animate={{ scale: 1, opacity: 1, y: 0 }}
+      className="w-full max-w-2xl mb-12"
     >
-      <Wifi className="h-4 w-4 mr-2" />
-      Warfare Live Active
-    </Button>
+      <Card className="bg-red-600/5 border-2 border-red-600/20 rounded-[2.5rem] overflow-hidden backdrop-blur-xl relative group transition-all hover:border-red-600/40 shadow-[0_20px_50px_-10px_rgba(220,38,38,0.1)]">
+        <div className="absolute inset-0 bg-gradient-to-r from-red-600/10 via-transparent to-transparent pointer-events-none" />
+        
+        <CardContent className="p-6 md:p-8 flex flex-col sm:flex-row items-center justify-between gap-8 relative z-10">
+          <div className="flex items-center gap-6 w-full sm:w-auto">
+            <div className="relative shrink-0">
+              <div className="h-16 w-16 rounded-[1.8rem] bg-red-600 flex items-center justify-center shadow-[0_0_30px_rgba(220,38,38,0.4)] animate-pulse">
+                <Wifi className="h-8 w-8 text-white" />
+              </div>
+              <div className="absolute -top-1 -right-1 h-5 w-5 bg-white rounded-full flex items-center justify-center border-2 border-red-600">
+                <div className="h-2 w-2 bg-red-600 rounded-full animate-ping" />
+              </div>
+            </div>
+            
+            <div className="space-y-1.5 min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-black uppercase text-red-500 tracking-[0.4em]">Signal Detected</span>
+              </div>
+              <h4 className="text-xl md:text-2xl font-black uppercase italic text-slate-900 leading-none truncate w-full">
+                {session.title}
+              </h4>
+              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Authorized Command Briefing in Progress</p>
+            </div>
+          </div>
+
+          <Button 
+            onClick={() => router.push('/dashboard/warfare/live')}
+            className="w-full sm:w-auto h-16 px-10 bg-[#0b0e14] text-white hover:bg-black rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 border-none group/btn"
+          >
+            Enter Briefing <ArrowRight className="ml-2 h-4 w-4 text-primary transition-transform group-hover/btn:translate-x-1" />
+          </Button>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }
 
@@ -83,7 +123,6 @@ export default function WarfareTrainingHub() {
           </div>
 
           <div className="flex flex-col items-center gap-4">
-            <LiveWarfareAlerter />
             {/* ADVANCED RADAR WIDGET */}
             <div className="hidden lg:flex flex-col items-center justify-center p-8 bg-[#0b0e14] rounded-[3rem] shadow-2xl relative overflow-hidden group border border-white/5 w-64 h-64">
                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(30,108,49,0.1)_0%,transparent_70%)]" />
@@ -106,6 +145,11 @@ export default function WarfareTrainingHub() {
           </div>
         </div>
       </header>
+
+      {/* High-Fidelity Signal Alert positioned strategically */}
+      <div className="px-2 flex justify-center">
+        <LiveWarfareAlerter />
+      </div>
 
       {/* FORCE READINESS TELEMETRY */}
       <section className="px-2">
