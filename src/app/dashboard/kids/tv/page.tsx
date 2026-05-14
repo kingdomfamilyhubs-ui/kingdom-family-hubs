@@ -14,7 +14,7 @@ import { getEmbedUrl } from "@/lib/live";
 /**
  * Royal Kids TV Internal Terminal
  * Dedicated internal broadcast environment for Kingdom Hero curriculum content.
- * Professional Standard: 16:9, non-clickable, non-scrollable.
+ * Professional Standard: 16:9, non-clickable, non-scrollable, auto-playing.
  */
 export default function RoyalKidsTV() {
   const router = useRouter();
@@ -61,15 +61,16 @@ export default function RoyalKidsTV() {
               <p className="text-[10px] font-black uppercase tracking-[0.4em]">Establishing Link...</p>
             </div>
           ) : activeSession ? (
-            <div className="relative w-full h-full overflow-hidden pointer-events-none select-none">
+            <div className="relative w-full h-full overflow-hidden">
               <iframe 
+                key={activeSession.id}
                 src={getEmbedUrl(activeSession.externalUrl)} 
                 className="w-full h-full border-none"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 scrolling="no"
               />
-              <div className="absolute inset-0 z-20 bg-transparent" />
+              <div className="absolute inset-0 z-20 bg-transparent pointer-events-none" />
             </div>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-8 bg-gradient-to-br from-[#0b0e14] via-[#1e1e1e] to-[#0b0e14]">

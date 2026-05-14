@@ -1,4 +1,3 @@
-
 import { 
   collection, 
   doc, 
@@ -119,6 +118,7 @@ export const listenLiveMessages = (firestore: Firestore, sessionId: string, call
 /**
  * Parses external video signals for embed compatibility.
  * Enhanced with robust regex for diverse signal formats (Standard, shortened, live, mobile, shorts).
+ * UPDATED: Enforces high-fidelity autoplay parameters for all platforms.
  */
 export const getEmbedUrl = (url: string) => {
   if (!url) return "";
@@ -128,18 +128,18 @@ export const getEmbedUrl = (url: string) => {
   const ytMatch = url.match(ytRegex);
   if (ytMatch && ytMatch[1]) {
     // Add autoplay and parameters for better experience
-    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1&showinfo=0`;
+    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=0&rel=0&modestbranding=1&showinfo=0&enablejsapi=1`;
   }
 
   // Vimeo Signal
   if (url.includes("vimeo.com/")) {
     const id = url.split("/").pop()?.split("?")[0];
-    return `https://player.vimeo.com/video/${id}?autoplay=1&badge=0&autopause=0`;
+    return `https://player.vimeo.com/video/${id}?autoplay=1&muted=0&badge=0&autopause=0`;
   }
   
   // Facebook Signal (Direct Plugin Coordinate)
   if (url.includes("facebook.com/")) {
-    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&t=0`;
+    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&t=0&autoplay=true`;
   }
   
   return url;

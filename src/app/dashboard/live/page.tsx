@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { joinLiveSession, leaveLiveSession, toggleLikeBroadcast, getEmbedUrl, sendLiveReaction } from "@/lib/live";
 import { LivePlayer } from "@/components/live/LivePlayer";
@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { 
   Radio, 
   Users, 
-  ChevronLeft, 
   Shield, 
   Loader2, 
   Mic, 
@@ -52,7 +51,6 @@ export default function GlobalLiveHub() {
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [isJoined, setIsJoined] = useState(false);
 
-  // Index-Free Protocol: Fetch all recent signals and filter by targetNetwork client-side
   const sessionsQuery = useMemoFirebase(() => 
     query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(20)),
     [firestore]
@@ -140,7 +138,7 @@ export default function GlobalLiveHub() {
                 <Radio className="h-10 w-10 text-slate-600" />
               </div>
               <h3 className="text-3xl font-black uppercase italic text-white mb-2">No Active Signal</h3>
-              <p className="text-slate-500 font-medium italic max-w-sm">"Establish a global broadcast in the admin terminal to ignite the network grid."</p>
+              <p className="text-slate-500 font-medium italic max-sm mx-auto">"Establish a global broadcast in the admin terminal to ignite the network grid."</p>
             </div>
           ) : (
             <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
@@ -172,7 +170,7 @@ export default function GlobalLiveHub() {
                     </div>
                   </div>
                 ) : currentSession.type === 'EXTERNAL' ? (
-                  <div className="w-full h-full overflow-hidden pointer-events-none select-none">
+                  <div className="relative w-full h-full overflow-hidden">
                     <iframe 
                       key={currentSession.id + currentSession.externalUrl}
                       src={getEmbedUrl(currentSession.externalUrl)}
@@ -181,7 +179,7 @@ export default function GlobalLiveHub() {
                       allowFullScreen
                       scrolling="no"
                     />
-                    <div className="absolute inset-0 z-20 bg-transparent" />
+                    <div className="absolute inset-0 z-20 bg-transparent pointer-events-none" />
                   </div>
                 ) : (
                   <LivePlayer stream={null} className="h-full" />
@@ -197,7 +195,7 @@ export default function GlobalLiveHub() {
                       {currentSession.title}
                     </h3>
                     <div className="flex items-center gap-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                      <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> {currentSession.viewerCount || 0} Citizens</span>
+                      <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> {currentSession.viewerCount || 0} Citizens Synchronized</span>
                       <span className="flex items-center gap-2"><Globe className="h-4 w-4 text-primary" /> {currentSession.hostName || 'Leadership HQ'}</span>
                     </div>
                   </div>

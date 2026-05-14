@@ -15,7 +15,7 @@ import { getEmbedUrl } from "@/lib/live";
  * Royal Life TV Internal Terminal
  * Dedicated internal broadcast environment to ensure uninterrupted prophetic signal.
  * Now dynamic: detects LIVE signals dispatched to the 'ROYAL_TV' network.
- * Professional Standard: 16:9, non-clickable, non-scrollable.
+ * Professional Standard: 16:9, non-clickable, non-scrollable, auto-playing.
  */
 export default function RoyalLifeTV() {
   const router = useRouter();
@@ -62,15 +62,16 @@ export default function RoyalLifeTV() {
               <p className="text-[10px] font-black uppercase tracking-[0.4em]">Establishing Link...</p>
             </div>
           ) : (
-            <div className="relative w-full h-full overflow-hidden pointer-events-none select-none">
+            <div className="relative w-full h-full overflow-hidden">
               <iframe 
+                key={activeSession?.id || 'satellite'}
                 src={activeSession ? getEmbedUrl(activeSession.externalUrl) : "https://royallifetelevision.online.church/"} 
                 className="w-full h-full border-none"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 scrolling="no"
               />
-              <div className="absolute inset-0 z-20 bg-transparent" />
+              <div className="absolute inset-0 z-20 bg-transparent pointer-events-none" />
             </div>
           )}
           
