@@ -21,7 +21,7 @@ export function LivePlayer({ stream, isMuted = false, className, isMirror = fals
   }, [stream]);
 
   return (
-    <div className={cn("relative w-full h-full bg-[#020617] rounded-none overflow-hidden shadow-2xl aspect-video", className)}>
+    <div className={cn("relative w-full h-full bg-[#020617] rounded-none overflow-hidden shadow-2xl aspect-video select-none pointer-events-none", className)}>
       <video
         ref={videoRef}
         autoPlay
@@ -30,7 +30,7 @@ export function LivePlayer({ stream, isMuted = false, className, isMirror = fals
         className={cn("w-full h-full object-cover", isMirror && "scale-x-[-1]")}
       />
       {/* Broadcast Shield Overlay: Blocks user interaction for professional broadcast standard */}
-      <div className="absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-default" />
+      <div className="absolute inset-0 z-20 bg-transparent" />
       
       {!stream && (
         <div className="absolute inset-0 flex flex-col items-center justify-center space-y-4 z-30">

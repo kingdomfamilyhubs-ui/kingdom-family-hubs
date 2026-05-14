@@ -15,6 +15,7 @@ import { getEmbedUrl } from "@/lib/live";
  * Royal Life TV Internal Terminal
  * Dedicated internal broadcast environment to ensure uninterrupted prophetic signal.
  * Now dynamic: detects LIVE signals dispatched to the 'ROYAL_TV' network.
+ * Professional Standard: 16:9, non-clickable, non-scrollable.
  */
 export default function RoyalLifeTV() {
   const router = useRouter();
@@ -60,25 +61,16 @@ export default function RoyalLifeTV() {
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
               <p className="text-[10px] font-black uppercase tracking-[0.4em]">Establishing Link...</p>
             </div>
-          ) : activeSession ? (
-            <div className="relative w-full h-full overflow-hidden">
-              <iframe 
-                src={getEmbedUrl(activeSession.externalUrl)} 
-                className="w-full h-full border-none"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-              <div className="absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-default" />
-            </div>
           ) : (
-            <div className="relative w-full h-full overflow-hidden">
+            <div className="relative w-full h-full overflow-hidden pointer-events-none select-none">
               <iframe 
-                src="https://royallifetelevision.online.church/" 
+                src={activeSession ? getEmbedUrl(activeSession.externalUrl) : "https://royallifetelevision.online.church/"} 
                 className="w-full h-full border-none"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
+                scrolling="no"
               />
-              <div className="absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-default" />
+              <div className="absolute inset-0 z-20 bg-transparent" />
             </div>
           )}
           

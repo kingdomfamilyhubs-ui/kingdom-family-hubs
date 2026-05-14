@@ -14,7 +14,7 @@ import { getEmbedUrl } from "@/lib/live";
 /**
  * Royal Kids TV Internal Terminal
  * Dedicated internal broadcast environment for Kingdom Hero curriculum content.
- * Now synchronized with the LiveSessions grid for dynamic updates.
+ * Professional Standard: 16:9, non-clickable, non-scrollable.
  */
 export default function RoyalKidsTV() {
   const router = useRouter();
@@ -28,7 +28,7 @@ export default function RoyalKidsTV() {
   const { data: sessions, isLoading } = useCollection(kidsTvQuery);
   
   // Find the most recent signal explicitly targeting the KIDS network
-  const activeSession = (sessions || []).find(s => s.targetNetwork === "KIDS");
+  const activeSession = (sessions || []).find(s => s.targetNetwork === "KIDS" && s.status === "LIVE");
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20 overflow-x-hidden">
@@ -60,16 +60,16 @@ export default function RoyalKidsTV() {
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
               <p className="text-[10px] font-black uppercase tracking-[0.4em]">Establishing Link...</p>
             </div>
-          ) : activeSession && activeSession.status === "LIVE" ? (
-            <div className="relative w-full h-full overflow-hidden">
+          ) : activeSession ? (
+            <div className="relative w-full h-full overflow-hidden pointer-events-none select-none">
               <iframe 
                 src={getEmbedUrl(activeSession.externalUrl)} 
                 className="w-full h-full border-none"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
+                scrolling="no"
               />
-              {/* Broadcast Shield Overlay */}
-              <div className="absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-default" />
+              <div className="absolute inset-0 z-20 bg-transparent" />
             </div>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-8 bg-gradient-to-br from-[#0b0e14] via-[#1e1e1e] to-[#0b0e14]">
@@ -90,7 +90,7 @@ export default function RoyalKidsTV() {
             </div>
           )}
           
-          {activeSession?.status === "LIVE" && (
+          {activeSession && (
             <div className="absolute top-6 left-6 md:top-10 md:left-10 flex items-center gap-3 px-6 py-2.5 bg-accent/90 backdrop-blur-xl text-primary rounded-full z-30 shadow-2xl border border-accent/50 animate-pulse pointer-events-none">
               <Wifi className="h-4 w-4 text-primary shrink-0" />
               <span className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.2em]">KIDS HERO SIGNAL ACTIVE</span>

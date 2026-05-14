@@ -172,17 +172,17 @@ export default function GlobalLiveHub() {
                     </div>
                   </div>
                 ) : currentSession.type === 'EXTERNAL' ? (
-                  <>
+                  <div className="w-full h-full overflow-hidden pointer-events-none select-none">
                     <iframe 
                       key={currentSession.id + currentSession.externalUrl}
                       src={getEmbedUrl(currentSession.externalUrl)}
                       className="w-full h-full border-none"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       allowFullScreen
+                      scrolling="no"
                     />
-                    {/* Professional Broadcast Overlay: Blocks interaction with iframe while allowing view */}
-                    <div className="absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-default" />
-                  </>
+                    <div className="absolute inset-0 z-20 bg-transparent" />
+                  </div>
                 ) : (
                   <LivePlayer stream={null} className="h-full" />
                 )}
