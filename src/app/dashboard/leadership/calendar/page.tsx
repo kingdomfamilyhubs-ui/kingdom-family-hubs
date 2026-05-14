@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -14,16 +13,16 @@ import {
   Plus, 
   Shield, 
   Globe,
-  Loader2,
-  ChevronRight,
-  Flame,
-  Music,
-  Star,
-  Trash2,
-  Edit3,
-  X,
-  CalendarCheck,
-  RotateCcw
+  Loader2, 
+  ChevronRight, 
+  Flame, 
+  Music, 
+  Star, 
+  Trash2, 
+  Edit3, 
+  X, 
+  CalendarCheck, 
+  RotateCcw 
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, doc, serverTimestamp, deleteDoc, setDoc } from "firebase/firestore";
@@ -58,6 +57,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
