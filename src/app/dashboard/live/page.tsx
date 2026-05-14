@@ -7,7 +7,6 @@ import { collection, query, orderBy, limit } from "firebase/firestore";
 import { joinLiveSession, leaveLiveSession, toggleLikeBroadcast, getEmbedUrl, sendLiveReaction } from "@/lib/live";
 import { LivePlayer } from "@/components/live/LivePlayer";
 import { LiveChat } from "@/components/live/LiveChat";
-import { Participants } from "@/components/live/Participants";
 import { Reactions } from "@/components/live/Reactions";
 import { RaiseHand } from "@/components/live/RaiseHand";
 import { Badge } from "@/components/ui/badge";
@@ -15,25 +14,21 @@ import { Button } from "@/components/ui/button";
 import { 
   Radio, 
   Users, 
-  Shield, 
   Loader2, 
-  Mic, 
   Heart, 
-  Calendar, 
   Signal, 
   Flame, 
   ChevronRight, 
   Globe, 
   Clock,
   Zap,
-  Star,
   Sparkles,
   Bird
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 
 const REACTION_EMOJIS = [
   { char: "🔥", icon: Flame, color: "text-orange-500" },
@@ -195,9 +190,9 @@ export default function GlobalLiveHub() {
                       {currentSession.title}
                     </h3>
                     <div className="flex items-center gap-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                      <span className="flex items-center gap-2"><Users className="h-3.5 w-3.5 text-primary" /> {currentSession.viewerCount || 0} Joined</span>
+                      <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-primary" /> {currentSession.viewerCount || 0} Joined</span>
                       <span>•</span>
-                      <span className="flex items-center gap-2"><Globe className="h-3.5 w-3.5 text-primary" /> {currentSession.hostName || 'Sector HQ'}</span>
+                      <span className="flex items-center gap-1.5"><Globe className="h-3.5 w-3.5 text-primary" /> {currentSession.hostName || 'Sector HQ'}</span>
                     </div>
                   </div>
                 </div>

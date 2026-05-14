@@ -2,11 +2,11 @@
 "use client";
 
 import React from "react";
-import { ChevronLeft, Tv, Shield, Radio, Share2, Maximize2, Loader2, Signal, Wifi, MonitorPlay } from "lucide-react";
+import { ChevronLeft, Tv, Loader2, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { getEmbedUrl } from "@/lib/live";
@@ -14,7 +14,6 @@ import { getEmbedUrl } from "@/lib/live";
 /**
  * Royal Life TV Internal Terminal
  * Dedicated internal broadcast environment to ensure uninterrupted prophetic signal.
- * Now dynamic: detects LIVE signals dispatched to the 'ROYAL_TV' network.
  * Professional Standard: 16:9, non-clickable, non-scrollable, auto-playing.
  */
 export default function RoyalLifeTV() {
@@ -67,7 +66,7 @@ export default function RoyalLifeTV() {
                 key={activeSession?.id || 'satellite'}
                 src={activeSession ? getEmbedUrl(activeSession.externalUrl) : "https://royallifetelevision.online.church/"} 
                 className="w-full h-full border-none"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
                 scrolling="no"
               />
@@ -92,54 +91,6 @@ export default function RoyalLifeTV() {
           )}
         </Card>
       </section>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 px-2">
-        <Card className="rounded-[2.5rem] border-none bg-white p-8 shadow-xl border border-slate-50 group hover:shadow-2xl transition-all">
-          <div className="space-y-4">
-            <div className="h-12 w-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
-              <Radio className="h-6 w-6" />
-            </div>
-            <h4 className="text-xl font-black uppercase italic leading-none text-slate-900">24/7 Mandate</h4>
-            <p className="text-xs text-slate-500 font-medium italic leading-relaxed">
-              Uninterrupted access to apostolic governance, doctrinal teachings, and global church services.
-            </p>
-          </div>
-        </Card>
-        
-        <Card className="rounded-[2.5rem] border-none bg-white p-8 shadow-xl border border-slate-50 group hover:shadow-2xl transition-all">
-          <div className="space-y-4">
-            <div className="h-12 w-12 rounded-2xl bg-slate-900 text-accent flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
-              <Shield className="h-6 w-6" />
-            </div>
-            <h4 className="text-xl font-black uppercase italic leading-none text-slate-900">Secure Protocol</h4>
-            <p className="text-xs text-slate-500 font-medium italic leading-relaxed">
-              Proprietary transmission coordinates ensuring high-fidelity delivery of Kingdom intelligence to your sector.
-            </p>
-          </div>
-        </Card>
-
-        <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 shadow-xl border border-white/5 relative overflow-hidden group hover:shadow-2xl transition-all">
-          <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:scale-125 transition-transform duration-700">
-            <Maximize2 className="h-24 w-24 text-accent" />
-          </div>
-          <div className="space-y-4 relative z-10">
-            <div className="h-12 w-12 rounded-2xl bg-white/5 text-primary flex items-center justify-center">
-              <Share2 className="h-6 w-6" />
-            </div>
-            <h4 className="text-xl font-black uppercase italic leading-none">Global Coverage</h4>
-            <p className="text-slate-400 text-xs font-medium italic leading-relaxed">
-              Broadcasting the Kingdom lifestyle and culture to every citizen in the network grid across the earth.
-            </p>
-          </div>
-        </Card>
-      </div>
-
-      <footer className="text-center pt-10">
-        <div className="inline-flex items-center gap-3 px-8 py-3 bg-slate-100 rounded-full border border-slate-200">
-          <Signal className="h-5 w-5 text-primary" />
-          <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">Unbroken Prophetic Sound</span>
-        </div>
-      </footer>
     </div>
   );
 }
