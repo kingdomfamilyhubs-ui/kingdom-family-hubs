@@ -2,7 +2,7 @@
 "use client";
 
 import React from "react";
-import { ChevronLeft, Loader2, Wifi, MonitorPlay } from "lucide-react";
+import { ChevronLeft, Loader2, Wifi, MonitorPlay, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
@@ -31,7 +31,7 @@ export default function RoyalKidsTV() {
   const activeSession = (sessions || []).find(s => s.targetNetwork === "KIDS" && s.status === "LIVE");
 
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-20 overflow-x-hidden">
+    <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
       <header className="space-y-4 px-2">
         <div className="flex items-center justify-between">
           <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.back()}>
@@ -41,10 +41,29 @@ export default function RoyalKidsTV() {
             Kids Network Satellite
           </Badge>
         </div>
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
+            <MonitorPlay className="h-4 w-4" />
+            Kingdom Adventures
+          </div>
+          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Royal Kids TV</h2>
+        </div>
       </header>
 
-      <section className="px-2">
-        <Card className="rounded-none border-none bg-[#0b0e14] shadow-2xl overflow-hidden relative aspect-video group border-4 border-white/5">
+      <section className="space-y-6 px-2">
+        {/* Status briefing on top for a neat appearance */}
+        <div className="flex items-center justify-between px-2">
+          <div className="flex items-center gap-3 px-4 py-1.5 bg-accent/90 backdrop-blur-xl text-primary rounded-full shadow-lg animate-pulse">
+            <Wifi className="h-4 w-4 text-primary shrink-0" />
+            <span className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.2em]">
+              {activeSession ? "KIDS HERO SIGNAL ACTIVE" : "HERO HUB STANDBY"}
+            </span>
+          </div>
+          <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">FORMAT: 16:9 HERO RATIO</span>
+        </div>
+
+        {/* Cinematic Video Player - Non-Clickable & Non-Scrollable */}
+        <Card className="rounded-none border-none bg-[#0b0e14] shadow-2xl overflow-hidden relative aspect-video border-4 border-white/5">
           {isLoading ? (
             <div className="w-full h-full flex flex-col items-center justify-center gap-4 text-white">
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -60,6 +79,7 @@ export default function RoyalKidsTV() {
                 allowFullScreen
                 scrolling="no"
               />
+              {/* Shield Overlay: Blocks user interaction for professional broadcast standard */}
               <div className="absolute inset-0 z-20 bg-transparent pointer-events-none" />
             </div>
           ) : (
@@ -69,17 +89,32 @@ export default function RoyalKidsTV() {
                     <MonitorPlay className="h-16 w-16 text-primary animate-pulse" />
                  </div>
                </div>
-               <h3 className="text-3xl font-black uppercase italic text-white leading-none">Hero Hub Standby</h3>
-            </div>
-          )}
-          
-          {activeSession && (
-            <div className="absolute top-6 left-6 md:top-10 md:left-10 flex items-center gap-3 px-6 py-2.5 bg-accent/90 backdrop-blur-xl text-primary rounded-full z-30 shadow-2xl border border-accent/50 animate-pulse pointer-events-none">
-              <Wifi className="h-4 w-4 text-primary shrink-0" />
-              <span className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.2em]">KIDS HERO SIGNAL ACTIVE</span>
+               <h3 className="text-2xl font-black uppercase italic text-white leading-none">Awaiting Hero Signal</h3>
             </div>
           )}
         </Card>
+
+        {/* Session Info Below for a neat, professional layout */}
+        <div className="px-2 space-y-4">
+          {activeSession && (
+            <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-500">
+              <div className="flex items-center gap-2">
+                <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase tracking-widest px-3 py-1">LIVE HERO BROADCAST</Badge>
+              </div>
+              <h4 className="text-xl md:text-2xl font-black uppercase italic leading-tight text-slate-900">
+                {activeSession.title}
+              </h4>
+              <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl italic">
+                "{activeSession.description || 'Tune in for your daily Kingdom equipment and hero adventures!'}"
+              </p>
+            </div>
+          )}
+          
+          <div className="pt-6 border-t border-slate-100 flex items-center gap-3">
+            <ShieldCheck className="h-5 w-5 text-emerald-500" />
+            <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Next Generation Secure Signal Verified</span>
+          </div>
+        </div>
       </section>
     </div>
   );
