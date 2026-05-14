@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -50,25 +51,32 @@ export default function WarfareSectorTraining() {
 
   const sector = WARFARE_DATA[sectorId as string];
 
+  // Tactical State Logic: Pull side effects out of the interval callback
   useEffect(() => {
+    let interval: NodeJS.Timeout;
     if (isAligning) {
-      const interval = setInterval(() => {
+      interval = setInterval(() => {
         setSyncProgress(prev => {
-          if (prev >= 100) {
-            clearInterval(interval);
-            setIsAligning(false);
-            toast({ 
-              title: "Mantle Synchronized", 
-              description: `Verification ID: ${Math.random().toString(36).substring(7).toUpperCase()} generated. Welcome, Soldier.` 
-            });
-            return 100;
-          }
+          if (prev >= 100) return 100;
           return prev + 5;
         });
       }, 100);
-      return () => clearInterval(interval);
     }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
   }, [isAligning]);
+
+  // Command Synchronization: Handle completion side effects here
+  useEffect(() => {
+    if (syncProgress === 100 && isAligning) {
+      setIsAligning(false);
+      toast({ 
+        title: "Mantle Synchronized", 
+        description: `Verification ID: ${Math.random().toString(36).substring(7).toUpperCase()} generated. Welcome, Soldier.` 
+      });
+    }
+  }, [syncProgress, isAligning, toast]);
 
   if (!sector) return <div className="p-20 text-center uppercase font-black">Sector Coordinate Lost</div>;
 
@@ -333,4 +341,3 @@ export default function WarfareSectorTraining() {
     </div>
   );
 }
-
