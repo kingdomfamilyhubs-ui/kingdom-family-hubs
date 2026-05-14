@@ -111,7 +111,7 @@ function GlobalBroadcastPreview() {
           </div>
           <div className="space-y-1 min-w-0 flex-1">
             <Badge className="bg-white text-red-600 border-none text-[8px] font-black uppercase tracking-[0.3em] px-3 py-1 mb-2">Live Global Transmission</Badge>
-            <h4 className="text-2xl font-black uppercase italic leading-none truncate">{liveSession.title}</h4>
+            <h4 className="text-xl font-black uppercase italic leading-none truncate">{liveSession.title}</h4>
             <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest flex items-center gap-2">
               <Users className="h-3 w-3" /> {liveSession.viewerCount || 0} Citizens Synchronized
             </p>

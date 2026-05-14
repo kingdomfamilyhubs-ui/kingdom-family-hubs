@@ -191,12 +191,13 @@ export default function GlobalLiveHub() {
               <div className="space-y-8">
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 px-4">
                   <div className="space-y-3 min-w-0 flex-1">
-                    <h3 className="text-3xl md:text-5xl font-black uppercase italic text-slate-900 leading-none truncate max-w-full">
+                    <h3 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate max-w-full text-slate-900">
                       {currentSession.title}
                     </h3>
                     <div className="flex items-center gap-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                      <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> {currentSession.viewerCount || 0} Citizens Synchronized</span>
-                      <span className="flex items-center gap-2"><Globe className="h-4 w-4 text-primary" /> {currentSession.hostName || 'Leadership HQ'}</span>
+                      <span className="flex items-center gap-2"><Users className="h-3.5 w-3.5 text-primary" /> {currentSession.viewerCount || 0} Joined</span>
+                      <span>•</span>
+                      <span className="flex items-center gap-2"><Globe className="h-3.5 w-3.5 text-primary" /> {currentSession.hostName || 'Sector HQ'}</span>
                     </div>
                   </div>
                 </div>
