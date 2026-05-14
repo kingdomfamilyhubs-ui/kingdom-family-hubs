@@ -20,7 +20,8 @@ import {
   MonitorPlay,
   Loader2,
   Gamepad2,
-  Network
+  Network,
+  Tv
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -47,7 +48,7 @@ export default function LiveBroadcastAdmin() {
     status: "SCHEDULED" as "SCHEDULED" | "LIVE",
     scheduledAt: "",
     hostName: "Leadership HQ",
-    targetNetwork: "GLOBAL" as "GLOBAL" | "KIDS"
+    targetNetwork: "GLOBAL" as "GLOBAL" | "KIDS" | "ROYAL_TV"
   });
 
   const sessionsQuery = useMemoFirebase(() => 
@@ -73,7 +74,7 @@ export default function LiveBroadcastAdmin() {
         updatedAt: serverTimestamp()
       });
       
-      toast({ title: "Broadcast Dispatched", description: `Signal synchronized with the ${form.targetNetwork === 'KIDS' ? 'Royal Kids TV' : 'Global Hub'}.` });
+      toast({ title: "Broadcast Dispatched", description: `Signal synchronized with the ${form.targetNetwork === 'KIDS' ? 'Royal Kids TV' : form.targetNetwork === 'ROYAL_TV' ? 'Royal Life TV' : 'Global Hub'}.` });
       setIsAdding(false);
       setForm({ title: "", description: "", type: "EXTERNAL", externalUrl: "", status: "SCHEDULED", scheduledAt: "", hostName: "Leadership HQ", targetNetwork: "GLOBAL" });
     } catch (e) {
@@ -139,6 +140,7 @@ export default function LiveBroadcastAdmin() {
                       <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
                         <SelectItem value="GLOBAL" className="text-[10px] font-black uppercase">GLOBAL HUB</SelectItem>
                         <SelectItem value="KIDS" className="text-[10px] font-black uppercase">KIDS TV</SelectItem>
+                        <SelectItem value="ROYAL_TV" className="text-[10px] font-black uppercase">ROYAL LIFE TV</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -165,7 +167,7 @@ export default function LiveBroadcastAdmin() {
                   <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
                     <Label className="text-[10px] font-black uppercase text-slate-500">External Video URL</Label>
                     <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.externalUrl} onChange={e => setForm({...form, externalUrl: e.target.value})} placeholder="YouTube / Vimeo link..." />
-                    <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest px-1">Links for Royal Kids TV must have 'KIDS NETWORK' target selected.</p>
+                    <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest px-1">Select the correct 'Target Network' to route the video to the right page.</p>
                   </div>
                 )}
 
@@ -221,8 +223,13 @@ export default function LiveBroadcastAdmin() {
                       <Badge className={cn("text-[7px] font-black uppercase border-none px-3 py-1", s.status === 'LIVE' ? 'bg-red-600 text-white animate-pulse' : 'bg-slate-100 text-slate-500')}>
                         {s.status}
                       </Badge>
-                      <Badge variant="outline" className={cn("text-[7px] font-black uppercase border-slate-200", s.targetNetwork === 'KIDS' ? 'text-primary border-primary/20 bg-primary/5' : 'text-slate-400')}>
-                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : 'GLOBAL HUB'}
+                      <Badge variant="outline" className={cn(
+                        "text-[7px] font-black uppercase border-slate-200", 
+                        s.targetNetwork === 'KIDS' ? 'text-primary border-primary/20 bg-primary/5' : 
+                        s.targetNetwork === 'ROYAL_TV' ? 'text-blue-500 border-blue-500/20 bg-blue-500/5' :
+                        'text-slate-400'
+                      )}>
+                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : s.targetNetwork === 'ROYAL_TV' ? 'ROYAL LIFE TV' : 'GLOBAL HUB'}
                       </Badge>
                     </div>
                     <div className="flex gap-1">
@@ -234,7 +241,7 @@ export default function LiveBroadcastAdmin() {
                   
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      {s.targetNetwork === 'KIDS' && <Gamepad2 className="h-4 w-4 text-primary" />}
+                      {s.targetNetwork === 'KIDS' ? <Gamepad2 className="h-4 w-4 text-primary" /> : s.targetNetwork === 'ROYAL_TV' ? <Tv className="h-4 w-4 text-blue-500" /> : <Globe className="h-4 w-4 text-slate-400" />}
                       <h3 className="text-xl font-black uppercase italic leading-none text-slate-900 truncate">{s.title}</h3>
                     </div>
                     <p className="text-xs text-slate-500 line-clamp-2 italic">"{s.description || 'No detailed intel.'}"</p>
