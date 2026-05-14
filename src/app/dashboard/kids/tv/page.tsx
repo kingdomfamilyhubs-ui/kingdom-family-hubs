@@ -54,19 +54,23 @@ export default function RoyalKidsTV() {
       </header>
 
       <section className="px-2">
-        <Card className="rounded-[3rem] md:rounded-[4rem] border-none bg-[#0b0e14] shadow-2xl overflow-hidden relative aspect-video group border-4 border-white/5">
+        <Card className="rounded-none border-none bg-[#0b0e14] shadow-2xl overflow-hidden relative aspect-video group border-4 border-white/5">
           {isLoading ? (
             <div className="w-full h-full flex flex-col items-center justify-center gap-4 text-white">
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
               <p className="text-[10px] font-black uppercase tracking-[0.4em]">Establishing Link...</p>
             </div>
           ) : activeSession && activeSession.status === "LIVE" ? (
-            <iframe 
-              src={getEmbedUrl(activeSession.externalUrl)} 
-              className="w-full h-full border-none"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+            <div className="relative w-full h-full overflow-hidden">
+              <iframe 
+                src={getEmbedUrl(activeSession.externalUrl)} 
+                className="w-full h-full border-none"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+              {/* Broadcast Shield Overlay */}
+              <div className="absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-default" />
+            </div>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-8 bg-gradient-to-br from-[#0b0e14] via-[#1e1e1e] to-[#0b0e14]">
                <div className="relative">

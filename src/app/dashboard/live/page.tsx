@@ -134,7 +134,7 @@ export default function GlobalLiveHub() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-1">
         <div className="lg:col-span-8 space-y-10">
           {!currentSession ? (
-            <div className="aspect-video bg-[#0b0e14] rounded-[3rem] shadow-2xl flex flex-col items-center justify-center text-center p-12 relative overflow-hidden border-2 border-white/5">
+            <div className="aspect-video bg-[#0b0e14] rounded-none shadow-2xl flex flex-col items-center justify-center text-center p-12 relative overflow-hidden border-2 border-white/5">
               <div className="absolute top-0 right-0 p-10 opacity-5"><Signal className="h-48 w-48 text-slate-700" /></div>
               <div className="h-24 w-24 rounded-[2rem] bg-white/5 flex items-center justify-center mb-8">
                 <Radio className="h-10 w-10 text-slate-600" />
@@ -158,7 +158,7 @@ export default function GlobalLiveHub() {
                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Signal ID: {currentSession.id.substring(0, 8)}</span>
               </div>
 
-              <div className="relative aspect-video rounded-[3rem] overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black">
+              <div className="relative aspect-video rounded-none overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black">
                 {currentSession.status === "SCHEDULED" ? (
                   <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-6">
                     <div className="h-20 w-20 rounded-3xl bg-primary/10 flex items-center justify-center border border-primary/20">
@@ -172,13 +172,17 @@ export default function GlobalLiveHub() {
                     </div>
                   </div>
                 ) : currentSession.type === 'EXTERNAL' ? (
-                  <iframe 
-                    key={currentSession.id + currentSession.externalUrl}
-                    src={getEmbedUrl(currentSession.externalUrl)}
-                    className="w-full h-full border-none"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                  />
+                  <>
+                    <iframe 
+                      key={currentSession.id + currentSession.externalUrl}
+                      src={getEmbedUrl(currentSession.externalUrl)}
+                      className="w-full h-full border-none"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                    {/* Professional Broadcast Overlay: Blocks interaction with iframe while allowing view */}
+                    <div className="absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-default" />
+                  </>
                 ) : (
                   <LivePlayer stream={null} className="h-full" />
                 )}
