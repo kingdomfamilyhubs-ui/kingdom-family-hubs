@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -21,7 +20,9 @@ import {
   Loader2,
   Gamepad2,
   Network,
-  Tv
+  Tv,
+  Clock,
+  Infinity
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -40,6 +41,10 @@ export default function LiveBroadcastAdmin() {
   
   const [isAdding, setIsAdding] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [durationMode, setDurationMode] = useState<"TIMED" | "PERPETUAL">("TIMED");
+  const [hours, setHours] = useState("1");
+  const [minutes, setMinutes] = useState("0");
+
   const [form, setForm] = useState({
     title: "",
     description: "",
@@ -64,24 +69,41 @@ export default function LiveBroadcastAdmin() {
     setSubmitting(true);
     try {
       const id = doc(collection(firestore, "liveSessions")).id;
+      const now = new Date();
+      
+      let expiresAt = null;
+      if (durationMode === "TIMED") {
+        const totalMinutes = (parseInt(hours) * 60) + parseInt(minutes);
+        expiresAt = new Date(now.getTime() + totalMinutes * 60000).toISOString();
+      }
+
       await setDoc(doc(firestore, "liveSessions", id), {
         ...form,
         id,
         scheduledAt: form.scheduledAt ? new Date(form.scheduledAt).toISOString() : null,
+        expiresAt,
+        isPerpetual: durationMode === "PERPETUAL",
         likes: [],
         viewerCount: 0,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
       
-      toast({ title: "Broadcast Dispatched", description: `Signal synchronized with the ${form.targetNetwork === 'KIDS' ? 'Royal Kids TV' : form.targetNetwork === 'ROYAL_TV' ? 'Royal Life TV' : 'Global Hub'}.` });
+      toast({ title: "Broadcast Dispatched", description: `Signal synchronized with the ${form.targetNetwork} grid.` });
       setIsAdding(false);
-      setForm({ title: "", description: "", type: "EXTERNAL", externalUrl: "", status: "SCHEDULED", scheduledAt: "", hostName: "Leadership HQ", targetNetwork: "GLOBAL" });
+      resetForm();
     } catch (e) {
       toast({ variant: "destructive", title: "Dispatch Failed" });
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const resetForm = () => {
+    setForm({ title: "", description: "", type: "EXTERNAL", externalUrl: "", status: "SCHEDULED", scheduledAt: "", hostName: "Leadership HQ", targetNetwork: "GLOBAL" });
+    setDurationMode("TIMED");
+    setHours("1");
+    setMinutes("0");
   };
 
   const handleDelete = async (id: string) => {
@@ -118,7 +140,7 @@ export default function LiveBroadcastAdmin() {
             <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Manage external and internal video signals</p>
           </div>
           
-          <Dialog open={isAdding} onOpenChange={setIsAdding}>
+          <Dialog open={isAdding} onOpenChange={(v) => { setIsAdding(v); if(!v) resetForm(); }}>
             <DialogTrigger asChild>
               <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
                 <Plus className="h-4 w-4 mr-2 text-primary" /> Dispatch New Payload
@@ -145,31 +167,41 @@ export default function LiveBroadcastAdmin() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Transmission Type</Label>
-                    <Select value={form.type} onValueChange={(v: any) => setForm({...form, type: v})}>
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Duration Mode</Label>
+                    <Select value={durationMode} onValueChange={(v: any) => setDurationMode(v)}>
                       <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                        <SelectItem value="EXTERNAL" className="text-[10px] font-black uppercase">EXTERNAL LINK</SelectItem>
-                        <SelectItem value="WEBRTC" className="text-[10px] font-black uppercase">INTERNAL STAGE</SelectItem>
+                        <SelectItem value="TIMED" className="text-[10px] font-black uppercase">TIMED MISSION</SelectItem>
+                        <SelectItem value="PERPETUAL" className="text-[10px] font-black uppercase">24/7 PERPETUAL</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
+
+                {durationMode === "TIMED" && (
+                  <div className="grid grid-cols-2 gap-4 animate-in slide-in-from-top-2 duration-300">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Hours</Label>
+                      <Input type="number" min="0" className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={hours} onChange={e => setHours(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Minutes</Label>
+                      <Input type="number" min="0" max="59" className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={minutes} onChange={e => setMinutes(e.target.value)} />
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Signal Title</Label>
                   <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="e.g. Sunday Global Impartation" />
                 </div>
 
-                {form.type === "EXTERNAL" && (
-                  <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">External Video URL</Label>
-                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.externalUrl} onChange={e => setForm({...form, externalUrl: e.target.value})} placeholder="YouTube / Vimeo link..." />
-                    <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest px-1">Select the correct 'Target Network' to route the video to the right page.</p>
-                  </div>
-                )}
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">External Video URL</Label>
+                  <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.externalUrl} onChange={e => setForm({...form, externalUrl: e.target.value})} placeholder="YouTube / Vimeo link..." />
+                </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -185,7 +217,7 @@ export default function LiveBroadcastAdmin() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Schedule Time</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Schedule Start (Optional)</Label>
                     <Input type="datetime-local" className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]" value={form.scheduledAt} onChange={e => setForm({...form, scheduledAt: e.target.value})} />
                   </div>
                 </div>
@@ -231,19 +263,19 @@ export default function LiveBroadcastAdmin() {
                       )}>
                         {s.targetNetwork === 'KIDS' ? 'KIDS TV' : s.targetNetwork === 'ROYAL_TV' ? 'ROYAL LIFE TV' : 'GLOBAL HUB'}
                       </Badge>
+                      {s.isPerpetual && (
+                        <Badge className="bg-amber-500/10 text-amber-500 border-none text-[7px] font-black uppercase flex items-center gap-1">
+                          <Infinity className="h-2 w-2" /> 24/7
+                        </Badge>
+                      )}
                     </div>
-                    <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl text-red-500 hover:bg-red-50" onClick={() => handleDelete(s.id)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl text-red-500 hover:bg-red-50" onClick={() => handleDelete(s.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                   
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      {s.targetNetwork === 'KIDS' ? <Gamepad2 className="h-4 w-4 text-primary" /> : s.targetNetwork === 'ROYAL_TV' ? <Tv className="h-4 w-4 text-blue-500" /> : <Globe className="h-4 w-4 text-slate-400" />}
-                      <h3 className="text-xl font-black uppercase italic leading-none text-slate-900 truncate">{s.title}</h3>
-                    </div>
+                    <h3 className="text-xl font-black uppercase italic leading-none text-slate-900 truncate">{s.title}</h3>
                     <p className="text-xs text-slate-500 line-clamp-2 italic">"{s.description || 'No detailed intel.'}"</p>
                   </div>
 
@@ -251,13 +283,15 @@ export default function LiveBroadcastAdmin() {
                     {s.scheduledAt && (
                       <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
                         <Calendar className="h-3.5 w-3.5 text-primary" />
-                        {format(new Date(s.scheduledAt), "PPP p")}
+                        Start: {format(new Date(s.scheduledAt), "PPP p")}
                       </div>
                     )}
-                    <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
-                      <Network className="h-3.5 w-3.5 text-primary" />
-                      {s.type === 'EXTERNAL' ? (s.externalUrl.length > 30 ? s.externalUrl.substring(0, 30) + '...' : s.externalUrl) : 'Internal WebRTC'}
-                    </div>
+                    {s.expiresAt && !s.isPerpetual && (
+                      <div className="flex items-center gap-3 text-[9px] font-black uppercase text-red-500/60">
+                        <Clock className="h-3.5 w-3.5" />
+                        Expires: {format(new Date(s.expiresAt), "PPP p")}
+                      </div>
+                    )}
                   </div>
                 </div>
                 

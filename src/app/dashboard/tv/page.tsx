@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -22,13 +21,19 @@ export default function RoyalLifeTV() {
 
   // Index-Free Protocol: Fetch recent signals and filter for ROYAL_TV targetNetwork client-side
   const tvQuery = useMemoFirebase(() => 
-    query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(10)),
+    query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(20)),
     [firestore]
   );
-  const { data: sessions, isLoading } = useCollection(tvQuery);
+  const { data: allRawSessions, isLoading } = useCollection(tvQuery);
   
-  // Find the most recent signal explicitly targeting the ROYAL_TV network
-  const activeSession = (sessions || []).find(s => s.targetNetwork === "ROYAL_TV" && s.status === "LIVE");
+  const now = new Date();
+
+  // Find the most recent signal explicitly targeting the ROYAL_TV network that hasn't expired
+  const activeSession = (allRawSessions || []).find(s => 
+    s.targetNetwork === "ROYAL_TV" && 
+    s.status === "LIVE" && 
+    (s.isPerpetual || !s.expiresAt || new Date(s.expiresAt) > now)
+  );
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
@@ -41,7 +46,7 @@ export default function RoyalLifeTV() {
             Global Satellite Feed
           </Badge>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-1">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
             <Tv className="h-4 w-4" />
             Live Broadcasting
@@ -74,13 +79,13 @@ export default function RoyalLifeTV() {
               <iframe 
                 key={activeSession?.id || 'satellite'}
                 src={activeSession ? getEmbedUrl(activeSession.externalUrl) : "https://royallifetelevision.online.church/"} 
-                className="w-full h-full border-none"
+                className="w-full h-full border-none pointer-events-none"
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
                 scrolling="no"
               />
-              {/* Shield Overlay: Blocks user interaction for professional broadcast standard */}
-              <div className="absolute inset-0 z-20 bg-transparent pointer-events-none" />
+              {/* Institutional Shield Overlay: Prevents all interaction and hides source UI */}
+              <div className="absolute inset-0 z-50 bg-transparent cursor-default" />
             </div>
           )}
         </Card>
@@ -91,7 +96,7 @@ export default function RoyalLifeTV() {
             <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-500">
               <div className="flex items-center gap-2">
                 <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase tracking-widest px-3 py-1">LIVE BRIEFING</Badge>
-                <Badge variant="outline" className="text-[8px] font-black border-slate-200 text-slate-400 uppercase">SIGNAL COORDINATED</Badge>
+                {activeSession.isPerpetual && <Badge variant="outline" className="text-[8px] font-black border-amber-500/20 text-amber-500 uppercase">24/7 PERPETUAL</Badge>}
               </div>
               <h4 className="text-xl md:text-2xl font-black uppercase italic leading-none text-slate-900">
                 {activeSession.title}

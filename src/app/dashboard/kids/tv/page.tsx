@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -22,13 +21,19 @@ export default function RoyalKidsTV() {
 
   // Index-Free Protocol: Fetch recent signals and filter for KIDS targetNetwork client-side
   const kidsTvQuery = useMemoFirebase(() => 
-    query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(10)),
+    query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(20)),
     [firestore]
   );
-  const { data: sessions, isLoading } = useCollection(kidsTvQuery);
+  const { data: allRawSessions, isLoading } = useCollection(kidsTvQuery);
   
-  // Find the most recent signal explicitly targeting the KIDS network
-  const activeSession = (sessions || []).find(s => s.targetNetwork === "KIDS" && s.status === "LIVE");
+  const now = new Date();
+
+  // Find the most recent signal explicitly targeting the KIDS network that hasn't expired
+  const activeSession = (allRawSessions || []).find(s => 
+    s.targetNetwork === "KIDS" && 
+    s.status === "LIVE" && 
+    (s.isPerpetual || !s.expiresAt || new Date(s.expiresAt) > now)
+  );
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
@@ -72,15 +77,15 @@ export default function RoyalKidsTV() {
           ) : activeSession ? (
             <div className="relative w-full h-full overflow-hidden">
               <iframe 
-                key={activeSession.id}
+                key={activeSession.id + activeSession.externalUrl}
                 src={getEmbedUrl(activeSession.externalUrl)} 
-                className="w-full h-full border-none"
+                className="w-full h-full border-none pointer-events-none"
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
                 scrolling="no"
               />
-              {/* Shield Overlay: Blocks user interaction for professional broadcast standard */}
-              <div className="absolute inset-0 z-20 bg-transparent pointer-events-none" />
+              {/* Institutional Shield Overlay: Prevents all interaction and hides source UI */}
+              <div className="absolute inset-0 z-50 bg-transparent cursor-default" />
             </div>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-8 bg-gradient-to-br from-[#0b0e14] via-[#1e1e1e] to-[#0b0e14]">
@@ -100,6 +105,7 @@ export default function RoyalKidsTV() {
             <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-500">
               <div className="flex items-center gap-2">
                 <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase tracking-widest px-3 py-1">LIVE HERO BROADCAST</Badge>
+                {activeSession.isPerpetual && <Badge variant="outline" className="text-[8px] font-black border-slate-200 text-slate-400 uppercase">24/7 SIGNAL</Badge>}
               </div>
               <h4 className="text-xl md:text-2xl font-black uppercase italic leading-tight text-slate-900">
                 {activeSession.title}

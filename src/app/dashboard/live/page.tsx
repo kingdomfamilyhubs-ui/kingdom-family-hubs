@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -23,7 +22,8 @@ import {
   Clock,
   Zap,
   Sparkles,
-  Bird
+  Bird,
+  ShieldCheck
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -52,10 +52,20 @@ export default function GlobalLiveHub() {
   );
   const { data: allRawSessions, isLoading } = useCollection(sessionsQuery);
 
-  const globalSessions = (allRawSessions || []).filter(s => s.targetNetwork === "GLOBAL" || !s.targetNetwork);
-  const liveSessions = globalSessions.filter(s => s.status === "LIVE");
-  const scheduledSessions = globalSessions.filter(s => s.status === "SCHEDULED");
-  const allSessions = [...liveSessions, ...scheduledSessions];
+  const now = new Date();
+  
+  // Tactical Filter: Identify valid GLOBAL signals
+  const allSessions = (allRawSessions || [])
+    .filter(s => s.targetNetwork === "GLOBAL" || !s.targetNetwork)
+    .filter(s => {
+      // If perpetual, it's always valid. If timed, check expiry.
+      if (s.isPerpetual) return true;
+      if (!s.expiresAt) return true;
+      return new Date(s.expiresAt) > now;
+    });
+
+  const liveSessions = allSessions.filter(s => s.status === "LIVE");
+  const scheduledSessions = allSessions.filter(s => s.status === "SCHEDULED");
 
   useEffect(() => {
     if (!selectedSessionId && allSessions.length > 0) {
@@ -151,7 +161,7 @@ export default function GlobalLiveHub() {
                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Signal ID: {currentSession.id.substring(0, 8)}</span>
               </div>
 
-              <div className="relative aspect-video rounded-none overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black">
+              <div className="relative aspect-video rounded-none overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black group/player">
                 {currentSession.status === "SCHEDULED" ? (
                   <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-6">
                     <div className="h-20 w-20 rounded-3xl bg-primary/10 flex items-center justify-center border border-primary/20">
@@ -169,12 +179,13 @@ export default function GlobalLiveHub() {
                     <iframe 
                       key={currentSession.id + currentSession.externalUrl}
                       src={getEmbedUrl(currentSession.externalUrl)}
-                      className="w-full h-full border-none"
+                      className="w-full h-full border-none pointer-events-none"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       allowFullScreen
                       scrolling="no"
                     />
-                    <div className="absolute inset-0 z-20 bg-transparent pointer-events-none" />
+                    {/* Institutional Shield: Prevents interaction and hides source identity */}
+                    <div className="absolute inset-0 z-50 bg-transparent cursor-default" />
                   </div>
                 ) : (
                   <LivePlayer stream={null} className="h-full" />
@@ -186,14 +197,22 @@ export default function GlobalLiveHub() {
               <div className="space-y-8">
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 px-4">
                   <div className="space-y-3 min-w-0 flex-1">
-                    <h3 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate max-w-full text-slate-900">
-                      {currentSession.title}
-                    </h3>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate max-w-full text-slate-900">
+                        {currentSession.title}
+                      </h3>
+                      {currentSession.isPerpetual && <Badge className="bg-amber-500 text-white border-none text-[8px] font-black uppercase px-2 py-0.5">24/7</Badge>}
+                    </div>
                     <div className="flex items-center gap-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                       <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-primary" /> {currentSession.viewerCount || 0} Joined</span>
                       <span>•</span>
                       <span className="flex items-center gap-1.5"><Globe className="h-3.5 w-3.5 text-primary" /> {currentSession.hostName || 'Sector HQ'}</span>
                     </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <ShieldCheck className="h-5 w-5 text-emerald-500" />
+                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Verified Secure Signal</span>
                   </div>
                 </div>
 

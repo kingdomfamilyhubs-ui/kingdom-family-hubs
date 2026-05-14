@@ -117,29 +117,32 @@ export const listenLiveMessages = (firestore: Firestore, sessionId: string, call
 
 /**
  * Parses external video signals for embed compatibility.
- * Enhanced with robust regex for diverse signal formats (Standard, shortened, live, mobile, shorts).
- * UPDATED: Enforces high-fidelity autoplay parameters for all platforms.
+ * Enhanced with Stealth Parameters to hide external branding and UI.
+ * Forces high-fidelity autoplay and hides controls for institutional standards.
  */
 export const getEmbedUrl = (url: string) => {
   if (!url) return "";
   
-  // YouTube Signal Detection
+  // YouTube Stealth Protocol
+  // controls=0: Hide play/seek bar
+  // modestbranding=1: Hide YouTube logo in bar (minimal logo in corner may remain per YouTube API)
+  // rel=0: No related videos at end
+  // iv_load_policy=3: Hide video annotations
   const ytRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=|shorts\/|live\/)|youtu\.be\/|m\.youtube\.com\/watch\?v=)([^"&?\/\s]{11})/;
   const ytMatch = url.match(ytRegex);
   if (ytMatch && ytMatch[1]) {
-    // Add autoplay and parameters for better experience
-    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=0&rel=0&modestbranding=1&showinfo=0&enablejsapi=1`;
+    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&iv_load_policy=3&showinfo=0&enablejsapi=1&disablekb=1`;
   }
 
-  // Vimeo Signal
+  // Vimeo Stealth Protocol
   if (url.includes("vimeo.com/")) {
     const id = url.split("/").pop()?.split("?")[0];
-    return `https://player.vimeo.com/video/${id}?autoplay=1&muted=0&badge=0&autopause=0`;
+    return `https://player.vimeo.com/video/${id}?autoplay=1&muted=0&badge=0&autopause=0&title=0&byline=0&portrait=0&controls=0`;
   }
   
-  // Facebook Signal (Direct Plugin Coordinate)
+  // Facebook Stealth Signal
   if (url.includes("facebook.com/")) {
-    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&t=0&autoplay=true`;
+    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&t=0&autoplay=true&controls=false`;
   }
   
   return url;
