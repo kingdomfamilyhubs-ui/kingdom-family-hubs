@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { WARFARE_DATA } from "@/lib/warfare-content";
 import { Button } from "@/components/ui/button";
@@ -22,174 +22,315 @@ import {
   Globe,
   Radio,
   FileText,
-  Activity
+  Activity,
+  Cpu,
+  ShieldAlert,
+  BarChart2,
+  Lock,
+  Wifi
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
+import { Progress } from "@/components/ui/progress";
+import { motion, AnimatePresence } from "framer-motion";
 
+/**
+ * Spiritual Warfare Command Console - Elite Grade
+ * Sector-specific equipment and mission path environment.
+ */
 export default function WarfareSectorTraining() {
   const { sectorId } = useParams();
   const router = useRouter();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("intelligence");
   const [isAligning, setIsAligning] = useState(false);
+  const [syncProgress, setSyncProgress] = useState(0);
 
   const sector = WARFARE_DATA[sectorId as string];
+
+  useEffect(() => {
+    if (isAligning) {
+      const interval = setInterval(() => {
+        setSyncProgress(prev => {
+          if (prev >= 100) {
+            clearInterval(interval);
+            setIsAligning(false);
+            toast({ 
+              title: "Mantle Synchronized", 
+              description: `Verification ID: ${Math.random().toString(36).substring(7).toUpperCase()} generated. Welcome, Soldier.` 
+            });
+            return 100;
+          }
+          return prev + 5;
+        });
+      }, 100);
+      return () => clearInterval(interval);
+    }
+  }, [isAligning]);
 
   if (!sector) return <div className="p-20 text-center uppercase font-black">Sector Coordinate Lost</div>;
 
   const handleMantleAlignment = () => {
+    setSyncProgress(0);
     setIsAligning(true);
-    setTimeout(() => {
-      setIsAligning(false);
-      toast({ 
-        title: "Mantle Synchronized", 
-        description: `Your identity has been established within the ${sector.title} grid.` 
-      });
-    }, 1500);
   };
 
   return (
-    <div className="max-w-full space-y-8 animate-fade-in pb-24 overflow-x-hidden">
-      <header className="flex items-center justify-between px-2">
-        <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push('/dashboard/warfare')}>
-          <ChevronLeft className="h-4 w-4 mr-2" /> Back to Grounds
-        </Button>
-        <Badge className={cn("text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg", sector.color)}>
-          Sector {sector.force} Signal Active
-        </Badge>
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
+      {/* SECTOR TACTICAL HEADER */}
+      <header className="flex flex-col md:flex-row items-center justify-between px-2 gap-6 relative z-10">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" className="rounded-full h-12 w-12 bg-white/5 border border-white/10" onClick={() => router.push('/dashboard/warfare')}>
+            <ChevronLeft className="h-6 w-6 text-primary" />
+          </Button>
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.4em] text-[10px]">
+              <Target className="h-4 w-4" />
+              {sector.force} Sector Command
+            </div>
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">{sector.title}</h2>
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-4 bg-white shadow-xl rounded-[1.8rem] p-4 border border-slate-100 min-w-[280px]">
+           <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center text-white shadow-lg", sector.color)}>
+              <Cpu className="h-6 w-6" />
+           </div>
+           <div className="flex-1 space-y-1">
+              <div className="flex justify-between items-center text-[8px] font-black uppercase text-slate-400">
+                 <span>Mantle Sync</span>
+                 <span className="text-primary">{syncProgress}%</span>
+              </div>
+              <Progress value={syncProgress} className="h-1.5 bg-slate-100" />
+           </div>
+        </div>
       </header>
 
-      <div className="relative rounded-[2.5rem] overflow-hidden bg-slate-900 text-white p-8 md:p-12 shadow-2xl">
-        <div className="absolute top-0 right-0 p-8 opacity-5">
-          <sector.icon className="h-48 w-48" />
-        </div>
-        <div className="relative z-10 space-y-8">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
-              <Target className="h-4 w-4" /> Tactical Briefing
-            </div>
-            <h1 className="text-4xl md:text-6xl font-black italic uppercase leading-none break-words">{sector.title}</h1>
-            <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
-              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0"><Globe className="h-3.5 w-3.5 text-primary shrink-0" /> <span className="truncate">{sector.target}</span></span>
-              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0"><Activity className="h-3.5 w-3.5 text-primary shrink-0" /> <span className="truncate">Unit Mastery Required</span></span>
-            </div>
-          </div>
-          
-          <Button 
-            onClick={handleMantleAlignment}
-            disabled={isAligning}
-            className={cn("h-16 px-12 rounded-2xl text-white font-black uppercase text-xs shadow-xl transition-all group", sector.color)}
-          >
-            {isAligning ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : <Zap className="h-5 w-5 mr-3 group-hover:animate-pulse" />}
-            Align My Mantle
-          </Button>
-        </div>
-      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2 relative z-10">
+        {/* MAIN CONSOLE AREA */}
+        <div className="lg:col-span-8 space-y-10">
+          <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative min-h-[400px] flex flex-col group border-t-2 border-white/5">
+             {/* SECTOR SPECIFIC BACKGROUND PATTERN */}
+             <div className="absolute inset-0 opacity-5 pointer-events-none">
+                <svg viewBox="0 0 100 100" className="w-full h-full stroke-primary" strokeWidth="0.5">
+                   {sector.force === 'AIR' && [...Array(10)].map((_, i) => <circle key={i} cx="50" cy="50" r={i * 10} fill="none" />)}
+                   {sector.force === 'LAND' && [...Array(20)].map((_, i) => <line key={i} x1={i * 5} y1="0" x2={i * 5} y2="100" />)}
+                   {sector.force === 'MARINE' && [...Array(10)].map((_, i) => <path key={i} d={`M0 ${i*10} Q 25 ${i*10-10}, 50 ${i*10} T 100 ${i*10}`} fill="none" />)}
+                </svg>
+             </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8 px-2">
-        <TabsList className="bg-slate-100 p-1.5 rounded-[1.5rem] h-16 w-full flex">
-          <TabsTrigger value="intelligence" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2">
-            <FileText className="h-3.5 w-3.5" /> Intelligence
-          </TabsTrigger>
-          <TabsTrigger value="weaponry" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2">
-            <Swords className="h-3.5 w-3.5" /> Weaponry
-          </TabsTrigger>
-          <TabsTrigger value="mission" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2">
-            <Target className="h-3.5 w-3.5" /> Mission Path
-          </TabsTrigger>
-        </TabsList>
+             <CardHeader className="p-10 pb-4 relative z-10">
+               <div className="flex items-center gap-3">
+                  <Wifi className="h-4 w-4 text-emerald-500 animate-pulse" />
+                  <span className="text-[10px] font-black uppercase tracking-[0.4em] text-emerald-500">Live Mission Link</span>
+               </div>
+               <h3 className="text-4xl font-black uppercase italic leading-none mt-4 text-white">Target Objective</h3>
+               <p className="text-slate-400 text-lg md:text-2xl font-medium italic mt-4 leading-relaxed border-l-4 border-primary pl-8">
+                 "{sector.objective}"
+               </p>
+             </CardHeader>
 
-        <TabsContent value="intelligence" className="animate-fade-in space-y-6">
-          <div className="grid grid-cols-1 gap-4">
-            {sector.briefings.map((brief, idx) => (
-              <Card key={idx} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden group hover:shadow-md transition-all">
-                <CardContent className="p-8 space-y-4">
-                  <div className="flex items-center gap-4">
-                    <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center text-white font-black text-xs shrink-0", sector.color)}>
-                      {idx + 1}
+             <CardContent className="p-10 pt-0 mt-auto relative z-10">
+               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10 border-t border-white/5">
+                  <div className="space-y-4">
+                     <span className="text-[9px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2"><Flame className="h-3 w-3 text-red-500" /> Primary Force</span>
+                     <p className="text-xl font-black italic text-white uppercase">{sector.force} UNIT</p>
+                  </div>
+                  <div className="space-y-4">
+                     <span className="text-[9px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2"><Target className="h-3 w-3 text-amber-500" /> Coordinate</span>
+                     <p className="text-sm font-bold text-white uppercase leading-tight truncate">{sector.target.split(' (')[0]}</p>
+                  </div>
+                  <div className="flex flex-col justify-end">
+                     <Button 
+                      onClick={handleMantleAlignment} 
+                      disabled={isAligning}
+                      className={cn("w-full h-14 rounded-2xl font-black uppercase italic text-[10px] shadow-2xl transition-all hover:scale-105 active:scale-95 border-none", sector.color, sector.glowColor)}
+                     >
+                       {isAligning ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+                       Synchronize Now
+                     </Button>
+                  </div>
+               </div>
+             </CardContent>
+          </Card>
+
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8">
+            <TabsList className="bg-slate-100 p-1.5 rounded-[2.5rem] h-20 w-full flex overflow-x-auto scrollbar-hide shadow-inner">
+              <TabsTrigger value="intelligence" className="flex-1 rounded-[1.8rem] font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white">
+                <FileText className="h-4 w-4" /> Tactical Intel
+              </TabsTrigger>
+              <TabsTrigger value="weaponry" className="flex-1 rounded-[1.8rem] font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white">
+                <Swords className="h-4 w-4" /> Armory
+              </TabsTrigger>
+              <TabsTrigger value="simulation" className="flex-1 rounded-[1.8rem] font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white">
+                <Activity className="h-4 w-4" /> Gear Sync
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="intelligence" className="animate-fade-in space-y-6">
+              <div className="grid grid-cols-1 gap-6">
+                {sector.briefings.map((brief, idx) => (
+                  <Card key={idx} className="rounded-[2.5rem] border-none shadow-sm bg-white overflow-hidden group hover:shadow-xl transition-all border border-slate-50">
+                    <div className="p-8 md:p-10 flex flex-col md:flex-row gap-10">
+                       <div className="flex-1 space-y-4">
+                          <div className="flex items-center gap-4">
+                             <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center text-white font-black text-[10px]", sector.color)}>0{idx + 1}</div>
+                             <div className="flex flex-col">
+                                <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none">{brief.title}</h4>
+                                <span className={cn("text-[8px] font-black uppercase tracking-widest mt-1.5", brief.level === 'TOP_SECRET' ? 'text-red-500' : 'text-slate-400')}>CLASSIFICATION: {brief.level}</span>
+                             </div>
+                          </div>
+                          <p className="text-base text-slate-600 font-medium leading-relaxed italic border-l-4 border-slate-100 pl-8">"{brief.content}"</p>
+                       </div>
+                       <div className="w-full md:w-48 flex flex-col justify-center gap-2">
+                          <Button variant="outline" className="w-full h-10 rounded-xl text-[9px] font-black uppercase border-2">Review Briefing</Button>
+                          <Button variant="ghost" className="w-full h-10 rounded-xl text-[8px] font-black uppercase text-slate-400">Request Clearance</Button>
+                       </div>
                     </div>
-                    <h4 className="text-xl font-black uppercase italic leading-none">{brief.title}</h4>
-                  </div>
-                  <p className="text-sm text-slate-500 font-medium leading-relaxed italic border-l-4 border-slate-100 pl-6">
-                    "{brief.content}"
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </TabsContent>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
 
-        <TabsContent value="weaponry" className="animate-fade-in space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {sector.weaponry.map((weapon, idx) => (
-              <Card key={idx} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 space-y-6 shadow-xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                  <Zap className="h-20 w-20" />
-                </div>
-                <div className="space-y-4 relative z-10">
-                  <div className="space-y-1">
-                    <Badge className={cn("text-white border-none font-black text-[7px] uppercase", sector.color)}>{weapon.scripture}</Badge>
-                    <h4 className="text-lg font-black uppercase italic leading-none">{weapon.name}</h4>
-                  </div>
-                  <p className="text-xs text-slate-400 leading-relaxed font-medium italic">"{weapon.description}"</p>
-                </div>
-                <Button variant="ghost" className="p-0 text-primary font-black uppercase text-[9px] tracking-widest relative z-10" onClick={() => toast({ title: "Weaponry Activated", description: weapon.scripture })}>
-                  Authorize Use <ChevronRight className="ml-1 h-3 w-3" />
-                </Button>
-              </Card>
-            ))}
-          </div>
-        </TabsContent>
+            <TabsContent value="weaponry" className="animate-fade-in">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {sector.weaponry.map((weapon, idx) => (
+                  <Card key={idx} className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 space-y-8 relative overflow-hidden group hover:scale-[1.02] transition-all duration-500 border-t-2 border-white/5">
+                    <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity"><Zap className="h-32 w-32" /></div>
+                    <div className="space-y-4 relative z-10">
+                      <div className="flex justify-between items-start">
+                         <div className="space-y-1">
+                            <Badge className={cn("text-white border-none font-black text-[8px] uppercase px-3 py-1 rounded-full", sector.color)}>{weapon.type}</Badge>
+                            <h4 className="text-2xl font-black uppercase italic leading-none">{weapon.name}</h4>
+                         </div>
+                         <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-primary"><Swords className="h-6 w-6" /></div>
+                      </div>
+                      <div className="bg-white/5 p-4 rounded-2xl border border-white/5">
+                         <span className="text-[7px] font-black text-slate-500 uppercase tracking-[0.4em] block mb-1.5">Activation Command</span>
+                         <p className="text-xs font-black text-primary italic leading-none truncate">{weapon.scripture}</p>
+                      </div>
+                      <p className="text-sm text-slate-400 font-medium italic leading-relaxed">"{weapon.description}"</p>
+                    </div>
+                    <Button 
+                      className="w-full h-12 bg-white text-black font-black uppercase text-[10px] rounded-2xl shadow-2xl relative z-10"
+                      onClick={() => toast({ title: "Weapon Authorized", description: weapon.scripture })}
+                    >
+                      Authorize Tactical Use <ChevronRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
 
-        <TabsContent value="mission" className="animate-fade-in space-y-8">
-          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 md:p-16 border border-slate-50 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none group-hover:scale-110 transition-transform">
-              <Globe className="h-64 w-64 text-primary" />
+            <TabsContent value="simulation" className="animate-fade-in space-y-8">
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {sector.specializedGear.map((gear, idx) => (
+                    <Card key={idx} className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 flex items-center gap-6 border border-slate-50 group hover:shadow-2xl transition-all">
+                       <div className={cn("h-20 w-20 rounded-[2rem] flex items-center justify-center text-white shadow-xl shrink-0 group-hover:scale-110 transition-transform", sector.color)}>
+                          <gear.icon className="h-10 w-10" />
+                       </div>
+                       <div className="space-y-1 flex-1 min-w-0">
+                          <h5 className="text-xl font-black uppercase italic text-slate-900 truncate">{gear.name}</h5>
+                          <p className="text-xs text-slate-500 font-medium italic leading-tight">"{gear.purpose}"</p>
+                          <Badge variant="outline" className="text-[8px] font-black uppercase border-slate-100 text-slate-400 mt-2">Status: Operational</Badge>
+                       </div>
+                    </Card>
+                  ))}
+               </div>
+
+               <Card className="rounded-[4rem] border-none bg-primary text-white p-12 md:p-20 relative overflow-hidden shadow-2xl group border-l-8 border-accent">
+                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+                   <ShieldAlert className="h-96 w-96 text-accent" />
+                 </div>
+                 <div className="relative z-10 max-w-2xl space-y-10">
+                   <div className="space-y-6">
+                      <Badge className="bg-white/10 text-white border-none px-6 py-2 font-black text-[10px] uppercase tracking-[0.4em] rounded-full">Final Briefing</Badge>
+                      <h4 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.9] tracking-tighter">Mantle <br /> Synchronization</h4>
+                      <p className="text-white/70 text-lg font-medium italic leading-relaxed border-l-4 border-accent/30 pl-8">
+                        "Your specialized gear is linked directly to your spiritual frequency. Ensure your identity in Christ is secure before initiating mission paths."
+                      </p>
+                   </div>
+                   <Button onClick={handleMantleAlignment} className="h-20 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105">
+                     Initiate Sector Sync <ChevronRight className="ml-3 h-5 w-5" />
+                   </Button>
+                 </div>
+               </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* SIDEBAR TELEMETRY AREA */}
+        <div className="lg:col-span-4 space-y-8">
+          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-10 border border-slate-50">
+            <div className="space-y-1">
+               <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">Sector Stats</h3>
+               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Unit Telemetry Analysis</p>
             </div>
-            <div className="max-w-2xl space-y-8 relative z-10">
-              <div className="space-y-4">
-                <div className="h-16 w-16 rounded-[1.5rem] bg-slate-50 flex items-center justify-center text-primary border border-slate-100 group-hover:scale-110 transition-transform">
-                  <Target className="h-8 w-8" />
-                </div>
-                <h4 className="text-3xl md:text-4xl font-black uppercase italic text-slate-900 leading-none">Sector Objective</h4>
-                <p className="text-slate-500 text-lg md:text-xl font-medium leading-relaxed italic border-l-4 border-primary pl-8">
-                  "{sector.objective}"
-                </p>
-              </div>
-              <div className="pt-8 border-t border-slate-50 flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Assignment Verified</span>
-                <ShieldCheck className="h-6 w-6 text-emerald-500" />
-              </div>
+            
+            <div className="space-y-8">
+               <div className="space-y-3">
+                  <div className="flex justify-between items-center text-[10px] font-black uppercase">
+                     <span className="text-slate-500">Force Strength</span>
+                     <span className="text-primary">{sector.specs.forceStrength}%</span>
+                  </div>
+                  <Progress value={sector.specs.forceStrength} className={cn("h-1.5", sector.color.replace('bg-', 'text-'))} />
+               </div>
+               <div className="space-y-3">
+                  <div className="flex justify-between items-center text-[10px] font-black uppercase">
+                     <span className="text-slate-500">Intel Accuracy</span>
+                     <span className="text-primary">{sector.specs.intelAccuracy}%</span>
+                  </div>
+                  <Progress value={sector.specs.intelAccuracy} className={cn("h-1.5", sector.color.replace('bg-', 'text-'))} />
+               </div>
+               <div className="space-y-3">
+                  <div className="flex justify-between items-center text-[10px] font-black uppercase">
+                     <span className="text-slate-500">Armor Integrity</span>
+                     <span className="text-primary">{sector.specs.armorIntegrity}%</span>
+                  </div>
+                  <Progress value={sector.specs.armorIntegrity} className={cn("h-1.5", sector.color.replace('bg-', 'text-'))} />
+               </div>
+            </div>
+
+            <div className="pt-8 border-t border-slate-50 space-y-4">
+               <div className="flex items-center gap-3">
+                  <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-900">Link: AUTHORIZED</span>
+               </div>
+               <div className="flex items-center gap-3 opacity-30">
+                  <div className="h-2 w-2 rounded-full bg-slate-300" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-900">Simulation: OFF-LINE</span>
+               </div>
             </div>
           </Card>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-             <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-8 flex items-center gap-6 shadow-xl">
-               <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
-                  <Radio className="h-6 w-6 text-primary animate-pulse" />
-               </div>
-               <div className="space-y-1">
-                 <h5 className="font-black uppercase italic text-sm">Join Global Sync</h5>
-                 <p className="text-[9px] font-bold text-slate-500 uppercase">Connect with fellow unit members</p>
-               </div>
-               <Button onClick={() => router.push('/dashboard/communications')} variant="ghost" size="icon" className="ml-auto rounded-full hover:bg-white/5"><ArrowRight className="h-5 w-5" /></Button>
-             </Card>
-             <Card className="rounded-[2rem] border-none bg-white p-8 flex items-center gap-6 shadow-xl border border-slate-100">
-               <div className="h-12 w-12 rounded-xl bg-slate-50 flex items-center justify-center shrink-0">
-                  <BookOpen className="h-6 w-6 text-primary" />
-               </div>
-               <div className="space-y-1">
-                 <h5 className="font-black uppercase italic text-sm text-slate-900">Study Archives</h5>
-                 <p className="text-[9px] font-bold text-slate-400 uppercase">Deeper doctrinal equipment</p>
-               </div>
-               <Button onClick={() => router.push('/dashboard/academy')} variant="ghost" size="icon" className="ml-auto rounded-full hover:bg-slate-50"><ArrowRight className="h-5 w-5 text-primary" /></Button>
-             </Card>
-          </div>
-        </TabsContent>
-      </Tabs>
+          <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 space-y-8 shadow-2xl relative overflow-hidden">
+             <div className="absolute top-0 left-0 p-4 opacity-10"><ShieldCheck className="h-16 w-16 text-primary" /></div>
+             <div className="space-y-4 relative z-10">
+                <h4 className="text-xl font-black uppercase italic text-white leading-none">Command Alert</h4>
+                <p className="text-xs text-slate-500 font-medium italic leading-relaxed">
+                   "Sector Commander JT has authorized the deployment of the {sector.title} weaponry. All intercessory signals are to be synchronized at 05:00 Global Cycle."
+                </p>
+             </div>
+             <Button variant="outline" className="w-full h-12 rounded-xl border-white/10 text-white font-black uppercase text-[9px] hover:bg-white/5">
+                Confirm Instructions
+             </Button>
+          </Card>
+
+          <Card className="rounded-[3rem] border-none bg-slate-50 p-10 flex flex-col items-center justify-center text-center gap-6 border border-slate-200">
+             <div className="h-16 w-16 rounded-[1.8rem] bg-white border border-slate-200 flex items-center justify-center shadow-sm">
+                <BarChart2 className="h-8 w-8 text-primary" />
+             </div>
+             <div className="space-y-1">
+                <h5 className="text-sm font-black uppercase italic text-slate-900">Battle Readiness</h5>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Growth vitality impact</p>
+             </div>
+             <div className="text-4xl font-black text-primary italic">A+</div>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }
+

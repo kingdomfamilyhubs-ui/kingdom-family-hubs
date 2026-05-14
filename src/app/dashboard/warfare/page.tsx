@@ -14,134 +14,253 @@ import {
   Target, 
   Radar, 
   Activity,
-  Bird,
-  Crown,
-  Anchor,
-  AlertTriangle,
-  Radio
+  Network,
+  Cpu,
+  ShieldCheck,
+  Signal,
+  ArrowUpRight,
+  TrendingUp,
+  AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { WARFARE_DATA } from "@/lib/warfare-content";
+import { motion } from "framer-motion";
 
+/**
+ * Spiritual Warfare Command Hub - Elite Grade
+ * High-fidelity tactical interface with advanced telemetry and sector mobilization.
+ */
 export default function WarfareTrainingHub() {
   const router = useRouter();
 
   return (
-    <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
-      <header className="space-y-4 px-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-            <Swords className="h-4 w-4" />
-            Strategic Training
+    <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
+      {/* ELITE TACTICAL HEADER */}
+      <header className="space-y-8 px-2 relative">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-[0_0_20px_rgba(30,41,59,0.5)]">
+                <Swords className="h-5 w-5" />
+              </div>
+              <Badge className="bg-red-600 text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full animate-pulse shadow-xl shadow-red-600/20">
+                Threat Status: CRITICAL
+              </Badge>
+            </div>
+            <h2 className="text-4xl md:text-8xl font-black italic uppercase leading-[0.85] text-slate-900 tracking-tighter">
+              Warfare <br /> <span className="text-primary">Grounds</span>
+            </h2>
+            <p className="text-muted-foreground text-sm md:text-lg font-medium leading-relaxed max-w-xl italic">
+              "Raising a force to dominate the grid and neutralize dark spiritual coordinates."
+            </p>
           </div>
-          <Badge className="bg-red-600 text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full animate-pulse shadow-lg">
-            Threat Level: ACTIVE
-          </Badge>
-        </div>
-        <div className="space-y-2">
-          <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Warfare Grounds</h2>
-          <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
-            "Training the three-fold force to detect, engage, and neutralize every dark coordinate in the spiritual and physical grid."
-          </p>
+
+          {/* ADVANCED RADAR WIDGET */}
+          <div className="hidden lg:flex flex-col items-center justify-center p-8 bg-[#0b0e14] rounded-[3rem] shadow-2xl relative overflow-hidden group border border-white/5 w-80 h-80">
+             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(30,108,49,0.1)_0%,transparent_70%)]" />
+             <div className="relative w-full h-full flex items-center justify-center">
+                {/* Simulated Radar Pulse */}
+                <div className="absolute inset-0 border-2 border-primary/20 rounded-full animate-ping" />
+                <div className="absolute inset-4 border border-primary/10 rounded-full" />
+                <div className="absolute inset-10 border border-primary/5 rounded-full" />
+                <svg viewBox="0 0 100 100" className="w-full h-full absolute rotate-0 animate-spin-slow opacity-20">
+                   <line x1="50" y1="50" x2="50" y2="0" stroke="hsl(var(--primary))" strokeWidth="1" />
+                   <path d="M50 0 A50 50 0 0 1 100 50" fill="hsl(var(--primary))" opacity="0.2" />
+                </svg>
+                <div className="relative z-10 flex flex-col items-center gap-2">
+                   <Radar className="h-10 w-10 text-primary animate-pulse" />
+                   <span className="text-[9px] font-black uppercase text-primary tracking-[0.4em]">Grid Scan</span>
+                   <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Global Sector: 260</span>
+                </div>
+             </div>
+          </div>
         </div>
       </header>
 
-      {/* TACTICAL STATUS BAR */}
+      {/* FORCE READINESS TELEMETRY */}
       <section className="px-2">
-        <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 overflow-hidden relative shadow-2xl">
-          <div className="absolute top-0 right-0 p-8 opacity-5"><Radar className="h-32 w-32 animate-spin-slow" /></div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><TrendingUp className="h-20 w-20 text-blue-500" /></div>
             <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-xl bg-red-600/20 flex items-center justify-center text-red-500 border border-red-500/20">
-                <Flame className="h-6 w-6" />
+              <div className="h-12 w-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-600">
+                <Signal className="h-6 w-6" />
               </div>
-              <div className="space-y-1">
-                <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Signal Strength</span>
-                <p className="text-sm font-black italic text-white uppercase">High Altitude: CLEAR</p>
+              <div>
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Eagle Force</h4>
+                <p className="text-xl font-black italic text-slate-900">92% READINESS</p>
               </div>
             </div>
+            <div className="h-1.5 w-full bg-slate-50 rounded-full overflow-hidden">
+               <div className="h-full bg-blue-500 w-[92%] shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
+            </div>
+          </Card>
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><Activity className="h-20 w-20 text-amber-500" /></div>
             <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-xl bg-amber-600/20 flex items-center justify-center text-amber-500 border border-amber-500/20">
+              <div className="h-12 w-12 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-600">
                 <Target className="h-6 w-6" />
               </div>
-              <div className="space-y-1">
-                <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Territorial Ops</span>
-                <p className="text-sm font-black italic text-white uppercase">Ground Sector: ALIGNED</p>
+              <div>
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Lion Force</h4>
+                <p className="text-xl font-black italic text-slate-900">98% READINESS</p>
               </div>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-xl bg-blue-600/20 flex items-center justify-center text-blue-500 border border-blue-500/20">
-                <Activity className="h-6 w-6" />
-              </div>
-              <div className="space-y-1">
-                <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Deep Grid Scan</span>
-                <p className="text-sm font-black italic text-white uppercase">Marine Sector: SECURE</p>
-              </div>
+            <div className="h-1.5 w-full bg-slate-50 rounded-full overflow-hidden">
+               <div className="h-full bg-amber-500 w-[98%] shadow-[0_0_10px_rgba(245,158,11,0.5)]" />
             </div>
-          </div>
-        </Card>
-      </section>
-
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-8 px-2">
-        {Object.values(WARFARE_DATA).map((force) => (
-          <Card 
-            key={force.id} 
-            className="rounded-[3rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100 relative cursor-pointer"
-            onClick={() => router.push(`/dashboard/warfare/${force.id}`)}
-          >
-            <div className={cn("h-2 w-full", force.color)} />
-            <CardHeader className="p-8 pb-4">
-              <div className="flex justify-between items-start mb-6">
-                <div className={cn("h-16 w-16 rounded-[1.8rem] flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform", force.color)}>
-                  <force.icon className="h-8 w-8" />
-                </div>
-                <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest border-slate-100 text-slate-400">{force.force} UNIT</Badge>
-              </div>
-              <CardTitle className="text-2xl font-black uppercase italic leading-none group-hover:text-primary transition-colors">{force.title}</CardTitle>
-            </CardHeader>
-            <CardContent className="px-8 flex-1 space-y-6">
-              <p className="text-xs text-slate-500 font-medium italic leading-relaxed">
-                "{force.description}"
-              </p>
-              <div className="space-y-3 pt-4 border-t border-slate-50">
-                <div className="flex items-center gap-2 text-[9px] font-black uppercase text-slate-400 tracking-widest">
-                  <Target className="h-3.5 w-3.5 text-primary" />
-                  Primary Target
-                </div>
-                <p className="text-[10px] font-bold text-slate-900 uppercase italic truncate">{force.target}</p>
-              </div>
-            </CardContent>
-            <CardFooter className="p-8 pt-0">
-              <Button className="w-full h-12 bg-[#0b0e14] text-white hover:bg-black rounded-2xl font-black uppercase text-[10px] shadow-xl group/btn">
-                Enter Sector Training
-                <ChevronRight className="ml-2 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
-              </Button>
-            </CardFooter>
           </Card>
-        ))}
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><ShieldCheck className="h-20 w-20 text-cyan-600" /></div>
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 rounded-2xl bg-cyan-500/10 flex items-center justify-center text-cyan-600">
+                <Shield className="h-6 w-6" />
+              </div>
+              <div>
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Marine Force</h4>
+                <p className="text-xl font-black italic text-slate-900">85% READINESS</p>
+              </div>
+            </div>
+            <div className="h-1.5 w-full bg-slate-50 rounded-full overflow-hidden">
+               <div className="h-full bg-cyan-600 w-[85%] shadow-[0_0_10px_rgba(8,145,178,0.5)]" />
+            </div>
+          </Card>
+        </div>
       </section>
 
-      <Card className="rounded-[4rem] border-none bg-primary text-white p-12 overflow-hidden relative mx-2 shadow-2xl group text-center md:text-left">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
-          <Shield className="h-96 w-96" />
+      {/* SECTOR MOBILIZATION GRID */}
+      <section className="px-2 space-y-8">
+        <div className="flex items-center justify-between px-2">
+           <div className="flex items-center gap-3">
+             <Network className="h-6 w-6 text-primary" />
+             <h3 className="text-2xl font-black uppercase italic text-slate-900">Active Sectors</h3>
+           </div>
+           <Badge variant="ghost" className="text-[8px] font-black uppercase tracking-widest text-slate-400">Sector Status: DISPATCHING</Badge>
         </div>
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10 relative z-10">
-          <div className="space-y-4 flex-1">
-            <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Global Command</Badge>
-            <h3 className="text-4xl font-black uppercase italic leading-tight">Armor of the <br /> New Creation</h3>
-            <p className="text-white/60 text-lg font-medium italic leading-relaxed">
-              "We wrestle not against flesh and blood, but against principalities, powers, and spiritual wickedness in high places. Stay aligned, stay armored."
-            </p>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+          {Object.values(WARFARE_DATA).map((force, idx) => (
+            <motion.div
+              key={force.id}
+              initial={{ y: 50, opacity: 0 }}
+              whileInView={{ y: 0, opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: idx * 0.1, duration: 0.6 }}
+              whileHover={{ y: -10 }}
+            >
+              <Card 
+                className="rounded-[4rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden flex flex-col group h-full relative cursor-pointer border-t-2 border-white/5"
+                onClick={() => router.push(`/dashboard/warfare/${force.id}`)}
+              >
+                {/* GLASSMORPHISM GRADIENT */}
+                <div className={cn("absolute inset-0 opacity-10 group-hover:opacity-20 transition-opacity", force.color)} />
+                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+
+                <CardHeader className="p-10 pb-6 relative z-10">
+                  <div className="flex justify-between items-start mb-8">
+                    <div className={cn("h-20 w-20 rounded-[2.2rem] flex items-center justify-center text-white shadow-2xl group-hover:scale-110 transition-transform duration-500", force.color, force.glowColor)}>
+                      <force.icon className="h-10 w-10" />
+                    </div>
+                    <div className="flex flex-col items-end gap-2">
+                       <Badge className="bg-white text-black border-none font-black text-[8px] uppercase tracking-widest px-4 py-1.5 rounded-full">{force.force} SIGNAL</Badge>
+                       <div className="flex gap-1">
+                          {[...Array(3)].map((_, i) => <div key={i} className={cn("h-1 w-4 rounded-full", i < (idx + 1) ? 'bg-primary' : 'bg-white/10')} />)}
+                       </div>
+                    </div>
+                  </div>
+                  <CardTitle className="text-3xl font-black uppercase italic leading-none group-hover:text-primary transition-colors tracking-tighter">{force.title}</CardTitle>
+                </CardHeader>
+
+                <CardContent className="px-10 flex-1 space-y-8 relative z-10">
+                  <p className="text-sm text-slate-400 font-medium italic leading-relaxed">
+                    "{force.description}"
+                  </p>
+                  
+                  <div className="grid grid-cols-2 gap-4 pt-6 border-t border-white/5">
+                    <div className="space-y-1">
+                       <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest">Primary Objective</span>
+                       <p className="text-[9px] font-bold text-white uppercase truncate">{force.target.split(' (')[0]}</p>
+                    </div>
+                    <div className="space-y-1 text-right">
+                       <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest">Force Index</span>
+                       <p className="text-[9px] font-bold text-primary uppercase">{force.specs.forceStrength}/100</p>
+                    </div>
+                  </div>
+                </CardContent>
+
+                <CardFooter className="p-10 pt-0 relative z-10">
+                  <Button className="w-full h-16 bg-white text-black hover:bg-primary hover:text-white rounded-[1.8rem] font-black uppercase italic text-[11px] shadow-2xl group/btn transition-all duration-500">
+                    Synchronize Mantle
+                    <ArrowUpRight className="ml-2 h-5 w-5 transition-transform group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1" />
+                  </Button>
+                </CardFooter>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* COMMANDER'S MANDATE SECTION */}
+      <Card className="rounded-[4rem] border-none bg-primary text-white p-12 md:p-24 overflow-hidden relative mx-2 shadow-2xl group border-l-8 border-accent">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+          <Shield className="h-[600px] w-[600px] text-accent" />
+        </div>
+        
+        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-16 relative z-10">
+          <div className="space-y-10 flex-1">
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-3 bg-white/10 px-6 py-2 rounded-full border border-white/20">
+                 <ShieldCheck className="h-5 w-5 text-accent" />
+                 <span className="text-[10px] font-black uppercase tracking-[0.4em]">Global Command Protocol</span>
+              </div>
+              <h3 className="text-4xl md:text-7xl font-black uppercase italic leading-[0.9] tracking-tighter">The Unshakeable <br /> Armor</h3>
+              <p className="text-white/60 text-lg md:text-xl font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8">
+                "We wrestle not against flesh and blood, but against principalities, powers, and spiritual wickedness in high places. This training ground is your furnace of preparation."
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
+               <div className="space-y-2">
+                  <Cpu className="h-5 w-5 text-accent" />
+                  <span className="text-[9px] font-black uppercase text-white/40 block tracking-widest">Hardware</span>
+                  <p className="text-xs font-bold uppercase italic">Full Armor Set</p>
+               </div>
+               <div className="space-y-2">
+                  <Zap className="h-5 w-5 text-accent" />
+                  <span className="text-[9px] font-black uppercase text-white/40 block tracking-widest">Power Source</span>
+                  <p className="text-xs font-bold uppercase italic">Holy Spirit</p>
+               </div>
+               <div className="space-y-2 hidden sm:block">
+                  <AlertCircle className="h-5 w-5 text-accent" />
+                  <span className="text-[9px] font-black uppercase text-white/40 block tracking-widest">Alert Level</span>
+                  <p className="text-xs font-bold uppercase italic">Condition Red</p>
+               </div>
+            </div>
           </div>
-          <Button 
-            className="h-16 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase text-xs shadow-2xl transition-all"
-            onClick={() => router.push('/dashboard/mandate')}
-          >
-            Review Mandate
-            <ChevronRight className="ml-2 h-4 w-4" />
-          </Button>
+
+          <div className="flex flex-col gap-4 w-full md:w-auto shrink-0">
+            <Button 
+              className="h-20 px-16 bg-white text-primary hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 border-none"
+              onClick={() => router.push('/dashboard/mandate')}
+            >
+              Review Global Mandate
+              <ChevronRight className="ml-3 h-5 w-5" />
+            </Button>
+            <p className="text-[8px] font-black text-white/20 text-center uppercase tracking-[0.5em]">Verified Authorization Req.</p>
+          </div>
         </div>
       </Card>
+
+      <style jsx global>{`
+        @keyframes spin-slow {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+          animation: spin-slow 12s linear infinite;
+        }
+      `}</style>
     </div>
   );
 }
+
