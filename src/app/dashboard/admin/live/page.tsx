@@ -22,7 +22,8 @@ import {
   Network,
   Tv,
   Clock,
-  Infinity
+  Infinity,
+  GraduationCap
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -53,7 +54,7 @@ export default function LiveBroadcastAdmin() {
     status: "SCHEDULED" as "SCHEDULED" | "LIVE",
     scheduledAt: "",
     hostName: "Leadership HQ",
-    targetNetwork: "GLOBAL" as "GLOBAL" | "KIDS" | "ROYAL_TV"
+    targetNetwork: "GLOBAL" as "GLOBAL" | "KIDS" | "ROYAL_TV" | "TRAINING"
   });
 
   const sessionsQuery = useMemoFirebase(() => 
@@ -163,6 +164,7 @@ export default function LiveBroadcastAdmin() {
                         <SelectItem value="GLOBAL" className="text-[10px] font-black uppercase">GLOBAL HUB</SelectItem>
                         <SelectItem value="KIDS" className="text-[10px] font-black uppercase">KIDS TV</SelectItem>
                         <SelectItem value="ROYAL_TV" className="text-[10px] font-black uppercase">ROYAL LIFE TV</SelectItem>
+                        <SelectItem value="TRAINING" className="text-[10px] font-black uppercase">LIVE TRAINING</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -259,9 +261,10 @@ export default function LiveBroadcastAdmin() {
                         "text-[7px] font-black uppercase border-slate-200", 
                         s.targetNetwork === 'KIDS' ? 'text-primary border-primary/20 bg-primary/5' : 
                         s.targetNetwork === 'ROYAL_TV' ? 'text-blue-500 border-blue-500/20 bg-blue-500/5' :
+                        s.targetNetwork === 'TRAINING' ? 'text-emerald-500 border-emerald-500/20 bg-emerald-500/5' :
                         'text-slate-400'
                       )}>
-                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : s.targetNetwork === 'ROYAL_TV' ? 'ROYAL LIFE TV' : 'GLOBAL HUB'}
+                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : s.targetNetwork === 'ROYAL_TV' ? 'ROYAL LIFE TV' : s.targetNetwork === 'TRAINING' ? 'TRAINING' : 'GLOBAL HUB'}
                       </Badge>
                       {s.isPerpetual && (
                         <Badge className="bg-amber-500/10 text-amber-500 border-none text-[7px] font-black uppercase flex items-center gap-1">

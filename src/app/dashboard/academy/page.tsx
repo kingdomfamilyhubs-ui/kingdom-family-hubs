@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -6,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, UserCheck, PlayCircle, Lock, Calendar } from "lucide-react";
+import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, UserCheck, PlayCircle, Lock, Calendar, Radio, Wifi } from "lucide-react";
 import { useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, orderBy, where } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -65,6 +64,29 @@ function getThematicBanner(title: string, id: string) {
   return `https://picsum.photos/seed/${id}/1200/800`;
 }
 
+function LiveTrainingAlerter() {
+  const firestore = useFirestore();
+  const router = useRouter();
+  
+  const liveSessionsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "liveSessions"), where("targetNetwork", "==", "TRAINING"), where("status", "==", "LIVE"), limit(1)),
+    [firestore]
+  );
+  const { data: liveSessions } = useCollection(liveSessionsQuery);
+
+  if (!liveSessions || liveSessions.length === 0) return null;
+
+  return (
+    <Button 
+      onClick={() => router.push('/dashboard/academy/live')}
+      className="h-12 px-6 bg-emerald-600 text-white font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-emerald-700 transition-all shrink-0 animate-pulse border-2 border-white/20"
+    >
+      <Wifi className="h-4 w-4 mr-2" />
+      Live Training Active
+    </Button>
+  );
+}
+
 export default function AcademyBrowser() {
   const [searchTerm, setSearchTerm] = useState("");
   const { user } = useUser();
@@ -103,13 +125,16 @@ export default function AcademyBrowser() {
             <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">Equipping members for territorial governance and spiritual transformation.</p>
           </div>
           
-          <Button 
-            onClick={() => router.push('/dashboard/academy/reading-plan')}
-            className="h-12 px-8 bg-[#0b0e14] text-white font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-black transition-all shrink-0"
-          >
-            <Calendar className="h-4 w-4 mr-2 text-primary" />
-            Bible Reading Plan
-          </Button>
+          <div className="flex items-center gap-3">
+            <LiveTrainingAlerter />
+            <Button 
+              onClick={() => router.push('/dashboard/academy/reading-plan')}
+              className="h-12 px-8 bg-[#0b0e14] text-white font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-black transition-all shrink-0"
+            >
+              <Calendar className="h-4 w-4 mr-2 text-primary" />
+              Bible Reading Plan
+            </Button>
+          </div>
         </div>
         
         <div className="relative group">
