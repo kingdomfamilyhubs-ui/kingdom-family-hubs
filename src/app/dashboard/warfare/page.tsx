@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,11 +20,38 @@ import {
   Signal,
   ArrowUpRight,
   TrendingUp,
-  AlertCircle
+  AlertCircle,
+  Wifi,
+  Loader2
 } from "lucide-react";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where, limit } from "firebase/firestore";
 import { cn } from "@/lib/utils";
 import { WARFARE_DATA } from "@/lib/warfare-content";
 import { motion } from "framer-motion";
+
+function LiveWarfareAlerter() {
+  const firestore = useFirestore();
+  const router = useRouter();
+  
+  const liveSessionsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "liveSessions"), where("targetNetwork", "==", "TRAINING"), where("status", "==", "LIVE"), limit(1)),
+    [firestore]
+  );
+  const { data: liveSessions } = useCollection(liveSessionsQuery);
+
+  if (!liveSessions || liveSessions.length === 0) return null;
+
+  return (
+    <Button 
+      onClick={() => router.push('/dashboard/warfare/live')}
+      className="h-12 px-6 bg-red-600 text-white font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-red-700 transition-all shrink-0 animate-pulse border-2 border-white/20"
+    >
+      <Wifi className="h-4 w-4 mr-2" />
+      Warfare Live Active
+    </Button>
+  );
+}
 
 /**
  * Spiritual Warfare Command Hub - Elite Grade
@@ -55,24 +82,27 @@ export default function WarfareTrainingHub() {
             </p>
           </div>
 
-          {/* ADVANCED RADAR WIDGET */}
-          <div className="hidden lg:flex flex-col items-center justify-center p-8 bg-[#0b0e14] rounded-[3rem] shadow-2xl relative overflow-hidden group border border-white/5 w-80 h-80">
-             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(30,108,49,0.1)_0%,transparent_70%)]" />
-             <div className="relative w-full h-full flex items-center justify-center">
-                {/* Simulated Radar Pulse */}
-                <div className="absolute inset-0 border-2 border-primary/20 rounded-full animate-ping" />
-                <div className="absolute inset-4 border border-primary/10 rounded-full" />
-                <div className="absolute inset-10 border border-primary/5 rounded-full" />
-                <svg viewBox="0 0 100 100" className="w-full h-full absolute rotate-0 animate-spin-slow opacity-20">
-                   <line x1="50" y1="50" x2="50" y2="0" stroke="hsl(var(--primary))" strokeWidth="1" />
-                   <path d="M50 0 A50 50 0 0 1 100 50" fill="hsl(var(--primary))" opacity="0.2" />
-                </svg>
-                <div className="relative z-10 flex flex-col items-center gap-2">
-                   <Radar className="h-10 w-10 text-primary animate-pulse" />
-                   <span className="text-[9px] font-black uppercase text-primary tracking-[0.4em]">Grid Scan</span>
-                   <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Global Sector: 260</span>
-                </div>
-             </div>
+          <div className="flex flex-col items-center gap-4">
+            <LiveWarfareAlerter />
+            {/* ADVANCED RADAR WIDGET */}
+            <div className="hidden lg:flex flex-col items-center justify-center p-8 bg-[#0b0e14] rounded-[3rem] shadow-2xl relative overflow-hidden group border border-white/5 w-64 h-64">
+               <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(30,108,49,0.1)_0%,transparent_70%)]" />
+               <div className="relative w-full h-full flex items-center justify-center">
+                  {/* Simulated Radar Pulse */}
+                  <div className="absolute inset-0 border-2 border-primary/20 rounded-full animate-ping" />
+                  <div className="absolute inset-4 border border-primary/10 rounded-full" />
+                  <div className="absolute inset-10 border border-primary/5 rounded-full" />
+                  <svg viewBox="0 0 100 100" className="w-full h-full absolute rotate-0 animate-spin-slow opacity-20">
+                     <line x1="50" y1="50" x2="50" y2="0" stroke="hsl(var(--primary))" strokeWidth="1" />
+                     <path d="M50 0 A50 50 0 0 1 100 50" fill="hsl(var(--primary))" opacity="0.2" />
+                  </svg>
+                  <div className="relative z-10 flex flex-col items-center gap-2">
+                     <Radar className="h-8 w-8 text-primary animate-pulse" />
+                     <span className="text-[7px] font-black uppercase text-primary tracking-[0.4em]">Grid Scan</span>
+                     <span className="text-[6px] font-bold text-slate-500 uppercase tracking-widest">Sector: 260</span>
+                  </div>
+               </div>
+            </div>
           </div>
         </div>
       </header>
@@ -263,4 +293,3 @@ export default function WarfareTrainingHub() {
     </div>
   );
 }
-

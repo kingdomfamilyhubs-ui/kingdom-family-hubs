@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -65,29 +64,6 @@ function getThematicBanner(title: string, id: string) {
   return `https://picsum.photos/seed/${id}/1200/800`;
 }
 
-function LiveTrainingAlerter() {
-  const firestore = useFirestore();
-  const router = useRouter();
-  
-  const liveSessionsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "liveSessions"), where("targetNetwork", "==", "TRAINING"), where("status", "==", "LIVE"), limit(1)),
-    [firestore]
-  );
-  const { data: liveSessions } = useCollection(liveSessionsQuery);
-
-  if (!liveSessions || liveSessions.length === 0) return null;
-
-  return (
-    <Button 
-      onClick={() => router.push('/dashboard/academy/live')}
-      className="h-12 px-6 bg-emerald-600 text-white font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-emerald-700 transition-all shrink-0 animate-pulse border-2 border-white/20"
-    >
-      <Wifi className="h-4 w-4 mr-2" />
-      Live Training Active
-    </Button>
-  );
-}
-
 export default function AcademyBrowser() {
   const [searchTerm, setSearchTerm] = useState("");
   const { user } = useUser();
@@ -127,7 +103,6 @@ export default function AcademyBrowser() {
           </div>
           
           <div className="flex items-center gap-3">
-            <LiveTrainingAlerter />
             <Button 
               onClick={() => router.push('/dashboard/academy/reading-plan')}
               className="h-12 px-8 bg-[#0b0e14] text-white font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-black transition-all shrink-0"
