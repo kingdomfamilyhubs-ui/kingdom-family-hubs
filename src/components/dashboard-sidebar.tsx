@@ -39,7 +39,8 @@ import {
   ShoppingBag,
   Library,
   Gamepad2,
-  Book
+  Book,
+  Swords
 } from "lucide-react";
 
 import {
@@ -131,6 +132,7 @@ export function DashboardSidebar() {
       title: "Leadership",
       items: [
         { name: "Leadership Hub", href: "/dashboard/leadership", icon: Target },
+        { name: "Warfare Training", href: "/dashboard/warfare", icon: Swords },
         { name: "Mentorship", href: "/dashboard/mentorship", icon: Crown },
         { name: "Accountability", href: "/dashboard/leadership/accountability", icon: ShieldCheck },
       ],
