@@ -226,7 +226,7 @@ export default function CommunityFeed() {
   );
   const { data: posts, isLoading: postsLoading } = useCollection(postsQuery);
 
-  const isAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
+  const isUserAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
 
   const submitPost = () => {
     if (!newPostContent.trim()) return;
@@ -250,7 +250,7 @@ export default function CommunityFeed() {
       briefs: [],
       type: postType,
       category: postCategory,
-      isPriority: isAdmin ? isPriority : false
+      isPriority: isUserAdmin ? isPriority : false
     };
 
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
@@ -347,7 +347,7 @@ export default function CommunityFeed() {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                 <div className="flex items-center gap-3">
                   <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full">New Update</Badge>
-                  {isAdmin && isPriority && <Badge className="bg-accent text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full animate-pulse">Priority</Badge>}
+                  {isUserAdmin && isPriority && <Badge className="bg-accent text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full animate-pulse">Priority</Badge>}
                 </div>
                 
                 <Tabs value={postType} onValueChange={(v: any) => setPostType(v)} className="w-full sm:w-auto">
@@ -362,7 +362,7 @@ export default function CommunityFeed() {
               </div>
 
               <div className="space-y-4">
-                {isAdmin && (
+                {isUserAdmin && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Post Category</Label>
@@ -468,6 +468,7 @@ export default function CommunityFeed() {
                     {isNews && <Badge className="bg-slate-700 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Megaphone className="h-3 w-3" /> ANNOUNCEMENT</Badge>}
                     {isDeclaration && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Flame className="h-3 w-3" /> DECREE</Badge>}
                     {isTeaching && <Badge className="bg-primary text-white border border-white/10 px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><BookOpen className="h-3 w-3 text-accent" /> TEACHING</Badge>}
+                    {isQuote && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Sparkles className="h-3 w-3" /> WISDOM</Badge>}
                   </div>
                   <div className="flex items-center gap-4 mt-2 text-slate-400 font-black text-[9px] md:text-[11px] uppercase tracking-widest">
                     <div className="flex items-center gap-1.5">
@@ -494,7 +495,7 @@ export default function CommunityFeed() {
                         <Edit3 className="h-4 w-4 text-primary" /> Edit Post
                       </DropdownMenuItem>
                     )}
-                    {(user?.uid === post.userId || isAdmin) && (
+                    {(user?.uid === post.userId || isUserAdmin) && (
                       <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-12 font-bold text-xs gap-3 px-4">
                         <Trash2 className="h-4 w-4" /> Delete Post
                       </DropdownMenuItem>
@@ -506,6 +507,11 @@ export default function CommunityFeed() {
               <CardContent className="px-8 md:px-16 py-8 md:py-12 relative z-10">
                 {isQuote ? (
                   <div className="relative py-10">
+                    <div className="flex justify-center mb-10">
+                      <div className="h-20 w-20 rounded-full bg-accent/20 flex items-center justify-center border-2 border-accent/20 shadow-[0_0_40px_rgba(212,175,55,0.2)] animate-pulse">
+                        <Sparkles className="h-10 w-10 text-accent" />
+                      </div>
+                    </div>
                     <QuoteIcon className="absolute top-0 left-0 h-16 w-16 text-accent/10 -translate-x-6 -translate-y-6" />
                     <p className="text-2xl md:text-5xl font-black italic text-center text-white leading-[1.1] break-words drop-shadow-2xl">
                       "{post.content}"
