@@ -28,7 +28,12 @@ import {
   Flame,
   Zap,
   Radio,
-  Gavel
+  Gavel,
+  AlertTriangle,
+  Tag,
+  Type,
+  Layout,
+  Star
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -57,7 +62,6 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -71,9 +75,18 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
+
+const CATEGORIES = [
+  { id: "GLOBAL", label: "GLOBAL HUB", color: "text-primary" },
+  { id: "LOCAL", label: "LOCAL SECTOR", color: "text-emerald-500" },
+  { id: "ADMIN", label: "COMMAND HQ", color: "text-blue-500" },
+  { id: "PROPHETIC", label: "PROPHETIC SIGNAL", color: "text-amber-500" }
+];
 
 const formatDate = (date: any) => {
   if (!date) return "Just now";
@@ -125,7 +138,6 @@ function PostComments({ postId, authorId, postContent }: { postId?: string, auth
         createdAt: serverTimestamp()
       });
 
-      // Notify Author
       if (authorId && authorId !== user.uid) {
         sendNotification(firestore, authorId, {
           title: "New Reflection",
@@ -183,7 +195,10 @@ export default function CommunityFeed() {
   const { isMobile } = useResponsive();
   
   const [newPostContent, setNewPostContent] = useState("");
+  const [newPostTitle, setNewPostTitle] = useState("");
   const [postType, setPostType] = useState<"NORMAL" | "QUOTE" | "TEACHING" | "NEWS" | "DECLARATION">("NORMAL");
+  const [postCategory, setPostCategory] = useState("GLOBAL");
+  const [isPriority, setIsPriority] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
@@ -207,6 +222,10 @@ export default function CommunityFeed() {
 
   const submitPost = () => {
     if (!newPostContent.trim()) return;
+    if ((postType === 'NEWS' || postType === 'TEACHING') && !newPostTitle.trim()) {
+      toast({ variant: "destructive", title: "Headline Required", description: "This post type requires a strategic headline." });
+      return;
+    }
     if (!user) return;
 
     setIsSubmitting(true);
@@ -215,27 +234,31 @@ export default function CommunityFeed() {
       author: profile?.fullName || user?.displayName || "Member",
       role: profile?.roleId || "Member",
       avatar: profile?.photoURL || user?.photoURL || "",
+      title: newPostTitle,
       content: newPostContent,
       createdAt: serverTimestamp(),
       likes: [],
       verifiedBy: [],
       briefs: [],
-      type: postType
+      type: postType,
+      category: postCategory,
+      isPriority: isAdmin ? isPriority : false
     };
 
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
     
-    // Notify User
     sendNotification(firestore, user.uid, {
-      title: "Post Dispatched",
-      message: "Your update has been shared with the community.",
+      title: "Signal Dispatched",
+      message: "Your intelligence update has been shared with the community grid.",
       type: "SUCCESS"
     });
 
     setNewPostContent("");
+    setNewPostTitle("");
     setPostType("NORMAL");
+    setIsPriority(false);
     setIsSubmitting(false);
-    toast({ title: "Post Shared" });
+    toast({ title: "Signal Active", description: "Post synchronization complete." });
   };
 
   const handleLikePost = async (post: any) => {
@@ -250,13 +273,13 @@ export default function CommunityFeed() {
 
       if (!isLiked && post.userId && post.userId !== user.uid) {
         sendNotification(firestore, post.userId, {
-          title: "Post Liked",
-          message: `${user.displayName || 'A member'} appreciated your update.`,
+          title: "Signal Appreciated",
+          message: `${user.displayName || 'A member'} verified your update.`,
           type: "SUCCESS"
         });
       }
     } catch (e) {
-      toast({ variant: "destructive", title: "Operation failed" });
+      toast({ variant: "destructive", title: "Sync failed" });
     }
   };
 
@@ -268,7 +291,7 @@ export default function CommunityFeed() {
         content: editContent,
         updatedAt: serverTimestamp()
       });
-      toast({ title: "Post Updated" });
+      toast({ title: "Coordinates Updated" });
       setEditingPost(null);
     } catch (e) {
       toast({ variant: "destructive", title: "Update Failed" });
@@ -281,7 +304,7 @@ export default function CommunityFeed() {
     if (!postToDelete) return;
     deleteDocumentNonBlocking(doc(firestore, "posts", postToDelete));
     setPostToDelete(null);
-    toast({ title: "Post Deleted" });
+    toast({ title: "Signal Terminated" });
   };
 
   const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
@@ -296,46 +319,95 @@ export default function CommunityFeed() {
           </Button>
           <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[11px] uppercase">
             <Sparkles className="h-4 w-4" />
-            Community Updates
+            Grid Intelligence
           </div>
         </div>
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-4xl" : "text-6xl")}>
-          Community Feed
+          The Feed
         </h2>
-        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">Connect with fellow members and see the latest updates from the church.</p>
+        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">High-fidelity community updates and strategic briefings for the global hub network.</p>
       </header>
 
       <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 border border-white/5 animate-in fade-in slide-in-from-top-4 duration-700">
         <CardContent className="p-8 md:p-12">
-          <div className="flex flex-col md:flex-row gap-6">
-            <Avatar className="h-14 w-14 shrink-0 ring-2 ring-primary/20"><AvatarImage src={currentPhoto} /><AvatarFallback>{currentDisplayName[0]}</AvatarFallback></Avatar>
-            <div className="flex-1 space-y-6 min-w-0">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">New Dispatch</span>
-                {isAdmin && (
-                  <Tabs value={postType} onValueChange={(v: any) => setPostType(v)} className="w-full sm:w-auto">
-                    <TabsList className="bg-white/5 p-1 rounded-xl h-10 grid grid-cols-5 gap-1">
-                      <TabsTrigger value="NORMAL" className="rounded-lg text-[8px] font-black uppercase">Standard</TabsTrigger>
-                      <TabsTrigger value="QUOTE" className="rounded-lg text-[8px] font-black uppercase">Quote</TabsTrigger>
-                      <TabsTrigger value="TEACHING" className="rounded-lg text-[8px] font-black uppercase">Teaching</TabsTrigger>
-                      <TabsTrigger value="NEWS" className="rounded-lg text-[8px] font-black uppercase">News</TabsTrigger>
-                      <TabsTrigger value="DECLARATION" className="rounded-lg text-[8px] font-black uppercase">Decree</TabsTrigger>
-                    </TabsList>
-                  </Tabs>
-                )}
+          <div className="flex flex-col md:flex-row gap-8">
+            <Avatar className="h-16 w-16 shrink-0 ring-2 ring-primary/20 shadow-2xl">
+              <AvatarImage src={currentPhoto} className="object-cover" />
+              <AvatarFallback className="bg-primary text-white font-black">{currentDisplayName[0]}</AvatarFallback>
+            </Avatar>
+            <div className="flex-1 space-y-8 min-w-0">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                <div className="flex items-center gap-3">
+                  <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full">New Dispatch</Badge>
+                  {isAdmin && isPriority && <Badge className="bg-red-600 text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full animate-pulse">Critical</Badge>}
+                </div>
+                
+                <Tabs value={postType} onValueChange={(v: any) => setPostType(v)} className="w-full sm:w-auto">
+                  <TabsList className="bg-white/5 p-1 rounded-xl h-11 grid grid-cols-5 gap-1">
+                    <TabsTrigger value="NORMAL" title="Standard" className="rounded-lg h-9 w-9 p-0"><Type className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="NEWS" title="News" className="rounded-lg h-9 w-9 p-0"><Megaphone className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="TEACHING" title="Teaching" className="rounded-lg h-9 w-9 p-0"><BookOpen className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="DECLARATION" title="Decree" className="rounded-lg h-9 w-9 p-0"><Flame className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="QUOTE" title="Quote" className="rounded-lg h-9 w-9 p-0"><QuoteIcon className="h-4 w-4" /></TabsTrigger>
+                  </TabsList>
+                </Tabs>
               </div>
-              <Textarea 
-                placeholder={postType === 'QUOTE' ? "Enter wisdom quote..." : postType === 'DECLARATION' ? "Enter prophetic declaration..." : "What's on your mind?"} 
-                className={cn(
-                  "resize-none min-h-[120px] bg-white/5 border-none focus-visible:ring-0 text-white rounded-2xl p-6 placeholder:text-slate-600 mt-2 transition-all",
-                  postType === 'QUOTE' ? "text-2xl font-black italic text-center" : postType === 'DECLARATION' ? "text-xl font-black uppercase italic text-primary" : "text-lg"
+
+              <div className="space-y-4">
+                {isAdmin && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Signal Category</Label>
+                      <Select value={postCategory} onValueChange={setPostCategory}>
+                        <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-black">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                          {CATEGORIES.map(cat => (
+                            <SelectItem key={cat.id} value={cat.id} className="text-[10px] font-black uppercase py-3">{cat.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex items-center justify-between bg-white/5 p-4 rounded-xl border border-white/5 h-20 self-end">
+                      <div className="space-y-1">
+                        <Label className="text-[10px] font-black uppercase text-slate-500">Mission Critical?</Label>
+                        <p className="text-[8px] text-slate-600 font-bold uppercase">Overrides standard feed grid</p>
+                      </div>
+                      <Switch checked={isPriority} onCheckedChange={setIsPriority} className="data-[state=checked]:bg-red-600" />
+                    </div>
+                  </div>
                 )}
-                value={newPostContent}
-                onChange={(e) => setNewPostContent(e.target.value)}
-              />
-              <div className="flex justify-end pt-6 border-t border-white/10">
-                <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-10 rounded-full font-black uppercase text-[11px] h-14 shadow-2xl hover:bg-slate-100 transition-transform active:scale-95 w-full md:w-auto">
-                  {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Send className="h-4 w-4 mr-2" /> Dispatch Signal</>}
+
+                {(postType === 'NEWS' || postType === 'TEACHING' || postType === 'DECLARATION') && (
+                  <div className="space-y-2 animate-in slide-in-from-left-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Strategic Headline</Label>
+                    <Input 
+                      placeholder="Enter authoritative title..." 
+                      className="bg-white/5 border-white/10 h-14 rounded-xl text-white font-black italic uppercase text-lg"
+                      value={newPostTitle}
+                      onChange={e => setNewPostTitle(e.target.value)}
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Payload</Label>
+                  <Textarea 
+                    placeholder={postType === 'QUOTE' ? "Enter wisdom coordinate..." : "What is the status of your sector?"} 
+                    className={cn(
+                      "resize-none min-h-[160px] bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-primary/20 text-white rounded-2xl p-8 placeholder:text-slate-600 transition-all",
+                      postType === 'QUOTE' ? "text-2xl font-black italic text-center" : "text-lg font-medium leading-relaxed"
+                    )}
+                    value={newPostContent}
+                    onChange={(e) => setNewPostContent(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-8 border-t border-white/10">
+                <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-16 rounded-full font-black uppercase text-xs shadow-2xl hover:bg-slate-100 transition-all active:scale-95 group/submit w-full sm:w-auto">
+                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Send className="h-5 w-5 mr-3 text-primary transition-transform group-hover/submit:translate-x-1" /> Dispatch Payload</>}
                 </Button>
               </div>
             </div>
@@ -343,62 +415,69 @@ export default function CommunityFeed() {
         </CardContent>
       </Card>
 
-      <div className="space-y-8 px-2">
+      <div className="space-y-10 px-2">
         {postsLoading ? (
-          <div className="flex flex-col items-center justify-center py-32">
+          <div className="flex flex-col items-center justify-center py-40">
             <Loader2 className="h-12 w-12 animate-spin text-primary opacity-30" />
-            <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.3em]">Loading Feed...</p>
+            <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.4em]">Scanning Grid Intel...</p>
           </div>
         ) : (posts || []).map((post) => {
-          const isIntro = post.type === "INTRODUCTION" || post.type === "WELCOME";
+          const isIntro = post.type === "INTRODUCTION";
           const isQuote = post.type === "QUOTE";
           const isTeaching = post.type === "TEACHING";
           const isNews = post.type === "NEWS";
           const isDeclaration = post.type === "DECLARATION";
           const isLiked = user && (post.likes || []).includes(user.uid);
+          const catInfo = CATEGORIES.find(c => c.id === (post.category || "GLOBAL"));
           
           return (
             <Card key={post.id} className={cn(
-              "rounded-[3rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-xl group border border-white/5 hover:shadow-2xl transition-all duration-500 animate-in fade-in slide-in-from-bottom-6 duration-700",
-              isIntro ? "border-primary/40 ring-2 ring-primary/20 bg-gradient-to-br from-[#0b0e14] via-[#0f172a] to-[#0b0e14]" : "",
-              isDeclaration ? "bg-gradient-to-br from-red-950 via-[#0b0e14] to-black border-red-900/40 ring-1 ring-red-500/20" : "",
-              isQuote ? "bg-gradient-to-br from-slate-900 via-[#0b0e14] to-slate-900 border-accent/20" : ""
+              "rounded-[3.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl group border border-white/5 hover:shadow-primary/5 transition-all duration-700 animate-in fade-in slide-in-from-bottom-8",
+              post.isPriority ? "ring-2 ring-red-600/40 bg-gradient-to-br from-red-950/20 via-[#0b0e14] to-black" : "",
+              isIntro ? "border-primary/40 bg-gradient-to-br from-[#0b0e14] via-[#0f172a] to-[#0b0e14]" : "",
+              isDeclaration ? "bg-gradient-to-br from-red-950/20 via-[#0b0e14] to-black border-red-900/20" : ""
             )}>
-              <CardHeader className="flex flex-row items-center gap-4 md:gap-6 p-6 md:p-10 pb-2">
-                <Avatar className="h-12 w-12 md:h-14 md:w-14 ring-4 ring-white/5 shrink-0"><AvatarImage src={post.avatar} className="object-cover" /><AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback></Avatar>
+              <CardHeader className="flex flex-row items-center gap-6 p-8 md:p-12 pb-2 relative z-10">
+                <div className="relative shrink-0">
+                  <Avatar className="h-14 w-14 md:h-16 md:w-16 ring-4 ring-white/5 shadow-2xl">
+                    <AvatarImage src={post.avatar} className="object-cover" />
+                    <AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback>
+                  </Avatar>
+                  {post.isPriority && (
+                    <div className="absolute -top-1 -right-1 h-5 w-5 bg-red-600 rounded-full border-2 border-[#0b0e14] flex items-center justify-center animate-pulse">
+                      <Zap className="h-2.5 w-2.5 text-white fill-current" />
+                    </div>
+                  )}
+                </div>
+                
                 <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center gap-2 md:gap-3 flex-wrap min-w-0">
-                    <span className="font-black text-lg md:text-xl uppercase italic truncate max-w-[150px] md:max-w-[300px] text-white">{post.author}</span>
-                    <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-primary text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full">{post.role}</Badge>
+                  <div className="flex items-center gap-3 flex-wrap min-w-0">
+                    <span className="font-black text-xl md:text-2xl uppercase italic truncate max-w-[200px] md:max-w-[400px] text-white tracking-tighter">{post.author}</span>
+                    <Badge className={cn("text-[9px] font-black uppercase border-none px-3 py-1 shrink-0 rounded-full", post.isPriority ? "bg-red-600 text-white" : "bg-primary text-white")}>
+                      {post.role}
+                    </Badge>
                     
-                    {isIntro && (
-                      <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-accent text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full flex items-center gap-1 shadow-[0_0_15px_rgba(212,175,55,0.3)]">
-                        <UserPlus className="h-3 w-3" /> NEW CITIZEN
-                      </Badge>
-                    )}
-                    {isNews && (
-                      <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-blue-600 text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full flex items-center gap-1">
-                        <Megaphone className="h-3 w-3" /> BROADCAST
-                      </Badge>
-                    )}
-                    {isDeclaration && (
-                      <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-red-600 text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full flex items-center gap-1 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
-                        <Flame className="h-3 w-3" /> PROPHETIC DECREE
-                      </Badge>
-                    )}
-                    {isQuote && (
-                      <Badge className="text-[8px] md:text-[9px] font-black uppercase bg-accent text-white border-none px-2 md:px-3 py-0.5 md:py-1 shrink-0 rounded-full flex items-center gap-1">
-                        <QuoteIcon className="h-3 w-3" /> WISDOM
-                      </Badge>
-                    )}
+                    {isIntro && <Badge className="bg-accent text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><UserPlus className="h-3 w-3" /> NEW CITIZEN</Badge>}
+                    {isNews && <Badge className="bg-blue-600 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Megaphone className="h-3 w-3" /> BROADCAST</Badge>}
+                    {isDeclaration && <Badge className="bg-red-600 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Flame className="h-3 w-3" /> DECREE</Badge>}
+                    {isTeaching && <Badge className="bg-emerald-600 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><BookOpen className="h-3 w-3" /> DOCTRINE</Badge>}
                   </div>
-                  <div className="flex items-center gap-2 mt-1.5 text-slate-400 font-black text-[8px] md:text-[10px] uppercase tracking-widest">
-                    <Clock className="h-3 w-3 md:h-3.5 md:w-3.5 text-primary" /> {formatDate(post.createdAt)}
+                  <div className="flex items-center gap-4 mt-2 text-slate-400 font-black text-[9px] md:text-[11px] uppercase tracking-widest">
+                    <div className="flex items-center gap-1.5">
+                      <Tag className={cn("h-3.5 w-3.5", catInfo?.color)} />
+                      <span className={catInfo?.color}>{catInfo?.label}</span>
+                    </div>
+                    <span className="opacity-20">•</span>
+                    <div className="flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-primary" /> 
+                      {formatDate(post.createdAt)}
+                    </div>
                   </div>
                 </div>
+
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="text-white/20 hover:text-white rounded-full h-10 w-10">
+                    <Button variant="ghost" size="icon" className="text-white/20 hover:text-white rounded-full h-11 w-11 transition-all">
                       <MoreHorizontal className="h-6 w-6" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -417,62 +496,64 @@ export default function CommunityFeed() {
                 </DropdownMenu>
               </CardHeader>
 
-              <CardContent className="px-6 md:px-10 py-6 md:py-8">
+              <CardContent className="px-8 md:px-16 py-8 md:py-12 relative z-10">
                 {isQuote ? (
-                  <div className="relative py-8 md:py-12">
-                    <QuoteIcon className="absolute top-0 left-0 h-12 w-12 text-accent/10 -translate-x-4 -translate-y-4" />
-                    <p className="text-2xl md:text-4xl font-black italic text-center text-white leading-tight break-words">
+                  <div className="relative py-10">
+                    <QuoteIcon className="absolute top-0 left-0 h-16 w-16 text-accent/10 -translate-x-6 -translate-y-6" />
+                    <p className="text-2xl md:text-5xl font-black italic text-center text-white leading-[1.1] break-words drop-shadow-2xl">
                       "{post.content}"
                     </p>
-                    <QuoteIcon className="absolute bottom-0 right-0 h-12 w-12 text-accent/10 translate-x-4 translate-y-4 rotate-180" />
+                    <QuoteIcon className="absolute bottom-0 right-0 h-16 w-16 text-accent/10 translate-x-6 translate-y-6 rotate-180" />
                   </div>
-                ) : isDeclaration ? (
-                  <div className="space-y-4 border-l-4 border-red-600 pl-6 md:pl-10 py-4">
-                    <div className="flex items-center gap-2 text-red-500 font-black uppercase text-[10px] tracking-[0.4em]">
-                      <Zap className="h-4 w-4 animate-pulse" /> Established Coordinate
-                    </div>
-                    <p className="text-xl md:text-3xl font-black uppercase italic text-white leading-[1.1] break-words drop-shadow-lg">
-                      {post.content}
-                    </p>
-                  </div>
-                ) : isTeaching ? (
-                  <div className="space-y-6">
-                    <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.3em]">
-                      <BookOpen className="h-4 w-4" /> Doctrinal Briefing
-                    </div>
-                    <p className="text-base md:text-xl text-slate-300 leading-relaxed font-medium italic border-l-4 border-primary/20 pl-6 md:pl-8 break-words">
+                ) : (isNews || isTeaching || isDeclaration) ? (
+                  <div className="space-y-8">
+                    {post.title && (
+                      <div className="space-y-3">
+                         {isDeclaration && (
+                           <div className="flex items-center gap-2 text-red-500 font-black uppercase text-[10px] tracking-[0.5em] mb-4">
+                             <Zap className="h-4 w-4 animate-pulse" /> Established Coordinate
+                           </div>
+                         )}
+                         <h3 className={cn(
+                           "text-2xl md:text-5xl font-black uppercase italic leading-[1] tracking-tighter break-words drop-shadow-xl",
+                           isDeclaration ? "text-red-500" : isTeaching ? "text-emerald-400" : "text-white"
+                         )}>
+                           {post.title}
+                         </h3>
+                         <div className="h-1.5 w-24 bg-primary/40 rounded-full" />
+                      </div>
+                    )}
+                    <p className="text-lg md:text-2xl text-slate-300 leading-relaxed font-medium italic border-l-4 border-primary/20 pl-8 whitespace-pre-wrap break-words">
                       "{post.content}"
                     </p>
                   </div>
                 ) : (
-                  <p className={cn(
-                    "text-base md:text-lg text-slate-300 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-primary/20 pl-6 md:pl-8 break-words",
-                    isIntro && "text-white drop-shadow-sm"
-                  )}>
+                  <p className="text-lg md:text-2xl text-slate-300 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-primary/20 pl-8 break-words">
                     "{post.content}"
                   </p>
                 )}
               </CardContent>
 
-              <CardFooter className="px-6 md:px-10 py-6 md:py-8 border-t border-white/5 flex gap-4 md:gap-6">
+              <CardFooter className="px-8 md:px-12 py-8 border-t border-white/5 flex gap-4 md:gap-8 bg-white/[0.01] relative z-10">
                 <Button 
                   variant="ghost" 
-                  size="sm" 
+                  size="lg" 
                   className={cn(
-                    "rounded-full h-10 md:h-12 px-6 md:px-8 font-black text-[9px] md:text-[11px] uppercase transition-all border border-white/5",
-                    isLiked ? "bg-red-600/10 text-red-500 border-red-500/20" : "bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary"
+                    "rounded-full h-12 md:h-14 px-8 md:px-10 font-black text-[10px] md:text-xs uppercase transition-all border border-white/5 shadow-xl",
+                    isLiked ? "bg-red-600 text-white border-red-600 shadow-red-600/20" : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
                   )}
                   onClick={() => handleLikePost(post)}
                 >
-                  <Heart className={cn("h-3.5 w-3.5 md:h-4 md:w-4 mr-2", isLiked && "fill-current")} /> {post.likes?.length || 0}
+                  <Heart className={cn("h-4 w-4 md:h-5 md:w-5 mr-3", isLiked && "fill-current")} /> 
+                  {isLiked ? 'Verified' : 'Verify Signal'} ({post.likes?.length || 0})
                 </Button>
                 <Button 
                   variant="ghost" 
-                  size="sm" 
-                  className="rounded-full h-10 md:h-12 px-6 md:px-8 font-black text-[9px] md:text-[11px] uppercase bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-white/5"
+                  size="lg" 
+                  className="rounded-full h-12 md:h-14 px-8 md:px-10 font-black text-[10px] md:text-xs uppercase bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white transition-all border border-white/5 shadow-xl"
                   onClick={() => setSelectedPostForComments(post)}
                 >
-                  <MessageCircle className="h-3.5 w-3.5 md:h-4 md:w-4 mr-2" /> Reflect
+                  <MessageCircle className="h-4 w-4 md:h-5 md:w-5 mr-3" /> Reflections
                 </Button>
               </CardFooter>
             </Card>
@@ -480,41 +561,42 @@ export default function CommunityFeed() {
         })}
       </div>
 
-      {/* EDIT DIALOG */}
+      {/* EDIT MODAL */}
       <Dialog open={!!editingPost} onOpenChange={() => setEditingPost(null)}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 max-w-lg">
+        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-white/10 p-12 max-w-2xl shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black uppercase italic">Edit Signal</DialogTitle>
+            <DialogTitle className="text-3xl font-black uppercase italic">Edit Intelligence</DialogTitle>
+            <DialogDescription className="text-slate-500">Modify the active mission coordinates.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-6 pt-4">
+          <div className="space-y-8 pt-6">
             <Textarea 
-              className="bg-white/5 border-white/10 min-h-[150px] rounded-2xl text-white text-sm" 
+              className="bg-white/5 border-white/10 min-h-[200px] rounded-[2rem] text-white text-lg p-8 leading-relaxed italic" 
               value={editContent} 
               onChange={e => setEditContent(e.target.value)} 
             />
-            <Button onClick={handleUpdatePost} disabled={isSubmitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
-              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save Changes"}
+            <Button onClick={handleUpdatePost} disabled={isSubmitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl text-sm transition-all hover:scale-105">
+              {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Save Changes"}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* COMMENT TERMINAL */}
+      {/* COMMENTS MODAL */}
       <Dialog open={!!selectedPostForComments} onOpenChange={(v) => !v && setSelectedPostForComments(null)}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl h-[80vh] flex flex-col overflow-hidden shadow-2xl">
-          <DialogHeader className="shrink-0 mb-6">
-            <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] tracking-widest mb-2">
-              <MessageCircle className="h-4 w-4" /> Post Reflections
+        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl h-[85vh] flex flex-col overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)]">
+          <DialogHeader className="shrink-0 mb-8 text-center">
+            <div className="flex items-center justify-center gap-3 text-primary font-black uppercase text-[11px] tracking-[0.4em] mb-4">
+              <MessageCircle className="h-5 w-5" /> Intelligence Network
             </div>
-            <DialogTitle className="text-2xl font-black uppercase italic leading-none">Community Sync</DialogTitle>
+            <DialogTitle className="text-3xl font-black uppercase italic leading-none tracking-tighter">Community Sync</DialogTitle>
           </DialogHeader>
           
-          <ScrollArea className="flex-1 pr-4 mb-6">
-            <div className="space-y-8">
-              <div className="p-6 rounded-3xl bg-white/5 border border-white/5 italic text-slate-300 text-sm leading-relaxed">
+          <ScrollArea className="flex-1 pr-4 mb-8">
+            <div className="space-y-10">
+              <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/5 italic text-slate-300 text-lg leading-relaxed shadow-inner">
                 "{selectedPostForComments?.content}"
               </div>
-              <div className="h-px bg-white/5 w-full" />
+              <div className="h-px bg-white/10 w-full" />
               <PostComments 
                 postId={selectedPostForComments?.id} 
                 authorId={selectedPostForComments?.userId}
@@ -523,30 +605,31 @@ export default function CommunityFeed() {
             </div>
           </ScrollArea>
           
-          <Button onClick={() => setSelectedPostForComments(null)} className="w-full h-14 bg-white text-black rounded-full font-black uppercase text-[10px] shrink-0">
-            Acknowledge Signals
+          <Button onClick={() => setSelectedPostForComments(null)} className="w-full h-16 bg-white text-black rounded-full font-black uppercase text-xs shrink-0 shadow-2xl hover:scale-[1.02] transition-all">
+            Close Sync Channel
           </Button>
         </DialogContent>
       </Dialog>
 
-      {/* DELETE ALERT */}
+      {/* DELETE DIALOG */}
       <AlertDialog open={!!postToDelete} onOpenChange={() => setPostToDelete(null)}>
-        <AlertDialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-white/10 p-10 md:p-12 shadow-2xl max-w-[90vw]">
+        <AlertDialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-white/10 p-12 shadow-2xl max-w-md">
           <AlertDialogHeader>
-            <div className="h-16 w-16 md:h-20 md:w-20 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
-              <Trash2 className="h-8 w-8 md:h-10 md:w-10 text-red-500" />
+            <div className="h-20 w-20 rounded-[2rem] bg-red-600/10 flex items-center justify-center mx-auto mb-8 border border-red-600/20">
+              <Trash2 className="h-10 w-10 text-red-600" />
             </div>
-            <AlertDialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-none text-center">Terminate Signal?</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-400 text-sm md:text-base font-medium italic pt-4 text-center leading-relaxed">
-              "This action will permanently remove this post from the global feed. This cannot be undone."
+            <AlertDialogTitle className="text-3xl font-black uppercase italic leading-none text-center tracking-tighter">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-500 text-sm md:text-base font-medium italic pt-4 text-center leading-relaxed">
+              "This action will permanently remove this intelligence dispatch from the grid. This cannot be reversed."
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="pt-8 md:pt-10 flex flex-col sm:flex-row gap-4">
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-14 md:h-16 flex-1 px-8 text-slate-400 font-black uppercase text-[10px] md:text-[11px] tracking-widest">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-14 md:h-16 flex-1 px-10 font-black uppercase text-[10px] md:text-[11px] tracking-widest shadow-xl shadow-red-600/20">Terminate</AlertDialogAction>
+          <AlertDialogFooter className="pt-10 flex flex-col sm:flex-row gap-4">
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-16 flex-1 px-8 text-slate-400 font-black uppercase text-[11px] tracking-widest">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-16 flex-1 px-10 font-black uppercase text-[11px] tracking-widest shadow-xl shadow-red-600/20">Terminate</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
   );
 }
+
