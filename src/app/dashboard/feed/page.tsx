@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -330,7 +329,7 @@ export default function CommunityFeed() {
             Community Updates
           </div>
         </div>
-        <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-4xl" : "text-6xl")}>
+        <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-3xl" : "text-4xl")}>
           Community Feed
         </h2>
         <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">The latest updates, teachings, and announcements from across the church network.</p>
@@ -405,7 +404,7 @@ export default function CommunityFeed() {
                     placeholder={postType === 'QUOTE' ? "Share a wisdom quote..." : "What's on your mind?"} 
                     className={cn(
                       "resize-none min-h-[160px] bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-primary/20 text-white rounded-2xl p-8 placeholder:text-slate-600 transition-all",
-                      postType === 'QUOTE' ? "text-2xl font-black italic text-center" : "text-lg font-medium leading-relaxed"
+                      postType === 'QUOTE' ? "text-lg md:text-xl font-black italic text-center" : "text-sm md:text-base font-medium leading-relaxed"
                     )}
                     value={newPostContent}
                     onChange={(e) => setNewPostContent(e.target.value)}
@@ -460,7 +459,7 @@ export default function CommunityFeed() {
                 <div className="flex flex-col min-w-0 flex-1">
                   <div className="flex flex-col min-w-0">
                     <div className="flex items-center gap-3 flex-wrap min-w-0 mb-1.5">
-                      <span className="font-black text-xl md:text-2xl uppercase italic text-white tracking-tighter leading-none break-words">
+                      <span className="font-black text-base md:text-lg uppercase italic text-white tracking-tighter leading-none break-words">
                         {post.author}
                       </span>
                       <div className="flex items-center gap-2">
@@ -475,7 +474,7 @@ export default function CommunityFeed() {
                         {isQuote && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><Sparkles className="h-3 w-3" /> WISDOM</Badge>}
                       </div>
                     </div>
-                    <div className="flex items-center gap-4 text-slate-400 font-black text-[9px] md:text-[11px] uppercase tracking-widest">
+                    <div className="flex items-center gap-4 text-slate-400 font-black text-[9px] md:text-[10px] uppercase tracking-widest">
                       <div className="flex items-center gap-1.5">
                         <Tag className={cn("h-3.5 w-3.5", catInfo?.color)} />
                         <span className={catInfo?.color}>{catInfo?.label}</span>
@@ -514,30 +513,30 @@ export default function CommunityFeed() {
                 {isQuote ? (
                   <div className="relative py-6">
                     <QuoteIcon className="absolute top-0 left-0 h-16 w-16 text-accent/10 -translate-x-6 -translate-y-6" />
-                    <p className="text-2xl md:text-5xl font-black italic text-center text-white leading-[1.1] break-words drop-shadow-2xl px-4">
+                    <p className="text-lg md:text-xl font-black italic text-center text-white leading-relaxed break-words drop-shadow-2xl px-4">
                       "{post.content}"
                     </p>
                     <QuoteIcon className="absolute bottom-0 right-0 h-16 w-16 text-accent/10 translate-x-6 translate-y-6 rotate-180" />
                   </div>
                 ) : (isNews || isTeaching || isDeclaration) ? (
-                  <div className="space-y-8">
+                  <div className="space-y-6">
                     {post.title && (
                       <div className="space-y-3">
                          <h3 className={cn(
-                           "text-2xl md:text-5xl font-black uppercase italic leading-[1] tracking-tighter break-words drop-shadow-xl",
+                           "text-xl md:text-2xl font-black uppercase italic leading-tight tracking-tighter break-words drop-shadow-xl",
                            isDeclaration ? "text-accent" : "text-white"
                          )}>
                            {post.title}
                          </h3>
-                         <div className="h-1.5 w-24 bg-accent/40 rounded-full" />
+                         <div className="h-1 w-16 bg-accent/40 rounded-full" />
                       </div>
                     )}
-                    <p className="text-lg md:text-2xl text-slate-300 leading-relaxed font-medium italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap break-words">
+                    <p className="text-sm md:text-base text-slate-300 leading-relaxed font-medium italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap break-words">
                       "{post.content}"
                     </p>
                   </div>
                 ) : (
-                  <p className="text-lg md:text-2xl text-slate-300 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-white/10 pl-8 break-words">
+                  <p className="text-sm md:text-base text-slate-300 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-white/10 pl-8 break-words">
                     "{post.content}"
                   </p>
                 )}
@@ -547,7 +546,7 @@ export default function CommunityFeed() {
                 <Button 
                   variant="ghost" 
                   className={cn(
-                    "flex-1 rounded-full h-11 md:h-14 px-6 md:px-10 font-black text-[10px] md:text-xs uppercase transition-all border border-white/5 shadow-xl",
+                    "flex-1 rounded-full h-11 md:h-12 px-6 md:px-10 font-black text-[10px] uppercase transition-all border border-white/5 shadow-xl",
                     isLiked ? "bg-accent text-primary border-accent shadow-accent/20" : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
                   )}
                   onClick={() => handleLikePost(post)}
@@ -557,7 +556,7 @@ export default function CommunityFeed() {
                 </Button>
                 <Button 
                   variant="ghost" 
-                  className="flex-1 rounded-full h-11 md:h-14 px-6 md:px-10 font-black text-[10px] md:text-xs uppercase bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white transition-all border border-white/5 shadow-xl"
+                  className="flex-1 rounded-full h-11 md:h-12 px-6 md:px-10 font-black text-[10px] uppercase bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white transition-all border border-white/5 shadow-xl"
                   onClick={() => setSelectedPostForComments(post)}
                 >
                   <MessageCircle className="h-4 w-4 md:h-5 md:w-5 mr-3" /> 
@@ -573,16 +572,16 @@ export default function CommunityFeed() {
       <Dialog open={!!editingPost} onOpenChange={() => setEditingPost(null)}>
         <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-white/10 p-12 max-w-2xl shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-3xl font-black uppercase italic">Edit Post</DialogTitle>
+            <DialogTitle className="text-2xl font-black uppercase italic">Edit Post</DialogTitle>
             <DialogDescription className="text-slate-500">Update the content of your shared update.</DialogDescription>
           </DialogHeader>
           <div className="space-y-8 pt-6">
             <Textarea 
-              className="bg-white/5 border-white/10 min-h-[200px] rounded-[2rem] text-white text-lg p-8 leading-relaxed italic" 
+              className="bg-white/5 border-white/10 min-h-[200px] rounded-[2rem] text-white text-base p-8 leading-relaxed italic" 
               value={editContent} 
               onChange={e => setEditContent(e.target.value)} 
             />
-            <Button onClick={handleUpdatePost} disabled={isSubmitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl text-sm transition-all hover:scale-105">
+            <Button onClick={handleUpdatePost} disabled={isSubmitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl text-xs transition-all hover:scale-105">
               {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Save Changes"}
             </Button>
           </div>
@@ -593,15 +592,15 @@ export default function CommunityFeed() {
       <Dialog open={!!selectedPostForComments} onOpenChange={(v) => !v && setSelectedPostForComments(null)}>
         <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl h-[85vh] flex flex-col overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)]">
           <DialogHeader className="shrink-0 mb-8 text-center">
-            <div className="flex items-center justify-center gap-3 text-primary font-black uppercase text-[11px] tracking-[0.4em] mb-4">
+            <div className="flex items-center justify-center gap-3 text-primary font-black uppercase text-[10px] tracking-[0.4em] mb-4">
               <MessageCircle className="h-5 w-5" /> Comments
             </div>
-            <DialogTitle className="text-3xl font-black uppercase italic leading-none tracking-tighter">Post Discussion</DialogTitle>
+            <DialogTitle className="text-2xl font-black uppercase italic leading-none tracking-tighter">Post Discussion</DialogTitle>
           </DialogHeader>
           
           <ScrollArea className="flex-1 pr-4 mb-8">
             <div className="space-y-10">
-              <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/5 italic text-slate-300 text-lg leading-relaxed shadow-inner">
+              <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/5 italic text-slate-300 text-base leading-relaxed shadow-inner">
                 "{selectedPostForComments?.content}"
               </div>
               <div className="h-px bg-white/10 w-full" />
@@ -626,14 +625,14 @@ export default function CommunityFeed() {
             <div className="h-20 w-20 rounded-[2rem] bg-red-600/10 flex items-center justify-center mx-auto mb-8 border border-red-600/20">
               <Trash2 className="h-10 w-10 text-red-600" />
             </div>
-            <AlertDialogTitle className="text-3xl font-black uppercase italic leading-none text-center tracking-tighter">Delete Post?</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-500 text-sm md:text-base font-medium italic pt-4 text-center leading-relaxed">
+            <AlertDialogTitle className="text-2xl font-black uppercase italic leading-none text-center tracking-tighter">Delete Post?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-500 text-sm font-medium italic pt-4 text-center leading-relaxed">
               "This action will permanently remove this update from the feed. This cannot be reversed."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-10 flex flex-col sm:flex-row gap-4">
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-16 flex-1 px-8 text-slate-400 font-black uppercase text-[11px] tracking-widest">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-16 flex-1 px-10 font-black uppercase text-[11px] tracking-widest shadow-xl shadow-red-600/20">Delete</AlertDialogAction>
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-16 flex-1 px-8 text-slate-400 font-black uppercase text-[10px] tracking-widest">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-16 flex-1 px-10 font-black uppercase text-[10px] tracking-widest shadow-xl shadow-red-600/20">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

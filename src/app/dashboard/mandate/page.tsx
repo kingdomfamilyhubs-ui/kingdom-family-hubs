@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -79,8 +78,8 @@ export default function ChurchMandatePage() {
         </div>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2 min-w-0">
-            <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900 break-words">
-              Our Vision
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 break-words">
+              Vision
             </h2>
             <div className="flex items-center gap-3 flex-wrap">
               <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full">
@@ -101,11 +100,11 @@ export default function ChurchMandatePage() {
           <div className="relative z-10 space-y-8">
             <div className="space-y-4">
               <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">Global Vision</Badge>
-              <h3 className="text-3xl md:text-6xl font-black uppercase italic leading-[0.85] tracking-tighter break-words">
+              <h3 className="text-2xl md:text-5xl font-black uppercase italic leading-[0.85] tracking-tighter break-words">
                 Transforming <br /> <span className="text-accent">non extinct</span> <br /> into existence
               </h3>
             </div>
-            <p className="text-white/70 text-lg md:text-xl font-medium leading-relaxed italic max-w-2xl break-words">
+            <p className="text-white/70 text-sm md:text-lg font-medium leading-relaxed italic max-w-2xl break-words">
               "We are called to manifest the realities of the Kingdom in areas where hope has grown faint, restoring life and purpose to every community."
             </p>
           </div>
@@ -117,7 +116,7 @@ export default function ChurchMandatePage() {
         <div className="flex items-center justify-between px-2">
           <div className="flex items-center gap-3">
             <Crown className="h-6 w-6 text-primary" />
-            <h3 className="text-2xl font-black uppercase italic text-slate-900">Leadership Command</h3>
+            <h3 className="text-xl font-black uppercase italic text-slate-900">Leadership</h3>
           </div>
           <Badge className="bg-accent/10 text-accent border-none font-black text-[9px] uppercase px-4 py-1">Authorized Dossiers</Badge>
         </div>
@@ -130,14 +129,14 @@ export default function ChurchMandatePage() {
               </div>
               <CardContent className="p-8 md:p-12 space-y-8 relative z-10">
                 <div className="flex flex-col sm:flex-row items-center gap-8 text-center sm:text-left">
-                  <Avatar className="h-24 w-24 md:h-32 md:w-32 rounded-[2rem] border-4 border-accent/20 shadow-2xl ring-4 ring-white/5 shrink-0">
+                  <Avatar className="h-24 w-24 md:h-28 md:w-28 rounded-[2rem] border-4 border-accent/20 shadow-2xl ring-4 ring-white/5 shrink-0">
                     <AvatarImage src={founder.photo} className="object-cover" />
                     <AvatarFallback className="bg-primary text-white text-2xl font-black">{founder.name[0]}</AvatarFallback>
                   </Avatar>
                   <div className="space-y-3 min-w-0 flex-1">
                     <div className="space-y-1">
                       <span className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">{idx === 0 ? 'Founder' : 'Co-Founder'}</span>
-                      <h4 className="text-2xl md:text-3xl font-black uppercase italic leading-none truncate">{founder.name}</h4>
+                      <h4 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate">{founder.name}</h4>
                       <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{founder.role}</p>
                     </div>
                     <div className="flex items-center justify-center sm:justify-start gap-2 text-emerald-500 bg-emerald-500/10 px-4 py-1.5 rounded-full border border-emerald-500/20 w-fit mx-auto sm:mx-0">
@@ -149,7 +148,7 @@ export default function ChurchMandatePage() {
                 
                 <div className="space-y-6 relative">
                   <div className="absolute -left-6 top-0 opacity-10"><Quote className="h-10 w-10 text-accent rotate-180" /></div>
-                  <p className="text-base md:text-lg font-medium text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-8">
+                  <p className="text-sm md:text-base font-medium text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-8">
                     "{founder.bio}"
                   </p>
                   <div className="flex items-center gap-4 pt-4 border-t border-white/5">
@@ -176,16 +175,16 @@ export default function ChurchMandatePage() {
                   <div className="h-16 w-16 rounded-2xl bg-slate-50 flex items-center justify-center text-primary border border-slate-100 group-hover:scale-110 transition-transform">
                     <Users className="h-8 w-8" />
                   </div>
-                  <h4 className="text-3xl md:text-4xl font-black uppercase italic text-slate-900 leading-none">The Leadership Collective</h4>
-                  <p className="text-slate-500 text-lg md:text-xl font-medium leading-relaxed italic border-l-4 border-primary/20 pl-8">
+                  <h4 className="text-2xl md:text-3xl font-black uppercase italic text-slate-900 leading-none">The Leadership Collective</h4>
+                  <p className="text-slate-500 text-base md:text-lg font-medium leading-relaxed italic border-l-4 border-primary/20 pl-8">
                     "Raising a force that will lead and influence the earth with Kingdom principles, lifestyle, and culture requires a unified, high-accountability leadership structure. Our Senior Leadership Team maintains the integrity of the grid across all sectors."
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-4">
                   {[
-                    { label: "Apostolic Accountability", icon: ShieldCheck },
-                    { label: "Transparent Governance", icon: Globe },
-                    { label: "Operational Excellence", icon: Sparkles }
+                    { label: "Accountability", icon: ShieldCheck },
+                    { label: "Governance", icon: Globe },
+                    { label: "Excellence", icon: Sparkles }
                   ].map((val) => (
                     <div key={val.label} className="flex items-center gap-3 px-6 py-3 rounded-2xl bg-slate-50 border border-slate-100 shadow-sm">
                       <val.icon className="h-4 w-4 text-primary" />
@@ -197,7 +196,7 @@ export default function ChurchMandatePage() {
               <div className="lg:col-span-4 flex flex-col justify-end">
                 <Button 
                   onClick={() => router.push('/dashboard/leadership')}
-                  className="w-full h-20 bg-[#0b0e14] text-white hover:bg-black rounded-3xl font-black uppercase italic text-sm shadow-2xl transition-all hover:scale-105 active:scale-95"
+                  className="w-full h-16 bg-[#0b0e14] text-white hover:bg-black rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105"
                 >
                   Enter Leadership Hub <ChevronRight className="ml-3 h-5 w-5 text-primary" />
                 </Button>
@@ -211,15 +210,15 @@ export default function ChurchMandatePage() {
       <section className="px-2 space-y-8">
         <div className="flex items-center gap-3 px-2">
           <Calendar className="h-6 w-6 text-primary" />
-          <h3 className="text-2xl font-black uppercase italic text-slate-900">Program Schedule</h3>
+          <h3 className="text-xl font-black uppercase italic text-slate-900">Programs</h3>
         </div>
 
         <Tabs defaultValue="daily" className="w-full">
-          <TabsList className="bg-slate-100 p-1.5 rounded-[2rem] h-16 w-full md:w-fit flex mb-8">
-            <TabsTrigger value="daily" className="flex-1 md:w-48 rounded-[1.5rem] font-black uppercase italic text-xs data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
+          <TabsList className="bg-slate-100 p-1.5 rounded-[2rem] h-14 w-full md:w-fit flex mb-8">
+            <TabsTrigger value="daily" className="flex-1 md:w-48 rounded-[1.5rem] font-black uppercase italic text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
               Daily Prayer
             </TabsTrigger>
-            <TabsTrigger value="weekly" className="flex-1 md:w-48 rounded-[1.5rem] font-black uppercase italic text-xs data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
+            <TabsTrigger value="weekly" className="flex-1 md:w-48 rounded-[1.5rem] font-black uppercase italic text-[10px] data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">
               Weekly Services
             </TabsTrigger>
           </TabsList>
@@ -236,7 +235,7 @@ export default function ChurchMandatePage() {
                   </div>
                   <div className="space-y-2">
                     <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 group-hover:text-primary transition-colors">{prog.time}</span>
-                    <h4 className="text-xl font-black uppercase italic leading-none group-hover:text-white truncate">{prog.title}</h4>
+                    <h4 className="text-lg font-black uppercase italic leading-none group-hover:text-white truncate">{prog.title}</h4>
                     <p className="text-xs text-slate-500 font-medium italic leading-relaxed group-hover:text-slate-400 break-words">"{prog.description}"</p>
                   </div>
                 </Card>
@@ -254,7 +253,7 @@ export default function ChurchMandatePage() {
                   <div className="relative z-10 space-y-6">
                     <div className="space-y-1">
                       <span className="text-[10px] font-black uppercase text-primary tracking-widest">{prog.day}</span>
-                      <h4 className="text-lg font-black uppercase italic leading-none truncate">{prog.title}</h4>
+                      <h4 className="text-sm font-black uppercase italic leading-none truncate">{prog.title}</h4>
                     </div>
                     <div className="pt-4 border-t border-white/5 flex items-center justify-between">
                       <span className="text-[8px] font-black uppercase text-slate-500">Focus</span>
@@ -276,29 +275,29 @@ export default function ChurchMandatePage() {
             <Target className="h-32 w-32" />
           </div>
           <div className="space-y-2 relative z-10">
-            <h4 className="text-2xl font-black uppercase italic text-primary leading-none break-words">Our Mission</h4>
+            <h4 className="text-xl font-black uppercase italic text-primary leading-none break-words">Our Mission</h4>
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Save • Equip • Deploy</p>
           </div>
           
           <div className="space-y-6 relative z-10">
             <div className="flex gap-6 items-start">
-              <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">01</div>
+              <div className="h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">01</div>
               <div className="space-y-1 min-w-0 flex-1">
-                <span className="text-base font-black uppercase italic break-words">Save</span>
+                <span className="text-sm font-black uppercase italic break-words">Save</span>
                 <p className="text-xs text-slate-400 font-medium break-words">Helping people find hope and purpose through faith in Christ Jesus.</p>
               </div>
             </div>
             <div className="flex gap-6 items-start">
-              <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">02</div>
+              <div className="h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">02</div>
               <div className="space-y-1 min-w-0 flex-1">
-                <span className="text-base font-black uppercase italic break-words">Equip</span>
+                <span className="text-sm font-black uppercase italic break-words">Equip</span>
                 <p className="text-xs text-slate-400 font-medium break-words">Training and empowering members through Bible Institute courses.</p>
               </div>
             </div>
             <div className="flex gap-6 items-start">
-              <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">03</div>
+              <div className="h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 font-black text-primary">03</div>
               <div className="space-y-1 min-w-0 flex-1">
-                <span className="text-base font-black uppercase italic break-words">Deploy</span>
+                <span className="text-sm font-black uppercase italic break-words">Deploy</span>
                 <p className="text-xs text-slate-400 font-medium break-words">Supporting members as they fulfill their divine assignment on earth.</p>
               </div>
             </div>
@@ -312,8 +311,8 @@ export default function ChurchMandatePage() {
               <Users className="h-8 w-8" />
             </div>
             <div className="space-y-4">
-              <h4 className="text-3xl font-black uppercase italic text-slate-900 leading-none break-words">Our Purpose</h4>
-              <p className="text-slate-500 text-lg font-medium leading-relaxed italic border-l-4 border-primary pl-6 break-words">
+              <h4 className="text-2xl md:text-3xl font-black uppercase italic text-slate-900 leading-none break-words">Our Purpose</h4>
+              <p className="text-slate-500 text-sm md:text-base font-medium leading-relaxed italic border-l-4 border-primary pl-6 break-words">
                 "To help believers or Christians to discover who and what they are in Christ Jesus, and to help people to discover their God-given purpose and assignment here on earth."
               </p>
             </div>
@@ -340,14 +339,14 @@ export default function ChurchMandatePage() {
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <Globe className="h-6 w-6 text-primary animate-pulse" />
-                <Badge className="bg-primary/20 text-primary border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">The Assignment</Badge>
+                <Badge className="bg-primary/20 text-primary border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest">The Assignment</Badge>
               </div>
-              <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9] tracking-tighter break-words">
+              <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-[0.9] tracking-tighter break-words">
                 Transform generations <br /> into <span className="text-primary">leaders</span>
               </h3>
             </div>
 
-            <p className="text-slate-400 text-lg md:text-xl font-medium leading-relaxed italic break-words">
+            <p className="text-slate-400 text-sm md:text-lg font-medium leading-relaxed italic break-words">
               "Our objective is to raise a force that will lead and influence the earth with Kingdom principles, lifestyle, and culture."
             </p>
 

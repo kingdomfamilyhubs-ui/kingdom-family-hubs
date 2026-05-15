@@ -40,12 +40,12 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body antialiased text-[13px] leading-snug;
+    @apply bg-background text-foreground font-body antialiased text-[14px] leading-relaxed;
   }
-  h1 { @apply font-headline font-black tracking-tighter uppercase italic text-4xl md:text-5xl leading-[0.9]; }
-  h2 { @apply font-headline font-black tracking-tighter uppercase italic text-2xl md:text-4xl leading-[0.9]; }
-  h3 { @apply font-headline font-black tracking-tighter uppercase italic text-xl md:text-2xl leading-[0.95]; }
-  h4 { @apply font-headline font-black tracking-tighter uppercase italic text-lg md:text-xl leading-[0.95]; }
+  h1 { @apply font-headline font-black tracking-tighter uppercase italic text-2xl md:text-3xl leading-tight; }
+  h2 { @apply font-headline font-black tracking-tighter uppercase italic text-xl md:text-2xl leading-tight; }
+  h3 { @apply font-headline font-black tracking-tighter uppercase italic text-lg md:text-xl leading-tight; }
+  h4 { @apply font-headline font-black tracking-tighter uppercase italic text-base md:text-lg leading-tight; }
 }
 
 .bg-gold-gradient {

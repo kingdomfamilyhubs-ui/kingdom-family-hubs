@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -60,7 +59,7 @@ export default function LandingPage() {
       </nav>
 
       <main className="flex-1 pt-16 md:pt-20">
-        <section className="relative min-h-[90vh] flex flex-col items-center justify-center px-6 text-center overflow-hidden bg-[#020617]">
+        <section className="relative min-h-[85vh] flex flex-col items-center justify-center px-6 text-center overflow-hidden bg-[#020617]">
           <div className="absolute inset-0 opacity-10 pointer-events-none">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,hsl(var(--accent))_0%,transparent_50%)] opacity-20" />
             <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -81,14 +80,14 @@ export default function LandingPage() {
                 </Badge>
               </div>
 
-              <div className="space-y-2">
-                <h1 className="text-4xl sm:text-6xl md:text-8xl font-headline font-black uppercase tracking-tighter text-white leading-[0.9]">
+              <div className="space-y-4">
+                <h1 className="text-3xl sm:text-5xl md:text-6xl font-headline font-black uppercase tracking-tighter text-white leading-tight">
                   Transforming
                 </h1>
-                <h1 className="text-4xl sm:text-6xl md:text-8xl font-headline font-black italic uppercase tracking-tighter text-accent leading-[0.9]">
+                <h1 className="text-3xl sm:text-5xl md:text-6xl font-headline font-black italic uppercase tracking-tighter text-accent leading-tight">
                   Non Extinct
                 </h1>
-                <h1 className="text-4xl sm:text-6xl md:text-8xl font-headline font-black uppercase tracking-tighter text-slate-600 leading-[0.9]">
+                <h1 className="text-3xl sm:text-5xl md:text-6xl font-headline font-black uppercase tracking-tighter text-slate-600 leading-tight">
                   Into Existence
                 </h1>
               </div>
@@ -114,14 +113,14 @@ export default function LandingPage() {
             <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 space-y-6 shadow-xl relative overflow-hidden border-t-4 border-accent h-full flex flex-col">
               <div className="absolute top-0 right-0 p-6 opacity-5"><Globe className="h-24 w-24" /></div>
               <Badge className="bg-accent/10 text-accent border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full w-fit">Our Vision</Badge>
-              <h3 className="text-2xl font-black uppercase italic leading-none tracking-tight">Transforming <br /> Non Extinct <br /> Into Existence</h3>
+              <h3 className="text-xl md:text-2xl font-black uppercase italic leading-none tracking-tight">Transforming <br /> Non Extinct <br /> Into Existence</h3>
               <p className="text-slate-400 text-sm font-medium italic leading-relaxed flex-1">"Manifesting the realities of God's Kingdom in every territory, restoring life and purpose where hope has grown faint."</p>
             </Card>
 
             <Card className="rounded-[3rem] border-none bg-primary text-white p-10 space-y-6 shadow-xl relative overflow-hidden border-t-4 border-accent h-full flex flex-col">
               <div className="absolute top-0 right-0 p-6 opacity-10"><Sparkles className="h-24 w-24 text-accent" /></div>
               <Badge className="bg-white/10 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full w-fit">Our Purpose</Badge>
-              <h3 className="text-2xl font-black uppercase italic leading-none tracking-tight">Identity & <br /> Purpose</h3>
+              <h3 className="text-xl md:text-2xl font-black uppercase italic leading-none tracking-tight">Identity & <br /> Purpose</h3>
               <p className="text-white/60 text-sm font-medium italic leading-relaxed flex-1">"To help believers discover who and what they are in Christ Jesus, and to help people find their God-given purpose and assignment on earth."</p>
             </Card>
 
@@ -129,7 +128,7 @@ export default function LandingPage() {
               <div className="absolute top-0 right-0 p-6 opacity-5"><Target className="h-24 w-24" /></div>
               <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full w-fit">The Goal</Badge>
               <div className="space-y-4 flex-1 flex flex-col">
-                <h3 className="text-2xl font-black uppercase italic leading-none tracking-tight">Raising Leaders</h3>
+                <h3 className="text-xl md:text-2xl font-black uppercase italic leading-none tracking-tight">Raising Leaders</h3>
                 <p className="text-slate-500 text-sm font-medium italic leading-relaxed mb-6">"Raising a force that will lead and influence the earth with Kingdom principles, lifestyle, and culture."</p>
                 <div className="grid grid-cols-2 gap-4 mt-auto">
                   {["Connect", "Identify", "Equip", "Deploy"].map((step, i) => (
@@ -147,7 +146,7 @@ export default function LandingPage() {
             <div className="space-y-10">
               <div className="space-y-6">
                 <Badge className="bg-primary/5 text-primary border-none px-6 py-2 font-black text-[10px] uppercase tracking-widest rounded-full">Our Mission</Badge>
-                <h2 className="text-4xl md:text-7xl font-black uppercase italic leading-none tracking-tighter">Community <br /> <span className="text-primary">Engagement</span></h2>
+                <h2 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter">Community <br /> <span className="text-primary">Engagement</span></h2>
               </div>
               
               <div className="space-y-8">
@@ -161,7 +160,7 @@ export default function LandingPage() {
                       0{idx + 1}
                     </div>
                     <div className="space-y-2">
-                      <h4 className="text-2xl font-black uppercase italic text-slate-900 leading-none">{item.title}</h4>
+                      <h4 className="text-xl md:text-2xl font-black uppercase italic text-slate-900 leading-none">{item.title}</h4>
                       <p className="text-sm text-slate-500 font-medium italic leading-relaxed">"{item.desc}"</p>
                     </div>
                   </div>
@@ -179,7 +178,7 @@ export default function LandingPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent" />
               <div className="absolute bottom-10 left-10 right-10 space-y-4">
                 <Badge className="bg-accent text-white border-none px-4 py-1.5 font-black text-[10px] uppercase tracking-widest">Global Reach</Badge>
-                <h4 className="text-3xl font-black text-white uppercase italic leading-none">Establishing Territories</h4>
+                <h4 className="text-2xl md:text-3xl font-black text-white uppercase italic leading-none">Establishing Territories</h4>
                 <p className="text-white/60 text-sm italic leading-relaxed">Raising a dedicated team to lead and influence the earth with Kingdom principles and culture.</p>
               </div>
             </div>
@@ -196,10 +195,10 @@ export default function LandingPage() {
                   <ShieldCheck className="h-5 w-5" />
                   Expansion
                 </div>
-                <h2 className="text-4xl md:text-8xl font-black uppercase italic text-white tracking-tighter leading-none">
+                <h2 className="text-3xl md:text-6xl font-black uppercase italic text-white tracking-tighter leading-none">
                   Join a <br /> Local Hub
                 </h2>
-                <p className="text-white/60 text-base md:text-xl font-medium max-w-xl mx-auto italic leading-relaxed">
+                <p className="text-white/60 text-sm md:text-lg max-w-xl mx-auto italic leading-relaxed">
                   "Connect with the network leading and influencing the earth with Kingdom principles and culture."
                 </p>
               </div>
