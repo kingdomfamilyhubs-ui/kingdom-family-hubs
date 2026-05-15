@@ -91,7 +91,7 @@ import { cn } from "@/lib/utils";
 const CATEGORIES = [
   { id: "GLOBAL", label: "GLOBAL HUB", color: "text-accent" },
   { id: "LOCAL", label: "LOCAL HUB", color: "text-slate-400" },
-  { id: "ADMIN", label: "ADMINISTRATION", color: "text-primary" },
+  { id: "ADMIN", label: "ADMIN HQ", color: "text-accent" },
   { id: "PROPHETIC", label: "PROPHETIC UPDATE", color: "text-accent" }
 ];
 
@@ -171,7 +171,7 @@ function PostComments({ postId, authorId, postContent }: { postId?: string, auth
           ) : comments.map((c) => (
             <div key={c.id} className="bg-slate-900/50 p-4 rounded-xl border border-white/5">
               <div className="flex justify-between items-center mb-1">
-                <span className="text-[9px] font-black uppercase text-primary">{c.userName}</span>
+                <span className="text-[9px] font-black uppercase text-accent">{c.userName}</span>
                 <span className="text-[8px] text-slate-500">{formatMsgTime(c.createdAt)}</span>
               </div>
               <p className="text-xs text-slate-300 font-medium italic leading-relaxed">"{c.text}"</p>
@@ -239,7 +239,7 @@ export default function CommunityFeed() {
     const postData = {
       userId: user.uid,
       author: profile?.fullName || user?.displayName || "Member",
-      role: profile?.roleId === "High Command" ? "Admin" : (profile?.roleId || "Member"),
+      role: (profile?.roleId === "High Command" || profile?.roleId === "Admin") ? "Admin" : (profile?.roleId || "Member"),
       avatar: profile?.photoURL || user?.photoURL || "",
       title: newPostTitle,
       content: newPostContent,
@@ -332,13 +332,13 @@ export default function CommunityFeed() {
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-2xl" : "text-4xl")}>
           Community Feed
         </h2>
-        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">The latest updates, teachings, and Realms Global News from across the church network.</p>
+        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">The latest Realms Global News, teachings, and community updates from across the church network.</p>
       </header>
 
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 border border-white/5 animate-in fade-in slide-in-from-top-4 duration-700">
         <CardContent className="p-8 md:p-10">
           <div className="flex flex-col md:flex-row gap-8">
-            <Avatar className="h-16 w-16 shrink-0 ring-2 ring-primary/20 shadow-2xl">
+            <Avatar className="h-14 w-14 shrink-0 ring-2 ring-primary/20 shadow-2xl">
               <AvatarImage src={currentPhoto} className="object-cover" />
               <AvatarFallback className="bg-primary text-white font-black">{currentDisplayName[0]}</AvatarFallback>
             </Avatar>
@@ -443,9 +443,9 @@ export default function CommunityFeed() {
               post.isPriority ? "ring-2 ring-accent/40" : "",
               isIntro ? "border-primary/40 bg-gradient-to-br from-[#0b0e14] via-[#0f172a] to-[#0b0e14]" : ""
             )}>
-              <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center gap-6 p-8 pb-2 relative z-10">
+              <CardHeader className="flex flex-row items-center gap-4 p-6 md:p-8 pb-4 relative z-10">
                 <div className="relative shrink-0">
-                  <Avatar className="h-14 w-14 ring-4 ring-white/5 shadow-2xl">
+                  <Avatar className="h-12 w-12 md:h-14 md:w-14 ring-4 ring-white/5 shadow-2xl">
                     <AvatarImage src={post.avatar} className="object-cover" />
                     <AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback>
                   </Avatar>
@@ -456,26 +456,23 @@ export default function CommunityFeed() {
                   )}
                 </div>
                 
-                <div className="flex flex-col min-w-0 flex-1 w-full">
-                  <div className="flex items-center justify-between w-full">
-                    <div className="flex flex-col min-w-0">
-                      <div className="flex items-center gap-3 flex-wrap min-w-0 mb-1.5">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-4 w-full">
+                    <div className="flex flex-col min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap mb-1">
                         <span className="font-black text-base uppercase italic text-white tracking-tighter leading-none break-words">
                           {post.author}
                         </span>
-                        <div className="flex items-center gap-2">
-                          <Badge className={cn("text-[8px] font-black uppercase border-none px-2 py-0.5 shrink-0 rounded-full", post.isPriority ? "bg-accent text-primary" : "bg-primary text-white")}>
-                            {post.role === "High Command" ? "Admin" : post.role}
-                          </Badge>
-                          
-                          {isIntro && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[8px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><UserPlus className="h-2.5 w-2.5" /> NEW MEMBER</Badge>}
-                          {isNews && <Badge className="bg-slate-700 text-white border-none px-3 py-1 font-black text-[8px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Megaphone className="h-2.5 w-2.5" /> REALMS GLOBAL NEWS</Badge>}
-                          {isDeclaration && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[8px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><Flame className="h-2.5 w-2.5" /> DECREE</Badge>}
-                          {isTeaching && <Badge className="bg-primary text-white border border-white/10 px-3 py-1 font-black text-[8px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><BookOpen className="h-2.5 w-2.5 text-accent" /> TEACHING</Badge>}
-                          {isQuote && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[8px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><Sparkles className="h-2.5 w-2.5" /> WISDOM</Badge>}
-                        </div>
+                        <Badge className={cn("text-[7px] font-black uppercase border-none px-2 py-0.5 shrink-0 rounded-full", post.isPriority ? "bg-accent text-primary" : "bg-primary text-white")}>
+                          {(post.role === "High Command" || post.role === "Admin") ? "Admin" : post.role}
+                        </Badge>
+                        {isIntro && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><UserPlus className="h-2 w-2" /> NEW</Badge>}
+                        {isNews && <Badge className="bg-slate-700 text-white border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Megaphone className="h-2 w-2" /> NEWS</Badge>}
+                        {isDeclaration && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Flame className="h-2 w-2" /> DECREE</Badge>}
+                        {isQuote && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Sparkles className="h-2 w-2" /> WISDOM</Badge>}
                       </div>
-                      <div className="flex items-center gap-4 text-slate-400 font-black text-[9px] uppercase tracking-widest">
+                      
+                      <div className="flex items-center gap-3 text-slate-400 font-black text-[9px] uppercase tracking-widest flex-wrap">
                         <div className="flex items-center gap-1.5">
                           <Tag className={cn("h-3 w-3", catInfo?.color)} />
                           <span className={catInfo?.color}>{catInfo?.label}</span>
@@ -570,7 +567,6 @@ export default function CommunityFeed() {
         })}
       </div>
 
-      {/* EDIT MODAL */}
       <Dialog open={!!editingPost} onOpenChange={() => setEditingPost(null)}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-12 max-w-2xl shadow-2xl">
           <DialogHeader>
@@ -590,7 +586,6 @@ export default function CommunityFeed() {
         </DialogContent>
       </Dialog>
 
-      {/* COMMENTS MODAL */}
       <Dialog open={!!selectedPostForComments} onOpenChange={(v) => !v && setSelectedPostForComments(null)}>
         <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl h-[85vh] flex flex-col overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)]">
           <DialogHeader className="shrink-0 mb-8 text-center">
@@ -620,7 +615,6 @@ export default function CommunityFeed() {
         </DialogContent>
       </Dialog>
 
-      {/* DELETE DIALOG */}
       <AlertDialog open={!!postToDelete} onOpenChange={() => setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-white/10 p-12 shadow-2xl max-w-md">
           <AlertDialogHeader>
