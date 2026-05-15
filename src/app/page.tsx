@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -59,7 +60,7 @@ export default function LandingPage() {
       </nav>
 
       <main className="flex-1 pt-16 md:pt-20">
-        <section className="relative min-h-[85vh] flex flex-col items-center justify-center px-6 text-center overflow-hidden bg-[#020617]">
+        <section className="relative min-h-[90vh] flex flex-col items-center justify-center px-6 text-center overflow-hidden bg-[#020617]">
           <div className="absolute inset-0 opacity-10 pointer-events-none">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,hsl(var(--accent))_0%,transparent_50%)] opacity-20" />
             <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -72,7 +73,7 @@ export default function LandingPage() {
             </svg>
           </div>
 
-          <div className="max-w-4xl mx-auto space-y-10 relative z-10 animate-fade-in py-12">
+          <div className="max-w-6xl mx-auto space-y-12 relative z-10 animate-fade-in py-12 md:py-20">
             <div className="space-y-8">
               <div className="flex justify-center">
                 <Badge className="bg-accent/10 text-accent border border-accent/20 px-6 py-2 font-black text-[8px] md:text-[10px] uppercase tracking-[0.4em] rounded-full">
@@ -80,28 +81,28 @@ export default function LandingPage() {
                 </Badge>
               </div>
 
-              <div className="space-y-4">
-                <h1 className="text-3xl sm:text-5xl md:text-6xl font-headline font-black uppercase tracking-tighter text-white leading-tight">
+              <div className="flex flex-col space-y-0 md:-space-y-6">
+                <h1 className="text-5xl sm:text-7xl md:text-9xl font-headline font-black uppercase tracking-tighter text-white leading-none">
                   Transforming
                 </h1>
-                <h1 className="text-3xl sm:text-5xl md:text-6xl font-headline font-black italic uppercase tracking-tighter text-accent leading-tight">
+                <h1 className="text-5xl sm:text-7xl md:text-9xl font-headline font-black italic uppercase tracking-tighter text-accent leading-none">
                   Non Extinct
                 </h1>
-                <h1 className="text-3xl sm:text-5xl md:text-6xl font-headline font-black uppercase tracking-tighter text-slate-600 leading-tight">
+                <h1 className="text-5xl sm:text-7xl md:text-9xl font-headline font-black uppercase tracking-tighter text-slate-700/40 leading-none">
                   Into Existence
                 </h1>
               </div>
 
-              <p className="text-slate-400 text-xs md:text-lg max-w-2xl mx-auto leading-relaxed font-medium italic px-4">
+              <p className="text-slate-400 text-sm md:text-xl max-w-2xl mx-auto leading-relaxed font-medium italic px-4 pt-4">
                 "Restoring life and purpose to every community through the manifestation of Kingdom realities."
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-sm mx-auto px-4">
-              <Button asChild size="lg" className="w-full sm:flex-1 h-14 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase italic text-[11px] shadow-2xl transition-all group">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 w-full max-w-md mx-auto px-4 pt-6">
+              <Button asChild size="lg" className="w-full sm:flex-1 h-16 bg-white text-primary hover:bg-accent hover:text-white rounded-[1.5rem] font-black uppercase italic text-xs shadow-2xl transition-all group border-none">
                 <Link href="/login" className="flex items-center justify-center gap-3">
                   Join Our Community
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 shrink-0" />
+                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1 shrink-0" />
                 </Link>
               </Button>
             </div>
