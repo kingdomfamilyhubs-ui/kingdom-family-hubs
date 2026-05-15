@@ -467,7 +467,7 @@ export default function CommunityFeed() {
                           {(post.role === "High Command" || post.role === "Admin") ? "Admin" : post.role}
                         </Badge>
                         {isIntro && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><UserPlus className="h-2 w-2" /> NEW</Badge>}
-                        {isNews && <Badge className="bg-slate-700 text-white border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Megaphone className="h-2 w-2" /> NEWS</Badge>}
+                        {isNews && <Badge className="bg-slate-700 text-white border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Megaphone className="h-2 w-2" /> REALMS GLOBAL NEWS</Badge>}
                         {isDeclaration && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Flame className="h-2 w-2" /> DECREE</Badge>}
                         {isQuote && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Sparkles className="h-2 w-2" /> WISDOM</Badge>}
                       </div>

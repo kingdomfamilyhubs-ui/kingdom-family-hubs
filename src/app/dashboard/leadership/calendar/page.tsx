@@ -315,7 +315,7 @@ export default function GlobalCalendar() {
 
                     <div className="space-y-2">
                       <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Event Description</Label>
-                      <Textarea className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} required />
+                      <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white text-xs p-4" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} required />
                     </div>
 
                     <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px]">
