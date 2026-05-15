@@ -108,7 +108,7 @@ export function DashboardSidebar() {
         { name: "Home Feed", href: "/dashboard/feed", icon: Home },
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
         { name: "Spirit Life Bible", href: "/dashboard/bible", icon: Book },
-        { name: "Affirmations", href: "/dashboard/affirmations", icon: Sparkles },
+        { name: "Prophetic Decrees", href: "/dashboard/affirmations", icon: Sparkles },
         { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
         { name: "Prayer Wall", href: "/dashboard/prayer-wall", icon: Shield },
         { name: "My Progress", href: "/dashboard/growth", icon: TrendingUp },
@@ -239,7 +239,7 @@ export function DashboardSidebar() {
           </div>
           <div className="flex flex-col min-w-0 flex-1">
             <span className="text-xs font-black text-white truncate uppercase italic tracking-tight leading-none">{displayName.split(' ')[0]}</span>
-            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.roleId || "Member"}</span>
+            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.roleId === "High Command" ? "Admin" : (profile?.roleId || "Member")}</span>
           </div>
           <button 
             onClick={handleLogout} 

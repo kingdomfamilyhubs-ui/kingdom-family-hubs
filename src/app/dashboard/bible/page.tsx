@@ -2,27 +2,22 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   BookOpen, 
-  Search, 
   ChevronLeft, 
   ChevronRight, 
-  Settings, 
   Loader2, 
   Bookmark,
-  Share2,
   Copy,
-  Layout,
   Book,
   Zap,
   Shield,
   ArrowRight,
   Maximize2,
-  Minimize2,
-  ListFilter
+  Minimize2
 } from "lucide-react";
 import { BIBLE_BOOKS, TRANSLATIONS, type BibleBook } from "@/lib/bible-data";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -31,11 +26,11 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 /**
- * High-Fidelity Multi-Translation Bible Terminal
- * Direct access to the 66-book canon with institutional precision.
- * Updated with Spirit Life Translation (SLT (v)) support.
+ * Spirit Life Bible Terminal
+ * Optimized for professional study and prophetic alignment.
+ * Uses the SLT (v) nomenclature with a robust KJV base.
  */
-export default function HolyBibleTerminal() {
+export default function SpiritLifeBible() {
   const { toast } = useToast();
   const [selectedBook, setSelectedBook] = useState<BibleBook>(BIBLE_BOOKS[0]);
   const [selectedChapter, setSelectedChapter] = useState(1);
@@ -48,16 +43,23 @@ export default function HolyBibleTerminal() {
   const fetchVerses = async (book: string, chapter: number, translation: string) => {
     setLoading(true);
     try {
-      // SLT Protocol: Use KJV as the authoritative base signal for Spirit Life Translation
+      // Use KJV as the authoritative base signal for SLT (v)
       const apiTranslation = translation === 'slt' ? 'kjv' : translation;
-      const response = await fetch(`https://bible-api.com/${book}+${chapter}?translation=${apiTranslation}`);
+      // Encode book names to handle spaces correctly (e.g., 1 Samuel)
+      const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
+      const response = await fetch(`https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`);
+      
+      if (!response.ok) throw new Error("Connection interrupted");
+      
       const data = await response.json();
-      if (data.verses) {
+      if (data.verses && data.verses.length > 0) {
         setVerses(data.verses);
         topRef.current?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        throw new Error("No data received");
       }
     } catch (e) {
-      toast({ variant: "destructive", title: "Signal Interference", description: "Failed to synchronize scripture from the network." });
+      toast({ variant: "destructive", title: "Bible Sync Error", description: "Failed to load verses. Please check your connection and try again." });
     } finally {
       setLoading(false);
     }
@@ -104,11 +106,11 @@ export default function HolyBibleTerminal() {
             <div className="space-y-2">
               <h2 className="text-2xl md:text-4xl font-black italic uppercase leading-none text-slate-900">Spirit Life Bible</h2>
               <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
-                "Direct access to the 66-book canon. Equip your spirit with multi-translation intelligence."
+                "Direct access to the 66-book canon. Equip your spirit with multi-translation study tools."
               </p>
             </div>
             <div className="flex gap-3">
-               <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">Institutional Canon</Badge>
+               <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">Authorized Text</Badge>
             </div>
           </div>
         </header>
@@ -120,7 +122,7 @@ export default function HolyBibleTerminal() {
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full lg:w-auto">
             <div className="space-y-1.5">
-              <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">Target Book</span>
+              <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">Select Book</span>
               <Select value={selectedBook.name} onValueChange={(v) => {
                 const book = BIBLE_BOOKS.find(b => b.name === v);
                 if (book) {
@@ -193,7 +195,7 @@ export default function HolyBibleTerminal() {
         {loading ? (
           <div className="py-40 flex flex-col items-center justify-center gap-6">
             <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
-            <p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.4em]">Synchronizing Word...</p>
+            <p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.4em]">Loading Scripture...</p>
           </div>
         ) : (
           <div className="space-y-12 max-w-4xl mx-auto">
@@ -212,7 +214,7 @@ export default function HolyBibleTerminal() {
             </div>
 
             <div className="space-y-8 pb-20">
-              {verses.map((v) => (
+              {verses.length > 0 ? verses.map((v) => (
                 <div key={v.verse} className="group relative">
                   <div className="flex gap-6 md:gap-10">
                     <span className="text-xs md:text-sm font-black text-primary/20 group-hover:text-primary transition-colors shrink-0 pt-1">
@@ -225,20 +227,24 @@ export default function HolyBibleTerminal() {
                   <div className="absolute right-0 top-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
                     <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => {
                       navigator.clipboard.writeText(`${v.text} (${selectedBook.name} ${selectedChapter}:${v.verse})`);
-                      toast({ title: "Verse Captured", description: "Signal copied to clipboard." });
+                      toast({ title: "Verse Copied", description: "Scripture captured to clipboard." });
                     }}>
                       <Copy className="h-3 w-3" />
                     </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg"><Bookmark className="h-3 w-3" /></Button>
                   </div>
                 </div>
-              ))}
+              )) : (
+                <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+                  <p className="text-[10px] font-black uppercase text-slate-400">Verses not found for this chapter. Try a different translation.</p>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col sm:flex-row justify-between items-center gap-8 py-12 border-t border-slate-100">
                <div className="flex items-center gap-3">
                  <Shield className="h-5 w-5 text-emerald-500" />
-                 <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Verified Canonical Source</span>
+                 <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Verified Canonical Text</span>
                </div>
                <div className="flex gap-4">
                  <Button variant="outline" onClick={handlePrevChapter} className="h-12 px-8 rounded-xl border-2 font-black uppercase text-[10px]">Prev Chapter</Button>
@@ -252,12 +258,12 @@ export default function HolyBibleTerminal() {
       {!isZenMode && (
         <Card className="rounded-[4rem] border-none bg-primary text-white p-12 overflow-hidden relative mx-2 shadow-2xl group text-center md:text-left">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
-            <Layout className="h-96 w-96" />
+            <BookOpen className="h-96 w-96" />
           </div>
           <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10 relative z-10">
             <div className="space-y-4 flex-1">
-              <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Daily Bread</Badge>
-              <h3 className="text-3xl md:text-4xl font-black uppercase italic leading-tight">Deepen Your <br /> Understanding</h3>
+              <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Bible Study</Badge>
+              <h3 className="text-3xl md:text-4xl font-black uppercase italic leading-tight">Deepen Your <br /> Faith</h3>
               <p className="text-white/60 text-base md:text-lg font-medium italic leading-relaxed">
                 "Man shall not live by bread alone, but by every word that proceeds from the mouth of God."
               </p>

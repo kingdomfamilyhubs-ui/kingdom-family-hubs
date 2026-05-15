@@ -10,7 +10,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Heart, 
   Send, 
-  Shield, 
   Loader2, 
   MessageCircle, 
   Trash2,
@@ -116,7 +115,7 @@ const formatMsgTime = (date: any) => {
   }
 };
 
-function PostComments({ postId, authorId, postContent }: { postId?: string, authorId?: string, postContent?: string }) {
+function PostComments({ postId, authorId }: { postId?: string, authorId?: string }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -150,7 +149,7 @@ function PostComments({ postId, authorId, postContent }: { postId?: string, auth
 
       setNewMessage("");
     } catch (e) {
-      toast({ variant: "destructive", title: "Failed to post comment" });
+      toast({ variant: "destructive", title: "Comment Error", description: "Failed to post reflection." });
     }
   };
 
@@ -176,7 +175,7 @@ function PostComments({ postId, authorId, postContent }: { postId?: string, auth
       </ScrollArea>
       <form onSubmit={handlePostComment} className="relative mt-2">
         <Input 
-          placeholder="Write a comment..." 
+          placeholder="Write a reflection..." 
           className="h-11 rounded-xl bg-white/5 border-white/10 text-white text-xs pr-12" 
           value={newComment}
           onChange={e => setNewMessage(e.target.value)}
@@ -225,7 +224,7 @@ export default function CommunityFeed() {
   const submitPost = () => {
     if (!newPostContent.trim()) return;
     if ((postType === 'NEWS' || postType === 'TEACHING') && !newPostTitle.trim()) {
-      toast({ variant: "destructive", title: "Headline Required", description: "This type of update requires a headline." });
+      toast({ variant: "destructive", title: "Headline Required", description: "Please enter a title for this update." });
       return;
     }
     if (!user) return;
@@ -251,7 +250,7 @@ export default function CommunityFeed() {
     
     sendNotification(firestore, user.uid, {
       title: "Update Shared",
-      message: "Your update has been shared with the community network.",
+      message: "Your update has been shared with the community.",
       type: "SUCCESS"
     });
 
@@ -260,7 +259,7 @@ export default function CommunityFeed() {
     setPostType("NORMAL");
     setIsPriority(false);
     setIsSubmitting(false);
-    toast({ title: "Update Posted" });
+    toast({ title: "Update Shared" });
   };
 
   const handleLikePost = async (post: any) => {
@@ -276,12 +275,12 @@ export default function CommunityFeed() {
       if (!isLiked && post.userId && post.userId !== user.uid) {
         sendNotification(firestore, post.userId, {
           title: "Update Liked",
-          message: `${user.displayName || 'A member'} liked your community update.`,
+          message: `${user.displayName || 'A member'} liked your update.`,
           type: "SUCCESS"
         });
       }
     } catch (e) {
-      toast({ variant: "destructive", title: "Action failed" });
+      toast({ variant: "destructive", title: "Interaction failed" });
     }
   };
 
@@ -306,7 +305,7 @@ export default function CommunityFeed() {
     if (!postToDelete) return;
     deleteDocumentNonBlocking(doc(firestore, "posts", postToDelete));
     setPostToDelete(null);
-    toast({ title: "Post Removed" });
+    toast({ title: "Update Removed" });
   };
 
   const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
@@ -327,7 +326,7 @@ export default function CommunityFeed() {
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-2xl" : "text-4xl")}>
           Community Feed
         </h2>
-        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">The latest Realms Global News, teachings, and member updates from across the network.</p>
+        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">Realms Global News, teachings, and member updates from across the network.</p>
       </header>
 
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 border border-white/5 animate-in fade-in slide-in-from-top-4 duration-700">
@@ -350,7 +349,7 @@ export default function CommunityFeed() {
                     <TabsTrigger value="NEWS" title="Realms Global News" className="rounded-lg h-9 w-9 p-0"><Megaphone className="h-4 w-4" /></TabsTrigger>
                     <TabsTrigger value="TEACHING" title="Teaching" className="rounded-lg h-9 w-9 p-0"><BookOpen className="h-4 w-4" /></TabsTrigger>
                     <TabsTrigger value="DECLARATION" title="Prophetic Decree" className="rounded-lg h-9 w-9 p-0"><Flame className="h-4 w-4" /></TabsTrigger>
-                    <TabsTrigger value="QUOTE" title="Wisdom Quote" className="rounded-lg h-9 w-9 p-0"><QuoteIcon className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="QUOTE" title="Wisdom" className="rounded-lg h-9 w-9 p-0"><QuoteIcon className="h-4 w-4" /></TabsTrigger>
                   </TabsList>
                 </Tabs>
               </div>
@@ -383,9 +382,9 @@ export default function CommunityFeed() {
 
                 {(postType === 'NEWS' || postType === 'TEACHING' || postType === 'DECLARATION') && (
                   <div className="space-y-2 animate-in slide-in-from-left-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Headline</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Title</Label>
                     <Input 
-                      placeholder="Enter headline..." 
+                      placeholder="Enter title..." 
                       className="bg-white/5 border-white/10 h-14 rounded-xl text-white font-black italic uppercase text-lg"
                       value={newPostTitle}
                       onChange={e => setNewPostTitle(e.target.value)}
@@ -394,9 +393,9 @@ export default function CommunityFeed() {
                 )}
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Message</Label>
                   <Textarea 
-                    placeholder={postType === 'QUOTE' ? "Share a wisdom quote..." : "What's happening in your local hub?"} 
+                    placeholder={postType === 'QUOTE' ? "Share a wisdom quote..." : "Share what's on your heart..."} 
                     className={cn(
                       "resize-none min-h-[160px] bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-primary/20 text-white rounded-2xl p-6 placeholder:text-slate-600 transition-all text-sm md:text-base",
                       postType === 'QUOTE' && "italic text-center"
@@ -421,7 +420,7 @@ export default function CommunityFeed() {
         {postsLoading ? (
           <div className="flex flex-col items-center justify-center py-40">
             <Loader2 className="h-10 w-10 animate-spin text-primary opacity-30" />
-            <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.4em]">Loading Community Feed...</p>
+            <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.4em]">Loading Feed...</p>
           </div>
         ) : (posts || []).map((post) => {
           const isIntro = post.type === "INTRODUCTION";
@@ -459,7 +458,7 @@ export default function CommunityFeed() {
                           {post.author}
                         </span>
                         <Badge className={cn("text-[7px] font-black uppercase border-none px-2 py-0.5 shrink-0 rounded-full", post.isPriority ? "bg-accent text-primary" : "bg-primary text-white")}>
-                          {post.role}
+                          {post.role === "Admin" ? "Admin" : post.role}
                         </Badge>
                         {isIntro && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><UserPlus className="h-2 w-2" /> NEW MEMBER</Badge>}
                         {isNews && <Badge className="bg-slate-700 text-white border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Megaphone className="h-2 w-2" /> REALMS GLOBAL NEWS</Badge>}
@@ -565,8 +564,8 @@ export default function CommunityFeed() {
       <Dialog open={!!editingPost} onOpenChange={() => setEditingPost(null)}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-12 max-w-2xl shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black uppercase italic">Edit Update</DialogTitle>
-            <DialogDescription className="text-slate-500">Modify the content of your shared update.</DialogDescription>
+            <DialogTitle className="text-2xl font-black uppercase italic">Edit Post</DialogTitle>
+            <DialogDescription className="text-slate-500">Update the content of your shared update.</DialogDescription>
           </DialogHeader>
           <div className="space-y-8 pt-6">
             <Textarea 
@@ -587,7 +586,7 @@ export default function CommunityFeed() {
             <div className="flex items-center justify-center gap-3 text-primary font-black uppercase text-[10px] tracking-[0.4em] mb-4">
               <MessageCircle className="h-5 w-5" /> Comments
             </div>
-            <DialogTitle className="text-2xl font-black uppercase italic leading-none tracking-tighter">Member Reflections</DialogTitle>
+            <DialogTitle className="text-2xl font-black uppercase italic leading-none tracking-tighter">Reflections</DialogTitle>
           </DialogHeader>
           
           <ScrollArea className="flex-1 pr-4 mb-8">
@@ -599,7 +598,6 @@ export default function CommunityFeed() {
               <PostComments 
                 postId={selectedPostForComments?.id} 
                 authorId={selectedPostForComments?.userId}
-                postContent={selectedPostForComments?.content}
               />
             </div>
           </ScrollArea>
@@ -618,7 +616,7 @@ export default function CommunityFeed() {
             </div>
             <AlertDialogTitle className="text-2xl font-black uppercase italic leading-none text-center tracking-tighter">Remove Update?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-500 text-sm font-medium italic pt-4 text-center leading-relaxed">
-              "This action will permanently remove this update from the community network."
+              "This action will permanently remove this update from the network."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-10 flex flex-col sm:flex-row gap-4">
