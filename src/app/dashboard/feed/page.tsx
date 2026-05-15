@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -67,11 +68,6 @@ import {
   DialogTitle,
   DialogDescription
 } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Switch } from "@/components/ui/switch";
 import { 
   Select, 
   SelectContent, 
@@ -79,6 +75,11 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 
@@ -224,7 +225,7 @@ export default function CommunityFeed() {
   const submitPost = () => {
     if (!newPostContent.trim()) return;
     if ((postType === 'NEWS' || postType === 'TEACHING') && !newPostTitle.trim()) {
-      toast({ variant: "destructive", title: "Title Required", description: "This post type requires a title." });
+      toast({ variant: "destructive", title: "Headline Required", description: "This post type requires a headline." });
       return;
     }
     if (!user) return;
@@ -259,7 +260,7 @@ export default function CommunityFeed() {
     setPostType("NORMAL");
     setIsPriority(false);
     setIsSubmitting(false);
-    toast({ title: "Posted", description: "Your update is now live." });
+    toast({ title: "Update Posted" });
   };
 
   const handleLikePost = async (post: any) => {
@@ -305,7 +306,7 @@ export default function CommunityFeed() {
     if (!postToDelete) return;
     deleteDocumentNonBlocking(doc(firestore, "posts", postToDelete));
     setPostToDelete(null);
-    toast({ title: "Post Deleted" });
+    toast({ title: "Post Removed" });
   };
 
   const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
@@ -315,10 +316,10 @@ export default function CommunityFeed() {
     <div className="max-w-4xl mx-auto space-y-10 animate-fade-in pb-20">
       <header className="flex flex-col gap-6 px-2">
         <div className="flex items-center justify-between">
-          <Button variant="ghost" onClick={() => router.push('/dashboard')} className="rounded-full h-11 px-6 text-[11px] font-black uppercase bg-slate-50 border border-slate-100">
+          <Button variant="ghost" onClick={() => router.push('/dashboard')} className="rounded-full h-10 px-6 text-[10px] font-black uppercase bg-slate-50 border border-slate-100">
             <ChevronLeft className="h-4 w-4 mr-2" /> Back
           </Button>
-          <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[11px] uppercase">
+          <div className="flex items-center gap-2 text-primary font-black tracking-[0.2em] text-[10px] uppercase">
             <Sparkles className="h-4 w-4" />
             Community Updates
           </div>
@@ -326,7 +327,7 @@ export default function CommunityFeed() {
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-2xl" : "text-4xl")}>
           Community Feed
         </h2>
-        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">The latest Realms Global News, teachings, and community updates from across the network.</p>
+        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">The latest Realms Global News, teachings, and community updates from across the network.</p>
       </header>
 
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 border border-white/5 animate-in fade-in slide-in-from-top-4 duration-700">
@@ -339,7 +340,7 @@ export default function CommunityFeed() {
             <div className="flex-1 space-y-8 min-w-0">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                 <div className="flex items-center gap-3">
-                  <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full">New Update</Badge>
+                  <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full">Share Update</Badge>
                   {isUserAdmin && isPriority && <Badge className="bg-accent text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full animate-pulse">Priority</Badge>}
                 </div>
                 
@@ -372,10 +373,10 @@ export default function CommunityFeed() {
                     </div>
                     <div className="flex items-center justify-between bg-white/5 p-4 rounded-xl border border-white/5 h-20 self-end">
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-black uppercase text-slate-500">High Priority?</Label>
-                        <p className="text-[8px] text-slate-600 font-bold uppercase">Highlights this post</p>
+                        <Label className="text-[10px] font-black uppercase text-slate-500">Highlight Post?</Label>
+                        <p className="text-[8px] text-slate-600 font-bold uppercase">Mark as important</p>
                       </div>
-                      <Switch checked={isPriority} onCheckedChange={setIsPriority} className="data-[state=checked]:bg-accent" />
+                      <Switch checked={isPriority} onValueChange={setIsPriority} className="data-[state=checked]:bg-accent" />
                     </div>
                   </div>
                 )}
@@ -384,7 +385,7 @@ export default function CommunityFeed() {
                   <div className="space-y-2 animate-in slide-in-from-left-2">
                     <Label className="text-[10px] font-black uppercase text-slate-500">Headline</Label>
                     <Input 
-                      placeholder="Enter a title..." 
+                      placeholder="Enter headline..." 
                       className="bg-white/5 border-white/10 h-14 rounded-xl text-white font-black italic uppercase text-lg"
                       value={newPostTitle}
                       onChange={e => setNewPostTitle(e.target.value)}
@@ -393,9 +394,9 @@ export default function CommunityFeed() {
                 )}
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Post Content</Label>
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
                   <Textarea 
-                    placeholder={postType === 'QUOTE' ? "Share a wisdom quote..." : "What's on your mind?"} 
+                    placeholder={postType === 'QUOTE' ? "Share a wisdom quote..." : "What's happening in your hub?"} 
                     className={cn(
                       "resize-none min-h-[160px] bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-primary/20 text-white rounded-2xl p-6 placeholder:text-slate-600 transition-all text-sm md:text-base",
                       postType === 'QUOTE' && "italic text-center"
@@ -408,7 +409,7 @@ export default function CommunityFeed() {
 
               <div className="flex justify-end pt-8 border-t border-white/10">
                 <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-14 rounded-full font-black uppercase text-[10px] shadow-2xl hover:bg-slate-100 transition-all active:scale-95 group/submit w-full sm:w-auto">
-                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Send className="h-4 w-4 mr-2 text-primary transition-transform group-hover/submit:translate-x-1" /> Share Update</>}
+                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Send className="h-4 w-4 mr-2 text-primary transition-transform group-hover/submit:translate-x-1" /> Post Update</>}
                 </Button>
               </div>
             </div>
@@ -420,7 +421,7 @@ export default function CommunityFeed() {
         {postsLoading ? (
           <div className="flex flex-col items-center justify-center py-40">
             <Loader2 className="h-10 w-10 animate-spin text-primary opacity-30" />
-            <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.4em]">Loading Updates...</p>
+            <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.4em]">Loading...</p>
           </div>
         ) : (posts || []).map((post) => {
           const isIntro = post.type === "INTRODUCTION";
@@ -437,9 +438,9 @@ export default function CommunityFeed() {
               post.isPriority ? "ring-2 ring-accent/40" : "",
               isIntro ? "border-primary/40 bg-gradient-to-br from-[#0b0e14] via-[#0f172a] to-[#0b0e14]" : ""
             )}>
-              <CardHeader className="flex flex-row items-center gap-4 p-6 md:p-8 pb-4 relative z-10">
+              <CardHeader className="flex flex-row items-center gap-6 p-6 md:p-8 pb-4 relative z-10">
                 <div className="relative shrink-0">
-                  <Avatar className="h-12 w-12 md:h-14 md:w-14 ring-4 ring-white/5 shadow-2xl">
+                  <Avatar className="h-14 w-14 md:h-16 md:w-16 ring-4 ring-white/5 shadow-2xl">
                     <AvatarImage src={post.avatar} className="object-cover" />
                     <AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback>
                   </Avatar>
@@ -453,8 +454,8 @@ export default function CommunityFeed() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-4 w-full">
                     <div className="flex flex-col min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <span className="font-black text-base uppercase italic text-white tracking-tighter leading-none break-words">
+                      <div className="flex items-center gap-3 flex-wrap mb-1">
+                        <span className="font-black text-base md:text-lg uppercase italic text-white tracking-tighter leading-none break-words">
                           {post.author}
                         </span>
                         <Badge className={cn("text-[7px] font-black uppercase border-none px-2 py-0.5 shrink-0 rounded-full", post.isPriority ? "bg-accent text-primary" : "bg-primary text-white")}>
@@ -493,7 +494,7 @@ export default function CommunityFeed() {
                         )}
                         {(user?.uid === post.userId || isUserAdmin) && (
                           <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-12 font-bold text-xs gap-3 px-4">
-                            <Trash2 className="h-4 w-4" /> Delete Post
+                            <Trash2 className="h-4 w-4" /> Remove Post
                           </DropdownMenuItem>
                         )}
                       </DropdownMenuContent>
@@ -505,11 +506,11 @@ export default function CommunityFeed() {
               <CardContent className="px-8 md:px-16 py-8 relative z-10">
                 {isQuote ? (
                   <div className="relative py-4">
-                    <QuoteIcon className="absolute top-0 left-0 h-12 w-12 text-accent/10 -translate-x-4 -translate-y-4" />
+                    <QuoteIcon className="absolute top-0 left-0 h-10 w-10 text-accent/10 -translate-x-4 -translate-y-4" />
                     <p className="text-base md:text-xl font-black italic text-center text-white leading-relaxed break-words px-4">
                       "{post.content}"
                     </p>
-                    <QuoteIcon className="absolute bottom-0 right-0 h-12 w-12 text-accent/10 translate-x-4 translate-y-4 rotate-180" />
+                    <QuoteIcon className="absolute bottom-0 right-0 h-10 w-10 text-accent/10 translate-x-4 translate-y-4 rotate-180" />
                   </div>
                 ) : (isNews || isTeaching || isDeclaration) ? (
                   <div className="space-y-6">
@@ -535,7 +536,7 @@ export default function CommunityFeed() {
                 )}
               </CardContent>
 
-              <CardFooter className="px-8 md:px-12 py-6 border-t border-white/5 flex items-center gap-4 bg-white/[0.01] relative z-10">
+              <CardFooter className="px-6 md:px-10 py-6 border-t border-white/5 flex items-center gap-4 bg-white/[0.01] relative z-10">
                 <Button 
                   variant="ghost" 
                   className={cn(
@@ -581,7 +582,7 @@ export default function CommunityFeed() {
       </Dialog>
 
       <Dialog open={!!selectedPostForComments} onOpenChange={(v) => !v && setSelectedPostForComments(null)}>
-        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl h-[85vh] flex flex-col overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)]">
+        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
           <DialogHeader className="shrink-0 mb-8 text-center">
             <div className="flex items-center justify-center gap-3 text-primary font-black uppercase text-[10px] tracking-[0.4em] mb-4">
               <MessageCircle className="h-5 w-5" /> Comments
@@ -617,7 +618,7 @@ export default function CommunityFeed() {
             </div>
             <AlertDialogTitle className="text-2xl font-black uppercase italic leading-none text-center tracking-tighter">Delete Post?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-500 text-sm font-medium italic pt-4 text-center leading-relaxed">
-              "This action will permanently remove this update from the feed. This cannot be reversed."
+              "This action will permanently remove this update from the grid. This cannot be reversed."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-10 flex flex-col sm:flex-row gap-4">

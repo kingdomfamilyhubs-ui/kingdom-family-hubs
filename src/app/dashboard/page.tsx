@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -226,7 +227,7 @@ export default function Dashboard() {
       {/* QUICK ACTIONS GRID */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-4 px-1">
         {[
-          { label: "Holy Bible", href: "/dashboard/bible", icon: Book, color: "bg-primary" },
+          { label: "Spirit Life Bible", href: "/dashboard/bible", icon: Book, color: "bg-primary" },
           { label: "Live Service", href: "/dashboard/live", icon: Radio, color: "bg-red-600" },
           { label: "Church TV", href: "/dashboard/tv", icon: Tv, color: "bg-blue-700" },
           { label: "Store", href: "/dashboard/store", icon: ShoppingBag, color: "bg-emerald-600" },
@@ -366,7 +367,7 @@ export default function Dashboard() {
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/feed')}
-                className="w-full h-12 bg-white text-primary font-black uppercase text-[10px] rounded-2xl shadow-2xl hover:bg-accent hover:text-white transition-all hover:scale-105"
+                className="w-full h-12 bg-white text-primary font-black uppercase text-[10px] rounded-2xl shadow-xl hover:bg-accent hover:text-white transition-all hover:scale-105"
               >
                 Access Home Feed
               </Button>
