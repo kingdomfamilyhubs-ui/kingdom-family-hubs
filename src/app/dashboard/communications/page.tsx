@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -16,7 +17,10 @@ import {
   Check, 
   Loader2,
   MoreVertical,
-  Signal
+  Signal,
+  Trash2,
+  AlertCircle,
+  XCircle
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { 
@@ -26,11 +30,29 @@ import {
   doc, 
   setDoc, 
   serverTimestamp, 
-  updateDoc
+  updateDoc,
+  deleteDoc,
+  getDocs
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function SignalHub() {
   const { user } = useUser();
@@ -39,6 +61,7 @@ export default function SignalHub() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("chats");
+  const [terminatingConvo, setTerminatingConvo] = useState<any>(null);
 
   // ABSOLUTE ACCESS: Fetch all conversations involving current user.
   const conversationsQuery = useMemoFirebase(() => {
@@ -124,22 +147,45 @@ export default function SignalHub() {
     }
   };
 
+  const handleTerminateLink = async () => {
+    if (!user || !terminatingConvo) return;
+    try {
+      const friendId = terminatingConvo.participantIds.find((id: string) => id !== user.uid);
+      
+      // 1. Terminate Conversation Signal
+      await deleteDoc(doc(firestore, "conversations", terminatingConvo.id));
+      
+      // 2. Clear associated friend requests to reset synchronization state
+      const q1 = query(collection(firestore, "friend_requests"), where("fromUserId", "==", user.uid), where("toUserId", "==", friendId));
+      const q2 = query(collection(firestore, "friend_requests"), where("fromUserId", "==", friendId), where("toUserId", "==", user.uid));
+      
+      const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+      const deletePromises = [...snap1.docs, ...snap2.docs].map(d => deleteDoc(d.ref));
+      await Promise.all(deletePromises);
+
+      toast({ title: "Link Terminated", description: "Secure coordinate removed from grid." });
+      setTerminatingConvo(null);
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Termination Failed", description: "Protocol interference detected." });
+    }
+  };
+
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
       <header className="space-y-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
             <Signal className="h-4 w-4" />
             Connect
           </div>
-          <h2 className="text-5xl font-black italic uppercase leading-[0.9]">Connect</h2>
+          <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-tight">Connect</h2>
         </div>
         
         <div className="relative group">
           <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
           <Input 
             placeholder="Scan Citizen ID or Name..." 
-            className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-slate-50 pl-12 text-sm focus-visible:ring-primary shadow-sm"
+            className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white pl-12 text-sm focus-visible:ring-primary shadow-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -148,13 +194,13 @@ export default function SignalHub() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8">
         <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex">
-          <TabsTrigger value="chats" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-accent data-[state=active]:text-accent-foreground">
+          <TabsTrigger value="chats" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white">
             Chats
           </TabsTrigger>
-          <TabsTrigger value="requests" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-accent data-[state=active]:text-accent-foreground relative">
-            Requests {friendRequests && friendRequests.length > 0 && <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full text-[8px] flex items-center justify-center text-white font-bold">{friendRequests.length}</span>}
+          <TabsTrigger value="requests" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white relative">
+            Requests {friendRequests && friendRequests.length > 0 && <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-600 rounded-full text-[8px] flex items-center justify-center text-white font-bold">{friendRequests.length}</span>}
           </TabsTrigger>
-          <TabsTrigger value="search" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-accent data-[state=active]:text-accent-foreground">
+          <TabsTrigger value="search" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white">
             Search
           </TabsTrigger>
         </TabsList>
@@ -162,8 +208,8 @@ export default function SignalHub() {
         <TabsContent value="chats" className="animate-fade-in">
           {chatsLoading ? (
             <div className="flex flex-col items-center justify-center py-20 space-y-4">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Syncing...</p>
+              <Loader2 className="h-8 w-8 animate-spin text-primary opacity-30" />
+              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Syncing grid...</p>
             </div>
           ) : (conversations && conversations.length > 0) ? (
             <div className="space-y-4">
@@ -175,22 +221,42 @@ export default function SignalHub() {
                   <Card 
                     key={convo.id} 
                     className="rounded-[2.5rem] border-none shadow-sm hover:bg-slate-50 transition-all cursor-pointer group bg-white border border-slate-100"
-                    onClick={() => router.push(`/dashboard/communications/chat/${convo.id}`)}
                   >
                     <CardContent className="p-6 flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <Avatar className="h-12 w-12 ring-2 ring-slate-100">
+                      <div className="flex items-center gap-4 flex-1 min-w-0" onClick={() => router.push(`/dashboard/communications/chat/${convo.id}`)}>
+                        <Avatar className="h-12 w-12 ring-2 ring-primary/5">
                           <AvatarImage src={friendProfile?.photoURL} />
                           <AvatarFallback className="bg-primary text-white font-black text-xs">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
                         </Avatar>
-                        <div>
-                          <h4 className="text-sm font-black uppercase italic group-hover:text-primary transition-colors leading-none">
+                        <div className="min-w-0 flex-1">
+                          <h4 className="text-sm font-black uppercase italic group-hover:text-primary transition-colors leading-none truncate">
                             {friendProfile?.fullName || "Citizen"}
                           </h4>
-                          <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-1">Sector {friendProfile?.city || "Global"}</p>
+                          <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-1 truncate">Sector {friendProfile?.city || "Global"}</p>
                         </div>
                       </div>
-                      <MoreVertical className="h-4 w-4 text-slate-300" />
+                      
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100 text-slate-300">
+                            <MoreVertical className="h-5 w-5" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-48 rounded-xl p-1 bg-[#0b0e14] text-white border-white/10 shadow-2xl">
+                          <DropdownMenuItem 
+                            onClick={() => router.push(`/dashboard/communications/chat/${convo.id}`)}
+                            className="rounded-lg h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer"
+                          >
+                            <MessageSquare className="h-4 w-4" /> Open Signal
+                          </DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={() => setTerminatingConvo(convo)}
+                            className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-lg h-10 font-bold text-xs gap-3"
+                          >
+                            <XCircle className="h-4 w-4" /> Terminate Link
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </CardContent>
                   </Card>
                 );
@@ -200,6 +266,7 @@ export default function SignalHub() {
             <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
               <MessageSquare className="h-10 w-10 mx-auto text-slate-200 mb-4" />
               <h3 className="text-lg font-black uppercase italic text-slate-300">Connect Clear</h3>
+              <p className="text-[10px] font-black uppercase text-slate-400 mt-2">Find citizens to establish links.</p>
             </div>
           )}
         </TabsContent>
@@ -208,21 +275,21 @@ export default function SignalHub() {
           {friendRequests && friendRequests.length > 0 ? friendRequests.map((req) => {
             const sender = allProfiles?.find(p => p.id === req.fromUserId);
             return (
-              <Card key={req.id} className="rounded-[2rem] border-none shadow-md bg-white p-6 border border-slate-100">
+              <Card key={req.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 border border-slate-100">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <Avatar className="h-12 w-12 shadow-md">
+                    <Avatar className="h-12 w-12 ring-2 ring-primary/5">
                       <AvatarImage src={sender?.photoURL} />
                       <AvatarFallback className="bg-primary text-white font-black">{sender?.fullName?.[0]}</AvatarFallback>
                     </Avatar>
                     <div>
                       <h4 className="font-black uppercase italic text-sm">{sender?.fullName || "Recruit"}</h4>
-                      <p className="text-[8px] text-slate-400 font-black uppercase mt-1">Tactical Sync request</p>
+                      <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-1">Incoming Synchronization request</p>
                     </div>
                   </div>
                   <Button 
                     size="sm" 
-                    className="h-10 rounded-xl bg-primary text-white font-black uppercase text-[9px]"
+                    className="h-10 rounded-xl bg-primary text-white font-black uppercase text-[9px] px-6 shadow-lg"
                     onClick={() => handleAcceptRequest(req.id, req.fromUserId)}
                   >
                     <Check className="h-4 w-4 mr-2" /> Accept
@@ -241,22 +308,22 @@ export default function SignalHub() {
         <TabsContent value="search" className="animate-fade-in">
           <div className="grid grid-cols-1 gap-6">
             {filteredUsers.map((profile) => (
-              <Card key={profile.id} className="group rounded-[2.5rem] border-none shadow-xl bg-[#0b0e14] text-white overflow-hidden flex flex-col">
-                <div className="aspect-square relative flex-1">
-                  <img src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/800/800`} className="w-full h-full object-cover opacity-60" alt={profile.fullName} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] to-transparent" />
+              <Card key={profile.id} className="group rounded-[2.5rem] border-none shadow-xl bg-[#0b0e14] text-white overflow-hidden flex flex-col relative">
+                <div className="aspect-video relative overflow-hidden">
+                  <img src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/800/800`} className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700" alt={profile.fullName} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
                   <div className="absolute bottom-6 left-6 right-6">
-                    <h4 className="text-2xl font-black italic uppercase leading-none">{profile.fullName}</h4>
-                    <p className="text-primary font-bold uppercase text-[8px] tracking-[0.2em] mt-2">{profile.tribe} Sector • Hub {profile.hubId || "Global"}</p>
+                    <h4 className="text-2xl font-black italic uppercase leading-none truncate">{profile.fullName}</h4>
+                    <p className="text-primary font-bold uppercase text-[8px] tracking-[0.2em] mt-2">{profile.tribe || 'All'} Tribe • {profile.hubId || "Global Network"}</p>
                   </div>
                 </div>
-                <div className="p-6 pt-0">
+                <div className="p-6">
                   <Button 
                     onClick={() => handleSendRequest(profile.id)}
-                    className="w-full h-12 bg-white text-black font-black uppercase rounded-full tracking-widest text-[9px] shadow-xl"
+                    className="w-full h-12 bg-white text-black font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-primary hover:text-white transition-all"
                   >
                     <UserPlus className="h-4 w-4 mr-2" />
-                    Request Link
+                    Request Synchronization Link
                   </Button>
                 </div>
               </Card>
@@ -264,6 +331,24 @@ export default function SignalHub() {
           </div>
         </TabsContent>
       </Tabs>
+
+      <AlertDialog open={!!terminatingConvo} onOpenChange={(v) => !v && setTerminatingConvo(null)}>
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">
+          <AlertDialogHeader>
+            <div className="h-16 w-16 rounded-3xl bg-red-600/10 flex items-center justify-center mx-auto mb-6">
+              <AlertCircle className="h-8 w-8 text-red-600" />
+            </div>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Link?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400 text-center pt-4 italic">
+              "This action will permanently remove this communication signal from the grid. You will need to re-request synchronization to connect again."
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="pt-8 flex gap-4">
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-[10px] font-black uppercase">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleTerminateLink} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 text-[10px] font-black uppercase">Terminate</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
