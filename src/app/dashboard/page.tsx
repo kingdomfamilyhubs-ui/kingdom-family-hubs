@@ -76,7 +76,7 @@ function AffirmationWidget() {
           <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{affirmation.reference}</p>
         </div>
         <Button className="h-12 px-10 bg-white text-black font-black uppercase text-[10px] rounded-2xl shrink-0 group-hover:bg-accent group-hover:text-white transition-all shadow-xl shadow-black/20">
-          Enter Gallery <ArrowRight className="ml-2 h-4 w-4" />
+          Open Gallery <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </div>
     </Card>
@@ -144,7 +144,7 @@ function LiveHubStreams() {
       <div className="flex items-center justify-between px-2">
         <div className="flex items-center gap-3 text-accent font-black uppercase tracking-widest text-[9px]">
           <Radio className="h-3.5 w-3.5 animate-pulse" />
-          Active Hub Transmissions
+          Active Hub Broadcasts
         </div>
         <Badge className="bg-red-600 text-white text-[7px] font-black uppercase animate-pulse border-none px-3 py-0.5 rounded-full">Live Now</Badge>
       </div>
@@ -166,7 +166,7 @@ function LiveHubStreams() {
                   <div className="flex items-center gap-3 text-[9px] font-bold text-white/50 uppercase truncate">
                     <span className="flex items-center gap-1.5 shrink-0"><Users className="h-3.5 w-3.5 text-primary" /> {hub.membersCount || 1} Joined</span>
                     <span>•</span>
-                    <span className="truncate">{hub.city} Sector</span>
+                    <span className="truncate">{hub.city} Hub</span>
                   </div>
                 </div>
               </div>
@@ -221,7 +221,7 @@ export default function Dashboard() {
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900 tracking-tight", isMobile ? "text-3xl" : "text-4xl")}>
           Dashboard
         </h2>
-        <p className="text-muted-foreground text-xs font-medium leading-relaxed max-xl italic">Manage your account and track your progress in the network.</p>
+        <p className="text-muted-foreground text-xs font-medium leading-relaxed max-xl italic">Manage your account and track your progress in the community network.</p>
       </header>
 
       {/* QUICK ACTIONS GRID */}
@@ -229,7 +229,7 @@ export default function Dashboard() {
         {[
           { label: "Spirit Life Bible", href: "/dashboard/bible", icon: Book, color: "bg-primary" },
           { label: "Live Service", href: "/dashboard/live", icon: Radio, color: "bg-red-600" },
-          { label: "Church TV", href: "/dashboard/tv", icon: Tv, color: "bg-blue-700" },
+          { label: "Royal Life TV", href: "/dashboard/tv", icon: Tv, color: "bg-blue-700" },
           { label: "Store", href: "/dashboard/store", icon: ShoppingBag, color: "bg-emerald-600" },
           { label: "Library", href: "/dashboard/library", icon: Library, color: "bg-indigo-600" },
           { label: "Groups", href: "/dashboard/communities", icon: Network, color: "bg-accent" }
@@ -263,11 +263,11 @@ export default function Dashboard() {
             </div>
             <div className="relative z-10 space-y-10">
               <div className="space-y-4">
-                <Badge className="bg-accent/20 text-accent border-none px-5 py-2 font-black text-[9px] uppercase tracking-widest rounded-full">Personal Maturity</Badge>
+                <Badge className="bg-accent/20 text-accent border-none px-5 py-2 font-black text-[9px] uppercase tracking-widest rounded-full">Personal Growth</Badge>
                 <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter">Growth Profile</h3>
               </div>
               <p className="text-slate-400 text-sm md:text-base font-medium italic max-w-xl leading-relaxed">
-                "Visualize your development through Academy lessons, church services, and community engagement."
+                "Visualize your spiritual development through Academy lessons, church services, and community engagement."
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/growth')}
@@ -320,7 +320,7 @@ export default function Dashboard() {
                   variant="outline"
                   className="w-full h-12 rounded-xl font-black uppercase text-[10px] border-2 shadow-sm"
                 >
-                  Read The Mandate <ArrowRight className="h-4 w-4 ml-2" />
+                  Read The Vision <ArrowRight className="h-4 w-4 ml-2" />
                 </Button>
               </div>
             </Card>
@@ -363,13 +363,13 @@ export default function Dashboard() {
             <div className="relative z-10 space-y-6">
               <h3 className="text-xl font-black uppercase italic leading-tight">Community <br /> Hub</h3>
               <p className="text-white/50 text-xs font-medium leading-relaxed italic">
-                Connect with members and stay updated with the latest news from across the network.
+                Connect with members and stay updated with the latest news from across the global network.
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/feed')}
                 className="w-full h-12 bg-white text-primary font-black uppercase text-[10px] rounded-2xl shadow-xl hover:bg-accent hover:text-white transition-all hover:scale-105"
               >
-                Access Home Feed
+                Access Feed
               </Button>
             </div>
           </Card>

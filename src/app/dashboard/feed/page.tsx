@@ -143,7 +143,7 @@ function PostComments({ postId, authorId, postContent }: { postId?: string, auth
       if (authorId && authorId !== user.uid) {
         sendNotification(firestore, authorId, {
           title: "New Comment",
-          message: `${user.displayName || 'A member'} commented on your post.`,
+          message: `${user.displayName || 'A member'} commented on your update.`,
           type: "MESSAGE"
         });
       }
@@ -225,7 +225,7 @@ export default function CommunityFeed() {
   const submitPost = () => {
     if (!newPostContent.trim()) return;
     if ((postType === 'NEWS' || postType === 'TEACHING') && !newPostTitle.trim()) {
-      toast({ variant: "destructive", title: "Headline Required", description: "This post type requires a headline." });
+      toast({ variant: "destructive", title: "Headline Required", description: "This type of update requires a headline." });
       return;
     }
     if (!user) return;
@@ -251,7 +251,7 @@ export default function CommunityFeed() {
     
     sendNotification(firestore, user.uid, {
       title: "Update Shared",
-      message: "Your update has been shared with the community.",
+      message: "Your update has been shared with the community network.",
       type: "SUCCESS"
     });
 
@@ -276,7 +276,7 @@ export default function CommunityFeed() {
       if (!isLiked && post.userId && post.userId !== user.uid) {
         sendNotification(firestore, post.userId, {
           title: "Update Liked",
-          message: `${user.displayName || 'A member'} liked your update.`,
+          message: `${user.displayName || 'A member'} liked your community update.`,
           type: "SUCCESS"
         });
       }
@@ -293,7 +293,7 @@ export default function CommunityFeed() {
         content: editContent,
         updatedAt: serverTimestamp()
       });
-      toast({ title: "Post Updated" });
+      toast({ title: "Update Saved" });
       setEditingPost(null);
     } catch (e) {
       toast({ variant: "destructive", title: "Update Failed" });
@@ -327,7 +327,7 @@ export default function CommunityFeed() {
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-2xl" : "text-4xl")}>
           Community Feed
         </h2>
-        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">The latest Realms Global News, teachings, and community updates from across the network.</p>
+        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">The latest Realms Global News, teachings, and member updates from across the network.</p>
       </header>
 
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 border border-white/5 animate-in fade-in slide-in-from-top-4 duration-700">
@@ -340,8 +340,8 @@ export default function CommunityFeed() {
             <div className="flex-1 space-y-8 min-w-0">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                 <div className="flex items-center gap-3">
-                  <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full">Share Update</Badge>
-                  {isUserAdmin && isPriority && <Badge className="bg-accent text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full animate-pulse">Priority</Badge>}
+                  <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full">New Update</Badge>
+                  {isUserAdmin && isPriority && <Badge className="bg-accent text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full animate-pulse">Important</Badge>}
                 </div>
                 
                 <Tabs value={postType} onValueChange={(v: any) => setPostType(v)} className="w-full sm:w-auto">
@@ -359,7 +359,7 @@ export default function CommunityFeed() {
                 {isUserAdmin && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Signal Category</Label>
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
                       <Select value={postCategory} onValueChange={setPostCategory}>
                         <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-black">
                           <SelectValue />
@@ -374,7 +374,7 @@ export default function CommunityFeed() {
                     <div className="flex items-center justify-between bg-white/5 p-4 rounded-xl border border-white/5 h-20 self-end">
                       <div className="space-y-1">
                         <Label className="text-[10px] font-black uppercase text-slate-500">Highlight Post?</Label>
-                        <p className="text-[8px] text-slate-600 font-bold uppercase">Mark as important</p>
+                        <p className="text-[8px] text-slate-600 font-bold uppercase">Mark as priority</p>
                       </div>
                       <Switch checked={isPriority} onValueChange={setIsPriority} className="data-[state=checked]:bg-accent" />
                     </div>
@@ -396,7 +396,7 @@ export default function CommunityFeed() {
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
                   <Textarea 
-                    placeholder={postType === 'QUOTE' ? "Share a wisdom quote..." : "What's happening in your hub?"} 
+                    placeholder={postType === 'QUOTE' ? "Share a wisdom quote..." : "What's happening in your local hub?"} 
                     className={cn(
                       "resize-none min-h-[160px] bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-primary/20 text-white rounded-2xl p-6 placeholder:text-slate-600 transition-all text-sm md:text-base",
                       postType === 'QUOTE' && "italic text-center"
@@ -409,7 +409,7 @@ export default function CommunityFeed() {
 
               <div className="flex justify-end pt-8 border-t border-white/10">
                 <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-14 rounded-full font-black uppercase text-[10px] shadow-2xl hover:bg-slate-100 transition-all active:scale-95 group/submit w-full sm:w-auto">
-                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Send className="h-4 w-4 mr-2 text-primary transition-transform group-hover/submit:translate-x-1" /> Post Update</>}
+                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Send className="h-4 w-4 mr-2 text-primary transition-transform group-hover/submit:translate-x-1" /> Share Update</>}
                 </Button>
               </div>
             </div>
@@ -421,7 +421,7 @@ export default function CommunityFeed() {
         {postsLoading ? (
           <div className="flex flex-col items-center justify-center py-40">
             <Loader2 className="h-10 w-10 animate-spin text-primary opacity-30" />
-            <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.4em]">Loading...</p>
+            <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-[0.4em]">Loading Community Feed...</p>
           </div>
         ) : (posts || []).map((post) => {
           const isIntro = post.type === "INTRODUCTION";
@@ -455,13 +455,13 @@ export default function CommunityFeed() {
                   <div className="flex items-center justify-between gap-4 w-full">
                     <div className="flex flex-col min-w-0 flex-1">
                       <div className="flex items-center gap-3 flex-wrap mb-1">
-                        <span className="font-black text-base md:text-lg uppercase italic text-white tracking-tighter leading-none break-words">
+                        <span className="font-black text-base uppercase italic text-white tracking-tighter leading-none break-words">
                           {post.author}
                         </span>
                         <Badge className={cn("text-[7px] font-black uppercase border-none px-2 py-0.5 shrink-0 rounded-full", post.isPriority ? "bg-accent text-primary" : "bg-primary text-white")}>
                           {post.role}
                         </Badge>
-                        {isIntro && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><UserPlus className="h-2 w-2" /> NEW</Badge>}
+                        {isIntro && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><UserPlus className="h-2 w-2" /> NEW MEMBER</Badge>}
                         {isNews && <Badge className="bg-slate-700 text-white border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Megaphone className="h-2 w-2" /> REALMS GLOBAL NEWS</Badge>}
                         {isDeclaration && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Flame className="h-2 w-2" /> PROPHETIC DECREE</Badge>}
                         {isQuote && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Sparkles className="h-2 w-2" /> WISDOM</Badge>}
@@ -565,8 +565,8 @@ export default function CommunityFeed() {
       <Dialog open={!!editingPost} onOpenChange={() => setEditingPost(null)}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-12 max-w-2xl shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black uppercase italic">Edit Post</DialogTitle>
-            <DialogDescription className="text-slate-500">Update the content of your shared update.</DialogDescription>
+            <DialogTitle className="text-2xl font-black uppercase italic">Edit Update</DialogTitle>
+            <DialogDescription className="text-slate-500">Modify the content of your shared update.</DialogDescription>
           </DialogHeader>
           <div className="space-y-8 pt-6">
             <Textarea 
@@ -587,7 +587,7 @@ export default function CommunityFeed() {
             <div className="flex items-center justify-center gap-3 text-primary font-black uppercase text-[10px] tracking-[0.4em] mb-4">
               <MessageCircle className="h-5 w-5" /> Comments
             </div>
-            <DialogTitle className="text-2xl font-black uppercase italic leading-none tracking-tighter">Post Discussion</DialogTitle>
+            <DialogTitle className="text-2xl font-black uppercase italic leading-none tracking-tighter">Member Reflections</DialogTitle>
           </DialogHeader>
           
           <ScrollArea className="flex-1 pr-4 mb-8">
@@ -605,7 +605,7 @@ export default function CommunityFeed() {
           </ScrollArea>
           
           <Button onClick={() => setSelectedPostForComments(null)} className="w-full h-16 bg-white text-black rounded-full font-black uppercase text-xs shrink-0 shadow-2xl hover:scale-[1.02] transition-all">
-            Close
+            Close Feed
           </Button>
         </DialogContent>
       </Dialog>
@@ -616,14 +616,14 @@ export default function CommunityFeed() {
             <div className="h-20 w-20 rounded-[2rem] bg-red-600/10 flex items-center justify-center mx-auto mb-8 border border-red-600/20">
               <Trash2 className="h-10 w-10 text-red-600" />
             </div>
-            <AlertDialogTitle className="text-2xl font-black uppercase italic leading-none text-center tracking-tighter">Delete Post?</AlertDialogTitle>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic leading-none text-center tracking-tighter">Remove Update?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-500 text-sm font-medium italic pt-4 text-center leading-relaxed">
-              "This action will permanently remove this update from the grid. This cannot be reversed."
+              "This action will permanently remove this update from the community network."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-10 flex flex-col sm:flex-row gap-4">
             <AlertDialogCancel className="bg-white/5 border-none rounded-full h-16 flex-1 px-8 text-slate-400 font-black uppercase text-[10px] tracking-widest">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-16 flex-1 px-10 font-black uppercase text-[10px] tracking-widest shadow-xl shadow-red-600/20">Delete</AlertDialogAction>
+            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-16 flex-1 px-10 font-black uppercase text-[10px] tracking-widest shadow-xl shadow-red-600/20">Confirm Removal</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

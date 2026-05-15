@@ -113,7 +113,7 @@ export function DashboardSidebar() {
         { name: "Prayer Wall", href: "/dashboard/prayer-wall", icon: Shield },
         { name: "My Progress", href: "/dashboard/growth", icon: TrendingUp },
         { name: "Live Streams", href: "/dashboard/live", icon: Radio },
-        { name: "Church TV", href: "/dashboard/tv", icon: Tv },
+        { name: "Royal Life TV", href: "/dashboard/tv", icon: Tv },
       ],
     },
     {
