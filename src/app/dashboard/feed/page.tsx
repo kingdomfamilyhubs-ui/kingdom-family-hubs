@@ -507,11 +507,6 @@ export default function CommunityFeed() {
               <CardContent className="px-8 md:px-16 py-8 md:py-12 relative z-10">
                 {isQuote ? (
                   <div className="relative py-10">
-                    <div className="flex justify-center mb-10">
-                      <div className="h-20 w-20 rounded-full bg-accent/20 flex items-center justify-center border-2 border-accent/20 shadow-[0_0_40px_rgba(212,175,55,0.2)] animate-pulse">
-                        <Sparkles className="h-10 w-10 text-accent" />
-                      </div>
-                    </div>
                     <QuoteIcon className="absolute top-0 left-0 h-16 w-16 text-accent/10 -translate-x-6 -translate-y-6" />
                     <p className="text-2xl md:text-5xl font-black italic text-center text-white leading-[1.1] break-words drop-shadow-2xl">
                       "{post.content}"
