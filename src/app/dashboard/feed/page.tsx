@@ -458,29 +458,33 @@ export default function CommunityFeed() {
                 </div>
                 
                 <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center gap-3 flex-wrap min-w-0">
-                    <span className="font-black text-xl md:text-2xl uppercase italic truncate max-w-[200px] md:max-w-[400px] text-white tracking-tighter leading-none">{post.author}</span>
-                    <div className="flex items-center gap-2">
-                      <Badge className={cn("text-[9px] font-black uppercase border-none px-3 py-1 shrink-0 rounded-full", post.isPriority ? "bg-accent text-primary" : "bg-primary text-white")}>
-                        {post.role === "High Command" ? "Admin" : post.role}
-                      </Badge>
-                      
-                      {isIntro && <Badge className="bg-accent text-primary border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><UserPlus className="h-3 w-3" /> NEW MEMBER</Badge>}
-                      {isNews && <Badge className="bg-slate-700 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Megaphone className="h-3 w-3" /> NEWS</Badge>}
-                      {isDeclaration && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><Flame className="h-3 w-3" /> DECREE</Badge>}
-                      {isTeaching && <Badge className="bg-primary text-white border border-white/10 px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><BookOpen className="h-3 w-3 text-accent" /> TEACHING</Badge>}
-                      {isQuote && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><Sparkles className="h-3 w-3" /> WISDOM</Badge>}
+                  <div className="flex flex-col min-w-0">
+                    <div className="flex items-center gap-3 flex-wrap min-w-0 mb-1.5">
+                      <span className="font-black text-xl md:text-2xl uppercase italic text-white tracking-tighter leading-none break-words">
+                        {post.author}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <Badge className={cn("text-[9px] font-black uppercase border-none px-3 py-1 shrink-0 rounded-full", post.isPriority ? "bg-accent text-primary" : "bg-primary text-white")}>
+                          {post.role === "High Command" ? "Admin" : post.role}
+                        </Badge>
+                        
+                        {isIntro && <Badge className="bg-accent text-primary border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><UserPlus className="h-3 w-3" /> NEW MEMBER</Badge>}
+                        {isNews && <Badge className="bg-slate-700 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Megaphone className="h-3 w-3" /> NEWS</Badge>}
+                        {isDeclaration && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><Flame className="h-3 w-3" /> DECREE</Badge>}
+                        {isTeaching && <Badge className="bg-primary text-white border border-white/10 px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><BookOpen className="h-3 w-3 text-accent" /> TEACHING</Badge>}
+                        {isQuote && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><Sparkles className="h-3 w-3" /> WISDOM</Badge>}
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-4 mt-3 text-slate-400 font-black text-[9px] md:text-[11px] uppercase tracking-widest">
-                    <div className="flex items-center gap-1.5">
-                      <Tag className={cn("h-3.5 w-3.5", catInfo?.color)} />
-                      <span className={catInfo?.color}>{catInfo?.label}</span>
-                    </div>
-                    <span className="opacity-20">•</span>
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-primary" /> 
-                      {formatDate(post.createdAt)}
+                    <div className="flex items-center gap-4 text-slate-400 font-black text-[9px] md:text-[11px] uppercase tracking-widest">
+                      <div className="flex items-center gap-1.5">
+                        <Tag className={cn("h-3.5 w-3.5", catInfo?.color)} />
+                        <span className={catInfo?.color}>{catInfo?.label}</span>
+                      </div>
+                      <span className="opacity-20">•</span>
+                      <div className="flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 text-primary" /> 
+                        {formatDate(post.createdAt)}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -539,11 +543,11 @@ export default function CommunityFeed() {
                 )}
               </CardContent>
 
-              <CardFooter className="px-8 md:px-12 py-6 md:py-8 border-t border-white/5 flex flex-wrap items-center gap-3 sm:gap-4 md:gap-8 bg-white/[0.01] relative z-10">
+              <CardFooter className="px-8 md:px-12 py-6 md:py-8 border-t border-white/5 flex items-center gap-3 sm:gap-4 md:gap-8 bg-white/[0.01] relative z-10">
                 <Button 
                   variant="ghost" 
                   className={cn(
-                    "flex-1 sm:flex-none rounded-full h-11 md:h-14 px-6 md:px-10 font-black text-[10px] md:text-xs uppercase transition-all border border-white/5 shadow-xl",
+                    "flex-1 rounded-full h-11 md:h-14 px-6 md:px-10 font-black text-[10px] md:text-xs uppercase transition-all border border-white/5 shadow-xl",
                     isLiked ? "bg-accent text-primary border-accent shadow-accent/20" : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
                   )}
                   onClick={() => handleLikePost(post)}
@@ -553,7 +557,7 @@ export default function CommunityFeed() {
                 </Button>
                 <Button 
                   variant="ghost" 
-                  className="flex-1 sm:flex-none rounded-full h-11 md:h-14 px-6 md:px-10 font-black text-[10px] md:text-xs uppercase bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white transition-all border border-white/5 shadow-xl"
+                  className="flex-1 rounded-full h-11 md:h-14 px-6 md:px-10 font-black text-[10px] md:text-xs uppercase bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white transition-all border border-white/5 shadow-xl"
                   onClick={() => setSelectedPostForComments(post)}
                 >
                   <MessageCircle className="h-4 w-4 md:h-5 md:w-5 mr-3" /> 
