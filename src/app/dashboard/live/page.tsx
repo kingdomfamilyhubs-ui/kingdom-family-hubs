@@ -43,7 +43,7 @@ export default function GlobalLiveHub() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
-  const { setActiveSignal, activeSignal } = usePersistentSignal();
+  const { setActiveSignal } = usePersistentSignal();
   
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [isJoined, setIsJoined] = useState(false);
@@ -93,7 +93,7 @@ export default function GlobalLiveHub() {
         path: '/dashboard/live'
       });
     }
-  }, [currentSession?.id, currentSession?.status]);
+  }, [currentSession?.id, currentSession?.status, setActiveSignal]);
 
   useEffect(() => {
     if (currentSession?.status === "LIVE" && user && !isJoined) {
@@ -235,7 +235,6 @@ export default function GlobalLiveHub() {
                   </div>
 
                   <div className="flex items-center gap-4 w-full md:w-auto">
-                    {currentSession.status === "LIVE" && currentSession.type === 'WEBRTC' && <RaiseHand sessionId={currentSession.id} />}
                     <Button 
                       onClick={handleLike}
                       className={cn(
