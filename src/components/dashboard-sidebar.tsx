@@ -103,15 +103,15 @@ export function DashboardSidebar() {
     {
       title: "Main Menu",
       items: [
-        { name: "Home", href: "/dashboard/feed", icon: Home },
+        { name: "Home Feed", href: "/dashboard/feed", icon: Home },
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-        { name: "Spirit Life Bible", href: "/dashboard/bible", icon: Book },
+        { name: "Holy Bible", href: "/dashboard/bible", icon: Book },
         { name: "Affirmations", href: "/dashboard/affirmations", icon: Sparkles },
         { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
         { name: "Prayer Wall", href: "/dashboard/prayer-wall", icon: Shield },
         { name: "My Progress", href: "/dashboard/growth", icon: TrendingUp },
         { name: "Live Streams", href: "/dashboard/live", icon: Radio },
-        { name: "Royal Life TV", href: "/dashboard/tv", icon: Tv },
+        { name: "Church TV", href: "/dashboard/tv", icon: Tv },
       ],
     },
     {
@@ -123,8 +123,8 @@ export function DashboardSidebar() {
         { name: "Kids Ministry", href: "/dashboard/kids", icon: Gamepad2 },
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "Academy", href: "/dashboard/academy", icon: GraduationCap },
-        { name: "Digital Store", href: "/dashboard/store", icon: ShoppingBag },
-        { name: "Global Library", href: "/dashboard/library", icon: Library },
+        { name: "Store", href: "/dashboard/store", icon: ShoppingBag },
+        { name: "Library", href: "/dashboard/library", icon: Library },
         { name: "Messages", href: "/dashboard/communications", icon: MessageCircle },
       ],
     },
@@ -150,12 +150,12 @@ export function DashboardSidebar() {
       title: "Administration",
       role: "admin",
       items: [
-        { name: "Member Registry", href: "/dashboard/admin/users", icon: UserCheck },
-        { name: "Visitor Management", href: "/dashboard/admin/visitors", icon: ShieldAlert },
+        { name: "Member Directory", href: "/dashboard/admin/users", icon: UserCheck },
+        { name: "Visitor Admin", href: "/dashboard/admin/visitors", icon: ShieldAlert },
         { name: "Academy Admin", href: "/dashboard/admin/academy", icon: Settings },
         { name: "Mentorship Admin", href: "/dashboard/admin/mentorship", icon: Crown },
-        { name: "Vault Admin", href: "/dashboard/admin/vault", icon: Library },
-        { name: "Live Admin", href: "/dashboard/admin/live", icon: Radio },
+        { name: "Library Admin", href: "/dashboard/admin/vault", icon: Library },
+        { name: "Live Broadcast Admin", href: "/dashboard/admin/live", icon: Radio },
         { name: "Meetings Admin", href: "/dashboard/admin/leadership", icon: MonitorPlay },
       ],
     },
@@ -209,17 +209,10 @@ export function DashboardSidebar() {
                                 isActive ? "bg-accent/10 text-accent font-bold" : ""
                               )}
                             >
-                              {item.external ? (
-                                <a href={item.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3">
-                                  <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-30")} />
-                                  <span className="text-xs tracking-tight truncate uppercase italic">{item.name}</span>
-                                </a>
-                              ) : (
                                 <Link href={item.href} className="flex items-center gap-3" onClick={() => setOpenMobile(false)}>
                                   <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-30 group-hover:opacity-100")} />
                                   <span className="text-xs tracking-tight truncate uppercase italic">{item.name}</span>
                                 </Link>
-                              )}
                             </SidebarMenuButton>
                           </SidebarMenuItem>
                         );

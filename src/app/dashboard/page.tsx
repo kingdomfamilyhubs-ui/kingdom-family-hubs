@@ -76,7 +76,7 @@ function AffirmationWidget() {
           <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{affirmation.reference}</p>
         </div>
         <Button className="h-12 px-8 bg-white text-black font-black uppercase text-[10px] rounded-xl shrink-0 group-hover:bg-accent group-hover:text-white transition-all shadow-xl">
-          Enter Realm <ArrowRight className="ml-2 h-4 w-4" />
+          Enter Gallery <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </div>
     </Card>
@@ -93,7 +93,6 @@ function GlobalBroadcastPreview() {
   );
   const { data: allSessions } = useCollection(sessionsQuery);
   
-  // Dashboard preview only shows GLOBAL signals
   const liveSession = (allSessions || []).find(s => s.status === "LIVE" && (s.targetNetwork === "GLOBAL" || !s.targetNetwork));
 
   if (!liveSession) return null;
@@ -110,10 +109,10 @@ function GlobalBroadcastPreview() {
             <div className="absolute -top-1 -right-1 h-4 w-4 bg-white rounded-full border-2 border-red-600 animate-ping" />
           </div>
           <div className="space-y-1 min-w-0 flex-1">
-            <Badge className="bg-white text-red-600 border-none text-[8px] font-black uppercase tracking-[0.3em] px-3 py-1 mb-2">Live Global Transmission</Badge>
+            <Badge className="bg-white text-red-600 border-none text-[8px] font-black uppercase tracking-[0.3em] px-3 py-1 mb-2">Live Church Service</Badge>
             <h4 className="text-xl font-black uppercase italic leading-none truncate">{liveSession.title}</h4>
             <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest flex items-center gap-2">
-              <Users className="h-3 w-3" /> {liveSession.viewerCount || 0} Citizens Synchronized
+              <Users className="h-3 w-3" /> {liveSession.viewerCount || 0} Members watching
             </p>
           </div>
         </div>
@@ -121,7 +120,7 @@ function GlobalBroadcastPreview() {
           onClick={() => router.push('/dashboard/live')}
           className="w-full md:w-auto h-14 px-10 bg-white text-red-600 font-black uppercase text-[11px] rounded-2xl shadow-xl hover:bg-slate-100 transition-all hover:scale-105 active:scale-95"
         >
-          Watch Signal Now <ChevronRight className="ml-2 h-4 w-4" />
+          Watch Now <ChevronRight className="ml-2 h-4 w-4" />
         </Button>
       </CardContent>
     </Card>
@@ -145,7 +144,7 @@ function LiveHubStreams() {
       <div className="flex items-center justify-between px-2">
         <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
           <Radio className="h-3.5 w-3.5 animate-pulse" />
-          Live Hub Broadcasts
+          Live Hub Streams
         </div>
         <Badge className="bg-red-600 text-white text-[7px] font-black uppercase animate-pulse border-none px-3 py-0.5">Live Now</Badge>
       </div>
@@ -165,7 +164,7 @@ function LiveHubStreams() {
                 <div className="space-y-1 min-w-0 flex-1">
                   <h4 className="text-xl font-black uppercase italic leading-none truncate">{hub.name}</h4>
                   <div className="flex items-center gap-3 text-[9px] font-bold text-white/50 uppercase truncate">
-                    <span className="flex items-center gap-1.5 shrink-0"><Users className="h-3 w-3" /> {hub.membersCount || 1} Members</span>
+                    <span className="flex items-center gap-1.5 shrink-0"><Users className="h-3.5 w-3.5" /> {hub.membersCount || 1} Joined</span>
                     <span>•</span>
                     <span className="truncate">{hub.city} Location</span>
                   </div>
@@ -220,9 +219,9 @@ export default function Dashboard() {
           Welcome back, {currentDisplayName.split(' ')[0]}
         </div>
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900 tracking-tight", isMobile ? "text-3xl" : "text-5xl")}>
-          Dashboard
+          Your Dashboard
         </h2>
-        <p className="text-muted-foreground text-xs font-medium leading-relaxed max-xl italic">Manage your community activities and track your progress here.</p>
+        <p className="text-muted-foreground text-xs font-medium leading-relaxed max-xl italic">Manage your activities and track your spiritual growth here.</p>
       </header>
 
       {/* QUICK ACTIONS GRID */}
@@ -236,7 +235,7 @@ export default function Dashboard() {
             <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
               <Book className="h-5 w-5" />
             </div>
-            <span className="font-black uppercase italic text-[11px] leading-none truncate">Spirit Life Bible</span>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Holy Bible</span>
           </div>
         </Card>
         <Card 
@@ -260,7 +259,7 @@ export default function Dashboard() {
             <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
               <Tv className="h-5 w-5" />
             </div>
-            <span className="font-black uppercase italic text-[11px] leading-none truncate">Royal Life TV</span>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Church TV</span>
           </div>
         </Card>
         <Card 
@@ -272,7 +271,7 @@ export default function Dashboard() {
             <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
               <ShoppingBag className="h-5 w-5" />
             </div>
-            <span className="font-black uppercase italic text-[11px] leading-none truncate">Digital Store</span>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Store</span>
           </div>
         </Card>
         <Card 
@@ -284,7 +283,7 @@ export default function Dashboard() {
             <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
               <Library className="h-5 w-5" />
             </div>
-            <span className="font-black uppercase italic text-[11px] leading-none truncate">Global Library</span>
+            <span className="font-black uppercase italic text-[11px] leading-none truncate">Library</span>
           </div>
         </Card>
         <Card 
@@ -313,18 +312,18 @@ export default function Dashboard() {
               <TrendingUp className="h-48 w-48 text-accent" />
             </div>
             <div className="relative z-10 space-y-8">
-              <div className="space-y-2">
+              <div className="space-y-4">
                 <Badge className="bg-accent/20 text-accent border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">My Progress</Badge>
                 <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Spiritual Growth</h3>
               </div>
               <p className="text-slate-400 text-sm md:text-base font-medium italic max-w-lg leading-relaxed">
-                "Track your spiritual journey through Academy courses and community participation."
+                "Track your spiritual journey through Academy courses and participation in church life."
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/growth')}
                 className="h-11 px-10 bg-accent text-white font-black uppercase text-[10px] rounded-xl shadow-xl hover:brightness-110 transition-all"
               >
-                View Full Profile <ChevronRight className="ml-1.5 h-4 w-4" />
+                View Progress <ChevronRight className="ml-1.5 h-4 w-4" />
               </Button>
             </div>
           </Card>
@@ -335,7 +334,7 @@ export default function Dashboard() {
               <div className="absolute -right-4 -top-4 opacity-5 group-hover:scale-110 transition-transform"><GraduationCap className="h-24 w-24" /></div>
               <h3 className="text-lg font-black uppercase italic flex items-center gap-3 relative z-10">
                 <BookOpen className="h-5 w-5 text-accent" />
-                Academy Status
+                Academy
               </h3>
               <div className="space-y-4 relative z-10">
                 <div className="space-y-2">
@@ -351,7 +350,7 @@ export default function Dashboard() {
                   variant="outline"
                   className="w-full h-10 rounded-xl font-bold uppercase text-[9px] border-2"
                 >
-                  Enter Academy <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+                  Go to Lessons <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                 </Button>
               </div>
             </Card>
@@ -371,7 +370,7 @@ export default function Dashboard() {
                   variant="outline"
                   className="w-full h-10 rounded-xl font-bold uppercase text-[9px] border-2"
                 >
-                  Explore Vision <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+                  Read More <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                 </Button>
               </div>
             </Card>
@@ -391,7 +390,7 @@ export default function Dashboard() {
                 <p className="text-[10px] font-bold uppercase text-slate-500 italic">No upcoming events.</p>
               ) : events.map(event => (
                 <div key={event.id} className="p-4 rounded-xl bg-white/5 border border-white/5 hover:border-accent/30 transition-all cursor-pointer group" onClick={() => router.push('/dashboard/leadership/calendar')}>
-                  <span className="text-[8px] font-black text-accent uppercase block mb-1.5 tracking-widest">{new Date(event.date).toLocaleDateString('en-US', { weekday: 'long' })}</span>
+                  <span className="text-[8px] font-black text-accent uppercase block mb-1.5 tracking-widest">{new Date(event.date).toLocaleDateString('en-GB', { weekday: 'long' })}</span>
                   <p className="text-xs font-black uppercase italic truncate text-white group-hover:text-accent transition-colors">{event.title}</p>
                 </div>
               ))}
@@ -409,7 +408,7 @@ export default function Dashboard() {
             <div className="relative z-10 space-y-4">
               <h3 className="text-lg font-black uppercase italic leading-tight">Community Feed</h3>
               <p className="text-white/60 text-[11px] font-medium leading-relaxed italic">
-                Connect with fellow members and see the latest updates from the church.
+                Connect with fellow members and see the latest updates from our community.
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/feed')}

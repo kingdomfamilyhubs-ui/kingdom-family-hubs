@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -34,7 +35,6 @@ import { collection, query, orderBy, serverTimestamp, doc, updateDoc, deleteDoc,
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import {
   Dialog,
   DialogContent,
@@ -71,7 +71,7 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
 };
 
 /**
- * High-fidelity tactical worldwide mapping visualization with INTERNAL navigation.
+ * Global Hub Map visualization for finding local church branches.
  */
 function GlobalHubMap({ hubs }: { hubs: any[] }) {
   const [selectedHub, setSelectedHub] = useState<any>(null);
@@ -97,7 +97,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
     };
   };
 
-  const calculateSimulatedETA = (hubId: string) => {
+  const calculateSimulatedTravelTime = (hubId: string) => {
     const seed = hubId.length;
     const hours = (seed % 12) + 1;
     const mins = (seed * 7) % 60;
@@ -121,10 +121,10 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
       <div className="absolute top-6 left-6 md:top-10 md:left-10 z-10 space-y-2 max-w-[200px] md:max-w-none">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
           <Globe className="h-4 w-4 animate-pulse" />
-          Live Global Grid
+          Global Hub Network
         </div>
-        <h3 className="text-white text-2xl md:text-3xl font-black uppercase italic leading-none">Tactical Mapping</h3>
-        <p className="text-slate-500 text-[8px] md:text-[10px] font-black uppercase tracking-widest">Select a Sector for Internal Mission Path</p>
+        <h3 className="text-white text-2xl md:text-3xl font-black uppercase italic leading-none">Hub Map</h3>
+        <p className="text-slate-500 text-[8px] md:text-[10px] font-black uppercase tracking-widest">Select a Hub to view details</p>
       </div>
 
       <div className="relative w-full h-full">
@@ -152,7 +152,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
           <Card className="rounded-[2.5rem] bg-white text-black shadow-2xl border-none overflow-hidden">
             <CardHeader className="p-6 pb-2 relative">
               <button onClick={() => setSelectedHub(null)} className="absolute top-4 right-4 p-2 bg-slate-100 rounded-full hover:bg-slate-200 transition-colors">
-                <Plus className="h-4 w-4 rotate-45" />
+                <X className="h-4 w-4" />
               </button>
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black uppercase">{selectedHub.status}</Badge>
@@ -166,17 +166,17 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
             <CardContent className="p-6 pt-4 space-y-6">
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-slate-50 p-4 rounded-2xl flex items-center gap-3 min-w-0">
-                  <Clock className="h-5 w-5 text-primary shrink-0" />
+                  <MapPin className="h-5 w-5 text-primary shrink-0" />
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[8px] font-black text-slate-400 uppercase">Est. Arrival</span>
-                    <span className="text-xs font-black italic truncate">{calculateSimulatedETA(selectedHub.id)}</span>
+                    <span className="text-[8px] font-black text-slate-400 uppercase">Region</span>
+                    <span className="text-xs font-black italic truncate">{selectedHub.city}</span>
                   </div>
                 </div>
                 <div className="bg-slate-50 p-4 rounded-2xl flex items-center gap-3 min-w-0">
                   <Phone className="h-5 w-5 text-primary shrink-0" />
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[8px] font-black text-slate-400 uppercase">Commander</span>
-                    <span className="text-xs font-black italic truncate">{selectedHub.phone || "Signal Only"}</span>
+                    <span className="text-[8px] font-black text-slate-400 uppercase">Contact</span>
+                    <span className="text-xs font-black italic truncate">{selectedHub.phone || "Email Only"}</span>
                   </div>
                 </div>
               </div>
@@ -184,42 +184,38 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
               <Dialog open={showNav} onOpenChange={setShowNav}>
                 <DialogTrigger asChild>
                   <Button className="w-full h-14 bg-black text-white rounded-2xl font-black uppercase text-[10px]">
-                    Internal Mission Path <Navigation2 className="ml-2 h-4 w-4" />
+                    View Hub Details <ChevronRight className="ml-2 h-4 w-4" />
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
                   <DialogHeader>
                     <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] mb-2">
                       <Navigation className="h-4 w-4" />
-                      Tactical Dispatch
+                      Hub Information
                     </div>
-                    <DialogTitle className="text-3xl font-black uppercase italic">Mission Path</DialogTitle>
+                    <DialogTitle className="text-3xl font-black uppercase italic">Hub Location</DialogTitle>
                     <DialogDescription className="text-slate-400 font-medium pt-2">
-                      Internal navigation intelligence for {selectedHub.name}.
+                      Meeting details for {selectedHub.name}.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-8 pt-6">
                     <div className="bg-white/5 border border-white/10 p-6 rounded-2xl space-y-4">
                       <div className="flex items-center gap-3">
                         <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center font-black text-[10px] shrink-0">1</div>
-                        <span className="text-[10px] font-black uppercase text-slate-500">Target Coordinates</span>
+                        <span className="text-[10px] font-black uppercase text-slate-500">Address</span>
                       </div>
                       <p className="text-sm font-medium italic leading-relaxed pl-11 break-words">
-                        "{selectedHub.offlineMeeting || `Locate the primary gathering sector in ${selectedHub.city}.`}"
+                        "{selectedHub.offlineMeeting || `Located in ${selectedHub.city}.`}"
                       </p>
                     </div>
-                    <div className="bg-white/5 border border-white/10 p-6 rounded-2xl space-y-4 opacity-50">
+                    <div className="bg-white/5 border border-white/10 p-6 rounded-2xl space-y-4">
                       <div className="flex items-center gap-3">
                         <div className="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center font-black text-[10px] shrink-0">2</div>
-                        <span className="text-[10px] font-black uppercase text-slate-500">Contact Protocol</span>
+                        <span className="text-[10px] font-black uppercase text-slate-500">Contact Leader</span>
                       </div>
                       <p className="text-sm font-medium italic leading-relaxed pl-11 break-words">
-                        Signal the Hub Commander at: <span className="text-primary not-italic font-black">{selectedHub.phone || "Signal Encrypted"}</span>
+                        Leader: <span className="text-primary not-italic font-black">{selectedHub.leaderName}</span>
                       </p>
-                    </div>
-                    <div className="flex items-center gap-2 text-emerald-500 bg-emerald-500/10 p-4 rounded-xl">
-                      <Signal className="h-4 w-4 animate-pulse shrink-0" />
-                      <span className="text-[10px] font-black uppercase tracking-widest">Signal Verified • Destination Secure</span>
                     </div>
                   </div>
                 </DialogContent>
@@ -296,8 +292,8 @@ export default function HubDirectory() {
       await setDoc(hubRef, payload, { merge: true });
 
       toast({
-        title: selectedHub ? "Coordinates Synchronized" : "Sector Established",
-        description: "Tactical Hub coordinates have been updated in the global grid."
+        title: selectedHub ? "Hub Updated" : "Hub Created",
+        description: "Hub details have been saved to the network."
       });
       setIsAddingHub(false);
       setSelectedHub(null);
@@ -306,7 +302,7 @@ export default function HubDirectory() {
         email: "", phone: "", offlineMeeting: "", onlineMeetingId: ""
       });
     } catch (e) {
-      toast({ variant: "destructive", title: "Protocol Breach" });
+      toast({ variant: "destructive", title: "Action Failed" });
     }
   };
 
@@ -314,18 +310,18 @@ export default function HubDirectory() {
     if (!hubToDelete) return;
     try {
       await deleteDoc(doc(firestore, "hubs", hubToDelete));
-      toast({ title: "Sector Signal Terminated" });
+      toast({ title: "Hub Removed" });
       setHubToDelete(null);
     } catch (e) {
-      toast({ variant: "destructive", title: "Termination Failed" });
+      toast({ variant: "destructive", title: "Delete Failed" });
     }
   };
 
-  const handleSignal = (email?: string) => {
+  const handleContact = (email?: string) => {
     if (email) {
       window.location.href = `mailto:${email}`;
     } else {
-      toast({ title: "No Signal Found", description: "This hub has not provided a contact email." });
+      toast({ title: "No Email Provided", description: "This hub has not listed a contact email." });
     }
   };
 
@@ -360,19 +356,19 @@ export default function HubDirectory() {
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <Globe className="h-4 w-4" />
-              Global Grid
+              Church Network
             </div>
-            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900 truncate">Hub Network</h2>
-            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-xl">Strategic neighborhood gatherings for local oversight.</p>
+            <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900 truncate">Family Hubs</h2>
+            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-xl">Find and join a local hub in your neighbourhood.</p>
           </div>
           
           <Tabs value={viewMode} onValueChange={setViewMode} className="w-full md:w-auto shrink-0">
             <TabsList className="bg-slate-100 p-1 rounded-2xl h-12 w-full grid grid-cols-2 md:w-auto md:flex">
               <TabsTrigger value="grid" className="rounded-xl font-black uppercase italic text-[9px] gap-2 px-4">
-                <LayoutGrid className="h-3.5 w-3.5" /> Sector Grid
+                <LayoutGrid className="h-3.5 w-3.5" /> List View
               </TabsTrigger>
               <TabsTrigger value="map" className="rounded-xl font-black uppercase italic text-[9px] gap-2 px-4">
-                <MapIcon className="h-3.5 w-3.5" /> Mapping
+                <MapIcon className="h-3.5 w-3.5" /> Map View
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -382,7 +378,7 @@ export default function HubDirectory() {
           <div className="relative group">
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
             <Input 
-              placeholder="Scan by city or country..." 
+              placeholder="Search by city, town or country..." 
               className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white/50 backdrop-blur-md pl-12 text-sm focus-visible:ring-primary shadow-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -393,14 +389,14 @@ export default function HubDirectory() {
             <Dialog open={isAddingHub} onOpenChange={setIsAddingHub}>
               <DialogTrigger asChild>
                 <Button onClick={openNew} className="w-full h-14 bg-primary text-white font-black uppercase rounded-2xl tracking-widest text-[10px] shadow-xl">
-                  <Plus className="h-4 w-4 mr-2" /> Establish Sector
+                  <Plus className="h-4 w-4 mr-2 text-accent" /> Create Hub
                 </Button>
               </DialogTrigger>
               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-lg max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle className="text-3xl font-black uppercase italic">{selectedHub ? 'Synchronize Coordinates' : 'Establish Hub'}</DialogTitle>
+                  <DialogTitle className="text-3xl font-black uppercase italic">{selectedHub ? 'Edit Hub Details' : 'Create New Hub'}</DialogTitle>
                   <DialogDescription className="text-slate-400">
-                    {selectedHub ? "Modify existing sector intelligence." : "Dispatch new hub coordinates to the global grid."}
+                    {selectedHub ? "Update the information for this local hub." : "Establish a new hub location on the network."}
                   </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSaveHub} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6">
@@ -417,24 +413,24 @@ export default function HubDirectory() {
                     <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={hubForm.country} onChange={(e) => setHubForm({...hubForm, country: e.target.value})} required />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Commander (Lead)</Label>
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Hub Leader</Label>
                     <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={hubForm.leaderName} onChange={(e) => setHubForm({...hubForm, leaderName: e.target.value})} required />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Offline Coordinates</Label>
-                    <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[80px]" placeholder="Meeting address..." value={hubForm.offlineMeeting} onChange={(e) => setHubForm({...hubForm, offlineMeeting: e.target.value})} />
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Meeting Address</Label>
+                    <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[80px]" placeholder="Street name and location..." value={hubForm.offlineMeeting} onChange={(e) => setHubForm({...hubForm, offlineMeeting: e.target.value})} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Contact Phone</Label>
-                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="+265..." value={hubForm.phone} onChange={(e) => setHubForm({...hubForm, phone: e.target.value})} />
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Phone Number</Label>
+                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="+260..." value={hubForm.phone} onChange={(e) => setHubForm({...hubForm, phone: e.target.value})} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Online Signal ID</Label>
-                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="HUB-ROOM-001" value={hubForm.onlineMeetingId} onChange={(e) => setHubForm({...hubForm, onlineMeetingId: e.target.value})} />
+                    <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Meeting ID</Label>
+                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder="Online Room ID" value={hubForm.onlineMeetingId} onChange={(e) => setHubForm({...hubForm, onlineMeetingId: e.target.value})} />
                   </div>
                   <DialogFooter className="md:col-span-2 pt-4">
                     <Button type="submit" className="w-full h-12 bg-white text-black font-black uppercase rounded-full">
-                      {selectedHub ? 'Sync Signal' : 'Deploy Coordinates'}
+                      {selectedHub ? 'Save Changes' : 'Create Hub'}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -447,7 +443,7 @@ export default function HubDirectory() {
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 space-y-4">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          <p className="text-[10px] font-black uppercase text-slate-400">Scanning Grid...</p>
+          <p className="text-[10px] font-black uppercase text-slate-400">Loading Map...</p>
         </div>
       ) : viewMode === "map" ? (
         <div className="px-2">
@@ -488,39 +484,39 @@ export default function HubDirectory() {
                   </div>
                 </div>
                 <Badge className={hub.status === "ACTIVE" ? "bg-primary text-white border-none px-3 py-1 font-black text-[8px] uppercase shrink-0" : "bg-white/10 text-slate-400 border-none px-3 py-1 font-black text-[8px] uppercase shrink-0"}>
-                  {hub.status || "SYNCING"}
+                  {hub.status || "PENDING"}
                 </Badge>
               </CardHeader>
 
               <CardContent className="px-8 pb-8 space-y-6 relative z-10">
                 <div className="grid grid-cols-2 gap-4 border-t border-white/5 pt-4">
                   <div className="space-y-1 min-w-0">
-                    <span className="text-[8px] text-slate-500 block uppercase font-black">Commander</span>
+                    <span className="text-[8px] text-slate-500 block uppercase font-black">Leader</span>
                     <span className="text-sm font-bold text-white uppercase italic truncate block">{hub.leaderName}</span>
                   </div>
                   <div className="space-y-1 text-right min-w-0">
-                    <span className="text-[8px] text-slate-500 block uppercase font-black">Force</span>
-                    <span className="text-sm font-bold text-white uppercase italic truncate block">{hub.membersCount || 1} citizens</span>
+                    <span className="text-[8px] text-slate-500 block uppercase font-black">Members</span>
+                    <span className="text-sm font-bold text-white uppercase italic truncate block">{hub.membersCount || 1} people</span>
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-2 pt-2">
                   <div className="flex items-center gap-3 text-[9px] font-bold text-slate-400 uppercase min-w-0">
                     <Home className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span className="truncate">Offline Gathering Active</span>
+                    <span className="truncate">In-person meetings active</span>
                   </div>
                   <div className="flex items-center gap-3 text-[9px] font-bold text-slate-400 uppercase min-w-0">
                     <Video className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span className={`truncate ${hub.isLive ? 'text-red-500 animate-pulse font-black' : ''}`}>{hub.isLive ? 'Visual Signal Active' : 'Visual Signal Ready'}</span>
+                    <span className={`truncate ${hub.isLive ? 'text-red-500 animate-pulse font-black' : ''}`}>{hub.isLive ? 'Live stream active' : 'Live stream ready'}</span>
                   </div>
                 </div>
                 
                 <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                  <Button variant="ghost" className="flex-1 h-11 rounded-xl bg-white/5 text-white hover:bg-white/10 font-black uppercase text-[9px]" onClick={() => handleSignal(hub.email)}>
-                    <Mail className="h-4 w-4 mr-2 text-primary shrink-0" /> Signal
+                  <Button variant="ghost" className="flex-1 h-11 rounded-xl bg-white/5 text-white hover:bg-white/10 font-black uppercase text-[9px]" onClick={() => handleContact(hub.email)}>
+                    <Mail className="h-4 w-4 mr-2 text-primary shrink-0" /> Email Hub
                   </Button>
                   <Button className="flex-[1.5] h-11 bg-white text-black hover:bg-slate-100 rounded-xl font-black uppercase text-[9px] min-w-0" onClick={() => router.push(`/dashboard/hubs/${hub.id}`)}>
-                    <ExternalLink className="h-4 w-4 mr-2 shrink-0" /> Access Hub
+                    <ExternalLink className="h-4 w-4 mr-2 shrink-0" /> View Hub
                   </Button>
                 </div>
               </CardContent>
@@ -535,14 +531,14 @@ export default function HubDirectory() {
             <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
               <Trash2 className="h-8 w-8 text-red-500" />
             </div>
-            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Sector?</AlertDialogTitle>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Delete Hub?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-center pt-4">
-              "This action will permanently remove this hub from the global network grid. This action cannot be reversed."
+              "This action will permanently remove this hub from the church network. This cannot be undone."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex gap-4">
             <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteHub} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
+            <AlertDialogAction onClick={handleDeleteHub} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 font-black uppercase text-[10px]">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
