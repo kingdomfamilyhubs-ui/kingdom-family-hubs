@@ -62,6 +62,7 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -457,7 +458,7 @@ export default function CommunityFeed() {
                       {post.role}
                     </Badge>
                     
-                    {isIntro && <Badge className="bg-accent text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><UserPlus className="h-3 w-3" /> NEW CITIZEN</Badge>}
+                    {isIntro && <Badge className="bg-accent text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><UserPlus className="h-3 w-3" /> NEW CITIZEN</Badge>}
                     {isNews && <Badge className="bg-blue-600 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Megaphone className="h-3 w-3" /> BROADCAST</Badge>}
                     {isDeclaration && <Badge className="bg-red-600 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Flame className="h-3 w-3" /> DECREE</Badge>}
                     {isTeaching && <Badge className="bg-emerald-600 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><BookOpen className="h-3 w-3" /> DOCTRINE</Badge>}
@@ -632,4 +633,3 @@ export default function CommunityFeed() {
     </div>
   );
 }
-
