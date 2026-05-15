@@ -1,6 +1,7 @@
+
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { ChevronLeft, Loader2, Wifi, MonitorPlay, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,18 +9,17 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
-import { getEmbedUrl } from "@/lib/live";
+import { usePersistentSignal } from "@/lib/persistent-signal";
 
 /**
  * Royal Kids TV Internal Terminal
  * Dedicated internal broadcast environment for Kingdom Hero curriculum content.
- * Professional Standard: 16:9, non-clickable, non-scrollable, auto-playing.
  */
 export default function RoyalKidsTV() {
   const router = useRouter();
   const firestore = useFirestore();
+  const { setActiveSignal } = usePersistentSignal();
 
-  // Index-Free Protocol: Fetch recent signals and filter for KIDS targetNetwork client-side
   const kidsTvQuery = useMemoFirebase(() => 
     query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(20)),
     [firestore]
@@ -28,12 +28,25 @@ export default function RoyalKidsTV() {
   
   const now = new Date();
 
-  // Find the most recent signal explicitly targeting the KIDS network that hasn't expired
   const activeSession = (allRawSessions || []).find(s => 
     s.targetNetwork === "KIDS" && 
     s.status === "LIVE" && 
     (s.isPerpetual || !s.expiresAt || new Date(s.expiresAt) > now)
   );
+
+  // Persistent Signal Handover
+  useEffect(() => {
+    if (activeSession) {
+      setActiveSignal({
+        id: activeSession.id,
+        url: activeSession.externalUrl,
+        title: activeSession.title,
+        type: 'EXTERNAL',
+        targetNetwork: 'KIDS',
+        path: '/dashboard/kids/tv'
+      });
+    }
+  }, [activeSession?.id, activeSession?.status]);
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
@@ -56,7 +69,6 @@ export default function RoyalKidsTV() {
       </header>
 
       <section className="space-y-6 px-2">
-        {/* Status briefing on top for a neat appearance */}
         <div className="flex items-center justify-between px-2">
           <div className="flex items-center gap-3 px-4 py-1.5 bg-accent/90 backdrop-blur-xl text-primary rounded-full shadow-lg animate-pulse">
             <Wifi className="h-4 w-4 text-primary shrink-0" />
@@ -67,27 +79,15 @@ export default function RoyalKidsTV() {
           <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">FORMAT: 16:9 HERO RATIO</span>
         </div>
 
-        {/* Cinematic Video Player - Non-Clickable & Non-Scrollable */}
-        <Card className="rounded-none border-none bg-[#0b0e14] shadow-2xl overflow-hidden relative aspect-video border-4 border-white/5">
-          {isLoading ? (
+        {/* TACTICAL PERSISTENT PLAYER SLOT */}
+        <Card id="hero-signal-slot" className="rounded-none border-none bg-[#0b0e14] shadow-2xl overflow-hidden relative aspect-video border-4 border-white/5">
+          {isLoading && (
             <div className="w-full h-full flex flex-col items-center justify-center gap-4 text-white">
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
               <p className="text-[10px] font-black uppercase tracking-[0.4em]">Establishing Link...</p>
             </div>
-          ) : activeSession ? (
-            <div className="relative w-full h-full overflow-hidden">
-              <iframe 
-                key={activeSession.id + activeSession.externalUrl}
-                src={getEmbedUrl(activeSession.externalUrl)} 
-                className="w-full h-full border-none pointer-events-none"
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-                scrolling="no"
-              />
-              {/* Institutional Shield Overlay: Prevents all interaction and hides source UI */}
-              <div className="absolute inset-0 z-50 bg-transparent cursor-default" />
-            </div>
-          ) : (
+          )}
+          {!isLoading && !activeSession && (
             <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-8 bg-gradient-to-br from-[#0b0e14] via-[#1e1e1e] to-[#0b0e14]">
                <div className="relative">
                  <div className="h-32 w-32 rounded-[2.5rem] bg-primary/10 border border-primary/20 flex items-center justify-center">
@@ -99,7 +99,6 @@ export default function RoyalKidsTV() {
           )}
         </Card>
 
-        {/* Session Info Below for a neat, professional layout */}
         <div className="px-2 space-y-4">
           {activeSession && (
             <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-500">

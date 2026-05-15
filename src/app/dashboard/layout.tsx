@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect } from "react";
@@ -9,6 +10,8 @@ import { AppHeader } from "@/components/app-header";
 import { useUser, useFirestore } from "@/firebase";
 import { Users } from "lucide-react";
 import { IncomingCallOverlay } from "@/components/incoming-call-overlay";
+import { GlobalSignalPlayer } from "@/components/global-signal-player";
+import { PersistentSignalProvider } from "@/lib/persistent-signal";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 import { setUserOnline } from "@/lib/presence";
@@ -51,31 +54,35 @@ export default function DashboardLayout({
   if (!user) return null;
 
   return (
-    <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-slate-100 justify-center overflow-x-hidden bg-gradient-to-br from-slate-200 via-white to-slate-100 md:p-6 lg:p-10">
-        <DashboardSidebar />
+    <PersistentSignalProvider>
+      <SidebarProvider>
+        <div className="flex min-h-screen w-full bg-slate-100 justify-center overflow-x-hidden bg-gradient-to-br from-slate-200 via-white to-slate-100 md:p-6 lg:p-10">
+          <DashboardSidebar />
 
-        <SidebarInset className={cn(
-          "flex flex-col w-full bg-white md:rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.12)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[92vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5 mx-auto",
-          isMobile ? "max-w-full" : isTablet ? "max-w-3xl" : "max-w-7xl"
-        )}>
-          <IncomingCallOverlay />
-          
-          <AppHeader />
+          <SidebarInset className={cn(
+            "flex flex-col w-full bg-white md:rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.12)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[92vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5 mx-auto",
+            isMobile ? "max-w-full" : isTablet ? "max-w-3xl" : "max-w-7xl"
+          )}>
+            <IncomingCallOverlay />
+            
+            <AppHeader />
 
-          <main className="flex-1 overflow-y-auto bg-white pb-32 scrollbar-hide">
-            <div className="p-8 md:p-12 max-w-full animate-fade-in">
-              {children}
-            </div>
-          </main>
+            <main className="flex-1 overflow-y-auto bg-white pb-32 scrollbar-hide">
+              <div className="p-8 md:p-12 max-w-full animate-fade-in">
+                {children}
+              </div>
+            </main>
 
-          {(isMobile || isTablet) && (
-            <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-white">
-              <BottomNav />
-            </div>
-          )}
-        </SidebarInset>
-      </div>
-    </SidebarProvider>
+            <GlobalSignalPlayer />
+
+            {(isMobile || isTablet) && (
+              <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-white">
+                <BottomNav />
+              </div>
+            )}
+          </SidebarInset>
+        </div>
+      </SidebarProvider>
+    </PersistentSignalProvider>
   );
 }

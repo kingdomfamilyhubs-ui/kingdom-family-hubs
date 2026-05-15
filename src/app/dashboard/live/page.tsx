@@ -4,8 +4,7 @@
 import React, { useState, useEffect } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
-import { joinLiveSession, leaveLiveSession, toggleLikeBroadcast, getEmbedUrl, sendLiveReaction } from "@/lib/live";
-import { LivePlayer } from "@/components/live/LivePlayer";
+import { joinLiveSession, leaveLiveSession, toggleLikeBroadcast, sendLiveReaction } from "@/lib/live";
 import { LiveChat } from "@/components/live/LiveChat";
 import { Reactions } from "@/components/live/Reactions";
 import { RaiseHand } from "@/components/live/RaiseHand";
@@ -27,6 +26,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { usePersistentSignal } from "@/lib/persistent-signal";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,6 +43,7 @@ export default function GlobalLiveHub() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const { setActiveSignal, activeSignal } = usePersistentSignal();
   
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [isJoined, setIsJoined] = useState(false);
@@ -55,11 +56,9 @@ export default function GlobalLiveHub() {
 
   const now = new Date();
   
-  // Tactical Filter: Identify valid GLOBAL signals
   const allSessions = (allRawSessions || [])
     .filter(s => s.targetNetwork === "GLOBAL" || !s.targetNetwork)
     .filter(s => {
-      // If perpetual, it's always valid. If timed, check expiry.
       if (s.isPerpetual) return true;
       if (!s.expiresAt) return true;
       return new Date(s.expiresAt) > now;
@@ -75,13 +74,26 @@ export default function GlobalLiveHub() {
       } else if (scheduledSessions.length > 0) {
         setSelectedSessionId(scheduledSessions[0].id);
       } else {
-        // Fail-safe: select first valid coordinate if filters are narrow
         setSelectedSessionId(allSessions[0].id);
       }
     }
   }, [allSessions, selectedSessionId, liveSessions.length, scheduledSessions.length]);
 
   const currentSession = allSessions?.find(s => s.id === selectedSessionId);
+
+  // Persistent Signal Handover
+  useEffect(() => {
+    if (currentSession && currentSession.status === "LIVE") {
+      setActiveSignal({
+        id: currentSession.id,
+        url: currentSession.externalUrl,
+        title: currentSession.title,
+        type: currentSession.type || 'EXTERNAL',
+        targetNetwork: 'GLOBAL',
+        path: '/dashboard/live'
+      });
+    }
+  }, [currentSession?.id, currentSession?.status]);
 
   useEffect(() => {
     if (currentSession?.status === "LIVE" && user && !isJoined) {
@@ -165,8 +177,9 @@ export default function GlobalLiveHub() {
                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Signal ID: {currentSession.id.substring(0, 8)}</span>
               </div>
 
-              <div className="relative aspect-video rounded-none overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black group/player">
-                {currentSession.status === "SCHEDULED" ? (
+              {/* TACTICAL PERSISTENT PLAYER SLOT */}
+              <div id="hero-signal-slot" className="relative aspect-video rounded-none overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black group/player">
+                {currentSession.status === "SCHEDULED" && (
                   <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-6">
                     <div className="h-20 w-20 rounded-3xl bg-primary/10 flex items-center justify-center border border-primary/20">
                       <Clock className="h-10 w-10 text-primary animate-pulse" />
@@ -178,21 +191,6 @@ export default function GlobalLiveHub() {
                       </p>
                     </div>
                   </div>
-                ) : currentSession.type === 'EXTERNAL' ? (
-                  <div className="relative w-full h-full overflow-hidden">
-                    <iframe 
-                      key={currentSession.id + currentSession.externalUrl}
-                      src={getEmbedUrl(currentSession.externalUrl)}
-                      className="w-full h-full border-none pointer-events-none"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                      scrolling="no"
-                    />
-                    {/* Institutional Shield: Prevents interaction and hides source identity */}
-                    <div className="absolute inset-0 z-50 bg-transparent cursor-default" />
-                  </div>
-                ) : (
-                  <LivePlayer stream={null} className="h-full" />
                 )}
                 
                 {currentSession.status === "LIVE" && <Reactions sessionId={currentSession.id} />}
