@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -54,7 +53,7 @@ export default function AccountabilitySector() {
 
     setSubmitting(true);
     try {
-      const authorName = profile?.fullName || user.displayName || "Citizen Admin";
+      const authorName = profile?.fullName || user.displayName || "AdminHQ";
       const authorRole = profile?.roleId || "Member";
       
       await addDoc(collection(firestore, "accountability_logs"), {
@@ -65,7 +64,7 @@ export default function AccountabilitySector() {
         createdAt: serverTimestamp()
       });
 
-      toast({ title: "Report Logged", description: "Oversight data synchronized with High Command." });
+      toast({ title: "Report Logged", description: "Oversight data synchronized with Admin HQ." });
       setIsReporting(false);
       setReport("");
     } catch (err) {
@@ -128,7 +127,7 @@ export default function AccountabilitySector() {
                     />
                   </div>
                   <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                    {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Dispatch to Command"}
+                    {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Dispatch to Admin"}
                   </Button>
                 </form>
               </DialogContent>
@@ -174,7 +173,7 @@ export default function AccountabilitySector() {
           <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 space-y-8">
             <div className="space-y-2">
               <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">Partners</h3>
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Direct Command Link</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Direct Admin Link</p>
             </div>
             
             <div className="space-y-4">
@@ -183,7 +182,7 @@ export default function AccountabilitySector() {
                   <Avatar className="h-10 w-10"><AvatarFallback className="bg-primary text-white font-black text-xs">JT</AvatarFallback></Avatar>
                   <div className="flex flex-col leading-none">
                     <span className="text-xs font-black uppercase italic">Joseph Tryson</span>
-                    <span className="text-[8px] font-bold text-slate-400 uppercase">Sector Commander</span>
+                    <span className="text-[8px] font-bold text-slate-400 uppercase">Hub Commander</span>
                   </div>
                 </div>
                 <CheckCircle2 className="h-4 w-4 text-emerald-500" />

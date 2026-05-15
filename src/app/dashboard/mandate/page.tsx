@@ -177,7 +177,7 @@ export default function ChurchMandatePage() {
                   </div>
                   <h4 className="text-2xl md:text-3xl font-black uppercase italic text-slate-900 leading-none">The Leadership Collective</h4>
                   <p className="text-slate-500 text-base md:text-lg font-medium leading-relaxed italic border-l-4 border-primary/20 pl-8">
-                    "Raising a force that will lead and influence the earth with Kingdom principles, lifestyle, and culture requires a unified, high-accountability leadership structure. Our Senior Leadership Team maintains the integrity of the grid across all sectors."
+                    "Raising a force that will lead and influence the earth with Kingdom principles, lifestyle, and culture requires a unified, high-accountability leadership structure. Our Admin Team maintains the integrity of the grid across all sectors."
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-4">

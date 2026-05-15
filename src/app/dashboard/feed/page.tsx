@@ -20,19 +20,13 @@ import {
   Edit3,
   UserPlus,
   ShieldCheck,
-  CheckCircle2,
   Quote as QuoteIcon,
   BookOpen,
   Megaphone,
   Flame,
   Zap,
-  Radio,
-  Gavel,
-  AlertTriangle,
-  Tag,
   Type,
-  Layout,
-  Star
+  Tag,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -332,7 +326,7 @@ export default function CommunityFeed() {
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-2xl" : "text-4xl")}>
           Community Feed
         </h2>
-        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">The latest Realms Global News, teachings, and community updates from across the church network.</p>
+        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">The latest Realms Global News, teachings, and community updates from across the network.</p>
       </header>
 
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 border border-white/5 animate-in fade-in slide-in-from-top-4 duration-700">
@@ -354,7 +348,7 @@ export default function CommunityFeed() {
                     <TabsTrigger value="NORMAL" title="Standard" className="rounded-lg h-9 w-9 p-0"><Type className="h-4 w-4" /></TabsTrigger>
                     <TabsTrigger value="NEWS" title="Realms Global News" className="rounded-lg h-9 w-9 p-0"><Megaphone className="h-4 w-4" /></TabsTrigger>
                     <TabsTrigger value="TEACHING" title="Teaching" className="rounded-lg h-9 w-9 p-0"><BookOpen className="h-4 w-4" /></TabsTrigger>
-                    <TabsTrigger value="DECLARATION" title="Decree" className="rounded-lg h-9 w-9 p-0"><Flame className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="DECLARATION" title="Prophetic Decree" className="rounded-lg h-9 w-9 p-0"><Flame className="h-4 w-4" /></TabsTrigger>
                     <TabsTrigger value="QUOTE" title="Wisdom Quote" className="rounded-lg h-9 w-9 p-0"><QuoteIcon className="h-4 w-4" /></TabsTrigger>
                   </TabsList>
                 </Tabs>
@@ -464,11 +458,11 @@ export default function CommunityFeed() {
                           {post.author}
                         </span>
                         <Badge className={cn("text-[7px] font-black uppercase border-none px-2 py-0.5 shrink-0 rounded-full", post.isPriority ? "bg-accent text-primary" : "bg-primary text-white")}>
-                          {(post.role === "High Command" || post.role === "Admin") ? "Admin" : post.role}
+                          {post.role}
                         </Badge>
                         {isIntro && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><UserPlus className="h-2 w-2" /> NEW</Badge>}
                         {isNews && <Badge className="bg-slate-700 text-white border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Megaphone className="h-2 w-2" /> REALMS GLOBAL NEWS</Badge>}
-                        {isDeclaration && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Flame className="h-2 w-2" /> DECREE</Badge>}
+                        {isDeclaration && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Flame className="h-2 w-2" /> PROPHETIC DECREE</Badge>}
                         {isQuote && <Badge className="bg-accent text-primary border-none px-2 py-0.5 font-black text-[7px] uppercase tracking-widest rounded-full flex items-center gap-1"><Sparkles className="h-2 w-2" /> WISDOM</Badge>}
                       </div>
                       

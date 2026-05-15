@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -61,9 +60,9 @@ export default function AffirmationRealm() {
             <Sparkles className="h-4 w-4" />
             Canonical Synchronization
           </div>
-          <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Decrees</h2>
+          <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Prophetic Decrees</h2>
           <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
-            "Direct access to {AFFIRMATIONS.length}+ biblically anchored decrees covering Genesis to Revelation."
+            "Direct access to {AFFIRMATIONS.length}+ biblically anchored prophetic decrees covering Genesis to Revelation."
           </p>
         </div>
       </header>
@@ -141,7 +140,7 @@ export default function AffirmationRealm() {
              </div>
              <h4 className="text-xl font-black uppercase italic leading-none text-slate-900">The Living Word</h4>
              <p className="text-xs text-slate-500 font-medium italic leading-relaxed">
-               "These decrees are extracted from the 66 books of the Word of God to stabilize your identity."
+               "These prophetic decrees are extracted from the 66 books of the Word of God to stabilize your identity."
              </p>
           </div>
         </Card>
@@ -165,7 +164,7 @@ export default function AffirmationRealm() {
              </div>
              <h4 className="text-xl font-black uppercase italic leading-none">Grid Security</h4>
              <p className="text-slate-400 text-xs font-medium italic leading-relaxed">
-               "Daily decrees ensure your spiritual coordinates remain aligned with the Kingdom mandate."
+               "Daily prophetic decrees ensure your spiritual coordinates remain aligned with the Kingdom mandate."
              </p>
           </div>
         </Card>
