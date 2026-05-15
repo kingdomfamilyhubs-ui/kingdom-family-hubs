@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -365,7 +365,7 @@ export default function CommunityFeed() {
                 {isUserAdmin && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Post Category</Label>
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Signal Category</Label>
                       <Select value={postCategory} onValueChange={setPostCategory}>
                         <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-black">
                           <SelectValue />
@@ -415,7 +415,7 @@ export default function CommunityFeed() {
 
               <div className="flex justify-end pt-8 border-t border-white/10">
                 <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-16 rounded-full font-black uppercase text-xs shadow-2xl hover:bg-slate-100 transition-all active:scale-95 group/submit w-full sm:w-auto">
-                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Send className="h-5 w-5 mr-3 text-primary transition-transform group-hover/submit:translate-x-1" /> Share Post</>}
+                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Send className="h-5 w-5 mr-3 text-primary transition-transform group-hover/submit:translate-x-1" /> Share Update</>}
                 </Button>
               </div>
             </div>
@@ -459,18 +459,20 @@ export default function CommunityFeed() {
                 
                 <div className="flex flex-col min-w-0 flex-1">
                   <div className="flex items-center gap-3 flex-wrap min-w-0">
-                    <span className="font-black text-xl md:text-2xl uppercase italic truncate max-w-[200px] md:max-w-[400px] text-white tracking-tighter">{post.author}</span>
-                    <Badge className={cn("text-[9px] font-black uppercase border-none px-3 py-1 shrink-0 rounded-full", post.isPriority ? "bg-accent text-white" : "bg-primary text-white")}>
-                      {post.role === "High Command" ? "Admin" : post.role}
-                    </Badge>
-                    
-                    {isIntro && <Badge className="bg-accent text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><UserPlus className="h-3 w-3" /> NEW MEMBER</Badge>}
-                    {isNews && <Badge className="bg-slate-700 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Megaphone className="h-3 w-3" /> ANNOUNCEMENT</Badge>}
-                    {isDeclaration && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Flame className="h-3 w-3" /> DECREE</Badge>}
-                    {isTeaching && <Badge className="bg-primary text-white border border-white/10 px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><BookOpen className="h-3 w-3 text-accent" /> TEACHING</Badge>}
-                    {isQuote && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Sparkles className="h-3 w-3" /> WISDOM</Badge>}
+                    <span className="font-black text-xl md:text-2xl uppercase italic truncate max-w-[200px] md:max-w-[400px] text-white tracking-tighter leading-none">{post.author}</span>
+                    <div className="flex items-center gap-2">
+                      <Badge className={cn("text-[9px] font-black uppercase border-none px-3 py-1 shrink-0 rounded-full", post.isPriority ? "bg-accent text-primary" : "bg-primary text-white")}>
+                        {post.role === "High Command" ? "Admin" : post.role}
+                      </Badge>
+                      
+                      {isIntro && <Badge className="bg-accent text-primary border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><UserPlus className="h-3 w-3" /> NEW MEMBER</Badge>}
+                      {isNews && <Badge className="bg-slate-700 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Megaphone className="h-3 w-3" /> NEWS</Badge>}
+                      {isDeclaration && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><Flame className="h-3 w-3" /> DECREE</Badge>}
+                      {isTeaching && <Badge className="bg-primary text-white border border-white/10 px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><BookOpen className="h-3 w-3 text-accent" /> TEACHING</Badge>}
+                      {isQuote && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-lg shadow-accent/10"><Sparkles className="h-3 w-3" /> WISDOM</Badge>}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-4 mt-2 text-slate-400 font-black text-[9px] md:text-[11px] uppercase tracking-widest">
+                  <div className="flex items-center gap-4 mt-3 text-slate-400 font-black text-[9px] md:text-[11px] uppercase tracking-widest">
                     <div className="flex items-center gap-1.5">
                       <Tag className={cn("h-3.5 w-3.5", catInfo?.color)} />
                       <span className={catInfo?.color}>{catInfo?.label}</span>
@@ -506,9 +508,9 @@ export default function CommunityFeed() {
 
               <CardContent className="px-8 md:px-16 py-8 md:py-12 relative z-10">
                 {isQuote ? (
-                  <div className="relative py-10">
+                  <div className="relative py-6">
                     <QuoteIcon className="absolute top-0 left-0 h-16 w-16 text-accent/10 -translate-x-6 -translate-y-6" />
-                    <p className="text-2xl md:text-5xl font-black italic text-center text-white leading-[1.1] break-words drop-shadow-2xl">
+                    <p className="text-2xl md:text-5xl font-black italic text-center text-white leading-[1.1] break-words drop-shadow-2xl px-4">
                       "{post.content}"
                     </p>
                     <QuoteIcon className="absolute bottom-0 right-0 h-16 w-16 text-accent/10 translate-x-6 translate-y-6 rotate-180" />
@@ -622,7 +624,7 @@ export default function CommunityFeed() {
             </div>
             <AlertDialogTitle className="text-3xl font-black uppercase italic leading-none text-center tracking-tighter">Delete Post?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-500 text-sm md:text-base font-medium italic pt-4 text-center leading-relaxed">
-              "This action will permanently remove this post from the feed. This cannot be reversed."
+              "This action will permanently remove this update from the feed. This cannot be reversed."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-10 flex flex-col sm:flex-row gap-4">
