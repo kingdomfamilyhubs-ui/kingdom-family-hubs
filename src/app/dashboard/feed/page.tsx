@@ -90,10 +90,10 @@ import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 
 const CATEGORIES = [
-  { id: "GLOBAL", label: "GLOBAL HUB", color: "text-primary" },
-  { id: "LOCAL", label: "LOCAL SECTOR", color: "text-emerald-500" },
-  { id: "ADMIN", label: "COMMAND HQ", color: "text-blue-500" },
-  { id: "PROPHETIC", label: "PROPHETIC SIGNAL", color: "text-amber-500" }
+  { id: "GLOBAL", label: "GLOBAL HUB", color: "text-accent" },
+  { id: "LOCAL", label: "LOCAL SECTOR", color: "text-slate-400" },
+  { id: "ADMIN", label: "COMMAND HQ", color: "text-primary" },
+  { id: "PROPHETIC", label: "PROPHETIC SIGNAL", color: "text-accent" }
 ];
 
 const formatDate = (date: any) => {
@@ -347,7 +347,7 @@ export default function CommunityFeed() {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                 <div className="flex items-center gap-3">
                   <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full">New Dispatch</Badge>
-                  {isAdmin && isPriority && <Badge className="bg-red-600 text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full animate-pulse">Critical</Badge>}
+                  {isAdmin && isPriority && <Badge className="bg-accent text-white border-none text-[8px] font-black uppercase tracking-[0.4em] px-4 py-1.5 rounded-full animate-pulse">Critical</Badge>}
                 </div>
                 
                 <Tabs value={postType} onValueChange={(v: any) => setPostType(v)} className="w-full sm:w-auto">
@@ -382,7 +382,7 @@ export default function CommunityFeed() {
                         <Label className="text-[10px] font-black uppercase text-slate-500">Mission Critical?</Label>
                         <p className="text-[8px] text-slate-600 font-bold uppercase">Overrides standard feed grid</p>
                       </div>
-                      <Switch checked={isPriority} onCheckedChange={setIsPriority} className="data-[state=checked]:bg-red-600" />
+                      <Switch checked={isPriority} onCheckedChange={setIsPriority} className="data-[state=checked]:bg-accent" />
                     </div>
                   </div>
                 )}
@@ -441,9 +441,8 @@ export default function CommunityFeed() {
           return (
             <Card key={post.id} className={cn(
               "rounded-[3.5rem] border-none bg-[#0b0e14] text-white overflow-hidden shadow-2xl group border border-white/5 hover:shadow-primary/5 transition-all duration-700 animate-in fade-in slide-in-from-bottom-8",
-              post.isPriority ? "ring-2 ring-red-600/40 bg-gradient-to-br from-red-950/20 via-[#0b0e14] to-black" : "",
-              isIntro ? "border-primary/40 bg-gradient-to-br from-[#0b0e14] via-[#0f172a] to-[#0b0e14]" : "",
-              isDeclaration ? "bg-gradient-to-br from-red-950/20 via-[#0b0e14] to-black border-red-900/20" : ""
+              post.isPriority ? "ring-2 ring-accent/40" : "",
+              isIntro ? "border-primary/40 bg-gradient-to-br from-[#0b0e14] via-[#0f172a] to-[#0b0e14]" : ""
             )}>
               <CardHeader className="flex flex-row items-center gap-6 p-8 md:p-12 pb-2 relative z-10">
                 <div className="relative shrink-0">
@@ -452,8 +451,8 @@ export default function CommunityFeed() {
                     <AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback>
                   </Avatar>
                   {post.isPriority && (
-                    <div className="absolute -top-1 -right-1 h-5 w-5 bg-red-600 rounded-full border-2 border-[#0b0e14] flex items-center justify-center animate-pulse">
-                      <Zap className="h-2.5 w-2.5 text-white fill-current" />
+                    <div className="absolute -top-1 -right-1 h-5 w-5 bg-accent rounded-full border-2 border-[#0b0e14] flex items-center justify-center animate-pulse">
+                      <Zap className="h-2.5 w-2.5 text-primary fill-current" />
                     </div>
                   )}
                 </div>
@@ -461,14 +460,14 @@ export default function CommunityFeed() {
                 <div className="flex flex-col min-w-0 flex-1">
                   <div className="flex items-center gap-3 flex-wrap min-w-0">
                     <span className="font-black text-xl md:text-2xl uppercase italic truncate max-w-[200px] md:max-w-[400px] text-white tracking-tighter">{post.author}</span>
-                    <Badge className={cn("text-[9px] font-black uppercase border-none px-3 py-1 shrink-0 rounded-full", post.isPriority ? "bg-red-600 text-white" : "bg-primary text-white")}>
+                    <Badge className={cn("text-[9px] font-black uppercase border-none px-3 py-1 shrink-0 rounded-full", post.isPriority ? "bg-accent text-white" : "bg-primary text-white")}>
                       {post.role}
                     </Badge>
                     
                     {isIntro && <Badge className="bg-accent text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><UserPlus className="h-3 w-3" /> NEW CITIZEN</Badge>}
-                    {isNews && <Badge className="bg-blue-600 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Megaphone className="h-3 w-3" /> BROADCAST</Badge>}
-                    {isDeclaration && <Badge className="bg-red-600 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Flame className="h-3 w-3" /> DECREE</Badge>}
-                    {isTeaching && <Badge className="bg-emerald-600 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><BookOpen className="h-3 w-3" /> DOCTRINE</Badge>}
+                    {isNews && <Badge className="bg-slate-700 text-white border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Megaphone className="h-3 w-3" /> BROADCAST</Badge>}
+                    {isDeclaration && <Badge className="bg-accent text-primary border-none px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><Flame className="h-3 w-3" /> DECREE</Badge>}
+                    {isTeaching && <Badge className="bg-primary text-white border border-white/10 px-3 py-1 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><BookOpen className="h-3 w-3 text-accent" /> DOCTRINE</Badge>}
                   </div>
                   <div className="flex items-center gap-4 mt-2 text-slate-400 font-black text-[9px] md:text-[11px] uppercase tracking-widest">
                     <div className="flex items-center gap-1.5">
@@ -518,25 +517,25 @@ export default function CommunityFeed() {
                     {post.title && (
                       <div className="space-y-3">
                          {isDeclaration && (
-                           <div className="flex items-center gap-2 text-red-500 font-black uppercase text-[10px] tracking-[0.5em] mb-4">
+                           <div className="flex items-center gap-2 text-accent font-black uppercase text-[10px] tracking-[0.5em] mb-4">
                              <Zap className="h-4 w-4 animate-pulse" /> Established Coordinate
                            </div>
                          )}
                          <h3 className={cn(
                            "text-2xl md:text-5xl font-black uppercase italic leading-[1] tracking-tighter break-words drop-shadow-xl",
-                           isDeclaration ? "text-red-500" : isTeaching ? "text-emerald-400" : "text-white"
+                           isDeclaration ? "text-accent" : "text-white"
                          )}>
                            {post.title}
                          </h3>
-                         <div className="h-1.5 w-24 bg-primary/40 rounded-full" />
+                         <div className="h-1.5 w-24 bg-accent/40 rounded-full" />
                       </div>
                     )}
-                    <p className="text-lg md:text-2xl text-slate-300 leading-relaxed font-medium italic border-l-4 border-primary/20 pl-8 whitespace-pre-wrap break-words">
+                    <p className="text-lg md:text-2xl text-slate-300 leading-relaxed font-medium italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap break-words">
                       "{post.content}"
                     </p>
                   </div>
                 ) : (
-                  <p className="text-lg md:text-2xl text-slate-300 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-primary/20 pl-8 break-words">
+                  <p className="text-lg md:text-2xl text-slate-300 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-white/10 pl-8 break-words">
                     "{post.content}"
                   </p>
                 )}
@@ -548,7 +547,7 @@ export default function CommunityFeed() {
                   size="lg" 
                   className={cn(
                     "rounded-full h-12 md:h-14 px-8 md:px-10 font-black text-[10px] md:text-xs uppercase transition-all border border-white/5 shadow-xl",
-                    isLiked ? "bg-red-600 text-white border-red-600 shadow-red-600/20" : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
+                    isLiked ? "bg-accent text-primary border-accent shadow-accent/20" : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
                   )}
                   onClick={() => handleLikePost(post)}
                 >
