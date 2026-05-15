@@ -541,26 +541,25 @@ export default function CommunityFeed() {
                 )}
               </CardContent>
 
-              <CardFooter className="px-8 md:px-12 py-8 border-t border-white/5 flex gap-4 md:gap-8 bg-white/[0.01] relative z-10">
+              <CardFooter className="px-8 md:px-12 py-6 md:py-8 border-t border-white/5 flex flex-wrap items-center gap-3 sm:gap-4 md:gap-8 bg-white/[0.01] relative z-10">
                 <Button 
                   variant="ghost" 
-                  size="lg" 
                   className={cn(
-                    "rounded-full h-12 md:h-14 px-8 md:px-10 font-black text-[10px] md:text-xs uppercase transition-all border border-white/5 shadow-xl",
+                    "flex-1 sm:flex-none rounded-full h-11 md:h-14 px-6 md:px-10 font-black text-[10px] md:text-xs uppercase transition-all border border-white/5 shadow-xl",
                     isLiked ? "bg-accent text-primary border-accent shadow-accent/20" : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
                   )}
                   onClick={() => handleLikePost(post)}
                 >
                   <Heart className={cn("h-4 w-4 md:h-5 md:w-5 mr-3", isLiked && "fill-current")} /> 
-                  {isLiked ? 'Verified' : 'Verify Signal'} ({post.likes?.length || 0})
+                  <span className="truncate">{isLiked ? 'Verified' : 'Verify'} ({post.likes?.length || 0})</span>
                 </Button>
                 <Button 
                   variant="ghost" 
-                  size="lg" 
-                  className="rounded-full h-12 md:h-14 px-8 md:px-10 font-black text-[10px] md:text-xs uppercase bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white transition-all border border-white/5 shadow-xl"
+                  className="flex-1 sm:flex-none rounded-full h-11 md:h-14 px-6 md:px-10 font-black text-[10px] md:text-xs uppercase bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white transition-all border border-white/5 shadow-xl"
                   onClick={() => setSelectedPostForComments(post)}
                 >
-                  <MessageCircle className="h-4 w-4 md:h-5 md:w-5 mr-3" /> Reflections
+                  <MessageCircle className="h-4 w-4 md:h-5 md:w-5 mr-3" /> 
+                  <span className="truncate">Reflections</span>
                 </Button>
               </CardFooter>
             </Card>
