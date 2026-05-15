@@ -20,6 +20,7 @@ import {
   Minimize2
 } from "lucide-react";
 import { BIBLE_BOOKS, TRANSLATIONS, type BibleBook } from "@/lib/bible-data";
+import { LOCAL_BIBLE_DATA } from "@/lib/bible-local";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 /**
  * Spirit Life Bible Terminal
  * Optimized for professional study and prophetic alignment.
- * Uses the SLT (v) nomenclature with a robust KJV base.
+ * Uses the SLT (v) nomenclature with a robust KJV base and specialized local repository.
  */
 export default function SpiritLifeBible() {
   const { toast } = useToast();
@@ -43,9 +44,16 @@ export default function SpiritLifeBible() {
   const fetchVerses = async (book: string, chapter: number, translation: string) => {
     setLoading(true);
     try {
-      // Use KJV as the authoritative base signal for SLT (v)
+      // 1. INSTITUTIONAL PRIORITY: Check local SLT (v) repository for designated books
+      if (translation === 'slt' && LOCAL_BIBLE_DATA[book] && LOCAL_BIBLE_DATA[book][chapter]) {
+        setVerses(LOCAL_BIBLE_DATA[book][chapter]);
+        topRef.current?.scrollIntoView({ behavior: "smooth" });
+        setLoading(false);
+        return;
+      }
+
+      // 2. GLOBAL SYNC: Use external API for the rest of the canon
       const apiTranslation = translation === 'slt' ? 'kjv' : translation;
-      // Encode book names to handle spaces correctly (e.g., 1 Samuel)
       const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
       const response = await fetch(`https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`);
       
@@ -116,7 +124,6 @@ export default function SpiritLifeBible() {
         </header>
       )}
 
-      {/* NAVIGATION CONTROLS */}
       <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-6 md:p-8 shadow-2xl relative overflow-hidden group border-t-2 border-accent/20 sticky top-4 z-40">
         <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity"><Zap className="h-20 w-20" /></div>
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
@@ -189,7 +196,6 @@ export default function SpiritLifeBible() {
         </div>
       </Card>
 
-      {/* READING AREA */}
       <div className="relative px-2">
         <div ref={topRef} />
         {loading ? (
@@ -226,7 +232,7 @@ export default function SpiritLifeBible() {
                   </div>
                   <div className="absolute right-0 top-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
                     <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => {
-                      navigator.clipboard.writeText(`${v.text} (${selectedBook.name} ${selectedChapter}:${v.verse})`);
+                      navigator.clipboard.writeText(`${v.text} (${selectedBook.name} {selectedChapter}:${v.verse})`);
                       toast({ title: "Verse Copied", description: "Scripture captured to clipboard." });
                     }}>
                       <Copy className="h-3 w-3" />
