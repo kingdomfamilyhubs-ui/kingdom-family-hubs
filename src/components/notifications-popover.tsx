@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -141,7 +140,9 @@ export function NotificationsPopover() {
                           "{n.message}"
                         </p>
                         <div className="flex items-center gap-2 pt-1.5">
-                          <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-primary/60">{n.type}</Badge>
+                          <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-primary/60">
+                            {n.type === 'ANNOUNCEMENT' ? 'Realms Global News' : n.type}
+                          </Badge>
                           <span className="text-[8px] font-bold text-slate-300 uppercase tracking-tighter">
                             {formatNotifyTime(n.createdAt)}
                           </span>
@@ -182,14 +183,14 @@ export function NotificationsPopover() {
             <div className="space-y-2">
               <div className="flex items-center justify-center gap-3">
                 <Badge className="bg-primary/20 text-primary border-none text-[8px] font-black uppercase tracking-widest px-3 py-1">
-                  {selectedNotification?.type || 'SIGNAL'}
+                  {selectedNotification?.type === 'ANNOUNCEMENT' ? 'Realms Global News' : (selectedNotification?.type || 'SIGNAL')}
                 </Badge>
                 <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-500 uppercase">
                   <Clock className="h-3 w-3" />
                   {formatNotifyTime(selectedNotification?.createdAt)}
                 </div>
               </div>
-              <DialogTitle className="text-3xl font-black uppercase italic leading-tight break-words">
+              <DialogTitle className="text-2xl font-black uppercase italic leading-tight break-words">
                 {selectedNotification?.title}
               </DialogTitle>
             </div>
@@ -199,7 +200,7 @@ export function NotificationsPopover() {
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
               <Shield className="h-32 w-32" />
             </div>
-            <p className="text-slate-300 text-base md:text-lg leading-relaxed font-medium italic relative z-10 text-center">
+            <p className="text-slate-300 text-sm md:text-base leading-relaxed font-medium italic relative z-10 text-center">
               "{selectedNotification?.message}"
             </p>
           </div>
