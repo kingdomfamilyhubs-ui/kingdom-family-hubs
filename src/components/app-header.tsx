@@ -1,8 +1,7 @@
-
 "use client";
 
 import React from "react";
-import { Users, ChevronLeft, Search } from "lucide-react";
+import { Users, ChevronLeft, Search, MessageSquare } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { NotificationsPopover } from "@/components/notifications-popover";
@@ -16,6 +15,7 @@ import { cn } from "@/lib/utils";
  * High-Fidelity App Header
  * Centralizes institutional branding and system intelligence (notifications/presence).
  * Optimized for professional mobile presentation.
+ * UPDATED: Added strategic communication link near the notification hub.
  */
 export function AppHeader() {
   const { user } = useUser();
@@ -78,7 +78,16 @@ export function AppHeader() {
            />
         </div>
 
-        <div className="flex items-center gap-2 md:gap-6">
+        <div className="flex items-center gap-1 md:gap-3">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary hover:bg-primary/5 transition-all"
+            onClick={() => router.push('/dashboard/communications')}
+          >
+            <MessageSquare className="h-5 w-5" />
+          </Button>
+          
           <NotificationsPopover />
           
           <div 
