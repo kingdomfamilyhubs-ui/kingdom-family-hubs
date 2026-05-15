@@ -81,7 +81,7 @@ const PRINCIPLES = [
 ];
 
 const STRUCTURE = [
-  { role: "Leadership", title: "Global Visionary", responsibility: "Strategic oversight and church governance.", icon: Crown },
+  { role: "Admin", title: "Global Visionary", responsibility: "Strategic oversight and church governance.", icon: Crown },
   { role: "Coordinator", title: "Regional Lead", responsibility: "Regional leadership oversight and regional mission paths.", icon: Compass },
   { role: "Secretary", title: "Administration", responsibility: "Communication and institutional record keeping.", icon: FileText },
   { role: "Treasurer", title: "Finance Steward", responsibility: "Financial accountability and membership tracking.", icon: Scale }
@@ -138,7 +138,6 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
         createdAt: serverTimestamp()
       });
 
-      // Notify Author
       if (authorId && authorId !== user.uid) {
         sendNotification(firestore, authorId, {
           title: "New Briefing Reflection",
@@ -224,7 +223,7 @@ export default function LeadershipHub() {
   const liveHubsQuery = useMemoFirebase(() => query(collection(firestore, "hubs"), where("isLive", "==", true)), [firestore]);
   const { data: liveBriefings } = useCollection(liveHubsQuery);
 
-  const isAdmin = ["High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
+  const isAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -273,7 +272,7 @@ export default function LeadershipHub() {
       } else {
         await addDoc(collection(firestore, "leadership_articles"), {
           ...articleForm,
-          author: profile?.fullName || "Leadership HQ",
+          author: profile?.fullName || "Admin HQ",
           authorId: user?.uid,
           likes: [],
           createdAt: serverTimestamp()
@@ -306,7 +305,7 @@ export default function LeadershipHub() {
       if (!isLiked && article.authorId && article.authorId !== user.uid) {
         sendNotification(firestore, article.authorId, {
           title: "Strategic Briefing Liked",
-          message: `${user.displayName || 'A leader'} appreciated your briefing: ${article.title}`,
+          message: `${user.displayName || 'A member'} appreciated your briefing: ${article.title}`,
           type: "SUCCESS"
         });
       }
@@ -355,7 +354,7 @@ export default function LeadershipHub() {
       <header className="space-y-4 px-1">
         <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
           <Shield className="h-3.5 w-3.5" />
-          Leadership Command Hub
+          Leadership Hub
         </div>
         <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Leadership Hub</h2>
         <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">
@@ -364,7 +363,7 @@ export default function LeadershipHub() {
       </header>
 
       <div className="px-1">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10 px-1">
           <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-14 w-full flex overflow-x-auto scrollbar-hide">
             <TabsTrigger value="overview" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Overview</TabsTrigger>
             <TabsTrigger value="structure" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Structure</TabsTrigger>
@@ -465,7 +464,7 @@ export default function LeadershipHub() {
               </ScrollArea>
               <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50">
                 <div className="relative">
-                  <Input placeholder="Share a strategic insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
+                  <Input placeholder="Share an insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
                   <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button>
                 </div>
               </form>
@@ -474,7 +473,7 @@ export default function LeadershipHub() {
 
           <TabsContent value="articles" className="animate-fade-in space-y-6">
             <div className="flex justify-between items-center px-2">
-              <h3 className="text-xl font-black uppercase italic">Leadership Briefings</h3>
+              <h3 className="text-xl font-black uppercase italic">Briefings</h3>
               {isAdmin && (
                 <Dialog open={isAddingArticle || !!editingArticle} onOpenChange={(v) => { if(!v) { setIsAddingArticle(false); setEditingArticle(null); setArticleForm({ title: "", content: "", category: "Strategy" }); } else { setIsAddingArticle(true); } }}>
                   <DialogTrigger asChild>
@@ -483,7 +482,7 @@ export default function LeadershipHub() {
                   <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-3xl">
                     <DialogHeader>
                       <DialogTitle className="text-2xl font-black uppercase italic">{editingArticle ? 'Edit Briefing' : 'New Briefing'}</DialogTitle>
-                      <DialogDescription className="text-slate-400">Publish professional governance doctrine and institutional briefings.</DialogDescription>
+                      <DialogDescription className="text-slate-400">Publish professional governance doctrine and briefings.</DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
                       <div className="space-y-2">
@@ -507,7 +506,7 @@ export default function LeadershipHub() {
                       </div>
                       <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                         {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                        {editingArticle ? 'Update Publication' : 'Publish to Hub'}
+                        {editingArticle ? 'Update' : 'Publish'}
                       </Button>
                     </form>
                   </DialogContent>
@@ -582,7 +581,7 @@ export default function LeadershipHub() {
 
           <TabsContent value="polls" className="animate-fade-in space-y-6">
             <div className="flex justify-between items-center px-2">
-              <h3 className="text-xl font-black uppercase italic">Leadership Polls</h3>
+              <h3 className="text-xl font-black uppercase italic">Polls</h3>
               {isAdmin && (
                 <Dialog open={isCreatingPoll} onOpenChange={setIsCreatingPoll}>
                   <DialogTrigger asChild>
@@ -600,7 +599,7 @@ export default function LeadershipHub() {
                         ))}
                         <Button variant="ghost" className="text-accent text-[10px] font-black uppercase p-0" onClick={() => setPollForm({...pollForm, options: [...pollForm.options, ""]})}>+ Add Option</Button>
                       </div>
-                      <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Dispatch Poll</Button>
+                      <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Create Poll</Button>
                     </form>
                   </DialogContent>
                 </Dialog>
@@ -610,14 +609,14 @@ export default function LeadershipHub() {
               {(!polls || polls.length === 0) ? (
                 <div className="col-span-full p-20 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100">
                   <BarChart2 className="h-10 w-10 mx-auto text-slate-200 mb-2" />
-                  <p className="text-[10px] font-black uppercase text-slate-400">No active strategic inquiries.</p>
+                  <p className="text-[10px] font-black uppercase text-slate-400">No active polls.</p>
                 </div>
               ) : (
                 polls.map((poll) => (
                   <Card key={poll.id} className="rounded-[2rem] border-none shadow-lg bg-[#0b0e14] text-white p-8 space-y-6 relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-4 opacity-5"><Activity className="h-16 w-16" /></div>
                     <div className="space-y-1 relative z-10">
-                      <Badge className="bg-accent/20 text-accent border-none text-[7px] font-black uppercase tracking-widest">Leadership Poll</Badge>
+                      <Badge className="bg-accent/20 text-accent border-none text-[7px] font-black uppercase tracking-widest">Poll</Badge>
                       <h4 className="text-lg font-black uppercase italic leading-tight">{poll.question}</h4>
                     </div>
                     <div className="space-y-3 relative z-10">
@@ -654,9 +653,9 @@ export default function LeadershipHub() {
             <Card className="rounded-[2rem] border-none bg-primary text-white p-8 relative overflow-hidden shadow-2xl">
               <div className="absolute top-0 right-0 p-4 opacity-5"><HelpCircle className="h-24 w-24" /></div>
               <form onSubmit={handlePostQuestion} className="space-y-4 relative z-10">
-                <h3 className="text-xl font-black uppercase italic">Leadership Inquiry</h3>
+                <h3 className="text-xl font-black uppercase italic">Ask a Question</h3>
                 <Textarea 
-                  placeholder="Submit a question for high-level oversight..." 
+                  placeholder="Submit a question for admin review..." 
                   className="bg-white/10 border-none rounded-2xl min-h-[100px] text-white p-4 focus:ring-1 focus:ring-white/20"
                   value={newQuestion}
                   onChange={e => setNewQuestion(e.target.value)}
@@ -686,9 +685,9 @@ export default function LeadershipHub() {
                   
                   {item.answer && (
                     <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100 space-y-2 relative overflow-hidden">
-                      <div className="absolute top-0 right-0 p-4 opacity-5"><ShieldCheck className="h-12 w-12 text-primary" /></div>
+                      <div className="absolute top-0 right-0 p-4 opacity-5"><CheckCircle2 className="h-12 w-12 text-primary" /></div>
                       <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px] tracking-widest">
-                        <CheckCircle2 className="h-3 w-3" /> Command Response:
+                        <CheckCircle2 className="h-3 w-3" /> Admin Response:
                       </div>
                       <p className="text-xs text-slate-600 italic leading-relaxed font-medium">"{item.answer}"</p>
                     </div>
@@ -700,12 +699,12 @@ export default function LeadershipHub() {
                         <Button variant="ghost" className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg border border-accent/10">Provide Response</Button>
                       </DialogTrigger>
                       <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 shadow-2xl">
-                        <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Command Response</DialogTitle></DialogHeader>
+                        <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Admin Response</DialogTitle></DialogHeader>
                         <div className="space-y-6 mt-4">
                           <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
                           <div className="space-y-2">
-                            <Label className="text-[9px] font-black uppercase text-slate-500">Official Response</Label>
-                            <Textarea id="qa-ans" className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" placeholder="Type authoritative answer..." />
+                            <Label className="text-[9px] font-black uppercase text-slate-500">Response</Label>
+                            <Textarea id="qa-ans" className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" placeholder="Type answer..." />
                           </div>
                           <Button className="w-full bg-white text-black font-black uppercase h-14 rounded-full shadow-xl" onClick={async () => {
                             const input = document.getElementById('qa-ans') as HTMLTextAreaElement;
@@ -715,8 +714,8 @@ export default function LeadershipHub() {
                             
                             // Notify User
                             sendNotification(firestore, item.userId, {
-                              title: "Command Intelligence Received",
-                              message: "High Command has responded to your strategic inquiry in the Leadership Hub.",
+                              title: "Admin Response Received",
+                              message: "Admin has responded to your inquiry in the Leadership Hub.",
                               type: "SUCCESS"
                             });
 
@@ -743,7 +742,7 @@ export default function LeadershipHub() {
                 <Button 
                   onClick={() => {
                     const id = `BOARDROOM-${Math.random().toString(36).substring(7).toUpperCase()}`;
-                    router.push(`/dashboard/meetings/${id}?title=${encodeURIComponent('Institutional Boardroom')}`, { scroll: false });
+                    router.push(`/dashboard/meetings/${id}?title=${encodeURIComponent('Admin Boardroom')}`, { scroll: false });
                   }} 
                   className="h-10 px-8 bg-primary text-white font-black uppercase rounded-xl shadow-xl text-[10px]"
                 >
@@ -773,7 +772,7 @@ export default function LeadershipHub() {
                       </div>
                       <div className="space-y-1 min-w-0 flex-1">
                         <h4 className="text-lg font-black uppercase italic leading-none truncate">{brief.name} Briefing</h4>
-                        <p className="text-[8px] font-bold text-white/50 uppercase tracking-widest">Sector {brief.city}</p>
+                        <p className="text-[8px] font-bold text-white/50 uppercase tracking-widest">Location {brief.city}</p>
                       </div>
                     </div>
                     <Button onClick={() => router.push(`/dashboard/meetings/${brief.id}?title=${encodeURIComponent(brief.name)}`, { scroll: false })} className="h-10 px-8 bg-white text-primary font-black uppercase text-[10px] rounded-xl shadow-xl w-full md:w-auto hover:bg-accent hover:text-white transition-all">
@@ -822,7 +821,7 @@ export default function LeadershipHub() {
 
               <div className="pt-12 border-t border-slate-100">
                 <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
-                  <MessageCircle className="h-6 w-6 text-accent" /> Leader Reflections
+                  <MessageCircle className="h-6 w-6 text-accent" /> Reflections
                 </h4>
                 <ArticleComments 
                   articleId={selectedArticle?.id} 

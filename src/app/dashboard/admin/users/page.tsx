@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -78,8 +78,20 @@ const ROLES = [
   { id: "Secretary", label: "Secretary" },
   { id: "Treasurer", label: "Treasurer" },
   { id: "Coordinator", label: "Coordinator" },
-  { id: "High Command", label: "Leadership" }
+  { id: "Admin", label: "Admin" }
 ];
+
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
+  return false;
+};
 
 type ServiceType = "SUNDAY_GATHERING" | "WEDNESDAY_IMPARTATION" | "FRIDAY_WARFARE";
 
@@ -209,7 +221,7 @@ export default function MemberRegistry() {
         updatedAt: serverTimestamp()
       });
 
-      toast({ title: isPresent ? "Signal Rescinded" : "Presence Verified" });
+      toast({ title: isPresent ? "Presence Removed" : "Presence Verified" });
     } catch (e) {
       toast({ variant: "destructive", title: "Update Failed" });
     }
@@ -336,7 +348,7 @@ export default function MemberRegistry() {
                             </Avatar>
                             <div className="flex flex-col">
                               <span className="font-black uppercase italic text-xs text-slate-900">{profile.fullName}</span>
-                              <span className="text-[7px] font-bold text-slate-400 uppercase">{profile.tribe} • {profile.roleId}</span>
+                              <span className="text-[7px] font-bold text-slate-400 uppercase">{profile.tribe} • {profile.roleId === "High Command" ? "Admin" : profile.roleId}</span>
                             </div>
                           </div>
                         </TableCell>

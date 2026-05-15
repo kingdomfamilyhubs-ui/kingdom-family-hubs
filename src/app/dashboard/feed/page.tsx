@@ -226,7 +226,7 @@ export default function CommunityFeed() {
   );
   const { data: posts, isLoading: postsLoading } = useCollection(postsQuery);
 
-  const isAdmin = ["High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
+  const isAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
 
   const submitPost = () => {
     if (!newPostContent.trim()) return;
@@ -240,7 +240,7 @@ export default function CommunityFeed() {
     const postData = {
       userId: user.uid,
       author: profile?.fullName || user?.displayName || "Member",
-      role: profile?.roleId || "Member",
+      role: profile?.roleId === "High Command" ? "Admin" : (profile?.roleId || "Member"),
       avatar: profile?.photoURL || user?.photoURL || "",
       title: newPostTitle,
       content: newPostContent,
@@ -281,8 +281,8 @@ export default function CommunityFeed() {
 
       if (!isLiked && post.userId && post.userId !== user.uid) {
         sendNotification(firestore, post.userId, {
-          title: "Update Verified",
-          message: `${user.displayName || 'A member'} verified your update.`,
+          title: "Update Liked",
+          message: `${user.displayName || 'A member'} liked your update.`,
           type: "SUCCESS"
         });
       }
@@ -461,7 +461,7 @@ export default function CommunityFeed() {
                   <div className="flex items-center gap-3 flex-wrap min-w-0">
                     <span className="font-black text-xl md:text-2xl uppercase italic truncate max-w-[200px] md:max-w-[400px] text-white tracking-tighter">{post.author}</span>
                     <Badge className={cn("text-[9px] font-black uppercase border-none px-3 py-1 shrink-0 rounded-full", post.isPriority ? "bg-accent text-white" : "bg-primary text-white")}>
-                      {post.role}
+                      {post.role === "High Command" ? "Admin" : post.role}
                     </Badge>
                     
                     {isIntro && <Badge className="bg-accent text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full flex items-center gap-1.5"><UserPlus className="h-3 w-3" /> NEW MEMBER</Badge>}
@@ -546,7 +546,7 @@ export default function CommunityFeed() {
                   onClick={() => handleLikePost(post)}
                 >
                   <Heart className={cn("h-4 w-4 md:h-5 md:w-5 mr-3", isLiked && "fill-current")} /> 
-                  <span className="truncate">{isLiked ? 'Verified' : 'Verify'} ({post.likes?.length || 0})</span>
+                  <span className="truncate">{isLiked ? 'Liked' : 'Like'} ({post.likes?.length || 0})</span>
                 </Button>
                 <Button 
                   variant="ghost" 

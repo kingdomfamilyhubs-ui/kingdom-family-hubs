@@ -90,7 +90,9 @@ export function DashboardSidebar() {
   const { data: profile } = useDoc(profileRef);
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || 
-                  checkIsAdmin(profile?.email, profile?.phoneNumber);
+                  checkIsAdmin(profile?.email, profile?.phoneNumber) ||
+                  profile?.roleId === "Admin" || 
+                  profile?.roleId === "High Command";
 
   const handleLogout = async () => {
     if (!auth) return;
@@ -237,7 +239,7 @@ export function DashboardSidebar() {
           </div>
           <div className="flex flex-col min-w-0 flex-1">
             <span className="text-xs font-black text-white truncate uppercase italic tracking-tight leading-none">{displayName.split(' ')[0]}</span>
-            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.roleId || (isAdmin ? "Admin" : "Member")}</span>
+            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.roleId === "High Command" ? "Admin" : (profile?.roleId || "Member")}</span>
           </div>
           <button 
             onClick={handleLogout} 
