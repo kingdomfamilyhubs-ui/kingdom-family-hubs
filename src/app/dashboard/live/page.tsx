@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -71,11 +72,14 @@ export default function GlobalLiveHub() {
     if (!selectedSessionId && allSessions.length > 0) {
       if (liveSessions.length > 0) {
         setSelectedSessionId(liveSessions[0].id);
-      } else {
+      } else if (scheduledSessions.length > 0) {
         setSelectedSessionId(scheduledSessions[0].id);
+      } else {
+        // Fail-safe: select first valid coordinate if filters are narrow
+        setSelectedSessionId(allSessions[0].id);
       }
     }
-  }, [allRawSessions, selectedSessionId, allSessions.length, liveSessions.length]);
+  }, [allSessions, selectedSessionId, liveSessions.length, scheduledSessions.length]);
 
   const currentSession = allSessions?.find(s => s.id === selectedSessionId);
 
