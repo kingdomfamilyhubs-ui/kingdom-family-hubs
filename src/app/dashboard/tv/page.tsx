@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ChevronLeft, Radio, Loader2, Menu, ChevronDown, Book, Zap } from "lucide-react";
+import { ChevronLeft, Radio, Loader2, Menu, ChevronDown, Book, Zap, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
@@ -103,7 +103,7 @@ export default function RoyalLifeTV() {
                     <Card key={s.id} className="rounded-2xl border border-slate-100 p-6 flex flex-col gap-4">
                        <div className="flex flex-col gap-1">
                          <span className="text-[8px] font-black text-primary uppercase tracking-[0.2em]">SATELLITE BROADCAST</span>
-                         <h5 className="text-lg font-black uppercase italic text-slate-900 leading-none">{s.title}</h5>
+                         <h5 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate">{s.title}</h5>
                        </div>
                        <div className="bg-slate-50 p-4 rounded-xl flex items-center justify-between">
                          <span className="text-base font-black italic">{s.status === 'LIVE' ? 'ACTIVE SIGNAL' : 'SCHEDULED'}</span>

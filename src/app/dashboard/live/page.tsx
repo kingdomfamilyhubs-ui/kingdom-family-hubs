@@ -140,7 +140,7 @@ export default function GlobalLiveHub() {
           <Menu className="h-5 w-5 text-white/60" />
         </div>
 
-        {/* HERO PLAYER SLOT - GlobalSignalPlayer will anchor here */}
+        {/* HERO PLAYER SLOT */}
         <div id="hero-signal-slot" className="aspect-video bg-black relative overflow-hidden group">
           {!activeSession && (
              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-12 space-y-4">
