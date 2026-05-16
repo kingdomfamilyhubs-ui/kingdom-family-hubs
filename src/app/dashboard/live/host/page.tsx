@@ -26,7 +26,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { collection, doc } from "firebase/firestore";
+import { collection, doc, getDocs } from "firebase/firestore";
+import { sendNotification } from "@/lib/notifications";
 import { motion } from "framer-motion";
 
 export default function HostControlPanel() {
@@ -75,6 +76,17 @@ export default function HostControlPanel() {
       });
       setSessionId(id);
       setIsLive(true);
+
+      // Notify all citizens about the new live teaching signal
+      const profilesSnap = await getDocs(collection(firestore, "profiles"));
+      profilesSnap.forEach(profileDoc => {
+        sendNotification(firestore, profileDoc.id, {
+          title: "Live Teaching Started",
+          message: `${user.displayName || 'A leader'} is now live: ${title}. Join the webinar terminal to receive impartation.`,
+          type: "ANNOUNCEMENT"
+        });
+      });
+
       toast({ title: "Broadcast Active", description: "Your signal is now live on the global grid." });
     } catch (e) {
       toast({ variant: "destructive", title: "Launch Failed" });
@@ -117,46 +129,48 @@ export default function HostControlPanel() {
       animate={{ opacity: 1 }}
       className="max-w-full h-[calc(100vh-140px)] flex flex-col gap-8 animate-fade-in"
     >
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-2">
-        <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg shrink-0">
-            <MonitorPlay className="h-6 w-6" />
+      <header className="shrink-0 space-y-4 px-2">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg shrink-0">
+              <MonitorPlay className="h-6 w-6" />
+            </div>
+            <div className="space-y-1 min-w-0">
+              <h2 className="text-3xl font-black uppercase italic tracking-tighter truncate">Webinar Terminal</h2>
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Institutional Teaching Oversight</p>
+            </div>
           </div>
-          <div className="space-y-1 min-w-0">
-            <h2 className="text-3xl font-black uppercase italic tracking-tighter truncate">Webinar Terminal</h2>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Institutional Teaching Oversight</p>
-          </div>
-        </div>
 
-        {!isLive ? (
-          <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
-            <Input 
-              value={title} 
-              onChange={e => setTitle(e.target.value)} 
-              placeholder="Session Title..." 
-              className="h-14 w-full md:w-80 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm"
-            />
+          {!isLive ? (
+            <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+              <Input 
+                value={title} 
+                onChange={e => setTitle(e.target.value)} 
+                placeholder="Session Title..." 
+                className="h-14 w-full md:w-80 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm"
+              />
+              <Button 
+                onClick={handleGoLive} 
+                disabled={starting}
+                className="h-14 px-10 bg-primary text-white font-black uppercase text-xs rounded-2xl shadow-2xl w-full sm:w-auto"
+              >
+                {starting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Play className="h-4 w-4 mr-2" />}
+                Dispatch Live Teaching
+              </Button>
+            </div>
+          ) : (
             <Button 
-              onClick={handleGoLive} 
-              disabled={starting}
-              className="h-14 px-10 bg-primary text-white font-black uppercase text-xs rounded-2xl shadow-2xl w-full sm:w-auto"
+              onClick={handleEndSession}
+              className="h-14 px-10 bg-red-600 hover:bg-red-700 text-white font-black uppercase text-xs rounded-2xl shadow-2xl w-full md:w-auto"
             >
-              {starting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Play className="h-4 w-4 mr-2" />}
-              Dispatch Live Teaching
+              <PhoneOff className="h-4 w-4 mr-2" />
+              Terminate Signal
             </Button>
-          </div>
-        ) : (
-          <Button 
-            onClick={handleEndSession}
-            className="h-14 px-10 bg-red-600 hover:bg-red-700 text-white font-black uppercase text-xs rounded-2xl shadow-2xl w-full md:w-auto"
-          >
-            <PhoneOff className="h-4 w-4 mr-2" />
-            Terminate Signal
-          </Button>
-        )}
+          )}
+        </div>
       </header>
 
-      <div className="flex-1 flex flex-col lg:flex-row gap-8 overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row gap-8 overflow-hidden px-2">
         <div className="flex-1 relative min-h-[300px]">
           <LivePlayer stream={stream} isMuted={true} isMirror={true} className="h-full" />
           {isLive && sessionId && <Reactions sessionId={sessionId} />}
@@ -171,8 +185,7 @@ export default function HostControlPanel() {
               {isMuted ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
             </Button>
             <Button 
-              variant="ghost" 
-              size="icon" 
+              variant="ghost" size="icon" 
               onClick={toggleVideo}
               className={cn("h-12 w-12 md:h-14 md:w-14 rounded-xl", isVideoOff ? 'bg-red-500/20 text-red-500' : 'bg-white/5 text-white')}
             >
@@ -189,8 +202,8 @@ export default function HostControlPanel() {
           </div>
         </div>
 
-        <div className="w-full lg:w-[400px] flex flex-col gap-8 h-full">
-          <div className="flex-1 min-h-[300px]">
+        <div className="w-full lg:w-[400px] flex flex-col gap-8 h-full overflow-hidden">
+          <div className="flex-1 min-h-[300px] overflow-hidden">
             {isLive && sessionId ? (
               <LiveChat sessionId={sessionId} />
             ) : (
@@ -200,7 +213,7 @@ export default function HostControlPanel() {
               </div>
             )}
           </div>
-          <div className="h-[250px]">
+          <div className="h-[250px] shrink-0">
             {isLive && sessionId ? (
               <Participants sessionId={sessionId} hostId={user?.uid || ""} />
             ) : (

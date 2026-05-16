@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
+import { collection, query, orderBy, deleteDoc, doc, serverTimestamp, setDoc, updateDoc, getDocs } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { useMemoFirebase } from "@/firebase/provider";
 import { Select, SelectContent, SelectTrigger, SelectValue, SelectItem } from "@/components/ui/select";
 import { format } from "date-fns";
+import { sendNotification } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
@@ -90,6 +91,18 @@ export default function LiveBroadcastAdmin() {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
+
+      // Notify all citizens if starting LIVE immediately
+      if (form.status === "LIVE") {
+        const profilesSnap = await getDocs(collection(firestore, "profiles"));
+        profilesSnap.forEach(profileDoc => {
+          sendNotification(firestore, profileDoc.id, {
+            title: "Live Signal Detected",
+            message: `A new broadcast has started: ${form.title}. Synchronize now in the Live terminal.`,
+            type: "ANNOUNCEMENT"
+          });
+        });
+      }
       
       toast({ title: "Broadcast Dispatched", description: `Signal synchronized with the ${form.targetNetwork} grid.` });
       setIsAdding(false);
@@ -123,6 +136,20 @@ export default function LiveBroadcastAdmin() {
         status: newStatus,
         updatedAt: serverTimestamp() 
       });
+
+      // Notify everyone when a scheduled session goes LIVE
+      if (newStatus === "LIVE") {
+        const sessionToNotify = sessions?.find(s => s.id === id);
+        const profilesSnap = await getDocs(collection(firestore, "profiles"));
+        profilesSnap.forEach(profileDoc => {
+          sendNotification(firestore, profileDoc.id, {
+            title: "Live Broadcast Started",
+            message: `Strategic Signal Active: ${sessionToNotify?.title || 'Continuous Global Feed'}. Join the grid now.`,
+            type: "ANNOUNCEMENT"
+          });
+        });
+      }
+
       toast({ title: "Status Synchronized", description: `Signal is now ${newStatus}.` });
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });
