@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -77,7 +76,7 @@ export default function GlobalLiveHub() {
         setSelectedSessionId(allSessions[0].id);
       }
     }
-  }, [allSessions, selectedSessionId, liveSessions.length, scheduledSessions.length]);
+  }, [allSessions.length, selectedSessionId, liveSessions.length, scheduledSessions.length]);
 
   const currentSession = allSessions?.find(s => s.id === selectedSessionId);
 
@@ -178,7 +177,6 @@ export default function GlobalLiveHub() {
                   <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Signal ID: {currentSession.id.substring(0, 8)}</span>
                 </div>
 
-                {/* TACTICAL PERSISTENT PLAYER SLOT */}
                 <div id="hero-signal-slot" className="relative aspect-video rounded-none overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black group/player">
                   {currentSession.status === "SCHEDULED" && (
                     <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-6">
