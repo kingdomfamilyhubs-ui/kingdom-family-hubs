@@ -69,7 +69,7 @@ export default function WarfareLiveTerminal() {
   if (isLoading) return <div className="p-32 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary opacity-20" /></div>;
 
   return (
-    <div className="fixed inset-0 top-16 md:top-20 z-10 flex flex-col bg-white">
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="fixed inset-0 top-16 md:top-20 z-10 flex flex-col bg-white">
       {/* BROADCASTER FIXED HEADER */}
       <div className="bg-red-950 text-white shrink-0">
         <div className="h-14 flex items-center justify-between px-6 border-b border-red-900/50">
@@ -86,19 +86,17 @@ export default function WarfareLiveTerminal() {
         <div id="hero-signal-slot" className="aspect-video bg-black relative border-b-4 border-red-600 shadow-2xl" />
 
         {/* BROADCASTER TABS */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
-            {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
-              <TabsTrigger 
-                key={tab} 
-                value={tab.toLowerCase()} 
-                className="flex-1 rounded-none h-full data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-red-600 text-xs font-black uppercase text-slate-400 data-[state=active]:text-red-600 transition-all"
-              >
-                {tab}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
+          {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
+            <TabsTrigger 
+              key={tab} 
+              value={tab.toLowerCase()} 
+              className="flex-1 rounded-none h-full data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-red-600 text-xs font-black uppercase text-slate-400 data-[state=active]:text-red-600 transition-all"
+            >
+              {tab}
+            </TabsTrigger>
+          ))}
+        </TabsList>
       </div>
 
       {/* SCROLLABLE INTERACTION AREA */}
@@ -162,6 +160,6 @@ export default function WarfareLiveTerminal() {
           </div>
         </ScrollArea>
       </div>
-    </div>
+    </Tabs>
   );
 }

@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { joinLiveSession, leaveLiveSession } from "@/lib/live";
 import { LiveChat } from "@/components/live/LiveChat";
@@ -91,7 +91,6 @@ export default function GlobalLiveHub() {
     .filter(s => s.status === "SCHEDULED" && s.scheduledAt && isAfter(new Date(s.scheduledAt), now))
     .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime())[0];
 
-  // Persistent Signal Handover
   useEffect(() => {
     if (activeSession) {
       setActiveSignal({
@@ -125,7 +124,7 @@ export default function GlobalLiveHub() {
   );
 
   return (
-    <div className="fixed inset-0 top-16 md:top-20 z-10 flex flex-col bg-white">
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="fixed inset-0 top-16 md:top-20 z-10 flex flex-col bg-white">
       {/* BROADCASTER FIXED HEADER */}
       <div className="bg-[#0b0e14] text-white shrink-0">
         <div className="h-14 flex items-center justify-between px-6 border-b border-white/5">
@@ -149,19 +148,17 @@ export default function GlobalLiveHub() {
         </div>
 
         {/* BROADCASTER TABS */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
-            {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
-              <TabsTrigger 
-                key={tab} 
-                value={tab.toLowerCase()} 
-                className="flex-1 rounded-none h-full data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-slate-900 text-xs font-black uppercase text-slate-400 data-[state=active]:text-slate-900 transition-all"
-              >
-                {tab}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
+          {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
+            <TabsTrigger 
+              key={tab} 
+              value={tab.toLowerCase()} 
+              className="flex-1 rounded-none h-full data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-slate-900 text-xs font-black uppercase text-slate-400 data-[state=active]:text-slate-900 transition-all"
+            >
+              {tab}
+            </TabsTrigger>
+          ))}
+        </TabsList>
       </div>
 
       {/* SCROLLABLE INTERACTION AREA */}
@@ -244,6 +241,6 @@ export default function GlobalLiveHub() {
           </div>
         </ScrollArea>
       </div>
-    </div>
+    </Tabs>
   );
 }
