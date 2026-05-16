@@ -39,7 +39,8 @@ import {
   Library,
   Gamepad2,
   Book,
-  Swords
+  Swords,
+  HelpCircle
 } from "lucide-react";
 
 import {
@@ -113,6 +114,7 @@ export function DashboardSidebar() {
         { name: "My Progress", href: "/dashboard/growth", icon: TrendingUp },
         { name: "Live Streams", href: "/dashboard/live", icon: Radio },
         { name: "Royal Life TV", href: "/dashboard/tv", icon: Tv },
+        { name: "FAQ Protocol", href: "/dashboard/faq", icon: HelpCircle },
       ],
     },
     {
