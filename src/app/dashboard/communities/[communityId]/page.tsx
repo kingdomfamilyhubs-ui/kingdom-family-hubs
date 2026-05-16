@@ -176,7 +176,7 @@ export default function CommunityChatroom() {
   return (
     <div className="max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col animate-fade-in bg-white shadow-2xl rounded-[3rem] overflow-hidden border border-slate-100">
       <header className="p-4 md:p-6 border-b border-slate-100 bg-white flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2 md:gap-4 min-w-0">
+        <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
           <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full shrink-0">
             <ChevronLeft className="h-5 w-5 text-slate-400" />
           </Button>
@@ -188,15 +188,15 @@ export default function CommunityChatroom() {
               <div className="absolute bottom-0 right-0 h-2.5 w-2.5 md:h-3 md:w-3 bg-emerald-500 rounded-full border-2 border-white" />
             </div>
             <div className="flex flex-col min-w-0 overflow-hidden">
-              <h3 className="text-xs md:text-sm font-bold uppercase italic leading-none truncate">{community?.name}</h3>
+              <h3 className="text-sm md:text-base font-black uppercase italic leading-none truncate">{community?.name}</h3>
               <div className="flex items-center gap-2 mt-1">
-                <span className="text-[8px] md:text-[10px] font-bold text-slate-400 uppercase tracking-widest">{community?.memberIds?.length} Aligned</span>
+                <span className="text-[8px] md:text-[9px] font-bold text-slate-400 uppercase tracking-widest">{community?.memberIds?.length} Aligned Citizens</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 md:gap-2 shrink-0">
+        <div className="flex items-center gap-1 md:gap-2 shrink-0 ml-4">
           <Button onClick={() => handleGroupCall('VOICE')} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl text-primary hover:bg-primary/5">
             <Phone className="h-4 w-4 md:h-5 md:w-5" />
           </Button>

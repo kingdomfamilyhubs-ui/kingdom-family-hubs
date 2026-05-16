@@ -143,17 +143,17 @@ export default function DirectMessageRoom() {
   const isFriendOnline = friendPresence?.status === "online";
 
   return (
-    <div className="max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col animate-fade-in">
-      <header className="flex items-center justify-between p-4 md:p-6 bg-white border-b border-slate-100 rounded-t-[3rem] shadow-sm shrink-0">
-        <div className="flex items-center gap-2 md:gap-4 min-w-0">
+    <div className="max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col animate-fade-in bg-white shadow-2xl rounded-[3rem] overflow-hidden border border-slate-100">
+      <header className="flex items-center justify-between p-4 md:p-6 bg-white border-b border-slate-100 shrink-0">
+        <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
           <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full shrink-0">
             <ChevronLeft className="h-5 w-5 text-slate-400" />
           </Button>
           <div className="flex items-center gap-3 md:gap-4 min-w-0">
             <div className="relative shrink-0">
               <Avatar className="h-10 w-10 md:h-12 md:w-12 ring-2 ring-primary/10">
-                <AvatarImage src={friendProfile?.photoURL} />
-                <AvatarFallback className="bg-slate-100 text-primary font-bold text-xs">{friendProfile?.fullName?.[0]}</AvatarFallback>
+                <AvatarImage src={friendProfile?.photoURL} className="object-cover" />
+                <AvatarFallback className="bg-slate-100 text-primary font-bold text-xs">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
               </Avatar>
               <div className={cn(
                 "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white transition-colors duration-500",
@@ -162,23 +162,23 @@ export default function DirectMessageRoom() {
             </div>
             <div className="flex flex-col min-w-0 overflow-hidden">
               <div className="flex items-center gap-2">
-                <span className="text-xs md:text-sm font-bold uppercase italic tracking-tight text-slate-900 truncate">
-                  {friendProfile?.fullName || "Recruit"}
+                <span className="text-sm md:text-base font-black uppercase italic tracking-tight text-slate-900 truncate">
+                  {friendProfile?.fullName || "Citizen"}
                 </span>
                 {isFriendOnline && (
-                  <Badge className="bg-emerald-500 text-white text-[7px] font-black border-none px-1.5 py-0 rounded-full h-3.5 shrink-0">
+                  <Badge className="bg-emerald-500 text-white text-[7px] font-black border-none px-2 py-0.5 rounded-full h-4 shrink-0">
                     ACTIVE
                   </Badge>
                 )}
               </div>
-              <span className="text-[8px] md:text-[10px] font-bold text-slate-400 uppercase tracking-widest truncate">
-                {typingStatus ? `${friendProfile?.fullName || 'Citizen'} is typing signal...` : `${friendProfile?.tribe || 'All'} Tribe • Sector ${friendProfile?.city || "Global"}`}
+              <span className="text-[8px] md:text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">
+                {typingStatus ? `${friendProfile?.fullName || 'Citizen'} is typing...` : `${friendProfile?.tribe || 'All'} Tribe • ${friendProfile?.city || "Global Hub"}`}
               </span>
             </div>
           </div>
         </div>
         
-        <div className="flex items-center gap-1 md:gap-2 shrink-0">
+        <div className="flex items-center gap-1 md:gap-2 shrink-0 ml-4">
           <Button onClick={() => handleCall("AUDIO")} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-slate-50 text-primary">
             <Phone className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
@@ -191,16 +191,16 @@ export default function DirectMessageRoom() {
         </div>
       </header>
 
-      <ScrollArea className="flex-1 p-8 bg-slate-50/50">
+      <ScrollArea className="flex-1 p-4 md:p-8 bg-slate-50/50">
         <div className="space-y-8">
-          <div className="flex flex-col items-center justify-center py-10 space-y-4">
+          <div className="flex flex-col items-center justify-center py-10 opacity-30">
             <div className="p-4 rounded-3xl bg-white border border-slate-100 shadow-sm flex items-center gap-3">
               <Lock className="h-4 w-4 text-emerald-500" />
               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">End-to-End Encrypted Signal</span>
             </div>
           </div>
 
-          {messages?.map((msg, idx) => {
+          {messages?.map((msg) => {
             const isMe = msg.senderId === user?.uid;
             const isSystem = msg.type === "SYSTEM";
 
@@ -216,10 +216,10 @@ export default function DirectMessageRoom() {
 
             return (
               <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-3 duration-500`}>
-                <div className={`max-w-[70%] space-y-2`}>
-                  <div className={`p-5 rounded-[2rem] shadow-sm relative ${isMe ? 'bg-slate-900 text-white rounded-br-none' : 'bg-white text-slate-900 rounded-bl-none border border-slate-100'}`}>
-                    <p className="text-sm font-medium leading-relaxed">{msg.text}</p>
-                    <span className={`text-[8px] font-bold uppercase tracking-tighter mt-2 block opacity-40 ${isMe ? 'text-right' : 'text-left'}`}>
+                <div className={`max-w-[85%] md:max-w-[70%] space-y-2`}>
+                  <div className={`p-4 md:p-5 rounded-[1.8rem] shadow-sm relative ${isMe ? 'bg-slate-900 text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-bl-none border border-slate-100'}`}>
+                    <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>
+                    <span className={`text-[7px] font-bold uppercase tracking-tighter mt-2 block opacity-40 ${isMe ? 'text-right' : 'text-left'}`}>
                       {formatMsgTime(msg.createdAt)}
                     </span>
                   </div>
@@ -241,27 +241,27 @@ export default function DirectMessageRoom() {
         </div>
       </ScrollArea>
 
-      <footer className="p-6 bg-white border-t border-slate-100 rounded-b-[3rem]">
-        <form onSubmit={handleSendMessage} className="flex items-center gap-4">
-          <div className="flex gap-2">
-            <Button type="button" variant="ghost" size="icon" className="h-12 w-12 rounded-2xl hover:bg-slate-50">
+      <footer className="p-4 md:p-6 bg-white border-t border-slate-100 shrink-0">
+        <form onSubmit={handleSendMessage} className="flex items-center gap-3">
+          <div className="flex gap-1 md:gap-2">
+            <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl hover:bg-slate-50">
               <ImageIcon className="h-5 w-5 text-slate-400" />
             </Button>
-            <Button type="button" variant="ghost" size="icon" className="h-12 w-12 rounded-2xl hover:bg-slate-50">
+            <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl hover:bg-slate-50">
               <Paperclip className="h-5 w-5 text-slate-400" />
             </Button>
           </div>
           <div className="flex-1 relative">
             <Input 
               placeholder="Type encrypted message..." 
-              className="h-14 rounded-2xl border-none ring-1 ring-slate-100 focus-visible:ring-primary text-sm pr-16 shadow-inner bg-slate-50/50"
+              className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-100 focus-visible:ring-primary text-sm pr-16 shadow-inner bg-slate-50/50"
               value={newMessage}
               onChange={(e) => {
                 setNewMessage(e.target.value);
                 setTyping(firestore, chatId as string, user.uid, e.target.value.length > 0);
               }}
             />
-            <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-2 top-2 h-10 w-10 rounded-xl bg-primary hover:bg-primary/90 text-white shadow-lg">
+            <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-1.5 top-1.5 md:right-2 md:top-2 h-9 w-9 md:h-10 md:w-10 rounded-xl bg-primary hover:bg-primary/90 text-white shadow-lg">
               <Send className="h-4 w-4" />
             </Button>
           </div>
