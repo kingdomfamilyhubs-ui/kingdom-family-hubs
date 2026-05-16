@@ -91,9 +91,11 @@ function CallInterfaceContent() {
 
       pc.current.ontrack = (event) => {
         console.log("[PEER] Remote track received:", event.track.kind);
-        event.streams[0].getTracks().forEach((track) => {
-          remoteStream.current?.addTrack(track);
-        });
+        if (event.streams && event.streams[0]) {
+          event.streams[0].getTracks().forEach((track) => {
+            remoteStream.current?.addTrack(track);
+          });
+        }
         setRemoteStreamActive(true);
         if (remoteVideoRef.current) {
           remoteVideoRef.current.srcObject = remoteStream.current;
@@ -165,14 +167,16 @@ function CallInterfaceContent() {
       // Caller: Handle Answer
       if (!isIncoming && data.answer && !pc.current?.currentRemoteDescription) {
         console.log("[SIGNAL] Setting remote answer...");
-        await pc.current?.setRemoteDescription(new RTCSessionDescription(data.answer));
+        const answerDescription = new RTCSessionDescription(data.answer);
+        await pc.current?.setRemoteDescription(answerDescription);
         processQueuedCandidates();
       }
       
-      // Receiver: Handle Offer (if not done in init)
+      // Receiver: Handle Offer (passive sync)
       if (isIncoming && data.offer && !pc.current?.currentRemoteDescription && status === "CONNECTED") {
-        console.log("[SIGNAL] Setting remote offer (passive sync)...");
-        await pc.current?.setRemoteDescription(new RTCSessionDescription(data.offer));
+        console.log("[SIGNAL] Setting remote offer...");
+        const offerDescription = new RTCSessionDescription(data.offer);
+        await pc.current?.setRemoteDescription(offerDescription);
         processQueuedCandidates();
         const answer = await pc.current?.createAnswer();
         await pc.current?.setLocalDescription(answer);
@@ -241,22 +245,8 @@ function CallInterfaceContent() {
         pc.current?.addTrack(track, stream);
       });
 
-      if (isIncoming) {
-        // RECEIVER SIGNALING
-        const snapshot = await getDoc(callRef);
-        const data = snapshot.data();
-        if (data?.offer) {
-          console.log("[SIGNAL] Setting offer as receiver...");
-          await pc.current?.setRemoteDescription(new RTCSessionDescription(data.offer));
-          processQueuedCandidates();
-          const answer = await pc.current?.createAnswer();
-          await pc.current?.setLocalDescription(answer);
-          await updateDoc(callRef, { 
-            answer: { type: answer?.type, sdp: answer?.sdp } 
-          });
-        }
-      } else {
-        // CALLER SIGNALING
+      if (!isIncoming) {
+        // CALLER SIGNALING (Only start offer after hardware is ready)
         console.log("[SIGNAL] Generating offer as caller...");
         const offer = await pc.current?.createOffer();
         await pc.current?.setLocalDescription(offer);
@@ -265,6 +255,7 @@ function CallInterfaceContent() {
         });
       }
     } catch (e) {
+      console.error("[MEDIA_ERROR]", e);
       toast({ variant: "destructive", title: "Signal Interference", description: "Hardware access is required for real-time connection." });
       handleEndCall();
     }
@@ -388,6 +379,7 @@ function CallInterfaceContent() {
               ref={remoteVideoRef} 
               autoPlay 
               playsInline 
+              muted={false}
               className="w-full h-full object-cover animate-in fade-in duration-1000" 
             />
           )}
