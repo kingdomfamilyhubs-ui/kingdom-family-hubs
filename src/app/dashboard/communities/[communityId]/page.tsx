@@ -179,15 +179,15 @@ export default function CommunityChatroom() {
           <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full shrink-0 text-white/60 hover:text-white hover:bg-white/5">
             <ChevronLeft className="h-5 w-5" />
           </Button>
-          <div className="flex items-center gap-3 md:gap-4 min-w-0">
+          <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
             <div className="relative shrink-0">
               <Avatar className="h-10 w-10 md:h-12 md:w-12 ring-2 ring-primary/10">
                 <AvatarFallback className="bg-white/5 text-primary font-bold text-xs">{community?.name?.[0]}</AvatarFallback>
               </Avatar>
               <div className="absolute bottom-0 right-0 h-2.5 w-2.5 md:h-3 md:w-3 bg-emerald-500 rounded-full border-2 border-[#0b0e14]" />
             </div>
-            <div className="flex flex-col min-w-0">
-              <h3 className="text-sm md:text-base font-black uppercase italic tracking-tight text-white leading-none">
+            <div className="flex flex-col min-w-0 flex-1">
+              <h3 className="text-sm md:text-base font-black uppercase italic tracking-tight text-white leading-none whitespace-nowrap overflow-hidden text-ellipsis">
                 {community?.name}
               </h3>
               <div className="flex items-center gap-2 mt-1">
@@ -198,10 +198,10 @@ export default function CommunityChatroom() {
         </div>
 
         <div className="flex items-center gap-1 md:gap-2 shrink-0 ml-4">
-          <Button onClick={() => handleGroupCall('VOICE')} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl text-primary hover:bg-white/5">
+          <Button onClick={() => handleGroupCall('VOICE')} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl text-primary hover:bg-white/5 transition-all active:scale-90">
             <Phone className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
-          <Button onClick={() => handleGroupCall('VIDEO')} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl text-primary hover:bg-white/5">
+          <Button onClick={() => handleGroupCall('VIDEO')} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl text-primary hover:bg-white/5 transition-all active:scale-90">
             <Video className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
           <Dialog>
