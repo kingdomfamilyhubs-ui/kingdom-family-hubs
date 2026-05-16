@@ -159,9 +159,9 @@ export default function DirectMessageRoom() {
                 isFriendOnline ? "bg-emerald-500" : "bg-slate-500"
               )} />
             </div>
-            <div className="flex flex-col min-w-0 overflow-hidden">
+            <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-sm md:text-base font-black uppercase italic tracking-tight text-white truncate">
+                <span className="text-sm md:text-base font-black uppercase italic tracking-tight text-white whitespace-nowrap">
                   {friendProfile?.fullName || "Citizen"}
                 </span>
                 {isFriendOnline && (

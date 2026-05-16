@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  * High-Fidelity App Header
  * Centralizes institutional branding and system intelligence (notifications/presence).
  * Optimized for professional mobile presentation.
- * UPDATED: Added strategic communication link near the notification hub.
+ * UPDATED: Authorized full name display for complete identity sync.
  */
 export function AppHeader() {
   const { user } = useUser();
@@ -35,7 +35,6 @@ export function AppHeader() {
   const { data: presence } = useDoc(presenceRef);
 
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
-  const firstName = displayName.split(' ')[0];
   const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
   const isOnline = presence?.status === "online";
 
@@ -96,7 +95,7 @@ export function AppHeader() {
           >
             <div className="flex flex-col items-end text-right hidden md:flex">
               <span className="text-sm font-black uppercase italic text-slate-900 group-hover:text-primary transition-colors leading-none">
-                {firstName}
+                {displayName}
               </span>
               <div className="flex items-center gap-1.5 mt-1">
                 <div className={cn(
@@ -112,7 +111,7 @@ export function AppHeader() {
               <Avatar className="h-8 w-8 md:h-10 md:w-10 ring-2 ring-white shadow-sm group-hover:ring-primary/20 transition-all">
                 <AvatarImage src={profilePhoto} className="object-cover" />
                 <AvatarFallback className="bg-primary text-white font-black text-[9px]">
-                  {firstName[0]?.toUpperCase()}
+                  {displayName[0]?.toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className={cn(

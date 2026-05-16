@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -238,7 +237,9 @@ export function DashboardSidebar() {
             <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-[#0b0e14]" />
           </div>
           <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-xs font-black text-white truncate uppercase italic tracking-tight leading-none">{displayName.split(' ')[0]}</span>
+            <span className="text-xs font-black text-white uppercase italic tracking-tight leading-none truncate">
+              {displayName}
+            </span>
             <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.roleId === "High Command" ? "Admin" : (profile?.roleId || "Member")}</span>
           </div>
           <button 

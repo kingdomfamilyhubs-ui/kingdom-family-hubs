@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -230,7 +229,7 @@ export default function SignalHub() {
                           <AvatarFallback className="bg-primary text-white font-black text-xs">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-sm font-black uppercase italic group-hover:text-primary transition-colors leading-none truncate">
+                          <h4 className="text-sm font-bold uppercase italic group-hover:text-primary transition-colors leading-none">
                             {friendProfile?.fullName || "Citizen"}
                           </h4>
                           <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1.5 truncate">
@@ -266,7 +265,7 @@ export default function SignalHub() {
               })}
             </div>
           ) : (
-            <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+            <div className="text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100">
               <MessageSquare className="h-10 w-10 mx-auto text-slate-200 mb-4" />
               <h3 className="text-lg font-black uppercase italic text-slate-300">Connect Clear</h3>
               <p className="text-[10px] font-black uppercase text-slate-400 mt-2">Find citizens to establish links.</p>
@@ -286,7 +285,7 @@ export default function SignalHub() {
                       <AvatarFallback className="bg-primary text-white font-black">{sender?.fullName?.[0]}</AvatarFallback>
                     </Avatar>
                     <div className="min-w-0">
-                      <h4 className="font-black uppercase italic text-sm text-slate-900 truncate">{sender?.fullName || "Recruit"}</h4>
+                      <h4 className="font-bold uppercase italic text-sm text-slate-900 truncate">{sender?.fullName || "Recruit"}</h4>
                       <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-1">Synchronization requested</p>
                     </div>
                   </div>
@@ -316,7 +315,7 @@ export default function SignalHub() {
                   <img src={profile.photoURL || `https://picsum.photos/seed/${profile.id}/800/800`} className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700" alt={profile.fullName} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
                   <div className="absolute bottom-6 left-6 right-6">
-                    <h4 className="text-xl font-black italic uppercase leading-none truncate">{profile.fullName}</h4>
+                    <h4 className="text-xl font-bold italic uppercase leading-none">{profile.fullName}</h4>
                     <p className="text-primary font-bold uppercase text-[8px] tracking-[0.2em] mt-2">{profile.tribe || 'All'} Tribe • Sector {profile.city || "Global"}</p>
                   </div>
                 </div>

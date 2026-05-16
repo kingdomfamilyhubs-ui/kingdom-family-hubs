@@ -186,8 +186,10 @@ export default function CommunityChatroom() {
               </Avatar>
               <div className="absolute bottom-0 right-0 h-2.5 w-2.5 md:h-3 md:w-3 bg-emerald-500 rounded-full border-2 border-[#0b0e14]" />
             </div>
-            <div className="flex flex-col min-w-0 overflow-hidden">
-              <h3 className="text-sm md:text-base font-black uppercase italic tracking-tight text-white leading-none truncate">{community?.name}</h3>
+            <div className="flex flex-col min-w-0">
+              <h3 className="text-sm md:text-base font-black uppercase italic tracking-tight text-white leading-none">
+                {community?.name}
+              </h3>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-[8px] md:text-[9px] font-bold text-slate-500 uppercase tracking-widest">{community?.memberIds?.length} Aligned Citizens</span>
               </div>
