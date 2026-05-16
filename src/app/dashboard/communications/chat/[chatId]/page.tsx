@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -144,25 +143,25 @@ export default function DirectMessageRoom() {
 
   return (
     <div className="max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col animate-fade-in bg-white shadow-2xl rounded-[3rem] overflow-hidden border border-slate-100">
-      <header className="flex items-center justify-between p-4 md:p-6 bg-white border-b border-slate-100 shrink-0">
+      <header className="flex items-center justify-between p-4 md:p-6 bg-[#0b0e14] border-b border-white/10 shrink-0 text-white">
         <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
-          <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full shrink-0">
-            <ChevronLeft className="h-5 w-5 text-slate-400" />
+          <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full shrink-0 text-white/60 hover:text-white hover:bg-white/5">
+            <ChevronLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-3 md:gap-4 min-w-0">
             <div className="relative shrink-0">
-              <Avatar className="h-10 w-10 md:h-12 md:w-12 ring-2 ring-primary/10">
+              <Avatar className="h-10 w-10 md:h-12 md:w-12 ring-2 ring-primary/20">
                 <AvatarImage src={friendProfile?.photoURL} className="object-cover" />
-                <AvatarFallback className="bg-slate-100 text-primary font-bold text-xs">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
+                <AvatarFallback className="bg-white/5 text-primary font-bold text-xs">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
               </Avatar>
               <div className={cn(
-                "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white transition-colors duration-500",
-                isFriendOnline ? "bg-emerald-500" : "bg-slate-300"
+                "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#0b0e14] transition-colors duration-500",
+                isFriendOnline ? "bg-emerald-500" : "bg-slate-500"
               )} />
             </div>
             <div className="flex flex-col min-w-0 overflow-hidden">
               <div className="flex items-center gap-2">
-                <span className="text-sm md:text-base font-black uppercase italic tracking-tight text-slate-900 truncate">
+                <span className="text-sm md:text-base font-black uppercase italic tracking-tight text-white truncate">
                   {friendProfile?.fullName || "Citizen"}
                 </span>
                 {isFriendOnline && (
@@ -171,7 +170,7 @@ export default function DirectMessageRoom() {
                   </Badge>
                 )}
               </div>
-              <span className="text-[8px] md:text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">
+              <span className="text-[8px] md:text-[9px] font-bold text-slate-500 uppercase tracking-widest truncate">
                 {typingStatus ? `${friendProfile?.fullName || 'Citizen'} is typing...` : `${friendProfile?.tribe || 'All'} Tribe • ${friendProfile?.city || "Global Hub"}`}
               </span>
             </div>
@@ -179,14 +178,14 @@ export default function DirectMessageRoom() {
         </div>
         
         <div className="flex items-center gap-1 md:gap-2 shrink-0 ml-4">
-          <Button onClick={() => handleCall("AUDIO")} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-slate-50 text-primary">
+          <Button onClick={() => handleCall("AUDIO")} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-white/5 text-primary">
             <Phone className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
-          <Button onClick={() => handleCall("VIDEO")} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-slate-50 text-primary">
+          <Button onClick={() => handleCall("VIDEO")} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-white/5 text-primary">
             <Video className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-slate-50">
-            <MoreVertical className="h-4 w-4 md:h-5 md:w-5 text-slate-300" />
+          <Button variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-white/5">
+            <MoreVertical className="h-4 w-4 md:h-5 md:w-5 text-white/20" />
           </Button>
         </div>
       </header>
