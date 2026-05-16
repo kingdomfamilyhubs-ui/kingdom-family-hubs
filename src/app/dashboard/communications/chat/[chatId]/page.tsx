@@ -161,7 +161,7 @@ export default function DirectMessageRoom() {
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="text-xl font-black uppercase italic tracking-tight">{friendProfile?.fullName || "Recruit"}</span>
+                <span className="text-sm md:text-base font-black uppercase italic tracking-tight">{friendProfile?.fullName || "Recruit"}</span>
                 {isFriendOnline && <Badge className="bg-primary/10 text-primary text-[8px] font-black border-none px-2 py-0">ACTIVE</Badge>}
               </div>
               <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">

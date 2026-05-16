@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -229,7 +228,7 @@ export default function SignalHub() {
                           <AvatarFallback className="bg-primary text-white font-black text-xs">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-sm font-black uppercase italic group-hover:text-primary transition-colors leading-none truncate">
+                          <h4 className="text-xs md:text-sm font-bold uppercase italic group-hover:text-primary transition-colors leading-none truncate">
                             {friendProfile?.fullName || "Citizen"}
                           </h4>
                           <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-1 truncate">Sector {friendProfile?.city || "Global"}</p>

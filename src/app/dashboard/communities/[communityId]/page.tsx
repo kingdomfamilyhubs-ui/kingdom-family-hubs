@@ -187,7 +187,7 @@ export default function CommunityChatroom() {
               <div className="absolute bottom-0 right-0 h-3 w-3 md:h-4 md:w-4 bg-emerald-500 rounded-full border-2 border-white" />
             </div>
             <div className="flex flex-col min-w-0">
-              <h3 className="text-sm md:text-xl font-black uppercase italic leading-none truncate max-w-[120px] md:max-w-none">{community?.name}</h3>
+              <h3 className="text-xs md:text-sm font-black uppercase italic leading-none truncate max-w-[120px] md:max-w-none">{community?.name}</h3>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-[8px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest">{community?.memberIds?.length} Aligned</span>
               </div>
