@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -174,37 +175,37 @@ export default function CommunityChatroom() {
 
   return (
     <div className="max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col animate-fade-in bg-white shadow-2xl rounded-[3rem] overflow-hidden border border-slate-100">
-      <header className="p-6 border-b border-slate-100 bg-white flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full">
-            <ChevronLeft className="h-6 w-6 text-slate-400" />
+      <header className="p-4 md:p-6 border-b border-slate-100 bg-white flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-2 md:gap-4 min-w-0">
+          <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full shrink-0">
+            <ChevronLeft className="h-5 w-5 text-slate-400" />
           </Button>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 md:gap-4 min-w-0">
             <div className="relative shrink-0">
-              <Avatar className="h-12 w-12 md:h-14 md:w-14 ring-2 ring-primary/10">
-                <AvatarFallback className="bg-primary text-white font-black">{community?.name?.[0]}</AvatarFallback>
+              <Avatar className="h-10 w-10 md:h-12 md:w-12 ring-2 ring-primary/10">
+                <AvatarFallback className="bg-primary text-white font-bold text-xs">{community?.name?.[0]}</AvatarFallback>
               </Avatar>
-              <div className="absolute bottom-0 right-0 h-3 w-3 md:h-4 md:w-4 bg-emerald-500 rounded-full border-2 border-white" />
+              <div className="absolute bottom-0 right-0 h-2.5 w-2.5 md:h-3 md:w-3 bg-emerald-500 rounded-full border-2 border-white" />
             </div>
-            <div className="flex flex-col min-w-0">
-              <h3 className="text-xs md:text-sm font-black uppercase italic leading-none truncate max-w-[120px] md:max-w-none">{community?.name}</h3>
+            <div className="flex flex-col min-w-0 overflow-hidden">
+              <h3 className="text-xs md:text-sm font-bold uppercase italic leading-none truncate">{community?.name}</h3>
               <div className="flex items-center gap-2 mt-1">
-                <span className="text-[8px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest">{community?.memberIds?.length} Aligned</span>
+                <span className="text-[8px] md:text-[10px] font-bold text-slate-400 uppercase tracking-widest">{community?.memberIds?.length} Aligned</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 md:gap-2">
-          <Button onClick={() => handleGroupCall('VOICE')} variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-2xl text-primary hover:bg-primary/5">
+        <div className="flex items-center gap-1 md:gap-2 shrink-0">
+          <Button onClick={() => handleGroupCall('VOICE')} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl text-primary hover:bg-primary/5">
             <Phone className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
-          <Button onClick={() => handleGroupCall('VIDEO')} variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-2xl text-primary hover:bg-primary/5">
+          <Button onClick={() => handleGroupCall('VIDEO')} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl text-primary hover:bg-primary/5">
             <Video className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-2xl text-slate-300">
+              <Button variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl text-slate-300">
                 <Info className="h-4 w-4 md:h-5 md:w-5" />
               </Button>
             </DialogTrigger>

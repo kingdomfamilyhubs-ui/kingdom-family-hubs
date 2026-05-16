@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -221,24 +222,24 @@ export default function SignalHub() {
                     key={convo.id} 
                     className="rounded-[2.5rem] border-none shadow-sm hover:bg-slate-50 transition-all cursor-pointer group bg-white border border-slate-100"
                   >
-                    <CardContent className="p-6 flex items-center justify-between">
-                      <div className="flex items-center gap-4 flex-1 min-w-0" onClick={() => router.push(`/dashboard/communications/chat/${convo.id}`)}>
-                        <Avatar className="h-12 w-12 ring-2 ring-primary/5">
+                    <CardContent className="p-4 md:p-6 flex items-center justify-between">
+                      <div className="flex items-center gap-3 md:gap-4 flex-1 min-w-0" onClick={() => router.push(`/dashboard/communications/chat/${convo.id}`)}>
+                        <Avatar className="h-10 w-10 md:h-12 md:w-12 ring-2 ring-primary/5">
                           <AvatarImage src={friendProfile?.photoURL} />
-                          <AvatarFallback className="bg-primary text-white font-black text-xs">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
+                          <AvatarFallback className="bg-primary text-white font-bold text-xs">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
                           <h4 className="text-xs md:text-sm font-bold uppercase italic group-hover:text-primary transition-colors leading-none truncate">
                             {friendProfile?.fullName || "Citizen"}
                           </h4>
-                          <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-1 truncate">Sector {friendProfile?.city || "Global"}</p>
+                          <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-1.5 truncate">Sector {friendProfile?.city || "Global"}</p>
                         </div>
                       </div>
                       
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100 text-slate-300">
-                            <MoreVertical className="h-5 w-5" />
+                          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-slate-100 text-slate-300">
+                            <MoreVertical className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48 rounded-xl p-1 bg-[#0b0e14] text-white border-white/10 shadow-2xl">
@@ -282,7 +283,7 @@ export default function SignalHub() {
                       <AvatarFallback className="bg-primary text-white font-black">{sender?.fullName?.[0]}</AvatarFallback>
                     </Avatar>
                     <div>
-                      <h4 className="font-black uppercase italic text-sm">{sender?.fullName || "Recruit"}</h4>
+                      <h4 className="font-bold uppercase italic text-sm">{sender?.fullName || "Recruit"}</h4>
                       <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-1">Incoming Synchronization request</p>
                     </div>
                   </div>
