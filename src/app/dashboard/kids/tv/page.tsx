@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -58,7 +57,7 @@ export default function RoyalKidsTV() {
       <div className="bg-primary text-white shrink-0">
         <div className="h-14 flex items-center justify-between px-6 border-b border-white/5">
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={() => router.back()} className="h-8 w-8 text-white/40">
+            <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard/kids')} className="h-8 w-8 text-white/40">
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <h2 className="text-sm font-black uppercase italic tracking-tighter">Royal Kids TV</h2>

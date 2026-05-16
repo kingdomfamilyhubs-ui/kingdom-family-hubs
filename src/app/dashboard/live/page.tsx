@@ -1,8 +1,7 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { joinLiveSession, leaveLiveSession } from "@/lib/live";
 import { LiveChat } from "@/components/live/LiveChat";
@@ -16,7 +15,8 @@ import {
   Zap,
   Menu,
   ChevronDown,
-  Book
+  Book,
+  ChevronLeft
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { usePersistentSignal } from "@/lib/persistent-signal";
@@ -129,6 +129,9 @@ export default function GlobalLiveHub() {
       <div className="bg-[#0b0e14] text-white shrink-0">
         <div className="h-14 flex items-center justify-between px-6 border-b border-white/5">
           <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard')} className="h-8 w-8 text-white/40">
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
             <div className="bg-primary p-1.5 rounded-lg shadow-lg">
               <Radio className="h-4 w-4 text-white animate-pulse" />
             </div>
@@ -137,7 +140,7 @@ export default function GlobalLiveHub() {
           <Menu className="h-5 w-5 text-white/60" />
         </div>
 
-        {/* HERO PLAYER SLOT */}
+        {/* HERO PLAYER SLOT - GlobalSignalPlayer will anchor here */}
         <div id="hero-signal-slot" className="aspect-video bg-black relative overflow-hidden group">
           {!activeSession && (
              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-12 space-y-4">
@@ -147,7 +150,7 @@ export default function GlobalLiveHub() {
           )}
         </div>
 
-        {/* BROADCASTER TABS */}
+        {/* BROADCASTER TABS LIST */}
         <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
           {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
             <TabsTrigger 

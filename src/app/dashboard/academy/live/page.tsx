@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -58,7 +57,7 @@ export default function LiveTrainingTerminal() {
       <div className="bg-[#0b0e14] text-white shrink-0">
         <div className="h-14 flex items-center justify-between px-6 border-b border-white/5">
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={() => router.back()} className="h-8 w-8 text-white/40">
+            <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard/academy')} className="h-8 w-8 text-white/40">
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <h2 className="text-sm font-black uppercase italic tracking-tighter">Live Training</h2>
@@ -110,7 +109,7 @@ export default function LiveTrainingTerminal() {
                     <Card key={s.id} className="rounded-2xl border border-slate-100 p-6 flex flex-col gap-4">
                        <div className="flex flex-col gap-1">
                          <span className="text-[8px] font-black text-primary uppercase tracking-[0.2em]">ACADEMY SESSION</span>
-                         <h5 className="text-lg font-black uppercase italic text-slate-900 leading-none">{s.title}</h5>
+                         <h5 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate">{s.title}</h5>
                        </div>
                        <div className="bg-slate-50 p-4 rounded-xl flex items-center justify-between">
                          <span className="text-base font-black italic">{s.status === 'LIVE' ? 'IN SESSION' : 'READY'}</span>

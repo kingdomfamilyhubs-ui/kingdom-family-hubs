@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -14,7 +13,6 @@ import { LiveChat } from "@/components/live/LiveChat";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { format } from "date-fns";
 import SpiritLifeBible from "@/app/dashboard/bible/page";
 
 export default function RoyalLifeTV() {
@@ -60,7 +58,7 @@ export default function RoyalLifeTV() {
       <div className="bg-[#0b0e14] text-white shrink-0">
         <div className="h-14 flex items-center justify-between px-6 border-b border-white/5">
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={() => router.back()} className="h-8 w-8 text-white/40">
+            <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard')} className="h-8 w-8 text-white/40">
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <h2 className="text-sm font-black uppercase italic tracking-tighter">Royal Life TV</h2>
