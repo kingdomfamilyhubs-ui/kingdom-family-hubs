@@ -1,42 +1,69 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
-import { joinLiveSession, leaveLiveSession, toggleLikeBroadcast, sendLiveReaction } from "@/lib/live";
+import { joinLiveSession, leaveLiveSession } from "@/lib/live";
 import { LiveChat } from "@/components/live/LiveChat";
-import { Reactions } from "@/components/live/Reactions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { 
   Radio, 
-  Users, 
   Loader2, 
-  Heart, 
-  Signal, 
-  Flame, 
   ChevronRight, 
-  Globe, 
   Clock,
   Zap,
-  Sparkles,
-  Bird,
-  ShieldCheck
+  Menu,
+  ChevronDown,
+  Book
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { usePersistentSignal } from "@/lib/persistent-signal";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
+import { format, isAfter } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import SpiritLifeBible from "@/app/dashboard/bible/page";
 
-const REACTION_EMOJIS = [
-  { char: "🔥", icon: Flame, color: "text-orange-500" },
-  { char: "❤️", icon: Heart, color: "text-red-500" },
-  { char: "⚡", icon: Zap, color: "text-yellow-500" },
-  { char: "🦅", icon: Bird, color: "text-primary" },
-  { char: "✨", icon: Sparkles, color: "text-emerald-500" }
-];
+function CountdownTimer({ targetDate }: { targetDate: Date }) {
+  const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = new Date();
+      const diff = targetDate.getTime() - now.getTime();
+      if (diff <= 0) {
+        clearInterval(timer);
+        return;
+      }
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      setTimeLeft({ hours, minutes, seconds });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  return (
+    <div className="flex gap-4">
+      <div className="bg-white rounded-xl p-4 border border-slate-100 text-center flex-1 shadow-sm">
+        <div className="text-3xl font-black text-slate-900 leading-none">{timeLeft.hours}</div>
+        <div className="text-[8px] font-black uppercase text-slate-400 mt-1">Hours</div>
+      </div>
+      <div className="bg-white rounded-xl p-4 border border-slate-100 text-center flex-1 shadow-sm">
+        <div className="text-3xl font-black text-slate-900 leading-none">{timeLeft.minutes}</div>
+        <div className="text-[8px] font-black uppercase text-slate-400 mt-1">Minute</div>
+      </div>
+      <div className="bg-white rounded-xl p-4 border border-slate-100 text-center flex-1 shadow-sm">
+        <div className="text-3xl font-black text-slate-900 leading-none">{timeLeft.seconds}</div>
+        <div className="text-[8px] font-black uppercase text-slate-400 mt-1">Seconds</div>
+      </div>
+    </div>
+  );
+}
 
 export default function GlobalLiveHub() {
   const { user } = useUser();
@@ -44,7 +71,8 @@ export default function GlobalLiveHub() {
   const router = useRouter();
   const { setActiveSignal } = usePersistentSignal();
   
-  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("schedule");
+  const [notes, setNotes] = useState("");
   const [isJoined, setIsJoined] = useState(false);
 
   const sessionsQuery = useMemoFirebase(() => 
@@ -56,233 +84,165 @@ export default function GlobalLiveHub() {
   const now = new Date();
   
   const allSessions = (allRawSessions || [])
-    .filter(s => s.targetNetwork === "GLOBAL" || !s.targetNetwork)
-    .filter(s => {
-      if (s.isPerpetual) return true;
-      if (!s.expiresAt) return true;
-      return new Date(s.expiresAt) > now;
-    });
+    .filter(s => s.targetNetwork === "GLOBAL" || !s.targetNetwork);
 
-  const liveSessions = allSessions.filter(s => s.status === "LIVE");
-  const scheduledSessions = allSessions.filter(s => s.status === "SCHEDULED");
-
-  useEffect(() => {
-    if (!selectedSessionId && allSessions.length > 0) {
-      if (liveSessions.length > 0) {
-        setSelectedSessionId(liveSessions[0].id);
-      } else if (scheduledSessions.length > 0) {
-        setSelectedSessionId(scheduledSessions[0].id);
-      } else {
-        setSelectedSessionId(allSessions[0].id);
-      }
-    }
-  }, [allSessions.length, selectedSessionId, liveSessions.length, scheduledSessions.length]);
-
-  const currentSession = allSessions?.find(s => s.id === selectedSessionId);
+  const activeSession = allSessions.find(s => s.status === "LIVE");
+  const nextSession = allSessions
+    .filter(s => s.status === "SCHEDULED" && s.scheduledAt && isAfter(new Date(s.scheduledAt), now))
+    .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime())[0];
 
   // Persistent Signal Handover
   useEffect(() => {
-    if (currentSession && currentSession.status === "LIVE") {
+    if (activeSession) {
       setActiveSignal({
-        id: currentSession.id,
-        url: currentSession.externalUrl,
-        title: currentSession.title,
-        type: currentSession.type || 'EXTERNAL',
+        id: activeSession.id,
+        url: activeSession.externalUrl,
+        title: activeSession.title,
+        type: activeSession.type || 'EXTERNAL',
         targetNetwork: 'GLOBAL',
         path: '/dashboard/live'
       });
     }
-  }, [currentSession?.id, currentSession?.status, setActiveSignal]);
+  }, [activeSession?.id, activeSession?.status, setActiveSignal]);
 
   useEffect(() => {
-    if (currentSession?.status === "LIVE" && user && !isJoined) {
-      joinLiveSession(firestore, currentSession.id, user.uid, user.displayName || "Citizen");
+    if (activeSession && user && !isJoined) {
+      joinLiveSession(firestore, activeSession.id, user.uid, user.displayName || "Citizen");
       setIsJoined(true);
     }
-    
     return () => {
-      if (selectedSessionId && user && isJoined) {
-        leaveLiveSession(firestore, selectedSessionId, user.uid);
+      if (activeSession?.id && user && isJoined) {
+        leaveLiveSession(firestore, activeSession.id, user.uid);
       }
     };
-  }, [currentSession?.id, currentSession?.status, user, firestore, selectedSessionId, isJoined]);
-
-  const handleLike = () => {
-    if (!user || !selectedSessionId || !currentSession) return;
-    const hasLiked = currentSession.likes?.includes(user.uid);
-    toggleLikeBroadcast(firestore, selectedSessionId, user.uid, !!hasLiked);
-  };
-
-  const handleReaction = (emoji: string) => {
-    if (!selectedSessionId) return;
-    sendLiveReaction(firestore, selectedSessionId, emoji);
-  };
-
-  const handleSwitchSignal = (id: string) => {
-    if (id === selectedSessionId) return;
-    if (isJoined && selectedSessionId && user) {
-      leaveLiveSession(firestore, selectedSessionId, user.uid);
-      setIsJoined(false);
-    }
-    setSelectedSessionId(id);
-  };
+  }, [activeSession?.id, user, firestore, isJoined]);
 
   if (isLoading) return (
     <div className="flex flex-col items-center justify-center min-h-[70vh]">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-widest">Scanning Grid Intelligence...</p>
+      <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-widest">Scanning Grid...</p>
     </div>
   );
 
   return (
-    <div className="max-w-full h-[calc(100vh-140px)] flex flex-col gap-6 animate-fade-in overflow-hidden px-1">
-      <header className="shrink-0 space-y-2 px-2">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-              <Radio className="h-4 w-4 animate-pulse" />
-              Global Hub
+    <div className="fixed inset-0 top-16 md:top-20 z-10 flex flex-col bg-white">
+      {/* BROADCASTER FIXED HEADER */}
+      <div className="bg-[#0b0e14] text-white shrink-0">
+        <div className="h-14 flex items-center justify-between px-6 border-b border-white/5">
+          <div className="flex items-center gap-2">
+            <div className="bg-primary p-1.5 rounded-lg shadow-lg">
+              <Radio className="h-4 w-4 text-white animate-pulse" />
             </div>
-            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 truncate">Live Services</h2>
+            <h2 className="text-sm font-black uppercase italic tracking-tighter">Global Live Hub</h2>
           </div>
-          <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg shrink-0">Network Feed Active</Badge>
+          <Menu className="h-5 w-5 text-white/60" />
         </div>
-      </header>
 
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-8 px-1 overflow-hidden">
-        <div className="lg:col-span-8 flex flex-col h-full overflow-hidden">
-          {!currentSession ? (
-            <div className="aspect-video bg-[#0b0e14] rounded-none shadow-2xl flex flex-col items-center justify-center text-center p-12 relative overflow-hidden border-2 border-white/5">
-              <div className="absolute top-0 right-0 p-10 opacity-5"><Signal className="h-48 w-48 text-slate-700" /></div>
-              <div className="h-24 w-24 rounded-[2rem] bg-white/5 flex items-center justify-center mb-8">
-                <Radio className="h-10 w-10 text-slate-600" />
-              </div>
-              <h3 className="text-3xl font-black uppercase italic text-white mb-2">No Active Signal</h3>
-              <p className="text-slate-500 font-medium italic max-sm mx-auto">"Establish a global broadcast in the admin terminal to ignite the network grid."</p>
-            </div>
-          ) : (
-            <div className="flex flex-col h-full overflow-hidden">
-              <div className="shrink-0 space-y-4">
+        {/* HERO PLAYER SLOT */}
+        <div id="hero-signal-slot" className="aspect-video bg-black relative overflow-hidden group">
+          {!activeSession && (
+             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-12 space-y-4">
+                <Zap className="h-12 w-12 text-slate-700 animate-pulse" />
+                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Awaiting Signal</p>
+             </div>
+          )}
+        </div>
+
+        {/* BROADCASTER TABS */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
+            {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
+              <TabsTrigger 
+                key={tab} 
+                value={tab.toLowerCase()} 
+                className="flex-1 rounded-none h-full data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-slate-900 text-xs font-black uppercase text-slate-400 data-[state=active]:text-slate-900 transition-all"
+              >
+                {tab}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </div>
+
+      {/* SCROLLABLE INTERACTION AREA */}
+      <div className="flex-1 overflow-hidden">
+        <ScrollArea className="h-full">
+          <div className="p-6 md:p-10 max-w-2xl mx-auto">
+            <TabsContent value="pray" className="m-0 animate-fade-in h-[500px]">
+              {activeSession ? (
+                <LiveChat sessionId={activeSession.id} />
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center text-center p-12 space-y-6 opacity-30">
+                  <Radio className="h-12 w-12 mx-auto" />
+                  <p className="text-[10px] font-black uppercase tracking-widest">Connect Hub Off-line</p>
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="schedule" className="m-0 animate-fade-in space-y-10 pb-20">
+              <div className="space-y-6">
                 <div className="flex items-center justify-between px-2">
-                  {currentSession.status === "LIVE" ? (
-                    <div className="flex items-center gap-3 px-4 py-1.5 bg-red-600 text-white rounded-full shadow-lg animate-pulse">
-                      <div className="h-1.5 w-1.5 bg-white rounded-full animate-ping" />
-                      <span className="text-[9px] font-black uppercase tracking-widest">Live Global Transmission</span>
-                    </div>
-                  ) : (
-                    <Badge className="bg-slate-100 text-slate-500 border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
-                      <Clock className="h-3 w-3 mr-2" /> Upcoming Briefing
-                    </Badge>
-                  )}
-                  <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Signal ID: {currentSession.id.substring(0, 8)}</span>
+                   <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Next Service</h4>
+                   <ChevronDown className="h-4 w-4 text-slate-400" />
                 </div>
 
-                <div id="hero-signal-slot" className="relative aspect-video rounded-none overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black group/player">
-                  {currentSession.status === "SCHEDULED" && (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-6">
-                      <div className="h-20 w-20 rounded-3xl bg-primary/10 flex items-center justify-center border border-primary/20">
-                        <Clock className="h-10 w-10 text-primary animate-pulse" />
-                      </div>
-                      <div className="space-y-2">
-                        <h4 className="text-2xl font-black uppercase italic text-white">Transmission Scheduled</h4>
-                        <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">
-                          {currentSession.scheduledAt ? format(new Date(currentSession.scheduledAt), "PPP p") : "Ignition Time TBA"}
-                        </p>
-                      </div>
-                    </div>
+                <Card className="rounded-3xl border border-slate-100 shadow-xl p-8 space-y-8 bg-slate-50/30">
+                  <div className="space-y-1">
+                    <h3 className="text-2xl font-black text-slate-900 leading-none">
+                      {nextSession ? format(new Date(nextSession.scheduledAt), "h:mm a") : "TBA"}
+                    </h3>
+                  </div>
+                  {nextSession?.scheduledAt && (
+                    <CountdownTimer targetDate={new Date(nextSession.scheduledAt)} />
                   )}
-                  
-                  {currentSession.status === "LIVE" && <Reactions sessionId={currentSession.id} />}
-                </div>
+                </Card>
               </div>
 
-              <ScrollArea className="flex-1 mt-6">
-                <div className="space-y-10 pr-4 pb-10">
-                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 px-2">
-                    <div className="space-y-3 min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate max-w-full text-slate-900">
-                          {currentSession.title}
-                        </h3>
-                        {currentSession.isPerpetual && <Badge className="bg-amber-500 text-white border-none text-[8px] font-black uppercase px-2 py-0.5">24/7</Badge>}
-                      </div>
-                      <div className="flex items-center gap-5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                        <span className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-primary" /> {currentSession.viewerCount || 0} Joined</span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1.5"><Globe className="h-3.5 w-3.5 text-primary" /> {currentSession.hostName || 'Sector HQ'}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <Card className="rounded-[2.5rem] bg-[#0b0e14] p-6 border-none shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8 mx-1 border-t-2 border-accent/20">
-                    <div className="flex items-center gap-4 bg-white/5 p-3 rounded-2xl border border-white/5">
-                      {REACTION_EMOJIS.map((e) => (
-                        <Button 
-                          key={e.char} 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-10 w-10 md:h-12 md:w-12 rounded-full hover:bg-white/10 transition-all active:scale-90"
-                          onClick={() => handleReaction(e.char)}
-                          disabled={currentSession.status !== "LIVE"}
-                        >
-                          <e.icon className={cn("h-5 w-5 md:h-6 md:w-6", e.color)} />
-                        </Button>
-                      ))}
-                    </div>
-
-                    <div className="flex items-center gap-4 w-full md:w-auto">
-                      <Button 
-                        onClick={handleLike}
-                        className={cn(
-                          "flex-1 md:flex-none h-14 px-12 rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all active:scale-95 border-none",
-                          currentSession.likes?.includes(user?.uid) ? 'bg-primary text-accent' : 'bg-white text-black hover:bg-slate-100'
-                        )}
-                      >
-                        <Flame className={cn("h-5 w-5 mr-3", currentSession.likes?.includes(user?.uid) && "fill-current")} />
-                        Ignite ({currentSession.likes?.length || 0})
-                      </Button>
-                    </div>
-                  </Card>
-
-                  <div className="space-y-4 pt-12 border-t border-slate-100 px-2">
-                    <div className="flex items-center gap-3">
-                      <Signal className="h-5 w-5 text-primary" />
-                      <h3 className="text-xl font-black uppercase italic">Available Signals</h3>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                      {allSessions.map(session => (
-                        <Card 
-                          key={session.id} 
-                          className={cn(
-                            "rounded-[1.5rem] border-none shadow-md p-5 cursor-pointer transition-all hover:scale-105",
-                            selectedSessionId === session.id ? "bg-[#0b0e14] text-white" : "bg-white hover:bg-slate-50 border border-slate-50"
-                          )}
-                          onClick={() => handleSwitchSignal(session.id)}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className={cn("h-2 w-2 rounded-full", session.status === 'LIVE' ? 'bg-red-500 animate-pulse' : 'bg-slate-300')} />
-                            <span className="text-[10px] font-black uppercase truncate">{session.title}</span>
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
-                  </div>
+              <div className="space-y-6">
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-2">Upcoming Signal</h4>
+                <div className="space-y-3">
+                  {allSessions.filter(s => s.status === "SCHEDULED").map((s) => (
+                    <Card key={s.id} className="rounded-2xl border border-slate-100 p-6 flex flex-col gap-4 group hover:border-primary transition-all">
+                       <div className="flex flex-col gap-1">
+                         <span className="text-[8px] font-black text-primary uppercase tracking-[0.2em]">
+                           {s.scheduledAt ? format(new Date(s.scheduledAt), "EEEE, MMM d").toUpperCase() : "DATE PENDING"}
+                         </span>
+                         <h5 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate">{s.title}</h5>
+                       </div>
+                       <div className="bg-slate-50 p-4 rounded-xl flex items-center justify-between">
+                         <span className="text-base font-black italic">{s.scheduledAt ? format(new Date(s.scheduledAt), "h:mm a") : "TBA"}</span>
+                         <ChevronRight className="h-4 w-4 text-slate-300" />
+                       </div>
+                    </Card>
+                  ))}
                 </div>
-              </ScrollArea>
-            </div>
-          )}
-        </div>
+              </div>
+            </TabsContent>
 
-        <div className="lg:col-span-4 h-full overflow-hidden">
-          {selectedSessionId ? (
-            <LiveChat sessionId={selectedSessionId} />
-          ) : (
-            <Card className="h-full rounded-[2.5rem] bg-slate-100 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center p-12 text-center gap-6">
-              <Loader2 className="h-8 w-8 text-slate-300 animate-spin" />
-              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Select a signal to join the discussion.</p>
-            </Card>
-          )}
-        </div>
+            <TabsContent value="notes" className="m-0 animate-fade-in space-y-8">
+              <div className="space-y-4">
+                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Prophetic Briefing Notes</h4>
+                 <Textarea 
+                   placeholder="Capture your insights from the signal..." 
+                   className="min-h-[400px] rounded-3xl border-slate-100 shadow-inner p-8 text-base leading-relaxed italic"
+                   value={notes}
+                   onChange={e => setNotes(e.target.value)}
+                 />
+                 <Button className="w-full h-14 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px]">
+                   Archive Notes
+                 </Button>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="bible" className="m-0 animate-fade-in">
+               <div className="bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-100">
+                  <div className="h-[600px] overflow-hidden p-0">
+                    <SpiritLifeBible />
+                  </div>
+               </div>
+            </TabsContent>
+          </div>
+        </ScrollArea>
       </div>
     </div>
   );

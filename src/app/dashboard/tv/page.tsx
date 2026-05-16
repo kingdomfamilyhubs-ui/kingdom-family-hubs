@@ -1,8 +1,8 @@
 
 "use client";
 
-import React, { useEffect } from "react";
-import { ChevronLeft, Tv, Loader2, Wifi, ShieldCheck } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { ChevronLeft, Radio, Loader2, Menu, ChevronDown, Book, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
@@ -12,16 +12,17 @@ import { collection, query, orderBy, limit } from "firebase/firestore";
 import { usePersistentSignal } from "@/lib/persistent-signal";
 import { LiveChat } from "@/components/live/LiveChat";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { format } from "date-fns";
+import SpiritLifeBible from "@/app/dashboard/bible/page";
 
-/**
- * Royal Life TV Internal Terminal
- * Dedicated internal broadcast environment to ensure uninterrupted prophetic signal.
- * Optimized with fixed video and scrollable engagement.
- */
 export default function RoyalLifeTV() {
   const router = useRouter();
   const firestore = useFirestore();
   const { setActiveSignal } = usePersistentSignal();
+  const [activeTab, setActiveTab] = useState("pray");
+  const [notes, setNotes] = useState("");
 
   const tvQuery = useMemoFirebase(() => 
     query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(20)),
@@ -37,7 +38,6 @@ export default function RoyalLifeTV() {
     (s.isPerpetual || !s.expiresAt || new Date(s.expiresAt) > now)
   );
 
-  // Persistent Signal Handover
   useEffect(() => {
     const signalUrl = activeSession ? activeSession.externalUrl : "https://royallifetelevision.online.church/";
     const signalTitle = activeSession ? activeSession.title : "Continuous Global Feed";
@@ -52,98 +52,95 @@ export default function RoyalLifeTV() {
     });
   }, [activeSession?.id, activeSession?.status, setActiveSignal]);
 
+  if (isLoading) return <div className="p-32 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary opacity-20" /></div>;
+
   return (
-    <div className="max-w-full h-[calc(100vh-140px)] flex flex-col gap-8 animate-fade-in pb-20 overflow-hidden">
-      <header className="shrink-0 space-y-4 px-2">
-        <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.back()}>
-            <ChevronLeft className="h-4 w-4 mr-2" /> Back to Dashboard
-          </Button>
-          <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg">
-            Global Satellite Feed
-          </Badge>
-        </div>
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-            <Tv className="h-4 w-4" />
-            Live Broadcasting
+    <div className="fixed inset-0 top-16 md:top-20 z-10 flex flex-col bg-white">
+      {/* BROADCASTER FIXED HEADER */}
+      <div className="bg-[#0b0e14] text-white shrink-0">
+        <div className="h-14 flex items-center justify-between px-6 border-b border-white/5">
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={() => router.back()} className="h-8 w-8 text-white/40">
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <h2 className="text-sm font-black uppercase italic tracking-tighter">Royal Life TV</h2>
           </div>
-          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900 tracking-tighter truncate">Royal Life TV</h2>
+          <Menu className="h-5 w-5 text-white/60" />
         </div>
-      </header>
 
-      <section className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-8 px-2 overflow-hidden">
-        <div className="lg:col-span-8 flex flex-col h-full overflow-hidden">
-          <div className="shrink-0 space-y-6">
-            <div className="flex items-center justify-between px-2">
-              <div className="flex items-center gap-3 px-4 py-1.5 bg-blue-600 text-white rounded-full shadow-lg animate-pulse">
-                <Wifi className="h-3.5 w-3.5 text-white shrink-0" />
-                <span className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.2em]">
-                  {activeSession ? "DYNAMIC SIGNAL ACTIVE" : "SATELLITE SIGNAL ACTIVE"}
-                </span>
-              </div>
-              <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">TRANSMISSION: 16:9 CINEMATIC</span>
-            </div>
+        {/* HERO PLAYER SLOT */}
+        <div id="hero-signal-slot" className="aspect-video bg-black relative" />
 
-            {/* TACTICAL PERSISTENT PLAYER SLOT */}
-            <div id="hero-signal-slot" className="rounded-none border-none bg-black shadow-2xl overflow-hidden relative aspect-video border-4 border-[#0b0e14]">
-              {isLoading && (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-4 text-white">
-                  <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                  <p className="text-[10px] font-black uppercase tracking-[0.4em]">Establishing Link...</p>
+        {/* BROADCASTER TABS */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
+            {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
+              <TabsTrigger 
+                key={tab} 
+                value={tab.toLowerCase()} 
+                className="flex-1 rounded-none h-full data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-slate-900 text-xs font-black uppercase text-slate-400 data-[state=active]:text-slate-900 transition-all"
+              >
+                {tab}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </div>
+
+      {/* SCROLLABLE INTERACTION AREA */}
+      <div className="flex-1 overflow-hidden">
+        <ScrollArea className="h-full">
+          <div className="p-6 md:p-10 max-w-2xl mx-auto">
+            <TabsContent value="pray" className="m-0 animate-fade-in h-[500px]">
+              <LiveChat sessionId={activeSession?.id || 'satellite'} />
+            </TabsContent>
+
+            <TabsContent value="schedule" className="m-0 animate-fade-in space-y-10 pb-20">
+              <div className="space-y-6">
+                <div className="flex items-center justify-between px-2">
+                   <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Live Satellite Grid</h4>
+                   <ChevronDown className="h-4 w-4 text-slate-400" />
                 </div>
-              )}
-            </div>
-          </div>
 
-          <ScrollArea className="flex-1 mt-8">
-            <div className="px-2 space-y-6 pb-10">
-              {activeSession ? (
-                <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-500">
-                  <div className="flex items-center gap-2">
-                    <Badge className="bg-primary text-white border-none text-[8px] font-black uppercase tracking-widest px-3 py-1">LIVE BRIEFING</Badge>
-                    {activeSession.isPerpetual && <Badge variant="outline" className="text-[8px] font-black border-amber-500/20 text-amber-500 uppercase">24/7 PERPETUAL</Badge>}
-                  </div>
-                  <h4 className="text-xl md:text-2xl font-black uppercase italic leading-none text-slate-900">
-                    {activeSession.title}
-                  </h4>
-                  <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl italic">
-                    "{activeSession.description || 'Instructional intelligence being broadcast live across the grid.'}"
-                  </p>
-                </div>
-              ) : (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Badge className="bg-slate-900 text-white border-none text-[8px] font-black uppercase tracking-widest px-3 py-1">24/7 SATELLITE</Badge>
-                  </div>
-                  <h4 className="text-xl md:text-2xl font-black uppercase italic leading-none text-slate-900">
-                    Continuous Global Feed
-                  </h4>
-                  <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl italic">
-                    "24/7 Kingdom intelligence and prophetic impartation. The sound of existence, broadcasting to the global hub network."
-                  </p>
+                  {allRawSessions?.filter(s => s.targetNetwork === 'ROYAL_TV').map((s) => (
+                    <Card key={s.id} className="rounded-2xl border border-slate-100 p-6 flex flex-col gap-4">
+                       <div className="flex flex-col gap-1">
+                         <span className="text-[8px] font-black text-primary uppercase tracking-[0.2em]">SATELLITE BROADCAST</span>
+                         <h5 className="text-lg font-black uppercase italic text-slate-900 leading-none">{s.title}</h5>
+                       </div>
+                       <div className="bg-slate-50 p-4 rounded-xl flex items-center justify-between">
+                         <span className="text-base font-black italic">{s.status === 'LIVE' ? 'ACTIVE SIGNAL' : 'SCHEDULED'}</span>
+                         <ChevronRight className="h-4 w-4 text-slate-300" />
+                       </div>
+                    </Card>
+                  ))}
                 </div>
-              )}
-              
-              <div className="pt-6 border-t border-slate-100 flex items-center gap-3">
-                <ShieldCheck className="h-5 w-5 text-emerald-500" />
-                <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Authoritative Satellite Signal Verified</span>
               </div>
-            </div>
-          </ScrollArea>
-        </div>
+            </TabsContent>
 
-        <div className="lg:col-span-4 h-full overflow-hidden">
-          {activeSession ? (
-            <LiveChat sessionId={activeSession.id} />
-          ) : (
-            <Card className="h-full rounded-[2.5rem] bg-slate-100 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center p-12 text-center gap-6">
-              <Loader2 className="h-8 w-8 text-slate-300 animate-spin" />
-              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Awaiting prophetic comms sync.</p>
-            </Card>
-          )}
-        </div>
-      </section>
+            <TabsContent value="notes" className="m-0 animate-fade-in space-y-8">
+              <Textarea 
+                placeholder="Capture prophetic insights..." 
+                className="min-h-[400px] rounded-3xl border-slate-100 shadow-inner p-8 text-base leading-relaxed italic"
+                value={notes}
+                onChange={e => setNotes(e.target.value)}
+              />
+              <Button className="w-full h-14 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px]">
+                Sync to Journal
+              </Button>
+            </TabsContent>
+
+            <TabsContent value="bible" className="m-0 animate-fade-in">
+               <div className="bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-100">
+                  <div className="h-[600px] overflow-hidden">
+                    <SpiritLifeBible />
+                  </div>
+               </div>
+            </TabsContent>
+          </div>
+        </ScrollArea>
+      </div>
     </div>
   );
 }

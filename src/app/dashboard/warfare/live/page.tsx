@@ -2,38 +2,29 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ChevronLeft, Swords, Loader2, Wifi, MonitorPlay, ShieldCheck, Flame, Heart, Zap, Bird, Sparkles } from "lucide-react";
+import { ChevronLeft, Swords, Loader2, Menu, ChevronDown, Book, ShieldAlert, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
-import { joinLiveSession, leaveLiveSession, toggleLikeBroadcast, sendLiveReaction } from "@/lib/live";
+import { joinLiveSession, leaveLiveSession } from "@/lib/live";
 import { LiveChat } from "@/components/live/LiveChat";
-import { Reactions } from "@/components/live/Reactions";
 import { usePersistentSignal } from "@/lib/persistent-signal";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import SpiritLifeBible from "@/app/dashboard/bible/page";
 
-const REACTION_EMOJIS = [
-  { char: "🔥", icon: Flame, color: "text-orange-500" },
-  { char: "❤️", icon: Heart, color: "text-red-500" },
-  { char: "⚡", icon: Zap, color: "text-yellow-500" },
-  { char: "🦅", icon: Bird, color: "text-primary" },
-  { char: "✨", icon: Sparkles, color: "text-emerald-500" }
-];
-
-/**
- * Warfare Live Briefing Terminal
- * Dedicated internal broadcast environment for real-time Spiritual Warfare instruction.
- * Updated with locked top video and scrollable engagement zones.
- */
 export default function WarfareLiveTerminal() {
   const router = useRouter();
   const firestore = useFirestore();
   const { user } = useUser();
   const { setActiveSignal } = usePersistentSignal();
+  const [activeTab, setActiveTab] = useState("schedule");
+  const [notes, setNotes] = useState("");
   const [isJoined, setIsJoined] = useState(false);
 
   const trainingQuery = useMemoFirebase(() => 
@@ -50,7 +41,6 @@ export default function WarfareLiveTerminal() {
     (s.isPerpetual || !s.expiresAt || new Date(s.expiresAt) > now)
   );
 
-  // Persistent Signal Handover
   useEffect(() => {
     if (activeSession) {
       setActiveSignal({
@@ -69,7 +59,6 @@ export default function WarfareLiveTerminal() {
       joinLiveSession(firestore, activeSession.id, user.uid, user.displayName || "Citizen");
       setIsJoined(true);
     }
-    
     return () => {
       if (activeSession?.id && user && isJoined) {
         leaveLiveSession(firestore, activeSession.id, user.uid);
@@ -77,140 +66,102 @@ export default function WarfareLiveTerminal() {
     };
   }, [activeSession?.id, activeSession?.status, user, firestore, isJoined]);
 
-  const handleLike = () => {
-    if (!user || !activeSession) return;
-    const hasLiked = activeSession.likes?.includes(user.uid);
-    toggleLikeBroadcast(firestore, activeSession.id, user.uid, !!hasLiked);
-  };
-
-  const handleReaction = (emoji: string) => {
-    if (!activeSession) return;
-    sendLiveReaction(firestore, activeSession.id, emoji);
-  };
+  if (isLoading) return <div className="p-32 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary opacity-20" /></div>;
 
   return (
-    <div className="max-w-full h-[calc(100vh-140px)] flex flex-col gap-8 animate-fade-in pb-20 overflow-hidden">
-      <header className="shrink-0 space-y-4 px-2">
-        <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push('/dashboard/warfare')}>
-            <ChevronLeft className="h-4 w-4 mr-2" /> Back to Warfare Grounds
-          </Button>
-          <Badge className="bg-red-600 text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg">
-            Warfare Satellite Feed
-          </Badge>
-        </div>
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-            <Swords className="h-4 w-4" />
-            Live Command Briefing
+    <div className="fixed inset-0 top-16 md:top-20 z-10 flex flex-col bg-white">
+      {/* BROADCASTER FIXED HEADER */}
+      <div className="bg-red-950 text-white shrink-0">
+        <div className="h-14 flex items-center justify-between px-6 border-b border-red-900/50">
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={() => router.back()} className="h-8 w-8 text-white/40">
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <h2 className="text-sm font-black uppercase italic tracking-tighter">Warfare Training</h2>
           </div>
-          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900 tracking-tighter truncate">Warfare Training</h2>
+          <Menu className="h-5 w-5 text-white/60" />
         </div>
-      </header>
 
-      <section className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-8 px-2 overflow-hidden">
-        <div className="lg:col-span-8 flex flex-col h-full overflow-hidden">
-          <div className="shrink-0 space-y-4">
-            <div className="flex items-center justify-between px-2">
-              <div className="flex items-center gap-3 px-4 py-1.5 bg-red-600 text-white rounded-full shadow-lg animate-pulse">
-                <Wifi className="h-3.5 w-3.5 text-white shrink-0" />
-                <span className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.2em]">
-                  {activeSession ? "WARFARE SIGNAL ACTIVE" : "COMMAND HUB STANDBY"}
-                </span>
+        {/* HERO PLAYER SLOT */}
+        <div id="hero-signal-slot" className="aspect-video bg-black relative border-b-4 border-red-600 shadow-2xl" />
+
+        {/* BROADCASTER TABS */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
+            {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
+              <TabsTrigger 
+                key={tab} 
+                value={tab.toLowerCase()} 
+                className="flex-1 rounded-none h-full data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-red-600 text-xs font-black uppercase text-slate-400 data-[state=active]:text-red-600 transition-all"
+              >
+                {tab}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </div>
+
+      {/* SCROLLABLE INTERACTION AREA */}
+      <div className="flex-1 overflow-hidden">
+        <ScrollArea className="h-full">
+          <div className="p-6 md:p-10 max-w-2xl mx-auto">
+            <TabsContent value="pray" className="m-0 animate-fade-in h-[500px]">
+              {activeSession ? (
+                <LiveChat sessionId={activeSession.id} />
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center text-center opacity-30 gap-4">
+                  <ShieldAlert className="h-12 w-12 text-red-600 animate-pulse" />
+                  <p className="text-[10px] font-black uppercase tracking-widest text-red-900">Intercession Channel Offline</p>
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="schedule" className="m-0 animate-fade-in space-y-10 pb-20">
+              <div className="space-y-6">
+                <div className="flex items-center justify-between px-2">
+                   <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Warfare Roster</h4>
+                   <ChevronDown className="h-4 w-4 text-slate-400" />
+                </div>
+
+                <div className="space-y-3">
+                  {allRawSessions?.filter(s => s.targetNetwork === 'TRAINING').map((s) => (
+                    <Card key={s.id} className="rounded-2xl border border-red-100 p-6 flex flex-col gap-4 bg-red-50/10">
+                       <div className="flex flex-col gap-1">
+                         <span className="text-[8px] font-black text-red-600 uppercase tracking-[0.2em]">COMMAND BRIEFING</span>
+                         <h5 className="text-lg font-black uppercase italic text-slate-900 leading-none">{s.title}</h5>
+                       </div>
+                       <div className="bg-white p-4 rounded-xl flex items-center justify-between border border-red-100">
+                         <span className="text-base font-black italic text-red-600">{s.status === 'LIVE' ? 'ENGAGED' : 'STANDBY'}</span>
+                         <Zap className="h-4 w-4 text-red-500 fill-red-500" />
+                       </div>
+                    </Card>
+                  ))}
+                </div>
               </div>
-              <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">FORMAT: 16:9 TACTICAL</span>
-            </div>
+            </TabsContent>
 
-            {/* TACTICAL PERSISTENT PLAYER SLOT */}
-            <div id="hero-signal-slot" className="relative aspect-video rounded-none overflow-hidden shadow-2xl border-4 border-[#0b0e14] bg-black">
-              {isLoading && (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-4 text-white">
-                  <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                  <p className="text-[10px] font-black uppercase tracking-[0.4em]">Establishing Link...</p>
-                </div>
-              )}
-              {!isLoading && !activeSession && (
-                <div className="w-full h-full flex flex-col items-center justify-center text-center p-12 space-y-8 bg-gradient-to-br from-[#0b0e14] via-[#111827] to-[#0b0e14]">
-                   <div className="relative">
-                     <div className="h-32 w-32 rounded-[2.5rem] bg-red-500/10 border border-red-500/20 flex items-center justify-center">
-                        <MonitorPlay className="h-16 w-16 text-red-500 animate-pulse" />
-                     </div>
-                   </div>
-                   <div className="space-y-2">
-                     <h3 className="text-2xl font-black uppercase italic text-white leading-none">Awaiting Tactical Signal</h3>
-                   </div>
-                </div>
-              )}
-              
-              {activeSession && <Reactions sessionId={activeSession.id} />}
-            </div>
-          </div>
+            <TabsContent value="notes" className="m-0 animate-fade-in space-y-8">
+              <Textarea 
+                placeholder="Capture tactical intel from the briefing..." 
+                className="min-h-[400px] rounded-3xl border-red-100 shadow-inner p-8 text-base leading-relaxed italic"
+                value={notes}
+                onChange={e => setNotes(e.target.value)}
+              />
+              <Button className="w-full h-14 bg-red-600 text-white rounded-2xl font-black uppercase text-[10px] shadow-xl">
+                Archive Tactical Intel
+              </Button>
+            </TabsContent>
 
-          <ScrollArea className="flex-1 mt-8">
-            <div className="px-2 space-y-8 pb-10">
-              {activeSession && (
-                <div className="space-y-6">
-                  <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-500">
-                    <div className="flex items-center gap-2">
-                      <Badge className="bg-red-600 text-white border-none text-[8px] font-black uppercase tracking-widest px-3 py-1">LIVE MISSION</Badge>
-                    </div>
-                    <h4 className="text-xl md:text-2xl font-black uppercase italic leading-none text-slate-900">
-                      {activeSession.title}
-                    </h4>
-                    <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl italic">
-                      "{activeSession.description || 'Live warfare training signal active.'}"
-                    </p>
+            <TabsContent value="bible" className="m-0 animate-fade-in">
+               <div className="bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-100">
+                  <div className="h-[600px] overflow-hidden">
+                    <SpiritLifeBible />
                   </div>
-
-                  <Card className="rounded-[2.5rem] bg-[#0b0e14] p-6 border-none shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8 border-t-2 border-primary/20">
-                    <div className="flex items-center gap-4 bg-white/5 p-3 rounded-2xl border border-white/5">
-                      {REACTION_EMOJIS.map((e) => (
-                        <Button 
-                          key={e.char} 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-10 w-10 md:h-12 md:w-12 rounded-full hover:bg-white/10 transition-all active:scale-90"
-                          onClick={() => handleReaction(e.char)}
-                          disabled={activeSession.status !== "LIVE"}
-                        >
-                          <e.icon className={cn("h-5 w-5 md:h-6 md:w-6", e.color)} />
-                        </Button>
-                      ))}
-                    </div>
-
-                    <Button 
-                      onClick={handleLike}
-                      className={cn(
-                        "h-14 px-12 rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all active:scale-95 border-none",
-                        activeSession.likes?.includes(user?.uid) ? 'bg-primary text-red-500' : 'bg-white text-black hover:bg-slate-100'
-                      )}
-                    >
-                      <Flame className={cn("h-5 w-5 mr-3", activeSession.likes?.includes(user?.uid) && "fill-current")} />
-                      Ignite Force ({activeSession.likes?.length || 0})
-                    </Button>
-                  </Card>
-                </div>
-              )}
-              
-              <div className="pt-6 border-t border-slate-100 flex items-center gap-3">
-                <ShieldCheck className="h-5 w-5 text-emerald-500" />
-                <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Authorized Command Signal Verified</span>
-              </div>
-            </div>
-          </ScrollArea>
-        </div>
-
-        <div className="lg:col-span-4 h-full overflow-hidden">
-          {activeSession ? (
-            <LiveChat sessionId={activeSession.id} />
-          ) : (
-            <Card className="h-full rounded-[2.5rem] bg-slate-100 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center p-12 text-center gap-6">
-              <Loader2 className="h-8 w-8 text-slate-300 animate-spin" />
-              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Awaiting tactical comms sync.</p>
-            </Card>
-          )}
-        </div>
-      </section>
+               </div>
+            </TabsContent>
+          </div>
+        </ScrollArea>
+      </div>
     </div>
   );
 }
