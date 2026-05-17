@@ -116,7 +116,7 @@ export default function MemberRegistry() {
   const { user: currentUser } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = setSearchTerm("");
   const [activeTab, setActiveTab] = useState("members");
   const [selectedMember, setSelectedMember] = useState<any>(null);
   const [isFollowingUp, setIsFollowingUp] = useState(false);
@@ -543,8 +543,11 @@ export default function MemberRegistry() {
       {/* ENROLLMENT DIALOG */}
       <Dialog open={isEnrolling} onOpenChange={setIsEnrolling}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-lg shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-2xl font-black uppercase italic">Add New Member</DialogTitle>
+          <DialogHeader className="space-y-4">
+            <div className="flex flex-col items-center gap-2">
+              <span className="text-[9px] font-black text-primary uppercase tracking-[0.4em]">Growing In Faith Global Church</span>
+              <DialogTitle className="text-2xl font-black uppercase italic">Membership Enrollment</DialogTitle>
+            </div>
           </DialogHeader>
           <form onSubmit={handleEnrollMember} className="space-y-6 pt-4">
             <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase">Full Name</Label><Input required className="bg-white/5 border-white/10 rounded-xl h-11 text-xs" value={enrollForm.fullName} onChange={e => setEnrollForm({...enrollForm, fullName: e.target.value})} /></div>

@@ -293,7 +293,7 @@ export default function LoginPage() {
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Password</Label>
                   <Input type="password" placeholder="••••••••" className="bg-white/5 border-white/10 text-white h-12 rounded-xl focus:ring-primary" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 </div>
-                <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-full font-black uppercase text-[11px] shadow-xl mt-4">
+                <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase text-[11px] shadow-xl mt-4 rounded-full hover:bg-slate-100 transition-all">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (isSignUp ? "Create Account" : "Log In")}
                   <ArrowRight className="h-4 w-4 ml-2" />
                 </Button>
@@ -334,8 +334,8 @@ export default function LoginPage() {
         );
       case "ROLE":
         return (
-          <div className="space-y-8 animate-fade-in">
-            <div className="text-center space-y-2">
+          <div className="space-y-8 animate-fade-in text-center">
+            <div className="space-y-2">
               <h2 className="text-2xl font-black uppercase italic">Select Role</h2>
               <p className="text-slate-400 text-xs font-medium">Choose your primary involvement.</p>
             </div>
@@ -360,8 +360,8 @@ export default function LoginPage() {
         );
       case "TRIBE":
         return (
-          <div className="space-y-8 animate-fade-in">
-            <div className="text-center space-y-2"><h2 className="text-2xl font-black uppercase italic">Tribe Alignment</h2></div>
+          <div className="space-y-8 animate-fade-in text-center">
+            <div className="space-y-2"><h2 className="text-2xl font-black uppercase italic">Tribe Alignment</h2></div>
             <div className="grid grid-cols-2 gap-4">
               {TRIBES.map((tribe) => (
                 <div key={tribe.id}>
@@ -378,8 +378,8 @@ export default function LoginPage() {
         );
       case "PERSONAL":
         return (
-          <div className="space-y-6 animate-fade-in">
-            <div className="text-center space-y-2"><h2 className="text-2xl font-black uppercase italic">Personal Details</h2></div>
+          <div className="space-y-6 animate-fade-in text-center">
+            <div className="space-y-2"><h2 className="text-2xl font-black uppercase italic">Personal Details</h2></div>
             <div className="space-y-4 text-left">
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Full Name</Label>
@@ -407,8 +407,8 @@ export default function LoginPage() {
         );
       case "SPIRITUAL":
         return (
-          <div className="space-y-6 animate-fade-in">
-            <div className="text-center space-y-2"><h2 className="text-2xl font-black uppercase italic">Ministry Background</h2></div>
+          <div className="space-y-6 animate-fade-in text-center">
+            <div className="space-y-2"><h2 className="text-2xl font-black uppercase italic">Ministry Background</h2></div>
             <div className="space-y-2 text-left">
               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Spiritual Info / Gifts</Label>
               <Textarea 
@@ -423,8 +423,8 @@ export default function LoginPage() {
         );
       case "LOCATION":
         return (
-          <div className="space-y-6 animate-fade-in">
-            <div className="text-center space-y-2"><h2 className="text-2xl font-black uppercase italic">Location</h2></div>
+          <div className="space-y-6 animate-fade-in text-center">
+            <div className="space-y-2"><h2 className="text-2xl font-black uppercase italic">Location</h2></div>
             <div className="space-y-4 text-left">
               <div className="space-y-2">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Country</Label>
@@ -478,11 +478,14 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-50 to-white overflow-y-auto">
       <div className="w-full max-w-lg space-y-8 py-10">
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center justify-center p-3 bg-primary rounded-2xl shadow-xl shadow-primary/20 mb-4"><Users className="h-8 w-8 text-white" /></div>
-          <div className="space-y-1">
+        <div className="text-center space-y-6">
+          <div className="inline-flex items-center justify-center p-3 bg-primary rounded-2xl shadow-xl shadow-primary/20 mb-2">
+            <Users className="h-8 w-8 text-white" />
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-[10px] font-black tracking-[0.5em] text-primary uppercase">Growing In Faith Global Church</h2>
             <h1 className="text-4xl font-black uppercase tracking-tighter">Kingdom Hub</h1>
-            <p className="text-[10px] font-black tracking-[0.4em] text-primary uppercase">Member Portal</p>
+            <p className="text-[8px] font-bold text-slate-400 uppercase tracking-[0.2em]">Member Portal • Digital Signal</p>
           </div>
         </div>
         
