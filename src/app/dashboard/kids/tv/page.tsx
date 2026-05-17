@@ -56,11 +56,16 @@ export default function RoyalKidsTV() {
       {/* BROADCASTER FIXED HEADER */}
       <div className="bg-primary text-white shrink-0">
         <div className="h-14 flex items-center justify-between px-6 border-b border-white/5">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard/kids')} className="h-8 w-8 text-white/40">
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <h2 className="text-sm font-black uppercase italic tracking-tighter">Royal Kids TV</h2>
+            <div className="flex items-center gap-2">
+              <div className="bg-white/5 p-1.5 rounded-lg border border-white/10">
+                <Gamepad2 className="h-4 w-4 text-accent" />
+              </div>
+              <h2 className="text-sm font-black uppercase italic tracking-tighter">Royal Kids TV</h2>
+            </div>
           </div>
           <Menu className="h-5 w-5 text-white/60" />
         </div>

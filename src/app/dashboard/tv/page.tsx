@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ChevronLeft, Radio, Loader2, Menu, ChevronDown, Book, Zap, ChevronRight } from "lucide-react";
+import { ChevronLeft, Radio, Loader2, Menu, ChevronDown, Book, Zap, ChevronRight, Tv } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
@@ -57,11 +57,16 @@ export default function RoyalLifeTV() {
       {/* BROADCASTER FIXED HEADER */}
       <div className="bg-[#0b0e14] text-white shrink-0">
         <div className="h-14 flex items-center justify-between px-6 border-b border-white/5">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard')} className="h-8 w-8 text-white/40">
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <h2 className="text-sm font-black uppercase italic tracking-tighter">Royal Life TV</h2>
+            <div className="flex items-center gap-2">
+              <div className="bg-accent/10 p-1.5 rounded-lg border border-accent/20">
+                <Tv className="h-4 w-4 text-accent" />
+              </div>
+              <h2 className="text-sm font-black uppercase italic tracking-tighter text-white">Royal Life TV</h2>
+            </div>
           </div>
           <Menu className="h-5 w-5 text-white/60" />
         </div>
