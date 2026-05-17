@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
@@ -190,21 +189,21 @@ export default function ProfilePage() {
                           <div className="space-y-6">
                             <h5 className="text-[9px] font-black uppercase text-primary tracking-[0.3em]">Personal Signals</h5>
                             <div className="space-y-4">
-                              <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Full Name</Label><Input value={editForm.fullName} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10" /></div>
+                              <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Full Name</Label><Input value={editForm.fullName || ""} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10" /></div>
                               <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Occupation</Label><Input value={editForm.occupation} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10" /></div>
+                                <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Occupation</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10" /></div>
                                 <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Marital Status</Label>
-                                  <Select onValueChange={v => setEditForm({...editForm, maritalStatus: v})} value={editForm.maritalStatus}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
+                                  <Select onValueChange={v => setEditForm({...editForm, maritalStatus: v})} value={editForm.maritalStatus || "SINGLE"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
                                 </div>
                               </div>
-                              <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Partner Name (Spouse/Fiancée)</Label><Input value={editForm.partnerName} onChange={e => setEditForm({...editForm, partnerName: e.target.value})} className="bg-white/5 border-white/10" /></div>
+                              <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Partner Name (Spouse/Fiancée)</Label><Input value={editForm.partnerName || ""} onChange={e => setEditForm({...editForm, partnerName: e.target.value})} className="bg-white/5 border-white/10" /></div>
                             </div>
                           </div>
                           <div className="space-y-6">
                             <h5 className="text-[9px] font-black uppercase text-primary tracking-[0.3em]">Institutional Signal</h5>
                             <div className="space-y-4">
-                              <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Spiritual Info</Label><Textarea value={editForm.spiritualInfo} onChange={e => setEditForm({...editForm, spiritualInfo: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] text-xs" /></div>
-                              <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Reason for Joining</Label><Textarea value={editForm.reasonForJoining} onChange={e => setEditForm({...editForm, reasonForJoining: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] text-xs" /></div>
+                              <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Spiritual Info</Label><Textarea value={editForm.spiritualInfo || ""} onChange={e => setEditForm({...editForm, spiritualInfo: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] text-xs" /></div>
+                              <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Reason for Joining</Label><Textarea value={editForm.reasonForJoining || ""} onChange={e => setEditForm({...editForm, reasonForJoining: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] text-xs" /></div>
                             </div>
                           </div>
                         </div>

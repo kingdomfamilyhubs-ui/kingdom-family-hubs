@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -267,11 +266,11 @@ export default function LoginPage() {
               <form onSubmit={handleEmailAuth} className="space-y-4">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Email Address</Label>
-                  <Input type="email" placeholder="member@church.net" className="bg-white/5 border-white/10 text-white h-12 rounded-xl" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  <Input type="email" placeholder="member@church.net" className="bg-white/5 border-white/10 text-white h-12 rounded-xl" value={email || ""} onChange={(e) => setEmail(e.target.value)} required />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Password</Label>
-                  <Input type="password" placeholder="••••••••" className="bg-white/5 border-white/10 text-white h-12 rounded-xl" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                  <Input type="password" placeholder="••••••••" className="bg-white/5 border-white/10 text-white h-12 rounded-xl" value={password || ""} onChange={(e) => setPassword(e.target.value)} required />
                 </div>
                 <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase text-[11px] rounded-full hover:bg-slate-100 transition-all">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (isSignUp ? "Establish Account" : "Log In")}
@@ -285,7 +284,7 @@ export default function LoginPage() {
                 <form onSubmit={handleSendOtp} className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Phone Number</Label>
-                    <Input placeholder="+265..." className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
+                    <Input placeholder="+265..." className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={phoneNumber || ""} onChange={(e) => setPhoneNumber(e.target.value)} required />
                   </div>
                   <Button type="submit" disabled={loading || !phoneNumber} className="w-full h-14 bg-white text-black hover:bg-slate-100 rounded-full font-black text-[11px]">Request Signal</Button>
                 </form>
@@ -293,7 +292,7 @@ export default function LoginPage() {
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500">OTP Code</Label>
-                    <Input placeholder="Enter 6-digit code" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={otp} onChange={(e) => setOtp(e.target.value)} required />
+                    <Input placeholder="Enter 6-digit code" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={otp || ""} onChange={(e) => setOtp(e.target.value)} required />
                   </div>
                   <Button type="submit" disabled={loading || !otp} className="w-full h-14 bg-primary text-white rounded-full font-black text-[11px]">Verify Signal</Button>
                 </form>
@@ -339,12 +338,12 @@ export default function LoginPage() {
           <div className="space-y-6 animate-fade-in">
             <h2 className="text-2xl font-black uppercase italic text-center">Personal Information</h2>
             <div className="space-y-4">
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Name</Label><Input value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Name</Label><Input value={formData.fullName || ""} onChange={e => setFormData({...formData, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label><Select onValueChange={v => setFormData({...formData, gender: v})} defaultValue={formData.gender}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" value={formData.dateOfBirth} onChange={e => setFormData({...formData, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" value={formData.dateOfBirth || ""} onChange={e => setFormData({...formData, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
               </div>
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation / School</Label><Input value={formData.occupation} onChange={e => setFormData({...formData, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" placeholder="Profession or school name" /></div>
+              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation / School</Label><Input value={formData.occupation || ""} onChange={e => setFormData({...formData, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" placeholder="Profession or school name" /></div>
             </div>
             <Button onClick={() => setStep("STATUS")} disabled={!formData.fullName || !formData.dateOfBirth} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Next Phase</Button>
           </div>
@@ -363,10 +362,10 @@ export default function LoginPage() {
                 </Select>
               </div>
               {(formData.maritalStatus === "MARRIED" || formData.maritalStatus === "ENGAGED") && (
-                <div className="space-y-2 animate-in slide-in-from-top-2"><Label className="text-[9px] font-black uppercase text-slate-500">Name of Partner</Label><Input value={formData.partnerName} onChange={e => setFormData({...formData, partnerName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                <div className="space-y-2 animate-in slide-in-from-top-2"><Label className="text-[9px] font-black uppercase text-slate-500">Name of Partner</Label><Input value={formData.partnerName || ""} onChange={e => setFormData({...formData, partnerName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
               )}
               {(formData.maritalStatus === "DIVORCED" || formData.maritalStatus === "SEPARATED") && (
-                <div className="space-y-2 animate-in slide-in-from-top-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Separation</Label><Input type="date" value={formData.separationDate} onChange={e => setFormData({...formData, separationDate: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                <div className="space-y-2 animate-in slide-in-from-top-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Separation</Label><Input type="date" value={formData.separationDate || ""} onChange={e => setFormData({...formData, separationDate: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
               )}
             </div>
             <Button onClick={() => setStep("LOCATION")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Next Phase</Button>
@@ -380,8 +379,8 @@ export default function LoginPage() {
               <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Country</Label>
                 <Select value={formData.country} onValueChange={v => setFormData({...formData, country: v})}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-[#0b0e14] text-white h-[300px]">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
               </div>
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">City</Label><Input value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Street Address</Label><Input value={formData.street} onChange={e => setFormData({...formData, street: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">City</Label><Input value={formData.city || ""} onChange={e => setFormData({...formData, city: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Street Address</Label><Input value={formData.street || ""} onChange={e => setFormData({...formData, street: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
             </div>
             <Button onClick={() => setStep("SPIRITUAL")} disabled={!formData.city} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Next Phase</Button>
           </div>
@@ -393,7 +392,7 @@ export default function LoginPage() {
               <div className="space-y-8 pb-10">
                 <h2 className="text-2xl font-black uppercase italic text-center">Spiritual Dossier</h2>
                 <div className="space-y-4">
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Salvation Date (Approximate)</Label><Input type="date" value={formData.salvationDate} onChange={e => setFormData({...formData, salvationDate: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Salvation Date (Approximate)</Label><Input type="date" value={formData.salvationDate || ""} onChange={e => setFormData({...formData, salvationDate: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
                       <Label className="text-[8px] font-black uppercase">Water Baptized?</Label>
@@ -406,18 +405,18 @@ export default function LoginPage() {
                   </div>
                   <div className="space-y-4 p-4 rounded-2xl bg-white/5 border border-white/10">
                     <div className="flex items-center justify-between"><Label className="text-[9px] font-black uppercase">Part of a Cell Group?</Label><Switch checked={formData.attendsCellGroup} onCheckedChange={v => setFormData({...formData, attendsCellGroup: v})} /></div>
-                    {formData.attendsCellGroup && <Input placeholder="Cell Group Name" value={formData.cellGroupName} onChange={e => setFormData({...formData, cellGroupName: e.target.value})} className="bg-white/10 border-white/10 h-10 text-white text-xs mt-2" />}
+                    {formData.attendsCellGroup && <Input placeholder="Cell Group Name" value={formData.cellGroupName || ""} onChange={e => setFormData({...formData, cellGroupName: e.target.value})} className="bg-white/10 border-white/10 h-10 text-white text-xs mt-2" />}
                   </div>
                   <div className="space-y-4 p-4 rounded-2xl bg-white/5 border border-white/10">
                     <div className="flex items-center justify-between"><Label className="text-[9px] font-black uppercase">Previous Church Member?</Label><Switch checked={formData.previousChurchMember} onCheckedChange={v => setFormData({...formData, previousChurchMember: v})} /></div>
                     {formData.previousChurchMember && (
                       <div className="space-y-2 mt-2">
-                        <Input placeholder="Church Name" value={formData.previousChurchName} onChange={e => setFormData({...formData, previousChurchName: e.target.value})} className="bg-white/10 border-white/10 h-10 text-white text-xs" />
-                        <Textarea placeholder="Reason for leaving" value={formData.reasonForLeaving} onChange={e => setFormData({...formData, reasonForLeaving: e.target.value})} className="bg-white/10 border-white/10 text-xs min-h-[60px]" />
+                        <Input placeholder="Church Name" value={formData.previousChurchName || ""} onChange={e => setFormData({...formData, previousChurchName: e.target.value})} className="bg-white/10 border-white/10 h-10 text-white text-xs" />
+                        <Textarea placeholder="Reason for leaving" value={formData.reasonForLeaving || ""} onChange={e => setFormData({...formData, reasonForLeaving: e.target.value})} className="bg-white/10 border-white/10 text-xs min-h-[60px]" />
                       </div>
                     )}
                   </div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Why join this commission?</Label><Textarea value={formData.reasonForJoining} onChange={e => setFormData({...formData, reasonForJoining: e.target.value})} className="bg-white/5 border-white/10 text-xs min-h-[80px]" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Why join this commission?</Label><Textarea value={formData.reasonForJoining || ""} onChange={e => setFormData({...formData, reasonForJoining: e.target.value})} className="bg-white/5 border-white/10 text-xs min-h-[80px]" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Ministry Interests</Label>
                     <div className="grid grid-cols-2 gap-2">
                       {INTEREST_AREAS.map(area => (
