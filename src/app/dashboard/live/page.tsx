@@ -125,7 +125,6 @@ export default function GlobalLiveHub() {
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="fixed inset-0 top-16 md:top-20 z-10 flex flex-col bg-white">
-      {/* BROADCASTER FIXED HEADER */}
       <div className="bg-[#0b0e14] text-white shrink-0">
         <div className="h-14 flex items-center justify-between px-6 border-b border-white/5">
           <div className="flex items-center gap-3">
@@ -142,7 +141,6 @@ export default function GlobalLiveHub() {
           <Menu className="h-5 w-5 text-white/60" />
         </div>
 
-        {/* HERO PLAYER SLOT */}
         <div id="hero-signal-slot" className="aspect-video bg-black relative overflow-hidden group">
           {!activeSession && (
              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-12 space-y-4">
@@ -152,7 +150,6 @@ export default function GlobalLiveHub() {
           )}
         </div>
 
-        {/* BROADCASTER TABS LIST */}
         <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
           {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
             <TabsTrigger 
@@ -166,19 +163,20 @@ export default function GlobalLiveHub() {
         </TabsList>
       </div>
 
-      {/* SCROLLABLE INTERACTION AREA */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 overflow-hidden bg-slate-50/30">
         <ScrollArea className="h-full">
-          <div className="p-6 md:p-10 max-w-2xl mx-auto">
-            <TabsContent value="pray" className="m-0 animate-fade-in h-[500px]">
-              {activeSession ? (
-                <LiveChat sessionId={activeSession.id} />
-              ) : (
-                <div className="h-full flex flex-col items-center justify-center text-center p-12 space-y-6 opacity-30">
-                  <Radio className="h-12 w-12 mx-auto" />
-                  <p className="text-[10px] font-black uppercase tracking-widest">Connect Hub Off-line</p>
-                </div>
-              )}
+          <div className="p-4 md:p-8 max-w-2xl mx-auto w-full">
+            <TabsContent value="pray" className="m-0 animate-fade-in">
+              <div className="h-[500px]">
+                {activeSession ? (
+                  <LiveChat sessionId={activeSession.id} />
+                ) : (
+                  <div className="h-full flex flex-col items-center justify-center text-center p-12 space-y-6 opacity-30 bg-white rounded-[2rem] border border-slate-100">
+                    <Radio className="h-12 w-12 mx-auto" />
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Connect Hub Off-line</p>
+                  </div>
+                )}
+              </div>
             </TabsContent>
 
             <TabsContent value="schedule" className="m-0 animate-fade-in space-y-10 pb-20">
@@ -188,11 +186,12 @@ export default function GlobalLiveHub() {
                    <ChevronDown className="h-4 w-4 text-slate-400" />
                 </div>
 
-                <Card className="rounded-3xl border border-slate-100 shadow-xl p-8 space-y-8 bg-slate-50/30">
+                <Card className="rounded-[2rem] border border-slate-100 shadow-xl p-8 space-y-8 bg-white">
                   <div className="space-y-1">
                     <h3 className="text-2xl font-black text-slate-900 leading-none">
                       {nextSession ? format(new Date(nextSession.scheduledAt), "h:mm a") : "TBA"}
                     </h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{nextSession ? nextSession.title : "No upcoming service scheduled"}</p>
                   </div>
                   {nextSession?.scheduledAt && (
                     <CountdownTimer targetDate={new Date(nextSession.scheduledAt)} />
@@ -204,7 +203,7 @@ export default function GlobalLiveHub() {
                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-2">Upcoming Signal</h4>
                 <div className="space-y-3">
                   {allSessions.filter(s => s.status === "SCHEDULED").map((s) => (
-                    <Card key={s.id} className="rounded-2xl border border-slate-100 p-6 flex flex-col gap-4 group hover:border-primary transition-all">
+                    <Card key={s.id} className="rounded-2xl border border-slate-100 p-6 flex flex-col gap-4 group hover:border-primary transition-all bg-white">
                        <div className="flex flex-col gap-1">
                          <span className="text-[8px] font-black text-primary uppercase tracking-[0.2em]">
                            {s.scheduledAt ? format(new Date(s.scheduledAt), "EEEE, MMM d").toUpperCase() : "DATE PENDING"}
@@ -223,21 +222,23 @@ export default function GlobalLiveHub() {
 
             <TabsContent value="notes" className="m-0 animate-fade-in space-y-8">
               <div className="space-y-4">
-                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Prophetic Briefing Notes</h4>
-                 <Textarea 
-                   placeholder="Capture your insights from the signal..." 
-                   className="min-h-[400px] rounded-3xl border-slate-100 shadow-inner p-8 text-base leading-relaxed italic"
-                   value={notes}
-                   onChange={e => setNotes(e.target.value)}
-                 />
-                 <Button className="w-full h-14 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px]">
+                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-2">Prophetic Briefing Notes</h4>
+                 <div className="bg-white p-2 rounded-[2.5rem] border border-slate-100 shadow-xl">
+                   <Textarea 
+                     placeholder="Capture your insights from the signal..." 
+                     className="min-h-[400px] border-none shadow-none focus-visible:ring-0 p-8 text-base leading-relaxed italic text-slate-700 bg-transparent"
+                     value={notes}
+                     onChange={e => setNotes(e.target.value)}
+                   />
+                 </div>
+                 <Button className="w-full h-14 bg-[#0b0e14] text-white rounded-full font-black uppercase text-[10px] shadow-2xl">
                    Archive Notes
                  </Button>
               </div>
             </TabsContent>
 
             <TabsContent value="bible" className="m-0 animate-fade-in">
-               <div className="bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-100">
+               <div className="bg-white rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-100">
                   <div className="h-[600px] overflow-hidden p-0">
                     <SpiritLifeBible />
                   </div>

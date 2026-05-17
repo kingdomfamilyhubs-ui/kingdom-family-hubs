@@ -19,7 +19,7 @@ export default function LiveTrainingTerminal() {
   const router = useRouter();
   const firestore = useFirestore();
   const { setActiveSignal } = usePersistentSignal();
-  const [activeTab, setActiveTab] = useState("schedule");
+  const [activeTab, setActiveTab] = useState("pray");
   const [notes, setNotes] = useState("");
 
   const trainingQuery = useMemoFirebase(() => 
@@ -53,7 +53,6 @@ export default function LiveTrainingTerminal() {
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="fixed inset-0 top-16 md:top-20 z-10 flex flex-col bg-white">
-      {/* BROADCASTER FIXED HEADER */}
       <div className="bg-[#0b0e14] text-white shrink-0">
         <div className="h-14 flex items-center justify-between px-6 border-b border-white/5">
           <div className="flex items-center gap-3">
@@ -64,16 +63,14 @@ export default function LiveTrainingTerminal() {
               <div className="bg-white/5 p-1.5 rounded-lg border border-white/10">
                 <GraduationCap className="h-4 w-4 text-accent" />
               </div>
-              <h2 className="text-sm font-black uppercase italic tracking-tighter">Live Training</h2>
+              <h2 className="text-sm font-black uppercase italic tracking-tighter text-white">Live Training</h2>
             </div>
           </div>
           <Menu className="h-5 w-5 text-white/60" />
         </div>
 
-        {/* HERO PLAYER SLOT */}
         <div id="hero-signal-slot" className="aspect-video bg-black relative border-b-4 border-primary" />
 
-        {/* BROADCASTER TABS */}
         <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
           {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
             <TabsTrigger 
@@ -87,19 +84,20 @@ export default function LiveTrainingTerminal() {
         </TabsList>
       </div>
 
-      {/* SCROLLABLE INTERACTION AREA */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 overflow-hidden bg-slate-50/30">
         <ScrollArea className="h-full">
-          <div className="p-6 md:p-10 max-w-2xl mx-auto">
-            <TabsContent value="pray" className="m-0 animate-fade-in h-[500px]">
-              {activeSession ? (
-                <LiveChat sessionId={activeSession.id} />
-              ) : (
-                <div className="h-full flex flex-col items-center justify-center text-center opacity-30 gap-4">
-                  <GraduationCap className="h-12 w-12 text-primary" />
-                  <p className="text-[10px] font-black uppercase tracking-widest text-primary">Classroom Chat Offline</p>
-                </div>
-              )}
+          <div className="p-4 md:p-8 max-w-2xl mx-auto w-full">
+            <TabsContent value="pray" className="m-0 animate-fade-in">
+              <div className="h-[500px]">
+                {activeSession ? (
+                  <LiveChat sessionId={activeSession.id} />
+                ) : (
+                  <div className="h-full flex flex-col items-center justify-center text-center p-12 space-y-6 opacity-30 bg-white rounded-[2rem] border border-slate-100">
+                    <GraduationCap className="h-12 w-12 text-primary" />
+                    <p className="text-[10px] font-black uppercase tracking-widest text-primary">Classroom Chat Offline</p>
+                  </div>
+                )}
+              </div>
             </TabsContent>
 
             <TabsContent value="schedule" className="m-0 animate-fade-in space-y-10 pb-20">
@@ -111,7 +109,7 @@ export default function LiveTrainingTerminal() {
 
                 <div className="space-y-3">
                   {allRawSessions?.filter(s => s.targetNetwork === 'TRAINING').map((s) => (
-                    <Card key={s.id} className="rounded-2xl border border-slate-100 p-6 flex flex-col gap-4">
+                    <Card key={s.id} className="rounded-2xl border border-slate-100 p-6 flex flex-col gap-4 bg-white shadow-sm hover:border-primary transition-all">
                        <div className="flex flex-col gap-1">
                          <span className="text-[8px] font-black text-primary uppercase tracking-[0.2em]">ACADEMY SESSION</span>
                          <h5 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate">{s.title}</h5>
@@ -127,19 +125,24 @@ export default function LiveTrainingTerminal() {
             </TabsContent>
 
             <TabsContent value="notes" className="m-0 animate-fade-in space-y-8">
-              <Textarea 
-                placeholder="Capture classroom briefings..." 
-                className="min-h-[400px] rounded-3xl border-slate-100 shadow-inner p-8 text-base leading-relaxed italic"
-                value={notes}
-                onChange={e => setNotes(e.target.value)}
-              />
-              <Button className="w-full h-14 bg-primary text-white rounded-2xl font-black uppercase text-[10px] shadow-lg">
-                Archive Academy Intel
-              </Button>
+              <div className="space-y-4">
+                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-2">Classroom Briefings</h4>
+                 <div className="bg-white p-2 rounded-[2.5rem] border border-slate-100 shadow-xl">
+                   <Textarea 
+                     placeholder="Capture classroom briefings..." 
+                     className="min-h-[400px] border-none shadow-none focus-visible:ring-0 p-8 text-base leading-relaxed italic text-slate-700 bg-transparent"
+                     value={notes}
+                     onChange={e => setNotes(e.target.value)}
+                   />
+                 </div>
+                 <Button className="w-full h-14 bg-primary text-white rounded-full font-black uppercase text-[10px] shadow-2xl">
+                   Archive Academy Intel
+                 </Button>
+              </div>
             </TabsContent>
 
             <TabsContent value="bible" className="m-0 animate-fade-in">
-               <div className="bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-100">
+               <div className="bg-white rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-100">
                   <div className="h-[600px] overflow-hidden">
                     <SpiritLifeBible />
                   </div>
