@@ -1,7 +1,8 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ChevronLeft, Radio, Loader2, Menu, ChevronDown, Book, Zap, ChevronRight, Tv } from "lucide-react";
+import { ChevronLeft, Radio, Loader2, Menu, ChevronDown, Book, Zap, ChevronRight, Tv, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
@@ -14,6 +15,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import SpiritLifeBible from "@/app/dashboard/bible/page";
+import { format } from "date-fns";
 
 export default function RoyalLifeTV() {
   const router = useRouter();
@@ -49,6 +51,17 @@ export default function RoyalLifeTV() {
       path: '/dashboard/tv'
     });
   }, [activeSession?.id, activeSession?.status, setActiveSignal]);
+
+  const downloadNotes = () => {
+    if (!notes.trim()) return;
+    const element = document.createElement("a");
+    const file = new Blob([notes], {type: 'text/plain'});
+    element.href = URL.createObjectURL(file);
+    element.download = `RoyalLifeTV_Notes_${format(new Date(), 'yyyy-MM-dd')}.txt`;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+  };
 
   if (isLoading) return <div className="p-32 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary opacity-20" /></div>;
 
@@ -89,7 +102,7 @@ export default function RoyalLifeTV() {
         <ScrollArea className="h-full">
           <div className="p-4 md:p-8 max-w-2xl mx-auto w-full">
             <TabsContent value="pray" className="m-0 animate-fade-in">
-              <div className="h-[500px]">
+              <div className="h-[600px]">
                 <LiveChat sessionId={activeSession?.id || 'satellite'} />
               </div>
             </TabsContent>
@@ -126,7 +139,12 @@ export default function RoyalLifeTV() {
 
             <TabsContent value="notes" className="m-0 animate-fade-in space-y-8">
               <div className="space-y-4">
-                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-2">Prophetic Insights</h4>
+                 <div className="flex items-center justify-between px-2">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Prophetic Insights</h4>
+                    <Button variant="ghost" onClick={downloadNotes} disabled={!notes.trim()} className="h-8 px-3 text-[8px] font-black uppercase tracking-widest gap-2 bg-slate-100 rounded-lg">
+                       <Download className="h-3 w-3" /> Download Intel
+                    </Button>
+                 </div>
                  <div className="bg-white p-2 rounded-[2.5rem] border border-slate-100 shadow-xl">
                    <Textarea 
                      placeholder="Capture insights from the Word..." 
@@ -143,7 +161,7 @@ export default function RoyalLifeTV() {
 
             <TabsContent value="bible" className="m-0 animate-fade-in">
                <div className="bg-white rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-100">
-                  <div className="h-[600px] overflow-hidden">
+                  <div className="h-[700px] overflow-y-auto p-0">
                     <SpiritLifeBible />
                   </div>
                </div>

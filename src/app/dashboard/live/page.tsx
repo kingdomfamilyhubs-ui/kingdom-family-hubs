@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -16,7 +17,8 @@ import {
   Menu,
   ChevronDown,
   Book,
-  ChevronLeft
+  ChevronLeft,
+  Download
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { usePersistentSignal } from "@/lib/persistent-signal";
@@ -116,6 +118,17 @@ export default function GlobalLiveHub() {
     };
   }, [activeSession?.id, user, firestore, isJoined]);
 
+  const downloadNotes = () => {
+    if (!notes.trim()) return;
+    const element = document.createElement("a");
+    const file = new Blob([notes], {type: 'text/plain'});
+    element.href = URL.createObjectURL(file);
+    element.download = `${activeSession?.title || 'Live'}_Notes_${format(new Date(), 'yyyy-MM-dd')}.txt`;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+  };
+
   if (isLoading) return (
     <div className="flex flex-col items-center justify-center min-h-[70vh]">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -141,14 +154,7 @@ export default function GlobalLiveHub() {
           <Menu className="h-5 w-5 text-white/60" />
         </div>
 
-        <div id="hero-signal-slot" className="aspect-video bg-black relative overflow-hidden group">
-          {!activeSession && (
-             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-12 space-y-4">
-                <Zap className="h-12 w-12 text-slate-700 animate-pulse" />
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Awaiting Signal</p>
-             </div>
-          )}
-        </div>
+        <div id="hero-signal-slot" className="aspect-video bg-black relative overflow-hidden group" />
 
         <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
           {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
@@ -167,7 +173,7 @@ export default function GlobalLiveHub() {
         <ScrollArea className="h-full">
           <div className="p-4 md:p-8 max-w-2xl mx-auto w-full">
             <TabsContent value="pray" className="m-0 animate-fade-in">
-              <div className="h-[500px]">
+              <div className="h-[600px]">
                 {activeSession ? (
                   <LiveChat sessionId={activeSession.id} />
                 ) : (
@@ -222,7 +228,12 @@ export default function GlobalLiveHub() {
 
             <TabsContent value="notes" className="m-0 animate-fade-in space-y-8">
               <div className="space-y-4">
-                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500 px-2">Prophetic Briefing Notes</h4>
+                 <div className="flex items-center justify-between px-2">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Prophetic Briefing Notes</h4>
+                    <Button variant="ghost" onClick={downloadNotes} disabled={!notes.trim()} className="h-8 px-3 text-[8px] font-black uppercase tracking-widest gap-2 bg-slate-100 rounded-lg">
+                       <Download className="h-3 w-3" /> Download Intel
+                    </Button>
+                 </div>
                  <div className="bg-white p-2 rounded-[2.5rem] border border-slate-100 shadow-xl">
                    <Textarea 
                      placeholder="Capture your insights from the signal..." 
@@ -239,7 +250,7 @@ export default function GlobalLiveHub() {
 
             <TabsContent value="bible" className="m-0 animate-fade-in">
                <div className="bg-white rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-100">
-                  <div className="h-[600px] overflow-hidden p-0">
+                  <div className="h-[700px] overflow-y-auto p-0">
                     <SpiritLifeBible />
                   </div>
                </div>
