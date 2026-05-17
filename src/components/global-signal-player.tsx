@@ -5,13 +5,15 @@ import { usePathname } from 'next/navigation';
 import { usePersistentSignal } from '@/lib/persistent-signal';
 import { getEmbedUrl } from '@/lib/live';
 import { Card } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
 
 /**
  * Professional Global Signal Terminal
  * Orchestrates the persistent video signal across the grid.
- * UPDATED: Removed mini-player mode. Video now only renders into Hero Slots.
- * Stream stays alive in background to prevent restarts during navigation.
+ * 
+ * PROTOCOL: RIGID LOCKING
+ * - No transitions: Signal must snap instantly to coordinates to avoid "floating" feel.
+ * - No interaction: Pointer events disabled to prevent interference with the broadcast.
+ * - Persistent execution: Stream stays alive off-screen during navigation to prevent restarts.
  */
 export function GlobalSignalPlayer() {
   const { activeSignal } = usePersistentSignal();
@@ -45,12 +47,15 @@ export function GlobalSignalPlayer() {
     };
 
     updatePosition();
-    const interval = setInterval(updatePosition, 100);
+    // High-frequency sync for rigid locking
+    const interval = setInterval(updatePosition, 16); // ~60fps sync
     window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
     
     return () => {
       clearInterval(interval);
       window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
     };
   }, [mounted, activeSignal, pathname]);
 
@@ -66,13 +71,14 @@ export function GlobalSignalPlayer() {
     width: rect.width,
     height: rect.height,
     zIndex: 100,
-    transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-    pointerEvents: 'auto',
-    opacity: 1
+    // Removed transitions to ensure rigid "stuck" feel
+    pointerEvents: 'none', // Block all interactions for professional standard
+    opacity: 1,
+    overflow: 'hidden'
   } : {
     position: 'fixed',
-    top: -2000, // Move off-screen instead of display:none to keep iframe playing
-    left: -2000,
+    top: -3000, // Absolute background isolation
+    left: -3000,
     width: 100,
     height: 100,
     opacity: 0,
@@ -86,13 +92,14 @@ export function GlobalSignalPlayer() {
           <iframe
             key={activeSignal.id + activeSignal.url}
             src={getEmbedUrl(activeSignal.url)}
-            className="w-full h-full border-none"
+            className="w-full h-full border-none pointer-events-none"
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
             scrolling="no"
           />
-          {/* Institutional Shield: Optional overlay if you want to block YouTube UI interactions */}
-          {/* <div className="absolute inset-0 z-10 bg-transparent cursor-default" /> */}
+          
+          {/* Institutional Shield: Hard-blocks all click interference */}
+          <div className="absolute inset-0 z-50 bg-transparent cursor-default pointer-events-auto" />
         </div>
       </Card>
     </div>
