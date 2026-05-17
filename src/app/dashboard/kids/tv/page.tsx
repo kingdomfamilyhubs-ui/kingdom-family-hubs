@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { usePersistentSignal } from "@/lib/persistent-signal";
 import { LiveChat } from "@/components/live/LiveChat";
@@ -63,7 +63,7 @@ export default function RoyalKidsTV() {
               <div className="bg-white/5 p-1.5 rounded-lg border border-white/10">
                 <Gamepad2 className="h-4 w-4 text-accent" />
               </div>
-              <h2 className="text-sm font-black uppercase italic tracking-tighter">Royal Kids TV</h2>
+              <h2 className="text-sm font-black uppercase italic tracking-tighter text-accent">Royal Kids TV</h2>
             </div>
           </div>
           <Menu className="h-5 w-5 text-white/60" />

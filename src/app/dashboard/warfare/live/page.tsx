@@ -79,7 +79,7 @@ export default function WarfareLiveTerminal() {
               <div className="bg-white/5 p-1.5 rounded-lg border border-white/10">
                 <ShieldAlert className="h-4 w-4 text-accent" />
               </div>
-              <h2 className="text-sm font-black uppercase italic tracking-tighter text-white">Warfare Training</h2>
+              <h2 className="text-sm font-black uppercase italic tracking-tighter text-accent">Warfare Training</h2>
             </div>
           </div>
           <Menu className="h-5 w-5 text-white/60" />

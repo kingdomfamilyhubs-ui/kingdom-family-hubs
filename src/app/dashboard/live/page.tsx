@@ -135,7 +135,7 @@ export default function GlobalLiveHub() {
               <div className="bg-white/5 p-1.5 rounded-lg border border-white/10">
                 <Radio className="h-4 w-4 text-accent animate-pulse" />
               </div>
-              <h2 className="text-sm font-black uppercase italic tracking-tighter">Global Live Hub</h2>
+              <h2 className="text-sm font-black uppercase italic tracking-tighter text-accent">Global Live Hub</h2>
             </div>
           </div>
           <Menu className="h-5 w-5 text-white/60" />

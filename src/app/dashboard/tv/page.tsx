@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { usePersistentSignal } from "@/lib/persistent-signal";
 import { LiveChat } from "@/components/live/LiveChat";
@@ -64,7 +64,7 @@ export default function RoyalLifeTV() {
               <div className="bg-accent/10 p-1.5 rounded-lg border border-accent/20">
                 <Tv className="h-4 w-4 text-accent" />
               </div>
-              <h2 className="text-sm font-black uppercase italic tracking-tighter text-white">Royal Life TV</h2>
+              <h2 className="text-sm font-black uppercase italic tracking-tighter text-accent">Royal Life TV</h2>
             </div>
           </div>
           <Menu className="h-5 w-5 text-white/60" />
