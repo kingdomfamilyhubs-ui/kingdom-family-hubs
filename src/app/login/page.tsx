@@ -442,7 +442,7 @@ export default function LoginPage() {
             <h2 className="text-2xl font-black uppercase italic">Solemn Commitment</h2>
             <Card className="bg-white/5 border-white/10 p-6 rounded-3xl text-left">
               <p className="text-sm italic leading-relaxed text-slate-300 font-medium">
-                "I <span className="text-primary font-black not-italic">{formData.fullName}</span> desire to become a member of the Growing In Faith Global Church as to serve my purpose in the body of Christ according, to His will calling and election in me. I commit to live a life worthy of Christ and to fully please Him. Support the vision, mission, and leadership of the church. Attend services regularly and participate in church activities. Serve faithfully with my gifts, talents, and resources."
+                "I <span className="text-primary font-black not-italic">{formData.fullName || "Citizen"}</span> desire to become a member of the Growing In Faith Global Church as to serve my purpose in the body of Christ according, to His will calling and election in me. I commit to live a life worthy of Christ and to fully please Him. Support the vision, mission, and leadership of the church. Attend services regularly and participate in church activities. Serve faithfully with my gifts, talents, and resources."
               </p>
             </Card>
             <div className="flex items-center justify-center gap-4 bg-primary/10 p-4 rounded-2xl border border-primary/20">

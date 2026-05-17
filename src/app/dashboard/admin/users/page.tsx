@@ -237,7 +237,7 @@ export default function MemberRegistry() {
         <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-4 opacity-10"><Users className="h-16 w-16" /></div>
           <div className="space-y-1 relative z-10">
-            <span className="text-[9px] font-black uppercase text-accent tracking-[0.2em]">TOTAL CITIZENSHIP</span>
+            <span className="text-[8px] font-black uppercase text-accent tracking-[0.2em]">TOTAL CITIZENSHIP</span>
             <h4 className="text-4xl font-black italic leading-none">{profiles?.length || 0}</h4>
             <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">REGISTERED CITIZENS</p>
           </div>
@@ -245,21 +245,21 @@ export default function MemberRegistry() {
 
         <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 space-y-1 border border-slate-50 relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-4 opacity-5"><Banknote className="h-16 w-16" /></div>
-          <span className="text-[9px] font-black uppercase text-slate-400 tracking-[0.2em]">MEMBERSHIP PAID</span>
+          <span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">MEMBERSHIP PAID</span>
           <h4 className="text-4xl font-black italic text-emerald-600 leading-none">{membershipPaidCount}</h4>
           <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">MONTHLY COMMITMENT</p>
         </Card>
 
         <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 space-y-1 border border-slate-50 relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-4 opacity-5"><ShieldCheck className="h-16 w-16" /></div>
-          <span className="text-[9px] font-black uppercase text-slate-400 tracking-[0.2em]">ATTENDANCE</span>
+          <span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">ATTENDANCE</span>
           <h4 className="text-4xl font-black italic text-slate-900 leading-none">10</h4>
           <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">CURRENT PRESENCE</p>
         </Card>
 
         <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 space-y-1 border border-slate-50 relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-4 opacity-5"><AlertCircle className="h-16 w-16" /></div>
-          <span className="text-[9px] font-black uppercase text-slate-400 tracking-[0.2em]">ATTENTION NEEDED</span>
+          <span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">ATTENTION NEEDED</span>
           <h4 className="text-4xl font-black italic text-red-600 leading-none">48</h4>
           <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">PENDING OUTREACH</p>
         </Card>
