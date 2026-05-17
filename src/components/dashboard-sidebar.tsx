@@ -9,6 +9,7 @@ import {
   Network,
   GraduationCap,
   MessageCircle,
+  MessageSquare,
   UserPlus,
   Target,
   Crown,
