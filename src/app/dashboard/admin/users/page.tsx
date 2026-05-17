@@ -116,7 +116,7 @@ export default function MemberRegistry() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState("members");
+  const [activeTab, setActiveTab] = useState("registry");
   const [selectedMember, setSelectedMember] = useState<any>(null);
   const [isViewingDossier, setIsViewingDossier] = useState(false);
   const [isEditingDossier, setIsEditingDossier] = useState(false);
@@ -211,10 +211,10 @@ export default function MemberRegistry() {
       <header className="space-y-4 px-1">
         <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[10px]">
           <UserPlus className="h-4 w-4" />
-          MEMBER DIRECTORY
+          CITIZENSHIP REGISTRY
         </div>
-        <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">
-          MEMBERS
+        <h2 className="text-3xl md:text-5xl lg:text-6xl font-black italic uppercase leading-none text-slate-900 tracking-tighter max-w-4xl">
+          GROWING IN FAITH GLOBAL CHURCH CITIZENSHIP
         </h2>
       </header>
 
@@ -229,7 +229,7 @@ export default function MemberRegistry() {
           className="w-full h-16 bg-[#0b0e14] text-white rounded-2xl font-black uppercase italic tracking-widest text-xs shadow-2xl flex items-center justify-center gap-3 hover:bg-black transition-all"
         >
           <UserPlus className="h-5 w-5 text-accent" />
-          ADD NEW MEMBER
+          ADD NEW CITIZEN
         </Button>
       </div>
 
@@ -237,9 +237,9 @@ export default function MemberRegistry() {
         <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-4 opacity-10"><Users className="h-16 w-16" /></div>
           <div className="space-y-1 relative z-10">
-            <span className="text-[9px] font-black uppercase text-accent tracking-[0.2em]">TOTAL MEMBERS</span>
+            <span className="text-[9px] font-black uppercase text-accent tracking-[0.2em]">TOTAL CITIZENSHIP</span>
             <h4 className="text-4xl font-black italic leading-none">{profiles?.length || 0}</h4>
-            <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">REGISTERED PEOPLE</p>
+            <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">REGISTERED CITIZENS</p>
           </div>
         </Card>
 
@@ -286,7 +286,7 @@ export default function MemberRegistry() {
           <div className="relative group">
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
             <Input 
-              placeholder="Search by name or email..." 
+              placeholder="Search by name, email, or Citizen ID..." 
               className="pl-14 h-16 rounded-3xl border-none ring-1 ring-slate-200 bg-white shadow-sm text-sm"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
@@ -297,7 +297,7 @@ export default function MemberRegistry() {
             <Table>
               <TableHeader className="bg-slate-50/50">
                 <TableRow className="border-slate-100">
-                  <TableHead className="py-8 pl-12 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">MEMBER NAME</TableHead>
+                  <TableHead className="py-8 pl-12 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">CITIZEN NAME</TableHead>
                   <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">MEMBERSHIP</TableHead>
                   <TableHead className="text-right pr-12 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">LAST FOLLOW-UP</TableHead>
                 </TableRow>
@@ -476,7 +476,7 @@ export default function MemberRegistry() {
           <DialogHeader className="p-10 shrink-0 border-b border-white/5">
             <h2 className="text-[10px] font-black tracking-[0.4em] text-primary uppercase mb-2">GROWING IN FAITH GLOBAL CHURCH</h2>
             <DialogTitle className="text-3xl font-black uppercase italic">
-              {isAddingNew ? 'NEW MEMBER REGISTRATION' : `Edit Signal: ${selectedMember?.fullName}`}
+              {isAddingNew ? 'NEW CITIZEN REGISTRATION' : `Edit Signal: ${selectedMember?.fullName}`}
             </DialogTitle>
           </DialogHeader>
           <ScrollArea className="flex-1 p-10">

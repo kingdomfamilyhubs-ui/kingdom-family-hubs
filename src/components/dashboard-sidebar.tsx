@@ -128,7 +128,7 @@ export function DashboardSidebar() {
         { name: "Academy", href: "/dashboard/academy", icon: GraduationCap },
         { name: "Store", href: "/dashboard/store", icon: ShoppingBag },
         { name: "Library", href: "/dashboard/library", icon: Library },
-        { name: "Messages", href: "/dashboard/communications", icon: MessageCircle },
+        { name: "Messages", href: "/dashboard/communications", icon: MessageSquare },
       ],
     },
     {
@@ -153,7 +153,7 @@ export function DashboardSidebar() {
       title: "Administration",
       role: "admin",
       items: [
-        { name: "Member Directory", href: "/dashboard/admin/users", icon: UserCheck },
+        { name: "Citizenship Registry", href: "/dashboard/admin/users", icon: UserCheck },
         { name: "Visitor Admin", href: "/dashboard/admin/visitors", icon: ShieldAlert },
         { name: "Academy Admin", href: "/dashboard/admin/academy", icon: Settings },
         { name: "Mentorship Admin", href: "/dashboard/admin/mentorship", icon: Crown },
