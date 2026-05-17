@@ -34,7 +34,8 @@ import {
   Star,
   Clock,
   Heart,
-  UserCheck,
+  User,
+  Check,
   ClipboardList,
   TrendingUp,
   Activity,
@@ -47,7 +48,7 @@ import {
   X
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, orderBy, increment, getDocs } from "firebase/firestore";
+import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, orderBy, increment, getDocs, where } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import {
@@ -77,10 +78,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 const TRIBES = ["Eagles", "Lions", "Authorities", "All Tribes"];
 const ROLES = ["Member", "Secretary", "Treasurer", "Coordinator", "High Command"];
+const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
+const INTEREST_AREAS = ["Worship", "Media", "Intercession", "Outreach", "Kids", "Hospitality", "Finance", "Leadership"];
+
+const formatDate = (date: any) => {
+  if (!date) return "N/A";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Recently";
+    return d.toLocaleString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      year: 'numeric'
+    });
+  } catch (e) {
+    return "Recently";
+  }
+};
 
 export default function MemberRegistry() {
   const { user: currentUser } = useUser();
@@ -91,7 +110,6 @@ export default function MemberRegistry() {
   const [selectedMember, setSelectedMember] = useState<any>(null);
   const [isViewingDossier, setIsViewingDossier] = useState(false);
   const [isEditingDossier, setIsEditingDossier] = useState(false);
-  const [isEnrolling, setIsEnrolling] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
@@ -100,8 +118,8 @@ export default function MemberRegistry() {
   const transactionsQuery = useMemoFirebase(() => query(collection(firestore, "transactions")), [firestore]);
   const { data: allTransactions } = useCollection(transactionsQuery);
 
-  const followupsQuery = useMemoFirebase(() => query(collection(firestore, "followup_logs"), orderBy("createdAt", "desc")), [firestore]);
-  const { data: followups } = useCollection(followupsQuery);
+  const progressQuery = useMemoFirebase(() => query(collection(firestore, "progress"), where("isCompleted", "==", true)), [firestore]);
+  const { data: allProgress } = useCollection(progressQuery);
 
   const filteredUsers = (profiles || []).filter(p => 
     p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -128,6 +146,10 @@ export default function MemberRegistry() {
 
   const getMemberFinancials = (userId: string) => {
     return (allTransactions || []).filter(tx => tx.userId === userId && tx.status === "VERIFIED");
+  };
+
+  const getMemberCourses = (userId: string) => {
+    return (allProgress || []).filter(p => p.userId === userId);
   };
 
   const calculateTotalGiving = (userId: string) => {
@@ -167,7 +189,7 @@ export default function MemberRegistry() {
                     <TableRow key={p.id} className="hover:bg-slate-50">
                       <TableCell className="pl-8 py-5">
                         <div className="flex items-center gap-4">
-                          <Avatar className="h-10 w-10 ring-2 ring-primary/5"><AvatarImage src={p.photoURL} /><AvatarFallback>{p.fullName[0]}</AvatarFallback></Avatar>
+                          <Avatar className="h-10 w-10 ring-2 ring-primary/5"><AvatarImage src={p.photoURL} /><AvatarFallback>{p.fullName?.[0]}</AvatarFallback></Avatar>
                           <div className="flex flex-col"><span className="font-black uppercase italic text-xs">{p.fullName}</span><span className="text-[7px] font-bold text-slate-400 uppercase">{p.roleId} • {p.tribe}</span></div>
                         </div>
                       </TableCell>
@@ -223,7 +245,7 @@ export default function MemberRegistry() {
                         { l: "Birth Date", v: selectedMember?.dateOfBirth },
                         { l: "Address", v: selectedMember?.street }
                       ].map(m => (
-                        <div key={m.l} className="flex justify-between border-b border-slate-50 py-2"><span className="text-[9px] font-bold text-slate-400 uppercase">{m.l}</span><span className="text-[10px] font-black uppercase">{m.v}</span></div>
+                        <div key={m.l} className="flex justify-between border-b border-slate-50 py-2"><span className="text-[9px] font-bold text-slate-400 uppercase">{m.l}</span><span className="text-[10px] font-black uppercase text-slate-900">{m.v}</span></div>
                       ))}
                     </div>
                  </section>
@@ -237,8 +259,32 @@ export default function MemberRegistry() {
                         { l: "Cell Group", v: selectedMember?.cellGroupName || "None" },
                         { l: "Prev Church", v: selectedMember?.previousChurchName || "None" }
                       ].map(m => (
-                        <div key={m.l} className="flex justify-between border-b border-slate-50 py-2"><span className="text-[9px] font-bold text-slate-400 uppercase">{m.l}</span><span className="text-[10px] font-black uppercase">{m.v}</span></div>
+                        <div key={m.l} className="flex justify-between border-b border-slate-50 py-2"><span className="text-[9px] font-bold text-slate-400 uppercase">{m.l}</span><span className="text-[10px] font-black uppercase text-slate-900">{m.v}</span></div>
                       ))}
+                    </div>
+                 </section>
+               </div>
+
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                 <section className="space-y-6">
+                    <h4 className="text-sm font-black uppercase italic text-primary border-l-4 border-primary pl-4">Mastered Protocols</h4>
+                    <div className="space-y-2">
+                       {getMemberCourses(selectedMember?.id).length === 0 ? (
+                         <p className="text-xs italic text-slate-400">No certifications logged.</p>
+                       ) : getMemberCourses(selectedMember?.id).map(p => (
+                         <div key={p.id} className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-3">
+                           <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                           <span className="text-[10px] font-black uppercase text-slate-700 italic">{p.courseTitle}</span>
+                         </div>
+                       ))}
+                    </div>
+                 </section>
+                 <section className="space-y-6">
+                    <h4 className="text-sm font-black uppercase italic text-primary border-l-4 border-primary pl-4">Ministry Interests</h4>
+                    <div className="flex flex-wrap gap-2">
+                       {selectedMember?.ministryInterests?.map((i: string) => (
+                         <Badge key={i} className="bg-primary/5 text-primary border-none text-[8px] font-black uppercase">{i}</Badge>
+                       ))}
                     </div>
                  </section>
                </div>
@@ -253,7 +299,7 @@ export default function MemberRegistry() {
                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {getMemberFinancials(selectedMember?.id).map((tx, idx) => (
                       <div key={idx} className="p-4 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-between">
-                        <div className="space-y-0.5"><p className="text-[9px] font-black uppercase text-slate-400">{tx.type}</p><p className="text-[11px] font-bold">{formatDate(tx.createdAt).split(',')[0]}</p></div>
+                        <div className="space-y-0.5"><p className="text-[9px] font-black uppercase text-slate-400">{tx.type}</p><p className="text-[11px] font-bold text-slate-900">{formatDate(tx.createdAt)}</p></div>
                         <span className="text-xs font-black text-emerald-600">K{tx.amount}</span>
                       </div>
                     ))}
@@ -277,26 +323,55 @@ export default function MemberRegistry() {
           <ScrollArea className="flex-1 p-10">
             <form onSubmit={handleUpdateMember} className="space-y-12 pb-10">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                <div className="space-y-6">
-                  <h4 className="text-[10px] font-black uppercase text-primary tracking-widest">Personal Coordinates</h4>
+                <div className="space-y-8">
+                  <h4 className="text-[10px] font-black uppercase text-primary tracking-widest border-b border-white/5 pb-2">Personal Coordinates</h4>
                   <div className="space-y-4">
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Full Name</Label><Input value={selectedMember?.fullName} onChange={e => setSelectedMember({...selectedMember, fullName: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Gender</Label><Select onValueChange={v => setSelectedMember({...selectedMember, gender: v})} value={selectedMember?.gender}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
-                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Role</Label><Select onValueChange={v => setSelectedMember({...selectedMember, roleId: v})} value={selectedMember?.roleId}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{ROLES.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent></Select></div>
+                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Birth Date</Label><Input type="date" value={selectedMember?.dateOfBirth} onChange={e => setSelectedMember({...selectedMember, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                     </div>
-                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Marital Status</Label><Select onValueChange={v => setSelectedMember({...selectedMember, maritalStatus: v})} value={selectedMember?.maritalStatus}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"].map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent></Select></div>
+                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Phone (WhatsApp)</Label><Input value={selectedMember?.phoneNumber} onChange={e => setSelectedMember({...selectedMember, phoneNumber: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
+                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Marital Status</Label><Select onValueChange={v => setSelectedMember({...selectedMember, maritalStatus: v})} value={selectedMember?.maritalStatus}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent></Select></div>
+                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Partner / Fiancee Name</Label><Input value={selectedMember?.partnerName} onChange={e => setSelectedMember({...selectedMember, partnerName: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Occupation</Label><Input value={selectedMember?.occupation} onChange={e => setSelectedMember({...selectedMember, occupation: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                   </div>
                 </div>
-                <div className="space-y-6">
-                  <h4 className="text-[10px] font-black uppercase text-primary tracking-widest">Territorial Alignment</h4>
+                <div className="space-y-8">
+                  <h4 className="text-[10px] font-black uppercase text-primary tracking-widest border-b border-white/5 pb-2">Institutional Alignment</h4>
                   <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Role</Label><Select onValueChange={v => setSelectedMember({...selectedMember, roleId: v})} value={selectedMember?.roleId}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{ROLES.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent></Select></div>
+                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Tribe</Label><Select onValueChange={v => setSelectedMember({...selectedMember, tribe: v})} value={selectedMember?.tribe}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{TRIBES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div>
+                    </div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">City</Label><Input value={selectedMember?.city} onChange={e => setSelectedMember({...selectedMember, city: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
-                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Street</Label><Input value={selectedMember?.street} onChange={e => setSelectedMember({...selectedMember, street: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
-                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Tribe</Label><Select onValueChange={v => setSelectedMember({...selectedMember, tribe: v})} value={selectedMember?.tribe}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{TRIBES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div>
+                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Salvation Date</Label><Input type="date" value={selectedMember?.salvationDate} onChange={e => setSelectedMember({...selectedMember, salvationDate: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
+                    <div className="flex gap-4">
+                       <div className="flex items-center gap-2"><Checkbox checked={selectedMember?.waterBaptized} onCheckedChange={v => setSelectedMember({...selectedMember, waterBaptized: !!v})} className="border-white" /><Label className="text-[9px] uppercase">Water Baptized</Label></div>
+                       <div className="flex items-center gap-2"><Checkbox checked={selectedMember?.spiritBaptized} onCheckedChange={v => setSelectedMember({...selectedMember, spiritBaptized: !!v})} className="border-white" /><Label className="text-[9px] uppercase">Spirit Baptized</Label></div>
+                    </div>
+                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Cell Group Name</Label><Input value={selectedMember?.cellGroupName} onChange={e => setSelectedMember({...selectedMember, cellGroupName: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                   </div>
                 </div>
+              </div>
+              <div className="space-y-6">
+                 <h4 className="text-[10px] font-black uppercase text-primary tracking-widest border-b border-white/5 pb-2">Ministry Interests</h4>
+                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    {INTEREST_AREAS.map(area => (
+                      <div key={area} className="flex items-center gap-3">
+                         <Checkbox 
+                           checked={(selectedMember?.ministryInterests || []).includes(area)} 
+                           onCheckedChange={(checked) => {
+                             const current = selectedMember?.ministryInterests || [];
+                             const next = checked ? [...current, area] : current.filter((a: string) => a !== area);
+                             setSelectedMember({...selectedMember, ministryInterests: next});
+                           }}
+                           className="border-white"
+                         />
+                         <Label className="text-[9px] font-bold uppercase text-slate-400">{area}</Label>
+                      </div>
+                    ))}
+                 </div>
               </div>
               <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">Save Coordinate Update</Button>
             </form>
@@ -306,9 +381,3 @@ export default function MemberRegistry() {
     </div>
   );
 }
-
-const Switch = ({ checked, onCheckedChange }: { checked: boolean, onCheckedChange: (v: boolean) => void }) => (
-  <div onClick={() => onCheckedChange(!checked)} className={cn("w-10 h-5 rounded-full p-1 cursor-pointer transition-colors", checked ? 'bg-primary' : 'bg-slate-700')}>
-    <div className={cn("w-3 h-3 bg-white rounded-full transition-transform", checked ? 'translate-x-5' : 'translate-x-0')} />
-  </div>
-);

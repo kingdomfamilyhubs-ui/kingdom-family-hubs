@@ -27,6 +27,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { sendNotification } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -191,6 +193,18 @@ export default function LoginPage() {
     }
   };
 
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setFormData({ ...formData, photoBase64: reader.result as string });
+      toast({ title: "Signal Captured", description: "Identity image ready." });
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleFinalSubmit = async () => {
     if (!userId || !firestore || !auth?.currentUser) return;
     setLoading(true);
@@ -310,7 +324,7 @@ export default function LoginPage() {
             <h2 className="text-2xl font-black uppercase italic">Tribe Alignment</h2>
             <div className="grid grid-cols-2 gap-4">
               {TRIBES.map((tribe) => (
-                <Label key={tribe.id} className="flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-white/5 bg-white/5 hover:bg-white/10 cursor-pointer transition-all">
+                <Label key={tribe.id} className={cn("flex flex-col items-center gap-3 p-6 rounded-2xl border-2 bg-white/5 hover:bg-white/10 cursor-pointer transition-all", formData.tribe === tribe.id ? "border-primary" : "border-white/5")}>
                   <tribe.icon className="h-6 w-6 text-primary" />
                   <input type="radio" className="sr-only" name="tribe" checked={formData.tribe === tribe.id} onChange={() => setFormData({...formData, tribe: tribe.id})} />
                   <span className="text-[10px] font-black uppercase">{tribe.label}</span>
@@ -381,11 +395,11 @@ export default function LoginPage() {
                 <div className="space-y-4">
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Salvation Date (Approximate)</Label><Input type="date" value={formData.salvationDate} onChange={e => setFormData({...formData, salvationDate: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
                       <Label className="text-[8px] font-black uppercase">Water Baptized?</Label>
                       <Switch checked={formData.waterBaptized} onCheckedChange={v => setFormData({...formData, waterBaptized: v})} />
                     </div>
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
                       <Label className="text-[8px] font-black uppercase">Holy Spirit Baptized?</Label>
                       <Switch checked={formData.spiritBaptized} onCheckedChange={v => setFormData({...formData, spiritBaptized: v})} />
                     </div>
