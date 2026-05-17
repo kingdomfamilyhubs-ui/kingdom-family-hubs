@@ -215,14 +215,14 @@ export default function LoginPage() {
 
       const userEmail = email || auth.currentUser.email || "";
       const userPhone = phoneNumber || auth.currentUser.phoneNumber || "";
-      const isAdmin = checkIsAdmin(userEmail, userPhone);
+      const isAdminUser = checkIsAdmin(userEmail, userPhone);
 
       const profileData = {
         ...formData,
         id: userId,
         email: userEmail,
         phoneNumber: userPhone,
-        roleId: isAdmin ? "High Command" : (formData.role === "leader" ? "Coordinator" : "Member"),
+        roleId: isAdminUser ? "High Command" : (formData.role === "leader" ? "Coordinator" : "Member"),
         status: "Active",
         hubId: "Global Network",
         commitmentDate: serverTimestamp(),
@@ -500,9 +500,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-const Switch = ({ checked, onCheckedChange }: { checked: boolean, onCheckedChange: (v: boolean) => void }) => (
-  <div onClick={() => onCheckedChange(!checked)} className={cn("w-10 h-5 rounded-full p-1 cursor-pointer transition-colors", checked ? 'bg-primary' : 'bg-slate-700')}>
-    <div className={cn("w-3 h-3 bg-white rounded-full transition-transform", checked ? 'translate-x-5' : 'translate-x-0')} />
-  </div>
-);
