@@ -116,7 +116,7 @@ export default function MemberRegistry() {
   const { user: currentUser } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
-  const [searchTerm, setSearchTerm] = setSearchTerm("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("members");
   const [selectedMember, setSelectedMember] = useState<any>(null);
   const [isFollowingUp, setIsFollowingUp] = useState(false);
