@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -67,6 +66,16 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
 import { 
   Select, 
@@ -113,6 +122,7 @@ export default function MemberRegistry() {
   const [isEditingDossier, setIsEditingDossier] = useState(false);
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [recordToDelete, setRecordToDelete] = useState<any>(null);
 
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
@@ -170,6 +180,17 @@ export default function MemberRegistry() {
     }
   };
 
+  const handleDeleteRecord = async () => {
+    if (!recordToDelete) return;
+    try {
+      await deleteDoc(doc(firestore, "profiles", recordToDelete.id));
+      toast({ title: "Signal Terminated", description: "Citizen dossier removed from grid." });
+      setRecordToDelete(null);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Termination Failed" });
+    }
+  };
+
   const getMemberFinancials = (userId: string) => {
     return (allTransactions || []).filter(tx => tx.userId === userId && tx.status === "VERIFIED");
   };
@@ -178,15 +199,11 @@ export default function MemberRegistry() {
     return (allProgress || []).filter(p => p.userId === userId);
   };
 
-  const calculateTotalGiving = (userId: string) => {
-    return getMemberFinancials(userId).reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
-  };
-
   const currentMonth = new Date().getMonth();
   const currentYear = new Date().getFullYear();
   const membershipPaidCount = (allTransactions || []).filter(tx => {
-    const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : new Date(tx.createdAt);
-    return tx.type === "MEMBERSHIP" && tx.status === "VERIFIED" && d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+    const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : (tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt));
+    return tx.type === "MEMBERSHIP" && tx.status === "VERIFIED" && d && d.getMonth() === currentMonth && d.getFullYear() === currentYear;
   }).length;
 
   return (
@@ -205,7 +222,7 @@ export default function MemberRegistry() {
         <Button 
           onClick={() => {
             setSelectedMember({
-              fullName: "", gender: "male", dob: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member"
+              fullName: "", gender: "male", dateOfBirth: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member"
             });
             setIsAddingNew(true);
           }}
@@ -290,8 +307,8 @@ export default function MemberRegistry() {
                   <TableRow><TableCell colSpan={3} className="h-64 text-center"><Loader2 className="animate-spin mx-auto text-primary opacity-20" /></TableCell></TableRow>
                 ) : filteredUsers.map(p => {
                   const paid = (allTransactions || []).some(tx => {
-                    const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : new Date(tx.createdAt);
-                    return tx.userId === p.id && tx.type === "MEMBERSHIP" && tx.status === "VERIFIED" && d.getMonth() === currentMonth;
+                    const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : (tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt));
+                    return tx.userId === p.id && tx.type === "MEMBERSHIP" && tx.status === "VERIFIED" && d && d.getMonth() === currentMonth;
                   });
 
                   return (
@@ -438,7 +455,7 @@ export default function MemberRegistry() {
                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {getMemberFinancials(selectedMember?.id).map((tx, idx) => (
                       <div key={idx} className="p-4 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-between">
-                        <div className="space-y-0.5"><p className="text-[9px] font-black uppercase text-slate-400">{tx.type}</p><p className="text-[11px] font-bold text-slate-900">{formatDate(tx.createdAt)}</p></div>
+                        <div className="space-y-0.5"><p className="text-[9px] font-black uppercase text-slate-400">{tx.type}</p><p className="text-[11px] font-bold">{formatDate(tx.createdAt)}</p></div>
                         <span className="text-xs font-black text-emerald-600">K{tx.amount}</span>
                       </div>
                     ))}
@@ -457,8 +474,9 @@ export default function MemberRegistry() {
       <Dialog open={isEditingDossier || isAddingNew} onOpenChange={(v) => { if(!v) { setIsEditingDossier(false); setIsAddingNew(false); setSelectedMember(null); } }}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           <DialogHeader className="p-10 shrink-0 border-b border-white/5">
+            <h2 className="text-[10px] font-black tracking-[0.4em] text-primary uppercase mb-2">GROWING IN FAITH GLOBAL CHURCH</h2>
             <DialogTitle className="text-3xl font-black uppercase italic">
-              {isAddingNew ? 'GROWING IN FAITH GLOBAL CHURCH - NEW MEMBER' : `Edit Signal: ${selectedMember?.fullName}`}
+              {isAddingNew ? 'NEW MEMBER REGISTRATION' : `Edit Signal: ${selectedMember?.fullName}`}
             </DialogTitle>
           </DialogHeader>
           <ScrollArea className="flex-1 p-10">
@@ -532,7 +550,7 @@ export default function MemberRegistry() {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={!!recordToDelete} onOpenChange={() => setRecordToDelete(null)}>
+      <AlertDialog open={!!recordToDelete} onOpenChange={(open) => !open && setRecordToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
           <AlertDialogHeader>
             <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
