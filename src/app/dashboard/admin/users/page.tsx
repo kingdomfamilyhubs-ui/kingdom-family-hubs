@@ -26,7 +26,7 @@ import {
   Zap,
   Edit3,
   Users,
-  Calendar,
+  Calendar as CalendarIcon,
   Swords,
   Globe,
   Phone,
@@ -649,9 +649,7 @@ export default function MemberRegistry() {
              <DialogDescription className="text-slate-500">Record a manual contribution for {selectedMember?.fullName}.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleLogPayment} className="space-y-6 pt-6">
-            <div className="space-y-2">
-               <Label className="text-[10px] font-black text-slate-500 uppercase">Amount (ZMW)</Label>
-               <Input type="number" step="0.01" required className="bg-white/5 border-white/10 h-14 text-white text-2xl font-black" value={paymentForm.amount || ""} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} />
+            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Amount (ZMW)</Label>               <Input type="number" step="0.01" required className="bg-white/5 border-white/10 h-14 text-white text-2xl font-black" value={paymentForm.amount || ""} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} />
             </div>
             <div className="space-y-2">
                <Label className="text-[10px] font-black text-slate-500 uppercase">Giving Type</Label>
