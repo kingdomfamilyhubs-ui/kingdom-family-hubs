@@ -6,7 +6,7 @@ import { ChevronLeft, Loader2, Menu, ChevronDown, GraduationCap, Zap, Book, Down
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
-import { Card } from "@/Card";
+import { Card } from "@/components/ui/card";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { usePersistentSignal } from "@/lib/persistent-signal";

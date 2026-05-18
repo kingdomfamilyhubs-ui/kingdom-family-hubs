@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -506,7 +507,7 @@ export default function MemberRegistry() {
                      <p className="text-[10px] font-black uppercase text-slate-500 tracking-[0.3em]">Global Church Attendance Log</p>
                   </div>
                   <div className="bg-white/5 p-4 rounded-2xl border border-white/10 flex items-center gap-4">
-                     <Calendar className="h-5 w-5 text-primary" />
+                     <CalendarIcon className="h-5 w-5 text-primary" />
                      <Input 
                         type="date" 
                         value={attendanceDate} 
