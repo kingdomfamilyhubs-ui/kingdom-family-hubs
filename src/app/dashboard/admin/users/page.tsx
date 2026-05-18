@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -67,6 +66,7 @@ import { collection, doc, query, setDoc, serverTimestamp, orderBy, increment, wh
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
+import { storeMedia } from "@/lib/media-vault";
 import {
   Table,
   TableBody,
@@ -206,10 +206,17 @@ export default function MemberRegistry() {
 
     setIsUploading(true);
     const reader = new FileReader();
-    reader.onloadend = () => {
-      setSelectedMember({ ...selectedMember, photoURL: reader.result as string });
+    reader.onloadend = async () => {
+      const base64 = reader.result as string;
+      
+      // MIRROR SYNC: Save to local device storage and prepare for grid sync
+      if (selectedMember.id) {
+        await storeMedia(`profile_${selectedMember.id}`, base64);
+      }
+
+      setSelectedMember({ ...selectedMember, photoURL: base64 });
       setIsUploading(false);
-      toast({ title: "Identity Signal Captured" });
+      toast({ title: "Identity Signal Captured", description: "Archived in local vault." });
     };
     reader.readAsDataURL(file);
   };
@@ -372,7 +379,7 @@ export default function MemberRegistry() {
         <Button 
           onClick={() => {
             setSelectedMember({
-              fullName: "", email: "", gender: "male", dateOfBirth: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member"
+              fullName: "", email: "", gender: "male", dateOfBirth: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member", photoURL: ""
             });
             setIsAddingNew(true);
           }}

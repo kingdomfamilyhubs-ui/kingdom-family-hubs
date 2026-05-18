@@ -28,6 +28,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { setTyping, listenTyping, setUserOnline } from "@/lib/presence";
+import { storeMedia, getMediaUrl } from "@/lib/media-vault";
 
 export default function CommunityChatroom() {
   const { communityId } = useParams();
@@ -114,11 +115,18 @@ export default function CommunityChatroom() {
       mediaRecorder.current.ondataavailable = (e) => chunks.push(e.data);
       mediaRecorder.current.onstop = async () => {
         const blob = new Blob(chunks, { type: 'audio/webm' });
+        const signalId = `voice_${Date.now()}`;
+        
+        // TACTICAL DEVICE STORAGE: Archive blob locally
+        await storeMedia(signalId, blob);
+
         await addDoc(collection(firestore, "communities", communityId as string, "messages"), {
           senderId: user?.uid,
           senderName: profile?.fullName || user?.displayName || "Citizen",
           type: "VOICE",
-          text: `Voice note dispatch (${recordingTime}s)`,
+          text: `Voice dispatch archived: ${signalId}`,
+          mediaId: signalId,
+          duration: recordingTime,
           createdAt: serverTimestamp()
         });
       };
@@ -137,6 +145,16 @@ export default function CommunityChatroom() {
       mediaRecorder.current.stop();
       setIsRecording(false);
       if (recordingInterval.current) clearInterval(recordingInterval.current);
+    }
+  };
+
+  const playVoiceNote = async (mediaId: string) => {
+    const url = await getMediaUrl(mediaId);
+    if (url) {
+      const audio = new Audio(url);
+      audio.play();
+    } else {
+      toast({ variant: "destructive", title: "Signal Lost", description: "This media coordinate is not available on this device." });
     }
   };
 
@@ -245,14 +263,14 @@ export default function CommunityChatroom() {
                   {msg.type === "TEXT" && <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>}
                   
                   {msg.type === "VOICE" && (
-                    <div className="flex items-center gap-4 min-w-[180px] md:min-w-[200px]">
+                    <div className="flex items-center gap-4 min-w-[180px] md:min-w-[200px] cursor-pointer" onClick={() => playVoiceNote(msg.mediaId)}>
                       <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
                         <Play className="h-4 w-4 fill-primary" />
                       </div>
                       <div className="flex-1 h-1 bg-primary/10 rounded-full overflow-hidden">
                         <div className="h-full bg-primary w-1/3" />
                       </div>
-                      <span className="text-[10px] font-mono whitespace-nowrap">{msg.text.match(/\d+s/)}</span>
+                      <span className="text-[10px] font-mono whitespace-nowrap">{msg.duration}s</span>
                     </div>
                   )}
 

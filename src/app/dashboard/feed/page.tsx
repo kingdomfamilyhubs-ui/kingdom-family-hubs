@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,9 @@ import {
   Zap,
   Type,
   Tag,
+  Camera,
+  Video,
+  Play
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -43,6 +46,7 @@ import {
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
+import { storeMedia, getMediaUrl } from "@/lib/media-vault";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -187,12 +191,33 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
   );
 }
 
+function PostMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VIDEO' }) {
+  const [url, setUrl] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    getMediaUrl(mediaId).then(setUrl);
+  }, [mediaId]);
+
+  if (!url) return <div className="aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+
+  return (
+    <div className="rounded-2xl overflow-hidden mt-4 border border-white/5 shadow-xl relative group">
+      {type === 'VIDEO' ? (
+        <video src={url} controls className="w-full h-full object-cover" />
+      ) : (
+        <img src={url} className="w-full h-full object-cover" alt="Post media" />
+      )}
+    </div>
+  );
+}
+
 export default function CommunityFeed() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
   const { isMobile } = useResponsive();
+  const mediaInputRef = useRef<HTMLInputElement>(null);
   
   const [newPostContent, setNewPostContent] = useState("");
   const [newPostTitle, setNewPostTitle] = useState("");
@@ -200,6 +225,7 @@ export default function CommunityFeed() {
   const [postCategory, setPostCategory] = useState("GLOBAL");
   const [isPriority, setIsPriority] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [attachedMedia, setAttachedMedia] = useState<{ blob: Blob, type: 'PHOTO' | 'VIDEO' } | null>(null);
   
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
   const [editingPost, setEditingPost] = useState<any>(null);
@@ -220,7 +246,15 @@ export default function CommunityFeed() {
 
   const isUserAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
 
-  const submitPost = () => {
+  const handleMediaAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const type = file.type.startsWith('video') ? 'VIDEO' : 'PHOTO';
+    setAttachedMedia({ blob: file, type });
+    toast({ title: "Media Attached", description: "Signal coordinate linked locally." });
+  };
+
+  const submitPost = async () => {
     if (!newPostContent.trim()) return;
     if ((postType === 'NEWS' || postType === 'TEACHING') && !newPostTitle.trim()) {
       toast({ variant: "destructive", title: "Headline Required", description: "Please enter a title for this update." });
@@ -229,6 +263,14 @@ export default function CommunityFeed() {
     if (!user) return;
 
     setIsSubmitting(true);
+    let mediaId = "";
+
+    // TACTICAL DEVICE STORAGE: If media is attached, archive in vault first
+    if (attachedMedia) {
+      mediaId = `post_${Date.now()}`;
+      await storeMedia(mediaId, attachedMedia.blob);
+    }
+
     const postData = {
       userId: user.uid,
       author: profile?.fullName || user?.displayName || "Member",
@@ -242,7 +284,9 @@ export default function CommunityFeed() {
       briefs: [],
       type: postType,
       category: postCategory,
-      isPriority: isUserAdmin ? isPriority : false
+      isPriority: isUserAdmin ? isPriority : false,
+      mediaId,
+      mediaType: attachedMedia?.type || null
     };
 
     addDocumentNonBlocking(collection(firestore, "posts"), postData);
@@ -257,8 +301,9 @@ export default function CommunityFeed() {
     setNewPostTitle("");
     setPostType("NORMAL");
     setIsPriority(false);
+    setAttachedMedia(null);
     setIsSubmitting(false);
-    toast({ title: "Update Shared" });
+    toast({ title: "Update Shared", description: "Media archived in device vault." });
   };
 
   const handleLikePost = async (post: any) => {
@@ -403,6 +448,17 @@ export default function CommunityFeed() {
                     onChange={(e) => setNewPostContent(e.target.value)}
                   />
                 </div>
+                
+                <div className="flex items-center gap-3">
+                  <Button type="button" variant="ghost" onClick={() => mediaInputRef.current?.click()} className="h-10 rounded-xl bg-white/5 border border-white/5 text-[10px] font-black uppercase gap-2 hover:bg-white/10">
+                    {attachedMedia?.type === 'VIDEO' ? <Video className="h-4 w-4" /> : <Camera className="h-4 w-4" />}
+                    {attachedMedia ? "Change Media" : "Attach Media"}
+                  </Button>
+                  {attachedMedia && (
+                    <Badge className="bg-emerald-500 text-white border-none text-[8px] font-black uppercase animate-in fade-in">DEVICE VAULT LINKED</Badge>
+                  )}
+                  <input ref={mediaInputRef} type="file" className="hidden" accept="image/*,video/*" onChange={handleMediaAttach} />
+                </div>
               </div>
 
               <div className="flex justify-end pt-8 border-t border-white/10">
@@ -531,6 +587,10 @@ export default function CommunityFeed() {
                   <p className="text-sm md:text-base text-slate-300 leading-relaxed whitespace-pre-wrap font-medium italic border-l-4 border-white/10 pl-6 break-words">
                     "{post.content}"
                   </p>
+                )}
+
+                {post.mediaId && (
+                  <PostMedia mediaId={post.mediaId} type={post.mediaType} />
                 )}
               </CardContent>
 
