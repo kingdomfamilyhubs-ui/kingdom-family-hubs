@@ -58,7 +58,7 @@ import {
   Send
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, orderBy, increment, getDocs, where } from "firebase/firestore";
+import { collection, doc, query, setDoc, serverTimestamp, orderBy, increment, where } from "firebase/firestore";
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -76,7 +76,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
 } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -97,18 +96,12 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
 
-const TRIBES = ["Eagles", "Lions", "Authorities", "All Tribes"];
-const ROLES = ["Member", "Secretary", "Treasurer", "Coordinator", "High Command"];
-const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
-const INTEREST_AREAS = ["Worship", "Media", "Intercession", "Outreach", "Kids", "Hospitality", "Finance", "Leadership"];
 const INCOME_TYPES = [
   { value: "MEMBERSHIP", label: "MONTHLY MEMBERSHIP" },
   { value: "OFFERING", label: "OFFERING" },
@@ -892,3 +885,11 @@ export default function MemberRegistry() {
     </div>
   );
 }
+
+const ROLES = ["Member", "Secretary", "Treasurer", "Coordinator", "High Command"];
+const TRIBES = [
+  { id: "Eagles", label: "Eagles" },
+  { id: "Lions", label: "Lions" },
+  { id: "Authorities", label: "Authorities" },
+  { id: "All Tribes", label: "All Tribes" },
+];

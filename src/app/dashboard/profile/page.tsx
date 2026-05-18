@@ -34,8 +34,8 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { signOut, updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "firebase/auth";
-import { doc, updateDoc, setDoc, query, collection, where, orderBy } from "firebase/firestore";
+import { signOut, updateProfile } from "firebase/auth";
+import { doc, query, collection, where, orderBy } from "firebase/firestore";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
@@ -45,7 +45,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogDescription
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,7 +57,6 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 const TRIBES = [
@@ -69,7 +67,6 @@ const TRIBES = [
 ];
 
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
-const INTEREST_AREAS = ["Worship", "Media", "Intercession", "Outreach", "Kids", "Hospitality", "Finance", "Leadership"];
 
 export default function ProfilePage() {
   const { user } = useUser();
@@ -250,7 +247,7 @@ export default function ProfilePage() {
                       </div>
                     ))}
                  </div>
-                 <Button variant="ghost" onClick={() => router.push('/dashboard/academy')} className="w-full h-12 rounded-xl text-[9px] font-black uppercase text-slate-400 hover:text-primary">Enter Academy <ArrowRight className="ml-2 h-3 w-3" /></Button>
+                 <Button variant="ghost" onClick={() => router.push('/dashboard/academy')} className="w-full h-12 rounded-xl text-[9px] font-black uppercase text-slate-400 hover:text-primary">Enter Academy <ArrowRight className="ml-2 h-4 w-4" /></Button>
               </Card>
            </div>
 
@@ -278,3 +275,4 @@ export default function ProfilePage() {
     </div>
   );
 }
+
