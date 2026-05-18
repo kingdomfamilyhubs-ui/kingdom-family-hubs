@@ -115,6 +115,18 @@ const INCOME_TYPES = [
   { value: "MISSIONS", label: "MISSIONS" }
 ];
 
+const ROLES = ["Member", "Secretary", "Treasurer", "Coordinator", "High Command"];
+
+const TRIBES = [
+  { id: "Eagles", label: "Eagles" },
+  { id: "Lions", label: "Lions" },
+  { id: "Authorities", label: "Authorities" },
+  { id: "All Tribes", label: "All Tribes" },
+];
+
+const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
+const INTEREST_AREAS = ["Worship", "Media", "Intercession", "Outreach", "Kids", "Hospitality", "Finance", "Leadership"];
+
 const formatDate = (date: any) => {
   if (!date) return "N/A";
   try {
@@ -208,6 +220,7 @@ export default function MemberRegistry() {
     setDocumentNonBlocking(doc(firestore, "profiles", newId), {
       ...selectedMember,
       id: newId,
+      roleId: selectedMember.roleId || "Member",
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
       status: "Active",
@@ -417,13 +430,14 @@ export default function MemberRegistry() {
                 <TableHeader className="bg-slate-50/50">
                   <TableRow className="border-slate-100">
                     <TableHead className="py-8 pl-12 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">CITIZEN NAME</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">MANTLE / TRIBE</TableHead>
                     <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">MEMBERSHIP</TableHead>
-                    <TableHead className="text-right pr-12 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">STATUS / ACTIONS</TableHead>
+                    <TableHead className="text-right pr-12 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">ACTIONS</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {profilesLoading ? (
-                    <TableRow><TableCell colSpan={3} className="h-64 text-center"><Loader2 className="animate-spin mx-auto text-primary opacity-20" /></TableCell></TableRow>
+                    <TableRow><TableCell colSpan={4} className="h-64 text-center"><Loader2 className="animate-spin mx-auto text-primary opacity-20" /></TableCell></TableRow>
                   ) : filteredUsers.map(p => {
                     const paid = (allTransactions || []).some(tx => {
                       const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : (tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt));
@@ -445,8 +459,14 @@ export default function MemberRegistry() {
                               >
                                 {p.fullName}
                               </span>
-                              <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.roleId} • {p.tribe}</span>
+                              <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">ID: {p.id.substring(0,8).toUpperCase()}</span>
                             </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-col">
+                            <Badge className="bg-primary/5 text-primary border-none text-[7px] font-black uppercase w-fit mb-1 px-2 py-0.5">{p.roleId || 'Member'}</Badge>
+                            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.tribe || 'All Tribes'}</span>
                           </div>
                         </TableCell>
                         <TableCell>
@@ -645,7 +665,7 @@ export default function MemberRegistry() {
              <DialogDescription className="text-slate-500">Record a manual contribution for {selectedMember?.fullName}.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleLogPayment} className="space-y-6 pt-6">
-            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Amount (ZMW)</Label>               <Input type="number" step="0.01" required className="bg-white/5 border-white/10 h-14 text-white text-2xl font-black" value={paymentForm.amount || ""} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} />
+            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Amount (ZMW)</Label>               <Input type="number" step="0.01" required value={paymentForm.amount || ""} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} className="h-12 bg-white/5 border-white/10 text-white text-lg font-black" />
             </div>
             <div className="space-y-2">
                <Label className="text-[10px] font-black text-slate-500 uppercase">Giving Type</Label>
@@ -750,6 +770,7 @@ export default function MemberRegistry() {
                     <h4 className="text-sm font-black uppercase italic text-primary border-l-4 border-primary pl-4">Spiritual Dossier</h4>
                     <div className="space-y-3">
                       {[
+                        { l: "Mantle (Role)", v: selectedMember?.roleId || "Member" },
                         { l: "Salvation", v: selectedMember?.salvationDate || "N/A" },
                         { l: "Water Baptized", v: selectedMember?.waterBaptized ? "YES" : "NO" },
                         { l: "Spirit Baptized", v: selectedMember?.spiritBaptized ? "YES" : "NO" },
@@ -847,8 +868,14 @@ export default function MemberRegistry() {
                   <h4 className="text-[10px] font-black uppercase text-primary tracking-widest border-b border-white/5 pb-2">Institutional Alignment</h4>
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Role</Label><Select onValueChange={v => setSelectedMember({...selectedMember, roleId: v})} value={selectedMember?.roleId || "Member"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{ROLES.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent></Select></div>
-                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Tribe</Label><Select onValueChange={v => setSelectedMember({...selectedMember, tribe: v})} value={selectedMember?.tribe || "All Tribes"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{TRIBES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div>
+                      <div className="space-y-1.5">
+                        <Label className="text-[9px] uppercase text-slate-500">Mantle (Role)</Label>
+                        <Select onValueChange={v => setSelectedMember({...selectedMember, roleId: v})} value={selectedMember?.roleId || "Member"}>
+                          <SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
+                          <SelectContent className="bg-slate-900 text-white">{ROLES.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Tribe</Label><Select onValueChange={v => setSelectedMember({...selectedMember, tribe: v})} value={selectedMember?.tribe || "All Tribes"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{TRIBES.map(t => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}</SelectContent></Select></div>
                     </div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">City</Label><Input value={selectedMember?.city || ""} onChange={e => setSelectedMember({...selectedMember, city: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Salvation Date</Label><Input type="date" value={selectedMember?.salvationDate || ""} onChange={e => setSelectedMember({...selectedMember, salvationDate: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
@@ -917,15 +944,3 @@ export default function MemberRegistry() {
     </div>
   );
 }
-
-const ROLES = ["Member", "Secretary", "Treasurer", "Coordinator", "High Command"];
-const TRIBES = [
-  { id: "Eagles", label: "Eagles" },
-  { id: "Lions", label: "Lions" },
-  { id: "Authorities", label: "Authorities" },
-  { id: "All Tribes", label: "All Tribes" },
-];
-
-const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
-const INTEREST_AREAS = ["Worship", "Media", "Intercession", "Outreach", "Kids", "Hospitality", "Finance", "Leadership"];
-
