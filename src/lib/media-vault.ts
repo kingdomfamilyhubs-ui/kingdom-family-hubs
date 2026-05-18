@@ -4,6 +4,8 @@
  * on the citizen's device using the browser's IndexedDB grid.
  */
 
+import { useState, useEffect } from 'react';
+
 const DB_NAME = "GIFGC_MEDIA_VAULT";
 const STORE_NAME = "assets";
 const DB_VERSION = 1;
@@ -78,4 +80,28 @@ export async function getMediaUrl(id: string): Promise<string | null> {
     return URL.createObjectURL(data);
   }
   return data as string; // Likely a base64 string
+}
+
+/**
+ * React hook to resolve a media source (Signal ID or URL).
+ */
+export function useResolvedMedia(src: string | undefined) {
+  const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(src);
+
+  useEffect(() => {
+    if (!src) {
+      setResolvedUrl(undefined);
+      return;
+    }
+
+    if (src.startsWith('http') || src.startsWith('data:')) {
+      setResolvedUrl(src);
+    } else {
+      getMediaUrl(src).then(url => {
+        if (url) setResolvedUrl(url);
+      });
+    }
+  }, [src]);
+
+  return resolvedUrl;
 }

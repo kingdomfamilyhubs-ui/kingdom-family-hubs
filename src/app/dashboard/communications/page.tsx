@@ -36,6 +36,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { SmartAvatar } from "@/components/smart-avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,7 +48,6 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -224,10 +224,7 @@ export default function SignalHub() {
                   >
                     <CardContent className="p-4 md:p-5 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-4 flex-1 min-w-0" onClick={() => router.push(`/dashboard/communications/chat/${convo.id}`)}>
-                        <Avatar className="h-11 w-11 md:h-12 md:w-12 ring-2 ring-primary/5 shrink-0">
-                          <AvatarImage src={friendProfile?.photoURL} />
-                          <AvatarFallback className="bg-primary text-white font-black text-xs">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
-                        </Avatar>
+                        <SmartAvatar src={friendProfile?.photoURL} fallback={friendProfile?.fullName?.[0]} className="h-11 w-11 md:h-12 md:w-12 ring-2 ring-primary/5 shrink-0" />
                         <div className="min-w-0 flex-1">
                           <h4 className="text-sm font-bold uppercase italic group-hover:text-primary transition-colors leading-none truncate">
                             {friendProfile?.fullName || "Citizen"}
@@ -280,10 +277,7 @@ export default function SignalHub() {
               <Card key={req.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 border border-slate-100">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-4 min-w-0">
-                    <Avatar className="h-12 w-12 ring-2 ring-primary/5 shrink-0">
-                      <AvatarImage src={sender?.photoURL} />
-                      <AvatarFallback className="bg-primary text-white font-black">{sender?.fullName?.[0]}</AvatarFallback>
-                    </Avatar>
+                    <SmartAvatar src={sender?.photoURL} fallback={sender?.fullName?.[0]} className="h-12 w-12 ring-2 ring-primary/5 shrink-0" />
                     <div className="min-w-0">
                       <h4 className="font-bold uppercase italic text-sm text-slate-900 truncate">{sender?.fullName || "Recruit"}</h4>
                       <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-1">Synchronization requested</p>

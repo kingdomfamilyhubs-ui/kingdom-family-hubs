@@ -62,6 +62,7 @@ import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/fireb
 import { signOut } from "firebase/auth";
 import { doc } from "firebase/firestore";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { SmartAvatar } from "@/components/smart-avatar";
 import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
@@ -166,7 +167,6 @@ export function DashboardSidebar() {
   ];
 
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
-  const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
 
   return (
     <Sidebar className="border-r border-white/5 bg-[#0b0e14] text-white">
@@ -233,10 +233,7 @@ export function DashboardSidebar() {
       <SidebarFooter className="border-t border-white/5 p-5 bg-black/20">
         <div className="flex items-center gap-3">
           <div className="relative cursor-pointer group" onClick={() => router.push('/dashboard/profile')}>
-            <Avatar className="h-9 w-9 rounded-xl ring-1 ring-white/10 group-hover:ring-accent transition-all">
-              <AvatarImage src={profilePhoto} className="object-cover" />
-              <AvatarFallback className="bg-accent text-white font-black text-[10px]">{displayName[0]?.toUpperCase()}</AvatarFallback>
-            </Avatar>
+            <SmartAvatar src={profile?.photoURL} fallback={displayName[0]?.toUpperCase()} className="h-9 w-9 rounded-xl ring-1 ring-white/10 group-hover:ring-accent transition-all" />
             <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-[#0b0e14]" />
           </div>
           <div className="flex flex-col min-w-0 flex-1">

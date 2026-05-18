@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -12,25 +11,18 @@ import {
   Globe, 
   Users, 
   Rocket, 
-  Anchor, 
   Crown,
   ChevronRight,
-  Sparkles,
-  ArrowUpRight,
-  Milestone,
-  Clock,
-  Calendar,
-  Radio,
-  BookOpen,
-  Sword,
-  Home,
+  ShieldCheck,
   Star,
   Quote,
   Verified,
   UserCheck,
-  ShieldCheck,
   Loader2,
-  Settings
+  Settings,
+  Home,
+  BookOpen,
+  Sword
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -39,6 +31,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
+import { SmartAvatar } from "@/components/smart-avatar";
 
 const DEFAULT_FOUNDERS = [
   {
@@ -191,10 +184,7 @@ export default function ChurchMandatePage() {
               </div>
               <CardContent className="p-8 md:p-12 space-y-8 relative z-10">
                 <div className="flex flex-col sm:flex-row items-center gap-8 text-center sm:text-left">
-                  <Avatar className="h-24 w-24 md:h-28 md:w-28 rounded-[2rem] border-4 border-accent/20 shadow-2xl ring-4 ring-white/5 shrink-0">
-                    <AvatarImage src={founder.photo} className="object-cover" />
-                    <AvatarFallback className="bg-primary text-white text-2xl font-black">{founder.name[0]}</AvatarFallback>
-                  </Avatar>
+                  <SmartAvatar src={founder.photo} fallback={founder.name[0]} className="h-24 w-24 md:h-28 md:w-28 rounded-[2rem] border-4 border-accent/20 shadow-2xl ring-4 ring-white/5 shrink-0" />
                   <div className="space-y-3 min-w-0 flex-1">
                     <div className="space-y-1">
                       <span className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">{idx === 0 ? 'Founder' : 'Co-Founder'}</span>
@@ -238,10 +228,7 @@ export default function ChurchMandatePage() {
             {executiveLeadership.map((leader) => (
               <Card key={leader.id} className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 group hover:shadow-2xl transition-all">
                 <div className="flex items-center gap-6">
-                  <Avatar className="h-16 w-16 rounded-2xl ring-4 ring-slate-50 group-hover:ring-primary/20 transition-all">
-                    <AvatarImage src={leader.photoURL} className="object-cover" />
-                    <AvatarFallback className="bg-primary text-white font-black">{leader.fullName[0]}</AvatarFallback>
-                  </Avatar>
+                  <SmartAvatar src={leader.photoURL} fallback={leader.fullName[0]} className="h-16 w-16 rounded-2xl ring-4 ring-slate-50 group-hover:ring-primary/20 transition-all" />
                   <div className="space-y-1 min-w-0">
                     <Badge variant="ghost" className="bg-primary/5 text-primary border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">{leader.roleId}</Badge>
                     <h4 className="text-lg font-black uppercase italic text-slate-900 truncate leading-none">{leader.fullName}</h4>

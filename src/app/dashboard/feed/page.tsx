@@ -46,7 +46,8 @@ import {
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
-import { storeMedia, getMediaUrl } from "@/lib/media-vault";
+import { storeMedia, getMediaUrl, useResolvedMedia } from "@/lib/media-vault";
+import { SmartAvatar } from "@/components/smart-avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -184,6 +185,7 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
           onChange={e => setNewMessage(e.target.value)}
         />
         <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1 top-1 h-9 w-9 rounded-lg bg-primary">
+          <span className="sr-only">Send</span>
           <Send className="h-4 w-4" />
         </Button>
       </form>
@@ -192,11 +194,7 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
 }
 
 function PostMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VIDEO' }) {
-  const [url, setUrl] = useState<string | null>(null);
-
-  React.useEffect(() => {
-    getMediaUrl(mediaId).then(setUrl);
-  }, [mediaId]);
+  const url = useResolvedMedia(mediaId);
 
   if (!url) return <div className="aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
@@ -353,7 +351,6 @@ export default function CommunityFeed() {
   };
 
   const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
-  const currentPhoto = profile?.photoURL || user?.photoURL || "";
 
   return (
     <div className="max-w-4xl mx-auto space-y-10 animate-fade-in pb-20">
@@ -376,10 +373,7 @@ export default function CommunityFeed() {
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 border border-white/5 animate-in fade-in slide-in-from-top-4 duration-700">
         <CardContent className="p-8 md:p-10">
           <div className="flex flex-col md:flex-row gap-8">
-            <Avatar className="h-14 w-14 shrink-0 ring-2 ring-primary/20 shadow-2xl">
-              <AvatarImage src={currentPhoto} className="object-cover" />
-              <AvatarFallback className="bg-primary text-white font-black">{currentDisplayName[0]}</AvatarFallback>
-            </Avatar>
+            <SmartAvatar src={profile?.photoURL} fallback={currentDisplayName[0]} className="h-14 w-14 shrink-0 ring-2 ring-primary/20 shadow-2xl" />
             <div className="flex-1 space-y-8 min-w-0">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                 <div className="flex items-center gap-3">
@@ -419,7 +413,7 @@ export default function CommunityFeed() {
                         <Label className="text-[10px] font-black uppercase text-slate-500">Highlight Post?</Label>
                         <p className="text-[8px] text-slate-600 font-bold uppercase">Mark as priority</p>
                       </div>
-                      <Switch checked={isPriority} onValueChange={setIsPriority} className="data-[state=checked]:bg-accent" />
+                      <Switch checked={isPriority} onCheckedChange={setIsPriority} className="data-[state=checked]:bg-accent" />
                     </div>
                   </div>
                 )}
@@ -494,10 +488,7 @@ export default function CommunityFeed() {
             )}>
               <CardHeader className="flex flex-row items-center gap-6 p-6 md:p-8 pb-4 relative z-10">
                 <div className="relative shrink-0">
-                  <Avatar className="h-14 w-14 md:h-16 md:w-16 ring-4 ring-white/5 shadow-2xl">
-                    <AvatarImage src={post.avatar} className="object-cover" />
-                    <AvatarFallback className="bg-primary text-white font-black">{post.author?.[0]}</AvatarFallback>
-                  </Avatar>
+                  <SmartAvatar src={post.avatar} fallback={post.author?.[0]} className="h-14 w-14 md:h-16 md:w-16 ring-4 ring-white/5 shadow-2xl" />
                   {post.isPriority && (
                     <div className="absolute -top-1 -right-1 h-5 w-5 bg-accent rounded-full border-2 border-[#0b0e14] flex items-center justify-center animate-pulse">
                       <Zap className="h-2.5 w-2.5 text-primary fill-current" />

@@ -35,7 +35,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { signOut, updateProfile, updatePassword, updateEmail, sendPasswordResetEmail } from "firebase/auth";
-import { doc, query, collection, where, orderBy } from "firebase/firestore";
+import { doc, query, collection, where, orderBy, serverTimestamp } from "firebase/firestore";
 import { setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
@@ -60,6 +60,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { storeMedia, getMediaUrl } from "@/lib/media-vault";
+import { SmartAvatar } from "@/components/smart-avatar";
 
 const TRIBES = [
   { id: "Eagles", label: "Eagles", icon: Bird },
@@ -87,7 +88,6 @@ export default function ProfilePage() {
   const [editForm, setEditForm] = useState<any>({});
   const [newPassword, setNewPassword] = useState("");
   const [newEmail, setNewEmail] = useState("");
-  const [localPhotoUrl, setLocalPhotoUrl] = useState<string>("");
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
@@ -101,12 +101,6 @@ export default function ProfilePage() {
   useEffect(() => {
     if (profile) {
       setEditForm({ ...profile });
-      // If photoURL is a Signal ID, resolve it from the local vault
-      if (profile.photoURL && !profile.photoURL.startsWith('data:')) {
-        getMediaUrl(profile.photoURL).then(url => {
-          if (url) setLocalPhotoUrl(url);
-        });
-      }
     }
     if (user?.email) setNewEmail(user.email);
   }, [profile, user]);
@@ -125,7 +119,7 @@ export default function ProfilePage() {
     // MANTLE SYNC: Use setDoc with merge to ensure doc exists and is updated fluidly
     setDocumentNonBlocking(profileRef, { 
       ...editForm, 
-      updatedAt: new Date().toISOString() 
+      updatedAt: serverTimestamp() 
     }, { merge: true });
     
     toast({ title: "Profile Synchronized" });
@@ -181,10 +175,9 @@ export default function ProfilePage() {
       // Update Firestore with the Signal ID (Coordinate)
       setDocumentNonBlocking(profileRef, { 
         photoURL: signalId, 
-        updatedAt: new Date().toISOString() 
+        updatedAt: serverTimestamp() 
       }, { merge: true });
       
-      setLocalPhotoUrl(base64);
       setIsUploading(false);
       toast({ title: "Signal Photo Captured", description: "Identity archived in phone vault." });
     };
@@ -194,7 +187,6 @@ export default function ProfilePage() {
   if (profileLoading) return <div className="p-20 text-center uppercase font-black opacity-30"><Loader2 className="animate-spin mx-auto h-12 w-12" /></div>;
 
   const displayName = profile?.fullName || user?.displayName || "Member";
-  const profilePhoto = localPhotoUrl || profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/400/400`;
   const tribeData = TRIBES.find(t => t.id === (profile?.tribe || "All Tribes")) || TRIBES[3];
 
   return (
@@ -217,10 +209,7 @@ export default function ProfilePage() {
              <div className="absolute top-0 right-0 p-8 opacity-5"><Shield className="h-48 w-48 text-accent" /></div>
              <div className="relative z-10 space-y-8 w-full">
                <div className="relative group cursor-pointer inline-block" onClick={() => fileInputRef.current?.click()}>
-                 <Avatar className="h-32 w-32 rounded-[2.5rem] border-4 border-white/10 ring-4 ring-primary/20 shadow-2xl transition-transform group-hover:scale-105">
-                   <AvatarImage src={profilePhoto} className="object-cover" />
-                   <AvatarFallback className="bg-primary text-white font-black text-3xl">{displayName[0]}</AvatarFallback>
-                 </Avatar>
+                 <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-32 w-32 rounded-[2.5rem] border-4 border-white/10 ring-4 ring-primary/20 shadow-2xl transition-transform group-hover:scale-105" />
                  <div className="absolute inset-0 bg-black/60 rounded-[2.5rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Camera className="h-6 w-6" /></div>
                  <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
                </div>

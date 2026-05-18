@@ -9,6 +9,7 @@ import { useUser, useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { SmartAvatar } from "@/components/smart-avatar";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,7 +36,6 @@ export function AppHeader() {
   const { data: presence } = useDoc(presenceRef);
 
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
-  const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`;
   const isOnline = presence?.status === "online";
 
   return (
@@ -108,12 +108,7 @@ export function AppHeader() {
               </div>
             </div>
             <div className="relative shrink-0">
-              <Avatar className="h-8 w-8 md:h-10 md:w-10 ring-2 ring-white shadow-sm group-hover:ring-primary/20 transition-all">
-                <AvatarImage src={profilePhoto} className="object-cover" />
-                <AvatarFallback className="bg-primary text-white font-black text-[9px]">
-                  {displayName[0]?.toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <SmartAvatar src={profile?.photoURL} fallback={displayName[0]?.toUpperCase()} className="h-8 w-8 md:h-10 md:w-10 ring-2 ring-white shadow-sm group-hover:ring-primary/20 transition-all" />
               <div className={cn(
                 "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white md:hidden transition-colors duration-500",
                 isOnline ? "bg-emerald-500" : "bg-slate-300"

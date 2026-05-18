@@ -67,6 +67,7 @@ import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlo
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { storeMedia, getMediaUrl } from "@/lib/media-vault";
+import { SmartAvatar } from "@/components/smart-avatar";
 import {
   Table,
   TableBody,
@@ -475,10 +476,7 @@ export default function MemberRegistry() {
                       <TableRow key={p.id} className="hover:bg-slate-50 transition-colors border-slate-50 group">
                         <TableCell className="pl-12 py-6">
                           <div className="flex items-center gap-6">
-                            <Avatar className="h-12 w-12 rounded-2xl ring-2 ring-slate-100 group-hover:ring-primary/20 transition-all">
-                              <AvatarImage src={p.photoURL} className="object-cover" />
-                              <AvatarFallback className="bg-slate-900 text-white font-black text-xs">{p.fullName?.[0] || '?'}</AvatarFallback>
-                            </Avatar>
+                            <SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-12 w-12 rounded-2xl ring-2 ring-slate-100 group-hover:ring-primary/20 transition-all" />
                             <div className="flex flex-col">
                               <span 
                                 className="font-black italic uppercase text-sm text-slate-900 cursor-pointer hover:text-primary transition-colors"
@@ -575,7 +573,7 @@ export default function MemberRegistry() {
                               <TableRow key={p.id} className="border-slate-50">
                                  <TableCell className="pl-12 py-4">
                                     <div className="flex items-center gap-4">
-                                       <Avatar className="h-10 w-10"><AvatarFallback>{p.fullName?.[0] || '?'}</AvatarFallback></Avatar>
+                                       <SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-10 w-10" />
                                        <div className="flex flex-col">
                                           <span className="font-bold text-xs uppercase">{p.fullName}</span>
                                           <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.tribe}</span>
@@ -627,9 +625,7 @@ export default function MemberRegistry() {
                    ) : absentCitizens.map((p) => (
                       <Card key={p.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 space-y-6 hover:shadow-xl transition-all border border-slate-50 border-l-4 border-red-500">
                          <div className="flex items-center gap-4">
-                            <Avatar className="h-12 w-12 rounded-2xl ring-2 ring-slate-100">
-                               <AvatarFallback className="bg-slate-900 text-white font-black text-xs">{p.fullName?.[0]}</AvatarFallback>
-                            </Avatar>
+                            <SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-12 w-12 rounded-2xl ring-2 ring-slate-100" />
                             <div className="flex flex-col">
                                <span className="font-black italic uppercase text-sm text-slate-900">{p.fullName}</span>
                                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.phoneNumber || 'NO PHONE SIGNAL'}</span>
@@ -760,11 +756,11 @@ export default function MemberRegistry() {
 
       {/* VIEW DOSSIER DIALOG */}
       <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-4xl h-[85vh] flex flex-col overflow-hidden">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-4xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
            <div className="p-8 md:p-12 bg-primary shrink-0 relative overflow-hidden">
              <div className="absolute top-0 right-0 p-10 opacity-10"><Shield className="h-48 w-48" /></div>
              <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
-               <Avatar className="h-32 w-32 rounded-3xl border-4 border-white/10 shadow-2xl"><AvatarImage src={selectedMember?.photoURL} className="object-cover" /><AvatarFallback className="bg-slate-900 text-white font-black text-3xl">{selectedMember?.fullName?.[0] || '?'}</AvatarFallback></Avatar>
+               <SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-32 w-32 rounded-3xl border-4 border-white/10 shadow-2xl" />
                <div className="space-y-2 text-center md:text-left">
                  <Badge className="bg-white text-primary border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">{selectedMember?.roleId || "Member"}</Badge>
                  <DialogTitle className="text-4xl font-black uppercase italic leading-none">{selectedMember?.fullName}</DialogTitle>
@@ -872,10 +868,7 @@ export default function MemberRegistry() {
               
               <div className="flex flex-col items-center gap-6 pb-6 border-b border-white/5">
                 <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                  <Avatar className="h-32 w-32 rounded-[2rem] border-4 border-white/10 ring-4 ring-primary/20 shadow-2xl">
-                    <AvatarImage src={selectedMember?.photoURL} className="object-cover" />
-                    <AvatarFallback className="bg-white/5 text-slate-500"><Camera className="h-12 w-12" /></AvatarFallback>
-                  </Avatar>
+                  <SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-32 w-32 rounded-[2rem] border-4 border-white/10 ring-4 ring-primary/20 shadow-2xl" />
                   <div className="absolute inset-0 bg-black/60 rounded-[2rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                     <Camera className="h-6 w-6 text-white" />
                   </div>

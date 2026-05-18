@@ -33,6 +33,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { setTyping, listenTyping } from "@/lib/presence";
+import { SmartAvatar } from "@/components/smart-avatar";
 import { cn } from "@/lib/utils";
 
 export default function DirectMessageRoom() {
@@ -150,10 +151,7 @@ export default function DirectMessageRoom() {
           </Button>
           <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
             <div className="relative shrink-0">
-              <Avatar className="h-10 w-10 md:h-12 md:w-12 ring-2 ring-primary/20">
-                <AvatarImage src={friendProfile?.photoURL} className="object-cover" />
-                <AvatarFallback className="bg-white/5 text-primary font-bold text-xs">{friendProfile?.fullName?.[0] || '?'}</AvatarFallback>
-              </Avatar>
+              <SmartAvatar src={friendProfile?.photoURL} fallback={friendProfile?.fullName?.[0]} className="h-10 w-10 md:h-12 md:w-12 ring-2 ring-primary/20" />
               <div className={cn(
                 "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#0b0e14] transition-colors duration-500",
                 isFriendOnline ? "bg-emerald-500" : "bg-slate-500"
@@ -253,7 +251,7 @@ export default function DirectMessageRoom() {
           <div className="flex-1 relative">
             <Input 
               placeholder="Type encrypted message..." 
-              className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-100 focus-visible:ring-primary text-sm pr-16 shadow-inner bg-slate-50/50"
+              className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-200 focus-visible:ring-primary text-sm pr-16 shadow-inner bg-slate-50/50"
               value={newMessage}
               onChange={(e) => {
                 setNewMessage(e.target.value);
