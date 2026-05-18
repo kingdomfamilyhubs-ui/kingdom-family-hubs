@@ -22,7 +22,9 @@ import {
   MicOff,
   Square,
   Play,
-  X
+  X,
+  Edit3,
+  Trash2
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { 
@@ -32,14 +34,42 @@ import {
   orderBy, 
   serverTimestamp, 
 } from "firebase/firestore";
-import { addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { setTyping, listenTyping } from "@/lib/presence";
 import { SmartAvatar } from "@/components/smart-avatar";
-import { storeMedia, getMediaUrl } from "@/lib/media-vault";
+import { storeMedia, getMediaUrl, useResolvedMedia } from "@/lib/media-vault";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+
+function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VIDEO' }) {
+  const url = useResolvedMedia(mediaId);
+
+  if (!url) return <div className="aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
+
+  return (
+    <div className="rounded-xl overflow-hidden mt-2 border border-white/5 shadow-md max-w-sm">
+      {type === 'VIDEO' ? (
+        <video src={url} controls className="w-full max-h-60 object-cover" />
+      ) : (
+        <img src={url} className="w-full max-h-60 object-cover" alt="Chat media" />
+      )}
+    </div>
+  );
+}
 
 export default function DirectMessageRoom() {
   const { chatId } = useParams();
@@ -48,9 +78,15 @@ export default function DirectMessageRoom() {
   const router = useRouter();
   const { toast } = useToast();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [newMessage, setNewMessage] = useState("");
   const [typingStatus, setTypingStatus] = useState<any>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  
+  // EDIT / DELETE STATE
+  const [editingMessage, setEditingMessage] = useState<any>(null);
+  const [editValue, setEditValue] = useState("");
   
   // VOICE NOTE STATE
   const [isRecording, setIsRecording] = useState(false);
@@ -118,7 +154,6 @@ export default function DirectMessageRoom() {
         const blob = new Blob(chunks, { type: 'audio/webm' });
         const signalId = `voice_dm_${Date.now()}`;
         
-        // TACTICAL DEVICE STORAGE
         await storeMedia(signalId, blob);
 
         const msgData = {
@@ -164,6 +199,64 @@ export default function DirectMessageRoom() {
     } else {
       toast({ variant: "destructive", title: "Signal Lost", description: "This media coordinate is not available on this device." });
     }
+  };
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user || !chatId) return;
+
+    setIsUploading(true);
+    try {
+      const type = file.type.startsWith('video') ? 'VIDEO' : 'IMAGE';
+      const signalId = `${type.toLowerCase()}_dm_${Date.now()}`;
+      
+      await storeMedia(signalId, file);
+
+      const msgData = {
+        senderId: user.uid,
+        text: type === 'VIDEO' ? "Video Signal" : "Image Signal",
+        type: type,
+        mediaId: signalId,
+        createdAt: serverTimestamp()
+      };
+      
+      addDocumentNonBlocking(collection(firestore, "conversations", chatId as string, "messages"), msgData);
+      if (convoRef) {
+        updateDocumentNonBlocking(convoRef, { 
+          lastMessage: type === 'VIDEO' ? "Video 📹" : "Photo 🖼️",
+          updatedAt: serverTimestamp()
+        });
+      }
+      toast({ title: "Media Dispatched", description: "Signal archived in local vault." });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Transmission Error" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleDeleteMessage = (msgId: string) => {
+    if (!chatId) return;
+    const msgRef = doc(firestore, "conversations", chatId as string, "messages", msgId);
+    deleteDocumentNonBlocking(msgRef);
+    toast({ title: "Signal Terminated", description: "Message removed from the grid." });
+  };
+
+  const handleStartEdit = (msg: any) => {
+    setEditingMessage(msg);
+    setEditValue(msg.text);
+  };
+
+  const handleSaveEdit = () => {
+    if (!editingMessage || !chatId) return;
+    const msgRef = doc(firestore, "conversations", chatId as string, "messages", editingMessage.id);
+    updateDocumentNonBlocking(msgRef, {
+      text: editValue,
+      isEdited: true,
+      updatedAt: serverTimestamp()
+    });
+    setEditingMessage(null);
+    toast({ title: "Signal Corrected", description: "Message updated." });
   };
 
   if (convoLoading || !user) return (
@@ -283,9 +376,31 @@ export default function DirectMessageRoom() {
             }
 
             return (
-              <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-3 duration-500`}>
-                <div className={`max-w-[85%] md:max-w-[70%] space-y-2`}>
+              <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-3 duration-500 group`}>
+                <div className={`max-w-[85%] md:max-w-[70%] space-y-2 flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                   <div className={`p-4 md:p-5 rounded-[1.8rem] shadow-sm relative ${isMe ? 'bg-slate-900 text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-bl-none border border-slate-100'}`}>
+                    {isMe && (
+                      <div className="absolute -left-10 top-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-slate-400 hover:text-primary">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                            {msg.type === 'TEXT' && (
+                              <DropdownMenuItem onClick={() => handleStartEdit(msg)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
+                                <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem onClick={() => handleDeleteMessage(msg.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
+                              <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    )}
+
                     {msg.type === "VOICE" ? (
                       <div className="flex items-center gap-3 min-w-[180px] md:min-w-[200px] cursor-pointer group/voice" onClick={() => playVoiceNote(msg.mediaId)}>
                         <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center text-primary group-hover/voice:scale-105 transition-transform">
@@ -296,12 +411,23 @@ export default function DirectMessageRoom() {
                         </div>
                         <span className="text-[10px] font-black uppercase text-primary/60">{msg.duration || 0}s</span>
                       </div>
+                    ) : msg.type === "IMAGE" || msg.type === "VIDEO" ? (
+                      <div className="space-y-2">
+                        <MessageMedia mediaId={msg.mediaId} type={msg.type} />
+                        {msg.text && msg.text !== "Image Signal" && msg.text !== "Video Signal" && (
+                          <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>
+                        )}
+                      </div>
                     ) : (
                       <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>
                     )}
-                    <span className={`text-[7px] font-bold uppercase tracking-tighter mt-2 block opacity-40 ${isMe ? 'text-right' : 'text-left'}`}>
-                      {formatMsgTime(msg.createdAt)}
-                    </span>
+                    
+                    <div className={cn("flex items-center gap-1.5 mt-2 opacity-40", isMe ? 'justify-end' : 'justify-start')}>
+                      {msg.isEdited && <span className="text-[7px] font-black uppercase text-primary">Corrected</span>}
+                      <span className="text-[7px] font-bold uppercase tracking-tighter">
+                        {formatMsgTime(msg.createdAt)}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -340,18 +466,20 @@ export default function DirectMessageRoom() {
         ) : (
           <form onSubmit={handleSendMessage} className="flex items-center gap-2 md:gap-3">
             <div className="flex gap-1 md:gap-2">
-              <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl hover:bg-slate-50">
+              <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl hover:bg-slate-50" onClick={() => fileInputRef.current?.click()}>
                 <ImageIcon className="h-5 w-5 text-slate-400" />
               </Button>
-              <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl hover:bg-slate-50">
+              <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl hover:bg-slate-50" onClick={() => fileInputRef.current?.click()}>
                 <Paperclip className="h-5 w-5 text-slate-400" />
               </Button>
+              <input type="file" ref={fileInputRef} className="hidden" accept="image/*,video/*" onChange={handleFileSelect} />
             </div>
             <div className="flex-1 relative">
               <Input 
-                placeholder="Type encrypted message..." 
+                placeholder={isUploading ? "Transmitting Media..." : "Type encrypted message..."} 
                 className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-200 focus-visible:ring-primary text-sm pr-16 shadow-inner bg-slate-50/50"
                 value={newMessage}
+                disabled={isUploading}
                 onChange={(e) => {
                   setNewMessage(e.target.value);
                   setTyping(firestore, chatId as string, user.uid, e.target.value.length > 0);
@@ -372,6 +500,25 @@ export default function DirectMessageRoom() {
           </form>
         )}
       </footer>
+
+      {/* EDIT DIALOG */}
+      <Dialog open={!!editingMessage} onOpenChange={(v) => !v && setEditingMessage(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-8 max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black uppercase italic">Correct Dispatch</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6 pt-4">
+            <Textarea 
+              className="bg-white/5 border-white/10 rounded-xl min-h-[120px] text-white text-sm"
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+            />
+            <Button onClick={handleSaveEdit} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+              Authorize Correction
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
