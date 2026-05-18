@@ -16,6 +16,7 @@ import {
   Check, 
   Loader2,
   MoreVertical,
+  MoreHorizontal,
   Signal,
   Trash2,
   AlertCircle,
@@ -106,9 +107,9 @@ export default function SignalHub() {
 
   const filteredUsers = (allProfiles || []).filter(p => 
     p.id !== user?.uid && 
-    (p.fullName || "").toLowerCase().includes(searchTerm.toLowerCase()) || 
-    (p.email || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (p.phoneNumber || "").includes(searchTerm)
+    ((p.fullName || "").toLowerCase().includes(searchTerm.toLowerCase()) || 
+     (p.email || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+     (p.phoneNumber || "").includes(searchTerm))
   );
 
   const handleSendRequest = async (targetUserId: string) => {
