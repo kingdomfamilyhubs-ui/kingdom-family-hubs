@@ -139,6 +139,7 @@ export default function MemberRegistry() {
   
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("registry");
+  const [activeFollowupMode, setActiveFollowupMode] = useState("attention"); // "attention" or "logs"
   const [selectedMember, setSelectedMember] = useState<any>(null);
   const [isViewingDossier, setIsViewingDossier] = useState(false);
   const [isEditingDossier, setIsEditingDossier] = useState(false);
@@ -177,6 +178,11 @@ export default function MemberRegistry() {
     (p.fullName || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
     (p.email || "").toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const absentCitizens = (profiles || []).filter(p => {
+    const isPresent = attendanceDoc?.presentUserIds?.includes(p.id);
+    return !isPresent;
+  });
 
   const handleUpdateMember = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -298,6 +304,7 @@ export default function MemberRegistry() {
   const handleDeleteRecord = async () => {
     if (!recordToDelete) return;
     try {
+      const col = recordToDelete.type === "EXPENSE" ? "expenditures" : "transactions";
       await deleteDoc(doc(firestore, "profiles", recordToDelete.id));
       toast({ title: "Signal Terminated", description: "Citizen dossier removed from grid." });
       setRecordToDelete(null);
@@ -374,9 +381,9 @@ export default function MemberRegistry() {
 
         <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 space-y-1 border border-slate-50 relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-4 opacity-5"><AlertCircle className="h-16 w-16" /></div>
-          <span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">FOLLOW-UPS</span>
-          <h4 className="text-4xl font-black italic text-primary leading-none">{followups?.length || 0}</h4>
-          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">OUTREACH LOGS</p>
+          <span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">ATTENTION NEEDED</span>
+          <h4 className="text-4xl font-black italic text-red-600 leading-none">{absentCitizens.length}</h4>
+          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">ABSENT CITIZENS</p>
         </Card>
       </div>
 
@@ -550,34 +557,85 @@ export default function MemberRegistry() {
           </TabsContent>
 
           <TabsContent value="follow-up" className="space-y-8 animate-fade-in m-0">
-             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {followupsLoading ? (
-                   <div className="col-span-full py-20 text-center opacity-20"><Loader2 className="animate-spin mx-auto h-12 w-12" /></div>
-                ) : (followups || []).length === 0 ? (
-                  <div className="col-span-full text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
-                    <Heart className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-                    <p className="text-[10px] font-black uppercase text-slate-400">Outreach History Clear</p>
-                  </div>
-                ) : followups.map((log) => (
-                  <Card key={log.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 space-y-4 hover:shadow-xl transition-all border border-slate-50">
-                    <div className="flex justify-between items-start">
-                       <Badge className="bg-primary/5 text-primary border-none text-[8px] font-black uppercase px-2 py-0.5">{log.type?.replace('_', ' ')}</Badge>
-                       <span className="text-[8px] font-black text-slate-400 uppercase">{formatDate(log.createdAt)}</span>
-                    </div>
-                    <div className="space-y-1">
-                       <h4 className="font-black uppercase italic text-sm text-slate-900">{log.userName}</h4>
-                       <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Admin: {log.adminName}</p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-slate-50 italic text-xs text-slate-600 leading-relaxed">
-                       "{log.summary}"
-                    </div>
-                    <div className="flex items-center gap-2">
-                       <div className={cn("h-1.5 w-1.5 rounded-full", log.status === 'CONTACTED' ? 'bg-emerald-500' : 'bg-red-500')} />
-                       <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">{log.status}</span>
-                    </div>
-                  </Card>
-                ))}
+             <div className="bg-slate-100 p-1 rounded-2xl flex h-14 shadow-inner mb-6 max-w-md">
+                <Button 
+                   variant="ghost" 
+                   className={cn("flex-1 h-full rounded-xl font-black uppercase italic text-[9px] tracking-widest transition-all", activeFollowupMode === "attention" ? "bg-white text-primary shadow-sm" : "text-slate-500")}
+                   onClick={() => setActiveFollowupMode("attention")}
+                >
+                   Attention Needed ({absentCitizens.length})
+                </Button>
+                <Button 
+                   variant="ghost" 
+                   className={cn("flex-1 h-full rounded-xl font-black uppercase italic text-[9px] tracking-widest transition-all", activeFollowupMode === "logs" ? "bg-white text-primary shadow-sm" : "text-slate-500")}
+                   onClick={() => setActiveFollowupMode("logs")}
+                >
+                   Outreach History
+                </Button>
              </div>
+
+             {activeFollowupMode === "attention" ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                   {absentCitizens.length === 0 ? (
+                      <div className="col-span-full text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
+                        <CheckCircle2 className="h-12 w-12 mx-auto text-emerald-200 mb-4" />
+                        <p className="text-[10px] font-black uppercase text-slate-400">All Citizens Present in Grid</p>
+                      </div>
+                   ) : absentCitizens.map((p) => (
+                      <Card key={p.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 space-y-6 hover:shadow-xl transition-all border border-slate-50 border-l-4 border-red-500">
+                         <div className="flex items-center gap-4">
+                            <Avatar className="h-12 w-12 rounded-2xl ring-2 ring-slate-100">
+                               <AvatarImage src={p.photoURL} />
+                               <AvatarFallback className="bg-slate-900 text-white font-black text-xs">{p.fullName?.[0]}</AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-col">
+                               <span className="font-black italic uppercase text-sm text-slate-900">{p.fullName}</span>
+                               <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.phoneNumber || 'NO PHONE SIGNAL'}</span>
+                            </div>
+                         </div>
+                         <div className="p-4 rounded-xl bg-red-50 border border-red-100">
+                            <p className="text-[9px] font-black text-red-600 uppercase tracking-widest mb-1">Status: ABSENT</p>
+                            <p className="text-[10px] font-medium text-red-700 italic leading-tight">"Marked absent for the {formatDate(attendanceDate)} cycle."</p>
+                         </div>
+                         <Button 
+                            className="w-full h-11 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[9px] tracking-widest gap-2"
+                            onClick={() => { setSelectedMember(p); setIsAddingFollowup(true); }}
+                         >
+                            <Phone className="h-3.5 w-3.5 text-primary" /> INITIALIZE OUTREACH
+                         </Button>
+                      </Card>
+                   ))}
+                </div>
+             ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                   {followupsLoading ? (
+                      <div className="col-span-full py-20 text-center opacity-20"><Loader2 className="animate-spin mx-auto h-12 w-12" /></div>
+                   ) : (followups || []).length === 0 ? (
+                     <div className="col-span-full text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
+                       <Heart className="h-12 w-12 mx-auto text-slate-200 mb-4" />
+                       <p className="text-[10px] font-black uppercase text-slate-400">Outreach History Clear</p>
+                     </div>
+                   ) : followups.map((log) => (
+                     <Card key={log.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 space-y-4 hover:shadow-xl transition-all border border-slate-50">
+                       <div className="flex justify-between items-start">
+                          <Badge className="bg-primary/5 text-primary border-none text-[8px] font-black uppercase px-2 py-0.5">{log.type?.replace('_', ' ')}</Badge>
+                          <span className="text-[8px] font-black text-slate-400 uppercase">{formatDate(log.createdAt)}</span>
+                       </div>
+                       <div className="space-y-1">
+                          <h4 className="font-black uppercase italic text-sm text-slate-900">{log.userName}</h4>
+                          <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Admin: {log.adminName}</p>
+                       </div>
+                       <div className="p-4 rounded-xl bg-slate-50 italic text-xs text-slate-600 leading-relaxed">
+                          "{log.summary}"
+                       </div>
+                       <div className="flex items-center gap-2">
+                          <div className={cn("h-1.5 w-1.5 rounded-full", log.status === 'CONTACTED' ? 'bg-emerald-500' : 'bg-red-500')} />
+                          <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">{log.status}</span>
+                       </div>
+                     </Card>
+                   ))}
+                </div>
+             )}
           </TabsContent>
         </Tabs>
       </div>
