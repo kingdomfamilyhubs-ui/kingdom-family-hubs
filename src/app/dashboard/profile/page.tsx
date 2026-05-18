@@ -28,7 +28,8 @@ import {
   CheckCircle2,
   Star,
   BookOpen,
-  FileText
+  FileText,
+  ArrowRight
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
@@ -78,7 +79,6 @@ export default function ProfilePage() {
   
   const [isUploading, setIsUploading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [passwordLoading, setPasswordLoading] = useState(false);
   
   const [editForm, setEditForm] = useState<any>({});
 
@@ -104,7 +104,10 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!user || !profileRef) return;
     try {
-      await updateDoc(profileRef, { ...editForm, updatedAt: new Date().toISOString() });
+      await updateDoc(profileRef, { 
+        ...editForm, 
+        updatedAt: new Date().toISOString() 
+      });
       toast({ title: "Profile Synchronized" });
       setIsEditing(false);
     } catch (error) {
