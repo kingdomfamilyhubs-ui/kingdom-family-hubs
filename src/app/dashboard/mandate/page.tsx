@@ -22,7 +22,8 @@ import {
   Settings,
   Home,
   BookOpen,
-  Sword
+  Sword,
+  Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -183,7 +184,7 @@ export default function ChurchMandatePage() {
                 <Verified className="h-48 w-48 text-accent" />
               </div>
               <CardContent className="p-8 md:p-12 space-y-8 relative z-10">
-                <div className="flex flex-col sm:flex-row items-center gap-8 text-center sm:text-left">
+                <div className="flex flex-col items-center gap-8 text-center sm:text-left">
                   <SmartAvatar src={founder.photo} fallback={founder.name[0]} className="h-24 w-24 md:h-28 md:w-28 rounded-[2rem] border-4 border-accent/20 shadow-2xl ring-4 ring-white/5 shrink-0" />
                   <div className="space-y-3 min-w-0 flex-1">
                     <div className="space-y-1">
