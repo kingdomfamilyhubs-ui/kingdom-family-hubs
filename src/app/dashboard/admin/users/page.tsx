@@ -58,7 +58,8 @@ import {
   Lock,
   KeyRound,
   Mail,
-  Camera
+  Camera,
+  Handshake
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc, useAuth } from "@/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
@@ -381,7 +382,7 @@ export default function MemberRegistry() {
         <Button 
           onClick={() => {
             setSelectedMember({
-              fullName: "", email: "", gender: "male", dateOfBirth: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member", photoURL: ""
+              fullName: "", email: "", gender: "male", dateOfBirth: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member", role: "member", photoURL: ""
             });
             setIsAddingNew(true);
           }}
@@ -477,9 +478,9 @@ export default function MemberRegistry() {
                         <TableCell className="pl-12 py-6">
                           <div className="flex items-center gap-6">
                             <SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-12 w-12 rounded-2xl ring-2 ring-slate-100 group-hover:ring-primary/20 transition-all" />
-                            <div className="flex flex-col">
+                            <div className="flex flex-col min-w-0">
                               <span 
-                                className="font-black italic uppercase text-sm text-slate-900 cursor-pointer hover:text-primary transition-colors"
+                                className="font-black italic uppercase text-sm text-slate-900 cursor-pointer hover:text-primary transition-colors truncate max-w-[150px]"
                                 onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}
                               >
                                 {p.fullName}
@@ -490,8 +491,8 @@ export default function MemberRegistry() {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-col">
-                            <Badge className="bg-primary/5 text-primary border-none text-[7px] font-black uppercase w-fit mb-1 px-2 py-0.5">{p.roleId || 'Member'}</Badge>
-                            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.tribe || 'All Tribes'}</span>
+                            <Badge className="bg-primary/5 text-primary border-none text-[7px] font-black uppercase w-fit mb-1 px-2 py-0.5">{p.role === "partner" ? "Partner" : (p.roleId || 'Member')}</Badge>
+                            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.role === "partner" ? p.partnerCategory : (p.tribe || 'All Tribes')}</span>
                           </div>
                         </TableCell>
                         <TableCell>
@@ -576,7 +577,7 @@ export default function MemberRegistry() {
                                        <SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-10 w-10" />
                                        <div className="flex flex-col">
                                           <span className="font-bold text-xs uppercase">{p.fullName}</span>
-                                          <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.tribe}</span>
+                                          <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.role === "partner" ? "Global Partner" : p.tribe}</span>
                                        </div>
                                     </div>
                                  </TableCell>
@@ -762,7 +763,7 @@ export default function MemberRegistry() {
              <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
                <SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-32 w-32 rounded-3xl border-4 border-white/10 shadow-2xl" />
                <div className="space-y-2 text-center md:text-left">
-                 <Badge className="bg-white text-primary border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">{selectedMember?.roleId || "Member"}</Badge>
+                 <Badge className="bg-white text-primary border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">{selectedMember?.role === "partner" ? "Partner" : (selectedMember?.roleId || "Member")}</Badge>
                  <DialogTitle className="text-4xl font-black uppercase italic leading-none">{selectedMember?.fullName}</DialogTitle>
                  <div className="flex flex-wrap gap-4 justify-center md:justify-start text-[10px] font-black uppercase text-white/50 tracking-widest">
                     <span className="flex items-center gap-2"><MapPin className="h-3 w-3" /> {selectedMember?.city || 'Global'}, {selectedMember?.country || 'Zambia'}</span>
@@ -793,6 +794,7 @@ export default function MemberRegistry() {
                     <div className="space-y-3">
                       {[
                         { l: "Mantle (Role)", v: selectedMember?.roleId || "Member" },
+                        { l: "Partner Mandate", v: selectedMember?.partnerCategory || "None" },
                         { l: "Salvation", v: selectedMember?.salvationDate || "N/A" },
                         { l: "Water Baptized", v: selectedMember?.waterBaptized ? "YES" : "NO" },
                         { l: "Spirit Baptized", v: selectedMember?.spiritBaptized ? "YES" : "NO" },
@@ -904,13 +906,39 @@ export default function MemberRegistry() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
                         <Label className="text-[9px] uppercase text-slate-500">Mantle (Role)</Label>
-                        <Select onValueChange={v => setSelectedMember({...selectedMember, roleId: v})} value={selectedMember?.roleId || "Member"}>
+                        <Select onValueChange={v => setSelectedMember({...selectedMember, roleId: v, role: v.toLowerCase() === 'member' ? 'member' : 'leader'})} value={selectedMember?.roleId || "Member"}>
                           <SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
                           <SelectContent className="bg-slate-900 text-white">{ROLES.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
                         </Select>
                       </div>
                       <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Tribe</Label><Select onValueChange={v => setSelectedMember({...selectedMember, tribe: v})} value={selectedMember?.tribe || "All Tribes"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{TRIBES.map(t => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}</SelectContent></Select></div>
                     </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-[9px] uppercase text-slate-500">Account Role Type</Label>
+                      <Select onValueChange={v => setSelectedMember({...selectedMember, role: v})} value={selectedMember?.role || "member"}>
+                        <SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
+                        <SelectContent className="bg-slate-900 text-white">
+                          <SelectItem value="member">Member</SelectItem>
+                          <SelectItem value="leader">Leader</SelectItem>
+                          <SelectItem value="partner">Global Partner</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {selectedMember?.role === "partner" && (
+                      <div className="space-y-1.5 animate-in slide-in-from-top-2">
+                        <Label className="text-[9px] uppercase text-slate-500">Partner Category</Label>
+                        <Select onValueChange={v => setSelectedMember({...selectedMember, partnerCategory: v})} value={selectedMember?.partnerCategory || ""}>
+                          <SelectTrigger className="bg-white/5 border-white/10"><SelectValue placeholder="Select Category" /></SelectTrigger>
+                          <SelectContent className="bg-slate-900 text-white">
+                            <SelectItem value="Growing In Faith Global Church Partner">Growing In Faith Global Church</SelectItem>
+                            <SelectItem value="Joseph & Norah Tryson Partner">Bondservants Joseph & Norah Tryson</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">City</Label><Input value={selectedMember?.city || ""} onChange={e => setSelectedMember({...selectedMember, city: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Salvation Date</Label><Input type="date" value={selectedMember?.salvationDate || ""} onChange={e => setSelectedMember({...selectedMember, salvationDate: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="flex gap-4">

@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardFooter, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Shield, ArrowRight, Loader2, Camera, Globe, CheckCircle2, Crown, Bird, Anchor, Phone, ShieldCheck, MapPin, Sparkles, Heart, Zap, BookOpen, ScrollText } from "lucide-react";
+import { Users, Shield, ArrowRight, Loader2, Camera, Globe, CheckCircle2, Crown, Bird, Anchor, Phone, ShieldCheck, MapPin, Sparkles, Heart, Zap, BookOpen, ScrollText, Handshake } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -52,7 +52,7 @@ const TRIBES = [
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
 const INTEREST_AREAS = ["Worship", "Media", "Intercession", "Outreach", "Kids", "Hospitality", "Finance", "Leadership"];
 
-type SignupStep = "AUTH" | "ROLE" | "TRIBE" | "PERSONAL" | "STATUS" | "LOCATION" | "SPIRITUAL" | "COMMITMENT" | "PHOTO" | "COMPLETE";
+type SignupStep = "AUTH" | "ROLE" | "PARTNER_TYPE" | "TRIBE" | "PERSONAL" | "STATUS" | "LOCATION" | "SPIRITUAL" | "COMMITMENT" | "PHOTO" | "COMPLETE";
 
 declare global {
   interface Window {
@@ -80,6 +80,7 @@ export default function LoginPage() {
   const [formData, setFormData] = useState({
     fullName: "",
     role: "member",
+    partnerCategory: "", // GIFGC vs. Joseph & Norah
     tribe: "All Tribes",
     gender: "male",
     dateOfBirth: "",
@@ -221,7 +222,7 @@ export default function LoginPage() {
         id: userId,
         email: userEmail,
         phoneNumber: userPhone,
-        roleId: isAdminUser ? "High Command" : (formData.role === "leader" ? "Coordinator" : "Member"),
+        roleId: isAdminUser ? "High Command" : (formData.role === "leader" ? "Coordinator" : formData.role === "partner" ? "Member" : "Member"),
         status: "Active",
         hubId: "Global Network",
         commitmentDate: serverTimestamp(),
@@ -237,7 +238,9 @@ export default function LoginPage() {
         author: formData.fullName,
         role: profileData.roleId,
         avatar: formData.photoBase64,
-        content: `I have committed my purpose to the body of Christ at Growing In Faith Global Church! Excited to serve with the ${formData.tribe} Tribe.`,
+        content: formData.role === "partner" 
+          ? `I have committed my stewardship as a ${formData.partnerCategory}! Excited to synchronize with the Global Hub Network.`
+          : `I have committed my purpose to the body of Christ at Growing In Faith Global Church! Excited to serve with the ${formData.tribe} Tribe.`,
         createdAt: serverTimestamp(),
         type: "INTRODUCTION",
         verifiedBy: [],
@@ -304,7 +307,7 @@ export default function LoginPage() {
         return (
           <div className="space-y-8 animate-fade-in text-center">
             <h2 className="text-2xl font-black uppercase italic">Primary Involvement</h2>
-            <RadioGroup defaultValue="member" className="grid grid-cols-2 gap-4" onValueChange={(v) => setFormData({ ...formData, role: v })}>
+            <RadioGroup defaultValue="member" className="grid grid-cols-1 sm:grid-cols-3 gap-4" onValueChange={(v) => setFormData({ ...formData, role: v })}>
               <Label htmlFor="leader" className="flex flex-col items-center gap-4 rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 peer-checked:border-primary transition-all cursor-pointer">
                 <Shield className="h-8 w-8 text-primary" /><RadioGroupItem value="leader" id="leader" className="sr-only" />
                 <span className="text-[10px] font-black uppercase">Leadership</span>
@@ -313,8 +316,29 @@ export default function LoginPage() {
                 <Users className="h-8 w-8 text-primary" /><RadioGroupItem value="member" id="member" className="sr-only" />
                 <span className="text-[10px] font-black uppercase">Member</span>
               </Label>
+              <Label htmlFor="partner" className="flex flex-col items-center gap-4 rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 peer-checked:border-primary transition-all cursor-pointer">
+                <Handshake className="h-8 w-8 text-primary" /><RadioGroupItem value="partner" id="partner" className="sr-only" />
+                <span className="text-[10px] font-black uppercase">Global Partner</span>
+              </Label>
             </RadioGroup>
-            <Button onClick={() => setStep("TRIBE")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Next Phase</Button>
+            <Button onClick={() => setStep(formData.role === "partner" ? "PARTNER_TYPE" : "TRIBE")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Next Phase</Button>
+          </div>
+        );
+      case "PARTNER_TYPE":
+        return (
+          <div className="space-y-8 animate-fade-in text-center">
+            <h2 className="text-2xl font-black uppercase italic">Partner Category</h2>
+            <RadioGroup defaultValue="GIFGC Partner" className="grid grid-cols-1 gap-4" onValueChange={(v) => setFormData({ ...formData, partnerCategory: v })}>
+              <Label htmlFor="cat-gifgc" className="flex items-center gap-4 rounded-2xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 cursor-pointer transition-all">
+                <Globe className="h-6 w-6 text-primary" /><RadioGroupItem value="Growing In Faith Global Church Partner" id="cat-gifgc" className="sr-only" />
+                <span className="text-[10px] font-black uppercase">Growing In Faith Global Church</span>
+              </Label>
+              <Label htmlFor="cat-bondservant" className="flex items-center gap-4 rounded-2xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 cursor-pointer transition-all">
+                <Crown className="h-6 w-6 text-primary" /><RadioGroupItem value="Joseph & Norah Tryson Partner" id="cat-bondservant" className="sr-only" />
+                <span className="text-[10px] font-black uppercase">Bondservants Joseph & Norah Tryson</span>
+              </Label>
+            </RadioGroup>
+            <Button onClick={() => setStep("TRIBE")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Authorize Category</Button>
           </div>
         );
       case "TRIBE":

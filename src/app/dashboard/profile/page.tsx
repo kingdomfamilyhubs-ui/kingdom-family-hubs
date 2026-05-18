@@ -30,7 +30,8 @@ import {
   BookOpen,
   FileText,
   ArrowRight,
-  Mail
+  Mail,
+  Handshake
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
@@ -215,7 +216,12 @@ export default function ProfilePage() {
                </div>
                <div className="space-y-2">
                  <h3 className="text-2xl font-black uppercase italic leading-none">{displayName}</h3>
-                 <p className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">{tribeData.label} Tribe</p>
+                 <p className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">{profile?.role === "partner" ? "Global Partner" : `${tribeData.label} Tribe`}</p>
+                 {profile?.partnerCategory && (
+                   <Badge className="bg-primary text-accent border-accent/20 font-black text-[8px] uppercase tracking-widest px-4 py-1 mt-2">
+                     {profile.partnerCategory}
+                   </Badge>
+                 )}
                </div>
                <div className="pt-6 border-t border-white/5 w-full flex flex-col items-center gap-6">
                  <div className="p-4 bg-white rounded-3xl"><QrCode className="h-16 w-16 text-black" strokeWidth={1.5} /></div>
