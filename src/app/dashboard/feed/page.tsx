@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -49,11 +50,11 @@ import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
 import { storeMedia, getMediaUrl, useResolvedMedia } from "@/lib/media-vault";
 import { SmartAvatar } from "@/components/smart-avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
@@ -202,11 +203,11 @@ function PostMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VIDEO'
     if (!url) return;
     const link = document.createElement('a');
     link.href = url;
-    link.download = `GIFGC_Media_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`;
+    link.setAttribute('download', `GIFGC_Media_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    toast({ title: "Capture Successful", description: "Signal archived to local device." });
+    toast({ title: "Intelligence Captured", description: "Signal archived to local device." });
   };
 
   if (!url) return <div className="aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -218,12 +219,12 @@ function PostMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VIDEO'
       ) : (
         <img src={url} className="w-full h-full object-cover" alt="Post media" />
       )}
-      <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="absolute top-4 right-4 flex gap-2">
         <Button 
           size="icon" 
           variant="secondary" 
           onClick={handleDownload}
-          className="h-10 w-10 rounded-xl bg-black/60 backdrop-blur-md text-white border-white/10 hover:bg-black/80"
+          className="h-10 w-10 rounded-xl bg-black/60 backdrop-blur-md text-white border-white/10 hover:bg-black/80 shadow-lg"
         >
           <Download className="h-5 w-5" />
         </Button>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -52,7 +53,7 @@ function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VID
     if (!url) return;
     const link = document.createElement('a');
     link.href = url;
-    link.download = `GIFGC_Community_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`;
+    link.setAttribute('download', `GIFGC_Community_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -68,12 +69,12 @@ function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VID
       ) : (
         <img src={url} className="w-full max-h-60 object-cover" alt="Chat media" />
       )}
-      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="absolute top-2 right-2 flex gap-2">
         <Button 
           size="icon" 
           variant="secondary" 
           onClick={handleDownload}
-          className="h-8 w-8 rounded-lg bg-black/60 backdrop-blur-md text-white border-white/10 hover:bg-black/80"
+          className="h-8 w-8 rounded-lg bg-black/60 backdrop-blur-md text-white border-white/10 hover:bg-black/80 shadow-lg"
         >
           <Download className="h-4 w-4" />
         </Button>
@@ -390,7 +391,7 @@ export default function CommunityChatroom() {
                             </DropdownMenuItem>
                           )}
                           <DropdownMenuItem onClick={() => handleDeleteMessage(msg.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
-                            <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
+                              <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
