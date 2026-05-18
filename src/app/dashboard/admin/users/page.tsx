@@ -62,7 +62,7 @@ import {
   Camera
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc, useAuth } from "@/firebase";
-import { sendPasswordResetEmail, updateEmail } from "firebase/auth";
+import { sendPasswordResetEmail } from "firebase/auth";
 import { collection, doc, query, setDoc, serverTimestamp, orderBy, increment, where } from "firebase/firestore";
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
@@ -160,6 +160,7 @@ export default function MemberRegistry() {
   const [isLoggingPayment, setIsLoggingPayment] = useState(false);
   const [isAddingFollowup, setIsAddingFollowup] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
   const [attendanceDate, setAttendanceDate] = useState<string>(new Date().toISOString().split('T')[0]);
@@ -247,7 +248,7 @@ export default function MemberRegistry() {
 
     toast({ 
       title: "Citizen Registered", 
-      description: tempPassword ? "Credential placeholder established. User must verify upon login." : "Profile created in the grid."
+      description: tempPassword ? "Credential placeholder established." : "Profile created in the grid."
     });
     setSelectedMember(null);
     setTempPassword("");
@@ -866,7 +867,7 @@ export default function MemberRegistry() {
                 <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
                   <Avatar className="h-32 w-32 rounded-[2rem] border-4 border-white/10 ring-4 ring-primary/20 shadow-2xl">
                     <AvatarImage src={selectedMember?.photoURL} className="object-cover" />
-                    <AvatarFallback className="bg-white/5 text-slate-500"><Camera className="h-8 w-8" /></AvatarFallback>
+                    <AvatarFallback className="bg-white/5 text-slate-500"><Camera className="h-12 w-12" /></AvatarFallback>
                   </Avatar>
                   <div className="absolute inset-0 bg-black/60 rounded-[2rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                     <Camera className="h-6 w-6 text-white" />
