@@ -1,11 +1,12 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // PRIMARY GRID PROTOCOL: Open access for prototype development
     match /{allPaths=**} {
       allow read, write: if true;
     }
 
+    // INSTITUTIONAL COLLECTIONS
     match /profiles/{userId} { allow read, write: if true; }
     match /followup_logs/{id} { allow read, write: if true; }
     match /visitor_applications/{id} { allow read, write: if true; }

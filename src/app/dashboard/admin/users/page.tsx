@@ -66,7 +66,7 @@ import { collection, doc, query, setDoc, serverTimestamp, orderBy, increment, wh
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
-import { storeMedia } from "@/lib/media-vault";
+import { storeMedia, getMediaUrl } from "@/lib/media-vault";
 import {
   Table,
   TableBody,
@@ -208,13 +208,13 @@ export default function MemberRegistry() {
     const reader = new FileReader();
     reader.onloadend = async () => {
       const base64 = reader.result as string;
+      const signalId = `identity_${selectedMember.id || Date.now()}_${Date.now()}`;
       
-      // MIRROR SYNC: Save to local device storage and prepare for grid sync
-      if (selectedMember.id) {
-        await storeMedia(`profile_${selectedMember.id}`, base64);
-      }
+      // TACTICAL DEVICE STORAGE: Archive image in local vault
+      await storeMedia(signalId, base64);
 
-      setSelectedMember({ ...selectedMember, photoURL: base64 });
+      // Update selected member with Signal ID coordinate
+      setSelectedMember({ ...selectedMember, photoURL: signalId });
       setIsUploading(false);
       toast({ title: "Identity Signal Captured", description: "Archived in local vault." });
     };
@@ -228,10 +228,11 @@ export default function MemberRegistry() {
     setIsEditingDossier(false);
     setIsAddingNew(false);
 
-    updateDocumentNonBlocking(doc(firestore, "profiles", selectedMember.id), {
+    // MANTLE SYNC: Use setDoc with merge to ensure doc exists and is updated fluidly
+    setDocumentNonBlocking(doc(firestore, "profiles", selectedMember.id), {
       ...selectedMember,
       updatedAt: serverTimestamp()
-    });
+    }, { merge: true });
     
     toast({ title: "Dossier Synchronized" });
   };
@@ -574,7 +575,7 @@ export default function MemberRegistry() {
                               <TableRow key={p.id} className="border-slate-50">
                                  <TableCell className="pl-12 py-4">
                                     <div className="flex items-center gap-4">
-                                       <Avatar className="h-10 w-10"><AvatarImage src={p.photoURL} className="object-cover" /><AvatarFallback>{p.fullName?.[0] || '?'}</AvatarFallback></Avatar>
+                                       <Avatar className="h-10 w-10"><AvatarFallback>{p.fullName?.[0] || '?'}</AvatarFallback></Avatar>
                                        <div className="flex flex-col">
                                           <span className="font-bold text-xs uppercase">{p.fullName}</span>
                                           <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.tribe}</span>
@@ -627,7 +628,6 @@ export default function MemberRegistry() {
                       <Card key={p.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 space-y-6 hover:shadow-xl transition-all border border-slate-50 border-l-4 border-red-500">
                          <div className="flex items-center gap-4">
                             <Avatar className="h-12 w-12 rounded-2xl ring-2 ring-slate-100">
-                               <AvatarImage src={p.photoURL} className="object-cover" />
                                <AvatarFallback className="bg-slate-900 text-white font-black text-xs">{p.fullName?.[0]}</AvatarFallback>
                             </Avatar>
                             <div className="flex flex-col">

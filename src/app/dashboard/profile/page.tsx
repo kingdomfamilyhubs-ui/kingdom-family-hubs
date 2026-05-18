@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
@@ -37,7 +36,7 @@ import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { signOut, updateProfile, updatePassword, updateEmail, sendPasswordResetEmail } from "firebase/auth";
 import { doc, query, collection, where, orderBy } from "firebase/firestore";
-import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -60,6 +59,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { storeMedia, getMediaUrl } from "@/lib/media-vault";
 
 const TRIBES = [
   { id: "Eagles", label: "Eagles", icon: Bird },
@@ -87,6 +87,7 @@ export default function ProfilePage() {
   const [editForm, setEditForm] = useState<any>({});
   const [newPassword, setNewPassword] = useState("");
   const [newEmail, setNewEmail] = useState("");
+  const [localPhotoUrl, setLocalPhotoUrl] = useState<string>("");
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
@@ -98,7 +99,15 @@ export default function ProfilePage() {
   const { data: completedCourses } = useCollection(progressQuery);
 
   useEffect(() => {
-    if (profile) setEditForm({ ...profile });
+    if (profile) {
+      setEditForm({ ...profile });
+      // If photoURL is a Signal ID, resolve it from the local vault
+      if (profile.photoURL && !profile.photoURL.startsWith('data:')) {
+        getMediaUrl(profile.photoURL).then(url => {
+          if (url) setLocalPhotoUrl(url);
+        });
+      }
+    }
     if (user?.email) setNewEmail(user.email);
   }, [profile, user]);
 
@@ -113,10 +122,11 @@ export default function ProfilePage() {
     
     setIsEditing(false);
 
-    updateDocumentNonBlocking(profileRef, { 
+    // MANTLE SYNC: Use setDoc with merge to ensure doc exists and is updated fluidly
+    setDocumentNonBlocking(profileRef, { 
       ...editForm, 
       updatedAt: new Date().toISOString() 
-    });
+    }, { merge: true });
     
     toast({ title: "Profile Synchronized" });
   };
@@ -144,7 +154,7 @@ export default function ProfilePage() {
     try {
       await updateEmail(auth.currentUser, newEmail);
       if (profileRef) {
-        updateDocumentNonBlocking(profileRef, { email: newEmail });
+        setDocumentNonBlocking(profileRef, { email: newEmail }, { merge: true });
       }
       toast({ title: "Communication Signal Updated", description: `Your email is now ${newEmail}.` });
       setIsUpdatingEmail(false);
@@ -159,12 +169,24 @@ export default function ProfilePage() {
     const file = event.target.files?.[0];
     if (!file || !user || !profileRef) return;
     setIsUploading(true);
+    
     const reader = new FileReader();
-    reader.onloadend = () => {
+    reader.onloadend = async () => {
       const base64 = reader.result as string;
-      updateDocumentNonBlocking(profileRef, { photoURL: base64, updatedAt: new Date().toISOString() });
+      const signalId = `identity_${user.uid}_${Date.now()}`;
+      
+      // TACTICAL DEVICE STORAGE: Archive identity in local vault
+      await storeMedia(signalId, base64);
+      
+      // Update Firestore with the Signal ID (Coordinate)
+      setDocumentNonBlocking(profileRef, { 
+        photoURL: signalId, 
+        updatedAt: new Date().toISOString() 
+      }, { merge: true });
+      
+      setLocalPhotoUrl(base64);
       setIsUploading(false);
-      toast({ title: "Signal Photo Updated" });
+      toast({ title: "Signal Photo Captured", description: "Identity archived in phone vault." });
     };
     reader.readAsDataURL(file);
   };
@@ -172,7 +194,7 @@ export default function ProfilePage() {
   if (profileLoading) return <div className="p-20 text-center uppercase font-black opacity-30"><Loader2 className="animate-spin mx-auto h-12 w-12" /></div>;
 
   const displayName = profile?.fullName || user?.displayName || "Member";
-  const profilePhoto = profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/400/400`;
+  const profilePhoto = localPhotoUrl || profile?.photoURL || user?.photoURL || `https://picsum.photos/seed/${user?.uid}/400/400`;
   const tribeData = TRIBES.find(t => t.id === (profile?.tribe || "All Tribes")) || TRIBES[3];
 
   return (
@@ -255,7 +277,7 @@ export default function ProfilePage() {
                     <form onSubmit={handleUpdateEmail} className="space-y-6 pt-6">
                       <div className="space-y-2">
                         <Label className="text-[9px] font-black uppercase text-slate-500">New Email Address</Label>
-                        <Input type="email" required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newEmail} onChange={e => setNewEmail(e.target.value)} />
+                        <Input type="email" required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newEmail} onChange={e => setNewEmail(user?.email || "")} />
                       </div>
                       <Button type="submit" disabled={submittingAuth} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                         {submittingAuth ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />} Sync Signal
@@ -362,4 +384,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
