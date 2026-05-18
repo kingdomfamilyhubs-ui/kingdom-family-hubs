@@ -3,6 +3,9 @@
  * @fileOverview Institutional Local Media Vault & Cloud Sync
  * Manages the persistent storage of binary assets (photos, videos, voice notes)
  * on the citizen's device while synchronizing with the global cloud grid.
+ * 
+ * OPTIMIZED: Uses background processing for heavy Base64 and Firestore tasks
+ * to prevent UI freezing.
  */
 
 import { useState, useEffect } from 'react';
@@ -50,17 +53,14 @@ async function blobToBase64(blob: Blob): Promise<string> {
 }
 
 /**
- * Stores a binary payload locally and synchronizes with the cloud grid.
+ * Stores a binary payload locally and synchronizes with the cloud grid in the background.
  * @param id The unique signal coordinate for the asset.
  * @param data The binary data (Blob or Base64 string).
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
   const db = await initMediaVault();
-  const { firestore } = initializeFirebase();
 
-  let base64Data = typeof data === 'string' ? data : await blobToBase64(data);
-
-  // 1. Archive in Local Vault
+  // 1. Archive in Local Vault (FAST - Primary objective)
   await new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readwrite");
     const store = tx.objectStore(STORE_NAME);
@@ -69,17 +69,24 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     tx.onerror = () => reject(tx.error);
   });
 
-  // 2. Broadcast to Cloud Grid (Synchronized Visibility)
-  try {
-    const mediaRef = doc(firestore, "media_signals", id);
-    await setDoc(mediaRef, {
-      id,
-      data: base64Data,
-      createdAt: serverTimestamp()
-    });
-  } catch (e) {
-    console.warn("[MEDIA_SYNC] Cloud broadcast failed, asset remains local-only.", e);
-  }
+  // 2. Background Cloud Sync (SLOW - Dispatched to background thread)
+  // We do NOT await this to prevent UI freezing.
+  setTimeout(async () => {
+    try {
+      const { firestore } = initializeFirebase();
+      let base64Data = typeof data === 'string' ? data : await blobToBase64(data);
+      
+      const mediaRef = doc(firestore, "media_signals", id);
+      await setDoc(mediaRef, {
+        id,
+        data: base64Data,
+        createdAt: serverTimestamp()
+      });
+      console.log(`[MEDIA_SYNC] Signal ${id} broadcasted to cloud grid.`);
+    } catch (e) {
+      console.warn(`[MEDIA_SYNC] Background broadcast for ${id} failed.`, e);
+    }
+  }, 0);
 
   return id;
 }

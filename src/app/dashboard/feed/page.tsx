@@ -287,45 +287,53 @@ export default function CommunityFeed() {
     setIsSubmitting(true);
     let mediaId = "";
 
-    // TACTICAL DEVICE STORAGE: If media is attached, archive in vault first
-    if (attachedMedia) {
-      mediaId = `post_${Date.now()}`;
-      await storeMedia(mediaId, attachedMedia.blob);
+    try {
+      // TACTICAL DEVICE STORAGE: Archive media in the background
+      if (attachedMedia) {
+        mediaId = `post_${Date.now()}`;
+        // Note: storeMedia is now non-blocking for cloud sync, but local write is fast.
+        await storeMedia(mediaId, attachedMedia.blob);
+      }
+
+      const postData = {
+        userId: user.uid,
+        author: profile?.fullName || user?.displayName || "Member",
+        role: (profile?.roleId === "High Command" || profile?.roleId === "Admin") ? "Admin" : (profile?.roleId || "Member"),
+        avatar: profile?.photoURL || user?.photoURL || "",
+        title: newPostTitle,
+        content: newPostContent,
+        createdAt: serverTimestamp(),
+        likes: [],
+        verifiedBy: [],
+        briefs: [],
+        type: postType,
+        category: postCategory,
+        isPriority: isUserAdmin ? isPriority : false,
+        mediaId,
+        mediaType: attachedMedia?.type || null
+      };
+
+      // Dispatch non-blocking to keep UI responsive
+      addDocumentNonBlocking(collection(firestore, "posts"), postData);
+      
+      sendNotification(firestore, user.uid, {
+        title: "Update Shared",
+        message: "Your update has been shared with the community.",
+        type: "SUCCESS"
+      });
+
+      // Clear input signals immediately
+      setNewPostContent("");
+      setNewPostTitle("");
+      setPostType("NORMAL");
+      setIsPriority(false);
+      setAttachedMedia(null);
+      toast({ title: "Update Dispatched", description: "Archived in device vault." });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Transmission Error" });
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const postData = {
-      userId: user.uid,
-      author: profile?.fullName || user?.displayName || "Member",
-      role: (profile?.roleId === "High Command" || profile?.roleId === "Admin") ? "Admin" : (profile?.roleId || "Member"),
-      avatar: profile?.photoURL || user?.photoURL || "",
-      title: newPostTitle,
-      content: newPostContent,
-      createdAt: serverTimestamp(),
-      likes: [],
-      verifiedBy: [],
-      briefs: [],
-      type: postType,
-      category: postCategory,
-      isPriority: isUserAdmin ? isPriority : false,
-      mediaId,
-      mediaType: attachedMedia?.type || null
-    };
-
-    addDocumentNonBlocking(collection(firestore, "posts"), postData);
-    
-    sendNotification(firestore, user.uid, {
-      title: "Update Shared",
-      message: "Your update has been shared with the community.",
-      type: "SUCCESS"
-    });
-
-    setNewPostContent("");
-    setNewPostTitle("");
-    setPostType("NORMAL");
-    setIsPriority(false);
-    setAttachedMedia(null);
-    setIsSubmitting(false);
-    toast({ title: "Update Shared", description: "Media archived in device vault." });
   };
 
   const handleLikePost = async (post: any) => {
@@ -350,28 +358,27 @@ export default function CommunityFeed() {
     }
   };
 
-  const handleUpdatePost = async () => {
+  const handleUpdatePost = () => {
     if (!editingPost || !editContent.trim()) return;
-    setIsSubmitting(true);
-    try {
-      await updateDoc(doc(firestore, "posts", editingPost.id), {
-        content: editContent,
-        updatedAt: serverTimestamp()
-      });
-      toast({ title: "Update Saved" });
-      setEditingPost(null);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Update Failed" });
-    } finally {
-      setIsSubmitting(false);
-    }
+    
+    // Non-blocking update to prevent UI freeze
+    updateDocumentNonBlocking(doc(firestore, "posts", editingPost.id), {
+      content: editContent,
+      updatedAt: serverTimestamp()
+    });
+
+    setEditingPost(null);
+    toast({ title: "Signal Corrected" });
   };
 
   const handleDeletePost = () => {
     if (!postToDelete) return;
+    
+    // Non-blocking deletion
     deleteDocumentNonBlocking(doc(firestore, "posts", postToDelete));
+    
     setPostToDelete(null);
-    toast({ title: "Update Removed" });
+    toast({ title: "Signal Terminated" });
   };
 
   const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
@@ -635,7 +642,7 @@ export default function CommunityFeed() {
         })}
       </div>
 
-      <Dialog open={!!editingPost} onOpenChange={() => setEditingPost(null)}>
+      <Dialog open={!!editingPost} onOpenChange={(v) => !v && setEditingPost(null)}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-12 max-w-2xl shadow-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-black uppercase italic">Edit Post</DialogTitle>
@@ -647,8 +654,8 @@ export default function CommunityFeed() {
               value={editContent} 
               onChange={e => setEditContent(e.target.value)} 
             />
-            <Button onClick={handleUpdatePost} disabled={isSubmitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl text-xs transition-all hover:scale-105">
-              {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Save Changes"}
+            <Button onClick={handleUpdatePost} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl text-xs transition-all hover:scale-105">
+              Authorize Correction
             </Button>
           </div>
         </DialogContent>
@@ -682,7 +689,7 @@ export default function CommunityFeed() {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={!!postToDelete} onOpenChange={() => setPostToDelete(null)}>
+      <AlertDialog open={!!postToDelete} onOpenChange={(v) => !v && setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-white/10 p-12 shadow-2xl max-w-md">
           <AlertDialogHeader>
             <div className="h-20 w-20 rounded-[2rem] bg-red-600/10 flex items-center justify-center mx-auto mb-8 border border-red-600/20">
