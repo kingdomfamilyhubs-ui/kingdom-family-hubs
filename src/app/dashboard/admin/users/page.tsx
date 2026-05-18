@@ -304,7 +304,6 @@ export default function MemberRegistry() {
   const handleDeleteRecord = async () => {
     if (!recordToDelete) return;
     try {
-      const col = recordToDelete.type === "EXPENSE" ? "expenditures" : "transactions";
       await deleteDoc(doc(firestore, "profiles", recordToDelete.id));
       toast({ title: "Signal Terminated", description: "Citizen dossier removed from grid." });
       setRecordToDelete(null);
