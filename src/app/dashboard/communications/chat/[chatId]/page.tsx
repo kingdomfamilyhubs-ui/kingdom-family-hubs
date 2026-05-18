@@ -25,7 +25,8 @@ import {
   Play,
   X,
   Edit3,
-  Trash2
+  Trash2,
+  Download
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { 
@@ -58,16 +59,38 @@ import { cn } from "@/lib/utils";
 
 function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VIDEO' }) {
   const url = useResolvedMedia(mediaId);
+  const { toast } = useToast();
+
+  const handleDownload = () => {
+    if (!url) return;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `GIFGC_Dispatch_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({ title: "Signal Captured", description: "Media archived to local device." });
+  };
 
   if (!url) return <div className="aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
 
   return (
-    <div className="rounded-xl overflow-hidden mt-2 border border-white/5 shadow-md max-w-sm">
+    <div className="rounded-xl overflow-hidden mt-2 border border-white/5 shadow-md max-w-sm relative group">
       {type === 'VIDEO' ? (
         <video src={url} controls className="w-full max-h-60 object-cover" />
       ) : (
         <img src={url} className="w-full max-h-60 object-cover" alt="Chat media" />
       )}
+      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <Button 
+          size="icon" 
+          variant="secondary" 
+          onClick={handleDownload}
+          className="h-8 w-8 rounded-lg bg-black/60 backdrop-blur-md text-white border-white/10 hover:bg-black/80"
+        >
+          <Download className="h-4 w-4" />
+        </Button>
+      </div>
     </div>
   );
 }
@@ -216,7 +239,7 @@ export default function DirectMessageRoom() {
       const msgData = {
         senderId: user.uid,
         text: type === 'VIDEO' ? "Video Signal" : "Image Signal",
-        type: type,
+        type: type === 'VIDEO' ? 'VIDEO' : 'IMAGE',
         mediaId: signalId,
         createdAt: serverTimestamp()
       };
@@ -414,7 +437,7 @@ export default function DirectMessageRoom() {
                       </div>
                     ) : msg.type === "IMAGE" || msg.type === "VIDEO" ? (
                       <div className="space-y-2">
-                        <MessageMedia mediaId={msg.mediaId} type={msg.type} />
+                        <MessageMedia mediaId={msg.mediaId} type={msg.type === 'VIDEO' ? 'VIDEO' : 'IMAGE'} />
                         {msg.text && msg.text !== "Image Signal" && msg.text !== "Video Signal" && (
                           <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>
                         )}

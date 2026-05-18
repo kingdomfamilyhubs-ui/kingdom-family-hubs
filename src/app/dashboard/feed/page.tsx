@@ -28,7 +28,8 @@ import {
   Tag,
   Camera,
   Video,
-  Play
+  Play,
+  Download
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -195,6 +196,18 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
 
 function PostMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VIDEO' }) {
   const url = useResolvedMedia(mediaId);
+  const { toast } = useToast();
+
+  const handleDownload = () => {
+    if (!url) return;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `GIFGC_Media_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({ title: "Capture Successful", description: "Signal archived to local device." });
+  };
 
   if (!url) return <div className="aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
@@ -205,6 +218,16 @@ function PostMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VIDEO'
       ) : (
         <img src={url} className="w-full h-full object-cover" alt="Post media" />
       )}
+      <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+        <Button 
+          size="icon" 
+          variant="secondary" 
+          onClick={handleDownload}
+          className="h-10 w-10 rounded-xl bg-black/60 backdrop-blur-md text-white border-white/10 hover:bg-black/80"
+        >
+          <Download className="h-5 w-5" />
+        </Button>
+      </div>
     </div>
   );
 }
