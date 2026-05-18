@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -54,7 +53,8 @@ import {
   CheckCircle,
   XCircle,
   Smartphone,
-  CreditCard
+  CreditCard,
+  Send
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, orderBy, increment, getDocs, where } from "firebase/firestore";
@@ -99,6 +99,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 
@@ -136,7 +137,6 @@ export default function MemberRegistry() {
   const { toast } = useToast();
   const router = useRouter();
   
-  // FIXED: Standard state initialization
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("registry");
   const [selectedMember, setSelectedMember] = useState<any>(null);
@@ -149,10 +149,8 @@ export default function MemberRegistry() {
   const [submitting, setSubmitting] = useState(false);
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
   
-  // Attendance State
   const [attendanceDate, setAttendanceDate] = useState<string>(new Date().toISOString().split('T')[0]);
 
-  // Form States
   const [paymentForm, setPaymentForm] = useState({ amount: "", type: "MEMBERSHIP", note: "" });
   const [followupForm, setFollowupForm] = useState({ type: "PHONE_CALL", summary: "", status: "CONTACTED" });
 
@@ -259,7 +257,7 @@ export default function MemberRegistry() {
         userId: selectedMember.id,
         userName: selectedMember.fullName,
         adminId: currentUser?.uid,
-        adminName: profile?.fullName || "High Command",
+        adminName: currentUser?.displayName || "High Command",
         type: followupForm.type,
         summary: followupForm.summary,
         status: followupForm.status,
@@ -435,7 +433,7 @@ export default function MemberRegistry() {
                           <div className="flex items-center gap-6">
                             <Avatar className="h-12 w-12 rounded-2xl ring-2 ring-slate-100 group-hover:ring-primary/20 transition-all">
                               <AvatarImage src={p.photoURL} />
-                              <AvatarFallback className="bg-slate-900 text-white font-black text-xs">{p.fullName?.[0]}</AvatarFallback>
+                              <AvatarFallback className="bg-slate-900 text-white font-black text-xs">{p.fullName?.[0] || '?'}</AvatarFallback>
                             </Avatar>
                             <div className="flex flex-col">
                               <span 
@@ -527,7 +525,7 @@ export default function MemberRegistry() {
                               <TableRow key={p.id} className="border-slate-50">
                                  <TableCell className="pl-12 py-4">
                                     <div className="flex items-center gap-4">
-                                       <Avatar className="h-10 w-10"><AvatarImage src={p.photoURL} /><AvatarFallback>{p.fullName?.[0]}</AvatarFallback></Avatar>
+                                       <Avatar className="h-10 w-10"><AvatarImage src={p.photoURL} /><AvatarFallback>{p.fullName?.[0] || '?'}</AvatarFallback></Avatar>
                                        <div className="flex flex-col">
                                           <span className="font-bold text-xs uppercase">{p.fullName}</span>
                                           <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.tribe}</span>
@@ -563,7 +561,7 @@ export default function MemberRegistry() {
                 ) : followups.map((log) => (
                   <Card key={log.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 space-y-4 hover:shadow-xl transition-all border border-slate-50">
                     <div className="flex justify-between items-start">
-                       <Badge className="bg-primary/5 text-primary border-none text-[8px] font-black uppercase px-2 py-0.5">{log.type.replace('_', ' ')}</Badge>
+                       <Badge className="bg-primary/5 text-primary border-none text-[8px] font-black uppercase px-2 py-0.5">{log.type?.replace('_', ' ')}</Badge>
                        <span className="text-[8px] font-black text-slate-400 uppercase">{formatDate(log.createdAt)}</span>
                     </div>
                     <div className="space-y-1">
@@ -595,18 +593,18 @@ export default function MemberRegistry() {
           <form onSubmit={handleLogPayment} className="space-y-6 pt-6">
             <div className="space-y-2">
                <Label className="text-[10px] font-black text-slate-500 uppercase">Amount (ZMW)</Label>
-               <Input type="number" step="0.01" required className="bg-white/5 border-white/10 h-14 text-white text-2xl font-black" value={paymentForm.amount} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} />
+               <Input type="number" step="0.01" required className="bg-white/5 border-white/10 h-14 text-white text-2xl font-black" value={paymentForm.amount || ""} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} />
             </div>
             <div className="space-y-2">
                <Label className="text-[10px] font-black text-slate-500 uppercase">Giving Type</Label>
-               <Select onValueChange={v => setPaymentForm({...paymentForm, type: v})} value={paymentForm.type}>
+               <Select onValueChange={v => setPaymentForm({...paymentForm, type: v})} value={paymentForm.type || "MEMBERSHIP"}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-12 text-white text-xs uppercase font-bold"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] border-white/10 text-white">{INCOME_TYPES.map(t => <SelectItem key={t.value} value={t.value} className="text-[9px] font-black uppercase">{t.label}</SelectItem>)}</SelectContent>
                </Select>
             </div>
             <div className="space-y-2">
                <Label className="text-[10px] font-black text-slate-500 uppercase">Note (Optional)</Label>
-               <Input className="bg-white/5 border-white/10 h-12 text-white text-sm" value={paymentForm.note} onChange={e => setPaymentForm({...paymentForm, note: e.target.value})} />
+               <Input className="bg-white/5 border-white/10 h-12 text-white text-sm" value={paymentForm.note || ""} onChange={e => setPaymentForm({...paymentForm, note: e.target.value})} />
             </div>
             <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                {submitting ? <Loader2 className="animate-spin h-5 w-5 mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-primary" />}
@@ -628,7 +626,7 @@ export default function MemberRegistry() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                  <Label className="text-[10px] font-black text-slate-500 uppercase">Contact Type</Label>
-                 <Select onValueChange={v => setFollowupForm({...followupForm, type: v})} value={followupForm.type}>
+                 <Select onValueChange={v => setFollowupForm({...followupForm, type: v})} value={followupForm.type || "PHONE_CALL"}>
                     <SelectTrigger className="bg-white/5 border-white/10 h-12 text-white text-[9px] uppercase font-bold"><SelectValue /></SelectTrigger>
                     <SelectContent>
                        <SelectItem value="PHONE_CALL">PHONE CALL</SelectItem>
@@ -640,7 +638,7 @@ export default function MemberRegistry() {
               </div>
               <div className="space-y-2">
                  <Label className="text-[10px] font-black text-slate-500 uppercase">Outcome Status</Label>
-                 <Select onValueChange={v => setFollowupForm({...followupForm, status: v})} value={followupForm.status}>
+                 <Select onValueChange={v => setFollowupForm({...followupForm, status: v})} value={followupForm.status || "CONTACTED"}>
                     <SelectTrigger className="bg-white/5 border-white/10 h-12 text-white text-[9px] uppercase font-bold"><SelectValue /></SelectTrigger>
                     <SelectContent>
                        <SelectItem value="CONTACTED">CONTACTED</SelectItem>
@@ -652,7 +650,7 @@ export default function MemberRegistry() {
             </div>
             <div className="space-y-2">
                <Label className="text-[10px] font-black text-slate-500 uppercase">Intelligence Summary</Label>
-               <Textarea required placeholder="Describe the outcome of the outreach..." className="bg-white/5 border-white/10 rounded-2xl text-sm p-4 min-h-[120px]" value={followupForm.summary} onChange={e => setFollowupForm({...followupForm, summary: e.target.value})} />
+               <Textarea required placeholder="Describe the outcome of the outreach..." className="bg-white/5 border-white/10 rounded-2xl text-sm p-4 min-h-[120px] text-white" value={followupForm.summary || ""} onChange={e => setFollowupForm({...followupForm, summary: e.target.value})} />
             </div>
             <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                {submitting ? <Loader2 className="animate-spin h-5 w-5 mr-2" /> : <Send className="h-5 w-5 mr-2 text-primary" />}
@@ -668,7 +666,7 @@ export default function MemberRegistry() {
            <div className="p-8 md:p-12 bg-primary shrink-0 relative overflow-hidden">
              <div className="absolute top-0 right-0 p-10 opacity-10"><Shield className="h-48 w-48" /></div>
              <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
-               <Avatar className="h-32 w-32 rounded-3xl border-4 border-white/10 shadow-2xl"><AvatarImage src={selectedMember?.photoURL} /><AvatarFallback>{selectedMember?.fullName?.[0]}</AvatarFallback></Avatar>
+               <Avatar className="h-32 w-32 rounded-3xl border-4 border-white/10 shadow-2xl"><AvatarImage src={selectedMember?.photoURL} /><AvatarFallback className="bg-slate-900 text-white font-black text-3xl">{selectedMember?.fullName?.[0] || '?'}</AvatarFallback></Avatar>
                <div className="space-y-2 text-center md:text-left">
                  <Badge className="bg-white text-primary border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">{selectedMember?.roleId || "Member"}</Badge>
                  <DialogTitle className="text-4xl font-black uppercase italic leading-none">{selectedMember?.fullName}</DialogTitle>
@@ -776,14 +774,14 @@ export default function MemberRegistry() {
                 <div className="space-y-8">
                   <h4 className="text-[10px] font-black uppercase text-primary tracking-widest border-b border-white/5 pb-2">Personal Coordinates</h4>
                   <div className="space-y-4">
-                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Full Name</Label><Input value={selectedMember?.fullName || ""} onChange={e => setSelectedMember({...selectedMember, fullName: e.target.value})} className="bg-white/5 border-white/10 text-white" required /></div>
+                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Full Name</Label><Input value={selectedMember?.fullName || ""} onChange={e => setSelectedMember({...selectedMember, fullName: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" required /></div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Gender</Label><Select onValueChange={v => setSelectedMember({...selectedMember, gender: v})} value={selectedMember?.gender || "male"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
-                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Birth Date</Label><Input type="date" value={selectedMember?.dateOfBirth || ""} onChange={e => setSelectedMember({...selectedMember, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
+                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Birth Date</Label><Input type="date" value={selectedMember?.dateOfBirth || ""} onChange={e => setSelectedMember({...selectedMember, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     </div>
-                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Phone (WhatsApp)</Label><Input value={selectedMember?.phoneNumber || ""} onChange={e => setSelectedMember({...selectedMember, phoneNumber: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
+                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Phone (WhatsApp)</Label><Input value={selectedMember?.phoneNumber || ""} onChange={e => setSelectedMember({...selectedMember, phoneNumber: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Marital Status</Label><Select onValueChange={v => setSelectedMember({...selectedMember, maritalStatus: v})} value={selectedMember?.maritalStatus || "SINGLE"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent></Select></div>
-                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Partner / Fiancee Name</Label><Input value={selectedMember?.partnerName || ""} onChange={e => setSelectedMember({...selectedMember, partnerName: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
+                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Partner / Fiancee Name</Label><Input value={selectedMember?.partnerName || ""} onChange={e => setSelectedMember({...selectedMember, partnerName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Occupation</Label><Input value={selectedMember?.occupation || ""} onChange={e => setSelectedMember({...selectedMember, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                   </div>
                 </div>
@@ -851,4 +849,3 @@ export default function MemberRegistry() {
     </div>
   );
 }
-
