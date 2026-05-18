@@ -59,6 +59,7 @@ import {
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, deleteDoc, updateDoc, query, setDoc, serverTimestamp, addDoc, orderBy, increment, getDocs, where } from "firebase/firestore";
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import {
@@ -140,7 +141,7 @@ export default function MemberRegistry() {
   
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("registry");
-  const [activeFollowupMode, setActiveFollowupMode] = useState("attention"); // "attention" or "logs"
+  const [activeFollowupMode, setActiveFollowupMode] = useState("attention");
   const [selectedMember, setSelectedMember] = useState<any>(null);
   const [isViewingDossier, setIsViewingDossier] = useState(false);
   const [isEditingDossier, setIsEditingDossier] = useState(false);
@@ -148,9 +149,7 @@ export default function MemberRegistry() {
   const [isLoggingPayment, setIsLoggingPayment] = useState(false);
   const [isAddingFollowup, setIsAddingFollowup] = useState(false);
   
-  const [submitting, setSubmitting] = useState(false);
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
-  
   const [attendanceDate, setAttendanceDate] = useState<string>(new Date().toISOString().split('T')[0]);
 
   const [paymentForm, setPaymentForm] = useState({ amount: "", type: "MEMBERSHIP", note: "" });
@@ -185,102 +184,91 @@ export default function MemberRegistry() {
     return !isPresent;
   });
 
-  const handleUpdateMember = async (e: React.FormEvent) => {
+  const handleUpdateMember = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedMember) return;
-    setSubmitting(true);
-    try {
-      await updateDoc(doc(firestore, "profiles", selectedMember.id), {
-        ...selectedMember,
-        updatedAt: serverTimestamp()
-      });
-      toast({ title: "Dossier Synchronized" });
-      setIsEditingDossier(false);
-      setIsAddingNew(false);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Update Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+    
+    // UI Feedback: Instant Close
+    setIsEditingDossier(false);
+    setIsAddingNew(false);
+
+    updateDocumentNonBlocking(doc(firestore, "profiles", selectedMember.id), {
+      ...selectedMember,
+      updatedAt: serverTimestamp()
+    });
+    
+    toast({ title: "Dossier Synchronized" });
   };
 
-  const handleAddNewMember = async (e: React.FormEvent) => {
+  const handleAddNewMember = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    try {
-      const newId = doc(collection(firestore, "profiles")).id;
-      await setDoc(doc(firestore, "profiles", newId), {
-        ...selectedMember,
-        id: newId,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        status: "Active",
-        hubId: "Global Network"
-      });
-      toast({ title: "Citizen Registered" });
-      setIsAddingNew(false);
-      setSelectedMember(null);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Registration Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+    if (!selectedMember) return;
+
+    // UI Feedback: Instant Close
+    setIsAddingNew(false);
+    const newId = doc(collection(firestore, "profiles")).id;
+    
+    setDocumentNonBlocking(doc(firestore, "profiles", newId), {
+      ...selectedMember,
+      id: newId,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      status: "Active",
+      hubId: "Global Network"
+    }, { merge: true });
+
+    toast({ title: "Citizen Registered" });
+    setSelectedMember(null);
   };
 
-  const handleLogPayment = async (e: React.FormEvent) => {
+  const handleLogPayment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedMember || !paymentForm.amount) return;
-    setSubmitting(true);
-    try {
-      await addDoc(collection(firestore, "transactions"), {
-        userId: selectedMember.id,
-        userName: selectedMember.fullName,
-        amount: parseFloat(paymentForm.amount),
-        type: paymentForm.type,
-        note: paymentForm.note,
-        status: "VERIFIED",
-        method: "ADMIN_MANUAL",
-        currency: "ZMW",
-        currencySymbol: "K",
-        createdAt: serverTimestamp(),
-        recordedBy: currentUser?.uid
-      });
-      toast({ title: "Stewardship Logged", description: `K${paymentForm.amount} ${paymentForm.type} recorded for ${selectedMember.fullName}.` });
-      setIsLoggingPayment(false);
-      setPaymentForm({ amount: "", type: "MEMBERSHIP", note: "" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Log Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+
+    // UI Feedback: Instant Close
+    setIsLoggingPayment(false);
+
+    addDocumentNonBlocking(collection(firestore, "transactions"), {
+      userId: selectedMember.id,
+      userName: selectedMember.fullName,
+      amount: parseFloat(paymentForm.amount),
+      type: paymentForm.type,
+      note: paymentForm.note,
+      status: "VERIFIED",
+      method: "ADMIN_MANUAL",
+      currency: "ZMW",
+      currencySymbol: "K",
+      createdAt: serverTimestamp(),
+      recordedBy: currentUser?.uid
+    });
+
+    toast({ title: "Stewardship Logged", description: `K${paymentForm.amount} ${paymentForm.type} recorded for ${selectedMember.fullName}.` });
+    setPaymentForm({ amount: "", type: "MEMBERSHIP", note: "" });
   };
 
-  const handleLogFollowup = async (e: React.FormEvent) => {
+  const handleLogFollowup = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedMember || !followupForm.summary) return;
-    setSubmitting(true);
-    try {
-      await addDoc(collection(firestore, "followup_logs"), {
-        userId: selectedMember.id,
-        userName: selectedMember.fullName,
-        adminId: currentUser?.uid,
-        adminName: currentUser?.displayName || "High Command",
-        type: followupForm.type,
-        summary: followupForm.summary,
-        status: followupForm.status,
-        createdAt: serverTimestamp()
-      });
-      toast({ title: "Follow-up Signal Dispatched" });
-      setIsAddingFollowup(false);
-      setFollowupForm({ type: "PHONE_CALL", summary: "", status: "CONTACTED" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Dispatch Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+
+    // UI Feedback: Instant Close
+    setIsAddingFollowup(false);
+
+    addDocumentNonBlocking(collection(firestore, "followup_logs"), {
+      userId: selectedMember.id,
+      userName: selectedMember.fullName,
+      adminId: currentUser?.uid,
+      adminName: currentUser?.displayName || "High Command",
+      type: followupForm.type,
+      summary: followupForm.summary,
+      status: followupForm.status,
+      createdAt: serverTimestamp()
+    });
+
+    toast({ title: "Follow-up Signal Dispatched" });
+    setFollowupForm({ type: "PHONE_CALL", summary: "", status: "CONTACTED" });
   };
 
-  const toggleAttendance = async (citizenId: string) => {
+  const toggleAttendance = (citizenId: string) => {
     const currentPresent = attendanceDoc?.presentUserIds || [];
     const isPresent = currentPresent.includes(citizenId);
     
@@ -288,29 +276,28 @@ export default function MemberRegistry() {
       ? currentPresent.filter((id: string) => id !== citizenId)
       : [...currentPresent, citizenId];
 
-    try {
-      const docId = attendanceDoc?.id || attendanceDate;
-      await setDoc(doc(firestore, "global_attendance", docId), {
-        date: attendanceDate,
-        presentUserIds: newPresent,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      
-      toast({ title: isPresent ? "Presence Removed" : "Presence Logged" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Signal Error" });
-    }
+    const docId = attendanceDoc?.id || attendanceDate;
+    
+    setDocumentNonBlocking(doc(firestore, "global_attendance", docId), {
+      date: attendanceDate,
+      presentUserIds: newPresent,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    const memberProfileRef = doc(firestore, "profiles", citizenId);
+    updateDocumentNonBlocking(memberProfileRef, {
+      attendanceCount: increment(isPresent ? -1 : 1),
+      updatedAt: serverTimestamp()
+    });
+    
+    toast({ title: isPresent ? "Presence Removed" : "Presence Logged" });
   };
 
-  const handleDeleteRecord = async () => {
+  const handleDeleteRecord = () => {
     if (!recordToDelete) return;
-    try {
-      await deleteDoc(doc(firestore, "profiles", recordToDelete.id));
-      toast({ title: "Signal Terminated", description: "Citizen dossier removed from grid." });
-      setRecordToDelete(null);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Termination Failed" });
-    }
+    deleteDocumentNonBlocking(doc(firestore, "profiles", recordToDelete.id));
+    toast({ title: "Signal Terminated" });
+    setRecordToDelete(null);
   };
 
   const getMemberFinancials = (userId: string) => {
@@ -662,8 +649,8 @@ export default function MemberRegistry() {
                <Label className="text-[10px] font-black text-slate-500 uppercase">Note (Optional)</Label>
                <Input className="bg-white/5 border-white/10 h-12 text-white text-sm" value={paymentForm.note || ""} onChange={e => setPaymentForm({...paymentForm, note: e.target.value})} />
             </div>
-            <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-               {submitting ? <Loader2 className="animate-spin h-5 w-5 mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-primary" />}
+            <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+               <ShieldCheck className="h-5 w-5 mr-2 text-primary" />
                Finalize Transaction
             </Button>
           </form>
@@ -708,8 +695,8 @@ export default function MemberRegistry() {
                <Label className="text-[10px] font-black text-slate-500 uppercase">Intelligence Summary</Label>
                <Textarea required placeholder="Describe the outcome of the outreach..." className="bg-white/5 border-white/10 rounded-2xl text-sm p-4 min-h-[120px] text-white" value={followupForm.summary || ""} onChange={e => setFollowupForm({...followupForm, summary: e.target.value})} />
             </div>
-            <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-               {submitting ? <Loader2 className="animate-spin h-5 w-5 mr-2" /> : <Send className="h-5 w-5 mr-2 text-primary" />}
+            <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+               <Send className="h-5 w-5 mr-2 text-primary" />
                Dispatch Outreach Report
             </Button>
           </form>
@@ -877,8 +864,8 @@ export default function MemberRegistry() {
                     ))}
                  </div>
               </div>
-              <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                {isAddingNew ? 'Finalize Registration' : 'Save Coordinate Update'}
+              <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                Authorize Sync
               </Button>
             </form>
           </ScrollArea>

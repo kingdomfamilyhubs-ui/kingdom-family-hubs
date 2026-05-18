@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
@@ -35,6 +36,7 @@ import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { signOut, updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "firebase/auth";
 import { doc, updateDoc, setDoc, query, collection, where, orderBy } from "firebase/firestore";
+import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -100,29 +102,29 @@ export default function ProfilePage() {
     router.push("/");
   };
 
-  const handleUpdateProfile = async (e: React.FormEvent) => {
+  const handleUpdateProfile = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !profileRef) return;
-    try {
-      await updateDoc(profileRef, { 
-        ...editForm, 
-        updatedAt: new Date().toISOString() 
-      });
-      toast({ title: "Profile Synchronized" });
-      setIsEditing(false);
-    } catch (error) {
-      toast({ variant: "destructive", title: "Update Failed" });
-    }
+    
+    // UI Feedback: Instant Close
+    setIsEditing(false);
+
+    updateDocumentNonBlocking(profileRef, { 
+      ...editForm, 
+      updatedAt: new Date().toISOString() 
+    });
+    
+    toast({ title: "Profile Synchronized" });
   };
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file || !user || !profileRef) return;
     setIsUploading(true);
     const reader = new FileReader();
-    reader.onloadend = async (e) => {
-      const base64 = e.target?.result as string;
-      await updateDoc(profileRef, { photoURL: base64, updatedAt: new Date().toISOString() });
+    reader.onloadend = () => {
+      const base64 = reader.result as string;
+      updateDocumentNonBlocking(profileRef, { photoURL: base64, updatedAt: new Date().toISOString() });
       setIsUploading(false);
       toast({ title: "Signal Photo Updated" });
     };
