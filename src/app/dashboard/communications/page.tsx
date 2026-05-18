@@ -48,6 +48,7 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -105,9 +106,9 @@ export default function SignalHub() {
 
   const filteredUsers = (allProfiles || []).filter(p => 
     p.id !== user?.uid && 
-    (p.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-     p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-     p.phoneNumber?.includes(searchTerm))
+    (p.fullName || "").toLowerCase().includes(searchTerm.toLowerCase()) || 
+    (p.email || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (p.phoneNumber || "").includes(searchTerm)
   );
 
   const handleSendRequest = async (targetUserId: string) => {
@@ -238,7 +239,7 @@ export default function SignalHub() {
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-slate-100 text-slate-300 shrink-0">
-                            <MoreVertical className="h-4 w-4" />
+                            <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 bg-[#0b0e14] text-white border-white/10 shadow-2xl">
