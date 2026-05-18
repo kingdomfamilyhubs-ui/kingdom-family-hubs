@@ -47,88 +47,14 @@
       },
       "required": ["id", "fullName", "roleId", "status", "createdAt", "updatedAt"]
     },
-    "StoreItem": {
-      "title": "Store Item",
-      "description": "A premium spiritual resource available for purchase.",
+    "MediaSignal": {
+      "title": "Media Signal",
+      "description": "A synchronized binary asset (photo, video, voice) stored in the cloud grid.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "price": { "type": "number" },
-        "type": { "type": "string", "enum": ["BOOK", "AUDIO", "VIDEO", "MANTLE"] },
-        "imageUrl": { "type": "string" },
-        "downloadUrl": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "LibraryItem": {
-      "title": "Library Item",
-      "description": "A free spiritual resource in the global repository.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "type": { "type": "string", "enum": ["PDF", "ARTICLE", "REFERENCE"] },
-        "imageUrl": { "type": "string" },
-        "downloadUrl": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "BibleStudy": {
-      "title": "Bible Study",
-      "description": "A scheduled group study of the Bible.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "leaderName": { "type": "string" },
-        "day": { "type": "string" },
-        "time": { "type": "string" },
-        "location": { "type": "string" },
-        "meetingUrl": { "type": "string" },
-        "memberIds": { "type": "array", "items": { "type": "string" } },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "FollowupRecord": {
-      "title": "FollowupRecord",
-      "description": "A log of administrative follow-up with a church member.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "userName": { "type": "string" },
-        "adminId": { "type": "string" },
-        "adminName": { "type": "string" },
-        "type": { "type": "string", "enum": ["PHONE_CALL", "HOME_VISIT", "PRAYER", "OFFICE_MEETING"] },
-        "summary": { "type": "string" },
-        "status": { "type": "string", "enum": ["CONTACTED", "UNREACHABLE", "FOLLOW_UP_REQUIRED"] },
-        "createdAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "Hub": {
-      "title": "Hub",
-      "description": "A strategic neighborhood gathering established for local spiritual oversight.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "city": { "type": "string" },
-        "country": { "type": "string" },
-        "leaderName": { "type": "string" },
-        "email": { "type": "string" },
-        "phone": { "type": "string" },
-        "offlineMeeting": { "type": "string" },
-        "onlineMeetingId": { "type": "string" },
-        "membersCount": { "type": "number" },
-        "status": { "type": "string" },
-        "isLive": { "type": "boolean" },
-        "lastLiveAt": { "type": "string", "format": "date-time" },
-        "creatorId": { "type": "string" },
+        "data": { "type": "string", "description": "Base64 encoded binary data." },
+        "type": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       }
     }
@@ -138,11 +64,11 @@
   },
   "firestore": {
     "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Member identification and profile." },
-    "/store/{itemId}": { "schema": { "$ref": "#/entities/StoreItem" }, "description": "Digital marketplace items." },
-    "/library/{itemId}": { "schema": { "$ref": "#/entities/LibraryItem" }, "description": "Global repository resources." },
-    "/followup_logs/{logId}": { "schema": { "$ref": "#/entities/FollowupRecord" }, "description": "Record of member outreach and care." },
-    "/hubs/{hubId}": { "schema": { "$ref": "#/entities/Hub" }, "description": "Local hub sector registry." },
-    "/bible_studies/{studyId}": { "schema": { "$ref": "#/entities/BibleStudy" }, "description": "Bible study group registry." },
-    "/global_attendance/{date}": { "schema": { "type": "object" }, "description": "Global church service register." }
+    "/media_signals/{signalId}": { "schema": { "$ref": "#/entities/MediaSignal" }, "description": "Synchronized media assets for global visibility." },
+    "/store/{itemId}": { "schema": { "type": "object" }, "description": "Digital marketplace items." },
+    "/library/{itemId}": { "schema": { "type": "object" }, "description": "Global repository resources." },
+    "/followup_logs/{logId}": { "schema": { "type": "object" }, "description": "Record of member outreach and care." },
+    "/hubs/{hubId}": { "schema": { "type": "object" }, "description": "Local hub sector registry." },
+    "/bible_studies/{studyId}": { "schema": { "type": "object" }, "description": "Bible study group registry." }
   }
 }

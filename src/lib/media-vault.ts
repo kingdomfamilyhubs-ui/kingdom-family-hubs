@@ -1,10 +1,13 @@
+
 /**
- * @fileOverview Institutional Local Media Vault
+ * @fileOverview Institutional Local Media Vault & Cloud Sync
  * Manages the persistent storage of binary assets (photos, videos, voice notes)
- * on the citizen's device using the browser's IndexedDB grid.
+ * on the citizen's device while synchronizing with the global cloud grid.
  */
 
 import { useState, useEffect } from 'react';
+import { doc, getDoc, setDoc, serverTimestamp, getFirestore } from 'firebase/firestore';
+import { initializeFirebase } from '@/firebase';
 
 const DB_NAME = "GIFGC_MEDIA_VAULT";
 const STORE_NAME = "assets";
@@ -35,47 +38,94 @@ export async function initMediaVault(): Promise<IDBDatabase> {
 }
 
 /**
- * Stores a binary payload (Blob or Base64) in the local vault.
- * @param id The unique signal coordinate for the asset.
- * @param data The binary data to archive.
+ * Converts a Blob to a Base64 string for cloud synchronization.
  */
-export async function storeMedia(id: string, data: Blob | string): Promise<string> {
-  const db = await initMediaVault();
+async function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    const store = tx.objectStore(STORE_NAME);
-    store.put(data, id);
-    
-    tx.oncomplete = () => resolve(id);
-    tx.onerror = () => reject(tx.error);
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
   });
 }
 
 /**
- * Retrieves a binary payload from the local vault.
+ * Stores a binary payload locally and synchronizes with the cloud grid.
+ * @param id The unique signal coordinate for the asset.
+ * @param data The binary data (Blob or Base64 string).
+ */
+export async function storeMedia(id: string, data: Blob | string): Promise<string> {
+  const db = await initMediaVault();
+  const { firestore } = initializeFirebase();
+
+  let base64Data = typeof data === 'string' ? data : await blobToBase64(data);
+
+  // 1. Archive in Local Vault
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    store.put(data, id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+
+  // 2. Broadcast to Cloud Grid (Synchronized Visibility)
+  try {
+    const mediaRef = doc(firestore, "media_signals", id);
+    await setDoc(mediaRef, {
+      id,
+      data: base64Data,
+      createdAt: serverTimestamp()
+    });
+  } catch (e) {
+    console.warn("[MEDIA_SYNC] Cloud broadcast failed, asset remains local-only.", e);
+  }
+
+  return id;
+}
+
+/**
+ * Retrieves a binary payload, pulling from the cloud if missing locally.
  * @param id The signal coordinate to scan.
  */
 export async function getMedia(id: string): Promise<Blob | string | null> {
   try {
+    // 1. Scan Local Vault
     const db = await initMediaVault();
-    return new Promise((resolve, reject) => {
+    const localData = await new Promise<any>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
       const store = tx.objectStore(STORE_NAME);
       const request = store.get(id);
-      
-      request.onsuccess = () => resolve(request.result || null);
+      request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
+
+    if (localData) return localData;
+
+    // 2. Pull from Cloud Grid if not found locally
+    const { firestore } = initializeFirebase();
+    const mediaRef = doc(firestore, "media_signals", id);
+    const snap = await getDoc(mediaRef);
+
+    if (snap.exists()) {
+      const cloudData = snap.data().data;
+      // Cache locally for future use
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(cloudData, id);
+      return cloudData;
+    }
   } catch (e) {
-    return null;
+    console.error("[MEDIA_RETRIEVAL_ERROR]", e);
   }
+  return null;
 }
 
 /**
- * Generates a local URL for a stored Blob.
+ * Generates a local URL for a stored asset.
  */
 export async function getMediaUrl(id: string): Promise<string | null> {
   const data = await getMedia(id);
+  if (!data) return null;
   if (data instanceof Blob) {
     return URL.createObjectURL(data);
   }
