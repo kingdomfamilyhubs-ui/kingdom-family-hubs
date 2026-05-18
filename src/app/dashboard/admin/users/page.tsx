@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,7 +58,8 @@ import {
   Send,
   Lock,
   KeyRound,
-  Mail
+  Mail,
+  Camera
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc, useAuth } from "@/firebase";
 import { sendPasswordResetEmail, updateEmail } from "firebase/auth";
@@ -158,6 +159,7 @@ export default function MemberRegistry() {
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [isLoggingPayment, setIsLoggingPayment] = useState(false);
   const [isAddingFollowup, setIsAddingFollowup] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
   const [attendanceDate, setAttendanceDate] = useState<string>(new Date().toISOString().split('T')[0]);
@@ -165,6 +167,8 @@ export default function MemberRegistry() {
   const [paymentForm, setPaymentForm] = useState({ amount: "", type: "MEMBERSHIP", note: "" });
   const [followupForm, setFollowupForm] = useState({ type: "PHONE_CALL", summary: "", status: "CONTACTED" });
   const [tempPassword, setTempPassword] = useState("");
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
@@ -194,6 +198,20 @@ export default function MemberRegistry() {
     const isPresent = attendanceDoc?.presentUserIds?.includes(p.id);
     return !isPresent;
   });
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !selectedMember) return;
+
+    setIsUploading(true);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setSelectedMember({ ...selectedMember, photoURL: reader.result as string });
+      setIsUploading(false);
+      toast({ title: "Identity Signal Captured" });
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleUpdateMember = (e: React.FormEvent) => {
     e.preventDefault();
@@ -449,7 +467,7 @@ export default function MemberRegistry() {
                         <TableCell className="pl-12 py-6">
                           <div className="flex items-center gap-6">
                             <Avatar className="h-12 w-12 rounded-2xl ring-2 ring-slate-100 group-hover:ring-primary/20 transition-all">
-                              <AvatarImage src={p.photoURL} />
+                              <AvatarImage src={p.photoURL} className="object-cover" />
                               <AvatarFallback className="bg-slate-900 text-white font-black text-xs">{p.fullName?.[0] || '?'}</AvatarFallback>
                             </Avatar>
                             <div className="flex flex-col">
@@ -548,7 +566,7 @@ export default function MemberRegistry() {
                               <TableRow key={p.id} className="border-slate-50">
                                  <TableCell className="pl-12 py-4">
                                     <div className="flex items-center gap-4">
-                                       <Avatar className="h-10 w-10"><AvatarImage src={p.photoURL} /><AvatarFallback>{p.fullName?.[0] || '?'}</AvatarFallback></Avatar>
+                                       <Avatar className="h-10 w-10"><AvatarImage src={p.photoURL} className="object-cover" /><AvatarFallback>{p.fullName?.[0] || '?'}</AvatarFallback></Avatar>
                                        <div className="flex flex-col">
                                           <span className="font-bold text-xs uppercase">{p.fullName}</span>
                                           <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.tribe}</span>
@@ -601,7 +619,7 @@ export default function MemberRegistry() {
                       <Card key={p.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 space-y-6 hover:shadow-xl transition-all border border-slate-50 border-l-4 border-red-500">
                          <div className="flex items-center gap-4">
                             <Avatar className="h-12 w-12 rounded-2xl ring-2 ring-slate-100">
-                               <AvatarImage src={p.photoURL} />
+                               <AvatarImage src={p.photoURL} className="object-cover" />
                                <AvatarFallback className="bg-slate-900 text-white font-black text-xs">{p.fullName?.[0]}</AvatarFallback>
                             </Avatar>
                             <div className="flex flex-col">
@@ -665,7 +683,7 @@ export default function MemberRegistry() {
              <DialogDescription className="text-slate-500">Record a manual contribution for {selectedMember?.fullName}.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleLogPayment} className="space-y-6 pt-6">
-            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Amount (ZMW)</Label>               <Input type="number" step="0.01" required value={paymentForm.amount || ""} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} className="h-12 bg-white/5 border-white/10 text-white text-lg font-black" />
+            <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Amount (ZMW)</Label><Input type="number" step="0.01" required value={paymentForm.amount || ""} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} className="h-12 bg-white/5 border-white/10 text-white text-lg font-black" />
             </div>
             <div className="space-y-2">
                <Label className="text-[10px] font-black text-slate-500 uppercase">Giving Type</Label>
@@ -738,7 +756,7 @@ export default function MemberRegistry() {
            <div className="p-8 md:p-12 bg-primary shrink-0 relative overflow-hidden">
              <div className="absolute top-0 right-0 p-10 opacity-10"><Shield className="h-48 w-48" /></div>
              <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
-               <Avatar className="h-32 w-32 rounded-3xl border-4 border-white/10 shadow-2xl"><AvatarImage src={selectedMember?.photoURL} /><AvatarFallback className="bg-slate-900 text-white font-black text-3xl">{selectedMember?.fullName?.[0] || '?'}</AvatarFallback></Avatar>
+               <Avatar className="h-32 w-32 rounded-3xl border-4 border-white/10 shadow-2xl"><AvatarImage src={selectedMember?.photoURL} className="object-cover" /><AvatarFallback className="bg-slate-900 text-white font-black text-3xl">{selectedMember?.fullName?.[0] || '?'}</AvatarFallback></Avatar>
                <div className="space-y-2 text-center md:text-left">
                  <Badge className="bg-white text-primary border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">{selectedMember?.roleId || "Member"}</Badge>
                  <DialogTitle className="text-4xl font-black uppercase italic leading-none">{selectedMember?.fullName}</DialogTitle>
@@ -843,6 +861,21 @@ export default function MemberRegistry() {
           </DialogHeader>
           <ScrollArea className="flex-1 p-10">
             <form onSubmit={isAddingNew ? handleAddNewMember : handleUpdateMember} className="space-y-12 pb-10">
+              
+              <div className="flex flex-col items-center gap-6 pb-6 border-b border-white/5">
+                <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                  <Avatar className="h-32 w-32 rounded-[2rem] border-4 border-white/10 ring-4 ring-primary/20 shadow-2xl">
+                    <AvatarImage src={selectedMember?.photoURL} className="object-cover" />
+                    <AvatarFallback className="bg-white/5 text-slate-500"><Camera className="h-8 w-8" /></AvatarFallback>
+                  </Avatar>
+                  <div className="absolute inset-0 bg-black/60 rounded-[2rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                    <Camera className="h-6 w-6 text-white" />
+                  </div>
+                </div>
+                <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} className="hidden" accept="image/*" />
+                {isUploading && <div className="flex items-center gap-2 text-[10px] font-black uppercase text-primary animate-pulse"><Loader2 className="h-3 w-3 animate-spin" /> Transmitting Image...</div>}
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                 <div className="space-y-8">
                   <h4 className="text-[10px] font-black uppercase text-primary tracking-widest border-b border-white/5 pb-2">Personal Coordinates</h4>

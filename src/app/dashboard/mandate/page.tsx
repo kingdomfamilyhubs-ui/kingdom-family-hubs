@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -27,14 +28,18 @@ import {
   Quote,
   Verified,
   UserCheck,
-  ShieldCheck
+  ShieldCheck,
+  Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useFirestore, useCollection } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
 
-const FOUNDERS = [
+const DEFAULT_FOUNDERS = [
   {
     name: "Apostle Joseph Tryson",
     role: "Founder & Global Visionary",
@@ -67,6 +72,22 @@ const WEEKLY_PROGRAMS = [
 
 export default function ChurchMandatePage() {
   const router = useRouter();
+  const firestore = useFirestore();
+
+  // DYNAMIC FOUNDER SYNC: Fetch High Command profiles to potentially override defaults
+  const leadersQuery = useMemoFirebase(() => 
+    query(collection(firestore, "profiles"), where("roleId", "==", "High Command")),
+    [firestore]
+  );
+  const { data: leaders, isLoading: leadersLoading } = useCollection(leadersQuery);
+
+  const joseph = leaders?.find(l => l.fullName?.toLowerCase().includes("joseph")) || DEFAULT_FOUNDERS[0];
+  const norah = leaders?.find(l => l.fullName?.toLowerCase().includes("norah")) || DEFAULT_FOUNDERS[1];
+
+  const foundersToDisplay = [
+    { ...DEFAULT_FOUNDERS[0], name: joseph.fullName || DEFAULT_FOUNDERS[0].name, photo: joseph.photoURL || DEFAULT_FOUNDERS[0].photo },
+    { ...DEFAULT_FOUNDERS[1], name: norah.fullName || DEFAULT_FOUNDERS[1].name, photo: norah.photoURL || DEFAULT_FOUNDERS[1].photo }
+  ];
 
   return (
     <div className="max-w-full space-y-16 animate-fade-in pb-24 overflow-x-hidden">
@@ -77,7 +98,7 @@ export default function ChurchMandatePage() {
           Growing In Faith Global Church
         </div>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2 min-w-0">
+          <div className="space-y-2 min-w-0 flex-1">
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 break-words">
               Vision
             </h2>
@@ -122,7 +143,9 @@ export default function ChurchMandatePage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {FOUNDERS.map((founder, idx) => (
+          {leadersLoading ? (
+            <div className="col-span-full py-20 text-center opacity-20"><Loader2 className="animate-spin h-10 w-10 mx-auto" /></div>
+          ) : foundersToDisplay.map((founder, idx) => (
             <Card key={founder.name} className="rounded-[3.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden group border-t-4 border-accent relative h-full">
               <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
                 <Verified className="h-48 w-48 text-accent" />
