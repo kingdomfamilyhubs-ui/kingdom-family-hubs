@@ -30,11 +30,12 @@ import {
   Star,
   BookOpen,
   FileText,
-  ArrowRight
+  ArrowRight,
+  Mail
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { signOut, updateProfile } from "firebase/auth";
+import { signOut, updateProfile, updatePassword, updateEmail, sendPasswordResetEmail } from "firebase/auth";
 import { doc, query, collection, where, orderBy } from "firebase/firestore";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useRouter } from "next/navigation";
@@ -45,6 +46,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogDescription
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -78,8 +80,13 @@ export default function ProfilePage() {
   
   const [isUploading, setIsUploading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [isUpdatingEmail, setIsUpdatingEmail] = useState(false);
+  const [submittingAuth, setSubmittingAuth] = useState(false);
   
   const [editForm, setEditForm] = useState<any>({});
+  const [newPassword, setNewPassword] = useState("");
+  const [newEmail, setNewEmail] = useState("");
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
@@ -92,7 +99,8 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (profile) setEditForm({ ...profile });
-  }, [profile]);
+    if (user?.email) setNewEmail(user.email);
+  }, [profile, user]);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -103,7 +111,6 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!user || !profileRef) return;
     
-    // UI Feedback: Instant Close
     setIsEditing(false);
 
     updateDocumentNonBlocking(profileRef, { 
@@ -112,6 +119,40 @@ export default function ProfilePage() {
     });
     
     toast({ title: "Profile Synchronized" });
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth.currentUser || !newPassword) return;
+    setSubmittingAuth(true);
+    try {
+      await updatePassword(auth.currentUser, newPassword);
+      toast({ title: "Access Key Updated", description: "Your new password is now active." });
+      setIsChangingPassword(false);
+      setNewPassword("");
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Update Failed", description: error.message || "Re-authentication required." });
+    } finally {
+      setSubmittingAuth(false);
+    }
+  };
+
+  const handleUpdateEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth.currentUser || !newEmail) return;
+    setSubmittingAuth(true);
+    try {
+      await updateEmail(auth.currentUser, newEmail);
+      if (profileRef) {
+        updateDocumentNonBlocking(profileRef, { email: newEmail });
+      }
+      toast({ title: "Communication Signal Updated", description: `Your email is now ${newEmail}.` });
+      setIsUpdatingEmail(false);
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Update Failed", description: error.message || "Re-authentication required." });
+    } finally {
+      setSubmittingAuth(false);
+    }
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -175,8 +216,54 @@ export default function ProfilePage() {
            </Card>
 
            <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 space-y-6">
-              <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-2">Account Actions</h4>
+              <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-2">Security Terminal</h4>
               <div className="grid gap-3">
+                <Dialog open={isChangingPassword} onOpenChange={setIsChangingPassword}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="h-12 w-full justify-start gap-4 rounded-xl border-2 font-black uppercase text-[10px] bg-slate-50 border-none hover:bg-slate-100 px-6">
+                      <KeyRound className="h-4 w-4 text-primary" /> Change Password
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-md">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-black uppercase italic">Access Protocol</DialogTitle>
+                      <DialogDescription className="text-slate-400">Establish a new high-security authentication key.</DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleChangePassword} className="space-y-6 pt-6">
+                      <div className="space-y-2">
+                        <Label className="text-[9px] font-black uppercase text-slate-500">New Password</Label>
+                        <Input type="password" required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+                      </div>
+                      <Button type="submit" disabled={submittingAuth} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                        {submittingAuth ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Shield className="h-4 w-4 mr-2" />} Synchronize Key
+                      </Button>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+
+                <Dialog open={isUpdatingEmail} onOpenChange={setIsUpdatingEmail}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="h-12 w-full justify-start gap-4 rounded-xl border-2 font-black uppercase text-[10px] bg-slate-50 border-none hover:bg-slate-100 px-6">
+                      <Mail className="h-4 w-4 text-primary" /> Update Email
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-md">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-black uppercase italic">Communication Protocol</DialogTitle>
+                      <DialogDescription className="text-slate-400">Update your primary signal coordinate.</DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleUpdateEmail} className="space-y-6 pt-6">
+                      <div className="space-y-2">
+                        <Label className="text-[9px] font-black uppercase text-slate-500">New Email Address</Label>
+                        <Input type="email" required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={newEmail} onChange={e => setNewEmail(e.target.value)} />
+                      </div>
+                      <Button type="submit" disabled={submittingAuth} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                        {submittingAuth ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />} Sync Signal
+                      </Button>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+
                 <Dialog open={isEditing} onOpenChange={setIsEditing}>
                   <DialogTrigger asChild>
                     <Button variant="outline" className="h-12 w-full justify-start gap-4 rounded-xl border-2 font-black uppercase text-[10px] bg-slate-50 border-none hover:bg-slate-100 px-6">

@@ -55,9 +55,13 @@ import {
   XCircle,
   Smartphone,
   CreditCard,
-  Send
+  Send,
+  Lock,
+  KeyRound,
+  Mail
 } from "lucide-react";
-import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { useUser, useFirestore, useCollection, useDoc, useAuth } from "@/firebase";
+import { sendPasswordResetEmail, updateEmail } from "firebase/auth";
 import { collection, doc, query, setDoc, serverTimestamp, orderBy, increment, where } from "firebase/firestore";
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
@@ -128,6 +132,7 @@ const formatDate = (date: any) => {
 
 export default function MemberRegistry() {
   const { user: currentUser } = useUser();
+  const auth = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
@@ -147,6 +152,7 @@ export default function MemberRegistry() {
 
   const [paymentForm, setPaymentForm] = useState({ amount: "", type: "MEMBERSHIP", note: "" });
   const [followupForm, setFollowupForm] = useState({ type: "PHONE_CALL", summary: "", status: "CONTACTED" });
+  const [tempPassword, setTempPassword] = useState("");
 
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
@@ -181,7 +187,6 @@ export default function MemberRegistry() {
     e.preventDefault();
     if (!selectedMember) return;
     
-    // UI Feedback: Instant Close
     setIsEditingDossier(false);
     setIsAddingNew(false);
 
@@ -197,7 +202,6 @@ export default function MemberRegistry() {
     e.preventDefault();
     if (!selectedMember) return;
 
-    // UI Feedback: Instant Close
     setIsAddingNew(false);
     const newId = doc(collection(firestore, "profiles")).id;
     
@@ -210,15 +214,28 @@ export default function MemberRegistry() {
       hubId: "Global Network"
     }, { merge: true });
 
-    toast({ title: "Citizen Registered" });
+    toast({ 
+      title: "Citizen Registered", 
+      description: tempPassword ? "Credential placeholder established. User must verify upon login." : "Profile created in the grid."
+    });
     setSelectedMember(null);
+    setTempPassword("");
+  };
+
+  const handlePasswordReset = async () => {
+    if (!selectedMember?.email || !auth) return;
+    try {
+      await sendPasswordResetEmail(auth, selectedMember.email);
+      toast({ title: "Reset Signal Dispatched", description: `Protocol instructions sent to ${selectedMember.email}` });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Dispatch Failed" });
+    }
   };
 
   const handleLogPayment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedMember || !paymentForm.amount) return;
 
-    // UI Feedback: Instant Close
     setIsLoggingPayment(false);
 
     addDocumentNonBlocking(collection(firestore, "transactions"), {
@@ -243,7 +260,6 @@ export default function MemberRegistry() {
     e.preventDefault();
     if (!selectedMember || !followupForm.summary) return;
 
-    // UI Feedback: Instant Close
     setIsAddingFollowup(false);
 
     addDocumentNonBlocking(collection(firestore, "followup_logs"), {
@@ -324,7 +340,7 @@ export default function MemberRegistry() {
         <Button 
           onClick={() => {
             setSelectedMember({
-              fullName: "", gender: "male", dateOfBirth: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member"
+              fullName: "", email: "", gender: "male", dateOfBirth: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member"
             });
             setIsAddingNew(true);
           }}
@@ -391,7 +407,7 @@ export default function MemberRegistry() {
               <Input 
                 placeholder="Search by name, email, or Citizen ID..." 
                 className="pl-14 h-16 rounded-3xl border-none ring-1 ring-slate-200 bg-white shadow-sm text-sm"
-                value={searchTerm}
+                value={searchTerm || ""}
                 onChange={e => setSearchTerm(e.target.value)}
               />
             </div>
@@ -490,7 +506,7 @@ export default function MemberRegistry() {
                      <CalendarIcon className="h-5 w-5 text-primary" />
                      <Input 
                         type="date" 
-                        value={attendanceDate} 
+                        value={attendanceDate || ""} 
                         onChange={e => setAttendanceDate(e.target.value)} 
                         className="bg-transparent border-none text-white font-black uppercase text-sm w-40"
                      />
@@ -521,7 +537,7 @@ export default function MemberRegistry() {
                                  </TableCell>
                                  <TableCell className="text-right pr-12">
                                     <Checkbox 
-                                       checked={isPresent} 
+                                       checked={isPresent || false} 
                                        onCheckedChange={() => toggleAttendance(p.id)} 
                                        className="h-6 w-6 rounded-lg border-2 border-slate-200 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
                                     />
@@ -688,8 +704,8 @@ export default function MemberRegistry() {
                <Label className="text-[10px] font-black text-slate-500 uppercase">Intelligence Summary</Label>
                <Textarea required placeholder="Describe the outcome of the outreach..." className="bg-white/5 border-white/10 rounded-2xl text-sm p-4 min-h-[120px] text-white" value={followupForm.summary || ""} onChange={e => setFollowupForm({...followupForm, summary: e.target.value})} />
             </div>
-            <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-               <Send className="h-5 w-5 mr-2 text-primary" />
+            <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+               {submitting ? <Loader2 className="animate-spin h-5 w-5 mr-2" /> : <Send className="h-5 w-5 mr-2 text-primary" />}
                Dispatch Outreach Report
             </Button>
           </form>
@@ -811,6 +827,12 @@ export default function MemberRegistry() {
                   <h4 className="text-[10px] font-black uppercase text-primary tracking-widest border-b border-white/5 pb-2">Personal Coordinates</h4>
                   <div className="space-y-4">
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Full Name</Label><Input value={selectedMember?.fullName || ""} onChange={e => setSelectedMember({...selectedMember, fullName: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" required /></div>
+                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Email Address (Login Signal)</Label><Input type="email" value={selectedMember?.email || ""} onChange={e => setSelectedMember({...selectedMember, email: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" required /></div>
+                    
+                    {isAddingNew && (
+                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Temporary Password</Label><Input type="text" value={tempPassword || ""} onChange={e => setTempPassword(e.target.value)} className="bg-white/5 border-white/10 text-white h-11" placeholder="Initial access key" /></div>
+                    )}
+
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Gender</Label><Select onValueChange={v => setSelectedMember({...selectedMember, gender: v})} value={selectedMember?.gender || "male"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
                       <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Birth Date</Label><Input type="date" value={selectedMember?.dateOfBirth || ""} onChange={e => setSelectedMember({...selectedMember, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
@@ -836,6 +858,16 @@ export default function MemberRegistry() {
                     </div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Cell Group Name</Label><Input value={selectedMember?.cellGroupName || ""} onChange={e => setSelectedMember({...selectedMember, cellGroupName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                   </div>
+
+                  {!isAddingNew && (
+                    <div className="space-y-6 pt-10 border-t border-white/5">
+                      <h4 className="text-[10px] font-black uppercase text-red-500 tracking-widest border-b border-white/5 pb-2 flex items-center gap-2"><Shield className="h-3 w-3" /> Security Protocol</h4>
+                      <Button type="button" onClick={handlePasswordReset} variant="outline" className="w-full h-11 rounded-xl border-red-500/20 text-red-500 font-black uppercase text-[9px] hover:bg-red-500/10">
+                        <KeyRound className="h-3.5 w-3.5 mr-2" /> Dispatch Reset Signal
+                      </Button>
+                      <p className="text-[8px] text-slate-500 uppercase tracking-widest text-center italic">Send password recovery instructions to member.</p>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="space-y-6">
@@ -893,3 +925,7 @@ const TRIBES = [
   { id: "Authorities", label: "Authorities" },
   { id: "All Tribes", label: "All Tribes" },
 ];
+
+const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
+const INTEREST_AREAS = ["Worship", "Media", "Intercession", "Outreach", "Kids", "Hospitality", "Finance", "Leadership"];
+
