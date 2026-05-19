@@ -1,16 +1,17 @@
 
 /**
  * @fileOverview Institutional Local Media Vault & Cloud Sync
- * Manages the persistent storage of binary assets (photos, videos, voice notes)
- * on the citizen's device while synchronizing with the global cloud grid.
+ * Manages the persistent storage of binary assets on the citizen's device 
+ * while synchronizing with the Global Cloud Grid (Cloudinary).
  * 
- * OPTIMIZED: Uses background processing for heavy Base64 and Firestore tasks
- * to prevent UI freezing.
+ * OPTIMIZED: Moves heavy base64 and upload tasks to background processing
+ * to maintain professional interface fluidity.
  */
 
 import { useState, useEffect } from 'react';
-import { doc, getDoc, setDoc, serverTimestamp, getFirestore } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
+import { uploadToCloudinary } from '@/app/actions/cloudinary';
 
 const DB_NAME = "GIFGC_MEDIA_VAULT";
 const STORE_NAME = "assets";
@@ -41,7 +42,7 @@ export async function initMediaVault(): Promise<IDBDatabase> {
 }
 
 /**
- * Converts a Blob to a Base64 string for cloud synchronization.
+ * Converts a Blob to a Base64 string for global synchronization.
  */
 async function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -53,14 +54,14 @@ async function blobToBase64(blob: Blob): Promise<string> {
 }
 
 /**
- * Stores a binary payload locally and synchronizes with the cloud grid in the background.
+ * Stores a binary payload locally and synchronizes with the Global Grid in the background.
  * @param id The unique signal coordinate for the asset.
  * @param data The binary data (Blob or Base64 string).
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
   const db = await initMediaVault();
 
-  // 1. Archive in Local Vault (FAST - Primary objective)
+  // 1. Archive in Local Vault (FAST - Primary objective for user responsiveness)
   await new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readwrite");
     const store = tx.objectStore(STORE_NAME);
@@ -69,22 +70,28 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     tx.onerror = () => reject(tx.error);
   });
 
-  // 2. Background Cloud Sync (SLOW - Dispatched to background thread)
-  // We do NOT await this to prevent UI freezing.
+  // 2. Global Cloud Sync (Background Dispatch)
+  // We do NOT await this to prevent UI freezing during large file uploads.
   setTimeout(async () => {
     try {
       const { firestore } = initializeFirebase();
       let base64Data = typeof data === 'string' ? data : await blobToBase64(data);
       
-      const mediaRef = doc(firestore, "media_signals", id);
-      await setDoc(mediaRef, {
-        id,
-        data: base64Data,
-        createdAt: serverTimestamp()
-      });
-      console.log(`[MEDIA_SYNC] Signal ${id} broadcasted to cloud grid.`);
+      // DISPATCH TO CLOUDINARY
+      const uploadResult = await uploadToCloudinary(base64Data, id);
+      
+      if (uploadResult.success && uploadResult.url) {
+        const mediaRef = doc(firestore, "media_signals", id);
+        await setDoc(mediaRef, {
+          id,
+          url: uploadResult.url, // Store the high-fidelity URL
+          type: uploadResult.type,
+          createdAt: serverTimestamp()
+        });
+        console.log(`[MEDIA_SYNC] Signal ${id} active on Global CDN: ${uploadResult.url}`);
+      }
     } catch (e) {
-      console.warn(`[MEDIA_SYNC] Background broadcast for ${id} failed.`, e);
+      console.warn(`[MEDIA_SYNC] Global broadcast for ${id} encountered interference.`, e);
     }
   }, 0);
 
@@ -92,7 +99,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
 }
 
 /**
- * Retrieves a binary payload, pulling from the cloud if missing locally.
+ * Retrieves a binary payload or CDN URL, pulling from the cloud if missing locally.
  * @param id The signal coordinate to scan.
  */
 export async function getMedia(id: string): Promise<Blob | string | null> {
@@ -109,14 +116,18 @@ export async function getMedia(id: string): Promise<Blob | string | null> {
 
     if (localData) return localData;
 
-    // 2. Pull from Cloud Grid if not found locally
+    // 2. Pull from Global Cloud Grid if not found locally
     const { firestore } = initializeFirebase();
     const mediaRef = doc(firestore, "media_signals", id);
     const snap = await getDoc(mediaRef);
 
     if (snap.exists()) {
-      const cloudData = snap.data().data;
-      // Cache locally for future use
+      const snapData = snap.data();
+      const cloudData = snapData.url || snapData.data; // Prioritize high-fidelity Cloudinary URL
+      
+      if (!cloudData) return null;
+
+      // Cache locally for future mission cycles
       const tx = db.transaction(STORE_NAME, "readwrite");
       tx.objectStore(STORE_NAME).put(cloudData, id);
       return cloudData;
@@ -128,19 +139,25 @@ export async function getMedia(id: string): Promise<Blob | string | null> {
 }
 
 /**
- * Generates a local URL for a stored asset.
+ * Generates a local URL or returns the CDN URL for a stored asset.
  */
 export async function getMediaUrl(id: string): Promise<string | null> {
   const data = await getMedia(id);
   if (!data) return null;
+  
+  if (typeof data === 'string' && (data.startsWith('http') || data.startsWith('data:'))) {
+    return data;
+  }
+  
   if (data instanceof Blob) {
     return URL.createObjectURL(data);
   }
-  return data as string; // Likely a base64 string
+  
+  return data as string;
 }
 
 /**
- * React hook to resolve a media source (Signal ID or URL).
+ * React hook to resolve a media source (Signal ID or Direct URL).
  */
 export function useResolvedMedia(src: string | undefined) {
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(src);
