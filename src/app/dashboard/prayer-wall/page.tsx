@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -20,7 +21,7 @@ import {
   ChevronRight, 
   Flame, 
   Swords, 
-  Gavel,
+  Gavel, 
   Zap,
   MoreHorizontal,
   Trash2,
@@ -181,13 +182,13 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
   };
 
   return (
-    <div className="flex flex-col h-[400px] gap-4">
+    <div className="flex flex-col h-[500px] gap-4">
       <ScrollArea className="flex-1 pr-4">
         <div className="space-y-4">
           {(!comments || comments.length === 0) ? (
             <div className="text-center py-10 opacity-30">
               <MessageCircle className="h-8 w-8 mx-auto mb-2" />
-              <p className="text-[10px] font-black uppercase">No reflections yet</p>
+              <p className="text-[10px] font-black uppercase text-slate-400">No reflections yet</p>
             </div>
           ) : comments.map((c) => (
             <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
@@ -200,7 +201,7 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
           ))}
         </div>
       </ScrollArea>
-      <form onSubmit={handlePostComment} className="relative mt-2">
+      <form onSubmit={handlePostComment} className="relative mt-2 shrink-0">
         <Input 
           placeholder="Share your Amen or reflection..." 
           className="h-11 rounded-xl bg-white border-slate-200 text-xs pr-12" 
@@ -592,25 +593,27 @@ export default function PrayerWall() {
               <p className="text-emerald-100 text-[9px] font-bold uppercase tracking-widest">Shared by {selectedVictory?.author}</p>
             </div>
           </div>
-          <ScrollArea className="flex-1 p-8">
-            <div className="space-y-8">
-              <div className="prose prose-slate max-w-none">
-                <p className="text-slate-600 font-medium italic leading-relaxed border-l-4 border-emerald-500/20 pl-6 text-sm">
-                  "{selectedVictory?.content}"
-                </p>
+          <div className="flex-1 overflow-hidden flex flex-col">
+            <ScrollArea className="flex-1 p-8">
+              <div className="space-y-8">
+                <div className="prose prose-slate max-w-none">
+                  <p className="text-slate-600 font-medium italic leading-relaxed border-l-4 border-emerald-500/20 pl-6 text-sm">
+                    "{selectedVictory?.content}"
+                  </p>
+                </div>
+                <div className="pt-8 border-t border-slate-100">
+                  <h4 className="text-sm font-black uppercase italic text-slate-900 mb-6 flex items-center gap-2">
+                    <MessageCircle className="h-4 w-4 text-emerald-500" /> Member Reflections
+                  </h4>
+                  <VictoryComments 
+                    requestId={selectedVictory?.id} 
+                    authorId={selectedVictory?.userId}
+                    victoryTitle={selectedVictory?.title}
+                  />
+                </div>
               </div>
-              <div className="pt-8 border-t border-slate-100">
-                <h4 className="text-sm font-black uppercase italic text-slate-900 mb-6 flex items-center gap-2">
-                  <MessageCircle className="h-4 w-4 text-emerald-500" /> Member Reflections
-                </h4>
-                <VictoryComments 
-                  requestId={selectedVictory?.id} 
-                  authorId={selectedVictory?.userId}
-                  victoryTitle={selectedVictory?.title}
-                />
-              </div>
-            </div>
-          </ScrollArea>
+            </ScrollArea>
+          </div>
         </DialogContent>
       </Dialog>
 

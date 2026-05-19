@@ -121,6 +121,13 @@ const formatMsgTime = (date: any) => {
   }
 };
 
+const calculateReadingTime = (content: string) => {
+  const wordsPerMinute = 200;
+  const words = content?.split(/\s+/).length || 0;
+  const minutes = Math.ceil(words / wordsPerMinute);
+  return `${minutes} min read`;
+};
+
 function PostComments({ postId, authorId }: { postId?: string, authorId?: string }) {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -160,16 +167,16 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
   };
 
   return (
-    <div className="flex flex-col h-[400px] gap-4">
+    <div className="flex flex-col h-[500px] gap-4">
       <ScrollArea className="flex-1 pr-4">
         <div className="space-y-4">
           {(!comments || comments.length === 0) ? (
             <div className="text-center py-10 opacity-30">
               <MessageCircle className="h-8 w-8 mx-auto mb-2" />
-              <p className="text-[10px] font-black uppercase">No comments yet</p>
+              <p className="text-[10px] font-black uppercase text-slate-400">No reflections shared yet</p>
             </div>
           ) : comments.map((c) => (
-            <div key={c.id} className="bg-slate-900/50 p-4 rounded-xl border border-white/5">
+            <div key={c.id} className="bg-white/5 p-4 rounded-xl border border-white/5">
               <div className="flex justify-between items-center mb-1">
                 <span className="text-[9px] font-black uppercase text-accent">{c.userName}</span>
                 <span className="text-[8px] text-slate-500">{formatMsgTime(c.createdAt)}</span>
@@ -179,15 +186,14 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
           ))}
         </div>
       </ScrollArea>
-      <form onSubmit={handlePostComment} className="relative mt-2">
+      <form onSubmit={handlePostComment} className="relative mt-2 shrink-0">
         <Input 
           placeholder="Write a reflection..." 
-          className="h-11 rounded-xl bg-white/5 border-white/10 text-white text-xs pr-12" 
+          className="h-12 rounded-xl bg-white/5 border-white/10 text-white text-xs pr-12" 
           value={newComment}
           onChange={e => setNewMessage(e.target.value)}
         />
-        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1 top-1 h-9 w-9 rounded-lg bg-primary">
-          <span className="sr-only">Send</span>
+        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary">
           <Send className="h-4 w-4" />
         </Button>
       </form>
@@ -288,10 +294,8 @@ export default function CommunityFeed() {
     let mediaId = "";
 
     try {
-      // TACTICAL DEVICE STORAGE: Archive media in the background
       if (attachedMedia) {
         mediaId = `post_${Date.now()}`;
-        // Note: storeMedia is now non-blocking for cloud sync, but local write is fast.
         await storeMedia(mediaId, attachedMedia.blob);
       }
 
@@ -313,7 +317,6 @@ export default function CommunityFeed() {
         mediaType: attachedMedia?.type || null
       };
 
-      // Dispatch non-blocking to keep UI responsive
       addDocumentNonBlocking(collection(firestore, "posts"), postData);
       
       sendNotification(firestore, user.uid, {
@@ -322,7 +325,6 @@ export default function CommunityFeed() {
         type: "SUCCESS"
       });
 
-      // Clear input signals immediately
       setNewPostContent("");
       setNewPostTitle("");
       setPostType("NORMAL");
@@ -361,7 +363,6 @@ export default function CommunityFeed() {
   const handleUpdatePost = () => {
     if (!editingPost || !editContent.trim()) return;
     
-    // Non-blocking update to prevent UI freeze
     updateDocumentNonBlocking(doc(firestore, "posts", editingPost.id), {
       content: editContent,
       updatedAt: serverTimestamp()
@@ -373,10 +374,7 @@ export default function CommunityFeed() {
 
   const handleDeletePost = () => {
     if (!postToDelete) return;
-    
-    // Non-blocking deletion
     deleteDocumentNonBlocking(doc(firestore, "posts", postToDelete));
-    
     setPostToDelete(null);
     toast({ title: "Signal Terminated" });
   };
@@ -670,18 +668,20 @@ export default function CommunityFeed() {
             <DialogTitle className="text-2xl font-black uppercase italic leading-none tracking-tighter">Reflections</DialogTitle>
           </DialogHeader>
           
-          <ScrollArea className="flex-1 pr-4 mb-8">
-            <div className="space-y-10">
-              <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/5 italic text-slate-300 text-base leading-relaxed shadow-inner">
-                "{selectedPostForComments?.content}"
+          <div className="flex-1 overflow-hidden flex flex-col">
+            <ScrollArea className="flex-1 pr-4 mb-8">
+              <div className="space-y-10">
+                <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/5 italic text-slate-300 text-base leading-relaxed shadow-inner">
+                  "{selectedPostForComments?.content}"
+                </div>
+                <div className="h-px bg-white/10 w-full" />
+                <PostComments 
+                  postId={selectedPostForComments?.id} 
+                  authorId={selectedPostForComments?.userId}
+                />
               </div>
-              <div className="h-px bg-white/10 w-full" />
-              <PostComments 
-                postId={selectedPostForComments?.id} 
-                authorId={selectedPostForComments?.userId}
-              />
-            </div>
-          </ScrollArea>
+            </ScrollArea>
+          </div>
           
           <Button onClick={() => setSelectedPostForComments(null)} className="w-full h-16 bg-white text-black rounded-full font-black uppercase text-xs shrink-0 shadow-2xl hover:scale-[1.02] transition-all">
             Close Feed

@@ -147,13 +147,13 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
   };
 
   return (
-    <div className="flex flex-col h-[400px] gap-4">
+    <div className="flex flex-col h-[500px] gap-4">
       <ScrollArea className="flex-1 pr-4">
         <div className="space-y-4">
           {(!comments || comments.length === 0) ? (
             <div className="text-center py-10 opacity-30">
               <MessageCircle className="h-8 w-8 mx-auto mb-2" />
-              <p className="text-[10px] font-black uppercase">No reflections yet</p>
+              <p className="text-[10px] font-black uppercase text-slate-400">No reflections yet</p>
             </div>
           ) : comments.map((c) => (
             <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
@@ -166,7 +166,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
           ))}
         </div>
       </ScrollArea>
-      <form onSubmit={handlePostComment} className="relative mt-2">
+      <form onSubmit={handlePostComment} className="relative mt-2 shrink-0">
         <Input 
           placeholder="Share your reflection..." 
           className="h-11 rounded-xl bg-white border-slate-200 text-xs pr-12" 
@@ -581,7 +581,7 @@ export default function MentorshipHub() {
                   {(!messages || messages.length === 0) ? (
                     <div className="text-center py-20 opacity-20">
                       <MessageCircle className="h-12 w-12 mx-auto mb-4" />
-                      <p className="text-[10px] font-black uppercase">No global mentorship discussion started.</p>
+                      <p className="text-[10px] font-black uppercase text-slate-400">No global mentorship discussion started.</p>
                     </div>
                   ) : messages.map((msg) => {
                     const isMe = msg.senderId === user?.uid;
@@ -597,7 +597,7 @@ export default function MentorshipHub() {
                   })}
                 </div>
               </ScrollArea>
-              <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50">
+              <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50 shrink-0">
                 <div className="relative">
                   <Input placeholder="Share an insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
                   <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button>
@@ -927,26 +927,28 @@ export default function MentorshipHub() {
             </div>
           </div>
           
-          <ScrollArea className="flex-1 p-8 md:p-16 bg-white">
-            <div className="max-w-3xl mx-auto space-y-12">
-              <div className="prose prose-slate max-w-none">
-                <p className="text-lg md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap break-words">
-                  {selectedArticle?.content}
-                </p>
-              </div>
+          <div className="flex-1 overflow-hidden flex flex-col">
+            <ScrollArea className="flex-1 p-8 md:p-16 bg-white">
+              <div className="max-w-3xl mx-auto space-y-12">
+                <div className="prose prose-slate max-w-none">
+                  <p className="text-lg md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap break-words">
+                    {selectedArticle?.content}
+                  </p>
+                </div>
 
-              <div className="pt-12 border-t border-slate-100">
-                <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
-                  <MessageCircle className="h-6 w-6 text-accent" /> Member Reflections
-                </h4>
-                <ArticleComments 
-                  articleId={selectedArticle?.id} 
-                  authorId={selectedArticle?.authorId}
-                  articleTitle={selectedArticle?.title}
-                />
+                <div className="pt-12 border-t border-slate-100">
+                  <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
+                    <MessageCircle className="h-6 w-6 text-accent" /> Member Reflections
+                  </h4>
+                  <ArticleComments 
+                    articleId={selectedArticle?.id} 
+                    authorId={selectedArticle?.authorId}
+                    articleTitle={selectedArticle?.title}
+                  />
+                </div>
               </div>
-            </div>
-          </ScrollArea>
+            </ScrollArea>
+          </div>
           
           <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-4">
             <div className="flex items-center gap-2 min-w-0">
@@ -972,28 +974,30 @@ export default function MentorshipHub() {
             <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic leading-none break-words">{selectedLibraryItem?.title}</DialogTitle>
           </div>
           
-          <ScrollArea className="flex-1 p-8 md:p-16">
-            <div className="max-w-none prose prose-slate text-slate-700 font-medium leading-loose text-base md:text-lg italic whitespace-pre-wrap break-words">
-              {selectedLibraryItem?.content || selectedLibraryItem?.description}
-              
-              {selectedLibraryItem?.link && (
-                <div className="mt-12 p-8 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-6">
-                  <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm shrink-0">
-                    <Download className="h-8 w-8 text-primary" />
+          <div className="flex-1 overflow-hidden flex flex-col">
+            <ScrollArea className="flex-1 p-8 md:p-16">
+              <div className="max-w-none prose prose-slate text-slate-700 font-medium leading-loose text-base md:text-lg italic whitespace-pre-wrap break-words">
+                {selectedLibraryItem?.content || selectedLibraryItem?.description}
+                
+                {selectedLibraryItem?.link && (
+                  <div className="mt-12 p-8 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-6">
+                    <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm shrink-0">
+                      <Download className="h-8 w-8 text-primary" />
+                    </div>
+                    <div className="space-y-2">
+                      <h4 className="text-xl font-black uppercase italic text-slate-900">External Document</h4>
+                      <p className="text-sm text-slate-500">"This resource is available for download or external reading."</p>
+                    </div>
+                    <Button asChild className="h-14 px-10 rounded-full bg-primary text-white font-black uppercase text-xs shadow-xl w-full sm:w-auto">
+                      <a href={selectedLibraryItem.link} target="_blank" rel="noopener noreferrer">
+                        Open Resource <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
+                      </a>
+                    </Button>
                   </div>
-                  <div className="space-y-2">
-                    <h4 className="text-xl font-black uppercase italic text-slate-900">External Document</h4>
-                    <p className="text-sm text-slate-500">"This resource is available for download or external reading."</p>
-                  </div>
-                  <Button asChild className="h-14 px-10 rounded-full bg-primary text-white font-black uppercase text-xs shadow-xl w-full sm:w-auto">
-                    <a href={selectedLibraryItem.link} target="_blank" rel="noopener noreferrer">
-                      Open Resource <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
-                    </a>
-                  </Button>
-                </div>
-              )}
-            </div>
-          </ScrollArea>
+                )}
+              </div>
+            </ScrollArea>
+          </div>
           
           <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-4">
             <div className="flex items-center gap-2 min-w-0">
