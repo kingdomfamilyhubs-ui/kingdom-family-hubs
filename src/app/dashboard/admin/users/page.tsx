@@ -59,7 +59,8 @@ import {
   KeyRound,
   Mail,
   Camera,
-  Handshake
+  Handshake,
+  Network
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc, useAuth } from "@/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
@@ -176,6 +177,9 @@ export default function MemberRegistry() {
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
+  const hubsQuery = useMemoFirebase(() => query(collection(firestore, "hubs"), orderBy("name", "asc")), [firestore]);
+  const { data: allHubs } = useCollection(hubsQuery);
+
   const transactionsQuery = useMemoFirebase(() => query(collection(firestore, "transactions")), [firestore]);
   const { data: allTransactions } = useCollection(transactionsQuery);
 
@@ -253,7 +257,7 @@ export default function MemberRegistry() {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
       status: "Active",
-      hubId: "Global Network"
+      hubId: selectedMember.hubId || "Global Network"
     }, { merge: true });
 
     toast({ 
@@ -382,7 +386,7 @@ export default function MemberRegistry() {
         <Button 
           onClick={() => {
             setSelectedMember({
-              fullName: "", email: "", gender: "male", dateOfBirth: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member", role: "member", photoURL: ""
+              fullName: "", email: "", gender: "male", dateOfBirth: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member", role: "member", photoURL: "", hubId: "Global Network"
             });
             setIsAddingNew(true);
           }}
@@ -896,7 +900,7 @@ export default function MemberRegistry() {
                     </div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Phone (WhatsApp)</Label><Input value={selectedMember?.phoneNumber || ""} onChange={e => setSelectedMember({...selectedMember, phoneNumber: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Marital Status</Label><Select onValueChange={v => setSelectedMember({...selectedMember, maritalStatus: v})} value={selectedMember?.maritalStatus || "SINGLE"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent></Select></div>
-                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Partner / Fiancee Name</Label><Input value={selectedMember?.partnerName || ""} onChange={e => setSelectedMember({...selectedMember, partnerName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                    <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Partner / Fiancee Name</Label><Input value={selectedMember?.partnerName || ""} onChange={e => setSelectedMember({...selectedMember, partnerName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Occupation</Label><Input value={selectedMember?.occupation || ""} onChange={e => setSelectedMember({...selectedMember, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                   </div>
                 </div>
@@ -912,6 +916,19 @@ export default function MemberRegistry() {
                         </Select>
                       </div>
                       <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Tribe</Label><Select onValueChange={v => setSelectedMember({...selectedMember, tribe: v})} value={selectedMember?.tribe || "All Tribes"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{TRIBES.map(t => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}</SelectContent></Select></div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-[9px] uppercase text-slate-500">Hub Alignment</Label>
+                      <Select onValueChange={v => setSelectedMember({...selectedMember, hubId: v})} value={selectedMember?.hubId || "Global Network"}>
+                        <SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
+                        <SelectContent className="bg-slate-900 text-white">
+                          <SelectItem value="Global Network" className="text-[10px] font-black uppercase">GLOBAL NETWORK</SelectItem>
+                          {allHubs?.map(hub => (
+                            <SelectItem key={hub.id} value={hub.name} className="text-[10px] font-black uppercase">{hub.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
 
                     <div className="space-y-1.5">
