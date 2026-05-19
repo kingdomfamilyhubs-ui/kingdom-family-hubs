@@ -158,6 +158,7 @@ export default function DirectMessageRoom() {
     user ? query(collection(firestore, "profiles")) : null, 
     [firestore, user]
   );
+  
   const { data: allProfiles } = useCollection(profilesQuery);
 
   const friendId = conversation?.participantIds.find((id: string) => id !== user?.uid);
