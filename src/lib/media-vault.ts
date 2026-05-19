@@ -6,10 +6,11 @@
  * 
  * OPTIMIZED: Moves heavy base64 and upload tasks to background processing
  * to maintain professional interface fluidity.
+ * REACTIVE: useResolvedMedia now listens to the global grid for instant updates.
  */
 
 import { useState, useEffect } from 'react';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
 import { uploadToCloudinary } from '@/app/actions/cloudinary';
 
@@ -158,9 +159,10 @@ export async function getMediaUrl(id: string): Promise<string | null> {
 
 /**
  * React hook to resolve a media source (Signal ID or Direct URL).
+ * Upgraded with onSnapshot to listen for background Cloudinary sync completion.
  */
 export function useResolvedMedia(src: string | undefined) {
-  const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(src);
+  const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (!src) {
@@ -170,11 +172,38 @@ export function useResolvedMedia(src: string | undefined) {
 
     if (src.startsWith('http') || src.startsWith('data:')) {
       setResolvedUrl(src);
-    } else {
-      getMediaUrl(src).then(url => {
-        if (url) setResolvedUrl(url);
-      });
+      return;
     }
+
+    let isMounted = true;
+    const { firestore } = initializeFirebase();
+
+    // 1. Check local vault first
+    getMediaUrl(src).then(url => {
+      if (url && isMounted) {
+        setResolvedUrl(url);
+      } else if (isMounted) {
+        // 2. Listen to global grid for signal activation (reactive sync)
+        const mediaRef = doc(firestore, "media_signals", src);
+        const unsubscribe = onSnapshot(mediaRef, (snap) => {
+          if (snap.exists() && isMounted) {
+            const data = snap.data();
+            const cloudUrl = data.url || data.data;
+            if (cloudUrl) {
+              setResolvedUrl(cloudUrl);
+              // Archive locally for future cycles
+              initMediaVault().then(db => {
+                const tx = db.transaction(STORE_NAME, "readwrite");
+                tx.objectStore(STORE_NAME).put(cloudUrl, src);
+              });
+            }
+          }
+        });
+        return () => unsubscribe();
+      }
+    });
+
+    return () => { isMounted = false; };
   }, [src]);
 
   return resolvedUrl;
