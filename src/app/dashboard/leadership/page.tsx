@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -122,7 +121,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
   
   const commentsQuery = useMemoFirebase(() => {
     if (!firestore || !articleId) return null;
-    return query(collection(firestore, "leadership_articles", articleId, "comments"), orderBy("createdAt", "asc"));
+    return query(collection(firestore, "mentorship_articles", articleId, "comments"), orderBy("createdAt", "asc"));
   }, [firestore, articleId]);
   
   const { data: comments } = useCollection(commentsQuery);
@@ -131,7 +130,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
     e.preventDefault();
     if (!newComment.trim() || !user || !articleId) return;
     try {
-      await addDoc(collection(firestore, "leadership_articles", articleId, "comments"), {
+      await addDoc(collection(firestore, "mentorship_articles", articleId, "comments"), {
         userId: user.uid,
         userName: user.displayName || "Leader",
         text: newComment,
@@ -725,7 +724,7 @@ export default function LeadershipHub() {
                       </DialogContent>
                     </Dialog>
                   )}
-                </div>
+                </Card>
               ))}
             </div>
           </TabsContent>

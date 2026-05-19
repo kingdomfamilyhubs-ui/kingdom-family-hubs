@@ -224,7 +224,7 @@ function PostMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VIDEO'
       ) : (
         <img src={url} className="w-full h-full object-cover" alt="Post media" />
       )}
-      <div className="absolute top-4 right-4 flex gap-2">
+      <div className="absolute top-4 right-4 flex gap-2 z-20">
         <Button 
           size="icon" 
           variant="secondary" 
