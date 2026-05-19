@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -24,6 +25,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
@@ -127,6 +129,12 @@ function CourseLessonsPreview({ courseId, firestore }: { courseId: string, fires
       </ScrollArea>
     </div>
   );
+}
+
+function CourseBannerPreview({ src }: { src?: string }) {
+  const resolvedUrl = useResolvedMedia(src);
+  if (!resolvedUrl) return null;
+  return <img src={resolvedUrl} className="w-full h-full object-cover" alt="Course Banner" />;
 }
 
 export default function AdminAcademyManager() {
@@ -233,18 +241,21 @@ export default function AdminAcademyManager() {
   const currentLessons = (rawCurrentLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
   const sections = (rawSections || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setIsUploading(true);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setNewCourse({ ...newCourse, thumbnailUrl: reader.result as string });
+    try {
+      const signalId = `academy_thumb_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setNewCourse({ ...newCourse, thumbnailUrl: signalId });
+      toast({ title: "Signal Captured", description: "Thumbnail archived in local vault and dispatched to grid." });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Transmission Failed" });
+    } finally {
       setIsUploading(false);
-      toast({ title: "Signal Captured", description: "Image ready for deployment." });
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const handleCreateCourse = async (e: React.FormEvent) => {
@@ -263,7 +274,6 @@ export default function AdminAcademyManager() {
 
       await setDoc(doc(firestore, "courses", courseId), courseData, { merge: true });
       
-      // Notify All Users (Small loop for prototype scale)
       if (!selectedCourse) {
         const profilesSnap = await getDocs(collection(firestore, "profiles"));
         profilesSnap.forEach(profileDoc => {
@@ -443,7 +453,6 @@ export default function AdminAcademyManager() {
   const finalizeGrading = async (sub: any) => {
     setIsFinalizingGrading(sub.id);
     try {
-      // Calculate final score based on updated marks
       const finalScore = sub.quizResults.filter((r: any) => r.isCorrect).length;
       
       await updateDoc(doc(firestore, "submissions", sub.id), {
@@ -454,7 +463,6 @@ export default function AdminAcademyManager() {
         verifiedBy: user.uid
       });
 
-      // Notify Student
       sendNotification(firestore, sub.userId, {
         title: "Grading Complete",
         message: `Your assessment for ${sub.lessonTitle} has been verified. Final Score: ${finalScore}/${sub.total}.`,
@@ -559,7 +567,7 @@ export default function AdminAcademyManager() {
                     <div className="flex flex-col items-center gap-6 p-8 rounded-3xl bg-white/5 border-2 border-dashed border-white/10">
                       {newCourse.thumbnailUrl ? (
                         <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-white/10 group">
-                          <img src={newCourse.thumbnailUrl} className="w-full h-full object-cover" alt="Course Banner" />
+                          <CourseBannerPreview src={newCourse.thumbnailUrl} />
                           <div 
                             className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer"
                             onClick={() => fileInputRef.current?.click()}
@@ -577,7 +585,7 @@ export default function AdminAcademyManager() {
                           <Upload className="h-10 w-10 text-primary" />
                           <div className="text-center">
                             <p className="text-sm font-black uppercase italic">Upload Tactical Banner</p>
-                            <p className="text-[8px] font-bold text-slate-500 mt-1 uppercase tracking-widest">Supports PNG, JPG (Max 800KB)</p>
+                            <p className="text-[8px] font-bold text-slate-500 mt-1 uppercase tracking-widest">Cloud Grid Sync Active</p>
                           </div>
                         </Button>
                       )}
