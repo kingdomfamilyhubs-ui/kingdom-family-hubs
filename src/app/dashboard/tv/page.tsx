@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -9,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
-import { usePersistentSignal } from "@/lib/persistent-signal";
+import { getEmbedUrl } from "@/lib/live";
 import { LiveChat } from "@/components/live/LiveChat";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -20,7 +19,6 @@ import { format } from "date-fns";
 export default function RoyalLifeTV() {
   const router = useRouter();
   const firestore = useFirestore();
-  const { setActiveSignal } = usePersistentSignal();
   const [activeTab, setActiveTab] = useState("pray");
   const [notes, setNotes] = useState("");
 
@@ -38,20 +36,6 @@ export default function RoyalLifeTV() {
     (s.isPerpetual || !s.expiresAt || new Date(s.expiresAt) > now)
   );
 
-  useEffect(() => {
-    const signalUrl = activeSession ? activeSession.externalUrl : "https://royallifetelevision.online.church/";
-    const signalTitle = activeSession ? activeSession.title : "Continuous Global Feed";
-    
-    setActiveSignal({
-      id: activeSession?.id || 'satellite',
-      url: signalUrl,
-      title: signalTitle,
-      type: 'EXTERNAL',
-      targetNetwork: 'ROYAL_TV',
-      path: '/dashboard/tv'
-    });
-  }, [activeSession?.id, activeSession?.status, setActiveSignal]);
-
   const downloadNotes = () => {
     if (!notes.trim()) return;
     const element = document.createElement("a");
@@ -64,6 +48,8 @@ export default function RoyalLifeTV() {
   };
 
   if (isLoading) return <div className="p-32 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary opacity-20" /></div>;
+
+  const signalUrl = activeSession ? activeSession.externalUrl : "https://royallifetelevision.online.church/";
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="fixed inset-0 top-16 md:top-20 z-10 flex flex-col bg-white">
@@ -83,7 +69,14 @@ export default function RoyalLifeTV() {
           <Menu className="h-5 w-5 text-white/60" />
         </div>
 
-        <div id="hero-signal-slot" className="aspect-video bg-black relative" />
+        <div className="aspect-video bg-black relative">
+          <iframe
+            src={getEmbedUrl(signalUrl)}
+            className="w-full h-full border-none"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+          />
+        </div>
 
         <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
           {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (

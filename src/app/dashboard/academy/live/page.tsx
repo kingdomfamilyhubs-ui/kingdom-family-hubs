@@ -1,26 +1,24 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ChevronLeft, Loader2, Menu, ChevronDown, GraduationCap, Zap, Book, Download } from "lucide-react";
+import { ChevronLeft, Loader2, Menu, ChevronDown, GraduationCap, Zap, Book, Download, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
-import { usePersistentSignal } from "@/lib/persistent-signal";
 import { LiveChat } from "@/components/live/LiveChat";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import SpiritLifeBible from "@/app/dashboard/bible/page";
+import { getEmbedUrl } from "@/lib/live";
 import { format } from "date-fns";
 
 export default function LiveTrainingTerminal() {
   const router = useRouter();
   const firestore = useFirestore();
-  const { setActiveSignal } = usePersistentSignal();
   const [activeTab, setActiveTab] = useState("pray");
   const [notes, setNotes] = useState("");
 
@@ -37,19 +35,6 @@ export default function LiveTrainingTerminal() {
     s.status === "LIVE" && 
     (s.isPerpetual || !s.expiresAt || new Date(s.expiresAt) > now)
   );
-
-  useEffect(() => {
-    if (activeSession) {
-      setActiveSignal({
-        id: activeSession.id,
-        url: activeSession.externalUrl,
-        title: activeSession.title,
-        type: 'EXTERNAL',
-        targetNetwork: 'TRAINING',
-        path: '/dashboard/academy/live'
-      });
-    }
-  }, [activeSession?.id, activeSession?.status, setActiveSignal]);
 
   const downloadNotes = () => {
     if (!notes.trim()) return;
@@ -82,7 +67,21 @@ export default function LiveTrainingTerminal() {
           <Menu className="h-5 w-5 text-white/60" />
         </div>
 
-        <div id="hero-signal-slot" className="aspect-video bg-black relative border-b-4 border-primary" />
+        <div className="aspect-video bg-black relative border-b-4 border-primary">
+          {activeSession ? (
+            <iframe
+              src={getEmbedUrl(activeSession.externalUrl)}
+              className="w-full h-full border-none"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-12 space-y-4">
+              <Radio className="h-12 w-12 text-white/10 animate-pulse" />
+              <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">Academy Signal Offline</p>
+            </div>
+          )}
+        </div>
 
         <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
           {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (

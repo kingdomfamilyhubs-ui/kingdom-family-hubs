@@ -1,10 +1,9 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
-import { joinLiveSession, leaveLiveSession } from "@/lib/live";
+import { joinLiveSession, leaveLiveSession, getEmbedUrl } from "@/lib/live";
 import { LiveChat } from "@/components/live/LiveChat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,7 +20,6 @@ import {
   Download
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { usePersistentSignal } from "@/lib/persistent-signal";
 import { cn } from "@/lib/utils";
 import { format, isAfter } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
@@ -71,7 +69,6 @@ export default function GlobalLiveHub() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
-  const { setActiveSignal } = usePersistentSignal();
   
   const [activeTab, setActiveTab] = useState("schedule");
   const [notes, setNotes] = useState("");
@@ -92,19 +89,6 @@ export default function GlobalLiveHub() {
   const nextSession = allSessions
     .filter(s => s.status === "SCHEDULED" && s.scheduledAt && isAfter(new Date(s.scheduledAt), now))
     .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime())[0];
-
-  useEffect(() => {
-    if (activeSession) {
-      setActiveSignal({
-        id: activeSession.id,
-        url: activeSession.externalUrl,
-        title: activeSession.title,
-        type: activeSession.type || 'EXTERNAL',
-        targetNetwork: 'GLOBAL',
-        path: '/dashboard/live'
-      });
-    }
-  }, [activeSession?.id, activeSession?.status, setActiveSignal]);
 
   useEffect(() => {
     if (activeSession && user && !isJoined) {
@@ -154,7 +138,21 @@ export default function GlobalLiveHub() {
           <Menu className="h-5 w-5 text-white/60" />
         </div>
 
-        <div id="hero-signal-slot" className="aspect-video bg-black relative overflow-hidden group" />
+        <div className="aspect-video bg-black relative overflow-hidden group">
+          {activeSession ? (
+            <iframe
+              src={getEmbedUrl(activeSession.externalUrl)}
+              className="w-full h-full border-none"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-12 space-y-4">
+              <Radio className="h-12 w-12 text-white/10 animate-pulse" />
+              <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">Signal Offline • Check Schedule</p>
+            </div>
+          )}
+        </div>
 
         <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
           {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
