@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -43,6 +42,8 @@ import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, where, orderBy, addDoc, serverTimestamp, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 
 const MEETING_STYLES = [
   { 
@@ -143,7 +144,7 @@ export default function MeetingFormats() {
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
-  const isAdmin = user?.email === "kingdomfamilyhubs@gmail.com" || user?.email === "josephtryson@gmail.com" || profile?.roleId === "Coordinator" || profile?.roleId === "High Command";
+  const isAdmin = user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase()) || profile?.roleId === "Coordinator" || profile?.roleId === "High Command";
 
   const resourcesQuery = useMemoFirebase(() => 
     selectedStyle ? query(

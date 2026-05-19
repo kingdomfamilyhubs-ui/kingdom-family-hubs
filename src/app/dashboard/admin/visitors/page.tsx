@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -70,7 +69,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
 const checkIsAdmin = (email?: string | null, phone?: string | null) => {
@@ -215,7 +214,7 @@ export default function VisitorCommand() {
       case "TRAINING": return <Badge className="bg-blue-500 text-white border-none font-black text-[8px] uppercase">TRAINING</Badge>;
       case "CERTIFIED": return <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] uppercase">CERTIFIED</Badge>;
       case "DENIED": return <Badge className="bg-red-600 text-white border-none font-black text-[8px] uppercase">REJECTED</Badge>;
-      default: return <Badge className="bg-slate-500 text-white border-none font-black text-[8px] uppercase">{status}</Badge>;
+      default: return <Badge className="bg-slate-50 text-slate-500 border-none font-black text-[8px] uppercase">{status}</Badge>;
     }
   };
 

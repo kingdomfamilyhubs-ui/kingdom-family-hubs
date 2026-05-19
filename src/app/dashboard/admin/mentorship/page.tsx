@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -41,7 +40,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
 const checkIsAdmin = (email?: string | null, phone?: string | null) => {

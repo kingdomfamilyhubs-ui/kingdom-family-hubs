@@ -64,7 +64,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
 const checkIsAdmin = (email?: string | null, phone?: string | null) => {

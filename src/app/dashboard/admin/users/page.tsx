@@ -131,6 +131,18 @@ const TRIBES = [
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
 const INTEREST_AREAS = ["Worship", "Media", "Intercession", "Outreach", "Kids", "Hospitality", "Finance", "Leadership"];
 
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
+  return false;
+};
+
 const formatDate = (date: any) => {
   if (!date) return "N/A";
   try {
@@ -362,6 +374,9 @@ export default function MemberRegistry() {
   const getMemberCourses = (userId: string) => {
     return (allProgress || []).filter(p => p.userId === userId);
   };
+
+  const isAdmin = checkIsAdmin(currentUser?.email, currentUser?.phoneNumber);
+  if (!currentUser || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const currentMonth = new Date().getMonth();
   const currentYear = new Date().getFullYear();

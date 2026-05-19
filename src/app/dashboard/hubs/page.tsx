@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -58,7 +57,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
 const checkIsAdmin = (email?: string | null, phone?: string | null) => {
@@ -542,6 +541,26 @@ export default function HubDirectory() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Card className="rounded-[3rem] border-none bg-white shadow-xl p-12 overflow-hidden relative mx-1 border border-slate-50">
+        <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+          <Globe className="h-40 w-40 text-primary" />
+        </div>
+        <div className="max-w-2xl space-y-8 relative z-10">
+          <div className="space-y-4">
+            <h3 className="text-3xl font-black uppercase italic text-slate-900 leading-none">Propose a Hub</h3>
+            <p className="text-slate-500 text-base font-medium italic leading-relaxed">
+              "Establish a new coordinate in the Global Hub Network. High Command will vet your proposal and dispatch alignment instructions."
+            </p>
+          </div>
+          <Button 
+            className="h-14 px-10 bg-primary text-white rounded-2xl font-black uppercase text-[10px] shadow-2xl"
+            onClick={() => router.push('/support')}
+          >
+            Dispatch Proposal
+          </Button>
+        </div>
+      </Card>
     </div>
   );
 }
