@@ -169,7 +169,7 @@ export function DashboardSidebar() {
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
 
   return (
-    <Sidebar className="border-r border-white/5 bg-[#0b0e14] text-white">
+    <Sidebar className="border-r border-white/5 bg-sidebar text-sidebar-foreground">
       <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/5">
         <Link href="/dashboard" className="flex items-center gap-3 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
           <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-white shadow-lg">
@@ -234,7 +234,7 @@ export function DashboardSidebar() {
         <div className="flex items-center gap-3">
           <div className="relative cursor-pointer group" onClick={() => router.push('/dashboard/profile')}>
             <SmartAvatar src={profile?.photoURL} fallback={displayName[0]?.toUpperCase()} className="h-9 w-9 rounded-xl ring-1 ring-white/10 group-hover:ring-accent transition-all" />
-            <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-[#0b0e14]" />
+            <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-sidebar-background" />
           </div>
           <div className="flex flex-col min-w-0 flex-1">
             <span className="text-xs font-black text-white uppercase italic tracking-tight leading-none truncate">
