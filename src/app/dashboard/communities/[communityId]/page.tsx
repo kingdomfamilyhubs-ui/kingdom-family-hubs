@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -44,6 +43,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { setTyping, listenTyping, setUserOnline } from "@/lib/presence";
 import { storeMedia, getMediaUrl, useResolvedMedia } from "@/lib/media-vault";
+
+/**
+ * Tactical Waveform Visualization
+ */
+function VoiceWaveform() {
+  const bars = [4, 6, 8, 12, 16, 24, 20, 16, 12, 8, 6, 4];
+  return (
+    <div className="flex items-center gap-1 h-8 px-2">
+      {bars.map((h, i) => (
+        <div 
+          key={i} 
+          className="w-1 rounded-full bg-emerald-400 transition-all duration-300 animate-pulse"
+          style={{ 
+            height: `${h}px`, 
+            animationDelay: `${i * 0.1}s`,
+            opacity: 0.6 + (h / 30)
+          }} 
+        />
+      ))}
+    </div>
+  );
+}
 
 function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VIDEO' }) {
   const url = useResolvedMedia(mediaId);
@@ -374,7 +395,7 @@ export default function CommunityChatroom() {
                 {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
                 <div className={cn(
                   "p-4 md:p-5 rounded-[1.5rem] md:rounded-[2rem] shadow-sm relative",
-                  isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-white text-slate-900 rounded-tl-none border border-slate-100"
+                  isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-white text-slate-900 rounded-bl-none border border-slate-100"
                 )}>
                   {isMe && (
                     <div className="absolute -left-10 top-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -401,14 +422,19 @@ export default function CommunityChatroom() {
                   {msg.type === "TEXT" && <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>}
                   
                   {msg.type === "VOICE" && (
-                    <div className="flex items-center gap-4 min-w-[180px] md:min-w-[200px] cursor-pointer" onClick={() => playVoiceNote(msg.mediaId)}>
-                      <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
-                        <Play className="h-4 w-4 fill-primary" />
+                    <div className="flex flex-col gap-2 min-w-[200px] cursor-pointer" onClick={() => playVoiceNote(msg.mediaId)}>
+                      <div className="flex items-center gap-4">
+                        <div className="h-10 w-10 rounded-full bg-emerald-500 flex items-center justify-center text-white shadow-lg">
+                          <Play className="h-4 w-4 fill-current" />
+                        </div>
+                        <div className="flex-1">
+                          <VoiceWaveform />
+                        </div>
                       </div>
-                      <div className="flex-1 h-1 bg-primary/10 rounded-full overflow-hidden">
-                        <div className="h-full bg-primary w-1/3" />
+                      <div className="flex justify-between items-center px-1">
+                        <span className="text-[9px] font-black uppercase text-emerald-500 tracking-widest">Acoustic Dispatch</span>
+                        <span className="text-[9px] font-bold text-slate-500 uppercase">{msg.duration}s</span>
                       </div>
-                      <span className="text-[10px] font-mono whitespace-nowrap">{msg.duration}s</span>
                     </div>
                   )}
 

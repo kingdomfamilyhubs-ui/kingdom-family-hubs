@@ -58,6 +58,29 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
+/**
+ * Tactical Waveform Visualization
+ * Replicates the provided green-frequency aesthetic.
+ */
+function VoiceWaveform() {
+  const bars = [4, 6, 8, 12, 16, 24, 20, 16, 12, 8, 6, 4];
+  return (
+    <div className="flex items-center gap-1 h-8 px-2">
+      {bars.map((h, i) => (
+        <div 
+          key={i} 
+          className="w-1 rounded-full bg-emerald-400 transition-all duration-300 animate-pulse"
+          style={{ 
+            height: `${h}px`, 
+            animationDelay: `${i * 0.1}s`,
+            opacity: 0.6 + (h / 30)
+          }} 
+        />
+      ))}
+    </div>
+  );
+}
+
 function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VIDEO' }) {
   const url = useResolvedMedia(mediaId);
   const { toast } = useToast();
@@ -434,14 +457,19 @@ export default function DirectMessageRoom() {
                     )}
 
                     {msg.type === "VOICE" ? (
-                      <div className="flex items-center gap-3 min-w-[180px] md:min-w-[200px] cursor-pointer group/voice" onClick={() => playVoiceNote(msg.mediaId)}>
-                        <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center text-primary group-hover/voice:scale-105 transition-transform">
-                          <Play className="h-4 w-4 fill-primary" />
+                      <div className="flex flex-col gap-2 min-w-[200px] cursor-pointer group/voice" onClick={() => playVoiceNote(msg.mediaId)}>
+                        <div className="flex items-center gap-4">
+                           <div className="h-10 w-10 rounded-full bg-emerald-500 flex items-center justify-center text-white group-hover/voice:scale-105 transition-transform shadow-lg">
+                             <Play className="h-4 w-4 fill-current" />
+                           </div>
+                           <div className="flex-1">
+                              <VoiceWaveform />
+                           </div>
                         </div>
-                        <div className="flex-1 h-1.5 bg-primary/10 rounded-full overflow-hidden">
-                          <div className="h-full bg-primary w-1/4 animate-pulse" />
+                        <div className="flex justify-between items-center px-1">
+                          <span className="text-[9px] font-black uppercase text-emerald-500 tracking-widest">Active Frequency</span>
+                          <span className="text-[9px] font-bold text-slate-500 uppercase">{msg.duration || 0}s</span>
                         </div>
-                        <span className="text-[10px] font-black uppercase text-primary/60">{msg.duration || 0}s</span>
                       </div>
                     ) : msg.type === "IMAGE" || msg.type === "VIDEO" ? (
                       <div className="space-y-2">
