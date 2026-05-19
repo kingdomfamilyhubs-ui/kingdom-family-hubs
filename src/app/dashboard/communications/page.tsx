@@ -38,11 +38,11 @@ import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { SmartAvatar } from "@/components/smart-avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
@@ -137,7 +137,8 @@ export default function SignalHub() {
         participantIds: [user.uid, fromUserId],
         updatedAt: serverTimestamp(),
         createdAt: serverTimestamp(),
-        lastMessage: "Secure link established."
+        lastMessage: "Secure link established.",
+        lastRead: { [user.uid]: serverTimestamp(), [fromUserId]: serverTimestamp() }
       });
 
       await updateDoc(doc(firestore, "friend_requests", requestId), {
@@ -219,45 +220,64 @@ export default function SignalHub() {
                 const friendId = convo.participantIds?.find((id: string) => id !== user?.uid);
                 const friendProfile = allProfiles?.find(p => p.id === friendId);
                 
+                const myLastRead = convo.lastRead?.[user?.uid || ''] || 0;
+                const lastUpdated = convo.updatedAt?.toMillis ? convo.updatedAt.toMillis() : 0;
+                const isUnread = lastUpdated > (myLastRead?.toMillis ? myLastRead.toMillis() : 0);
+
                 return (
                   <Card 
                     key={convo.id} 
-                    className="rounded-[2rem] border-none shadow-sm hover:bg-slate-50 transition-all cursor-pointer group bg-white border border-slate-100 overflow-hidden"
+                    className={cn(
+                      "rounded-[2rem] border-none shadow-sm hover:bg-slate-50 transition-all cursor-pointer group bg-white border border-slate-100 overflow-hidden",
+                      isUnread && "ring-2 ring-primary/10 bg-primary/[0.01]"
+                    )}
                   >
                     <CardContent className="p-4 md:p-5 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-4 flex-1 min-w-0" onClick={() => router.push(`/dashboard/communications/chat/${convo.id}`)}>
-                        <SmartAvatar src={friendProfile?.photoURL} fallback={friendProfile?.fullName?.[0]} className="h-11 w-11 md:h-12 md:w-12 ring-2 ring-primary/5 shrink-0" />
+                        <div className="relative shrink-0">
+                          <SmartAvatar src={friendProfile?.photoURL} fallback={friendProfile?.fullName?.[0]} className="h-11 w-11 md:h-12 md:w-12 ring-2 ring-primary/5 shrink-0" />
+                          {isUnread && <div className="absolute -top-1 -right-1 h-4 w-4 bg-primary rounded-full border-2 border-white animate-pulse" />}
+                        </div>
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-sm font-bold uppercase italic group-hover:text-primary transition-colors leading-none truncate">
+                          <h4 className={cn(
+                            "text-sm uppercase italic group-hover:text-primary transition-colors leading-none truncate",
+                            isUnread ? "font-black" : "font-bold"
+                          )}>
                             {friendProfile?.fullName || "Citizen"}
                           </h4>
-                          <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1.5 truncate">
+                          <p className={cn(
+                            "text-[9px] font-bold uppercase tracking-widest mt-1.5 truncate",
+                            isUnread ? "text-primary" : "text-slate-400"
+                          )}>
                             {convo.lastMessage || `Sector: ${friendProfile?.city || "Global"}`}
                           </p>
                         </div>
                       </div>
                       
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-slate-100 text-slate-300 shrink-0">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 bg-[#0b0e14] text-white border-white/10 shadow-2xl">
-                          <DropdownMenuItem 
-                            onClick={() => router.push(`/dashboard/communications/chat/${convo.id}`)}
-                            className="rounded-xl h-12 font-bold text-xs gap-3 px-4 focus:bg-white/5 cursor-pointer uppercase italic"
-                          >
-                            <MessageSquare className="h-4 w-4 text-primary" /> Open Signal
-                          </DropdownMenuItem>
-                          <DropdownMenuItem 
-                            onClick={() => setTerminatingConvo(convo)}
-                            className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-12 font-bold text-xs gap-3 px-4 uppercase italic"
-                          >
-                            <XCircle className="h-4 w-4" /> Terminate Link
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <div className="flex items-center gap-2">
+                        {isUnread && <Badge className="bg-primary text-white text-[7px] font-black uppercase px-2 py-0.5 rounded-full shrink-0">NEW</Badge>}
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-slate-100 text-slate-300 shrink-0">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 bg-[#0b0e14] text-white border-white/10 shadow-2xl">
+                            <DropdownMenuItem 
+                              onClick={() => router.push(`/dashboard/communications/chat/${convo.id}`)}
+                              className="rounded-xl h-12 font-bold text-xs gap-3 px-4 focus:bg-white/5 cursor-pointer uppercase italic"
+                            >
+                              <MessageSquare className="h-4 w-4 text-primary" /> Open Signal
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={() => setTerminatingConvo(convo)}
+                              className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-12 font-bold text-xs gap-3 px-4 uppercase italic"
+                            >
+                              <XCircle className="h-4 w-4" /> Terminate Link
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
                     </CardContent>
                   </Card>
                 );

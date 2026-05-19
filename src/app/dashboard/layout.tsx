@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -16,6 +15,10 @@ import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 import { setUserOnline } from "@/lib/presence";
 
+/**
+ * Institutional Dashboard Layout
+ * Synchronizes presence and layout states across the grid.
+ */
 export default function DashboardLayout({
   children,
 }: {
@@ -30,11 +33,27 @@ export default function DashboardLayout({
     if (!isUserLoading && !user) {
       router.push("/login");
     }
+    
     if (user && firestore) {
+      // INITIAL SIGNAL ACTIVATION
       setUserOnline(firestore, user.uid);
-      // Keep presence alive
-      const interval = setInterval(() => setUserOnline(firestore, user.uid), 60000);
-      return () => clearInterval(interval);
+
+      // AUTOMATIC SIGNAL HEARTBEAT
+      const heartbeat = setInterval(() => setUserOnline(firestore, user.uid), 60000);
+      
+      // VISIBILITY SYNC: Instant activation on re-entry
+      const handleVisibilityChange = () => {
+        if (document.visibilityState === 'visible') {
+          setUserOnline(firestore, user.uid);
+        }
+      };
+
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      
+      return () => {
+        clearInterval(heartbeat);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      };
     }
   }, [user, isUserLoading, router, firestore]);
 
@@ -45,7 +64,7 @@ export default function DashboardLayout({
           <div className="bg-primary p-4 rounded-3xl animate-pulse shadow-2xl">
             <Users className="h-10 w-10 text-white" />
           </div>
-          <span className="text-primary font-black uppercase tracking-[0.5em] text-[10px]">Syncing Intel...</span>
+          <span className="text-primary font-black uppercase tracking-[0.5em] text-[10px]">Syncing Grid...</span>
         </div>
       </div>
     );

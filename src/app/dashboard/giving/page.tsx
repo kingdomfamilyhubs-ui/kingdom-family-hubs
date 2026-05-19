@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -81,54 +80,50 @@ const PARTNERSHIP_BENEFITS = [
   { id: "IMPARTATION", title: "Spiritual Impartation", desc: "Priority coordinate for direct prophecy and alignment sessions.", icon: Flame, requiredTier: "GOLD" }
 ];
 
+/**
+ * Wall of Honor Component
+ * Reactively displays institutional partners from the cloud grid.
+ */
 function WallOfHonor() {
   const firestore = useFirestore();
-  const [partners, setPartners] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  
+  // REACTIVE SIGNAL: Listen to all verified stewardship transactions
+  const partnersQuery = useMemoFirebase(() => 
+    query(collection(firestore, "transactions"), where("status", "==", "VERIFIED")),
+    [firestore]
+  );
+  const { data: transactions, isLoading } = useCollection(partnersQuery);
 
-  useEffect(() => {
-    const fetchPartners = async () => {
-      try {
-        const q = query(collection(firestore, "transactions"), where("status", "==", "VERIFIED"));
-        const snap = await getDocs(q);
-        const partnerMap = new Map();
-        
-        for (const d of snap.docs) {
-          const data = d.data();
-          if (["GOLD", "PLATINUM", "SILVER", "BRONZE", "GENERAL_PARTNER"].includes(data.type)) {
-            const current = partnerMap.get(data.userId) || { amount: 0, type: data.type, userName: data.userName };
-            partnerMap.set(data.userId, {
-              ...current,
-              amount: current.amount + (Number(data.amount) || 0),
-              type: data.type 
-            });
-          }
-        }
+  const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
+  const { data: allProfiles } = useCollection(profilesQuery);
 
-        const partnerList = await Promise.all(Array.from(partnerMap.entries()).map(async ([uid, data]) => {
-          const pRef = doc(firestore, "profiles", uid);
-          const pSnap = await getDocs(query(collection(firestore, "profiles"), where("id", "==", uid)));
-          const profile = pSnap.docs[0]?.data();
-          return {
-            uid,
-            ...data,
-            photoURL: profile?.photoURL,
-            tribe: profile?.tribe || "Global"
-          };
-        }));
-
-        setPartners(partnerList.sort((a, b) => b.amount - a.amount));
-      } catch (e) {
-        console.error("Wall of Honor Sync Failure", e);
-      } finally {
-        setLoading(false);
+  const partners = React.useMemo(() => {
+    if (!transactions) return [];
+    const partnerMap = new Map();
+    
+    transactions.forEach(data => {
+      if (["GOLD", "PLATINUM", "SILVER", "BRONZE", "GENERAL_PARTNER"].includes(data.type)) {
+        const current = partnerMap.get(data.userId) || { amount: 0, type: data.type, userName: data.userName };
+        partnerMap.set(data.userId, {
+          ...current,
+          amount: current.amount + (Number(data.amount) || 0),
+          type: data.type 
+        });
       }
-    };
+    });
 
-    fetchPartners();
-  }, [firestore]);
+    return Array.from(partnerMap.entries()).map(([uid, data]) => {
+      const profile = allProfiles?.find(p => p.id === uid);
+      return {
+        uid,
+        ...data,
+        photoURL: profile?.photoURL,
+        tribe: profile?.tribe || "Global"
+      };
+    }).sort((a, b) => b.amount - a.amount);
+  }, [transactions, allProfiles]);
 
-  if (loading) return <div className="py-20 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-accent opacity-20" /></div>;
+  if (isLoading) return <div className="py-20 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-accent opacity-20" /></div>;
 
   return (
     <div className="space-y-12 py-10">
@@ -151,7 +146,7 @@ function WallOfHonor() {
           {partners.map((partner) => {
             const isGold = partner.type === "GOLD";
             return (
-              <div key={partner.uid} className="flex flex-col items-center gap-4 group">
+              <div key={partner.uid} className="flex flex-col items-center gap-4 group animate-in zoom-in-95 duration-500">
                 <div className="relative">
                   <div className={cn(
                     "absolute -inset-1 rounded-[2rem] blur opacity-0 group-hover:opacity-30 transition duration-500",
@@ -423,7 +418,7 @@ export default function GivingPage() {
                   {isLoading ? (
                     <div className="flex flex-col items-center justify-center py-24 opacity-30"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
                   ) : (!rawTransactions || rawTransactions.length === 0) ? (
-                    <div className="text-center py-24 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100">
+                    <div className="text-center py-24 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
                       <h3 className="text-sm font-black uppercase italic text-slate-300">Archive Empty</h3>
                     </div>
                   ) : (

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -38,6 +37,7 @@ import {
   serverTimestamp, 
 } from "firebase/firestore";
 import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { markConversationRead } from "@/lib/chat";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -145,6 +145,13 @@ export default function DirectMessageRoom() {
     [firestore, friendId]
   );
   const { data: friendPresence } = useDoc(presenceRef);
+
+  // AUTOMATIC READ-STATUS SYNC
+  useEffect(() => {
+    if (user && firestore && chatId) {
+      markConversationRead(firestore, chatId as string, user.uid);
+    }
+  }, [user, firestore, chatId, messages?.length]);
 
   useEffect(() => {
     if (scrollRef.current) {

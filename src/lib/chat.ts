@@ -26,7 +26,19 @@ export const sendMessage = async (firestore: Firestore, text: string, senderId: 
   await addDoc(collection(firestore, "conversations", chatId, "messages"), msgData);
   await updateDoc(doc(firestore, "conversations", chatId), {
     lastMessage: text,
-    updatedAt: serverTimestamp()
+    updatedAt: serverTimestamp(),
+    [`unreadCount.${receiverId}`]: serverTimestamp() // Mark as unread for receiver
+  });
+};
+
+/**
+ * Synchronizes the 'read' status for a conversation coordinate.
+ */
+export const markConversationRead = async (firestore: Firestore, chatId: string, userId: string) => {
+  if (!firestore || !chatId || !userId) return;
+  const convoRef = doc(firestore, "conversations", chatId);
+  await updateDoc(convoRef, {
+    [`lastRead.${userId}`]: serverTimestamp()
   });
 };
 
