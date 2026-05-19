@@ -24,7 +24,7 @@
     --input: 214 32% 91%;
     --ring: 45 90% 45%;
     --radius: 1rem;
-    --sidebar-background: 222 47% 11%; /* Deep Navy Blue */
+    --sidebar-background: 222 47% 4%; /* Deep Navy Blue */
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 45 90% 45%;
     --sidebar-primary-foreground: 222 47% 11%;
@@ -81,4 +81,11 @@
   word-wrap: break-word;
   overflow-wrap: break-word;
   word-break: break-all;
+}
+
+.sidebar-grid-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
 }

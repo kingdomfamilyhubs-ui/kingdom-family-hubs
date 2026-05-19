@@ -169,8 +169,8 @@ export function DashboardSidebar() {
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
 
   return (
-    <Sidebar className="border-r border-white/5 bg-sidebar text-sidebar-foreground">
-      <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/5">
+    <Sidebar className="border-r border-white/5 bg-sidebar text-sidebar-foreground sidebar-grid-pattern">
+      <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/5 bg-transparent">
         <Link href="/dashboard" className="flex items-center gap-3 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
           <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-white shadow-lg">
             <Users className="h-4 w-4" />
@@ -184,7 +184,7 @@ export function DashboardSidebar() {
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="px-3 pt-6 scrollbar-hide">
+      <SidebarContent className="px-3 pt-6 scrollbar-hide bg-transparent">
         {menu.map((section, i) => {
           if (section.role === "admin" && !isAdmin) return null;
 
@@ -208,7 +208,7 @@ export function DashboardSidebar() {
                               asChild
                               isActive={isActive}
                               className={cn(
-                                "h-10 rounded-lg px-4 transition-all duration-300 group relative",
+                                "h-10 rounded-lg px-4 transition-all duration-300 group relative bg-transparent",
                                 "hover:bg-white/5 text-white/60 hover:text-accent",
                                 isActive ? "bg-accent/10 text-accent font-bold" : ""
                               )}
