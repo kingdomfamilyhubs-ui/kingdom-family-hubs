@@ -822,7 +822,7 @@ export default function LeadershipHub() {
 
                 <div className="pt-12 border-t border-slate-100">
                   <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
-                    <MessageCircle className="h-6 w-6 text-accent" /> Reflections
+                    <MessageCircle className="h-6 w-6 text-accent" /> Member Reflections
                   </h4>
                   <ArticleComments 
                     articleId={selectedArticle?.id} 
@@ -834,10 +834,10 @@ export default function LeadershipHub() {
             </ScrollArea>
           </div>
           
-          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-6">
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="h-5 w-5 text-emerald-500" />
-              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Verified Governance Publication</span>
+          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-4">
+            <div className="flex items-center gap-2 min-w-0">
+              <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" />
+              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] truncate">Verified Governance Publication</span>
             </div>
             <Button onClick={() => setSelectedArticle(null)} className="w-full sm:w-auto h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all">
               Acknowledge Briefing

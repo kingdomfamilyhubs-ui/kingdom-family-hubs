@@ -28,7 +28,8 @@ export const LOCAL_BIBLE_DATA: Record<string, Record<number, LocalVerse[]>> = {
     6: [
       { verse: 10, text: "Finally, my brethren, be strong in the Lord, and in the power of his might." },
       { verse: 11, text: "Put on the whole armor of God, that you may be able to stand against the wiles of the devil." },
-      { verse: 12, text: "For we wrestle not against flesh and blood, but against principalities, against powers, against the rulers of the darkness of this world, against spiritual wickedness in high places." }
+      { verse: 12, text: "For we wrestle not against flesh and blood, but against principalities, against powers, against the rulers of the darkness of this world, against spiritual wickedness in high places." },
+      { verse: 13, text: "Wherefore take unto you the whole armor of God, that you may be able to withstand in the evil day, and having done all, to stand." }
     ]
   },
   "1 John": {
@@ -36,23 +37,25 @@ export const LOCAL_BIBLE_DATA: Record<string, Record<number, LocalVerse[]>> = {
       { verse: 1, text: "That which was from the beginning, which we have heard, which we have seen with our eyes, which we have looked upon, and our hands have handled, concerning the Word of life;" },
       { verse: 2, text: "(For the life was manifested, and we have seen it, and bear witness, and show unto you that eternal life, which was with the Father, and was manifested unto us;)" },
       { verse: 3, text: "That which we have seen and heard we declare unto you, that you also may have fellowship with us: and truly our fellowship is with the Father, and with his Son Jesus Christ." },
-      { verse: 4, text: "And these things we write unto you, that your joy may be full." },
       { verse: 5, text: "This then is the message which we have heard of him, and declare unto you, that God is light, and in him is no darkness at all." },
       { verse: 9, text: "If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness." }
     ],
     5: [
       { verse: 4, text: "For whatsoever is born of God overcomes the world: and this is the victory that overcomes the world, even our faith." },
-      { verse: 7, text: "For there are three that bear record in heaven, the Father, the Word, and the Holy Ghost: and these three are one." }
+      { verse: 7, text: "For there are three that bear record in heaven, the Father, the Word, and the Holy Ghost: and these three are one." },
+      { verse: 20, text: "And we know that the Son of God is come, and has given us an understanding, that we may know him that is true, and we are in him that is true, even in his Son Jesus Christ. This is the true God, and eternal life." }
     ]
   },
   "2 John": {
     1: [
-      { verse: 6, text: "And this is love, that we walk after his commandments. This is the commandment, That, as you have heard from the beginning, you should walk in it." }
+      { verse: 6, text: "And this is love, that we walk after his commandments. This is the commandment, That, as you have heard from the beginning, you should walk in it." },
+      { verse: 9, text: "Whosoever transgresses, and abides not in the doctrine of Christ, has not God. He that abides in the doctrine of Christ, he has both the Father and the Son." }
     ]
   },
   "3 John": {
     1: [
-      { verse: 2, text: "Beloved, I wish above all things that you may prosper and be in health, even as your soul prospers." }
+      { verse: 2, text: "Beloved, I wish above all things that you may prosper and be in health, even as your soul prospers." },
+      { verse: 4, text: "I have no greater joy than to hear that my children walk in truth." }
     ]
   },
   "Jude": {

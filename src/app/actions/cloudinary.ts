@@ -8,9 +8,7 @@ import { v2 as cloudinary } from 'cloudinary';
  * Handles the secure transmission of binary assets to the global media grid.
  */
 
-cloudinary.config({
-  cloudinary_url: process.env.CLOUDINARY_URL
-});
+cloudinary.config(process.env.CLOUDINARY_URL);
 
 export async function uploadToCloudinary(base64Data: string, publicId: string) {
   console.log(`[CLOUDINARY_SYNC] Dispatching signal ${publicId} to global storage...`);
