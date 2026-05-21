@@ -43,7 +43,9 @@ import {
   Book,
   Swords,
   HelpCircle,
-  Zap
+  Zap,
+  Headphones,
+  Mic
 } from "lucide-react";
 
 import {
@@ -128,6 +130,7 @@ export function DashboardSidebar() {
         { name: "Local Hubs", href: "/dashboard/hubs", icon: MapPin },
         { name: "Groups", href: "/dashboard/communities", icon: Network },
         { name: "Bible Study", href: "/dashboard/bible-study", icon: BookMarked },
+        { name: "Prophetic Pods", href: "/dashboard/podcasts", icon: Headphones },
         { name: "Kids Ministry", href: "/dashboard/kids", icon: Gamepad2 },
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "Academy", href: "/dashboard/academy", icon: GraduationCap },
@@ -162,6 +165,7 @@ export function DashboardSidebar() {
         { name: "Devotional Admin", href: "/dashboard/admin/devotionals", icon: Zap },
         { name: "Visitor Admin", href: "/dashboard/admin/visitors", icon: ShieldAlert },
         { name: "Academy Admin", href: "/dashboard/admin/academy", icon: Settings },
+        { name: "Podcast Studio", href: "/dashboard/admin/podcasts", icon: Mic },
         { name: "Mentorship Admin", href: "/dashboard/admin/mentorship", icon: Crown },
         { name: "Library Admin", href: "/dashboard/admin/vault", icon: Library },
         { name: "Live Broadcast Admin", href: "/dashboard/admin/live", icon: Radio },

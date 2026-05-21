@@ -1,0 +1,297 @@
+
+"use client";
+
+import React, { useState, useRef } from "react";
+import { useUser, useFirestore, useCollection } from "@/firebase";
+import { collection, query, orderBy, doc, setDoc, deleteDoc, serverTimestamp, addDoc, getDocs } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Plus, 
+  Trash2, 
+  Edit3, 
+  Mic, 
+  Headphones, 
+  Upload, 
+  Camera, 
+  Loader2, 
+  CheckCircle2, 
+  ShieldCheck, 
+  Zap,
+  PlayCircle,
+  Clock,
+  History,
+  Target,
+  ArrowRight,
+  Library,
+  Network
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { storeMedia } from "@/lib/media-vault";
+import { useRouter } from "next/navigation";
+
+const CATEGORIES = ["Prophetic", "Doctrinal", "Leadership", "Family", "Warfare", "Kids"];
+
+export default function PodcastStudioAdmin() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const [activeTab, setActiveTab] = useState("series");
+  const [isEditing, setIsEditing] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [editingItem, setEditingItem] = useState<any>(null);
+  const [selectedSeries, setSelectedSeries] = useState<any>(null);
+
+  const [seriesForm, setSeriesForm] = useState({ title: "", description: "", author: "High Command", thumbnailUrl: "", category: "Prophetic" });
+  const [episodeForm, setEpisodeForm] = useState({ title: "", description: "", audioUrl: "", duration: "15:00", order: 1 });
+
+  const seriesQuery = useMemoFirebase(() => 
+    query(collection(firestore, "podcasts"), orderBy("createdAt", "desc")),
+    [firestore]
+  );
+  const { data: allSeries } = useCollection(seriesQuery);
+
+  const episodesQuery = useMemoFirebase(() => 
+    selectedSeries ? query(collection(firestore, "podcasts", selectedSeries.id, "episodes"), orderBy("order", "asc")) : null,
+    [firestore, selectedSeries]
+  );
+  const { data: currentEpisodes } = useCollection(episodesQuery);
+
+  const isAdmin = ["Admin", "High Command", "Coordinator"].includes(user?.uid || ""); // Simplified for prototype
+  // REAL CHECK: checkIsAdmin(user?.email, user?.phoneNumber);
+
+  const handleSaveSeries = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const id = editingItem ? editingItem.id : doc(collection(firestore, "podcasts")).id;
+      await setDoc(doc(firestore, "podcasts", id), {
+        ...seriesForm,
+        id,
+        episodeCount: editingItem ? editingItem.episodeCount : 0,
+        createdAt: editingItem ? editingItem.createdAt : serverTimestamp(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      
+      toast({ title: editingItem ? "Coordinates Updated" : "Series Established" });
+      setIsEditing(false);
+      setEditingItem(null);
+      setSeriesForm({ title: "", description: "", author: "High Command", thumbnailUrl: "", category: "Prophetic" });
+    } catch (e) { toast({ variant: "destructive", title: "Sync Failed" }); } finally { setLoading(false); }
+  };
+
+  const handleSaveEpisode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedSeries) return;
+    setLoading(true);
+    try {
+      const id = doc(collection(firestore, "podcasts", selectedSeries.id, "episodes")).id;
+      await setDoc(doc(firestore, "podcasts", selectedSeries.id, "episodes", id), {
+        ...episodeForm,
+        id,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+
+      // Update episode count on parent series
+      await setDoc(doc(firestore, "podcasts", selectedSeries.id), {
+        episodeCount: (currentEpisodes?.length || 0) + 1
+      }, { merge: true });
+
+      toast({ title: "Episode Dispatched" });
+      setEpisodeForm({ title: "", description: "", audioUrl: "", duration: "15:00", order: (currentEpisodes?.length || 0) + 2 });
+    } catch (e) { toast({ variant: "destructive", title: "Sync Failed" }); } finally { setLoading(false); }
+  };
+
+  const handleThumbnailUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setLoading(true);
+    try {
+      const signalId = `pod_thumb_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setSeriesForm({ ...seriesForm, thumbnailUrl: signalId });
+      toast({ title: "Visual Signal Captured" });
+    } catch (e) { toast({ variant: "destructive", title: "Upload Failed" }); } finally { setLoading(false); }
+  };
+
+  return (
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
+      <header className="space-y-4 px-1">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
+              <Mic className="h-5 w-5 text-accent" />
+              Acoustic Command
+            </div>
+            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Podcast Studio</h2>
+            <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Institutional Broadcast Oversight</p>
+          </div>
+          
+          <div className="flex gap-3">
+             <Button onClick={() => router.push('/dashboard/admin/podcasts/record')} className="h-11 px-6 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
+               <Zap className="h-4 w-4 mr-2 text-primary" /> Recording Room
+             </Button>
+             <Dialog open={isEditing} onOpenChange={setIsEditing}>
+               <DialogTrigger asChild>
+                 <Button onClick={() => { setEditingItem(null); setSeriesForm({ title: "", description: "", author: "High Command", thumbnailUrl: "", category: "Prophetic" }); setIsEditing(true); }} className="h-11 px-6 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-xl">
+                   <Plus className="h-4 w-4 mr-2 text-accent" /> New Series
+                 </Button>
+               </DialogTrigger>
+               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
+                 <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Series Coordinate</DialogTitle></DialogHeader>
+                 <form onSubmit={handleSaveSeries} className="space-y-6 pt-6">
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Series Title</Label><Input required value={seriesForm.title} onChange={e => setSeriesForm({...seriesForm, title: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Mantle (Author)</Label><Input required value={seriesForm.author} onChange={e => setSeriesForm({...seriesForm, author: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
+                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
+                        <Select onValueChange={v => setSeriesForm({...seriesForm, category: v})} value={seriesForm.category}>
+                          <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px]"><SelectValue /></SelectTrigger>
+                          <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                            {CATEGORIES.map(c => <SelectItem key={c} value={c} className="text-[10px] font-black uppercase">{c}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                       <Label className="text-[10px] font-black uppercase text-slate-500">Strategic Banner</Label>
+                       <div className="relative group cursor-pointer h-32 w-full rounded-2xl bg-white/5 border-2 border-dashed border-white/10 flex items-center justify-center overflow-hidden" onClick={() => fileInputRef.current?.click()}>
+                          {seriesForm.thumbnailUrl ? <img src={seriesForm.thumbnailUrl} className="w-full h-full object-cover opacity-40" alt="" /> : <Camera className="h-8 w-8 text-white/20" />}
+                          <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleThumbnailUpload} />
+                       </div>
+                    </div>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Instructional Brief</Label><Textarea required value={seriesForm.description} onChange={e => setSeriesForm({...seriesForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" /></div>
+                    <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                      {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null} {editingItem ? 'Sync Coordinates' : 'Deploy Series'}
+                    </Button>
+                 </form>
+               </DialogContent>
+             </Dialog>
+          </div>
+        </div>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-1">
+        {/* SERIES ROSTER */}
+        <div className="lg:col-span-4 space-y-6">
+           <h3 className="text-xl font-black uppercase italic px-2 flex items-center gap-3"><Library className="h-5 w-5 text-primary" /> Series Roster</h3>
+           <div className="space-y-4">
+              {allSeries?.map(series => (
+                <Card 
+                  key={series.id} 
+                  className={cn(
+                    "rounded-[2rem] border-none shadow-md bg-white p-5 cursor-pointer transition-all hover:scale-[1.02]",
+                    selectedSeries?.id === series.id ? "ring-2 ring-primary bg-primary/[0.02]" : ""
+                  )}
+                  onClick={() => setSelectedSeries(series)}
+                >
+                  <div className="flex items-center gap-4">
+                     <div className="h-16 w-16 rounded-2xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200">
+                        <img src={series.thumbnailUrl || `https://picsum.photos/seed/pod_${series.id}/200/200`} className="w-full h-full object-cover" alt="" />
+                     </div>
+                     <div className="min-w-0 flex-1">
+                        <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-primary tracking-widest">{series.category}</Badge>
+                        <h4 className="text-sm font-black uppercase italic truncate text-slate-900 leading-none mt-1">{series.title}</h4>
+                        <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-2">{series.episodeCount || 0} Briefings • {series.author}</p>
+                     </div>
+                     <ChevronRight className="h-4 w-4 text-slate-200" />
+                  </div>
+                </Card>
+              ))}
+           </div>
+        </div>
+
+        {/* EPISODE MANAGER */}
+        <div className="lg:col-span-8 space-y-8">
+          {selectedSeries ? (
+            <div className="space-y-10 animate-fade-in">
+              <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 relative overflow-hidden shadow-2xl">
+                 <div className="absolute top-0 right-0 p-8 opacity-5"><Zap className="h-48 w-48 text-accent" /></div>
+                 <div className="relative z-10 space-y-8">
+                    <div className="space-y-2">
+                       <h3 className="text-3xl font-black uppercase italic leading-none">{selectedSeries.title}</h3>
+                       <p className="text-[10px] font-bold text-accent uppercase tracking-[0.4em]">EPISODE DISPATCH CENTER</p>
+                    </div>
+                    
+                    <form onSubmit={handleSaveEpisode} className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white/5 p-8 rounded-[2rem] border border-white/10">
+                       <div className="space-y-4 md:col-span-2">
+                          <Label className="text-[9px] font-black uppercase text-slate-500">Briefing Title</Label>
+                          <Input required value={episodeForm.title} onChange={e => setEpisodeForm({...episodeForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" />
+                       </div>
+                       <div className="space-y-4">
+                          <Label className="text-[9px] font-black uppercase text-slate-500">Audio Coordinate (Media Vault ID)</Label>
+                          <Input required value={episodeForm.audioUrl} onChange={e => setEpisodeForm({...episodeForm, audioUrl: e.target.value})} className="bg-white/5 border-white/10 text-white h-11 text-xs" placeholder="e.g. voice_12345..." />
+                       </div>
+                       <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-4">
+                             <Label className="text-[9px] font-black uppercase text-slate-500">Duration</Label>
+                             <Input required value={episodeForm.duration} onChange={e => setEpisodeForm({...episodeForm, duration: e.target.value})} className="bg-white/5 border-white/10 text-white h-11 text-xs" placeholder="15:00" />
+                          </div>
+                          <div className="space-y-4">
+                             <Label className="text-[9px] font-black uppercase text-slate-500">Order</Label>
+                             <Input type="number" required value={episodeForm.order} onChange={e => setEpisodeForm({...episodeForm, order: parseInt(e.target.value)})} className="bg-white/5 border-white/10 text-white h-11 text-xs" />
+                          </div>
+                       </div>
+                       <div className="space-y-4 md:col-span-2">
+                          <Label className="text-[9px] font-black uppercase text-slate-500">Intelligence Description</Label>
+                          <Textarea required value={episodeForm.description} onChange={e => setEpisodeForm({...episodeForm, description: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs min-h-[80px] p-4 rounded-xl" />
+                       </div>
+                       <Button type="submit" disabled={loading} className="w-full md:col-span-2 h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                          {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2 text-primary" />} Establish Episode
+                       </Button>
+                    </form>
+                 </div>
+              </Card>
+
+              <div className="space-y-4">
+                 <h4 className="text-sm font-black uppercase italic px-2 flex items-center gap-3"><History className="h-5 w-5 text-primary" /> Dispatched Signals</h4>
+                 <div className="space-y-3">
+                    {currentEpisodes?.map((ep) => (
+                      <Card key={ep.id} className="rounded-2xl border-none shadow-sm bg-white p-5 flex items-center justify-between group border border-slate-50">
+                         <div className="flex items-center gap-5">
+                            <div className="h-10 w-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-primary group-hover:text-white transition-all"><PlayCircle className="h-5 w-5" /></div>
+                            <div>
+                               <h5 className="text-sm font-black uppercase italic text-slate-900">{ep.title}</h5>
+                               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Order {ep.order} • {ep.duration}</p>
+                            </div>
+                         </div>
+                         <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-50 rounded-xl" onClick={() => deleteDoc(doc(firestore, "podcasts", selectedSeries.id, "episodes", ep.id))}><Trash2 className="h-4 w-4" /></Button>
+                      </Card>
+                    ))}
+                 </div>
+              </div>
+            </div>
+          ) : (
+            <Card className="rounded-[3rem] border-none bg-slate-50 p-24 text-center space-y-4 border-2 border-dashed border-slate-200">
+               <Radio className="h-16 w-16 mx-auto text-slate-200 animate-pulse" />
+               <h3 className="text-xl font-black uppercase italic text-slate-300">Awaiting Series Coordinate</h3>
+               <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Select a series from the roster to manage episodes</p>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const ChevronRight = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m9 18 6-6-6-6"/></svg>
+);
