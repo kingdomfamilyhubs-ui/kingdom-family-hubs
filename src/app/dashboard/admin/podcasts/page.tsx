@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -29,7 +28,8 @@ import {
   Target,
   ArrowRight,
   Library,
-  Network
+  Network,
+  Radio
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/select";
 import { storeMedia } from "@/lib/media-vault";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 const CATEGORIES = ["Prophetic", "Doctrinal", "Leadership", "Family", "Warfare", "Kids"];
 
@@ -76,7 +77,6 @@ export default function PodcastStudioAdmin() {
   const { data: currentEpisodes } = useCollection(episodesQuery);
 
   const isAdmin = ["Admin", "High Command", "Coordinator"].includes(user?.uid || ""); // Simplified for prototype
-  // REAL CHECK: checkIsAdmin(user?.email, user?.phoneNumber);
 
   const handleSaveSeries = async (e: React.FormEvent) => {
     e.preventDefault();
