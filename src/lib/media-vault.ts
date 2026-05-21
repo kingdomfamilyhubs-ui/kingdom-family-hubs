@@ -35,6 +35,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     const { firestore } = initializeFirebase();
     let base64: string;
     let contentType: string;
+    let originalName = id;
 
     if (typeof data === 'string') {
       base64 = data;
@@ -42,6 +43,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     } else {
       base64 = await blobToBase64(data);
       contentType = data.type || 'application/octet-stream';
+      if ('name' in data) originalName = (data as File).name;
     }
     
     // 1. DISPATCH TO BACKBLAZE B2 (Server Action Gateway)
@@ -59,10 +61,12 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       });
 
       // 3. MASTER FILES LOG (Institutional Audit Trail)
+      // As requested: logging to 'files' collection
       await addDoc(collection(firestore, "files"), {
-        name: id,
+        name: originalName,
         url: result.url,
         createdAt: Date.now(),
+        signalId: id
       });
 
       RESOLUTION_CACHE.set(id, result.url);
