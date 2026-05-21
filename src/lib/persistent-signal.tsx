@@ -53,6 +53,8 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
 
     try {
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContextClass) return;
+
       const ctx = new AudioContextClass();
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 128;
@@ -87,6 +89,8 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
     setIsPlaying(true);
     
     if (audioRef.current) {
+      // Ensure cross-origin is allowed for cloud storage
+      audioRef.current.crossOrigin = "anonymous";
       audioRef.current.src = signal.url;
       audioRef.current.load();
       audioRef.current.play().catch(e => {

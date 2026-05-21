@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -35,9 +36,9 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
 
     await s3.send(command);
     
-    // Construct robust S3-style public signal coordinate
-    // Format: https://bucket.s3-endpoint/key
-    const publicUrl = `https://${bucket}.${process.env.B2_ENDPOINT}/${key}`;
+    // Construct high-fidelity friendly URL for B2
+    // B2 Friendly URL format: https://f005.backblazeb2.com/file/familyhubs/key
+    const publicUrl = `${process.env.B2_DOWNLOAD_URL}/file/${bucket}/${key}`;
     
     console.log(`[B2_GATEWAY] Signal archived at: ${publicUrl}`);
     
