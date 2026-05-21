@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -16,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { storeMedia } from "@/lib/media-vault";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -46,6 +48,9 @@ export default function VaultAdminManager() {
   const [storeForm, setStoreForm] = useState({ title: "", description: "", price: "", type: "BOOK", imageUrl: "", downloadUrl: "" });
   const [libraryForm, setLibraryForm] = useState({ title: "", description: "", type: "PDF", imageUrl: "", downloadUrl: "" });
 
+  const [uploadingField, setUploadingField] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const storeQuery = useMemoFirebase(() => query(collection(firestore, "store"), orderBy("createdAt", "desc")), [firestore]);
   const { data: storeItems } = useCollection(storeQuery);
 
@@ -54,6 +59,29 @@ export default function VaultAdminManager() {
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: "imageUrl" | "downloadUrl") => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingField(field);
+    try {
+      const signalId = `vault_${field}_${Date.now()}`;
+      await storeMedia(signalId, file);
+      
+      if (activeTab === "store") {
+        setStoreForm({ ...storeForm, [field]: signalId });
+      } else {
+        setLibraryForm({ ...libraryForm, [field]: signalId });
+      }
+      
+      toast({ title: "Signal Captured", description: "Resource coordinate established in cloud grid." });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Dispatch Failed" });
+    } finally {
+      setUploadingField(null);
+    }
+  };
 
   const handleSaveStoreItem = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,10 +169,32 @@ export default function VaultAdminManager() {
                       </Select>
                     </div>
                   </div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Banner URL</Label><Input value={storeForm.imageUrl} onChange={e => setStoreForm({...storeForm, imageUrl: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Secure Download Link</Label><Input required value={storeForm.downloadUrl} onChange={e => setStoreForm({...storeForm, downloadUrl: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Banner Coordinate</Label>
+                      <div className="flex gap-2">
+                        <Input value={storeForm.imageUrl} onChange={e => setStoreForm({...storeForm, imageUrl: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white text-[10px]" placeholder="ID or URL" />
+                        <Button type="button" size="icon" onClick={() => fileInputRef.current?.click()} className="bg-white/5 h-11 w-11 rounded-xl shrink-0">
+                          {uploadingField === 'imageUrl' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Download Signal</Label>
+                      <div className="flex gap-2">
+                        <Input value={storeForm.downloadUrl} onChange={e => setStoreForm({...storeForm, downloadUrl: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white text-[10px]" placeholder="ID or URL" />
+                        <Button type="button" size="icon" onClick={() => fileInputRef.current?.click()} className="bg-white/5 h-11 w-11 rounded-xl shrink-0">
+                          {uploadingField === 'downloadUrl' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <input type="file" ref={fileInputRef} className="hidden" onChange={(e) => handleFileUpload(e, uploadingField === 'imageUrl' ? 'imageUrl' : 'downloadUrl')} />
+
                   <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Brief</Label><Textarea required value={storeForm.description} onChange={e => setStoreForm({...storeForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" /></div>
-                  <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                  <Button type="submit" disabled={loading || !!uploadingField} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                     {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />} {editingItem ? 'Sync Mantle' : 'Dispatch to Grid'}
                   </Button>
                 </form>
@@ -189,9 +239,19 @@ export default function VaultAdminManager() {
                       <SelectContent className="bg-[#0b0e14] border-white/10 text-white"><SelectItem value="PDF">PDF</SelectItem><SelectItem value="ARTICLE">ARTICLE</SelectItem><SelectItem value="REFERENCE">REFERENCE</SelectItem></SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Source URL</Label><Input required value={libraryForm.downloadUrl} onChange={e => setLibraryForm({...libraryForm, downloadUrl: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Source Dispatch</Label>
+                    <div className="flex gap-2">
+                      <Input required value={libraryForm.downloadUrl} onChange={e => setLibraryForm({...libraryForm, downloadUrl: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white text-[10px]" placeholder="ID or URL" />
+                      <Button type="button" size="icon" onClick={() => { setUploadingField('downloadUrl'); fileInputRef.current?.click(); }} className="bg-white/5 h-11 w-11 rounded-xl shrink-0">
+                        {uploadingField === 'downloadUrl' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                      </Button>
+                    </div>
+                  </div>
+
                   <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Public Brief</Label><Textarea required value={libraryForm.description} onChange={e => setLibraryForm({...libraryForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white text-xs p-4" /></div>
-                  <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                  <Button type="submit" disabled={loading || !!uploadingField} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                     {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Library className="h-4 w-4 mr-2" />} {editingItem ? 'Correct Text' : 'Establish Reference'}
                   </Button>
                 </form>
@@ -200,7 +260,7 @@ export default function VaultAdminManager() {
 
             <div className="grid grid-cols-1 gap-4">
               {libraryItems?.map(item => (
-                <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-lg transition-all border border-slate-50 group">
+                <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-md transition-all border border-slate-50 group">
                   <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-5 min-w-0 flex-1">
                       <div className="h-12 w-12 rounded-2xl bg-primary/5 flex items-center justify-center text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors"><FileText className="h-6 w-6" /></div>

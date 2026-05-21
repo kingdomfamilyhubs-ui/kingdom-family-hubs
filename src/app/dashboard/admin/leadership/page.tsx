@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, where } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,7 +22,8 @@ import {
   CheckCircle2, 
   AlertCircle,
   ExternalLink,
-  BookOpen
+  BookOpen,
+  Upload
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -29,6 +31,7 @@ import { useMemoFirebase } from "@/firebase/provider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
+import { storeMedia } from "@/lib/media-vault";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -63,6 +66,9 @@ export default function LeadershipAdminTerminal() {
   
   const [isAddingResource, setIsAddingResource] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const [resourceForm, setResourceForm] = useState({
     title: "",
     url: "",
@@ -82,6 +88,23 @@ export default function LeadershipAdminTerminal() {
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.roleId === "High Command";
 
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    try {
+      const signalId = `lead_res_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setResourceForm({ ...resourceForm, url: signalId });
+      toast({ title: "Signal Captured", description: "Resource coordinate established in cloud grid." });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Dispatch Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleSaveResource = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -176,12 +199,18 @@ export default function LeadershipAdminTerminal() {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Tactical URL (Video/PDF Link)</Label>
-                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={resourceForm.url} onChange={e => setResourceForm({...resourceForm, url: e.target.value})} />
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Tactical Signal (URL or File ID)</Label>
+                    <div className="flex gap-2">
+                      <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white flex-1 text-xs" value={resourceForm.url} onChange={e => setResourceForm({...resourceForm, url: e.target.value})} placeholder="Signal coordinate" />
+                      <Button type="button" size="icon" onClick={() => fileInputRef.current?.click()} className="bg-white/5 h-12 w-12 rounded-xl shrink-0">
+                        {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                      </Button>
+                      <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileUpload} />
+                    </div>
                   </div>
                 )}
 
-                <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+                <Button type="submit" disabled={loading || isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Deploy to Grid"}
                 </Button>
               </form>

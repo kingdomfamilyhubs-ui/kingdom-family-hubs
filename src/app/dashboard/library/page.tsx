@@ -32,8 +32,20 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
 
 const TYPES = ["ALL", "PDF", "ARTICLE", "REFERENCE"];
+
+function LibraryItemImage({ src, itemId }: { src?: string, itemId: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <img 
+      src={resolved || `https://picsum.photos/seed/lib_${itemId}/800/400`} 
+      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+      alt="" 
+    />
+  );
+}
 
 export default function GlobalLibrary() {
   const { user } = useUser();
@@ -78,9 +90,15 @@ export default function GlobalLibrary() {
     setSelectedItem(item);
   };
 
-  const handleDownload = (item: any) => {
+  const handleDownload = async (item: any) => {
     if (item.downloadUrl) {
-      window.open(item.downloadUrl, "_blank");
+      if (item.downloadUrl.startsWith('http')) {
+        window.open(item.downloadUrl, "_blank");
+      } else {
+        const url = await getMediaUrl(item.downloadUrl);
+        if (url) window.open(url, "_blank");
+        else toast({ variant: "destructive", title: "Signal Lost", description: "Resource coordinate not available." });
+      }
       toast({ title: "Resource Linked", description: "Downloading institutional material." });
     } else {
       toast({ variant: "destructive", title: "Link Broken", description: "Resource coordinate not established." });
@@ -103,7 +121,7 @@ export default function GlobalLibrary() {
           </div>
           
           {isPartner && (
-            <Badge className="bg-accent/20 text-accent border-none px-6 py-2 font-black text-[9px] uppercase rounded-full flex items-center gap-2 shadow-sm">
+            <Badge className="bg-accent/20 text-accent border-none px-6 py-2 font-black text-[9px] uppercase rounded-full flex items-center gap-2 shadow-sm shrink-0">
               <Crown className="h-3 w-3" /> Partner Decryption Active
             </Badge>
           )}
@@ -114,12 +132,12 @@ export default function GlobalLibrary() {
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
             <Input 
               placeholder="Search library coordinates..." 
-              className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm pl-12 text-sm"
+              className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm pl-12 text-sm focus-visible:ring-primary"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <Tabs value={activeType} onValueChange={setActiveCategory} className="w-full md:w-auto">
+          <Tabs value={activeType} onValueChange={setActiveType} className="w-full md:w-auto">
             <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full md:w-auto grid grid-cols-4 md:flex">
               {TYPES.map(type => (
                 <TabsTrigger key={type} value={type} className="rounded-xl font-black uppercase italic text-[9px] px-6">
@@ -149,7 +167,7 @@ export default function GlobalLibrary() {
               item.isPartnerOnly && !isPartner && "opacity-60"
             )}>
               <div className="aspect-video relative overflow-hidden bg-slate-100 shrink-0">
-                <img src={item.imageUrl || `https://picsum.photos/seed/lib_${item.id}/800/400`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />
+                <LibraryItemImage src={item.imageUrl} itemId={item.id} />
                 <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
                   <Badge className="bg-primary/90 backdrop-blur-md text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{item.type}</Badge>
                   {item.isPartnerOnly && (

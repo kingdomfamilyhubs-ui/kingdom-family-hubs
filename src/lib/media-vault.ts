@@ -1,8 +1,7 @@
 
 /**
  * @fileOverview Institutional Local Media Vault & Backblaze B2 Sync
- * Manages the persistent storage of binary assets on the citizen's device 
- * while synchronizing with the Global Backblaze B2 Grid.
+ * Optimized for maximum speed and reliable cloud synchronization.
  */
 
 import { useState, useEffect } from 'react';
@@ -13,6 +12,11 @@ import { uploadToB2 } from '@/app/actions/b2-storage';
 const DB_NAME = "GIFGC_MEDIA_VAULT";
 const STORE_NAME = "assets";
 const DB_VERSION = 1;
+
+/**
+ * Global signal pre-fetching registry to prevent duplicate network hits.
+ */
+const RESOLUTION_CACHE = new Map<string, string>();
 
 export async function initMediaVault(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -53,7 +57,7 @@ async function blobToBase64(blob: Blob): Promise<string> {
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
   const db = await initMediaVault();
 
-  // 1. Archive in Local Vault (FAST)
+  // 1. Archive in Local Vault (INSTANT ACCESS)
   await new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readwrite");
     const store = tx.objectStore(STORE_NAME);
@@ -62,8 +66,16 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     tx.onerror = () => reject(tx.error);
   });
 
-  // 2. Backblaze B2 Global Sync (Background Dispatch)
-  setTimeout(async () => {
+  // Update local memory cache immediately
+  if (typeof data === 'string') {
+    RESOLUTION_CACHE.set(id, data);
+  } else {
+    RESOLUTION_CACHE.set(id, URL.createObjectURL(data));
+  }
+
+  // 2. Backblaze B2 Global Sync (Silent Background Dispatch)
+  // Non-blocking so the UI remains fluid.
+  (async () => {
     try {
       const { firestore } = initializeFirebase();
       
@@ -92,14 +104,20 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
         });
       }
     } catch (e) {
-      console.warn(`[B2_SYNC] Global broadcast for ${id} encountered interference.`, e);
+      console.warn(`[CLOUD_SYNC] Global broadcast for ${id} encountered interference.`, e);
     }
-  }, 0);
+  })();
 
   return id;
 }
 
+/**
+ * Retrieves a media asset from the fastest available coordinate.
+ * Priority: 1. Local Cache -> 2. IndexedDB -> 3. Cloud Registry
+ */
 export async function getMedia(id: string): Promise<Blob | string | null> {
+  if (RESOLUTION_CACHE.has(id)) return RESOLUTION_CACHE.get(id)!;
+
   try {
     const db = await initMediaVault();
     const localData = await new Promise<any>((resolve, reject) => {
@@ -110,34 +128,53 @@ export async function getMedia(id: string): Promise<Blob | string | null> {
       request.onerror = () => reject(request.error);
     });
 
-    if (localData) return localData;
+    if (localData) {
+      if (localData instanceof Blob) {
+        const url = URL.createObjectURL(localData);
+        RESOLUTION_CACHE.set(id, url);
+        return localData;
+      }
+      RESOLUTION_CACHE.set(id, localData);
+      return localData;
+    }
 
     const { firestore } = initializeFirebase();
     const mediaRef = doc(firestore, "media_signals", id);
     const snap = await getDoc(mediaRef);
 
     if (snap.exists()) {
-      const cloudData = snap.data().url; 
-      if (!cloudData) return null;
+      const cloudUrl = snap.data().url; 
+      if (!cloudUrl) return null;
 
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(cloudData, id);
-      return cloudData;
+      // Update local storage in background for future speed
+      initMediaVault().then(db => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(cloudUrl, id);
+      });
+
+      RESOLUTION_CACHE.set(id, cloudUrl);
+      return cloudUrl;
     }
   } catch (e) {
-    console.error("[MEDIA_RETRIEVAL_ERROR]", e);
+    console.error("[VAULT_ERROR]", e);
   }
   return null;
 }
 
+/**
+ * Resolves a signal ID to a usable URL coordinate.
+ */
 export async function getMediaUrl(id: string): Promise<string | null> {
   const data = await getMedia(id);
   if (!data) return null;
-  if (typeof data === 'string' && (data.startsWith('http') || data.startsWith('data:'))) return data;
-  if (data instanceof Blob) return URL.createObjectURL(data);
-  return data as string;
+  if (typeof data === 'string') return data;
+  return URL.createObjectURL(data);
 }
 
+/**
+ * React hook for high-fidelity media resolution.
+ * Automatically handles signal IDs, direct URLs, and base64 strings.
+ */
 export function useResolvedMedia(src: string | undefined) {
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(undefined);
 
@@ -147,8 +184,15 @@ export function useResolvedMedia(src: string | undefined) {
       return;
     }
 
+    // Direct protocol check
     if (src.startsWith('http') || src.startsWith('data:')) {
       setResolvedUrl(src);
+      return;
+    }
+
+    // Cache check
+    if (RESOLUTION_CACHE.has(src)) {
+      setResolvedUrl(RESOLUTION_CACHE.get(src));
       return;
     }
 
@@ -159,6 +203,7 @@ export function useResolvedMedia(src: string | undefined) {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
+        // Reactive signal listener if not in local vault
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {
@@ -166,6 +211,7 @@ export function useResolvedMedia(src: string | undefined) {
             const cloudUrl = data.url;
             if (cloudUrl) {
               setResolvedUrl(cloudUrl);
+              RESOLUTION_CACHE.set(src, cloudUrl);
               initMediaVault().then(db => {
                 const tx = db.transaction(STORE_NAME, "readwrite");
                 tx.objectStore(STORE_NAME).put(cloudUrl, src);

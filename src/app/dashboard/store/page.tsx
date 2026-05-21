@@ -21,7 +21,8 @@ import {
   PlayCircle,
   Crown,
   Banknote,
-  Star
+  Star,
+  ExternalLink
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, where, doc, setDoc, serverTimestamp } from "firebase/firestore";
@@ -37,8 +38,20 @@ import {
   DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
 
 const CATEGORIES = ["ALL", "BOOK", "AUDIO", "VIDEO", "MANTLE"];
+
+function StoreItemImage({ src, alt, itemId }: { src?: string, alt: string, itemId: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <img 
+      src={resolved || `https://picsum.photos/seed/${itemId}/600/800`} 
+      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+      alt={alt} 
+    />
+  );
+}
 
 export default function DigitalStore() {
   const { user } = useUser();
@@ -71,9 +84,15 @@ export default function DigitalStore() {
     return purchases?.some(p => p.metadata?.itemId === itemId);
   };
 
-  const handleDownload = (item: any) => {
+  const handleDownload = async (item: any) => {
     if (item.downloadUrl) {
-      window.open(item.downloadUrl, "_blank");
+      if (item.downloadUrl.startsWith('http')) {
+        window.open(item.downloadUrl, "_blank");
+      } else {
+        const url = await getMediaUrl(item.downloadUrl);
+        if (url) window.open(url, "_blank");
+        else toast({ variant: "destructive", title: "Signal Lost", description: "Resource coordinate not available." });
+      }
       toast({ title: "Signal Synchronized", description: "Resource download initiated." });
     } else {
       toast({ variant: "destructive", title: "Resource Missing", description: "Download link not yet established by HQ." });
@@ -147,7 +166,7 @@ export default function DigitalStore() {
             return (
               <Card key={item.id} className="rounded-[3rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100 relative">
                 <div className="aspect-[4/5] relative overflow-hidden bg-slate-100">
-                  <img src={item.imageUrl || `https://picsum.photos/seed/${item.id}/600/800`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={item.title} />
+                  <StoreItemImage src={item.imageUrl} alt={item.title} itemId={item.id} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                   <div className="absolute top-6 right-6">
                     <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full shadow-lg">
