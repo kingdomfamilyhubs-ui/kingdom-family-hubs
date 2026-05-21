@@ -121,7 +121,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
   
   const commentsQuery = useMemoFirebase(() => {
     if (!firestore || !articleId) return null;
-    return query(collection(firestore, "leadership_articles", articleId, "comments"), orderBy("createdAt", "asc"));
+    return query(collection(firestore, "mentorship_articles", articleId, "comments"), orderBy("createdAt", "asc"));
   }, [firestore, articleId]);
   
   const { data: comments } = useCollection(commentsQuery);
@@ -130,7 +130,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
     e.preventDefault();
     if (!newComment.trim() || !user || !articleId) return;
     try {
-      await addDoc(collection(firestore, "leadership_articles", articleId, "comments"), {
+      await addDoc(collection(firestore, "mentorship_articles", articleId, "comments"), {
         userId: user.uid,
         userName: user.displayName || "Leader",
         text: newComment,
@@ -139,8 +139,8 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
 
       if (authorId && authorId !== user.uid) {
         sendNotification(firestore, authorId, {
-          title: "New Briefing Reflection Received",
-          message: `${user.displayName || 'A leader'} shared a reflection on: ${articleTitle}`,
+          title: "New Reflection Received",
+          message: `${user.displayName || 'A leader'} shared a reflection on your briefing: ${articleTitle}`,
           type: "MESSAGE"
         });
       }
@@ -173,7 +173,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
       </ScrollArea>
       <form onSubmit={handlePostComment} className="relative mt-2 shrink-0">
         <Input 
-          placeholder="Share your strategic reflection..." 
+          placeholder="Share your reflection..." 
           className="h-11 rounded-xl bg-white border-slate-200 text-xs pr-12" 
           value={newComment}
           onChange={e => setNewMessage(e.target.value)}
@@ -704,7 +704,7 @@ export default function LeadershipHub() {
                             <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
                             <div className="space-y-2">
                               <Label className="text-[9px] font-black uppercase text-slate-500">Response</Label>
-                              <Textarea id="qa-ans" className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" placeholder="Type answer..." />
+                              <textarea id="qa-ans" className="bg-white/5 border border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px] w-full" placeholder="Type answer..." />
                             </div>
                             <Button className="w-full bg-white text-black font-black uppercase h-14 rounded-full shadow-xl" onClick={async () => {
                               const input = document.getElementById('qa-ans') as HTMLTextAreaElement;

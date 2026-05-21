@@ -24,7 +24,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query } from "firebase/firestore";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
@@ -48,10 +48,13 @@ export default function DailyDevotionalTerminal() {
 
   useEffect(() => {
     const loadVoices = () => {
-      setVoices(window.speechSynthesis.getVoices());
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        setVoices(window.speechSynthesis.getVoices());
+      }
     };
+
     loadVoices();
-    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+    if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
@@ -61,7 +64,9 @@ export default function DailyDevotionalTerminal() {
     else setActiveTab("morning");
 
     return () => {
-      window.speechSynthesis.cancel();
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
     };
   }, []);
 
@@ -180,7 +185,7 @@ export default function DailyDevotionalTerminal() {
                           </Badge>
                         </div>
 
-                        <p className="text-base md:text-lg text-slate-300 leading-relaxed font-medium italic border-l-4 border-accent/20 pl-8">
+                        <p className="text-sm md:text-lg text-slate-300 leading-relaxed font-medium italic border-l-4 border-accent/20 pl-8">
                           {dev.message}
                         </p>
                       </div>
