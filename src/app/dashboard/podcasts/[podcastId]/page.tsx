@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -32,6 +31,7 @@ import { doc, query, collection, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { useResolvedMedia } from "@/lib/media-vault";
+import { usePersistentSignal } from "@/lib/persistent-signal";
 import { cn } from "@/lib/utils";
 
 /**
@@ -149,12 +149,16 @@ export default function PodcastTerminal() {
   const router = useRouter();
   const firestore = useFirestore();
   const { toast } = useToast();
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  const [currentEpisode, setCurrentEpisode] = useState<any>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [duration, setDuration] = useState(0);
+  
+  const { 
+    activeSignal, 
+    setActiveSignal, 
+    isPlaying, 
+    setIsPlaying, 
+    progress, 
+    duration, 
+    audioRef 
+  } = usePersistentSignal();
 
   const podcastRef = useMemoFirebase(() => doc(firestore, "podcasts", podcastId as string), [firestore, podcastId]);
   const { data: podcast, isLoading: podcastLoading } = useDoc(podcastRef);
@@ -165,52 +169,39 @@ export default function PodcastTerminal() {
   );
   const { data: episodes, isLoading: episodesLoading } = useCollection(episodesQuery);
 
-  const resolvedAudioUrl = useResolvedMedia(currentEpisode?.audioUrl);
+  const [localEpisode, setLocalEpisode] = useState<any>(null);
+  const resolvedAudioUrl = useResolvedMedia(localEpisode?.audioUrl);
 
+  // Sync Global Signal with local selection
   useEffect(() => {
-    if (audioRef.current && resolvedAudioUrl) {
-      const audio = audioRef.current;
-      audio.load();
-      if (isPlaying) {
-        audio.play().catch(() => setIsPlaying(false));
+    if (resolvedAudioUrl && audioRef.current && localEpisode) {
+      if (activeSignal?.id !== localEpisode.id) {
+        audioRef.current.src = resolvedAudioUrl;
+        audioRef.current.load();
+        setActiveSignal({
+          id: localEpisode.id,
+          title: localEpisode.title,
+          author: podcast?.author,
+          thumbnailUrl: podcast?.thumbnailUrl,
+          url: resolvedAudioUrl,
+          type: 'AUDIO'
+        });
+        setIsPlaying(true);
       }
-
-      const updateProgress = () => setProgress((audio.currentTime / audio.duration) * 100 || 0);
-      const setAudioDuration = () => setDuration(audio.duration);
-      const handleEnded = () => setIsPlaying(false);
-
-      audio.addEventListener('timeupdate', updateProgress);
-      audio.addEventListener('loadedmetadata', setAudioDuration);
-      audio.addEventListener('ended', handleEnded);
-      
-      return () => {
-        audio.removeEventListener('timeupdate', updateProgress);
-        audio.removeEventListener('loadedmetadata', setAudioDuration);
-        audio.removeEventListener('ended', handleEnded);
-      };
     }
-  }, [resolvedAudioUrl]);
+  }, [resolvedAudioUrl, localEpisode]);
 
   const togglePlay = () => {
-    if (!audioRef.current || !resolvedAudioUrl) return;
-    if (isPlaying) {
-      audioRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      audioRef.current.play().then(() => setIsPlaying(true)).catch(e => {
-        console.error("Playback Blocked:", e);
-        toast({ variant: "destructive", title: "Acoustic Interference", description: "Hardware signal rejected." });
-      });
-    }
+    if (!audioRef.current || !activeSignal) return;
+    setIsPlaying(!isPlaying);
   };
 
   const handleSelectEpisode = (ep: any) => {
-    if (currentEpisode?.id === ep.id) {
+    if (activeSignal?.id === ep.id) {
       togglePlay();
       return;
     }
-    setCurrentEpisode(ep);
-    setIsPlaying(true);
+    setLocalEpisode(ep);
   };
 
   const formatTime = (s: number) => {
@@ -222,6 +213,8 @@ export default function PodcastTerminal() {
 
   if (podcastLoading) return <div className="p-40 text-center"><Loader2 className="animate-spin mx-auto h-12 w-12 text-primary opacity-20" /></div>;
   if (!podcast) return <div className="p-20 text-center font-black uppercase">Series Coordinate Missing</div>;
+
+  const currentActiveInView = activeSignal?.id === localEpisode?.id ? activeSignal : null;
 
   return (
     <div className="max-w-6xl mx-auto space-y-12 animate-fade-in pb-40">
@@ -258,13 +251,13 @@ export default function PodcastTerminal() {
              <Badge variant="ghost" className="text-[9px] font-black uppercase text-slate-400">{episodes?.length || 0} Episodes</Badge>
           </div>
 
-          {currentEpisode && isPlaying && (
+          {activeSignal && isPlaying && (
             <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] p-10 shadow-2xl animate-in fade-in zoom-in-95 duration-500">
                <div className="text-center space-y-4 mb-6">
                  <div className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[8px]">
                    <Activity className="h-3 w-3 animate-pulse" /> Signal Visualizer Active
                  </div>
-                 <h4 className="text-white text-xl font-black uppercase italic leading-none">{currentEpisode.title}</h4>
+                 <h4 className="text-white text-xl font-black uppercase italic leading-none">{activeSignal.title}</h4>
                </div>
                <DynamicAcousticWaveform audioRef={audioRef} isPlaying={isPlaying} />
             </Card>
@@ -279,7 +272,7 @@ export default function PodcastTerminal() {
                   <p className="text-[10px] font-black uppercase text-slate-400">No episodes dispatched yet.</p>
                 </div>
               ) : episodes.map((ep, idx) => {
-                const isActive = currentEpisode?.id === ep.id;
+                const isActive = activeSignal?.id === ep.id;
                 return (
                   <Card 
                     key={ep.id} 
@@ -313,17 +306,16 @@ export default function PodcastTerminal() {
         </div>
       </div>
 
-      {currentEpisode && (
+      {activeSignal && activeSignal.type === 'AUDIO' && (
         <div className="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 w-full max-w-4xl px-4 z-[100] animate-in slide-in-from-bottom-10 duration-700">
           <Card className="rounded-[2.5rem] bg-[#0b0e14] text-white p-4 md:p-6 shadow-2xl border-t-2 border-white/10 backdrop-blur-3xl bg-opacity-95">
-             <audio key={resolvedAudioUrl || 'none'} ref={audioRef} src={resolvedAudioUrl || ''} />
              <div className="flex flex-col md:flex-row items-center gap-6">
                 <div className="flex items-center gap-5 min-w-0 w-full md:w-1/3">
                    <div className="h-16 w-16 rounded-2xl overflow-hidden shrink-0 border border-white/10 shadow-2xl">
                       <img src={podcast?.thumbnailUrl || `https://picsum.photos/seed/pod_${podcast?.id}/200/200`} className="w-full h-full object-cover" alt="" />
                    </div>
                    <div className="min-w-0">
-                      <h5 className="font-black uppercase italic text-sm truncate">{currentEpisode.title}</h5>
+                      <h5 className="font-black uppercase italic text-sm truncate">{activeSignal.title}</h5>
                       <p className="text-[10px] font-bold text-accent uppercase tracking-widest truncate">{podcast?.author}</p>
                    </div>
                 </div>
@@ -344,7 +336,7 @@ export default function PodcastTerminal() {
                 </div>
 
                 <div className="hidden md:flex items-center justify-end w-1/3">
-                   <Button onClick={() => { setIsPlaying(false); setCurrentEpisode(null); }} variant="ghost" size="icon" className="text-white/20 hover:text-red-500"><X className="h-5 w-5" /></Button>
+                   <Button onClick={() => { setIsPlaying(false); setActiveSignal(null); }} variant="ghost" size="icon" className="text-white/20 hover:text-red-500"><X className="h-5 w-5" /></Button>
                 </div>
              </div>
           </Card>

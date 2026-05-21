@@ -10,6 +10,7 @@ import { useUser, useFirestore } from "@/firebase";
 import { Users } from "lucide-react";
 import { IncomingCallOverlay } from "@/components/incoming-call-overlay";
 import { PersistentSignalProvider } from "@/lib/persistent-signal";
+import { GlobalSignalPlayer } from "@/components/global-signal-player";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 import { setUserOnline } from "@/lib/presence";
@@ -108,6 +109,8 @@ export default function DashboardLayout({
                 {children}
               </div>
             </main>
+
+            <GlobalSignalPlayer />
 
             {(isMobile || isTablet) && (
               <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-white">
