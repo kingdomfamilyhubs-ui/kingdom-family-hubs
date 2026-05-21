@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -186,7 +187,7 @@ export default function PodcastStudioAdmin() {
              <Button onClick={() => router.push('/dashboard/admin/podcasts/record')} className="h-11 px-6 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
                <Zap className="h-4 w-4 mr-2 text-primary" /> Recording Room
              </Button>
-             <Dialog open={isEditing} onOpenChange={isEditing}>
+             <Dialog open={isEditing} onOpenChange={setIsEditing}>
                <DialogTrigger asChild>
                  <Button onClick={() => { setEditingItem(null); setSeriesForm({ title: "", description: "", author: "High Command", thumbnailUrl: "", category: "Prophetic" }); setIsEditing(true); }} className="h-11 px-6 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-xl">
                    <Plus className="h-4 w-4 mr-2 text-accent" /> New Series
@@ -290,7 +291,7 @@ export default function PodcastStudioAdmin() {
                              <input ref={audioInputRef} type="file" className="hidden" accept="audio/mpeg,audio/mp3,audio/wav" onChange={handleAudioUpload} />
                              {episodeForm.audioUrl && (
                                <div className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-lg border border-white/10">
-                                 <Music className="h-3 w-3 text-primary" />
+                                 <Radio className="h-3 w-3 text-primary" />
                                  <span className="text-[8px] font-mono text-slate-400 truncate">{episodeForm.audioUrl}</span>
                                </div>
                              )}

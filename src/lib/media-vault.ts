@@ -90,7 +90,6 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
           createdAt: serverTimestamp(),
           provider: "BACKBLAZE_B2"
         });
-        console.log(`[B2_SYNC] Signal ${id} active on Backblaze Grid: ${result.url}`);
       }
     } catch (e) {
       console.warn(`[B2_SYNC] Global broadcast for ${id} encountered interference.`, e);
