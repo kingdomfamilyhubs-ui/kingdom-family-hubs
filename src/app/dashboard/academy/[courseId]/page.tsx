@@ -35,6 +35,7 @@ import {
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
+import { useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -54,19 +55,9 @@ import {
 } from "@/components/ui/accordion";
 import { PaymentForm } from "@/components/payments/PaymentForm";
 
-function getThematicBanner(title: string, id: string) {
-  const t = title.toLowerCase();
-  if (t.includes("leadership") || t.includes("oversight") || t.includes("governance")) 
-    return `https://picsum.photos/seed/lead_${id}/1200/800`;
-  if (t.includes("prayer") || t.includes("intercession") || t.includes("warfare")) 
-    return `https://picsum.photos/seed/prayer_${id}/1200/800`;
-  if (t.includes("foundation") || t.includes("protocol") || t.includes("basic")) 
-    return `https://picsum.photos/seed/training_${id}/1200/800`;
-  if (t.includes("deploy") || t.includes("mission") || t.includes("global")) 
-    return `https://picsum.photos/seed/deploy_${id}/1200/800`;
-  if (t.includes("maturity") || t.includes("spiritual") || t.includes("growth")) 
-    return `https://picsum.photos/seed/maturity_${id}/1200/800`;
-  return `https://picsum.photos/seed/${id}/1200/800`;
+function MediaBanner({ src, alt, className }: { src?: string, alt: string, className?: string }) {
+  const resolved = useResolvedMedia(src);
+  return <img src={resolved || `https://picsum.photos/seed/module/1200/800`} alt={alt} className={className} />;
 }
 
 export default function CourseOverview() {
@@ -118,7 +109,7 @@ export default function CourseOverview() {
   const { data: userTransactions } = useCollection(txQuery);
 
   const isPartner = React.useMemo(() => {
-    return userTransactions?.some(tx => ["GOLD", "PLATINUM"].includes(tx.type));
+    return userTransactions?.some(tx => ["GOLD", "PLATINUM", "SILVER", "BRONZE"].includes(tx.type));
   }, [userTransactions]);
 
   if (!isMounted || courseLoading || progressLoading) return (
@@ -257,10 +248,10 @@ export default function CourseOverview() {
 
       <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-10 shadow-2xl min-h-[350px] flex flex-col justify-end">
         <div className="absolute inset-0 z-0">
-          <img 
-            src={course.thumbnailUrl || getThematicBanner(course.title, course.id as string)} 
-            className="w-full h-full object-cover opacity-30 group-hover:opacity-40 transition-opacity duration-700" 
+          <MediaBanner 
+            src={course.thumbnailUrl} 
             alt={course.title}
+            className="w-full h-full object-cover opacity-30 transition-opacity duration-700" 
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
         </div>

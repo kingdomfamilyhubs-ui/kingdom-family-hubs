@@ -4,6 +4,7 @@
 /**
  * @fileOverview Institutional Backblaze B2 Storage Gateway
  * Handles the secure dispatch of binary signals to the cloud grid.
+ * Optimized with S3-style public coordinates for maximum compatibility.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
@@ -21,18 +22,21 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
   try {
     const base64Content = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
     const buffer = Buffer.from(base64Content, 'base64');
+    const bucket = process.env.B2_BUCKET_NAME || 'familyhubs';
+    const key = `kingdom_hub_assets/${id}`;
     
     const command = new PutObjectCommand({
-      Bucket: process.env.B2_BUCKET_NAME,
-      Key: `kingdom_hub_assets/${id}`,
+      Bucket: bucket,
+      Key: key,
       Body: buffer,
       ContentType: contentType,
     });
 
     await s3.send(command);
     
-    // Construct public signal coordinate
-    const publicUrl = `${process.env.B2_DOWNLOAD_URL}/kingdom_hub_assets/${id}`;
+    // Construct robust S3-style public signal coordinate
+    // Format: https://bucket.s3-endpoint/key
+    const publicUrl = `https://${bucket}.${process.env.B2_ENDPOINT}/${key}`;
     
     return { success: true, url: publicUrl };
   } catch (error: any) {

@@ -12,7 +12,13 @@ import { collection, query, orderBy, where, limit } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
+
+function MediaImage({ src, alt, className }: { src?: string, alt: string, className?: string }) {
+  const resolved = useResolvedMedia(src);
+  return <img src={resolved || `https://picsum.photos/seed/module/1200/800`} alt={alt} className={className} />;
+}
 
 function CourseModulePreview({ courseId, firestore }: { courseId: string, firestore: any }) {
   const lessonsQuery = useMemoFirebase(() => 
@@ -162,8 +168,8 @@ export default function AcademyBrowser() {
                 isBlocked && "opacity-60 grayscale"
               )}>
                 <div className="aspect-video relative overflow-hidden z-10 bg-slate-950 shrink-0">
-                  <img 
-                    src={course.thumbnailUrl || getThematicBanner(course.title, course.id)} 
+                  <MediaImage 
+                    src={course.thumbnailUrl} 
                     alt={course.title}
                     className="object-cover w-full h-full opacity-40 group-hover:opacity-60 transition-opacity duration-700"
                   />
@@ -186,8 +192,8 @@ export default function AcademyBrowser() {
 
                   <div className="mt-8 pt-6 border-t border-white/5 flex flex-col gap-4">
                     <div className="flex items-center justify-between text-[8px] font-black uppercase text-slate-500 tracking-widest px-1">
-                      <span className="flex items-center gap-1.5"><Clock className="h-3 w-3 text-accent" /> {course.duration || "6 Weeks"}</span>
-                      <span className="flex items-center gap-1.5"><BookOpen className="h-3 w-3 text-accent" /> {isCompleted ? "Course Mastered" : "Active Study"}</span>
+                      <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-accent" /> {course.duration || "6 Weeks"}</span>
+                      <span className="flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5 text-accent" /> {isCompleted ? "Course Mastered" : "Active Study"}</span>
                     </div>
                     <Button 
                       className="w-full h-11 bg-white text-black hover:bg-accent hover:text-white rounded-xl font-black uppercase text-[10px] transition-all"
