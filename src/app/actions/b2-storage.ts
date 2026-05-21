@@ -4,6 +4,7 @@
 /**
  * @fileOverview Institutional Backblaze B2 Native Gateway (Cloud Function Proxy)
  * Architecture: Firebase App -> Next.js Server Action (Function) -> Backblaze B2
+ * Implementation: Native SDK authorize/getUploadUrl/uploadFile protocol.
  */
 
 import b2 from '@/lib/backblaze-config';
@@ -16,7 +17,7 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
 
     console.log(`[B2_GATEWAY] Initiating authorization handshake for signal: ${id}`);
 
-    // 1. AUTHORIZE GRID ACCESS (Native SDK)
+    // 1. AUTHORIZE GRID ACCESS
     await b2.authorize();
     console.log("Authorized");
     
@@ -28,12 +29,12 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     const uploadUrl = uploadUrlResponse.data.uploadUrl;
     const uploadAuthToken = uploadUrlResponse.data.authorizationToken;
 
-    // 3. PREPARE BINARY SIGNAL
+    // 3. PREPARE BINARY PAYLOAD
     const base64Content = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
     const fileData = Buffer.from(base64Content, 'base64');
     
-    // 4. DISPATCH PAYLOAD TO B2
-    await b2.uploadFile({
+    // 4. DISPATCH SIGNAL TO B2
+    const response = await b2.uploadFile({
       uploadUrl,
       uploadAuthToken,
       fileName: id,
@@ -42,6 +43,7 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     });
 
     console.log(`[B2_DISPATCH_COMPLETE] Signal established for: ${id}`);
+    console.log(response.data);
     
     // 5. CONSTRUCT S3-COMPATIBLE PUBLIC COORDINATE
     const publicUrl = `${downloadUrl}/file/${bucketName}/${id}`;

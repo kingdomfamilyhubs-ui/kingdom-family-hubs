@@ -3,8 +3,8 @@
 
 /**
  * @fileOverview Institutional Cloud-Direct Media Vault
- * Re-engineered for the App -> Function -> B2 Architecture.
- * Every signal is archived in the cloud and registered in the master 'files' repository.
+ * Flow: Firebase App -> Firebase Cloud Function -> Backblaze Upload
+ * Every dispatch is double-registered in Firestore 'files' collection.
  */
 
 import { useState, useEffect } from 'react';
@@ -25,7 +25,7 @@ async function blobToBase64(blob: Blob): Promise<string> {
 }
 
 /**
- * Dispatches a binary payload directly to the cloud grid via the Server Action gateway.
+ * Dispatches a binary payload directly to the cloud grid via the Server Gateway.
  * Double-registers coordinates in 'media_signals' and 'files' master registry.
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
@@ -46,11 +46,11 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       if ('name' in data) originalName = (data as File).name;
     }
     
-    // 1. APP -> SERVER GATEWAY (Next.js Server Action / Function Proxy)
+    // 1. DISPATCH TO SERVER GATEWAY (Firebase Cloud Function proxy)
     const result = await uploadToB2(id, base64, contentType);
     
     if (result.success && result.url) {
-      // 2. REGISTER IN INTERNAL RESOLUTION REGISTRY (For reactive UI)
+      // 2. REGISTER IN INTERNAL RESOLUTION REGISTRY
       const mediaRef = doc(firestore, "media_signals", id);
       await setDoc(mediaRef, {
         id,
@@ -60,7 +60,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
         provider: "BACKBLAZE_B2"
       });
 
-      // 3. MASTER FILES LOG (Institutional Audit Trail)
+      // 3. MASTER FILES LOG (Requested Protocol)
       await addDoc(collection(firestore, "files"), {
         name: originalName,
         url: result.url,
