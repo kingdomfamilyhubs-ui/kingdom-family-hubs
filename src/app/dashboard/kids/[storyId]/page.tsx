@@ -1,22 +1,17 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { BIBLE_STORIES } from "@/lib/kids-content";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   ChevronLeft, 
   ChevronRight, 
   RotateCcw, 
-  Star, 
-  Sparkles, 
   Trophy, 
-  CheckCircle2, 
   Volume2, 
-  Gamepad2, 
   BookOpen, 
   Loader2, 
   Zap, 
@@ -34,19 +29,20 @@ import { useUser, useFirestore } from "@/firebase";
 import { doc, setDoc, serverTimestamp, increment } from "firebase/firestore";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { usePersistentSignal } from "@/lib/persistent-signal";
 
 export default function StoryTheater() {
   const { storyId } = useParams();
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
+  const { playSignal } = usePersistentSignal();
   
   const [step, setStep] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
   const [loadingAudio, setLoadingAudio] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [activeTab, setActiveTab] = useState("adventure");
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const story = BIBLE_STORIES.find(s => s.id === storyId);
 
@@ -57,10 +53,6 @@ export default function StoryTheater() {
   const currentPart = story.parts[step];
 
   const handleNext = async () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current = null;
-    }
     if (step < totalSteps - 1) {
       setStep(step + 1);
     } else {
@@ -88,10 +80,6 @@ export default function StoryTheater() {
   };
 
   const handleBack = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current = null;
-    }
     if (step > 0) setStep(step - 1);
   };
 
@@ -100,10 +88,14 @@ export default function StoryTheater() {
     setLoadingAudio(true);
     try {
       const result = await generateStoryAudio({ text: currentPart.text });
-      if (audioRef.current) audioRef.current.pause();
-      const audio = new Audio(result.audioUri);
-      audioRef.current = audio;
-      audio.play();
+      playSignal({
+        id: `${story.id}_${step}`,
+        title: `${story.title} - Part ${step + 1}`,
+        author: "Kids Ministry HQ",
+        thumbnailUrl: `https://picsum.photos/seed/${story.id}/200/200`,
+        url: result.audioUri,
+        type: 'AUDIO'
+      });
     } catch (e) {
       console.error("Audio failed:", e);
     } finally {
@@ -116,10 +108,14 @@ export default function StoryTheater() {
     setLoadingAudio(true);
     try {
       const result = await generateStoryAudio({ text: story.memoryVerse });
-      if (audioRef.current) audioRef.current.pause();
-      const audio = new Audio(result.audioUri);
-      audioRef.current = audio;
-      audio.play();
+      playSignal({
+        id: `${story.id}_verse`,
+        title: "Memory Verse",
+        author: story.title,
+        thumbnailUrl: `https://picsum.photos/seed/${story.id}/200/200`,
+        url: result.audioUri,
+        type: 'AUDIO'
+      });
     } catch (e) {
       console.error("Audio failed:", e);
     } finally {

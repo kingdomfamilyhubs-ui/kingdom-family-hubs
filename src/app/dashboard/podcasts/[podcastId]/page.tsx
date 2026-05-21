@@ -6,72 +6,38 @@ import {
   ChevronLeft, 
   Play, 
   Pause, 
-  SkipBack, 
-  SkipForward, 
-  Volume2, 
-  Clock, 
   Loader2, 
-  Download, 
-  Share2, 
-  Zap,
-  Mic,
-  Calendar,
-  ShieldCheck,
   Headphones,
-  FileText,
-  X,
-  Activity
+  Activity,
+  X
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useDoc, useFirestore, useCollection, useUser } from "@/firebase";
+import { useDoc, useFirestore, useCollection } from "@/firebase";
 import { doc, query, collection, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { useResolvedMedia } from "@/lib/media-vault";
-import { usePersistentSignal } from "@/lib/persistent-signal";
+import { usePersistentSignal, type Signal } from "@/lib/persistent-signal";
 import { cn } from "@/lib/utils";
 
 /**
  * Tactical Acoustic Visualizer
- * Reacts to the frequency data of the playing audio.
+ * Reacts to the global analyser from the Persistent Signal Context.
  */
-function DynamicAcousticWaveform({ audioRef, isPlaying }: { audioRef: React.RefObject<HTMLAudioElement | null>, isPlaying: boolean }) {
+function DynamicAcousticWaveform({ isPlaying }: { isPlaying: boolean }) {
+  const { analyser } = usePersistentSignal();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
   const animationRef = useRef<number | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
 
   useEffect(() => {
-    if (!audioRef.current || !isPlaying) {
+    if (!analyser || !isPlaying) {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
       return;
     }
 
-    // Initialize Audio Pipeline
-    if (!audioContextRef.current) {
-      try {
-        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-        audioContextRef.current = new AudioContextClass();
-        analyserRef.current = audioContextRef.current.createAnalyser();
-        sourceRef.current = audioContextRef.current.createMediaElementSource(audioRef.current);
-        sourceRef.current.connect(analyserRef.current);
-        analyserRef.current.connect(audioContextRef.current.destination);
-      } catch (e) {
-        console.warn("[ACOUSTIC_VIZ] Pipeline initialization restricted.");
-        return;
-      }
-    }
-
-    if (audioContextRef.current.state === 'suspended') {
-      audioContextRef.current.resume();
-    }
-
-    const analyser = analyserRef.current!;
-    analyser.fftSize = 64; 
     const bufferLength = analyser.frequencyBinCount;
     const dataArray = new Uint8Array(bufferLength);
 
@@ -94,19 +60,13 @@ function DynamicAcousticWaveform({ audioRef, isPlaying }: { audioRef: React.RefO
 
       for (let i = 0; i < bufferLength; i++) {
         const barHeight = (dataArray[i] / 255) * height * 0.8;
-
-        // Center aligned bars for the "balanced" look
         const y = (height - barHeight) / 2;
-
-        // Apply institutional green gradient
         const gradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
         gradient.addColorStop(0, '#4ade80'); // emerald-400
         gradient.addColorStop(0.5, '#22c55e'); // emerald-500
         gradient.addColorStop(1, '#4ade80');
-
         ctx.fillStyle = gradient;
         
-        // Rounded bars logic
         const radius = barWidth / 2;
         ctx.beginPath();
         if (ctx.roundRect) {
@@ -115,7 +75,6 @@ function DynamicAcousticWaveform({ audioRef, isPlaying }: { audioRef: React.RefO
           ctx.rect(x, y, barWidth - 3, Math.max(4, barHeight));
         }
         ctx.fill();
-
         x += barWidth + 2;
       }
     };
@@ -125,7 +84,7 @@ function DynamicAcousticWaveform({ audioRef, isPlaying }: { audioRef: React.RefO
     return () => {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
     };
-  }, [isPlaying, audioRef]);
+  }, [isPlaying, analyser]);
 
   return (
     <div className="w-full flex items-center justify-center py-4">
@@ -142,7 +101,6 @@ function DynamicAcousticWaveform({ audioRef, isPlaying }: { audioRef: React.RefO
 /**
  * Institutional Podcast Player Terminal
  * High-fidelity playback for spiritual briefings.
- * Integrated with reactive frequency visualization.
  */
 export default function PodcastTerminal() {
   const { podcastId } = useParams();
@@ -152,12 +110,12 @@ export default function PodcastTerminal() {
   
   const { 
     activeSignal, 
-    setActiveSignal, 
     isPlaying, 
     setIsPlaying, 
+    playSignal,
     progress, 
-    duration, 
-    audioRef 
+    duration,
+    audioRef
   } = usePersistentSignal();
 
   const podcastRef = useMemoFirebase(() => doc(firestore, "podcasts", podcastId as string), [firestore, podcastId]);
@@ -169,41 +127,6 @@ export default function PodcastTerminal() {
   );
   const { data: episodes, isLoading: episodesLoading } = useCollection(episodesQuery);
 
-  const [localEpisode, setLocalEpisode] = useState<any>(null);
-  const resolvedAudioUrl = useResolvedMedia(localEpisode?.audioUrl);
-
-  // Sync Global Signal with local selection
-  useEffect(() => {
-    if (resolvedAudioUrl && audioRef.current && localEpisode) {
-      if (activeSignal?.id !== localEpisode.id) {
-        audioRef.current.src = resolvedAudioUrl;
-        audioRef.current.load();
-        setActiveSignal({
-          id: localEpisode.id,
-          title: localEpisode.title,
-          author: podcast?.author,
-          thumbnailUrl: podcast?.thumbnailUrl,
-          url: resolvedAudioUrl,
-          type: 'AUDIO'
-        });
-        setIsPlaying(true);
-      }
-    }
-  }, [resolvedAudioUrl, localEpisode]);
-
-  const togglePlay = () => {
-    if (!audioRef.current || !activeSignal) return;
-    setIsPlaying(!isPlaying);
-  };
-
-  const handleSelectEpisode = (ep: any) => {
-    if (activeSignal?.id === ep.id) {
-      togglePlay();
-      return;
-    }
-    setLocalEpisode(ep);
-  };
-
   const formatTime = (s: number) => {
     if (isNaN(s)) return "0:00";
     const mins = Math.floor(s / 60);
@@ -213,8 +136,6 @@ export default function PodcastTerminal() {
 
   if (podcastLoading) return <div className="p-40 text-center"><Loader2 className="animate-spin mx-auto h-12 w-12 text-primary opacity-20" /></div>;
   if (!podcast) return <div className="p-20 text-center font-black uppercase">Series Coordinate Missing</div>;
-
-  const currentActiveInView = activeSignal?.id === localEpisode?.id ? activeSignal : null;
 
   return (
     <div className="max-w-6xl mx-auto space-y-12 animate-fade-in pb-40">
@@ -251,7 +172,7 @@ export default function PodcastTerminal() {
              <Badge variant="ghost" className="text-[9px] font-black uppercase text-slate-400">{episodes?.length || 0} Episodes</Badge>
           </div>
 
-          {activeSignal && isPlaying && (
+          {activeSignal && isPlaying && episodes?.some(e => e.id === activeSignal.id) && (
             <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] p-10 shadow-2xl animate-in fade-in zoom-in-95 duration-500">
                <div className="text-center space-y-4 mb-6">
                  <div className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[8px]">
@@ -259,7 +180,7 @@ export default function PodcastTerminal() {
                  </div>
                  <h4 className="text-white text-xl font-black uppercase italic leading-none">{activeSignal.title}</h4>
                </div>
-               <DynamicAcousticWaveform audioRef={audioRef} isPlaying={isPlaying} />
+               <DynamicAcousticWaveform isPlaying={isPlaying} />
             </Card>
           )}
 
@@ -273,6 +194,7 @@ export default function PodcastTerminal() {
                 </div>
               ) : episodes.map((ep, idx) => {
                 const isActive = activeSignal?.id === ep.id;
+                
                 return (
                   <Card 
                     key={ep.id} 
@@ -280,13 +202,27 @@ export default function PodcastTerminal() {
                       "rounded-3xl border-none shadow-sm transition-all cursor-pointer group hover:bg-slate-50 border border-slate-100",
                       isActive ? "bg-primary/[0.02] border-primary/20 ring-1 ring-primary/10" : "bg-white"
                     )}
-                    onClick={() => handleSelectEpisode(ep)}
+                    onClick={async () => {
+                      const url = ep.audioUrl.startsWith('http') ? ep.audioUrl : await (await import('@/lib/media-vault')).getMediaUrl(ep.audioUrl);
+                      if (!url) {
+                        toast({ variant: "destructive", title: "Signal Lost", description: "Audio coordinate not found." });
+                        return;
+                      }
+                      playSignal({
+                        id: ep.id,
+                        title: ep.title,
+                        author: podcast.author,
+                        thumbnailUrl: podcast.thumbnailUrl,
+                        url,
+                        type: 'AUDIO'
+                      });
+                    }}
                   >
                     <CardContent className="p-6 flex items-center justify-between gap-6">
                       <div className="flex items-center gap-5 min-w-0 flex-1">
                          <div className={cn(
                            "h-12 w-12 rounded-2xl flex items-center justify-center transition-all shadow-lg shrink-0",
-                           isActive ? "bg-primary text-white" : "bg-slate-100 text-slate-400 group-hover:bg-primary group-hover:text-white"
+                           isActive && isPlaying ? "bg-primary text-white" : "bg-slate-100 text-slate-400 group-hover:bg-primary group-hover:text-white"
                          )}>
                             {isActive && isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
                          </div>
@@ -312,17 +248,17 @@ export default function PodcastTerminal() {
              <div className="flex flex-col md:flex-row items-center gap-6">
                 <div className="flex items-center gap-5 min-w-0 w-full md:w-1/3">
                    <div className="h-16 w-16 rounded-2xl overflow-hidden shrink-0 border border-white/10 shadow-2xl">
-                      <img src={podcast?.thumbnailUrl || `https://picsum.photos/seed/pod_${podcast?.id}/200/200`} className="w-full h-full object-cover" alt="" />
+                      <img src={activeSignal.thumbnailUrl || `https://picsum.photos/seed/pod_${activeSignal.id}/200/200`} className="w-full h-full object-cover" alt="" />
                    </div>
                    <div className="min-w-0">
                       <h5 className="font-black uppercase italic text-sm truncate">{activeSignal.title}</h5>
-                      <p className="text-[10px] font-bold text-accent uppercase tracking-widest truncate">{podcast?.author}</p>
+                      <p className="text-[10px] font-bold text-accent uppercase tracking-widest truncate">{activeSignal.author}</p>
                    </div>
                 </div>
 
                 <div className="flex-1 w-full space-y-3">
                    <div className="flex items-center justify-center gap-8">
-                      <Button onClick={togglePlay} className="h-14 w-14 rounded-2xl bg-white text-black hover:bg-accent hover:text-white transition-all shadow-xl active:scale-95">
+                      <Button onClick={() => setIsPlaying(!isPlaying)} className="h-14 w-14 rounded-2xl bg-white text-black hover:bg-accent hover:text-white transition-all shadow-xl active:scale-95">
                          {isPlaying ? <Pause className="h-6 w-6 fill-current" /> : <Play className="h-6 w-6 fill-current ml-1" />}
                       </Button>
                    </div>
@@ -336,7 +272,7 @@ export default function PodcastTerminal() {
                 </div>
 
                 <div className="hidden md:flex items-center justify-end w-1/3">
-                   <Button onClick={() => { setIsPlaying(false); setActiveSignal(null); }} variant="ghost" size="icon" className="text-white/20 hover:text-red-500"><X className="h-5 w-5" /></Button>
+                   <Button onClick={() => { setIsPlaying(false); (window as any).persistentAudioHub?.setActiveSignal(null); }} variant="ghost" size="icon" className="text-white/20 hover:text-red-500"><X className="h-5 w-5" /></Button>
                 </div>
              </div>
           </Card>

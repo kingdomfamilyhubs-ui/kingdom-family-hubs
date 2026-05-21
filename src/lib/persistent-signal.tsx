@@ -24,10 +24,10 @@ interface PersistentSignalContextType {
   isPlaying: boolean;
   setIsPlaying: (playing: boolean) => void;
   progress: number;
-  setProgress: (p: number) => void;
   duration: number;
-  setDuration: (d: number) => void;
   audioRef: React.RefObject<HTMLAudioElement | null>;
+  analyser: AnalyserNode | null;
+  playSignal: (signal: Signal) => void;
 }
 
 const PersistentSignalContext = createContext<PersistentSignalContextType | undefined>(undefined);
@@ -37,9 +37,62 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
+  
   const audioRef = useRef<HTMLAudioElement>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
 
-  // Synchronize audio state
+  // Initialize Audio Context and Analyser (Single Instance Protocol)
+  const initAudioNodes = () => {
+    if (typeof window === 'undefined' || !audioRef.current) return;
+    if (audioContextRef.current) return;
+
+    try {
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      const ctx = new AudioContextClass();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 128;
+      
+      const source = ctx.createMediaElementSource(audioRef.current);
+      source.connect(analyser);
+      analyser.connect(ctx.destination);
+
+      audioContextRef.current = ctx;
+      analyserRef.current = analyser;
+      sourceRef.current = source;
+    } catch (e) {
+      console.warn("[AUDIO_GRID] Failed to initialize acoustic nodes:", e);
+    }
+  };
+
+  const playSignal = (signal: Signal) => {
+    initAudioNodes();
+    
+    if (audioContextRef.current?.state === 'suspended') {
+      audioContextRef.current.resume();
+    }
+
+    // Toggle logic for the same track
+    if (activeSignal?.id === signal.id) {
+      setIsPlaying(!isPlaying);
+      return;
+    }
+
+    // Load new signal
+    setActiveSignal(signal);
+    setIsPlaying(true);
+    
+    if (audioRef.current) {
+      audioRef.current.src = signal.url;
+      audioRef.current.load();
+      audioRef.current.play().catch(e => {
+        console.warn("[AUDIO] Playback blocked by terminal:", e);
+        setIsPlaying(false);
+      });
+    }
+  };
+
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -70,14 +123,18 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
     };
   }, []);
 
-  // Handle signal changes
+  // Primary playback listener
   useEffect(() => {
-    if (activeSignal?.type === 'AUDIO' && audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.play().catch(() => setIsPlaying(false));
-      } else {
-        audioRef.current.pause();
+    const audio = audioRef.current;
+    if (!audio || activeSignal?.type !== 'AUDIO') return;
+
+    if (isPlaying) {
+      if (audioContextRef.current?.state === 'suspended') {
+        audioContextRef.current.resume();
       }
+      audio.play().catch(() => setIsPlaying(false));
+    } else {
+      audio.pause();
     }
   }, [isPlaying, activeSignal]);
 
@@ -88,13 +145,13 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       isPlaying, 
       setIsPlaying,
       progress,
-      setProgress,
       duration,
-      setDuration,
-      audioRef
+      audioRef,
+      analyser: analyserRef.current,
+      playSignal
     }}>
       {children}
-      <audio ref={audioRef} className="hidden" preload="auto" />
+      <audio ref={audioRef} className="hidden" preload="auto" crossOrigin="anonymous" />
     </PersistentSignalContext.Provider>
   );
 }
