@@ -4,7 +4,7 @@
 /**
  * @fileOverview Institutional Cloud-Direct Media Vault
  * Re-engineered for zero local dependence. Every signal is archived 
- * in the connected Backblaze B2 Grid via the Server Action Gateway.
+ * in the Backblaze B2 Grid via the Server Action Gateway.
  */
 
 import { useState, useEffect } from 'react';
@@ -50,7 +50,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     const result = await uploadToB2(id, base64, contentType);
     
     if (result.success && result.url) {
-      // 2. REGISTER IN GLOBAL RESOLUTION REGISTRY (Reactive UI Support)
+      // 2. REGISTER IN GLOBAL RESOLUTION REGISTRY
       const mediaRef = doc(firestore, "media_signals", id);
       await setDoc(mediaRef, {
         id,
@@ -60,13 +60,11 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
         provider: "BACKBLAZE_B2"
       });
 
-      // 3. MASTER FILES LOG (Institutional Audit Trail)
-      // As requested: logging to 'files' collection
+      // 3. MASTER FILES LOG (As requested per snippet)
       await addDoc(collection(firestore, "files"), {
         name: originalName,
         url: result.url,
         createdAt: Date.now(),
-        signalId: id
       });
 
       RESOLUTION_CACHE.set(id, result.url);
@@ -144,7 +142,6 @@ export function useResolvedMedia(src: string | undefined) {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
-        // LATE SIGNAL DETECTION: Monitors registry for background upload completion
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {

@@ -3,8 +3,7 @@
 
 /**
  * @fileOverview Institutional Backblaze B2 Native Gateway
- * Optimized for direct cloud dispatch from server-side environment.
- * Implements the App -> Next.js Server Action -> B2 architecture.
+ * Architecture: App -> Next.js Server Action (Function) -> B2
  */
 
 import b2 from '@/lib/backblaze-config';
@@ -12,11 +11,12 @@ import b2 from '@/lib/backblaze-config';
 export async function uploadToB2(id: string, base64Data: string, contentType: string) {
   try {
     const bucketId = process.env.B2_BUCKET_ID || "66f6d7dd78fe41a197e00319";
-    const bucketName = "familyhubs";
+    const bucketName = process.env.B2_BUCKET_NAME || "familyhubs";
+    const downloadUrl = process.env.B2_DOWNLOAD_URL || "https://f005.backblazeb2.com";
 
     console.log(`[B2_GATEWAY] Initiating authorization handshake for signal: ${id}`);
 
-    // 1. AUTHORIZE GRID ACCESS (Native SDK)
+    // 1. AUTHORIZE GRID ACCESS
     await b2.authorize();
     console.log("Authorized");
     
@@ -29,13 +29,11 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     const uploadAuthToken = uploadUrlResponse.data.authorizationToken;
 
     // 3. PREPARE BINARY SIGNAL
-    // Strip Data URI prefix if present to extract pure base64
     const base64Content = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
     const fileData = Buffer.from(base64Content, 'base64');
     
     // 4. DISPATCH PAYLOAD
-    // We use the ID as the fileName to ensure institutional tracking
-    const response = await b2.uploadFile({
+    await b2.uploadFile({
       uploadUrl,
       uploadAuthToken,
       fileName: id,
@@ -46,8 +44,7 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     console.log(`[B2_DISPATCH_COMPLETE] Signal established for: ${id}`);
     
     // 5. CONSTRUCT S3-COMPATIBLE PUBLIC COORDINATE
-    // Format required for high-velocity global grid resolution in iad1 sector
-    const publicUrl = `https://f005.backblazeb2.com/file/${bucketName}/${id}`;
+    const publicUrl = `${downloadUrl}/file/${bucketName}/${id}`;
     
     return { success: true, url: publicUrl };
   } catch (error: any) {
