@@ -669,7 +669,7 @@ export default function LeadershipHub() {
 
             <div className="space-y-4">
               {qaItems?.map((item) => (
-                <Card key={item.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100 p-6 space-y-4 group hover:shadow-md transition-all">
+                <Card key={item.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100 group hover:shadow-md transition-all">
                   <div className="p-6 space-y-4">
                     <div className="flex justify-between items-start">
                       <div className="flex items-center gap-3">
@@ -840,7 +840,7 @@ export default function LeadershipHub() {
               <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" />
               <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] truncate">Verified Governance Publication</span>
             </div>
-            <Button onClick={() => setSelectedArticle(null)} className="h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all">
+            <Button onClick={() => setSelectedArticle(null)} className="h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shrink-0">
               Acknowledge Briefing
             </Button>
           </div>
