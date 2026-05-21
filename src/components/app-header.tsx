@@ -1,7 +1,8 @@
+
 "use client";
 
 import React from "react";
-import { Users, ChevronLeft, Search, MessageSquare } from "lucide-react";
+import { Users, ChevronLeft, Search, MessageSquare, CheckCircle2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { NotificationsPopover } from "@/components/notifications-popover";
@@ -15,8 +16,6 @@ import { cn } from "@/lib/utils";
 /**
  * High-Fidelity App Header
  * Centralizes institutional branding and system intelligence (notifications/presence).
- * Optimized for professional mobile presentation.
- * UPDATED: Authorized full name display for complete identity sync.
  */
 export function AppHeader() {
   const { user } = useUser();
@@ -37,6 +36,7 @@ export function AppHeader() {
 
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
   const isOnline = presence?.status === "online";
+  const isVerified = !!profile?.isVerified;
 
   return (
     <header className="h-16 md:h-20 w-full flex items-center justify-between px-4 md:px-8 bg-white/80 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
@@ -69,14 +69,6 @@ export function AppHeader() {
       </div>
 
       <div className="flex items-center gap-2 md:gap-6">
-        <div className="hidden lg:flex relative w-64">
-           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-           <input 
-             placeholder="Search network..." 
-             className="w-full bg-slate-50 border-none rounded-xl h-10 pl-10 text-[10px] font-black uppercase tracking-widest focus:ring-1 focus:ring-primary outline-none transition-all" 
-           />
-        </div>
-
         <div className="flex items-center gap-1 md:gap-3">
           <Button 
             variant="ghost" 
@@ -94,9 +86,16 @@ export function AppHeader() {
             onClick={() => router.push('/dashboard/profile')}
           >
             <div className="flex flex-col items-end text-right hidden md:flex">
-              <span className="text-sm font-black uppercase italic text-slate-900 group-hover:text-primary transition-colors leading-none">
-                {displayName}
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-black uppercase italic text-slate-900 group-hover:text-primary transition-colors leading-none">
+                  {displayName}
+                </span>
+                {isVerified && (
+                   <div className="h-3.5 w-3.5 bg-blue-500 rounded-full flex items-center justify-center shadow-sm">
+                      <CheckCircle2 className="h-2 w-2 text-white" />
+                   </div>
+                )}
+              </div>
               <div className="flex items-center gap-1.5 mt-1">
                 <div className={cn(
                   "h-1.5 w-1.5 rounded-full transition-all duration-1000",

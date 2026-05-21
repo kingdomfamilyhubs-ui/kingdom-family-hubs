@@ -42,6 +42,9 @@
         "commitmentSigned": { "type": "boolean" },
         "commitmentDate": { "type": "string", "format": "date-time" },
         "completedCourses": { "type": "array", "items": { "type": "string" } },
+        "isVerified": { "type": "boolean", "description": "WhatsApp-style verified status." },
+        "verificationTier": { "type": "string", "enum": ["MONTHLY", "QUARTERLY", "SEMI_ANNUAL", "PERMANENT"] },
+        "verificationExpiresAt": { "type": "string", "format": "date-time" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
