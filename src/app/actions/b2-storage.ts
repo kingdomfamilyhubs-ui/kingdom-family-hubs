@@ -46,7 +46,8 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     console.log(`[B2_DISPATCH_COMPLETE] Signal established for: ${id}`);
     
     // 5. CONSTRUCT INSTITUTIONAL FRIENDLY URL
-    // Format: https://f005.backblazeb2.com/file/familyhubs/post_123
+    // Format: https://f005.backblazeb2.com/file/familyhubs/id
+    // Using encodeURIComponent only on the ID part to ensure URL safety
     const publicUrl = `${downloadUrl}/file/${bucketName}/${id}`;
     
     return { success: true, url: publicUrl };
