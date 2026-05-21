@@ -1,10 +1,9 @@
-
 'use client';
 
 /**
  * @fileOverview Institutional Cloud-Direct Media Vault
  * Re-engineered to bypass local storage and utilize Backblaze B2 as the primary grid repository.
- * Optimized for high-fidelity cloud signal resolution and session-based caching.
+ * Optimized for high-fidelity cloud signal resolution and reactive background synchronization.
  */
 
 import { useState, useEffect } from 'react';
@@ -13,10 +12,11 @@ import { initializeFirebase } from '@/firebase';
 import { uploadToB2 } from '@/app/actions/b2-storage';
 
 /**
- * Session-based resolution cache to prevent redundant network hits
- * while strictly avoiding persistent local storage.
+ * Session-based resolution cache to prevent redundant network hits.
+ * Maps Signal IDs to resolved Cloud URLs.
  */
-const RESOLUTION_CACHE = new Map<string, Promise<string | null>>();
+const RESOLUTION_CACHE = new Map<string, string>();
+const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
  * Converts a Blob to a Base64 string for secure Server Action transmission.
@@ -32,7 +32,7 @@ async function blobToBase64(blob: Blob): Promise<string> {
 
 /**
  * Dispatches a binary payload directly to the Backblaze B2 cloud grid.
- * Local storage is only used as a transient buffer during the transmission phase.
+ * Synchronizes the resulting coordinate with the global Firestore registry.
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
   console.log(`[VAULT] Initiating cloud dispatch for signal: ${id}`);
@@ -65,7 +65,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       });
 
       // 3. Update Session Cache
-      RESOLUTION_CACHE.set(id, Promise.resolve(result.url));
+      RESOLUTION_CACHE.set(id, result.url);
       return result.url;
     } else {
       throw new Error(result.error || "B2 Gatekeeper denied access.");
@@ -78,13 +78,13 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
 
 /**
  * Retrieves a media asset URL directly from the cloud registry.
- * Zero dependency on local device storage.
  */
 export async function getMediaUrl(id: string): Promise<string | null> {
   if (!id) return null;
   if (id.startsWith('http') || id.startsWith('data:')) return id;
 
   if (RESOLUTION_CACHE.has(id)) return RESOLUTION_CACHE.get(id)!;
+  if (ACTIVE_RESOLUTIONS.has(id)) return ACTIVE_RESOLUTIONS.get(id)!;
 
   const resolutionPromise = (async () => {
     try {
@@ -94,15 +94,20 @@ export async function getMediaUrl(id: string): Promise<string | null> {
 
       if (snap.exists()) {
         const cloudUrl = snap.data().url; 
-        return cloudUrl || null;
+        if (cloudUrl) {
+          RESOLUTION_CACHE.set(id, cloudUrl);
+          return cloudUrl;
+        }
       }
     } catch (e) {
       console.warn(`[VAULT] Failed to resolve cloud signal for: ${id}`);
+    } finally {
+      ACTIVE_RESOLUTIONS.delete(id);
     }
     return null;
   })();
 
-  RESOLUTION_CACHE.set(id, resolutionPromise);
+  ACTIVE_RESOLUTIONS.set(id, resolutionPromise);
   return resolutionPromise;
 }
 
@@ -124,25 +129,31 @@ export function useResolvedMedia(src: string | undefined) {
       return;
     }
 
+    if (RESOLUTION_CACHE.has(src)) {
+      setResolvedUrl(RESOLUTION_CACHE.get(src));
+      return;
+    }
+
     let isMounted = true;
     const { firestore } = initializeFirebase();
 
-    // Check Cache/Registry First
+    // 1. Initial Attempt
     getMediaUrl(src).then(url => {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
-        // LATE SIGNAL DETECTION: Listen for the coordinate to be established in cloud
+        // 2. LATE SIGNAL DETECTION: Listen for the coordinate in the cloud registry
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {
-            const data = snap.data();
-            const cloudUrl = data.url;
+            const cloudUrl = snap.data().url;
             if (cloudUrl) {
               setResolvedUrl(cloudUrl);
-              RESOLUTION_CACHE.set(src, Promise.resolve(cloudUrl));
+              RESOLUTION_CACHE.set(src, cloudUrl);
             }
           }
+        }, (err) => {
+          console.error(`[VAULT_WATCHER] Error monitoring ${src}:`, err);
         });
         return () => unsubscribe();
       }

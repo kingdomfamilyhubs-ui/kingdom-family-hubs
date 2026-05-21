@@ -1,21 +1,20 @@
-
 'use server';
 
 /**
  * @fileOverview Institutional Backblaze B2 Storage Gateway
  * Optimized for secure, server-side dispatch of binary signals to the cloud grid.
- * Configured for the familyhubs bucket at the us-east-005 coordinate.
+ * Configured for the familyhubs bucket at the iad1 (us-east-005) coordinate.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 const s3 = new S3Client({
-  endpoint: `https://${process.env.B2_ENDPOINT}`,
+  endpoint: `https://${process.env.B2_ENDPOINT}`, // s3.us-east-005.backblazeb2.com
   credentials: {
     accessKeyId: process.env.B2_KEY_ID!,
     secretAccessKey: process.env.B2_APPLICATION_KEY!,
   },
-  region: process.env.B2_REGION || "us-east-005",
+  region: "us-east-005", // Authoritative region for iad1
 });
 
 export async function uploadToB2(id: string, base64Data: string, contentType: string) {

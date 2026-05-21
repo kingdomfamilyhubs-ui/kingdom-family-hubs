@@ -19,8 +19,7 @@ import { useDoc, useFirestore, useCollection } from "@/firebase";
 import { doc, query, collection, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
-import { useResolvedMedia } from "@/lib/media-vault";
-import { usePersistentSignal, type Signal } from "@/lib/persistent-signal";
+import { usePersistentSignal } from "@/lib/persistent-signal";
 import { cn } from "@/lib/utils";
 
 /**
@@ -115,7 +114,8 @@ export default function PodcastTerminal() {
     playSignal,
     progress, 
     duration,
-    audioRef
+    audioRef,
+    setActiveSignal
   } = usePersistentSignal();
 
   const podcastRef = useMemoFirebase(() => doc(firestore, "podcasts", podcastId as string), [firestore, podcastId]);
@@ -132,6 +132,36 @@ export default function PodcastTerminal() {
     const mins = Math.floor(s / 60);
     const secs = Math.floor(s % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handlePlayEpisode = async (ep: any) => {
+    if (!ep.audioUrl) {
+      toast({ variant: "destructive", title: "Signal Lost", description: "Audio coordinate not established." });
+      return;
+    }
+
+    try {
+      // Resolve URL from Media Vault
+      const vault = await import('@/lib/media-vault');
+      const url = await vault.getMediaUrl(ep.audioUrl);
+
+      if (!url) {
+        toast({ variant: "destructive", title: "Signal Lost", description: "Audio coordinate not found in grid." });
+        return;
+      }
+
+      playSignal({
+        id: ep.id,
+        title: ep.title,
+        author: podcast?.author || "HQ Briefing",
+        thumbnailUrl: podcast?.thumbnailUrl,
+        url,
+        type: 'AUDIO'
+      });
+    } catch (err) {
+      console.error("[ACOUSTIC_IGNITION] Failed:", err);
+      toast({ variant: "destructive", title: "Protocol Error", description: "Failed to ignite acoustic signal." });
+    }
   };
 
   if (podcastLoading) return <div className="p-40 text-center"><Loader2 className="animate-spin mx-auto h-12 w-12 text-primary opacity-20" /></div>;
@@ -192,7 +222,7 @@ export default function PodcastTerminal() {
                 <div className="py-20 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
                   <p className="text-[10px] font-black uppercase text-slate-400">No episodes dispatched yet.</p>
                 </div>
-              ) : episodes.map((ep, idx) => {
+              ) : episodes.map((ep) => {
                 const isActive = activeSignal?.id === ep.id;
                 
                 return (
@@ -202,21 +232,7 @@ export default function PodcastTerminal() {
                       "rounded-3xl border-none shadow-sm transition-all cursor-pointer group hover:bg-slate-50 border border-slate-100",
                       isActive ? "bg-primary/[0.02] border-primary/20 ring-1 ring-primary/10" : "bg-white"
                     )}
-                    onClick={async () => {
-                      const url = ep.audioUrl.startsWith('http') ? ep.audioUrl : await (await import('@/lib/media-vault')).getMediaUrl(ep.audioUrl);
-                      if (!url) {
-                        toast({ variant: "destructive", title: "Signal Lost", description: "Audio coordinate not found." });
-                        return;
-                      }
-                      playSignal({
-                        id: ep.id,
-                        title: ep.title,
-                        author: podcast.author,
-                        thumbnailUrl: podcast.thumbnailUrl,
-                        url,
-                        type: 'AUDIO'
-                      });
-                    }}
+                    onClick={() => handlePlayEpisode(ep)}
                   >
                     <CardContent className="p-6 flex items-center justify-between gap-6">
                       <div className="flex items-center gap-5 min-w-0 flex-1">
@@ -224,7 +240,7 @@ export default function PodcastTerminal() {
                            "h-12 w-12 rounded-2xl flex items-center justify-center transition-all shadow-lg shrink-0",
                            isActive && isPlaying ? "bg-primary text-white" : "bg-slate-100 text-slate-400 group-hover:bg-primary group-hover:text-white"
                          )}>
-                            {isActive && isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
+                            {isActive && isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current ml-1" />}
                          </div>
                          <div className="min-w-0 flex-1">
                             <h4 className={cn("text-base font-black uppercase italic leading-none truncate", isActive ? "text-primary" : "text-slate-900")}>
@@ -272,7 +288,7 @@ export default function PodcastTerminal() {
                 </div>
 
                 <div className="hidden md:flex items-center justify-end w-1/3">
-                   <Button onClick={() => { setIsPlaying(false); (window as any).persistentAudioHub?.setActiveSignal(null); }} variant="ghost" size="icon" className="text-white/20 hover:text-red-500"><X className="h-5 w-5" /></Button>
+                   <Button onClick={() => { setIsPlaying(false); setActiveSignal(null); }} variant="ghost" size="icon" className="text-white/20 hover:text-red-500"><X className="h-5 w-5" /></Button>
                 </div>
              </div>
           </Card>
