@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A Genkit flow that generates audio from text using TTS.
@@ -31,17 +30,21 @@ const generateAudioFlow = ai.defineFlow(
     outputSchema: GenerateAudioOutputSchema,
   },
   async input => {
+    // AUTHORITATIVE INSTRUCTION: Read with a professional, solemn, and encouraging tone.
+    const prompt = `Please read this spiritual message with a professional, solemn, and encouraging tone, suitable for a church broadcast. Ensure clear pronunciation: ${input.text}`;
+
     const {media} = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
       config: {
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: {voiceName: 'Algenib'},
+            // TACTICAL VOICE: Achernar provides a deeper, more resonant professional tone.
+            prebuiltVoiceConfig: {voiceName: 'Achernar'},
           },
         },
       },
-      prompt: input.text,
+      prompt: prompt,
     });
 
     if (!media || !media.url) {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +19,8 @@ import {
   CloudSun,
   Moon,
   Target,
-  ArrowRight
+  ArrowRight,
+  Square
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DAILY_DEVOTIONALS, type DevotionalSegment } from "@/lib/devotionals";
@@ -30,7 +31,9 @@ import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
 export default function DailyDevotionalTerminal() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("morning");
-  const [loadingAudio, setLoadingAudio] = useState(false);
+  const [loadingAudio, setLoadingAudio] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState<string | null>(null);
+  const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
 
   // Automatically detect the current time slot for better synchronization
   useEffect(() => {
@@ -40,17 +43,38 @@ export default function DailyDevotionalTerminal() {
     else setActiveTab("morning");
   }, []);
 
-  const playDevotionalAudio = async (text: string) => {
+  const stopAudio = () => {
+    if (audioPlayerRef.current) {
+      audioPlayerRef.current.pause();
+      audioPlayerRef.current = null;
+    }
+    setIsPlaying(null);
+  };
+
+  const playDevotionalAudio = async (devId: string, text: string) => {
+    if (isPlaying === devId) {
+      stopAudio();
+      return;
+    }
+
     if (loadingAudio) return;
-    setLoadingAudio(true);
+    
+    stopAudio();
+    setLoadingAudio(devId);
+    
     try {
       const result = await generateStoryAudio({ text });
       const audio = new Audio(result.audioUri);
-      audio.play();
+      audioPlayerRef.current = audio;
+      
+      audio.onended = () => setIsPlaying(null);
+      audio.onplay = () => setIsPlaying(devId);
+      
+      await audio.play();
     } catch (e) {
       console.error("Audio signal interference:", e);
     } finally {
-      setLoadingAudio(false);
+      setLoadingAudio(null);
     }
   };
 
@@ -77,7 +101,7 @@ export default function DailyDevotionalTerminal() {
         </div>
       </header>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10">
+      <Tabs value={activeTab} onValueChange={(v) => { stopAudio(); setActiveTab(v); }} className="w-full space-y-10">
         <TabsList className="bg-slate-100 p-1.5 rounded-[2.5rem] h-20 w-full flex overflow-x-auto scrollbar-hide shadow-inner max-w-2xl mx-auto">
           <TabsTrigger value="morning" className="flex-1 rounded-[1.8rem] font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-lg transition-all">
             <Sun className="h-4 w-4" /> Morning
@@ -131,12 +155,21 @@ export default function DailyDevotionalTerminal() {
                     <div className="mt-auto pt-10 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-white/5">
                       <div className="flex items-center gap-4">
                         <Button 
-                          onClick={() => playDevotionalAudio(`${dev.title}. ${dev.verse}. ${dev.message}`)}
-                          disabled={loadingAudio}
-                          className="h-14 px-8 bg-white text-black hover:bg-accent hover:text-white rounded-2xl font-black uppercase italic text-[10px] shadow-2xl transition-all"
+                          onClick={() => playDevotionalAudio(dev.id, `${dev.title}. ${dev.verse}. ${dev.message}`)}
+                          disabled={!!loadingAudio && loadingAudio !== dev.id}
+                          className={cn(
+                            "h-14 px-8 rounded-2xl font-black uppercase italic text-[10px] shadow-2xl transition-all",
+                            isPlaying === dev.id ? "bg-red-500 text-white" : "bg-white text-black hover:bg-accent hover:text-white"
+                          )}
                         >
-                          {loadingAudio ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Volume2 className="h-4 w-4 mr-2" />}
-                          Spoken Signal
+                          {loadingAudio === dev.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                          ) : isPlaying === dev.id ? (
+                            <Square className="h-4 w-4 mr-2 fill-current" />
+                          ) : (
+                            <Volume2 className="h-4 w-4 mr-2" />
+                          )}
+                          {loadingAudio === dev.id ? "Syncing Signal..." : isPlaying === dev.id ? "Stop Signal" : "Spoken Signal"}
                         </Button>
                         <Badge className="bg-emerald-500/20 text-emerald-500 border-none px-4 py-1.5 font-black text-[8px] uppercase tracking-widest rounded-full flex items-center gap-2">
                           <ShieldCheck className="h-3 w-3" /> Encrypted Coordinate

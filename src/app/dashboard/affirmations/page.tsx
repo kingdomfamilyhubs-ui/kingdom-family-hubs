@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,29 +14,40 @@ import {
   Flame,
   Crown,
   Loader2,
-  BookMarked
+  BookMarked,
+  Volume2,
+  Square
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AFFIRMATIONS, type Affirmation } from "@/lib/affirmations";
 import { motion, AnimatePresence } from "framer-motion";
+import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
+import { cn } from "@/lib/utils";
 
 /**
  * Realm of Affirmation
  * A high-fidelity atmospheric terminal for prophetic identity alignment.
- * Updated to handle a massive canonical library.
  */
 export default function AffirmationRealm() {
   const router = useRouter();
   const [current, setCurrent] = useState<Affirmation | null>(null);
   const [isRotating, setIsRotating] = useState(false);
+  const [loadingAudio, setLoadingAudio] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     handleNewDeclaration();
   }, []);
 
   const handleNewDeclaration = () => {
+    if (audioPlayerRef.current) {
+      audioPlayerRef.current.pause();
+      audioPlayerRef.current = null;
+    }
+    setIsPlaying(false);
     setIsRotating(true);
-    // Simulate "Canonical Sync" delay
+    
     setTimeout(() => {
       const randomIndex = Math.floor(Math.random() * AFFIRMATIONS.length);
       setCurrent(AFFIRMATIONS[randomIndex]);
@@ -44,12 +55,41 @@ export default function AffirmationRealm() {
     }, 500);
   };
 
+  const playDecreeAudio = async () => {
+    if (isPlaying) {
+      if (audioPlayerRef.current) {
+        audioPlayerRef.current.pause();
+        audioPlayerRef.current = null;
+      }
+      setIsPlaying(false);
+      return;
+    }
+
+    if (!current || loadingAudio) return;
+    setLoadingAudio(true);
+    
+    try {
+      const { audioUri } = await generateStoryAudio({ text: `${current.text}. ${current.reference}.` });
+      const audio = new Audio(audioUri);
+      audioPlayerRef.current = audio;
+      
+      audio.onended = () => setIsPlaying(false);
+      audio.onplay = () => setIsPlaying(true);
+      
+      await audio.play();
+    } catch (e) {
+      console.error("Audio signal interference:", e);
+    } finally {
+      setLoadingAudio(false);
+    }
+  };
+
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-2">
         <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push('/dashboard')}>
-            <ChevronLeft className="h-4 w-4 mr-2" /> Back to Dashboard
+          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50" onClick={() => router.push('/dashboard')}>
+            <ChevronLeft className="h-4 w-4 mr-2" /> Back
           </Button>
           <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">
             Prophetic Realm
@@ -107,24 +147,42 @@ export default function AffirmationRealm() {
                   </div>
                 </div>
 
-                <div className="pt-12 flex flex-col items-center gap-6">
+                <div className="pt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
                   <Button 
                     onClick={handleNewDeclaration}
-                    disabled={isRotating}
-                    className="h-16 px-12 bg-white text-black hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 group"
+                    disabled={isRotating || loadingAudio}
+                    className="h-16 px-12 bg-white text-black hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 group w-full sm:w-auto"
                   >
                     {isRotating ? (
                       <Loader2 className="h-5 w-5 animate-spin mr-3" />
                     ) : (
                       <RotateCcw className="h-5 w-5 mr-3 group-hover:rotate-180 transition-transform duration-500" />
                     )}
-                    Next Prophetic Signal
+                    Next Signal
                   </Button>
-                  
-                  <div className="flex items-center gap-3 text-emerald-500 bg-emerald-500/10 px-6 py-2 rounded-full border border-emerald-500/20">
-                    <ShieldCheck className="h-4 w-4" />
-                    <span className="text-[9px] font-black uppercase tracking-[0.3em]">Institutional Anchor Verified</span>
-                  </div>
+
+                  <Button 
+                    onClick={playDecreeAudio}
+                    disabled={isRotating || loadingAudio}
+                    className={cn(
+                      "h-16 px-12 rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 w-full sm:w-auto",
+                      isPlaying ? "bg-accent text-white" : "bg-white/10 text-white hover:bg-white/20"
+                    )}
+                  >
+                    {loadingAudio ? (
+                      <Loader2 className="h-5 w-5 animate-spin mr-3" />
+                    ) : isPlaying ? (
+                      <Square className="h-5 w-5 mr-3 fill-current" />
+                    ) : (
+                      <Volume2 className="h-5 w-5 mr-3" />
+                    )}
+                    {loadingAudio ? "Syncing..." : isPlaying ? "Stop Audio" : "Spoken Signal"}
+                  </Button>
+                </div>
+                
+                <div className="flex items-center justify-center gap-3 text-emerald-500 bg-emerald-500/10 px-6 py-2 rounded-full border border-emerald-500/20 w-fit mx-auto mt-6">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span className="text-[9px] font-black uppercase tracking-[0.3em]">Institutional Anchor Verified</span>
                 </div>
               </motion.div>
             )}

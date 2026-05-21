@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -839,7 +838,7 @@ export default function LeadershipHub() {
               <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" />
               <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] truncate">Verified Governance Publication</span>
             </div>
-            <Button onClick={() => setSelectedArticle(null)} className="w-full sm:w-auto h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all">
+            <Button onClick={() => setSelectedArticle(null)} className="h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all">
               Acknowledge Briefing
             </Button>
           </div>
