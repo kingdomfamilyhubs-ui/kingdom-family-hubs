@@ -1,4 +1,4 @@
-'use server';
+'use client';
 
 /**
  * @fileOverview Persistent Signal Context
