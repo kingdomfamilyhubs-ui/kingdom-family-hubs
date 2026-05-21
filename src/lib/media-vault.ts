@@ -3,7 +3,7 @@
 /**
  * @fileOverview Institutional Cloud-Direct Media Vault
  * Re-engineered for zero local dependence. Every signal is archived 
- * in the connected Backblaze B2 Grid.
+ * in the connected Backblaze B2 Grid via the Server Action Gateway.
  */
 
 import { useState, useEffect } from 'react';
@@ -11,9 +11,6 @@ import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, addDoc, collection } 
 import { initializeFirebase } from '@/firebase';
 import { uploadToB2 } from '@/app/actions/b2-storage';
 
-/**
- * Volatile Session Cache (Memory only)
- */
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
@@ -28,7 +25,7 @@ async function blobToBase64(blob: Blob): Promise<string> {
 
 /**
  * Dispatches a binary payload directly to the Backblaze B2 cloud grid.
- * Synchronizes coordinates with both the 'media_signals' and 'files' registries.
+ * Synchronizes coordinates with both 'media_signals' and 'files' master registry.
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
   console.log(`[VAULT] Initiating cloud dispatch for signal: ${id}`);
@@ -50,7 +47,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     const result = await uploadToB2(id, base64, contentType);
     
     if (result.success && result.url) {
-      // 2. REGISTER COORDINATE IN GLOBAL REGISTRY (Internal resolution)
+      // 2. REGISTER IN GLOBAL RESOLUTION REGISTRY
       const mediaRef = doc(firestore, "media_signals", id);
       await setDoc(mediaRef, {
         id,
@@ -60,7 +57,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
         provider: "BACKBLAZE_B2"
       });
 
-      // 3. SYNCHRONIZE WITH MASTER FILE REPOSITORY (Audit tracking)
+      // 3. MASTER FILES LOG (Requested institutional audit trail)
       await addDoc(collection(firestore, "files"), {
         name: id,
         url: result.url,

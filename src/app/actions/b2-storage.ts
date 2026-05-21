@@ -3,6 +3,7 @@
 /**
  * @fileOverview Institutional Backblaze B2 Native Gateway
  * Optimized for direct cloud dispatch from server-side environment.
+ * Serves as the "Firebase Function" equivalent in the App -> Function -> B2 flow.
  */
 
 import b2 from '@/lib/backblaze-config';
@@ -12,7 +13,7 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     const bucketId = "66f6d7dd78fe41a197e00319";
     const bucketName = "familyhubs";
 
-    // 1. AUTHORIZE GRID ACCESS
+    // 1. AUTHORIZE GRID ACCESS (Native SDK)
     await b2.authorize();
     console.log("Authorized");
     
@@ -25,28 +26,24 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     const uploadAuthToken = uploadUrlResponse.data.authorizationToken;
 
     // 3. PREPARE BINARY SIGNAL
-    // Convert base64 to Buffer for the B2 SDK (Server-side equivalent of arrayBuffer)
     const base64Content = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
     const fileData = Buffer.from(base64Content, 'base64');
-    
-    // Mission Path: Absolute filename for cloud registry
-    const fileName = id;
     
     // 4. DISPATCH PAYLOAD
     const response = await b2.uploadFile({
       uploadUrl,
       uploadAuthToken,
-      fileName,
+      fileName: id,
       data: fileData,
       contentType: contentType,
     });
 
-    console.log(`[B2_DISPATCH_COMPLETE] Signal established for: ${fileName}`);
+    console.log(`[B2_DISPATCH_COMPLETE] Signal established for: ${id}`);
     console.log(response.data);
     
-    // 5. CONSTRUCT HIGH-FIDELITY FRIENDLY URL (S3 COMPATIBLE)
-    // Primary coordinate format for global grid resolution
-    const publicUrl = `https://f005.backblazeb2.com/file/${bucketName}/${fileName}`;
+    // 5. CONSTRUCT S3-COMPATIBLE PUBLIC COORDINATE
+    // Format required for high-velocity global grid resolution
+    const publicUrl = `https://f005.backblazeb2.com/file/${bucketName}/${id}`;
     
     return { success: true, url: publicUrl };
   } catch (error: any) {

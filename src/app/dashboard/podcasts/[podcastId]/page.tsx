@@ -21,6 +21,7 @@ import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { usePersistentSignal } from "@/lib/persistent-signal";
 import { cn } from "@/lib/utils";
+import { getMediaUrl } from "@/lib/media-vault";
 
 /**
  * Tactical Acoustic Visualizer
@@ -54,27 +55,31 @@ function DynamicAcousticWaveform({ isPlaying }: { isPlaying: boolean }) {
 
       ctx.clearRect(0, 0, width, height);
 
-      const barWidth = (width / bufferLength) * 2.5;
+      const barCount = 40;
+      const barWidth = (width / barCount);
       let x = 0;
 
-      for (let i = 0; i < bufferLength; i++) {
-        const barHeight = (dataArray[i] / 255) * height * 0.8;
+      for (let i = 0; i < barCount; i++) {
+        // Map frequency data to visual height
+        const dataIndex = Math.floor(i * (bufferLength / barCount));
+        const barHeight = (dataArray[dataIndex] / 255) * height * 0.8;
         const y = (height - barHeight) / 2;
+        
         const gradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
         gradient.addColorStop(0, '#4ade80'); // emerald-400
         gradient.addColorStop(0.5, '#22c55e'); // emerald-500
         gradient.addColorStop(1, '#4ade80');
         ctx.fillStyle = gradient;
         
-        const radius = barWidth / 2;
+        const radius = 4;
         ctx.beginPath();
         if (ctx.roundRect) {
-          ctx.roundRect(x, y, barWidth - 3, Math.max(4, barHeight), radius);
+          ctx.roundRect(x + 2, y, barWidth - 4, Math.max(4, barHeight), radius);
         } else {
-          ctx.rect(x, y, barWidth - 3, Math.max(4, barHeight));
+          ctx.rect(x + 2, y, barWidth - 4, Math.max(4, barHeight));
         }
         ctx.fill();
-        x += barWidth + 2;
+        x += barWidth;
       }
     };
 
@@ -89,9 +94,9 @@ function DynamicAcousticWaveform({ isPlaying }: { isPlaying: boolean }) {
     <div className="w-full flex items-center justify-center py-4">
       <canvas 
         ref={canvasRef} 
-        width={400} 
-        height={120} 
-        className="max-w-full h-24 md:h-32 opacity-90 drop-shadow-[0_0_15px_rgba(34,197,94,0.3)]"
+        width={600} 
+        height={150} 
+        className="max-w-full h-32 md:h-40 opacity-90 drop-shadow-[0_0_15px_rgba(34,197,94,0.3)]"
       />
     </div>
   );
@@ -99,7 +104,7 @@ function DynamicAcousticWaveform({ isPlaying }: { isPlaying: boolean }) {
 
 /**
  * Institutional Podcast Player Terminal
- * High-fidelity playback for spiritual briefings.
+ * High-fidelity playback for spiritual briefings with reactive visual frequency.
  */
 export default function PodcastTerminal() {
   const { podcastId } = useParams();
@@ -141,15 +146,15 @@ export default function PodcastTerminal() {
     }
 
     try {
-      // Resolve URL from Media Vault
-      const vault = await import('@/lib/media-vault');
-      const url = await vault.getMediaUrl(ep.audioUrl);
+      // 1. RESOLVE SIGNAL FROM CLOUD VAULT
+      const url = await getMediaUrl(ep.audioUrl);
 
       if (!url) {
-        toast({ variant: "destructive", title: "Signal Lost", description: "Audio coordinate not found in grid." });
+        toast({ variant: "destructive", title: "Signal Lost", description: "Audio coordinate not found in cloud grid." });
         return;
       }
 
+      // 2. IGNITE GLOBAL ACOUSTIC PIPELINE
       playSignal({
         id: ep.id,
         title: ep.title,
@@ -203,14 +208,17 @@ export default function PodcastTerminal() {
           </div>
 
           {activeSignal && isPlaying && episodes?.some(e => e.id === activeSignal.id) && (
-            <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] p-10 shadow-2xl animate-in fade-in zoom-in-95 duration-500">
-               <div className="text-center space-y-4 mb-6">
+            <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] p-10 shadow-2xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden relative">
+               <div className="absolute inset-0 bg-emerald-500/5 blur-3xl pointer-events-none" />
+               <div className="text-center space-y-4 mb-6 relative z-10">
                  <div className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[8px]">
                    <Activity className="h-3 w-3 animate-pulse" /> Signal Visualizer Active
                  </div>
-                 <h4 className="text-white text-xl font-black uppercase italic leading-none">{activeSignal.title}</h4>
+                 <h4 className="text-white text-xl font-black uppercase italic leading-none truncate">{activeSignal.title}</h4>
                </div>
-               <DynamicAcousticWaveform isPlaying={isPlaying} />
+               <div className="relative z-10">
+                 <DynamicAcousticWaveform isPlaying={isPlaying} />
+               </div>
             </Card>
           )}
 
