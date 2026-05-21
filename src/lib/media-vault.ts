@@ -1,7 +1,7 @@
 /**
  * @fileOverview Institutional Local Media Vault & Cloud Sync
  * Manages the persistent storage of binary assets on the citizen's device 
- * while synchronizing with the Global Cloud Grid (Cloudinary).
+ * while synchronizing with the Global Cloud Grid (Firebase Storage).
  * 
  * OPTIMIZED: Moves heavy base64 and upload tasks to background processing
  * to maintain professional interface fluidity.
@@ -10,8 +10,8 @@
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { initializeFirebase } from '@/firebase';
-import { uploadToCloudinary } from '@/app/actions/cloudinary';
 
 const DB_NAME = "GIFGC_MEDIA_VAULT";
 const STORE_NAME = "assets";
@@ -42,15 +42,18 @@ export async function initMediaVault(): Promise<IDBDatabase> {
 }
 
 /**
- * Converts a Blob to a Base64 string for global synchronization.
+ * Converts a data URI to a Blob for global synchronization.
  */
-async function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+function dataUriToBlob(dataUri: string): Blob {
+  const split = dataUri.split(',');
+  const byteString = atob(split[1]);
+  const mimeString = split[0].split(':')[1].split(';')[0];
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+  for (let i = 0; i < byteString.length; i++) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  return new Blob([ab], { type: mimeString });
 }
 
 /**
@@ -70,26 +73,36 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     tx.onerror = () => reject(tx.error);
   });
 
-  // 2. Global Cloud Sync (Background Dispatch)
-  // We do NOT await this to prevent UI freezing during large file uploads.
+  // 2. Global Cloud Sync (Background Dispatch to Firebase Storage)
   setTimeout(async () => {
     try {
-      const { firestore } = initializeFirebase();
-      let base64Data = typeof data === 'string' ? data : await blobToBase64(data);
+      const { firestore, storage } = initializeFirebase();
+      const storageRef = ref(storage, `kingdom_hub_assets/${id}`);
       
-      // DISPATCH TO CLOUDINARY
-      const uploadResult = await uploadToCloudinary(base64Data, id);
-      
-      if (uploadResult.success && uploadResult.url) {
-        const mediaRef = doc(firestore, "media_signals", id);
-        await setDoc(mediaRef, {
-          id,
-          url: uploadResult.url, // Store the high-fidelity URL
-          type: uploadResult.type,
-          createdAt: serverTimestamp()
-        });
-        console.log(`[MEDIA_SYNC] Signal ${id} active on Global CDN: ${uploadResult.url}`);
+      let blob: Blob;
+      if (typeof data === 'string') {
+        if (data.startsWith('data:')) {
+          blob = dataUriToBlob(data);
+        } else {
+          console.warn(`[MEDIA_SYNC] Signal ${id} has invalid string format. Skipping sync.`);
+          return;
+        }
+      } else {
+        blob = data;
       }
+      
+      // DISPATCH TO FIREBASE STORAGE
+      await uploadBytes(storageRef, blob);
+      const downloadUrl = await getDownloadURL(storageRef);
+      
+      const mediaRef = doc(firestore, "media_signals", id);
+      await setDoc(mediaRef, {
+        id,
+        url: downloadUrl,
+        type: blob.type || 'application/octet-stream',
+        createdAt: serverTimestamp()
+      });
+      console.log(`[MEDIA_SYNC] Signal ${id} active on Firebase Storage: ${downloadUrl}`);
     } catch (e) {
       console.warn(`[MEDIA_SYNC] Global broadcast for ${id} encountered interference.`, e);
     }
@@ -123,7 +136,7 @@ export async function getMedia(id: string): Promise<Blob | string | null> {
 
     if (snap.exists()) {
       const snapData = snap.data();
-      const cloudData = snapData.url || snapData.data; // Prioritize high-fidelity Cloudinary URL
+      const cloudData = snapData.url; 
       
       if (!cloudData) return null;
 
@@ -158,7 +171,7 @@ export async function getMediaUrl(id: string): Promise<string | null> {
 
 /**
  * React hook to resolve a media source (Signal ID or Direct URL).
- * Upgraded with onSnapshot to listen for background Cloudinary sync completion.
+ * Upgraded with onSnapshot to listen for background Firebase sync completion.
  */
 export function useResolvedMedia(src: string | undefined) {
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(undefined);
@@ -187,7 +200,7 @@ export function useResolvedMedia(src: string | undefined) {
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {
             const data = snap.data();
-            const cloudUrl = data.url || data.data;
+            const cloudUrl = data.url;
             if (cloudUrl) {
               setResolvedUrl(cloudUrl);
               // Archive locally for future cycles
