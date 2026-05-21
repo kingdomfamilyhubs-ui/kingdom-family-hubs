@@ -176,7 +176,7 @@ export default function PodcastStudioAdmin() {
              <Button onClick={() => router.push('/dashboard/admin/podcasts/record')} className="h-11 px-6 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
                <Zap className="h-4 w-4 mr-2 text-primary" /> Recording Room
              </Button>
-             <Dialog open={isEditing} onOpenChange={setIsEditing}>
+             <Dialog open={isEditing} onOpenChange={isEditing}>
                <DialogTrigger asChild>
                  <Button onClick={() => { setEditingItem(null); setSeriesForm({ title: "", description: "", author: "High Command", thumbnailUrl: "", category: "Prophetic" }); setIsEditing(true); }} className="h-11 px-6 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-xl">
                    <Plus className="h-4 w-4 mr-2 text-accent" /> New Series
