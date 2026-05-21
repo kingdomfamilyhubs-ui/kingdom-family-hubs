@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -62,7 +61,11 @@ export default function DailyDevotionalTerminal() {
   useEffect(() => {
     const loadVoices = () => {
       if (typeof window !== 'undefined' && window.speechSynthesis) {
-        setVoices(window.speechSynthesis.getVoices());
+        try {
+          setVoices(window.speechSynthesis.getVoices());
+        } catch (e) {
+          console.warn("[ACOUSTIC] Failed to load device voices.");
+        }
       }
     };
 
@@ -84,8 +87,10 @@ export default function DailyDevotionalTerminal() {
   }, []);
 
   const stopAudio = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
     }
     setIsPlaying(null);
   };
@@ -96,26 +101,30 @@ export default function DailyDevotionalTerminal() {
       return;
     }
 
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
     
     stopAudio();
     setIsPlaying(devId);
     
-    const utterance = new SpeechSynthesisUtterance(text);
-    
-    const preferredVoice = voices.find(v => 
-      (v.lang.startsWith('en') && v.name.includes('Male')) || 
-      v.name.includes('Google UK English') ||
-      v.name.includes('Daniel')
-    ) || voices[0];
+    try {
+      const utterance = new SpeechSynthesisUtterance(text);
+      
+      const preferredVoice = voices.find(v => 
+        (v.lang.startsWith('en') && v.name.includes('Male')) || 
+        v.name.includes('Google UK English') ||
+        v.name.includes('Daniel')
+      ) || voices[0];
 
-    if (preferredVoice) utterance.voice = preferredVoice;
-    utterance.rate = 0.85; 
+      if (preferredVoice) utterance.voice = preferredVoice;
+      utterance.rate = 0.85; 
 
-    utterance.onend = () => setIsPlaying(null);
-    utterance.onerror = () => setIsPlaying(null);
-    
-    window.speechSynthesis.speak(utterance);
+      utterance.onend = () => setIsPlaying(null);
+      utterance.onerror = () => setIsPlaying(null);
+      
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {
+      setIsPlaying(null);
+    }
   };
 
   if (isLoading) return (

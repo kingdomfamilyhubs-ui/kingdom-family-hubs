@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -27,7 +26,7 @@ import { cn } from "@/lib/utils";
 /**
  * Realm of Affirmation
  * A high-fidelity atmospheric terminal for prophetic identity alignment.
- * UPDATED: Uses native device acoustic engines for reliable spoken decrees.
+ * UPDATED: Hardened against WebView environments missing speech engines.
  */
 export default function AffirmationRealm() {
   const router = useRouter();
@@ -38,17 +37,26 @@ export default function AffirmationRealm() {
 
   useEffect(() => {
     const loadVoices = () => {
-      setVoices(window.speechSynthesis.getVoices());
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        try {
+          setVoices(window.speechSynthesis.getVoices());
+        } catch (e) {
+          console.warn("[ACOUSTIC] Failed to retrieve device voices.");
+        }
+      }
     };
+
     loadVoices();
-    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+    if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
     
     handleNewDeclaration();
 
     return () => {
-      window.speechSynthesis.cancel();
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
     };
   }, []);
 
@@ -64,8 +72,10 @@ export default function AffirmationRealm() {
   };
 
   const stopSpeech = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
     }
     setIsPlaying(false);
   };
@@ -76,25 +86,30 @@ export default function AffirmationRealm() {
       return;
     }
 
-    if (!current || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (!current || typeof window === 'undefined' || !window.speechSynthesis) {
+      return;
+    }
     
-    const text = `${current.text}. ${current.reference}.`;
-    const utterance = new SpeechSynthesisUtterance(text);
-    
-    // Authoritative Voice Protocol
-    const preferredVoice = voices.find(v => 
-      (v.lang.startsWith('en') && v.name.includes('Male')) || 
-      v.name.includes('Google UK English')
-    ) || voices[0];
+    try {
+      const text = `${current.text}. ${current.reference}.`;
+      const utterance = new SpeechSynthesisUtterance(text);
+      
+      const preferredVoice = voices.find(v => 
+        (v.lang.startsWith('en') && v.name.includes('Male')) || 
+        v.name.includes('Google UK English')
+      ) || voices[0];
 
-    if (preferredVoice) utterance.voice = preferredVoice;
-    utterance.rate = 0.85; // Encouraging cadence
+      if (preferredVoice) utterance.voice = preferredVoice;
+      utterance.rate = 0.85;
 
-    utterance.onstart = () => setIsPlaying(true);
-    utterance.onend = () => setIsPlaying(false);
-    utterance.onerror = () => setIsPlaying(false);
-    
-    window.speechSynthesis.speak(utterance);
+      utterance.onstart = () => setIsPlaying(true);
+      utterance.onend = () => setIsPlaying(false);
+      utterance.onerror = () => setIsPlaying(false);
+      
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {
+      setIsPlaying(false);
+    }
   };
 
   return (
