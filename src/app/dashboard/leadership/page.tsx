@@ -349,8 +349,8 @@ export default function LeadershipHub() {
   };
 
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
-      <header className="space-y-4 px-1">
+    <div className="max-w-full space-y-10 animate-fade-in pb-20">
+      <header className="space-y-4 px-2">
         <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
           <Shield className="h-3.5 w-3.5" />
           Leadership Hub
@@ -836,9 +836,9 @@ export default function LeadershipHub() {
           </div>
           
           <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-4">
-            <div className="flex items-center gap-2 min-0">
+            <div className="flex items-center gap-2 min-w-0">
               <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" />
-              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] truncate">Verified Governance Publication</span>
+              <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] truncate">Verified Governance Publication</span>
             </div>
             <Button onClick={() => setSelectedArticle(null)} className="h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shrink-0">
               Acknowledge Briefing

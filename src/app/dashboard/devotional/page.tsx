@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,6 @@ import {
   ShieldCheck, 
   Quote,
   Flame,
-  Crown,
   Loader2,
   BookOpen,
   Sun,
@@ -25,14 +24,14 @@ import {
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query } from "firebase/firestore";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 /**
  * Realm of Daily Bread
  * High-fidelity atmospheric terminal for time-sensitive intercession.
- * UPDATED: Uses Device-Native Acoustic Engine for zero-latency briefings.
+ * Optimized with Device-Native Acoustic Engine for zero-latency briefings.
  */
 export default function DailyDevotionalTerminal() {
   const router = useRouter();
@@ -47,7 +46,6 @@ export default function DailyDevotionalTerminal() {
   );
   const { data: remoteDevotionals, isLoading } = useCollection(devotionalsQuery);
 
-  // Synchronize with local device acoustic coordinates
   useEffect(() => {
     const loadVoices = () => {
       setVoices(window.speechSynthesis.getVoices());
@@ -87,7 +85,6 @@ export default function DailyDevotionalTerminal() {
     
     const utterance = new SpeechSynthesisUtterance(text);
     
-    // TACTICAL VOICE SELECTION: Prefer professional male/deep voices if available
     const preferredVoice = voices.find(v => 
       (v.lang.startsWith('en') && v.name.includes('Male')) || 
       v.name.includes('Google UK English') ||
@@ -95,8 +92,7 @@ export default function DailyDevotionalTerminal() {
     ) || voices[0];
 
     if (preferredVoice) utterance.voice = preferredVoice;
-    utterance.rate = 0.85; // Solemn cadence
-    utterance.pitch = 1.0;
+    utterance.rate = 0.85; 
 
     utterance.onend = () => setIsPlaying(null);
     utterance.onerror = () => setIsPlaying(null);
