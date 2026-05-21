@@ -29,7 +29,8 @@ import {
   Camera,
   Video,
   Play,
-  Download
+  Download,
+  CheckCircle2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -93,6 +94,17 @@ const CATEGORIES = [
   { id: "ADMIN", label: "ADMIN HQ", color: "text-accent" },
   { id: "PROPHETIC", label: "PROPHETIC UPDATE", color: "text-accent" }
 ];
+
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+
+const checkIsAdmin = (email?: string | null) => {
+  return email && ADMIN_EMAILS.includes(email.toLowerCase());
+};
 
 const formatDate = (date: any) => {
   if (!date) return "Just now";
@@ -312,6 +324,7 @@ export default function CommunityFeed() {
         type: postType,
         category: postCategory,
         isPriority: isUserAdmin ? isPriority : false,
+        isVerified: !!profile?.isVerified || checkIsAdmin(user?.email),
         mediaId,
         mediaType: attachedMedia?.type || null
       };
@@ -531,6 +544,11 @@ export default function CommunityFeed() {
                         <span className="font-black text-base uppercase italic text-white tracking-tighter leading-none break-words">
                           {post.author}
                         </span>
+                        {post.isVerified && (
+                          <div className="h-4 w-4 bg-blue-500 rounded-full flex items-center justify-center shrink-0 shadow-sm">
+                            <CheckCircle2 className="h-2.5 w-2.5 text-white" />
+                          </div>
+                        )}
                         <Badge className={cn("text-[7px] font-black uppercase border-none px-2 py-0.5 shrink-0 rounded-full", post.isPriority ? "bg-accent text-primary" : "bg-primary text-white")}>
                           {post.role === "Admin" ? "Admin" : post.role}
                         </Badge>

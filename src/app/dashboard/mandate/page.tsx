@@ -24,7 +24,8 @@ import {
   BookOpen,
   Sword,
   Sparkles,
-  Calendar
+  Calendar,
+  CheckCircle2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -190,7 +191,12 @@ export default function ChurchMandatePage() {
                   <div className="space-y-3 min-w-0 flex-1">
                     <div className="space-y-1">
                       <span className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">{idx === 0 ? 'Founder' : 'Co-Founder'}</span>
-                      <h4 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate">{founder.name}</h4>
+                      <div className="flex items-center justify-center sm:justify-start gap-2">
+                        <h4 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate">{founder.name}</h4>
+                        <div className="h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center shrink-0 shadow-sm">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-white" />
+                        </div>
+                      </div>
                       <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{founder.role}</p>
                     </div>
                     <div className="flex items-center justify-center sm:justify-start gap-2 text-emerald-500 bg-emerald-500/10 px-4 py-1.5 rounded-full border border-emerald-500/20 w-fit mx-auto sm:mx-0">
@@ -232,7 +238,14 @@ export default function ChurchMandatePage() {
                 <div className="flex items-center gap-6">
                   <SmartAvatar src={leader.photoURL} fallback={leader.fullName[0]} className="h-16 w-16 rounded-2xl ring-4 ring-slate-50 group-hover:ring-primary/20 transition-all" />
                   <div className="space-y-1 min-w-0">
-                    <Badge variant="ghost" className="bg-primary/5 text-primary border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">{leader.roleId}</Badge>
+                    <div className="flex items-center gap-2 mb-1">
+                      <Badge variant="ghost" className="bg-primary/5 text-primary border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">{leader.roleId}</Badge>
+                      {leader.isVerified && (
+                        <div className="h-3.5 w-3.5 bg-blue-500 rounded-full flex items-center justify-center shrink-0">
+                          <CheckCircle2 className="h-2.5 w-2.5 text-white" />
+                        </div>
+                      )}
+                    </div>
                     <h4 className="text-lg font-black uppercase italic text-slate-900 truncate leading-none">{leader.fullName}</h4>
                     <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{leader.tribe} Tribe</p>
                   </div>

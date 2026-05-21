@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -12,6 +11,17 @@ import { useRouter } from "next/navigation";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { cn } from "@/lib/utils";
+
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+
+const checkIsAdmin = (email?: string | null) => {
+  return email && ADMIN_EMAILS.includes(email.toLowerCase());
+};
 
 /**
  * High-Fidelity App Header
@@ -36,7 +46,7 @@ export function AppHeader() {
 
   const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
   const isOnline = presence?.status === "online";
-  const isVerified = !!profile?.isVerified;
+  const isVerified = !!profile?.isVerified || checkIsAdmin(user?.email);
 
   return (
     <header className="h-16 md:h-20 w-full flex items-center justify-between px-4 md:px-8 bg-white/80 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">

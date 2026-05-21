@@ -493,6 +493,7 @@ export default function MemberRegistry() {
                       const d = tx.createdAt?.toDate ? tx.createdAt.toDate() : (tx.createdAt?.seconds ? new Date(tx.createdAt.seconds * 1000) : new Date(tx.createdAt));
                       return tx.userId === p.id && tx.type === "MEMBERSHIP" && tx.status === "VERIFIED" && d && d.getMonth() === currentMonth;
                     });
+                    const isVerified = !!p.isVerified || checkIsAdmin(p.email, p.phoneNumber);
 
                     return (
                       <TableRow key={p.id} className="hover:bg-slate-50 transition-colors border-slate-50 group">
@@ -500,12 +501,19 @@ export default function MemberRegistry() {
                           <div className="flex items-center gap-6">
                             <SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-12 w-12 rounded-2xl ring-2 ring-slate-100 group-hover:ring-primary/20 transition-all" />
                             <div className="flex flex-col min-w-0">
-                              <span 
-                                className="font-black italic uppercase text-sm text-slate-900 cursor-pointer hover:text-primary transition-colors truncate max-w-[150px]"
-                                onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}
-                              >
-                                {p.fullName}
-                              </span>
+                              <div className="flex items-center gap-2">
+                                <span 
+                                  className="font-black italic uppercase text-sm text-slate-900 cursor-pointer hover:text-primary transition-colors truncate max-w-[150px]"
+                                  onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}
+                                >
+                                  {p.fullName}
+                                </span>
+                                {isVerified && (
+                                  <div className="h-3.5 w-3.5 bg-blue-500 rounded-full flex items-center justify-center shrink-0 shadow-sm">
+                                    <CheckCircle2 className="h-2 w-2 text-white" />
+                                  </div>
+                                )}
+                              </div>
                               <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">ID: {p.id.substring(0,8).toUpperCase()}</span>
                             </div>
                           </div>
@@ -915,7 +923,7 @@ export default function MemberRegistry() {
                       <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Gender</Label><Select onValueChange={v => setSelectedMember({...selectedMember, gender: v})} value={selectedMember?.gender || "male"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
                       <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Date of Birth</Label><Input type="date" value={selectedMember?.dateOfBirth || ""} onChange={e => setSelectedMember({...selectedMember, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     </div>
-                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Phone (WhatsApp)</Label><Input value={selectedMember?.phoneNumber || ""} onChange={e => setSelectedMember({...selectedMember, phoneNumber: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                    <div className="space-y-1.5"><Label className="text-[10px] font-black uppercase text-slate-500">Phone (WhatsApp)</Label><Input value={selectedMember?.phoneNumber || ""} onChange={e => setSelectedMember({...selectedMember, phoneNumber: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Marital Status</Label><Select onValueChange={v => setSelectedMember({...selectedMember, maritalStatus: v})} value={selectedMember?.maritalStatus || "SINGLE"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
                     <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Partner / Fiancee Name</Label><Input value={selectedMember?.partnerName || ""} onChange={e => setSelectedMember({...selectedMember, partnerName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Occupation</Label><Input value={selectedMember?.occupation || ""} onChange={e => setSelectedMember({...selectedMember, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
