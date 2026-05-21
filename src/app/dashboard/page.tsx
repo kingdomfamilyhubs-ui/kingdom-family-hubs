@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -29,7 +28,10 @@ import {
   Gamepad2,
   Book,
   MonitorPlay,
-  Signal
+  Signal,
+  Sun,
+  Moon,
+  CloudSun
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -44,6 +46,47 @@ import {
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 import { AFFIRMATIONS } from "@/lib/affirmations";
+import { DAILY_DEVOTIONALS } from "@/lib/devotionals";
+
+function DevotionalWidget() {
+  const router = useRouter();
+  const [currentDev, setCurrentDev] = useState<any>(null);
+
+  useEffect(() => {
+    const hour = new Date().getHours();
+    if (hour >= 18 || hour < 5) setCurrentDev(DAILY_DEVOTIONALS.evening);
+    else if (hour >= 12) setCurrentDev(DAILY_DEVOTIONALS.afternoon);
+    else setCurrentDev(DAILY_DEVOTIONALS.morning);
+  }, []);
+
+  if (!currentDev) return null;
+
+  return (
+    <Card 
+      className="rounded-[2.5rem] border-none bg-white p-8 md:p-10 shadow-xl relative overflow-hidden group cursor-pointer mb-10 border border-slate-100"
+      onClick={() => router.push('/dashboard/devotional')}
+    >
+      <div className="absolute -right-4 -top-4 opacity-5 group-hover:scale-110 transition-transform">
+        {currentDev.id === 'morning' ? <Sun className="h-48 w-48" /> : currentDev.id === 'afternoon' ? <CloudSun className="h-48 w-48" /> : <Moon className="h-48 w-48" />}
+      </div>
+      <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="space-y-4 flex-1 min-w-0">
+          <div className="flex items-center gap-3">
+             <div className="h-10 w-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
+               <Zap className="h-5 w-5 fill-current" />
+             </div>
+             <span className="text-[10px] font-black uppercase tracking-[0.4em] text-accent">{currentDev.title}</span>
+          </div>
+          <h3 className="text-xl md:text-3xl font-black uppercase italic leading-none text-slate-900 truncate">{currentDev.subtitle}</h3>
+          <p className="text-xs text-slate-500 italic line-clamp-2">"{currentDev.message}"</p>
+        </div>
+        <Button className="h-12 px-8 bg-[#0b0e14] text-white font-black uppercase text-[10px] rounded-2xl shrink-0 hover:bg-black transition-all shadow-xl">
+          Enter Protocol <ArrowRight className="ml-2 h-4 w-4 text-primary" />
+        </Button>
+      </div>
+    </Card>
+  );
+}
 
 function AffirmationWidget() {
   const router = useRouter();
@@ -227,9 +270,9 @@ export default function Dashboard() {
       {/* QUICK ACTIONS GRID */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-4 px-1">
         {[
-          { label: "Spirit Life Bible", href: "/dashboard/bible", icon: Book, color: "bg-primary" },
-          { label: "Live Service", href: "/dashboard/live", icon: Radio, color: "bg-red-600" },
-          { label: "Royal Life TV", href: "/dashboard/tv", icon: Tv, color: "bg-blue-700" },
+          { label: "Bible", href: "/dashboard/bible", icon: Book, color: "bg-primary" },
+          { label: "Live", href: "/dashboard/live", icon: Radio, color: "bg-red-600" },
+          { label: "Devotional", href: "/dashboard/devotional", icon: Zap, color: "bg-amber-600" },
           { label: "Store", href: "/dashboard/store", icon: ShoppingBag, color: "bg-emerald-600" },
           { label: "Library", href: "/dashboard/library", icon: Library, color: "bg-indigo-600" },
           { label: "Groups", href: "/dashboard/communities", icon: Network, color: "bg-accent" }
@@ -253,6 +296,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-1">
         <div className="lg:col-span-8 space-y-10">
           <GlobalBroadcastPreview />
+          <DevotionalWidget />
           <AffirmationWidget />
           <LiveHubStreams />
 

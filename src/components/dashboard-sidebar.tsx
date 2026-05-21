@@ -41,7 +41,8 @@ import {
   Gamepad2,
   Book,
   Swords,
-  HelpCircle
+  HelpCircle,
+  Zap
 } from "lucide-react";
 
 import {
@@ -109,6 +110,7 @@ export function DashboardSidebar() {
       items: [
         { name: "Home Feed", href: "/dashboard/feed", icon: Home },
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Daily Devotional", href: "/dashboard/devotional", icon: Zap },
         { name: "Spirit Life Bible", href: "/dashboard/bible", icon: Book },
         { name: "Prophetic Decrees", href: "/dashboard/affirmations", icon: Sparkles },
         { name: "Our Vision", href: "/dashboard/mandate", icon: Target },

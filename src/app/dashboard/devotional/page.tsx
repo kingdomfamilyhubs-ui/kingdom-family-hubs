@@ -1,0 +1,196 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Zap, 
+  Sparkles, 
+  ChevronLeft, 
+  Volume2, 
+  ShieldCheck, 
+  Quote,
+  Flame,
+  Crown,
+  Loader2,
+  BookOpen,
+  Sun,
+  CloudSun,
+  Moon,
+  Target,
+  ArrowRight
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { DAILY_DEVOTIONALS, type DevotionalSegment } from "@/lib/devotionals";
+import { motion, AnimatePresence } from "framer-motion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
+
+export default function DailyDevotionalTerminal() {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState("morning");
+  const [loadingAudio, setLoadingAudio] = useState(false);
+
+  // Automatically detect the current time slot for better synchronization
+  useEffect(() => {
+    const hour = new Date().getHours();
+    if (hour >= 18 || hour < 5) setActiveTab("evening");
+    else if (hour >= 12) setActiveTab("afternoon");
+    else setActiveTab("morning");
+  }, []);
+
+  const playDevotionalAudio = async (text: string) => {
+    if (loadingAudio) return;
+    setLoadingAudio(true);
+    try {
+      const result = await generateStoryAudio({ text });
+      const audio = new Audio(result.audioUri);
+      audio.play();
+    } catch (e) {
+      console.error("Audio signal interference:", e);
+    } finally {
+      setLoadingAudio(false);
+    }
+  };
+
+  return (
+    <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
+      <header className="space-y-4 px-2">
+        <div className="flex items-center justify-between">
+          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 border border-slate-100" onClick={() => router.push('/dashboard')}>
+            <ChevronLeft className="h-4 w-4 mr-2" /> Back
+          </Button>
+          <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">
+            Daily Bread
+          </Badge>
+        </div>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-accent font-black uppercase tracking-[0.3em] text-[10px]">
+            <Sparkles className="h-4 w-4" />
+            Prophetic Synchronization
+          </div>
+          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Daily Devotional</h2>
+          <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
+            "Three specific coordinates of intelligence to maintain your spiritual frequency from sunrise to sunset."
+          </p>
+        </div>
+      </header>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10">
+        <TabsList className="bg-slate-100 p-1.5 rounded-[2.5rem] h-20 w-full flex overflow-x-auto scrollbar-hide shadow-inner max-w-2xl mx-auto">
+          <TabsTrigger value="morning" className="flex-1 rounded-[1.8rem] font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-lg transition-all">
+            <Sun className="h-4 w-4" /> Morning
+          </TabsTrigger>
+          <TabsTrigger value="afternoon" className="flex-1 rounded-[1.8rem] font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-lg transition-all">
+            <CloudSun className="h-4 w-4" /> Afternoon
+          </TabsTrigger>
+          <TabsTrigger value="evening" className="flex-1 rounded-[1.8rem] font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-lg transition-all">
+            <Moon className="h-4 w-4" /> Evening
+          </TabsTrigger>
+        </TabsList>
+
+        {Object.values(DAILY_DEVOTIONALS).map((dev) => (
+          <TabsContent key={dev.id} value={dev.id} className="animate-fade-in outline-none m-0">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
+              <div className="lg:col-span-8">
+                <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-10 md:p-16 relative overflow-hidden shadow-2xl min-h-[500px] flex flex-col group border-t-4 border-accent/20">
+                  <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity duration-1000">
+                    <Target className="h-64 w-64 text-accent" />
+                  </div>
+                  
+                  <div className="relative z-10 space-y-10 h-full flex flex-col">
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-4">
+                        <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-primary shadow-xl">
+                          <Zap className="h-6 w-6 text-accent fill-accent" />
+                        </div>
+                        <div className="space-y-1">
+                          <span className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">{dev.subtitle}</span>
+                          <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter">{dev.title}</h3>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-6">
+                      <div className="relative py-6">
+                        <Quote className="absolute top-0 left-0 h-10 w-10 text-accent/10 -translate-x-4 -translate-y-4 rotate-180" />
+                        <p className="text-2xl md:text-4xl font-black italic text-white leading-tight break-words drop-shadow-lg">
+                          "{dev.verse}"
+                        </p>
+                        <Badge variant="outline" className="mt-4 border-accent/30 text-accent font-black uppercase text-[10px] tracking-widest px-4 py-1">
+                          {dev.reference}
+                        </Badge>
+                      </div>
+
+                      <p className="text-base md:text-lg text-slate-300 leading-relaxed font-medium italic border-l-4 border-accent/20 pl-8">
+                        {dev.message}
+                      </p>
+                    </div>
+
+                    <div className="mt-auto pt-10 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-white/5">
+                      <div className="flex items-center gap-4">
+                        <Button 
+                          onClick={() => playDevotionalAudio(`${dev.title}. ${dev.verse}. ${dev.message}`)}
+                          disabled={loadingAudio}
+                          className="h-14 px-8 bg-white text-black hover:bg-accent hover:text-white rounded-2xl font-black uppercase italic text-[10px] shadow-2xl transition-all"
+                        >
+                          {loadingAudio ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Volume2 className="h-4 w-4 mr-2" />}
+                          Spoken Signal
+                        </Button>
+                        <Badge className="bg-emerald-500/20 text-emerald-500 border-none px-4 py-1.5 font-black text-[8px] uppercase tracking-widest rounded-full flex items-center gap-2">
+                          <ShieldCheck className="h-3 w-3" /> Encrypted Coordinate
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+
+              <div className="lg:col-span-4 space-y-8">
+                <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-8 border border-slate-50 relative overflow-hidden group">
+                  <div className="absolute -right-4 -top-4 opacity-5 group-hover:scale-110 transition-transform"><Target className="h-32 w-32" /></div>
+                  <div className="space-y-4 relative z-10">
+                    <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-accent shadow-lg">
+                      <Target className="h-6 w-6" />
+                    </div>
+                    <div className="space-y-1">
+                      <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none">Focus Area</h4>
+                      <p className="text-[10px] font-black uppercase text-accent tracking-widest">{dev.focus}</p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-500 font-medium italic leading-relaxed relative z-10">
+                    "This signal is designed to activate specific sectors of your spiritual armor today. Ensure full focus during this synchronization cycle."
+                  </p>
+                </Card>
+
+                <Card className="rounded-[3rem] border-none bg-primary text-white p-10 space-y-8 shadow-2xl relative overflow-hidden group border-l-8 border-accent">
+                   <div className="absolute top-0 right-0 p-6 opacity-10"><Flame className="h-24 w-24" /></div>
+                   <div className="space-y-4 relative z-10">
+                      <h4 className="text-xl font-black uppercase italic">Action Protocol</h4>
+                      <p className="text-white/60 text-sm font-medium italic leading-relaxed">
+                        "Do not merely listen to the word, but walk it out. Establish this truth in your local sector today."
+                      </p>
+                      <Button variant="ghost" onClick={() => router.push('/dashboard/feed')} className="p-0 text-white font-black uppercase text-[9px] tracking-widest flex items-center gap-2 hover:text-accent hover:bg-transparent">
+                        Share Insight to Feed <ArrowRight className="h-3 w-3" />
+                      </Button>
+                   </div>
+                </Card>
+              </div>
+            </div>
+          </TabsContent>
+        ))}
+      </Tabs>
+
+      <footer className="text-center pt-10">
+        <div className="inline-flex flex-col items-center gap-4 px-10 py-6 bg-slate-100 rounded-[2.5rem] border border-slate-200">
+          <div className="flex items-center gap-4">
+            <BookOpen className="h-5 w-5 text-primary shrink-0" />
+            <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">Unbroken Daily Signal</span>
+          </div>
+          <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Growing In Faith Global Church • 2026</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
