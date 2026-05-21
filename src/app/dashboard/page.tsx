@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -46,20 +47,32 @@ import {
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 import { AFFIRMATIONS } from "@/lib/affirmations";
-import { DAILY_DEVOTIONALS } from "@/lib/devotionals";
 
 function DevotionalWidget() {
   const router = useRouter();
-  const [currentDev, setCurrentDev] = useState<any>(null);
+  const firestore = useFirestore();
+  const [slotId, setSlotId] = useState("morning");
+
+  const devotionalsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "devotionals")),
+    [firestore]
+  );
+  const { data: allDevs } = useCollection(devotionalsQuery);
 
   useEffect(() => {
     const hour = new Date().getHours();
-    if (hour >= 18 || hour < 5) setCurrentDev(DAILY_DEVOTIONALS.evening);
-    else if (hour >= 12) setCurrentDev(DAILY_DEVOTIONALS.afternoon);
-    else setCurrentDev(DAILY_DEVOTIONALS.morning);
+    if (hour >= 18 || hour < 5) setSlotId("evening");
+    else if (hour >= 12) setSlotId("afternoon");
+    else setSlotId("morning");
   }, []);
 
-  if (!currentDev) return null;
+  const currentDev = allDevs?.find(d => d.id === slotId);
+
+  if (!currentDev) return (
+    <Card className="rounded-[2.5rem] border-none bg-white p-8 shadow-xl mb-10 border border-slate-100 flex items-center justify-center opacity-30">
+      <Loader2 className="h-6 w-6 animate-spin text-primary" />
+    </Card>
+  );
 
   return (
     <Card 
@@ -67,7 +80,7 @@ function DevotionalWidget() {
       onClick={() => router.push('/dashboard/devotional')}
     >
       <div className="absolute -right-4 -top-4 opacity-5 group-hover:scale-110 transition-transform">
-        {currentDev.id === 'morning' ? <Sun className="h-48 w-48" /> : currentDev.id === 'afternoon' ? <CloudSun className="h-48 w-48" /> : <Moon className="h-48 w-48" />}
+        {slotId === 'morning' ? <Sun className="h-48 w-48" /> : slotId === 'afternoon' ? <CloudSun className="h-48 w-48" /> : <Moon className="h-48 w-48" />}
       </div>
       <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
         <div className="space-y-4 flex-1 min-w-0">
@@ -344,7 +357,7 @@ export default function Dashboard() {
                   variant="outline"
                   className="w-full h-12 rounded-xl font-black uppercase text-[10px] border-2 shadow-sm"
                 >
-                  Enter Classroom <ArrowRight className="h-4 w-4 ml-2" />
+                  Enter Classroom <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </div>
             </Card>
@@ -364,7 +377,7 @@ export default function Dashboard() {
                   variant="outline"
                   className="w-full h-12 rounded-xl font-black uppercase text-[10px] border-2 shadow-sm"
                 >
-                  Read The Vision <ArrowRight className="h-4 w-4 ml-2" />
+                  Read The Vision <ArrowRight className="ml-2 h-4 w-4 ml-2" />
                 </Button>
               </div>
             </Card>

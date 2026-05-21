@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -158,6 +159,7 @@ export function DashboardSidebar() {
       role: "admin",
       items: [
         { name: "Citizenship Registry", href: "/dashboard/admin/users", icon: UserCheck },
+        { name: "Devotional Admin", href: "/dashboard/admin/devotionals", icon: Zap },
         { name: "Visitor Admin", href: "/dashboard/admin/visitors", icon: ShieldAlert },
         { name: "Academy Admin", href: "/dashboard/admin/academy", icon: Settings },
         { name: "Mentorship Admin", href: "/dashboard/admin/mentorship", icon: Crown },
