@@ -29,7 +29,9 @@ import {
   ArrowRight,
   Library,
   Network,
-  Radio
+  Radio,
+  Music,
+  FileAudio
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -53,11 +55,13 @@ export default function PodcastStudioAdmin() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const thumbInputRef = useRef<HTMLInputElement>(null);
+  const audioInputRef = useRef<HTMLInputElement>(null);
   
   const [activeTab, setActiveTab] = useState("series");
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isUploadingAudio, setIsUploadingAudio] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [selectedSeries, setSelectedSeries] = useState<any>(null);
 
@@ -75,8 +79,6 @@ export default function PodcastStudioAdmin() {
     [firestore, selectedSeries]
   );
   const { data: currentEpisodes } = useCollection(episodesQuery);
-
-  const isAdmin = ["Admin", "High Command", "Coordinator"].includes(user?.uid || ""); // Simplified for prototype
 
   const handleSaveSeries = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,6 +135,22 @@ export default function PodcastStudioAdmin() {
     } catch (e) { toast({ variant: "destructive", title: "Upload Failed" }); } finally { setLoading(false); }
   };
 
+  const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingAudio(true);
+    try {
+      const signalId = `pod_audio_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setEpisodeForm({ ...episodeForm, audioUrl: signalId });
+      toast({ title: "Acoustic Signal Linked", description: `Signal coordinate: ${signalId}` });
+    } catch (e) { 
+      toast({ variant: "destructive", title: "Audio Capture Failed" }); 
+    } finally { 
+      setIsUploadingAudio(false); 
+    }
+  };
+
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-1">
@@ -173,9 +191,9 @@ export default function PodcastStudioAdmin() {
                     </div>
                     <div className="space-y-2">
                        <Label className="text-[10px] font-black uppercase text-slate-500">Strategic Banner</Label>
-                       <div className="relative group cursor-pointer h-32 w-full rounded-2xl bg-white/5 border-2 border-dashed border-white/10 flex items-center justify-center overflow-hidden" onClick={() => fileInputRef.current?.click()}>
+                       <div className="relative group cursor-pointer h-32 w-full rounded-2xl bg-white/5 border-2 border-dashed border-white/10 flex items-center justify-center overflow-hidden" onClick={() => thumbInputRef.current?.click()}>
                           {seriesForm.thumbnailUrl ? <img src={seriesForm.thumbnailUrl} className="w-full h-full object-cover opacity-40" alt="" /> : <Camera className="h-8 w-8 text-white/20" />}
-                          <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleThumbnailUpload} />
+                          <input type="file" ref={thumbInputRef} className="hidden" accept="image/*" onChange={handleThumbnailUpload} />
                        </div>
                     </div>
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Instructional Brief</Label><Textarea required value={seriesForm.description} onChange={e => setSeriesForm({...seriesForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" /></div>
@@ -236,17 +254,40 @@ export default function PodcastStudioAdmin() {
                           <Label className="text-[9px] font-black uppercase text-slate-500">Briefing Title</Label>
                           <Input required value={episodeForm.title} onChange={e => setEpisodeForm({...episodeForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" />
                        </div>
+                       
                        <div className="space-y-4">
-                          <Label className="text-[9px] font-black uppercase text-slate-500">Audio Coordinate (Media Vault ID)</Label>
-                          <Input required value={episodeForm.audioUrl} onChange={e => setEpisodeForm({...episodeForm, audioUrl: e.target.value})} className="bg-white/5 border-white/10 text-white h-11 text-xs" placeholder="e.g. voice_12345..." />
+                          <Label className="text-[9px] font-black uppercase text-slate-500">Audio Signal (MP3 Upload)</Label>
+                          <div className="flex flex-col gap-3">
+                             <Button 
+                                type="button" 
+                                variant="outline" 
+                                onClick={() => audioInputRef.current?.click()}
+                                disabled={isUploadingAudio}
+                                className={cn(
+                                  "w-full h-11 rounded-xl border-white/10 text-white font-bold uppercase text-[9px] gap-2 bg-white/5",
+                                  episodeForm.audioUrl && "border-emerald-500/50 bg-emerald-500/10 text-emerald-500"
+                                )}
+                             >
+                                {isUploadingAudio ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : episodeForm.audioUrl ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Upload className="h-3.5 w-3.5" />}
+                                {isUploadingAudio ? "Capturing..." : episodeForm.audioUrl ? "Signal Captured" : "Upload MP3 Signal"}
+                             </Button>
+                             <input ref={audioInputRef} type="file" className="hidden" accept="audio/mpeg,audio/mp3,audio/wav" onChange={handleAudioUpload} />
+                             {episodeForm.audioUrl && (
+                               <div className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-lg border border-white/10">
+                                 <Music className="h-3 w-3 text-primary" />
+                                 <span className="text-[8px] font-mono text-slate-400 truncate">{episodeForm.audioUrl}</span>
+                               </div>
+                             )}
+                          </div>
                        </div>
+
                        <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-4">
                              <Label className="text-[9px] font-black uppercase text-slate-500">Duration</Label>
                              <Input required value={episodeForm.duration} onChange={e => setEpisodeForm({...episodeForm, duration: e.target.value})} className="bg-white/5 border-white/10 text-white h-11 text-xs" placeholder="15:00" />
                           </div>
                           <div className="space-y-4">
-                             <Label className="text-[9px] font-black uppercase text-slate-500">Order</Label>
+                             <Label className="text-[9px] font-black uppercase text-slate-500">Sequence Order</Label>
                              <Input type="number" required value={episodeForm.order} onChange={e => setEpisodeForm({...episodeForm, order: parseInt(e.target.value)})} className="bg-white/5 border-white/10 text-white h-11 text-xs" />
                           </div>
                        </div>
@@ -254,7 +295,7 @@ export default function PodcastStudioAdmin() {
                           <Label className="text-[9px] font-black uppercase text-slate-500">Intelligence Description</Label>
                           <Textarea required value={episodeForm.description} onChange={e => setEpisodeForm({...episodeForm, description: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs min-h-[80px] p-4 rounded-xl" />
                        </div>
-                       <Button type="submit" disabled={loading} className="w-full md:col-span-2 h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                       <Button type="submit" disabled={loading || isUploadingAudio} className="w-full md:col-span-2 h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                           {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2 text-primary" />} Establish Episode
                        </Button>
                     </form>
