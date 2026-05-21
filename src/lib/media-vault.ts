@@ -3,8 +3,8 @@
 
 /**
  * @fileOverview Institutional Cloud-Direct Media Vault
- * Flow: Firebase App -> Firebase Cloud Function -> Backblaze Upload
- * Every dispatch is double-registered in Firestore 'files' collection.
+ * Flow: Firebase App (Client) -> Server Action (Function) -> Backblaze B2
+ * Every dispatch is double-registered in Firestore 'media_signals' and 'files' collection.
  */
 
 import { useState, useEffect } from 'react';
@@ -46,7 +46,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       if ('name' in data) originalName = (data as File).name;
     }
     
-    // 1. DISPATCH TO SERVER GATEWAY (Firebase Cloud Function proxy)
+    // 1. DISPATCH TO SERVER GATEWAY (Next.js Server Action)
     const result = await uploadToB2(id, base64, contentType);
     
     if (result.success && result.url) {
@@ -60,7 +60,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
         provider: "BACKBLAZE_B2"
       });
 
-      // 3. MASTER FILES LOG (Requested Protocol)
+      // 3. MASTER FILES LOG (Audited Transparency)
       await addDoc(collection(firestore, "files"), {
         name: originalName,
         url: result.url,
@@ -83,6 +83,8 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
  */
 export async function getMediaUrl(id: string): Promise<string | null> {
   if (!id) return null;
+  
+  // Standard web coordinates bypass the vault
   if (id.startsWith('http') || id.startsWith('data:')) return id;
 
   if (RESOLUTION_CACHE.has(id)) return RESOLUTION_CACHE.get(id)!;
@@ -115,6 +117,7 @@ export async function getMediaUrl(id: string): Promise<string | null> {
 
 /**
  * React hook for high-fidelity cloud signal resolution.
+ * Returns undefined while loading to allow UI components to show a loader/pulse.
  */
 export function useResolvedMedia(src: string | undefined) {
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(undefined);
@@ -125,11 +128,13 @@ export function useResolvedMedia(src: string | undefined) {
       return;
     }
 
+    // Immediate return for full URLs or data URIs
     if (src.startsWith('http') || src.startsWith('data:')) {
       setResolvedUrl(src);
       return;
     }
 
+    // Cache hit
     if (RESOLUTION_CACHE.has(src)) {
       setResolvedUrl(RESOLUTION_CACHE.get(src));
       return;
@@ -138,10 +143,14 @@ export function useResolvedMedia(src: string | undefined) {
     let isMounted = true;
     const { firestore } = initializeFirebase();
 
+    // Reset state to loading for the new ID
+    setResolvedUrl(undefined);
+
     getMediaUrl(src).then(url => {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
+        // Late Signal Detection: Listen for the cloud coordinate to be established
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {

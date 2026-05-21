@@ -30,6 +30,7 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     const uploadAuthToken = uploadUrlResponse.data.authorizationToken;
 
     // 3. PREPARE BINARY PAYLOAD
+    // Ensure we slice the base64 prefix if present
     const base64Content = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
     const fileData = Buffer.from(base64Content, 'base64');
     
@@ -43,9 +44,9 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     });
 
     console.log(`[B2_DISPATCH_COMPLETE] Signal established for: ${id}`);
-    console.log(response.data);
     
-    // 5. CONSTRUCT S3-COMPATIBLE PUBLIC COORDINATE
+    // 5. CONSTRUCT INSTITUTIONAL FRIENDLY URL
+    // Format: https://f005.backblazeb2.com/file/familyhubs/post_123
     const publicUrl = `${downloadUrl}/file/${bucketName}/${id}`;
     
     return { success: true, url: publicUrl };
