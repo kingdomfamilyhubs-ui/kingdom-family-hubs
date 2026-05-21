@@ -28,20 +28,19 @@ import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebas
 import { collection, query } from "firebase/firestore";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
 import { cn } from "@/lib/utils";
 
 /**
  * Realm of Daily Bread
  * High-fidelity atmospheric terminal for time-sensitive intercession.
+ * UPDATED: Uses Device-Native Acoustic Engine for zero-latency briefings.
  */
 export default function DailyDevotionalTerminal() {
   const router = useRouter();
   const firestore = useFirestore();
   const [activeTab, setActiveTab] = useState("morning");
-  const [loadingAudio, setLoadingAudio] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState<string | null>(null);
-  const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
 
   const devotionalsQuery = useMemoFirebase(() => 
     query(collection(firestore, "devotionals")),
@@ -49,47 +48,61 @@ export default function DailyDevotionalTerminal() {
   );
   const { data: remoteDevotionals, isLoading } = useCollection(devotionalsQuery);
 
-  // Automatically detect the current time slot for better synchronization
+  // Synchronize with local device acoustic coordinates
   useEffect(() => {
+    const loadVoices = () => {
+      setVoices(window.speechSynthesis.getVoices());
+    };
+    loadVoices();
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
     const hour = new Date().getHours();
     if (hour >= 18 || hour < 5) setActiveTab("evening");
     else if (hour >= 12) setActiveTab("afternoon");
     else setActiveTab("morning");
+
+    return () => {
+      window.speechSynthesis.cancel();
+    };
   }, []);
 
   const stopAudio = () => {
-    if (audioPlayerRef.current) {
-      audioPlayerRef.current.pause();
-      audioPlayerRef.current = null;
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
     }
     setIsPlaying(null);
   };
 
-  const playDevotionalAudio = async (devId: string, text: string) => {
+  const playDevotionalAudio = (devId: string, text: string) => {
     if (isPlaying === devId) {
       stopAudio();
       return;
     }
 
-    if (loadingAudio) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     
     stopAudio();
-    setLoadingAudio(devId);
+    setIsPlaying(devId);
     
-    try {
-      const result = await generateStoryAudio({ text });
-      const audio = new Audio(result.audioUri);
-      audioPlayerRef.current = audio;
-      
-      audio.onended = () => setIsPlaying(null);
-      audio.onplay = () => setIsPlaying(devId);
-      
-      await audio.play();
-    } catch (e) {
-      console.error("Audio signal interference:", e);
-    } finally {
-      setLoadingAudio(null);
-    }
+    const utterance = new SpeechSynthesisUtterance(text);
+    
+    // TACTICAL VOICE SELECTION: Prefer professional male/deep voices if available
+    const preferredVoice = voices.find(v => 
+      (v.lang.startsWith('en') && v.name.includes('Male')) || 
+      v.name.includes('Google UK English') ||
+      v.name.includes('Daniel')
+    ) || voices[0];
+
+    if (preferredVoice) utterance.voice = preferredVoice;
+    utterance.rate = 0.85; // Solemn cadence
+    utterance.pitch = 1.0;
+
+    utterance.onend = () => setIsPlaying(null);
+    utterance.onerror = () => setIsPlaying(null);
+    
+    window.speechSynthesis.speak(utterance);
   };
 
   if (isLoading) return (
@@ -181,20 +194,17 @@ export default function DailyDevotionalTerminal() {
                         <div className="flex items-center gap-4">
                           <Button 
                             onClick={() => playDevotionalAudio(slotId, `${dev.title}. ${dev.verse}. ${dev.message}`)}
-                            disabled={!!loadingAudio && loadingAudio !== slotId}
                             className={cn(
                               "h-14 px-8 rounded-2xl font-black uppercase italic text-[10px] shadow-2xl transition-all",
                               isPlaying === slotId ? "bg-red-500 text-white" : "bg-white text-black hover:bg-accent hover:text-white"
                             )}
                           >
-                            {loadingAudio === slotId ? (
-                              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                            ) : isPlaying === slotId ? (
+                            {isPlaying === slotId ? (
                               <Square className="h-4 w-4 mr-2 fill-current" />
                             ) : (
                               <Volume2 className="h-4 w-4 mr-2" />
                             )}
-                            {loadingAudio === slotId ? "Syncing Signal..." : isPlaying === slotId ? "Stop Signal" : "Spoken Signal"}
+                            {isPlaying === slotId ? "Stop Signal" : "Spoken Signal"}
                           </Button>
                           <Badge className="bg-emerald-500/20 text-emerald-500 border-none px-4 py-1.5 font-black text-[8px] uppercase tracking-widest rounded-full flex items-center gap-2">
                             <ShieldCheck className="h-3 w-3" /> Encrypted Coordinate
@@ -253,3 +263,4 @@ export default function DailyDevotionalTerminal() {
     </div>
   );
 }
+

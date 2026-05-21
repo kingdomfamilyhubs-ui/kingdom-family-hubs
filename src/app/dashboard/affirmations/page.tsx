@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -21,31 +22,38 @@ import {
 import { useRouter } from "next/navigation";
 import { AFFIRMATIONS, type Affirmation } from "@/lib/affirmations";
 import { motion, AnimatePresence } from "framer-motion";
-import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
 import { cn } from "@/lib/utils";
 
 /**
  * Realm of Affirmation
  * A high-fidelity atmospheric terminal for prophetic identity alignment.
+ * UPDATED: Uses native device acoustic engines for reliable spoken decrees.
  */
 export default function AffirmationRealm() {
   const router = useRouter();
   const [current, setCurrent] = useState<Affirmation | null>(null);
   const [isRotating, setIsRotating] = useState(false);
-  const [loadingAudio, setLoadingAudio] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
 
   useEffect(() => {
+    const loadVoices = () => {
+      setVoices(window.speechSynthesis.getVoices());
+    };
+    loadVoices();
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    
     handleNewDeclaration();
+
+    return () => {
+      window.speechSynthesis.cancel();
+    };
   }, []);
 
   const handleNewDeclaration = () => {
-    if (audioPlayerRef.current) {
-      audioPlayerRef.current.pause();
-      audioPlayerRef.current = null;
-    }
-    setIsPlaying(false);
+    stopSpeech();
     setIsRotating(true);
     
     setTimeout(() => {
@@ -55,33 +63,38 @@ export default function AffirmationRealm() {
     }, 500);
   };
 
-  const playDecreeAudio = async () => {
+  const stopSpeech = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsPlaying(false);
+  };
+
+  const playDecreeAudio = () => {
     if (isPlaying) {
-      if (audioPlayerRef.current) {
-        audioPlayerRef.current.pause();
-        audioPlayerRef.current = null;
-      }
-      setIsPlaying(false);
+      stopSpeech();
       return;
     }
 
-    if (!current || loadingAudio) return;
-    setLoadingAudio(true);
+    if (!current || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     
-    try {
-      const { audioUri } = await generateStoryAudio({ text: `${current.text}. ${current.reference}.` });
-      const audio = new Audio(audioUri);
-      audioPlayerRef.current = audio;
-      
-      audio.onended = () => setIsPlaying(false);
-      audio.onplay = () => setIsPlaying(true);
-      
-      await audio.play();
-    } catch (e) {
-      console.error("Audio signal interference:", e);
-    } finally {
-      setLoadingAudio(false);
-    }
+    const text = `${current.text}. ${current.reference}.`;
+    const utterance = new SpeechSynthesisUtterance(text);
+    
+    // Authoritative Voice Protocol
+    const preferredVoice = voices.find(v => 
+      (v.lang.startsWith('en') && v.name.includes('Male')) || 
+      v.name.includes('Google UK English')
+    ) || voices[0];
+
+    if (preferredVoice) utterance.voice = preferredVoice;
+    utterance.rate = 0.85; // Encouraging cadence
+
+    utterance.onstart = () => setIsPlaying(true);
+    utterance.onend = () => setIsPlaying(false);
+    utterance.onerror = () => setIsPlaying(false);
+    
+    window.speechSynthesis.speak(utterance);
   };
 
   return (
@@ -150,7 +163,7 @@ export default function AffirmationRealm() {
                 <div className="pt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
                   <Button 
                     onClick={handleNewDeclaration}
-                    disabled={isRotating || loadingAudio}
+                    disabled={isRotating}
                     className="h-16 px-12 bg-white text-black hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 group w-full sm:w-auto"
                   >
                     {isRotating ? (
@@ -163,20 +176,18 @@ export default function AffirmationRealm() {
 
                   <Button 
                     onClick={playDecreeAudio}
-                    disabled={isRotating || loadingAudio}
+                    disabled={isRotating}
                     className={cn(
                       "h-16 px-12 rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 w-full sm:w-auto",
                       isPlaying ? "bg-accent text-white" : "bg-white/10 text-white hover:bg-white/20"
                     )}
                   >
-                    {loadingAudio ? (
-                      <Loader2 className="h-5 w-5 animate-spin mr-3" />
-                    ) : isPlaying ? (
+                    {isPlaying ? (
                       <Square className="h-5 w-5 mr-3 fill-current" />
                     ) : (
                       <Volume2 className="h-5 w-5 mr-3" />
                     )}
-                    {loadingAudio ? "Syncing..." : isPlaying ? "Stop Audio" : "Spoken Signal"}
+                    {isPlaying ? "Stop Signal" : "Spoken Signal"}
                   </Button>
                 </div>
                 
