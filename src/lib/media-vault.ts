@@ -1,25 +1,19 @@
+
 /**
- * @fileOverview Institutional Local Media Vault & Cloud Sync
+ * @fileOverview Institutional Local Media Vault & Backblaze B2 Sync
  * Manages the persistent storage of binary assets on the citizen's device 
- * while synchronizing with the Global Cloud Grid (Firebase Storage).
- * 
- * OPTIMIZED: Moves heavy base64 and upload tasks to background processing
- * to maintain professional interface fluidity.
- * REACTIVE: useResolvedMedia now listens to the global grid for instant updates.
+ * while synchronizing with the Global Backblaze B2 Grid.
  */
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { initializeFirebase } from '@/firebase';
+import { uploadToB2 } from '@/app/actions/b2-storage';
 
 const DB_NAME = "GIFGC_MEDIA_VAULT";
 const STORE_NAME = "assets";
 const DB_VERSION = 1;
 
-/**
- * Initializes the connection to the local media grid.
- */
 export async function initMediaVault(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
@@ -42,29 +36,24 @@ export async function initMediaVault(): Promise<IDBDatabase> {
 }
 
 /**
- * Converts a data URI to a Blob for global synchronization.
+ * Converts a Blob to a Base64 string for server action transmission.
  */
-function dataUriToBlob(dataUri: string): Blob {
-  const split = dataUri.split(',');
-  const byteString = atob(split[1]);
-  const mimeString = split[0].split(':')[1].split(';')[0];
-  const ab = new ArrayBuffer(byteString.length);
-  const ia = new Uint8Array(ab);
-  for (let i = 0; i < byteString.length; i++) {
-    ia[i] = byteString.charCodeAt(i);
-  }
-  return new Blob([ab], { type: mimeString });
+async function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
 }
 
 /**
- * Stores a binary payload locally and synchronizes with the Global Grid in the background.
- * @param id The unique signal coordinate for the asset.
- * @param data The binary data (Blob or Base64 string).
+ * Stores a binary payload locally and synchronizes with Backblaze B2 in the background.
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
   const db = await initMediaVault();
 
-  // 1. Archive in Local Vault (FAST - Primary objective for user responsiveness)
+  // 1. Archive in Local Vault (FAST)
   await new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readwrite");
     const store = tx.objectStore(STORE_NAME);
@@ -73,51 +62,46 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     tx.onerror = () => reject(tx.error);
   });
 
-  // 2. Global Cloud Sync (Background Dispatch to Firebase Storage)
+  // 2. Backblaze B2 Global Sync (Background Dispatch)
   setTimeout(async () => {
     try {
-      const { firestore, storage } = initializeFirebase();
-      const storageRef = ref(storage, `kingdom_hub_assets/${id}`);
+      const { firestore } = initializeFirebase();
       
-      let blob: Blob;
+      let base64: string;
+      let contentType: string;
+
       if (typeof data === 'string') {
-        if (data.startsWith('data:')) {
-          blob = dataUriToBlob(data);
-        } else {
-          console.warn(`[MEDIA_SYNC] Signal ${id} has invalid string format. Skipping sync.`);
-          return;
-        }
+        base64 = data;
+        contentType = data.split(';')[0].split(':')[1] || 'application/octet-stream';
       } else {
-        blob = data;
+        base64 = await blobToBase64(data);
+        contentType = data.type || 'application/octet-stream';
       }
       
-      // DISPATCH TO FIREBASE STORAGE
-      await uploadBytes(storageRef, blob);
-      const downloadUrl = await getDownloadURL(storageRef);
+      // DISPATCH TO BACKBLAZE B2 VIA SECURE GATEWAY
+      const result = await uploadToB2(id, base64, contentType);
       
-      const mediaRef = doc(firestore, "media_signals", id);
-      await setDoc(mediaRef, {
-        id,
-        url: downloadUrl,
-        type: blob.type || 'application/octet-stream',
-        createdAt: serverTimestamp()
-      });
-      console.log(`[MEDIA_SYNC] Signal ${id} active on Firebase Storage: ${downloadUrl}`);
+      if (result.success && result.url) {
+        const mediaRef = doc(firestore, "media_signals", id);
+        await setDoc(mediaRef, {
+          id,
+          url: result.url,
+          type: contentType,
+          createdAt: serverTimestamp(),
+          provider: "BACKBLAZE_B2"
+        });
+        console.log(`[B2_SYNC] Signal ${id} active on Backblaze Grid: ${result.url}`);
+      }
     } catch (e) {
-      console.warn(`[MEDIA_SYNC] Global broadcast for ${id} encountered interference.`, e);
+      console.warn(`[B2_SYNC] Global broadcast for ${id} encountered interference.`, e);
     }
   }, 0);
 
   return id;
 }
 
-/**
- * Retrieves a binary payload or CDN URL, pulling from the cloud if missing locally.
- * @param id The signal coordinate to scan.
- */
 export async function getMedia(id: string): Promise<Blob | string | null> {
   try {
-    // 1. Scan Local Vault
     const db = await initMediaVault();
     const localData = await new Promise<any>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
@@ -129,18 +113,14 @@ export async function getMedia(id: string): Promise<Blob | string | null> {
 
     if (localData) return localData;
 
-    // 2. Pull from Global Cloud Grid if not found locally
     const { firestore } = initializeFirebase();
     const mediaRef = doc(firestore, "media_signals", id);
     const snap = await getDoc(mediaRef);
 
     if (snap.exists()) {
-      const snapData = snap.data();
-      const cloudData = snapData.url; 
-      
+      const cloudData = snap.data().url; 
       if (!cloudData) return null;
 
-      // Cache locally for future mission cycles
       const tx = db.transaction(STORE_NAME, "readwrite");
       tx.objectStore(STORE_NAME).put(cloudData, id);
       return cloudData;
@@ -151,28 +131,14 @@ export async function getMedia(id: string): Promise<Blob | string | null> {
   return null;
 }
 
-/**
- * Generates a local URL or returns the CDN URL for a stored asset.
- */
 export async function getMediaUrl(id: string): Promise<string | null> {
   const data = await getMedia(id);
   if (!data) return null;
-  
-  if (typeof data === 'string' && (data.startsWith('http') || data.startsWith('data:'))) {
-    return data;
-  }
-  
-  if (data instanceof Blob) {
-    return URL.createObjectURL(data);
-  }
-  
+  if (typeof data === 'string' && (data.startsWith('http') || data.startsWith('data:'))) return data;
+  if (data instanceof Blob) return URL.createObjectURL(data);
   return data as string;
 }
 
-/**
- * React hook to resolve a media source (Signal ID or Direct URL).
- * Upgraded with onSnapshot to listen for background Firebase sync completion.
- */
 export function useResolvedMedia(src: string | undefined) {
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(undefined);
 
@@ -190,12 +156,10 @@ export function useResolvedMedia(src: string | undefined) {
     let isMounted = true;
     const { firestore } = initializeFirebase();
 
-    // 1. Check local vault first
     getMediaUrl(src).then(url => {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
-        // 2. Listen to global grid for signal activation (reactive sync)
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {
@@ -203,7 +167,6 @@ export function useResolvedMedia(src: string | undefined) {
             const cloudUrl = data.url;
             if (cloudUrl) {
               setResolvedUrl(cloudUrl);
-              // Archive locally for future cycles
               initMediaVault().then(db => {
                 const tx = db.transaction(STORE_NAME, "readwrite");
                 tx.objectStore(STORE_NAME).put(cloudUrl, src);
