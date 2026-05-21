@@ -32,6 +32,7 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     await s3.send(command);
     
     // Construct public signal coordinate
+    // Format: https://f000.backblazeb2.com/file/familyhubs/kingdom_hub_assets/id
     const publicUrl = `${process.env.B2_DOWNLOAD_URL}/kingdom_hub_assets/${id}`;
     
     return { success: true, url: publicUrl };
