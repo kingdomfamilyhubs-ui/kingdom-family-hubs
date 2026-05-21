@@ -34,7 +34,8 @@ import {
   Music,
   FileAudio,
   Wifi,
-  ChevronRight
+  ChevronRight,
+  X
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -100,7 +101,7 @@ export default function PodcastStudioAdmin() {
       await setDoc(doc(firestore, "podcasts", id), {
         ...seriesForm,
         id,
-        episodeCount: editingItem ? editingItem.episodeCount : 0,
+        episodeCount: editingItem ? (editingItem.episodeCount || 0) : 0,
         createdAt: editingItem ? editingItem.createdAt : serverTimestamp(),
         updatedAt: serverTimestamp()
       }, { merge: true });
@@ -110,6 +111,32 @@ export default function PodcastStudioAdmin() {
       setEditingItem(null);
       setSeriesForm({ title: "", description: "", author: "High Command", thumbnailUrl: "", category: "Prophetic" });
     } catch (e) { toast({ variant: "destructive", title: "Sync Failed" }); } finally { setLoading(false); }
+  };
+
+  const handleEditSeries = (series: any, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingItem(series);
+    setSeriesForm({
+      title: series.title,
+      description: series.description,
+      author: series.author,
+      thumbnailUrl: series.thumbnailUrl,
+      category: series.category || "Prophetic"
+    });
+    setIsEditing(true);
+  };
+
+  const handleDeleteSeries = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm("Confirm termination of this series and all associated signals?")) return;
+    
+    try {
+      await deleteDoc(doc(firestore, "podcasts", id));
+      if (selectedSeries?.id === id) setSelectedSeries(null);
+      toast({ title: "Series Terminated" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Termination Failed" });
+    }
   };
 
   const handleSaveEpisode = async (e: React.FormEvent) => {
@@ -194,7 +221,7 @@ export default function PodcastStudioAdmin() {
                  </Button>
                </DialogTrigger>
                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
-                 <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Series Coordinate</DialogTitle></DialogHeader>
+                 <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">{editingItem ? 'Update Series Coordinates' : 'New Series Coordinate'}</DialogTitle></DialogHeader>
                  <form onSubmit={handleSaveSeries} className="space-y-6 pt-6">
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Series Title</Label><Input required value={seriesForm.title} onChange={e => setSeriesForm({...seriesForm, title: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
                     <div className="grid grid-cols-2 gap-4">
@@ -234,11 +261,30 @@ export default function PodcastStudioAdmin() {
                 <Card 
                   key={series.id} 
                   className={cn(
-                    "rounded-[2rem] border-none shadow-md bg-white p-5 cursor-pointer transition-all hover:scale-[1.02]",
+                    "rounded-[2rem] border-none shadow-md bg-white p-5 cursor-pointer transition-all hover:scale-[1.02] relative group",
                     selectedSeries?.id === series.id ? "ring-2 ring-primary bg-primary/[0.02]" : ""
                   )}
                   onClick={() => setSelectedSeries(series)}
                 >
+                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 z-20">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-8 w-8 rounded-full bg-slate-100 hover:bg-primary hover:text-white"
+                      onClick={(e) => handleEditSeries(series, e)}
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-8 w-8 rounded-full bg-slate-100 hover:bg-red-500 hover:text-white"
+                      onClick={(e) => handleDeleteSeries(series.id, e)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+
                   <div className="flex items-center gap-4">
                      <div className="h-16 w-16 rounded-2xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200">
                         <img src={series.thumbnailUrl || `https://picsum.photos/seed/pod_${series.id}/200/200`} className="w-full h-full object-cover" alt="" />
