@@ -1,4 +1,3 @@
-
 'use client';
 
 /**
@@ -14,7 +13,6 @@ import { uploadToB2 } from '@/app/actions/b2-storage';
 
 /**
  * Session-based resolution cache to prevent redundant network hits.
- * Maps Signal IDs to resolved Cloud URLs.
  */
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();

@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -11,15 +10,17 @@ import b2 from '@/lib/backblaze-config';
 
 export async function uploadToB2(id: string, base64Data: string, contentType: string) {
   try {
-    const bucketId = process.env.B2_BUCKET_ID;
-    const bucketName = process.env.B2_BUCKET_NAME;
+    const bucketId = process.env.B2_BUCKET_ID || "66f6d7dd78fe41a197e00319";
+    const bucketName = process.env.B2_BUCKET_NAME || "familyhubs";
 
     if (!bucketId || !bucketName) {
       throw new Error("Institutional storage coordinates missing in environment.");
     }
 
     // 1. AUTHORIZE GRID ACCESS
+    // Following institutional code snippet for verified authorization.
     await b2.authorize();
+    console.log("Authorized");
     
     // 2. REQUEST UPLOAD COORDINATES
     const { data: { uploadUrl, authorizationToken } } = await b2.getUploadUrl({
@@ -42,7 +43,7 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
       contentType: contentType,
     });
     
-    // 5. CONSTRUCT HIGH-FIDELITY FRIENDLY URL
+    // 5. CONSTRUCT HIGH-FIDELITY FRIENDLY URL (S3 COMPATIBLE)
     // Format: https://f005.backblazeb2.com/file/familyhubs/key
     const publicUrl = `${process.env.B2_DOWNLOAD_URL}/file/${bucketName}/${key}`;
     
