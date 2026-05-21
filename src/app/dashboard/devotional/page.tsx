@@ -27,6 +27,7 @@ import { DAILY_DEVOTIONALS, type DevotionalSegment } from "@/lib/devotionals";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
+import { cn } from "@/lib/utils";
 
 export default function DailyDevotionalTerminal() {
   const router = useRouter();

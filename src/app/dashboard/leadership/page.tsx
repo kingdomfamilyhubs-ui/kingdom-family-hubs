@@ -121,7 +121,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
   
   const commentsQuery = useMemoFirebase(() => {
     if (!firestore || !articleId) return null;
-    return query(collection(firestore, "mentorship_articles", articleId, "comments"), orderBy("createdAt", "asc"));
+    return query(collection(firestore, "leadership_articles", articleId, "comments"), orderBy("createdAt", "asc"));
   }, [firestore, articleId]);
   
   const { data: comments } = useCollection(commentsQuery);
@@ -130,7 +130,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
     e.preventDefault();
     if (!newComment.trim() || !user || !articleId) return;
     try {
-      await addDoc(collection(firestore, "mentorship_articles", articleId, "comments"), {
+      await addDoc(collection(firestore, "leadership_articles", articleId, "comments"), {
         userId: user.uid,
         userName: user.displayName || "Leader",
         text: newComment,
@@ -670,60 +670,62 @@ export default function LeadershipHub() {
             <div className="space-y-4">
               {qaItems?.map((item) => (
                 <Card key={item.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100 p-6 space-y-4 group hover:shadow-md transition-all">
-                  <div className="flex justify-between items-start">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8"><AvatarFallback className="bg-slate-100 text-primary text-[8px] font-black">{item.userName?.[0] || '?'}</AvatarFallback></Avatar>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-black uppercase italic">{item.userName}</span>
-                        <span className="text-[7px] font-bold text-slate-400 uppercase">{formatMsgTime(item.createdAt)}</span>
-                      </div>
-                    </div>
-                    {item.answer && <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black px-2 py-0.5 rounded-full">ANSWERED</Badge>}
-                  </div>
-                  <p className="text-sm font-bold text-slate-900 leading-relaxed italic border-l-2 border-accent/20 pl-4">Q: {item.question}</p>
-                  
-                  {item.answer && (
-                    <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100 space-y-2 relative overflow-hidden">
-                      <div className="absolute top-0 right-0 p-4 opacity-5"><CheckCircle2 className="h-12 w-12 text-primary" /></div>
-                      <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px] tracking-widest">
-                        <CheckCircle2 className="h-3 w-3" /> Admin Response:
-                      </div>
-                      <p className="text-xs text-slate-600 italic leading-relaxed font-medium">"{item.answer}"</p>
-                    </div>
-                  )}
-
-                  {isAdmin && !item.answer && (
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button variant="ghost" className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg border border-accent/10">Provide Response</Button>
-                      </DialogTrigger>
-                      <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 shadow-2xl">
-                        <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Admin Response</DialogTitle></DialogHeader>
-                        <div className="space-y-6 mt-4">
-                          <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
-                          <div className="space-y-2">
-                            <Label className="text-[9px] font-black uppercase text-slate-500">Response</Label>
-                            <Textarea id="qa-ans" className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" placeholder="Type answer..." />
-                          </div>
-                          <Button className="w-full bg-white text-black font-black uppercase h-14 rounded-full shadow-xl" onClick={async () => {
-                            const input = document.getElementById('qa-ans') as HTMLTextAreaElement;
-                            const ans = input?.value;
-                            if (!ans) return;
-                            await updateDoc(doc(firestore, "leadership_qa", item.id), { answer: ans, status: "ANSWERED" });
-                            
-                            // Notify User
-                            sendNotification(firestore, item.userId, {
-                              title: "Admin Response Received",
-                              message: "Admin has responded to your inquiry in the Leadership Hub.",
-                              type: "SUCCESS"
-                            });
-
-                            toast({ title: "Response Posted" });
-                          }}>Submit to Portal</Button>
+                  <div className="p-6 space-y-4">
+                    <div className="flex justify-between items-start">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8"><AvatarFallback className="bg-slate-100 text-primary text-[8px] font-black">{item.userName?.[0] || '?'}</AvatarFallback></Avatar>
+                        <div className="flex flex-col">
+                          <span className="text-xs font-black uppercase italic">{item.userName}</span>
+                          <span className="text-[7px] font-bold text-slate-400 uppercase">{formatMsgTime(item.createdAt)}</span>
                         </div>
-                      </DialogContent>
-                    </Dialog>
-                  )}
+                      </div>
+                      {item.answer && <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black px-2 py-0.5 rounded-full">ANSWERED</Badge>}
+                    </div>
+                    <p className="text-sm font-bold text-slate-900 leading-relaxed italic border-l-2 border-accent/20 pl-4">Q: {item.question}</p>
+                    
+                    {item.answer && (
+                      <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100 space-y-2 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 opacity-5"><CheckCircle2 className="h-12 w-12 text-primary" /></div>
+                        <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px] tracking-widest">
+                          <CheckCircle2 className="h-3 w-3" /> Admin Response:
+                        </div>
+                        <p className="text-xs text-slate-600 italic leading-relaxed font-medium">"{item.answer}"</p>
+                      </div>
+                    )}
+
+                    {isAdmin && !item.answer && (
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button variant="ghost" className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg border border-accent/10">Provide Response</Button>
+                        </DialogTrigger>
+                        <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 shadow-2xl">
+                          <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Admin Response</DialogTitle></DialogHeader>
+                          <div className="space-y-6 mt-4">
+                            <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
+                            <div className="space-y-2">
+                              <Label className="text-[9px] font-black uppercase text-slate-500">Response</Label>
+                              <Textarea id="qa-ans" className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" placeholder="Type answer..." />
+                            </div>
+                            <Button className="w-full bg-white text-black font-black uppercase h-14 rounded-full shadow-xl" onClick={async () => {
+                              const input = document.getElementById('qa-ans') as HTMLTextAreaElement;
+                              const ans = input?.value;
+                              if (!ans) return;
+                              await updateDoc(doc(firestore, "leadership_qa", item.id), { answer: ans, status: "ANSWERED" });
+                              
+                              // Notify User
+                              sendNotification(firestore, item.userId, {
+                                title: "Admin Response Received",
+                                message: "Admin has responded to your inquiry in the Leadership Hub.",
+                                type: "SUCCESS"
+                              });
+
+                              toast({ title: "Response Posted" });
+                            }}>Submit to Portal</Button>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    )}
+                  </div>
                 </Card>
               ))}
             </div>
