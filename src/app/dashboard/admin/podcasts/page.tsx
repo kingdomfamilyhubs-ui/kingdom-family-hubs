@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -31,7 +32,8 @@ import {
   Network,
   Radio,
   Music,
-  FileAudio
+  FileAudio,
+  Wifi
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -113,7 +115,6 @@ export default function PodcastStudioAdmin() {
         updatedAt: serverTimestamp()
       });
 
-      // Update episode count on parent series
       await setDoc(doc(firestore, "podcasts", selectedSeries.id), {
         episodeCount: (currentEpisodes?.length || 0) + 1
       }, { merge: true });
@@ -164,7 +165,13 @@ export default function PodcastStudioAdmin() {
             <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Institutional Broadcast Oversight</p>
           </div>
           
-          <div className="flex gap-3">
+          <div className="flex gap-3 flex-wrap">
+             <Button 
+               onClick={() => router.push('/dashboard/admin/live?network=PODCAST')} 
+               className="h-11 px-6 rounded-xl bg-red-600 text-white font-black uppercase text-[10px] shadow-2xl animate-pulse"
+             >
+               <Wifi className="h-4 w-4 mr-2" /> Go Live
+             </Button>
              <Button onClick={() => router.push('/dashboard/admin/podcasts/record')} className="h-11 px-6 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
                <Zap className="h-4 w-4 mr-2 text-primary" /> Recording Room
              </Button>
@@ -208,7 +215,6 @@ export default function PodcastStudioAdmin() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-1">
-        {/* SERIES ROSTER */}
         <div className="lg:col-span-4 space-y-6">
            <h3 className="text-xl font-black uppercase italic px-2 flex items-center gap-3"><Library className="h-5 w-5 text-primary" /> Series Roster</h3>
            <div className="space-y-4">
@@ -237,7 +243,6 @@ export default function PodcastStudioAdmin() {
            </div>
         </div>
 
-        {/* EPISODE MANAGER */}
         <div className="lg:col-span-8 space-y-8">
           {selectedSeries ? (
             <div className="space-y-10 animate-fade-in">

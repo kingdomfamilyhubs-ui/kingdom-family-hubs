@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -24,7 +25,8 @@ import {
   Clock,
   Infinity,
   GraduationCap,
-  Swords
+  Swords,
+  Headphones
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -56,7 +58,7 @@ export default function LiveBroadcastAdmin() {
     status: "SCHEDULED" as "SCHEDULED" | "LIVE",
     scheduledAt: "",
     hostName: "Leadership HQ",
-    targetNetwork: "GLOBAL" as "GLOBAL" | "KIDS" | "ROYAL_TV" | "TRAINING"
+    targetNetwork: "GLOBAL" as "GLOBAL" | "KIDS" | "ROYAL_TV" | "TRAINING" | "PODCAST"
   });
 
   const sessionsQuery = useMemoFirebase(() => 
@@ -92,13 +94,12 @@ export default function LiveBroadcastAdmin() {
         updatedAt: serverTimestamp()
       });
 
-      // Notify all citizens if starting LIVE immediately
       if (form.status === "LIVE") {
         const profilesSnap = await getDocs(collection(firestore, "profiles"));
         profilesSnap.forEach(profileDoc => {
           sendNotification(firestore, profileDoc.id, {
-            title: "Live Signal Detected",
-            message: `A new broadcast has started: ${form.title}. Synchronize now in the Live terminal.`,
+            title: form.targetNetwork === 'PODCAST' ? "Live Podcast Detected" : "Live Signal Detected",
+            message: `A new broadcast has started: ${form.title}. Synchronize now.`,
             type: "ANNOUNCEMENT"
           });
         });
@@ -137,13 +138,12 @@ export default function LiveBroadcastAdmin() {
         updatedAt: serverTimestamp() 
       });
 
-      // Notify everyone when a scheduled session goes LIVE
       if (newStatus === "LIVE") {
         const sessionToNotify = sessions?.find(s => s.id === id);
         const profilesSnap = await getDocs(collection(firestore, "profiles"));
         profilesSnap.forEach(profileDoc => {
           sendNotification(firestore, profileDoc.id, {
-            title: "Live Broadcast Started",
+            title: sessionToNotify?.targetNetwork === 'PODCAST' ? "Live Podcast Started" : "Live Broadcast Started",
             message: `Strategic Signal Active: ${sessionToNotify?.title || 'Continuous Global Feed'}. Join the grid now.`,
             type: "ANNOUNCEMENT"
           });
@@ -193,6 +193,7 @@ export default function LiveBroadcastAdmin() {
                         <SelectItem value="KIDS" className="text-[10px] font-black uppercase">KIDS TV</SelectItem>
                         <SelectItem value="ROYAL_TV" className="text-[10px] font-black uppercase">ROYAL LIFE TV</SelectItem>
                         <SelectItem value="TRAINING" className="text-[10px] font-black uppercase">WARFARE TRAINING</SelectItem>
+                        <SelectItem value="PODCAST" className="text-[10px] font-black uppercase">LIVE PODCAST</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -290,9 +291,10 @@ export default function LiveBroadcastAdmin() {
                         s.targetNetwork === 'KIDS' ? 'text-primary border-primary/20 bg-primary/5' : 
                         s.targetNetwork === 'ROYAL_TV' ? 'text-blue-500 border-blue-500/20 bg-blue-500/5' :
                         s.targetNetwork === 'TRAINING' ? 'text-red-500 border-red-500/20 bg-red-500/5' :
+                        s.targetNetwork === 'PODCAST' ? 'text-amber-500 border-amber-500/20 bg-amber-500/5' :
                         'text-slate-400'
                       )}>
-                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : s.targetNetwork === 'ROYAL_TV' ? 'ROYAL LIFE TV' : s.targetNetwork === 'TRAINING' ? 'WARFARE' : 'GLOBAL HUB'}
+                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : s.targetNetwork === 'ROYAL_TV' ? 'ROYAL LIFE TV' : s.targetNetwork === 'TRAINING' ? 'WARFARE' : s.targetNetwork === 'PODCAST' ? 'LIVE PODCAST' : 'GLOBAL HUB'}
                       </Badge>
                       {s.isPerpetual && (
                         <Badge className="bg-amber-500/10 text-amber-500 border-none text-[7px] font-black uppercase flex items-center gap-1">

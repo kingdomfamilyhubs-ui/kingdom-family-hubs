@@ -22,17 +22,65 @@ import {
   Flame,
   ShieldCheck,
   BookOpen,
-  Target
+  Target,
+  Wifi,
+  ArrowRight
 } from "lucide-react";
-import { useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, query, orderBy } from "firebase/firestore";
-import { useMemoFirebase } from "@/firebase/provider";
+import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy, where, limit } from "firebase/firestore";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-/**
- * Institutional Podcast Library
- * A high-fidelity portal for prophetic audio intelligence.
- */
+function LivePodcastAlerter() {
+  const firestore = useFirestore();
+  const router = useRouter();
+  
+  const liveSessionsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "liveSessions"), where("targetNetwork", "==", "PODCAST"), where("status", "==", "LIVE"), limit(1)),
+    [firestore]
+  );
+  const { data: liveSessions } = useCollection(liveSessionsQuery);
+
+  if (!liveSessions || liveSessions.length === 0) return null;
+
+  const session = liveSessions[0];
+
+  return (
+    <motion.div 
+      initial={{ scale: 0.95, opacity: 0, y: -20 }}
+      animate={{ scale: 1, opacity: 1, y: 0 }}
+      className="w-full mb-12"
+    >
+      <Card className="bg-amber-600/5 border-2 border-amber-600/20 rounded-[2.5rem] overflow-hidden backdrop-blur-xl relative group transition-all hover:border-amber-600/40 shadow-xl">
+        <div className="absolute inset-0 bg-gradient-to-r from-amber-600/10 via-transparent to-transparent pointer-events-none" />
+        <CardContent className="p-6 md:p-8 flex flex-col sm:flex-row items-center justify-between gap-8 relative z-10">
+          <div className="flex items-center gap-6 w-full sm:w-auto">
+            <div className="relative shrink-0">
+              <div className="h-16 w-16 rounded-[1.8rem] bg-amber-600 flex items-center justify-center shadow-lg animate-pulse">
+                <Wifi className="h-8 w-8 text-white" />
+              </div>
+              <div className="absolute -top-1 -right-1 h-5 w-5 bg-white rounded-full flex items-center justify-center border-2 border-amber-600">
+                <div className="h-2 w-2 bg-amber-600 rounded-full animate-ping" />
+              </div>
+            </div>
+            <div className="space-y-1.5 min-w-0 flex-1">
+              <span className="text-[10px] font-black uppercase text-amber-600 tracking-[0.4em]">Live Broadcast</span>
+              <h4 className="text-xl md:text-2xl font-black uppercase italic text-slate-900 leading-none truncate w-full">{session.title}</h4>
+              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Authorized Acoustic Impartation in Progress</p>
+            </div>
+          </div>
+          <Button 
+            onClick={() => router.push('/dashboard/live')}
+            className="w-full sm:w-auto h-16 px-10 bg-[#0b0e14] text-white hover:bg-black rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 group/btn"
+          >
+            Join Station <ArrowRight className="ml-2 h-4 w-4 text-primary transition-transform group-hover/btn:translate-x-1" />
+          </Button>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
+
 export default function PodcastLibrary() {
   const router = useRouter();
   const firestore = useFirestore();
@@ -82,6 +130,10 @@ export default function PodcastLibrary() {
           />
         </div>
       </header>
+
+      <div className="px-1">
+        <LivePodcastAlerter />
+      </div>
 
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
