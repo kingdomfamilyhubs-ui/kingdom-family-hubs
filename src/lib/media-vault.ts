@@ -21,8 +21,8 @@ const RESOLUTION_CACHE = new Map<string, Promise<string | null>>();
 
 export async function initMediaVault(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    if (typeof indexedDB === 'undefined') {
-      reject(new Error("IndexedDB not supported on this terminal."));
+    if (typeof indexedDB === 'undefined' || typeof window === 'undefined') {
+      reject(new Error("Environment not supported."));
       return;
     }
 
@@ -56,62 +56,65 @@ async function blobToBase64(blob: Blob): Promise<string> {
  * Stores a binary payload locally and synchronizes with Backblaze B2 in the background.
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
-  const db = await initMediaVault();
+  try {
+    const db = await initMediaVault();
 
-  // 1. Archive in Local Vault (INSTANT ACCESS)
-  await new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    const store = tx.objectStore(STORE_NAME);
-    store.put(data, id);
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error);
-  });
+    // 1. Archive in Local Vault (INSTANT ACCESS)
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const store = tx.objectStore(STORE_NAME);
+      store.put(data, id);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
 
-  // Update local memory cache immediately with a resolved value
-  const localUrl = typeof data === 'string' ? data : URL.createObjectURL(data);
-  RESOLUTION_CACHE.set(id, Promise.resolve(localUrl));
+    // Update local memory cache immediately
+    const localUrl = typeof data === 'string' ? data : URL.createObjectURL(data);
+    RESOLUTION_CACHE.set(id, Promise.resolve(localUrl));
 
-  // 2. Backblaze B2 Global Sync (Silent Background Dispatch)
-  (async () => {
-    try {
-      const { firestore } = initializeFirebase();
-      
-      let base64: string;
-      let contentType: string;
+    // 2. Backblaze B2 Global Sync (Silent Background Dispatch)
+    (async () => {
+      try {
+        const { firestore } = initializeFirebase();
+        
+        let base64: string;
+        let contentType: string;
 
-      if (typeof data === 'string') {
-        base64 = data;
-        contentType = data.split(';')[0]?.split(':')[1] || 'application/octet-stream';
-      } else {
-        base64 = await blobToBase64(data);
-        contentType = data.type || 'application/octet-stream';
+        if (typeof data === 'string') {
+          base64 = data;
+          contentType = data.split(';')[0]?.split(':')[1] || 'application/octet-stream';
+        } else {
+          base64 = await blobToBase64(data);
+          contentType = data.type || 'application/octet-stream';
+        }
+        
+        const result = await uploadToB2(id, base64, contentType);
+        
+        if (result.success && result.url) {
+          const mediaRef = doc(firestore, "media_signals", id);
+          await setDoc(mediaRef, {
+            id,
+            url: result.url,
+            type: contentType,
+            createdAt: serverTimestamp(),
+            provider: "BACKBLAZE_B2"
+          });
+          // Update cache with the permanent cloud URL
+          RESOLUTION_CACHE.set(id, Promise.resolve(result.url));
+        }
+      } catch (e) {
+        console.warn(`[CLOUD_SYNC] Global broadcast for ${id} encountered interference.`, e);
       }
-      
-      const result = await uploadToB2(id, base64, contentType);
-      
-      if (result.success && result.url) {
-        const mediaRef = doc(firestore, "media_signals", id);
-        await setDoc(mediaRef, {
-          id,
-          url: result.url,
-          type: contentType,
-          createdAt: serverTimestamp(),
-          provider: "BACKBLAZE_B2"
-        });
-        // Update cache with the permanent cloud URL once sync is complete
-        RESOLUTION_CACHE.set(id, Promise.resolve(result.url));
-      }
-    } catch (e) {
-      console.warn(`[CLOUD_SYNC] Global broadcast for ${id} encountered interference.`, e);
-    }
-  })();
+    })();
+  } catch (e) {
+    console.warn("[VAULT] Local storage failed, relying on cloud-only signal.", e);
+  }
 
   return id;
 }
 
 /**
  * Retrieves a media asset URL from the fastest available coordinate.
- * Priority: 1. Local Cache -> 2. IndexedDB -> 3. Cloud Registry
  */
 export async function getMediaUrl(id: string): Promise<string | null> {
   if (!id) return null;
@@ -153,7 +156,7 @@ export async function getMediaUrl(id: string): Promise<string | null> {
         }
       }
     } catch (e) {
-      console.error("[VAULT_ERROR]", e);
+      // Fail silently, likely not in registry yet
     }
     return null;
   })();
@@ -164,7 +167,6 @@ export async function getMediaUrl(id: string): Promise<string | null> {
 
 /**
  * React hook for high-fidelity media resolution.
- * Automatically handles signal IDs, direct URLs, and base64 strings.
  */
 export function useResolvedMedia(src: string | undefined) {
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(undefined);
@@ -187,7 +189,7 @@ export function useResolvedMedia(src: string | undefined) {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
-        // Reactive signal listener if not in local vault
+        // Reactive signal listener for background sync completion
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {
@@ -196,10 +198,6 @@ export function useResolvedMedia(src: string | undefined) {
             if (cloudUrl) {
               setResolvedUrl(cloudUrl);
               RESOLUTION_CACHE.set(src, Promise.resolve(cloudUrl));
-              initMediaVault().then(db => {
-                const tx = db.transaction(STORE_NAME, "readwrite");
-                tx.objectStore(STORE_NAME).put(cloudUrl, src);
-              });
             }
           }
         });

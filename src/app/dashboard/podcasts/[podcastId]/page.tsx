@@ -20,7 +20,8 @@ import {
   ShieldCheck,
   Headphones,
   FileText,
-  X
+  X,
+  Activity
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,9 +35,114 @@ import { useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 
 /**
+ * Tactical Acoustic Visualizer
+ * Reacts to the frequency data of the playing audio.
+ */
+function DynamicAcousticWaveform({ audioRef, isPlaying }: { audioRef: React.RefObject<HTMLAudioElement | null>, isPlaying: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animationRef = useRef<number | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
+
+  useEffect(() => {
+    if (!audioRef.current || !isPlaying) {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      return;
+    }
+
+    // Initialize Audio Pipeline
+    if (!audioContextRef.current) {
+      try {
+        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        audioContextRef.current = new AudioContextClass();
+        analyserRef.current = audioContextRef.current.createAnalyser();
+        sourceRef.current = audioContextRef.current.createMediaElementSource(audioRef.current);
+        sourceRef.current.connect(analyserRef.current);
+        analyserRef.current.connect(audioContextRef.current.destination);
+      } catch (e) {
+        console.warn("[ACOUSTIC_VIZ] Pipeline initialization restricted.");
+        return;
+      }
+    }
+
+    if (audioContextRef.current.state === 'suspended') {
+      audioContextRef.current.resume();
+    }
+
+    const analyser = analyserRef.current!;
+    analyser.fftSize = 64; 
+    const bufferLength = analyser.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+
+    const draw = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const width = canvas.width;
+      const height = canvas.height;
+
+      animationRef.current = requestAnimationFrame(draw);
+      analyser.getByteFrequencyData(dataArray);
+
+      ctx.clearRect(0, 0, width, height);
+
+      const barWidth = (width / bufferLength) * 2.5;
+      let x = 0;
+
+      for (let i = 0; i < bufferLength; i++) {
+        const barHeight = (dataArray[i] / 255) * height * 0.8;
+
+        // Center aligned bars for the "balanced" look
+        const y = (height - barHeight) / 2;
+
+        // Apply institutional green gradient
+        const gradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
+        gradient.addColorStop(0, '#4ade80'); // emerald-400
+        gradient.addColorStop(0.5, '#22c55e'); // emerald-500
+        gradient.addColorStop(1, '#4ade80');
+
+        ctx.fillStyle = gradient;
+        
+        // Rounded bars logic
+        const radius = barWidth / 2;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x, y, barWidth - 3, Math.max(4, barHeight), radius);
+        } else {
+          ctx.rect(x, y, barWidth - 3, Math.max(4, barHeight));
+        }
+        ctx.fill();
+
+        x += barWidth + 2;
+      }
+    };
+
+    draw();
+
+    return () => {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+    };
+  }, [isPlaying, audioRef]);
+
+  return (
+    <div className="w-full flex items-center justify-center py-4">
+      <canvas 
+        ref={canvasRef} 
+        width={400} 
+        height={120} 
+        className="max-w-full h-24 md:h-32 opacity-90 drop-shadow-[0_0_15px_rgba(34,197,94,0.3)]"
+      />
+    </div>
+  );
+}
+
+/**
  * Institutional Podcast Player Terminal
  * High-fidelity playback for spiritual briefings.
- * Hardened source-loading logic for consistent mobile playback.
+ * Integrated with reactive frequency visualization.
  */
 export default function PodcastTerminal() {
   const { podcastId } = useParams();
@@ -61,7 +167,6 @@ export default function PodcastTerminal() {
 
   const resolvedAudioUrl = useResolvedMedia(currentEpisode?.audioUrl);
 
-  // Force-Reload Effect: Ensures audio element syncs with new resolved sources
   useEffect(() => {
     if (audioRef.current && resolvedAudioUrl) {
       const audio = audioRef.current;
@@ -105,7 +210,7 @@ export default function PodcastTerminal() {
       return;
     }
     setCurrentEpisode(ep);
-    setIsPlaying(true); // Attempt to play immediately once URL resolves
+    setIsPlaying(true);
   };
 
   const formatTime = (s: number) => {
@@ -153,6 +258,18 @@ export default function PodcastTerminal() {
              <Badge variant="ghost" className="text-[9px] font-black uppercase text-slate-400">{episodes?.length || 0} Episodes</Badge>
           </div>
 
+          {currentEpisode && isPlaying && (
+            <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] p-10 shadow-2xl animate-in fade-in zoom-in-95 duration-500">
+               <div className="text-center space-y-4 mb-6">
+                 <div className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[8px]">
+                   <Activity className="h-3 w-3 animate-pulse" /> Signal Visualizer Active
+                 </div>
+                 <h4 className="text-white text-xl font-black uppercase italic leading-none">{currentEpisode.title}</h4>
+               </div>
+               <DynamicAcousticWaveform audioRef={audioRef} isPlaying={isPlaying} />
+            </Card>
+          )}
+
           <ScrollArea className="h-[600px] pr-4">
             <div className="space-y-4">
               {episodesLoading ? (
@@ -199,7 +316,7 @@ export default function PodcastTerminal() {
       {currentEpisode && (
         <div className="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 w-full max-w-4xl px-4 z-[100] animate-in slide-in-from-bottom-10 duration-700">
           <Card className="rounded-[2.5rem] bg-[#0b0e14] text-white p-4 md:p-6 shadow-2xl border-t-2 border-white/10 backdrop-blur-3xl bg-opacity-95">
-             <audio key={resolvedAudioUrl} ref={audioRef} src={resolvedAudioUrl} />
+             <audio key={resolvedAudioUrl || 'none'} ref={audioRef} src={resolvedAudioUrl || ''} />
              <div className="flex flex-col md:flex-row items-center gap-6">
                 <div className="flex items-center gap-5 min-w-0 w-full md:w-1/3">
                    <div className="h-16 w-16 rounded-2xl overflow-hidden shrink-0 border border-white/10 shadow-2xl">
