@@ -2,8 +2,8 @@
 
 /**
  * @fileOverview Institutional Cloud-Direct Media Vault
- * Re-engineered to bypass local storage and utilize Backblaze B2 as the primary grid repository.
- * Optimized for high-fidelity cloud signal resolution and reactive background synchronization.
+ * Re-engineered for zero local dependence. Every signal is archived 
+ * in the connected Backblaze B2 Grid.
  */
 
 import { useState, useEffect } from 'react';
@@ -12,14 +12,11 @@ import { initializeFirebase } from '@/firebase';
 import { uploadToB2 } from '@/app/actions/b2-storage';
 
 /**
- * Session-based resolution cache to prevent redundant network hits.
+ * Volatile Session Cache (Memory only)
  */
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
-/**
- * Converts a Blob to a Base64 string for secure Server Action transmission.
- */
 async function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -31,7 +28,6 @@ async function blobToBase64(blob: Blob): Promise<string> {
 
 /**
  * Dispatches a binary payload directly to the Backblaze B2 cloud grid.
- * Synchronizes the resulting coordinate with the global Firestore registry.
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
   console.log(`[VAULT] Initiating cloud dispatch for signal: ${id}`);
@@ -49,7 +45,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       contentType = data.type || 'application/octet-stream';
     }
     
-    // 1. DISPATCH TO BACKBLAZE B2 (Server-Side Gateway)
+    // 1. DISPATCH TO BACKBLAZE B2 (Server Action Gateway)
     const result = await uploadToB2(id, base64, contentType);
     
     if (result.success && result.url) {
@@ -63,7 +59,6 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
         provider: "BACKBLAZE_B2"
       });
 
-      // 3. Update Session Cache
       RESOLUTION_CACHE.set(id, result.url);
       return result.url;
     } else {
@@ -112,7 +107,6 @@ export async function getMediaUrl(id: string): Promise<string | null> {
 
 /**
  * React hook for high-fidelity cloud signal resolution.
- * Reactively listens for background synchronization completion.
  */
 export function useResolvedMedia(src: string | undefined) {
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(undefined);
@@ -136,12 +130,11 @@ export function useResolvedMedia(src: string | undefined) {
     let isMounted = true;
     const { firestore } = initializeFirebase();
 
-    // 1. Initial Attempt
     getMediaUrl(src).then(url => {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
-        // 2. LATE SIGNAL DETECTION: Listen for the coordinate in the cloud registry
+        // LATE SIGNAL DETECTION
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {
@@ -151,8 +144,6 @@ export function useResolvedMedia(src: string | undefined) {
               RESOLUTION_CACHE.set(src, cloudUrl);
             }
           }
-        }, (err) => {
-          console.error(`[VAULT_WATCHER] Error monitoring ${src}:`, err);
         });
         return () => unsubscribe();
       }
