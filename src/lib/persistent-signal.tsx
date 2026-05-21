@@ -1,9 +1,10 @@
+
 'use client';
 
 /**
- * @fileOverview Persistent Signal Context
- * Manages the global state of active broadcasts and audio briefings to ensure 
- * uninterrupted spiritual intelligence transmission during grid navigation.
+ * @fileOverview Sovereign Persistent Signal Context
+ * Manages global acoustic dispatches and real-time frequency analysis.
+ * Ensures an unbroken spiritual signal during grid-wide navigation.
  */
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef } from 'react';
@@ -43,10 +44,12 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
 
-  // Initialize Audio Context and Analyser (Single Instance Protocol)
+  /**
+   * Initializes the Global Acoustic Pipeline.
+   * Only triggers on citizen interaction to satisfy browser security protocols.
+   */
   const initAudioNodes = () => {
-    if (typeof window === 'undefined' || !audioRef.current) return;
-    if (audioContextRef.current) return;
+    if (typeof window === 'undefined' || !audioRef.current || audioContextRef.current) return;
 
     try {
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
@@ -62,7 +65,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       analyserRef.current = analyser;
       sourceRef.current = source;
     } catch (e) {
-      console.warn("[AUDIO_GRID] Failed to initialize acoustic nodes:", e);
+      console.warn("[AUDIO_PIPELINE] Acoustic node initialization failed:", e);
     }
   };
 
@@ -73,13 +76,13 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       audioContextRef.current.resume();
     }
 
-    // Toggle logic for the same track
+    // Toggle logic for active signal
     if (activeSignal?.id === signal.id) {
       setIsPlaying(!isPlaying);
       return;
     }
 
-    // Load new signal
+    // Ignite new signal
     setActiveSignal(signal);
     setIsPlaying(true);
     
@@ -87,7 +90,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       audioRef.current.src = signal.url;
       audioRef.current.load();
       audioRef.current.play().catch(e => {
-        console.warn("[AUDIO] Playback blocked by terminal:", e);
+        console.warn("[AUDIO_GRID] Playback blocked by terminal:", e);
         setIsPlaying(false);
       });
     }
@@ -103,10 +106,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       }
     };
 
-    const onLoadedMetadata = () => {
-      setDuration(audio.duration);
-    };
-
+    const onLoadedMetadata = () => setDuration(audio.duration);
     const onEnded = () => {
       setIsPlaying(false);
       setProgress(0);
@@ -123,7 +123,6 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
     };
   }, []);
 
-  // Primary playback listener
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || activeSignal?.type !== 'AUDIO') return;

@@ -15,7 +15,7 @@ const s3 = new S3Client({
     accessKeyId: process.env.B2_KEY_ID!,
     secretAccessKey: process.env.B2_APPLICATION_KEY!,
   },
-  region: process.env.B2_REGION || "us-west-004",
+  region: process.env.B2_REGION || "us-east-005",
 });
 
 export async function uploadToB2(id: string, base64Data: string, contentType: string) {

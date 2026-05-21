@@ -225,7 +225,7 @@ function PostMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VIDEO'
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    toast({ title: "Intelligence Captured", description: "Signal archived to local device." });
+    toast({ title: "Intelligence Captured", description: "Media archived to local device." });
   };
 
   if (!url) return <div className="aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -284,7 +284,7 @@ export default function CommunityFeed() {
   );
   const { data: posts, isLoading: postsLoading } = useCollection(postsQuery);
 
-  const isUserAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
+  const isUserAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "") || checkIsAdmin(user?.email);
 
   const handleMediaAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -314,7 +314,7 @@ export default function CommunityFeed() {
       const postData = {
         userId: user.uid,
         author: profile?.fullName || user?.displayName || "Member",
-        role: (profile?.roleId === "High Command" || profile?.roleId === "Admin") ? "Admin" : (profile?.roleId || "Member"),
+        role: isUserAdmin ? "Admin" : (profile?.roleId || "Member"),
         avatar: profile?.photoURL || user?.photoURL || "",
         title: newPostTitle,
         content: newPostContent,
@@ -521,6 +521,7 @@ export default function CommunityFeed() {
           const isDeclaration = post.type === "DECLARATION";
           const isLiked = user && (post.likes || []).includes(user.uid);
           const catInfo = CATEGORIES.find(c => c.id === (post.category || "GLOBAL"));
+          const isVerifiedAccount = !!post.isVerified || checkIsAdmin(post.userId); // Check if the author is an admin/verified
           
           return (
             <Card key={post.id} className={cn(
@@ -545,7 +546,7 @@ export default function CommunityFeed() {
                         <span className="font-black text-base uppercase italic text-white tracking-tighter leading-none break-words">
                           {post.author}
                         </span>
-                        {post.isVerified && (
+                        {isVerifiedAccount && (
                           <div className="h-4 w-4 bg-blue-500 rounded-full flex items-center justify-center shrink-0 shadow-sm">
                             <CheckCircle2 className="h-2.5 w-2.5 text-white" />
                           </div>
