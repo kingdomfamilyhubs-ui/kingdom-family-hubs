@@ -3,8 +3,8 @@
 
 /**
  * @fileOverview Institutional Backblaze B2 Storage Gateway
- * Handles the secure dispatch of binary signals to the cloud grid.
- * Optimized with S3-style public coordinates for maximum compatibility.
+ * Optimized for secure, server-side dispatch of binary signals to the cloud grid.
+ * Configured for the familyhubs bucket at the us-east-005 coordinate.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
@@ -23,6 +23,8 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     const base64Content = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
     const buffer = Buffer.from(base64Content, 'base64');
     const bucket = process.env.B2_BUCKET_NAME || 'familyhubs';
+    
+    // Mission Path: Organization of institutional assets
     const key = `kingdom_hub_assets/${id}`;
     
     const command = new PutObjectCommand({
@@ -38,9 +40,11 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     // Format: https://bucket.s3-endpoint/key
     const publicUrl = `https://${bucket}.${process.env.B2_ENDPOINT}/${key}`;
     
+    console.log(`[B2_GATEWAY] Signal archived at: ${publicUrl}`);
+    
     return { success: true, url: publicUrl };
   } catch (error: any) {
-    console.error("[B2_UPLOAD_ERROR] Signal interference detected:", error);
+    console.error("[B2_GATEWAY_ERROR] Transmission interference:", error);
     return { success: false, error: error.message };
   }
 }
