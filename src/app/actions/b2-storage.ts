@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -13,6 +14,8 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     const bucketId = "66f6d7dd78fe41a197e00319";
     const bucketName = "familyhubs";
 
+    console.log(`[B2_GATEWAY] Initiating authorization handshake for signal: ${id}`);
+
     // 1. AUTHORIZE GRID ACCESS (Native SDK)
     await b2.authorize();
     console.log("Authorized");
@@ -26,6 +29,7 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     const uploadAuthToken = uploadUrlResponse.data.authorizationToken;
 
     // 3. PREPARE BINARY SIGNAL
+    // Strip Data URI prefix if present
     const base64Content = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
     const fileData = Buffer.from(base64Content, 'base64');
     
@@ -39,7 +43,6 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     });
 
     console.log(`[B2_DISPATCH_COMPLETE] Signal established for: ${id}`);
-    console.log(response.data);
     
     // 5. CONSTRUCT S3-COMPATIBLE PUBLIC COORDINATE
     // Format required for high-velocity global grid resolution
@@ -48,6 +51,10 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     return { success: true, url: publicUrl };
   } catch (error: any) {
     console.error("[B2_NATIVE_ERROR] Transmission interference:", error);
-    return { success: false, error: error.message || "Failed to establish cloud coordinate." };
+    // Explicitly returning the error to the client terminal for transparency
+    return { 
+      success: false, 
+      error: error.response?.data?.message || error.message || "Failed to establish cloud coordinate." 
+    };
   }
 }

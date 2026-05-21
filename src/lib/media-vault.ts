@@ -1,3 +1,4 @@
+
 'use client';
 
 /**
@@ -47,7 +48,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     const result = await uploadToB2(id, base64, contentType);
     
     if (result.success && result.url) {
-      // 2. REGISTER IN GLOBAL RESOLUTION REGISTRY
+      // 2. REGISTER IN GLOBAL RESOLUTION REGISTRY (Reactive UI Support)
       const mediaRef = doc(firestore, "media_signals", id);
       await setDoc(mediaRef, {
         id,
@@ -57,7 +58,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
         provider: "BACKBLAZE_B2"
       });
 
-      // 3. MASTER FILES LOG (Requested institutional audit trail)
+      // 3. MASTER FILES LOG (Institutional Audit Trail)
       await addDoc(collection(firestore, "files"), {
         name: id,
         url: result.url,
@@ -139,7 +140,7 @@ export function useResolvedMedia(src: string | undefined) {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
-        // LATE SIGNAL DETECTION
+        // LATE SIGNAL DETECTION: Monitors registry for background upload completion
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {
