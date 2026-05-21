@@ -2,8 +2,8 @@
 'use server';
 
 /**
- * @fileOverview Institutional Backblaze B2 Native Gateway
- * Architecture: App -> Next.js Server Action (Function) -> B2
+ * @fileOverview Institutional Backblaze B2 Native Gateway (Cloud Function Proxy)
+ * Architecture: Firebase App -> Next.js Server Action (Function) -> Backblaze B2
  */
 
 import b2 from '@/lib/backblaze-config';
@@ -16,7 +16,7 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
 
     console.log(`[B2_GATEWAY] Initiating authorization handshake for signal: ${id}`);
 
-    // 1. AUTHORIZE GRID ACCESS
+    // 1. AUTHORIZE GRID ACCESS (Native SDK)
     await b2.authorize();
     console.log("Authorized");
     
@@ -32,7 +32,7 @@ export async function uploadToB2(id: string, base64Data: string, contentType: st
     const base64Content = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
     const fileData = Buffer.from(base64Content, 'base64');
     
-    // 4. DISPATCH PAYLOAD
+    // 4. DISPATCH PAYLOAD TO B2
     await b2.uploadFile({
       uploadUrl,
       uploadAuthToken,

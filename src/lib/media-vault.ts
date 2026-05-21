@@ -3,8 +3,8 @@
 
 /**
  * @fileOverview Institutional Cloud-Direct Media Vault
- * Re-engineered for zero local dependence. Every signal is archived 
- * in the Backblaze B2 Grid via the Server Action Gateway.
+ * Re-engineered for the App -> Function -> B2 Architecture.
+ * Every signal is archived in the cloud and registered in the master 'files' repository.
  */
 
 import { useState, useEffect } from 'react';
@@ -25,8 +25,8 @@ async function blobToBase64(blob: Blob): Promise<string> {
 }
 
 /**
- * Dispatches a binary payload directly to the Backblaze B2 cloud grid.
- * Synchronizes coordinates with both 'media_signals' and 'files' master registry.
+ * Dispatches a binary payload directly to the cloud grid via the Server Action gateway.
+ * Double-registers coordinates in 'media_signals' and 'files' master registry.
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
   console.log(`[VAULT] Initiating cloud dispatch for signal: ${id}`);
@@ -46,11 +46,11 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       if ('name' in data) originalName = (data as File).name;
     }
     
-    // 1. DISPATCH TO BACKBLAZE B2 (Server Action Gateway)
+    // 1. APP -> SERVER GATEWAY (Next.js Server Action / Function Proxy)
     const result = await uploadToB2(id, base64, contentType);
     
     if (result.success && result.url) {
-      // 2. REGISTER IN GLOBAL RESOLUTION REGISTRY
+      // 2. REGISTER IN INTERNAL RESOLUTION REGISTRY (For reactive UI)
       const mediaRef = doc(firestore, "media_signals", id);
       await setDoc(mediaRef, {
         id,
@@ -60,7 +60,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
         provider: "BACKBLAZE_B2"
       });
 
-      // 3. MASTER FILES LOG (As requested per snippet)
+      // 3. MASTER FILES LOG (Institutional Audit Trail)
       await addDoc(collection(firestore, "files"), {
         name: originalName,
         url: result.url,
@@ -70,7 +70,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       RESOLUTION_CACHE.set(id, result.url);
       return result.url;
     } else {
-      throw new Error(result.error || "B2 Gatekeeper denied access.");
+      throw new Error(result.error || "Cloud gateway denied access.");
     }
   } catch (e: any) {
     console.error("[VAULT_CRITICAL] Cloud synchronization failed:", e);
