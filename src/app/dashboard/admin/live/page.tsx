@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -36,7 +35,12 @@ import { format } from "date-fns";
 import { sendNotification } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
 const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
 export default function LiveBroadcastAdmin() {

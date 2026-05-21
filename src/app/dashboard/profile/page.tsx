@@ -72,6 +72,17 @@ const TRIBES = [
 
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
 
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+
+const checkIsAdmin = (email?: string | null) => {
+  return email && ADMIN_EMAILS.includes(email.toLowerCase());
+};
+
 export default function ProfilePage() {
   const { user } = useUser();
   const auth = useAuth();
@@ -117,7 +128,6 @@ export default function ProfilePage() {
     
     setIsEditing(false);
 
-    // MANTLE SYNC: Use setDoc with merge to ensure doc exists and is updated fluidly
     setDocumentNonBlocking(profileRef, { 
       ...editForm, 
       updatedAt: serverTimestamp() 
@@ -170,10 +180,8 @@ export default function ProfilePage() {
       const base64 = reader.result as string;
       const signalId = `identity_${user.uid}_${Date.now()}`;
       
-      // TACTICAL DEVICE STORAGE: Archive identity in local vault
       await storeMedia(signalId, base64);
       
-      // Update Firestore with the Signal ID (Coordinate)
       setDocumentNonBlocking(profileRef, { 
         photoURL: signalId, 
         updatedAt: serverTimestamp() 
@@ -189,6 +197,8 @@ export default function ProfilePage() {
 
   const displayName = profile?.fullName || user?.displayName || "Member";
   const tribeData = TRIBES.find(t => t.id === (profile?.tribe || "All Tribes")) || TRIBES[3];
+  const isOfficial = checkIsAdmin(user?.email);
+  const isVerified = profile?.isVerified || isOfficial;
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 px-1">
@@ -215,11 +225,14 @@ export default function ProfilePage() {
                  <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
                </div>
                <div className="space-y-2">
-                 <h3 className="text-2xl font-black uppercase italic leading-none">{displayName}</h3>
+                 <div className="flex items-center justify-center gap-2">
+                   <h3 className="text-2xl font-black uppercase italic leading-none">{displayName}</h3>
+                   {isVerified && <div className="h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center shadow-sm"><CheckCircle2 className="h-3.5 w-3.5 text-white" /></div>}
+                 </div>
                  <p className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">{profile?.role === "partner" ? "Global Partner" : `${tribeData.label} Tribe`}</p>
-                 {profile?.partnerCategory && (
+                 {isOfficial && (
                    <Badge className="bg-primary text-accent border-accent/20 font-black text-[8px] uppercase tracking-widest px-4 py-1 mt-2">
-                     {profile.partnerCategory}
+                     OFFICIAL COMMAND ACCOUNT
                    </Badge>
                  )}
                </div>

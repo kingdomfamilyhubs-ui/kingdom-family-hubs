@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -27,10 +26,15 @@ import { useToast } from "@/hooks/use-toast";
 import { storeMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 
-/**
- * High-Fidelity Acoustic Waveform Visualization
- * Mimics an active spiritual frequency grid.
- */
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+
+const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
+
 function BigRecordingWaveform({ isRecording, analyzerData }: { isRecording: boolean, analyzerData: number[] }) {
   return (
     <div className="flex items-end justify-center gap-1.5 h-64 md:h-80 w-full px-10">
@@ -77,7 +81,6 @@ export default function PodcastRecordingRoom() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       
-      // Setup Visualizer
       const audioCtx = new AudioContext();
       const source = audioCtx.createMediaStreamSource(stream);
       const analyzer = audioCtx.createAnalyser();
@@ -92,7 +95,6 @@ export default function PodcastRecordingRoom() {
         if (!analyzerRef.current) return;
         analyzerRef.current.getByteFrequencyData(dataArray);
         
-        // Map 64 frequency bins to 40 visual bars
         const simplified = Array.from({ length: 40 }, (_, i) => {
           const idx = Math.floor(i * (bufferLength / 40));
           return (dataArray[idx] / 255) * 100;
@@ -103,7 +105,6 @@ export default function PodcastRecordingRoom() {
       
       updateWaveform();
 
-      // Setup Recorder
       mediaRecorder.current = new MediaRecorder(stream);
       const chunks: Blob[] = [];
 
@@ -146,7 +147,6 @@ export default function PodcastRecordingRoom() {
         description: `Signal ID: ${signalId}. Use this in the Podcast Studio to publish.` 
       });
       
-      // Auto-copy ID to clipboard for management
       navigator.clipboard.writeText(signalId);
       
       router.push('/dashboard/admin/podcasts');
@@ -186,7 +186,6 @@ export default function PodcastRecordingRoom() {
       </header>
 
       <main className="flex-1 flex flex-col items-center justify-center p-10 relative overflow-hidden">
-        {/* ATMOSPHERIC BACKGROUND */}
         <div className="absolute inset-0 opacity-10 pointer-events-none">
            <svg viewBox="0 0 1000 1000" className="w-full h-full fill-primary">
               <defs>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -29,6 +28,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+
+const checkIsAdmin = (email?: string | null) => {
+  return email && ADMIN_EMAILS.includes(email.toLowerCase());
+};
+
 /**
  * Realm of Daily Bread
  * High-fidelity atmospheric terminal for time-sensitive intercession.
@@ -36,6 +46,7 @@ import { cn } from "@/lib/utils";
  */
 export default function DailyDevotionalTerminal() {
   const router = useRouter();
+  const { user } = useUser();
   const firestore = useFirestore();
   const [activeTab, setActiveTab] = useState("morning");
   const [isPlaying, setIsPlaying] = useState<string | null>(null);
@@ -113,6 +124,8 @@ export default function DailyDevotionalTerminal() {
     </div>
   );
 
+  const isOfficial = checkIsAdmin(user?.email);
+
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-2">
@@ -120,9 +133,16 @@ export default function DailyDevotionalTerminal() {
           <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 border border-slate-100" onClick={() => router.push('/dashboard')}>
             <ChevronLeft className="h-4 w-4 mr-2" /> Back
           </Button>
-          <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">
-            Daily Bread
-          </Badge>
+          <div className="flex items-center gap-2">
+             {isOfficial && (
+               <Badge className="bg-accent text-primary border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full flex items-center gap-2">
+                 <ShieldCheck className="h-3.5 w-3.5" /> OFFICIAL ACCOUNT
+               </Badge>
+             )}
+             <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">
+               Daily Bread
+             </Badge>
+          </div>
         </div>
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-accent font-black uppercase tracking-[0.3em] text-[10px]">

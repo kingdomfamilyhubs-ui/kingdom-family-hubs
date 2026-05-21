@@ -131,7 +131,12 @@ const TRIBES = [
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
 const INTEREST_AREAS = ["Worship", "Media", "Intercession", "Outreach", "Kids", "Hospitality", "Finance", "Leadership"];
 
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
 const checkIsAdmin = (email?: string | null, phone?: string | null) => {
@@ -228,10 +233,8 @@ export default function MemberRegistry() {
       const base64 = reader.result as string;
       const signalId = `identity_${selectedMember.id || Date.now()}_${Date.now()}`;
       
-      // TACTICAL DEVICE STORAGE: Archive image in local vault
       await storeMedia(signalId, base64);
 
-      // Update selected member with Signal ID coordinate
       setSelectedMember({ ...selectedMember, photoURL: signalId });
       setIsUploading(false);
       toast({ title: "Identity Signal Captured", description: "Archived in local vault." });
@@ -246,7 +249,6 @@ export default function MemberRegistry() {
     setIsEditingDossier(false);
     setIsAddingNew(false);
 
-    // MANTLE SYNC: Use setDoc with merge to ensure doc exists and is updated fluidly
     setDocumentNonBlocking(doc(firestore, "profiles", selectedMember.id), {
       ...selectedMember,
       updatedAt: serverTimestamp()
@@ -375,8 +377,8 @@ export default function MemberRegistry() {
     return (allProgress || []).filter(p => p.userId === userId);
   };
 
-  const isAdmin = checkIsAdmin(currentUser?.email, currentUser?.phoneNumber);
-  if (!currentUser || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
+  const isCurrentAdmin = checkIsAdmin(currentUser?.email, currentUser?.phoneNumber);
+  if (!currentUser || !isCurrentAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const currentMonth = new Date().getMonth();
   const currentYear = new Date().getFullYear();
@@ -911,10 +913,10 @@ export default function MemberRegistry() {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Gender</Label><Select onValueChange={v => setSelectedMember({...selectedMember, gender: v})} value={selectedMember?.gender || "male"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
-                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Birth Date</Label><Input type="date" value={selectedMember?.dateOfBirth || ""} onChange={e => setSelectedMember({...selectedMember, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Date of Birth</Label><Input type="date" value={selectedMember?.dateOfBirth || ""} onChange={e => setSelectedMember({...selectedMember, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     </div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Phone (WhatsApp)</Label><Input value={selectedMember?.phoneNumber || ""} onChange={e => setSelectedMember({...selectedMember, phoneNumber: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
-                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Marital Status</Label><Select onValueChange={v => setSelectedMember({...selectedMember, maritalStatus: v})} value={selectedMember?.maritalStatus || "SINGLE"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent></Select></div>
+                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Marital Status</Label><Select onValueChange={v => setSelectedMember({...selectedMember, maritalStatus: v})} value={selectedMember?.maritalStatus || "SINGLE"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
                     <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Partner / Fiancee Name</Label><Input value={selectedMember?.partnerName || ""} onChange={e => setSelectedMember({...selectedMember, partnerName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Occupation</Label><Input value={selectedMember?.occupation || ""} onChange={e => setSelectedMember({...selectedMember, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                   </div>

@@ -9,40 +9,20 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Plus, 
-  Trash2, 
-  Library, 
-  ShoppingBag, 
-  Edit3, 
-  Loader2, 
-  Upload, 
-  Camera, 
-  X, 
-  Zap, 
-  ShieldCheck, 
-  ExternalLink,
-  ChevronRight,
-  MonitorPlay,
-  FileText,
-  Clock,
-  Star,
-  Crown
-} from "lucide-react";
+import { Plus, Trash2, Library, ShoppingBag, Edit3, Loader2, Upload, Camera, X, Zap, ShieldCheck, ExternalLink, ChevronRight, MonitorPlay, FileText, Clock, Star, Crown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMemoFirebase } from "@/firebase/provider";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
 const checkIsAdmin = (email?: string | null, phone?: string | null) => {

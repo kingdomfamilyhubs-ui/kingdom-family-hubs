@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -52,6 +51,15 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const CATEGORIES = ["Prophetic", "Doctrinal", "Leadership", "Family", "Warfare", "Kids"];
+
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+
+const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
 export default function PodcastStudioAdmin() {
   const { user } = useUser();
@@ -152,6 +160,8 @@ export default function PodcastStudioAdmin() {
       setIsUploadingAudio(false); 
     }
   };
+
+  if (!user || !checkIsAdmin(user.email)) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">

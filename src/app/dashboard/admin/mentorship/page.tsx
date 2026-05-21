@@ -40,7 +40,12 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
 const checkIsAdmin = (email?: string | null, phone?: string | null) => {
@@ -99,7 +104,6 @@ export default function AdminMentorshipManager() {
   );
   const { data: currentResources } = useCollection(resourcesQuery);
 
-  // Global Library Activation
   const globalLibraryQuery = useMemoFirebase(() => 
     query(collection(firestore, "global_library"), orderBy("createdAt", "desc")),
     [firestore]
@@ -440,7 +444,7 @@ export default function AdminMentorshipManager() {
                         <span className="text-xs font-black uppercase italic text-white truncate">{res.title}</span>
                         <Badge className="bg-white/5 text-slate-400 border-none text-[7px] font-black">{res.type}</Badge>
                       </div>
-                      <p className="text-[8px] font-bold text-slate-500 uppercase mt-1">Global Foundation • {formatSignalDate(res.createdAt)}</p>
+                      <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">Global Foundation • {formatSignalDate(res.createdAt)}</p>
                     </div>
                     <Button variant="ghost" size="icon" className="text-red-500 h-8 w-8 hover:bg-red-500/10 rounded-full" onClick={() => deleteDoc(doc(firestore, "global_library", res.id))}>
                       <Trash2 className="h-4 w-4" />

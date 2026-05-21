@@ -13,6 +13,16 @@ import { PersistentSignalProvider } from "@/lib/persistent-signal";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 import { setUserOnline } from "@/lib/presence";
+import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
+
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+
+const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
 /**
  * Institutional Dashboard Layout
@@ -36,6 +46,14 @@ export default function DashboardLayout({
     if (user && firestore) {
       // INITIAL SIGNAL ACTIVATION
       setUserOnline(firestore, user.uid);
+      
+      // AUTO-VERIFY OFFICIAL ACCOUNTS
+      if (checkIsAdmin(user.email)) {
+        updateDoc(doc(firestore, "profiles", user.uid), {
+          isVerified: true,
+          updatedAt: serverTimestamp()
+        }).catch(() => {});
+      }
 
       // AUTOMATIC SIGNAL HEARTBEAT
       const heartbeat = setInterval(() => setUserOnline(firestore, user.uid), 60000);
