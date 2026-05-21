@@ -835,7 +835,7 @@ export default function LeadershipHub() {
           </div>
           
           <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-4">
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-0">
               <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" />
               <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] truncate">Verified Governance Publication</span>
             </div>
