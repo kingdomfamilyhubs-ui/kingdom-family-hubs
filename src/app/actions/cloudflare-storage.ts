@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -8,7 +9,7 @@
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
-// AUTHORITATIVE TIMEOUT: 5 Minutes for high-fidelity briefings
+// INTERNAL TIMEOUT: 5 Minutes for high-fidelity briefings
 const maxDuration = 300; 
 
 let r2Client: S3Client | null = null;
@@ -30,7 +31,7 @@ function getR2Client() {
 
   r2Client = new S3Client({
     region: "auto",
-    endpoint: endpoint.startsWith('http') ? endpoint : `https://${endpoint}.r2.cloudflarestorage.com`,
+    endpoint: endpoint.startsWith('http') ? endpoint : `https://${endpoint}`,
     credentials: {
       accessKeyId,
       secretAccessKey,
@@ -58,7 +59,7 @@ export async function uploadMediaAction(formData: FormData) {
     const objectKey = `media/${id}`;
     
     const command = new PutObjectCommand({
-      Bucket: process.env.R2_BUCKET_NAME || "",
+      Bucket: process.env.R2_BUCKET_NAME || "familyhubs-media",
       Key: objectKey,
       Body: buffer,
       ContentType: contentType,
@@ -71,7 +72,7 @@ export async function uploadMediaAction(formData: FormData) {
     // Determine the authoritative public coordinate
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
-      : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/${objectKey}`;
+      : `https://${process.env.R2_BUCKET_NAME}.r2.cloudflarestorage.com/${objectKey}`;
 
     return { 
       success: true, 
