@@ -2,8 +2,8 @@
 
 /**
  * @fileOverview Institutional Firebase Storage Vault
- * Re-established as the primary repository for GIFGC binary assets.
- * Double-registers coordinates in 'media_signals' and 'files' master registry.
+ * Primary repository for all GIFGC binary assets (Photos, Video, Audio).
+ * Synchronized with the 'media_signals' and 'files' master registry.
  */
 
 import { useState, useEffect } from 'react';
@@ -15,11 +15,11 @@ const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
- * Dispatches a binary payload directly to Firebase Storage.
+ * Dispatches a binary payload directly to the Firebase Storage grid.
  * Double-registers coordinates in 'media_signals' and 'files' master registry.
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
-  console.log(`[VAULT] Initiating Firebase Storage dispatch for signal: ${id}`);
+  console.log(`[VAULT] Initiating signal dispatch: ${id}`);
   
   try {
     const { firestore, storage } = initializeFirebase();
@@ -28,10 +28,10 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     let downloadUrl: string;
 
     if (typeof data === 'string') {
-      // Handle base64 / Data URL
+      // Handle base64 / Data URL from Identity Captures
       await uploadString(storageRef, data, 'data_url');
     } else {
-      // Handle Blob / File with explicit metadata for grid stability
+      // Handle Blob / File from Feed/Admin dispatches
       await uploadBytes(storageRef, data, {
         contentType: data.type || 'application/octet-stream'
       });
@@ -45,7 +45,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       id,
       url: downloadUrl,
       createdAt: serverTimestamp(),
-      provider: "FIREBASE_STORAGE"
+      provider: "FIREBASE_NATIVE"
     }, { merge: true });
 
     // 2. MASTER FILES LOG (Audited Transparency)
@@ -59,7 +59,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     RESOLUTION_CACHE.set(id, downloadUrl);
     return downloadUrl;
   } catch (e: any) {
-    console.error("[VAULT_CRITICAL] Firebase Storage synchronization failed:", e);
+    console.error("[VAULT_CRITICAL] Transmission interrupted:", e);
     throw e;
   }
 }
@@ -70,7 +70,6 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
 export async function getMediaUrl(id: string): Promise<string | null> {
   if (!id) return null;
   
-  // Standard web coordinates bypass the vault
   if (id.startsWith('http') || id.startsWith('data:')) return id;
 
   if (RESOLUTION_CACHE.has(id)) return RESOLUTION_CACHE.get(id)!;
@@ -103,7 +102,6 @@ export async function getMediaUrl(id: string): Promise<string | null> {
 
 /**
  * React hook for high-fidelity cloud signal resolution.
- * Returns undefined while loading to allow UI components to show a loader/pulse.
  */
 export function useResolvedMedia(src: string | undefined) {
   const [resolvedUrl, setResolvedUrl] = useState<string | undefined>(undefined);
@@ -114,13 +112,11 @@ export function useResolvedMedia(src: string | undefined) {
       return;
     }
 
-    // Immediate return for full URLs or data URIs
     if (src.startsWith('http') || src.startsWith('data:')) {
       setResolvedUrl(src);
       return;
     }
 
-    // Cache hit
     if (RESOLUTION_CACHE.has(src)) {
       setResolvedUrl(RESOLUTION_CACHE.get(src));
       return;
@@ -129,14 +125,12 @@ export function useResolvedMedia(src: string | undefined) {
     let isMounted = true;
     const { firestore } = initializeFirebase();
 
-    // Reset state to loading for the new ID
     setResolvedUrl(undefined);
 
     getMediaUrl(src).then(url => {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
-        // Late Signal Detection: Listen for the cloud coordinate to be established
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {

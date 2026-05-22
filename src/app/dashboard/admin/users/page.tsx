@@ -792,7 +792,7 @@ export default function MemberRegistry() {
              <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
                <SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-32 w-32 rounded-3xl border-4 border-white/10 shadow-2xl" />
                <div className="space-y-2 text-center md:text-left">
-                 <Badge className="bg-white text-primary border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">{selectedMember?.role === "partner" ? "Partner" : (selectedMember?.roleId || "Member")}</Badge>
+                 <Badge className="bg-white text-primary border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">{selectedMember?.role === "partner" ? "Partner" : (selectedMember?.roleId || "Member")}</Badge>
                  <DialogTitle className="text-4xl font-black uppercase italic leading-none">{selectedMember?.fullName}</DialogTitle>
                  <div className="flex flex-wrap gap-4 justify-center md:justify-start text-[10px] font-black uppercase text-white/50 tracking-widest">
                     <span className="flex items-center gap-2"><MapPin className="h-3 w-3" /> {selectedMember?.city || 'Global'}, {selectedMember?.country || 'Zambia'}</span>

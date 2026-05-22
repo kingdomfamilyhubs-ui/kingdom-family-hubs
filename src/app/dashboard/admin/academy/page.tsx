@@ -115,7 +115,7 @@ function CourseLessonsPreview({ courseId, firestore }: { courseId: string, fires
   return (
     <div className="space-y-3 mt-6">
       <div className="flex items-center justify-between px-1">
-        <span className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-500">Protocol Roster</span>
+        <span className="text-[8px] font-black uppercase tracking-widest text-slate-500">Protocol Roster</span>
         <span className="text-[8px] font-black text-primary px-2 py-0.5 bg-primary/10 rounded-full">{lessons.length} Modules</span>
       </div>
       <ScrollArea className="h-48 pr-2 border-t border-white/5 pt-4">
