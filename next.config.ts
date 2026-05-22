@@ -70,6 +70,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };
