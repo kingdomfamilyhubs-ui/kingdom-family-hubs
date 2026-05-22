@@ -25,6 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { sendNotification } from "@/lib/notifications";
+import { storeMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
@@ -80,7 +81,7 @@ export default function LoginPage() {
   const [formData, setFormData] = useState({
     fullName: "",
     role: "member",
-    partnerCategory: "", // GIFGC vs. Joseph & Norah
+    partnerCategory: "", 
     tribe: "All Tribes",
     gender: "male",
     dateOfBirth: "",
@@ -209,6 +210,13 @@ export default function LoginPage() {
     if (!userId || !firestore || !auth?.currentUser) return;
     setLoading(true);
     try {
+      // 1. Vault Dispatch for Profile Photo
+      let photoId = "";
+      if (formData.photoBase64) {
+        photoId = `identity_${userId}_${Date.now()}`;
+        await storeMedia(photoId, formData.photoBase64);
+      }
+
       await updateProfile(auth.currentUser, {
         displayName: formData.fullName
       });
@@ -222,6 +230,8 @@ export default function LoginPage() {
         id: userId,
         email: userEmail,
         phoneNumber: userPhone,
+        photoURL: photoId, // Store ID instead of large base64
+        photoBase64: "", // Clear base64
         roleId: isAdminUser ? "High Command" : (formData.role === "leader" ? "Coordinator" : formData.role === "partner" ? "Member" : "Member"),
         status: "Active",
         hubId: "Global Network",
@@ -237,7 +247,7 @@ export default function LoginPage() {
         userId: userId,
         author: formData.fullName,
         role: profileData.roleId,
-        avatar: formData.photoBase64,
+        avatar: photoId,
         content: formData.role === "partner" 
           ? `I have committed my stewardship as a ${formData.partnerCategory}! Excited to synchronize with the Global Hub Network.`
           : `I have committed my purpose to the body of Christ at Growing In Faith Global Church! Excited to serve with the ${formData.tribe} Tribe.`,
@@ -328,7 +338,7 @@ export default function LoginPage() {
         return (
           <div className="space-y-8 animate-fade-in text-center">
             <h2 className="text-2xl font-black uppercase italic">Partner Category</h2>
-            <RadioGroup defaultValue="GIFGC Partner" className="grid grid-cols-1 gap-4" onValueChange={(v) => setFormData({ ...formData, partnerCategory: v })}>
+            <RadioGroup defaultValue="Growing In Faith Global Church Partner" className="grid grid-cols-1 gap-4" onValueChange={(v) => setFormData({ ...formData, partnerCategory: v })}>
               <Label htmlFor="cat-gifgc" className="flex items-center gap-4 rounded-2xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 cursor-pointer transition-all">
                 <Globe className="h-6 w-6 text-primary" /><RadioGroupItem value="Growing In Faith Global Church Partner" id="cat-gifgc" className="sr-only" />
                 <span className="text-[10px] font-black uppercase">Growing In Faith Global Church</span>
@@ -490,7 +500,7 @@ export default function LoginPage() {
               </div>
               <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Authorize Image Upload</p>
             </div>
-            <Button onClick={handleFinalSubmit} disabled={loading} className="w-full h-14 bg-primary text-white font-black uppercase rounded-full">{loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Establish Identity"}</Button>
+            <Button onClick={handleFinalSubmit} disabled={loading} className="w-full h-14 bg-primary text-white font-black uppercase rounded-full">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Establish Identity"}</Button>
           </div>
         );
       case "COMPLETE":

@@ -65,7 +65,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       provider: "FIREBASE_NATIVE"
     }, { merge: true });
 
-    // 4. MASTER FILES LOG (Audited Transparency as requested)
+    // 4. MASTER FILES LOG (Audited Transparency)
     await addDoc(collection(firestore, "files"), {
       name: id,
       url: downloadUrl,
