@@ -2,83 +2,22 @@
 
 /**
  * @fileOverview Universal Institutional Media Vault
- * Synchronized with the Cloudflare R2 Storage Protocol.
- * Hardened for 100% resilience across all browsers (including App Creator 24).
+ * Synchronized with the Cloudflare R2 Storage Protocol via FormData.
+ * Hardened for 100% resilience across all browsers (including AppCreator24).
  */
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, addDoc, collection } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
-import { uploadToR2 } from '@/app/actions/cloudflare-storage';
+import { uploadMediaAction } from '@/app/actions/cloudflare-storage';
 
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
- * Converts any binary input into a base64 signal for server-side gateway dispatch.
- * Optimized with high-fidelity fallbacks for hybrid browsers and slow WebViews.
- */
-async function signalToBase64(data: Blob | File | string): Promise<{ base64: string, type: string }> {
-  if (typeof data === 'string' && data.startsWith('data:')) {
-    const parts = data.split(';');
-    const type = parts[0]?.split(':')[1] || 'application/octet-stream';
-    return { base64: data, type };
-  }
-  
-  if (data instanceof Blob) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      // AUTHORITATIVE TIMEOUT: 180s for large audio/video dispatches in slow terminals
-      const timeout = setTimeout(() => {
-        reader.abort();
-        reject(new Error("Signal capture timed out. Terminal resources exhausted."));
-      }, 180000);
-      
-      reader.onload = () => {
-        clearTimeout(timeout);
-        if (typeof reader.result === 'string') {
-          // MIME TYPE HARDENING: Multi-stage detection
-          let type = data.type;
-          
-          if (!type && data instanceof File) {
-            const ext = data.name.split('.').pop()?.toLowerCase();
-            const typeMap: Record<string, string> = {
-              'mp3': 'audio/mpeg',
-              'm4a': 'audio/mp4',
-              'wav': 'audio/wav',
-              'ogg': 'audio/ogg',
-              'mp4': 'video/mp4',
-              'jpg': 'image/jpeg',
-              'jpeg': 'image/jpeg',
-              'png': 'image/png',
-              'pdf': 'application/pdf'
-            };
-            type = typeMap[ext || ''] || 'application/octet-stream';
-          }
-          
-          resolve({ 
-            base64: reader.result, 
-            type: type || 'application/octet-stream' 
-          });
-        } else {
-          reject(new Error("Invalid signal format captured."));
-        }
-      };
-      reader.onerror = () => {
-        clearTimeout(timeout);
-        reject(new Error("Hardware signal error. Check terminal permissions."));
-      };
-      
-      reader.readAsDataURL(data);
-    });
-  }
-
-  return { base64: data as string, type: 'application/octet-stream' };
-}
-
-/**
  * Universal Store Protocol
  * Dispatches a binary payload (Photo, Video, Audio, Doc) to the Cloudflare R2 grid.
+ * Utilizes FormData for maximum reliability in hybrid app environments.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
   console.log(`[VAULT] Initiating resilient R2 dispatch: ${id}`);
@@ -86,11 +25,25 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
   try {
     const { firestore } = initializeFirebase();
     
-    // 1. CONVERT TO SIGNAL FORMAT
-    const { base64, type } = await signalToBase64(data);
+    // 1. PREPARE BINARY SIGNAL (FormData)
+    const formData = new FormData();
+    
+    if (typeof data === 'string' && data.startsWith('data:')) {
+      // Identity capture (Base64) handling
+      const response = await fetch(data);
+      const blob = await response.blob();
+      formData.append('file', blob, `${id}.jpg`);
+    } else if (data instanceof Blob) {
+      formData.append('file', data);
+    } else {
+      const blob = new Blob([data], { type: 'application/octet-stream' });
+      formData.append('file', blob);
+    }
+    
+    formData.append('id', id);
     
     // 2. DISPATCH TO CLOUDFLARE R2 GATEWAY
-    const result = await uploadToR2(id, base64, type);
+    const result = await uploadMediaAction(formData);
     
     if (!result.success || !result.url) {
       throw new Error(result.error || "R2 Grid transmission failed.");
@@ -103,7 +56,6 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     await setDoc(mediaRef, {
       id,
       url: cloudUrl,
-      type: type,
       createdAt: serverTimestamp(),
       provider: "CLOUDFLARE_R2"
     }, { merge: true });
@@ -112,7 +64,6 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     await addDoc(collection(firestore, "files"), {
       name: id,
       url: cloudUrl,
-      type: type,
       createdAt: Date.now()
     });
 

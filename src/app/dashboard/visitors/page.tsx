@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -61,7 +60,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 /**
  * High-Fidelity Visitor Certificate Component
@@ -631,7 +630,7 @@ export default function VisitorPortal() {
       ) : (
         <section className="px-2 space-y-12 pb-20">
           <div className="flex flex-col items-center gap-10">
-            <Card className="relative border-none bg-[#0b0e14] text-white overflow-hidden rounded-[2.5rem] shadow-2xl w-full max-w-sm">
+            <Card className="relative border-none bg-[#0b0e14] text-white overflow-hidden rounded-[2.5rem] shadow-2xl w-full max-sm">
               <CardHeader className="p-8 pb-4 border-b border-white/5 relative z-10 flex flex-row justify-between items-start">
                 <div className="space-y-1">
                   <span className="text-[8px] font-black tracking-[0.4em] text-primary uppercase">Identity Pass</span>

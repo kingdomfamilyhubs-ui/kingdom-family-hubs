@@ -3,7 +3,7 @@
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles the secure transmission of binary payloads to the Cloudflare grid.
- * Optimized for 100% acoustic and visual signal reliability.
+ * Optimized for 100% acoustic and visual signal reliability using FormData.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
@@ -11,48 +11,64 @@ import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 // AUTHORITATIVE TIMEOUT: 5 Minutes for high-fidelity briefings
 const maxDuration = 300; 
 
-const r2Client = new S3Client({
-  region: "auto",
-  endpoint: process.env.R2_ENDPOINT || "",
-  credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID || "",
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || "",
-  },
-});
+let r2Client: S3Client | null = null;
 
 /**
- * Dispatches a binary payload to the Cloudflare R2 bucket.
- * 
- * @param id Unique signal identifier.
- * @param base64Data Base64 encoded binary content.
- * @param contentType MIME type of the content.
+ * Defensive S3 Client Initialization.
+ * Ensures the gateway only ignites when coordinates are present.
  */
-export async function uploadToR2(id: string, base64Data: string, contentType: string) {
-  console.log(`[R2_GATEWAY] Initiating dispatch for signal: ${id} (${contentType})`);
+function getR2Client() {
+  if (r2Client) return r2Client;
   
-  if (!process.env.R2_ACCESS_KEY_ID || !process.env.R2_ENDPOINT || !process.env.R2_BUCKET_NAME) {
-    return { success: false, error: "Grid authorization coordinates missing." };
+  const endpoint = process.env.R2_ENDPOINT;
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+
+  if (!endpoint || !accessKeyId || !secretAccessKey) {
+    throw new Error("Grid authorization coordinates missing.");
   }
 
+  r2Client = new S3Client({
+    region: "auto",
+    endpoint: endpoint.startsWith('http') ? endpoint : `https://${endpoint}.r2.cloudflarestorage.com`,
+    credentials: {
+      accessKeyId,
+      secretAccessKey,
+    },
+  });
+  
+  return r2Client;
+}
+
+/**
+ * Dispatches a binary payload to the Cloudflare R2 bucket via FormData.
+ * Optimized for large file resilience and cross-browser compatibility.
+ */
+export async function uploadMediaAction(formData: FormData) {
+  const file = formData.get('file') as File;
+  const id = formData.get('id') as string;
+  const contentType = file.type || 'application/octet-stream';
+
+  console.log(`[R2_GATEWAY] Initiating resilient dispatch for signal: ${id} (${contentType})`);
+  
   try {
-    const base64Content = base64Data.includes('base64,') 
-      ? base64Data.split('base64,')[1] 
-      : base64Data;
-    
-    const buffer = Buffer.from(base64Content, 'base64');
+    const client = getR2Client();
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
     const objectKey = `media/${id}`;
     
     const command = new PutObjectCommand({
-      Bucket: process.env.R2_BUCKET_NAME,
+      Bucket: process.env.R2_BUCKET_NAME || "",
       Key: objectKey,
       Body: buffer,
-      ContentType: contentType || 'application/octet-stream',
+      ContentType: contentType,
       ContentDisposition: 'inline', // CRITICAL: Enables native streaming playback
       CacheControl: 'max-age=31536000', // 1 year durability
     });
 
-    await r2Client.send(command);
+    await client.send(command);
 
+    // Determine the authoritative public coordinate
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
       : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/${objectKey}`;
