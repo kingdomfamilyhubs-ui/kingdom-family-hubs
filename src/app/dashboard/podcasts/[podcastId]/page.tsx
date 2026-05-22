@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -21,11 +22,32 @@ import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { usePersistentSignal } from "@/lib/persistent-signal";
 import { cn } from "@/lib/utils";
-import { getMediaUrl } from "@/lib/media-vault";
+import { useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
+
+function PodcastBannerImage({ src, id }: { src?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <img 
+      src={resolved || `https://picsum.photos/seed/pod_${id}/600/600`} 
+      className="w-full h-full object-cover" 
+      alt="Series Banner" 
+    />
+  );
+}
+
+function MiniPlayerThumb({ src, id }: { src?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <img 
+      src={resolved || `https://picsum.photos/seed/pod_${id}/200/200`} 
+      className="w-full h-full object-cover" 
+      alt="" 
+    />
+  );
+}
 
 /**
- * Tactical Acoustic Visualizer
- * Reacts to the global analyser from the Persistent Signal Context.
+ * Tactical Acoustic Waveform
  */
 function DynamicAcousticWaveform({ isPlaying }: { isPlaying: boolean }) {
   const { analyser } = usePersistentSignal();
@@ -60,15 +82,14 @@ function DynamicAcousticWaveform({ isPlaying }: { isPlaying: boolean }) {
       let x = 0;
 
       for (let i = 0; i < barCount; i++) {
-        // Map frequency data to visual height
         const dataIndex = Math.floor(i * (bufferLength / barCount));
         const barHeight = (dataArray[dataIndex] / 255) * height * 0.8;
         const y = (height - barHeight) / 2;
         
         const gradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
-        gradient.addColorStop(0, '#4ade80'); // emerald-400
-        gradient.addColorStop(0.5, '#22c55e'); // emerald-500
-        gradient.addColorStop(1, '#4ade80');
+        gradient.addColorStop(0, '#d4af37'); 
+        gradient.addColorStop(0.5, '#f9e27d'); 
+        gradient.addColorStop(1, '#d4af37');
         ctx.fillStyle = gradient;
         
         const radius = 4;
@@ -96,16 +117,12 @@ function DynamicAcousticWaveform({ isPlaying }: { isPlaying: boolean }) {
         ref={canvasRef} 
         width={600} 
         height={150} 
-        className="max-w-full h-32 md:h-40 opacity-90 drop-shadow-[0_0_15px_rgba(34,197,94,0.3)]"
+        className="max-w-full h-32 md:h-40 opacity-90 drop-shadow-[0_0_15px_rgba(212,175,55,0.3)]"
       />
     </div>
   );
 }
 
-/**
- * Institutional Podcast Player Terminal
- * High-fidelity playback for spiritual briefings with reactive visual frequency.
- */
 export default function PodcastTerminal() {
   const { podcastId } = useParams();
   const router = useRouter();
@@ -146,15 +163,12 @@ export default function PodcastTerminal() {
     }
 
     try {
-      // 1. RESOLVE SIGNAL FROM CLOUD VAULT
       const url = await getMediaUrl(ep.audioUrl);
-
       if (!url) {
         toast({ variant: "destructive", title: "Signal Lost", description: "Audio coordinate not found in cloud grid." });
         return;
       }
 
-      // 2. IGNITE GLOBAL ACOUSTIC PIPELINE
       playSignal({
         id: ep.id,
         title: ep.title,
@@ -164,7 +178,6 @@ export default function PodcastTerminal() {
         type: 'AUDIO'
       });
     } catch (err) {
-      console.error("[ACOUSTIC_IGNITION] Failed:", err);
       toast({ variant: "destructive", title: "Protocol Error", description: "Failed to ignite acoustic signal." });
     }
   };
@@ -185,7 +198,7 @@ export default function PodcastTerminal() {
         <div className="lg:col-span-4 space-y-8">
           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative border-t-4 border-accent">
             <div className="aspect-square relative overflow-hidden">
-               <img src={podcast.thumbnailUrl || `https://picsum.photos/seed/pod_${podcast.id}/600/600`} className="w-full h-full object-cover" alt="" />
+               <PodcastBannerImage src={podcast.thumbnailUrl} id={podcast.id} />
                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
             </div>
             <CardContent className="p-8 space-y-6 relative z-10">
@@ -209,7 +222,7 @@ export default function PodcastTerminal() {
 
           {activeSignal && isPlaying && episodes?.some(e => e.id === activeSignal.id) && (
             <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] p-10 shadow-2xl animate-in fade-in zoom-in-95 duration-500 overflow-hidden relative">
-               <div className="absolute inset-0 bg-emerald-500/5 blur-3xl pointer-events-none" />
+               <div className="absolute inset-0 bg-accent/5 blur-3xl pointer-events-none" />
                <div className="text-center space-y-4 mb-6 relative z-10">
                  <div className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[8px]">
                    <Activity className="h-3 w-3 animate-pulse" /> Signal Visualizer Active
@@ -232,7 +245,6 @@ export default function PodcastTerminal() {
                 </div>
               ) : episodes.map((ep) => {
                 const isActive = activeSignal?.id === ep.id;
-                
                 return (
                   <Card 
                     key={ep.id} 
@@ -272,7 +284,7 @@ export default function PodcastTerminal() {
              <div className="flex flex-col md:flex-row items-center gap-6">
                 <div className="flex items-center gap-5 min-w-0 w-full md:w-1/3">
                    <div className="h-16 w-16 rounded-2xl overflow-hidden shrink-0 border border-white/10 shadow-2xl">
-                      <img src={activeSignal.thumbnailUrl || `https://picsum.photos/seed/pod_${activeSignal.id}/200/200`} className="w-full h-full object-cover" alt="" />
+                      <MiniPlayerThumb src={activeSignal.thumbnailUrl} id={activeSignal.id} />
                    </div>
                    <div className="min-w-0">
                       <h5 className="font-black uppercase italic text-sm truncate">{activeSignal.title}</h5>

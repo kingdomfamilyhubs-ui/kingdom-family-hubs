@@ -67,7 +67,18 @@ function PodcastThumbnailPreview({ src }: { src?: string }) {
   const resolved = useResolvedMedia(src);
   if (!src) return <Camera className="h-8 w-8 text-white/20" />;
   if (!resolved) return <Loader2 className="h-6 w-6 animate-spin text-primary" />;
-  return <img src={resolved} className="w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity" alt="" />;
+  return <img src={resolved} className="w-full h-full object-cover rounded-2xl" alt="Thumbnail Preview" />;
+}
+
+function SeriesRosterImage({ src, id }: { src?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <img 
+      src={resolved || `https://picsum.photos/seed/pod_${id}/200/200`} 
+      className="w-full h-full object-cover" 
+      alt="" 
+    />
+  );
 }
 
 export default function PodcastStudioAdmin() {
@@ -176,7 +187,7 @@ export default function PodcastStudioAdmin() {
     try {
       const signalId = `pod_thumb_${Date.now()}`;
       await storeMedia(signalId, file);
-      setSeriesForm({ ...seriesForm, thumbnailUrl: signalId });
+      setSeriesForm(prev => ({ ...prev, thumbnailUrl: signalId }));
       toast({ title: "Visual Signal Captured" });
     } catch (e) { toast({ variant: "destructive", title: "Upload Failed" }); } finally { setIsUploadingThumb(false); }
   };
@@ -188,7 +199,7 @@ export default function PodcastStudioAdmin() {
     try {
       const signalId = `pod_audio_${Date.now()}`;
       await storeMedia(signalId, file);
-      setEpisodeForm({ ...episodeForm, audioUrl: signalId });
+      setEpisodeForm(prev => ({ ...prev, audioUrl: signalId }));
       toast({ title: "Acoustic Signal Linked", description: `Signal coordinate: ${signalId}` });
     } catch (e) { 
       toast({ variant: "destructive", title: "Audio Capture Failed" }); 
@@ -233,7 +244,15 @@ export default function PodcastStudioAdmin() {
                  <form onSubmit={handleSaveSeries} className="space-y-6 pt-6">
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Series Title</Label><Input required value={seriesForm.title} onChange={e => setSeriesForm({...seriesForm, title: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Mantle (Author)</Label><Input required value={seriesForm.author} onChange={e => setSeriesForm({...state => setSeriesForm({...seriesForm, author: e.target.value})})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500">Mantle (Author)</Label>
+                        <Input 
+                          required 
+                          value={seriesForm.author} 
+                          onChange={e => setSeriesForm({...seriesForm, author: e.target.value})} 
+                          className="bg-white/5 border-white/10 h-12 rounded-xl text-white" 
+                        />
+                      </div>
                       <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
                         <Select onValueChange={v => setSeriesForm({...seriesForm, category: v})} value={seriesForm.category}>
                           <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px]"><SelectValue /></SelectTrigger>
@@ -300,7 +319,7 @@ export default function PodcastStudioAdmin() {
 
                   <div className="flex items-center gap-4">
                      <div className="h-16 w-16 rounded-2xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200">
-                        <img src={series.thumbnailUrl || `https://picsum.photos/seed/pod_${series.id}/200/200`} className="w-full h-full object-cover" alt="" />
+                        <SeriesRosterImage src={series.thumbnailUrl} id={series.id} />
                      </div>
                      <div className="min-w-0 flex-1">
                         <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-primary tracking-widest">{series.category}</Badge>

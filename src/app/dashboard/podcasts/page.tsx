@@ -28,8 +28,20 @@ import {
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, where, limit } from "firebase/firestore";
+import { useResolvedMedia } from "@/lib/media-vault";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+
+function PodcastCoverImage({ src, id }: { src?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <img 
+      src={resolved || `https://picsum.photos/seed/pod_${id}/800/600`} 
+      className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700" 
+      alt="Podcast Cover" 
+    />
+  );
+}
 
 function LivePodcastAlerter() {
   const firestore = useFirestore();
@@ -150,7 +162,7 @@ export default function PodcastLibrary() {
           {filteredPodcasts.map((podcast) => (
             <Card key={podcast.id} className="rounded-[3rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100">
               <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
-                <img src={podcast.thumbnailUrl || `https://picsum.photos/seed/pod_${podcast.id}/800/600`} className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700" alt={podcast.title} />
+                <PodcastCoverImage src={podcast.thumbnailUrl} id={podcast.id} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                 <div className="absolute bottom-6 left-6 right-6">
                    <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full mb-2">{podcast.category || 'General'}</Badge>
