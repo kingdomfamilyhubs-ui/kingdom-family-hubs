@@ -183,16 +183,15 @@ export default function PodcastStudioAdmin() {
     const file = e.target.files?.[0];
     if (!file) return;
     setIsUploadingThumb(true);
-    // AUTHORITATIVE RESET: Allow re-selection of the same file in hybrid browsers
     const inputRef = e.target;
     try {
       const signalId = `pod_thumb_${Date.now()}`;
       await storeMedia(signalId, file);
       setSeriesForm(prev => ({ ...prev, thumbnailUrl: signalId }));
       toast({ title: "Visual Signal Captured" });
-    } catch (err) { 
+    } catch (err: any) { 
       console.error("[PODCAST_THUMB_ERR]", err);
-      toast({ variant: "destructive", title: "Upload Failed", description: "The grid connection timed out. Please retry." }); 
+      toast({ variant: "destructive", title: "Visual Capture Failed", description: err.message || "Signal lost." }); 
     } finally { 
       setIsUploadingThumb(false); 
       if (inputRef) inputRef.value = "";
@@ -209,8 +208,9 @@ export default function PodcastStudioAdmin() {
       await storeMedia(signalId, file);
       setEpisodeForm(prev => ({ ...prev, audioUrl: signalId }));
       toast({ title: "Acoustic Signal Linked" });
-    } catch (e) { 
-      toast({ variant: "destructive", title: "Audio Capture Failed" }); 
+    } catch (err: any) { 
+      console.error("[PODCAST_AUDIO_ERR]", err);
+      toast({ variant: "destructive", title: "Audio Capture Failed", description: err.message || "The browser might have aborted the large file transmission." }); 
     } finally { 
       setIsUploadingAudio(false); 
       if (inputRef) inputRef.value = "";
