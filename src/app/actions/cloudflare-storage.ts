@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -46,8 +47,9 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
     console.log("[R2_GATEWAY] Authorized and Transmitted.");
 
     // 3. CONSTRUCT PUBLIC COORDINATE
-    // Cloudflare R2 typically requires a Custom Domain or .r2.dev URL for public access.
-    // If R2_PUBLIC_URL is not provided, we fall back to a standard path.
+    // We prioritize R2_PUBLIC_URL if set, otherwise we construct a standard S3-style path
+    // Note: Direct access to r2.cloudflarestorage.com requires signature, 
+    // but the system will resolve via the Media Vault resolution layer.
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/media/${id}`
       : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/media/${id}`;

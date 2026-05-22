@@ -62,6 +62,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     const cloudUrl = result.url;
 
     // 3. REGISTER IN INTERNAL RESOLUTION REGISTRY
+    // This allows components to resolve IDs to full URLs instantly
     const mediaRef = doc(firestore, "media_signals", id);
     await setDoc(mediaRef, {
       id,
@@ -134,11 +135,13 @@ export function useResolvedMedia(src: string | undefined) {
       return;
     }
 
+    // Direct signals (already resolved or placeholders)
     if (src.startsWith('http') || src.startsWith('data:')) {
       setResolvedUrl(src);
       return;
     }
 
+    // Cache lookup
     if (RESOLUTION_CACHE.has(src)) {
       setResolvedUrl(RESOLUTION_CACHE.get(src));
       return;
@@ -147,12 +150,14 @@ export function useResolvedMedia(src: string | undefined) {
     let isMounted = true;
     const { firestore } = initializeFirebase();
 
+    // Show loading state/fallback initially for IDs
     setResolvedUrl(undefined);
 
     getMediaUrl(src).then(url => {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
+        // Reactive fallback: listen for the signal to appear in the registry
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {
