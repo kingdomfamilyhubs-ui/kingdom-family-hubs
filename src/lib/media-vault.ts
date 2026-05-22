@@ -4,7 +4,7 @@
 /**
  * @fileOverview Universal Institutional Media Vault
  * Synchronized with the Cloudflare R2 Storage Protocol.
- * Orchestrates the dispatch of all binary assets across the GIFsGC grid.
+ * Hardened for cross-browser resilience (including App Creator 24).
  */
 
 import { useState, useEffect } from 'react';
@@ -17,21 +17,31 @@ const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
  * Converts any binary input into a base64 signal for server-side gateway dispatch.
+ * Optimized with browser-specific fallbacks for limited WebViews.
  */
 async function signalToBase64(data: Blob | File | string): Promise<{ base64: string, type: string }> {
   if (typeof data === 'string' && data.startsWith('data:')) {
-    const type = data.split(';')[0].split(':')[1];
+    const parts = data.split(';');
+    const type = parts[0]?.split(':')[1] || 'application/octet-stream';
     return { base64: data, type };
   }
   
   if (data instanceof Blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onloadend = () => resolve({ 
-        base64: reader.result as string, 
-        type: data.type || 'application/octet-stream' 
-      });
-      reader.onerror = reject;
+      const timeout = setTimeout(() => reject(new Error("Signal capture timeout")), 15000);
+      
+      reader.onloadend = () => {
+        clearTimeout(timeout);
+        resolve({ 
+          base64: reader.result as string, 
+          type: data.type || 'application/octet-stream' 
+        });
+      };
+      reader.onerror = () => {
+        clearTimeout(timeout);
+        reject(new Error("Hardware signal error"));
+      };
       reader.readAsDataURL(data);
     });
   }
@@ -45,15 +55,15 @@ async function signalToBase64(data: Blob | File | string): Promise<{ base64: str
  * Registers coordinates in 'media_signals' and 'files' master registry.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating Cloudflare R2 dispatch: ${id}`);
+  console.log(`[VAULT] Initiating sovereign R2 dispatch: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
     
-    // 1. CONVERT TO SIGNAL FORMAT
+    // 1. CONVERT TO SIGNAL FORMAT (Hardened for all browsers)
     const { base64, type } = await signalToBase64(data);
     
-    // 2. DISPATCH TO CLOUDFLARE R2 GATEWAY (Server Action)
+    // 2. DISPATCH TO CLOUDFLARE R2 GATEWAY
     const result = await uploadToR2(id, base64, type);
     
     if (!result.success || !result.url) {
@@ -63,7 +73,6 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     const cloudUrl = result.url;
 
     // 3. REGISTER IN INTERNAL RESOLUTION REGISTRY
-    // This allows components to resolve IDs to full URLs instantly
     const mediaRef = doc(firestore, "media_signals", id);
     await setDoc(mediaRef, {
       id,
@@ -73,8 +82,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       provider: "CLOUDFLARE_R2"
     }, { merge: true });
 
-    // 4. MASTER FILES LOG (Institutional Mandate)
-    // Records every dispatch in the central audit collection
+    // 4. MASTER FILES LOG (Institutional Audit)
     await addDoc(collection(firestore, "files"), {
       name: id,
       url: cloudUrl,
@@ -82,7 +90,9 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       createdAt: Date.now()
     });
 
+    // Update Local Resolution Cache for instant UI updates
     RESOLUTION_CACHE.set(id, cloudUrl);
+    
     return cloudUrl;
   } catch (e: any) {
     console.error("[VAULT_CRITICAL] Transmission interrupted:", e);
@@ -153,7 +163,6 @@ export function useResolvedMedia(src: string | undefined) {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
-        // Reactive fallback: listen for the signal to appear in the registry
         const { firestore } = initializeFirebase();
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {

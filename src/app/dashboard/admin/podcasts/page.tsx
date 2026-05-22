@@ -184,27 +184,37 @@ export default function PodcastStudioAdmin() {
     const file = e.target.files?.[0];
     if (!file) return;
     setIsUploadingThumb(true);
+    // AUTHORITATIVE RESET: Allow re-selection of the same file in hybrid browsers
+    const inputRef = e.target;
     try {
       const signalId = `pod_thumb_${Date.now()}`;
       await storeMedia(signalId, file);
       setSeriesForm(prev => ({ ...prev, thumbnailUrl: signalId }));
       toast({ title: "Visual Signal Captured" });
-    } catch (e) { toast({ variant: "destructive", title: "Upload Failed" }); } finally { setIsUploadingThumb(false); }
+    } catch (err) { 
+      console.error("[PODCAST_THUMB_ERR]", err);
+      toast({ variant: "destructive", title: "Upload Failed", description: "The grid connection timed out. Please retry." }); 
+    } finally { 
+      setIsUploadingThumb(false); 
+      if (inputRef) inputRef.value = "";
+    }
   };
 
   const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setIsUploadingAudio(true);
+    const inputRef = e.target;
     try {
       const signalId = `pod_audio_${Date.now()}`;
       await storeMedia(signalId, file);
       setEpisodeForm(prev => ({ ...prev, audioUrl: signalId }));
-      toast({ title: "Acoustic Signal Linked", description: `Signal coordinate: ${signalId}` });
+      toast({ title: "Acoustic Signal Linked" });
     } catch (e) { 
       toast({ variant: "destructive", title: "Audio Capture Failed" }); 
     } finally { 
       setIsUploadingAudio(false); 
+      if (inputRef) inputRef.value = "";
     }
   };
 
@@ -242,19 +252,19 @@ export default function PodcastStudioAdmin() {
                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
                  <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">{editingItem ? 'Update Series Coordinates' : 'New Series Coordinate'}</DialogTitle></DialogHeader>
                  <form onSubmit={handleSaveSeries} className="space-y-6 pt-6">
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Series Title</Label><Input required value={seriesForm.title} onChange={e => setSeriesForm({...seriesForm, title: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Series Title</Label><Input required value={seriesForm.title} onChange={e => setSeriesForm(prev => ({...prev, title: e.target.value}))} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase text-slate-500">Mantle (Author)</Label>
                         <Input 
                           required 
                           value={seriesForm.author} 
-                          onChange={e => setSeriesForm({...seriesForm, author: e.target.value})} 
+                          onChange={e => setSeriesForm(prev => ({...prev, author: e.target.value}))} 
                           className="bg-white/5 border-white/10 h-12 rounded-xl text-white" 
                         />
                       </div>
                       <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
-                        <Select onValueChange={v => setSeriesForm({...seriesForm, category: v})} value={seriesForm.category}>
+                        <Select onValueChange={v => setSeriesForm(prev => ({...prev, category: v}))} value={seriesForm.category}>
                           <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px]"><SelectValue /></SelectTrigger>
                           <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
                             {CATEGORIES.map(c => <SelectItem key={c} value={c} className="text-[10px] font-black uppercase">{c}</SelectItem>)}
@@ -274,7 +284,7 @@ export default function PodcastStudioAdmin() {
                           <input type="file" ref={thumbInputRef} className="hidden" accept="image/*" onChange={handleThumbnailUpload} />
                        </div>
                     </div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Instructional Brief</Label><Textarea required value={seriesForm.description} onChange={e => setSeriesForm({...seriesForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" /></div>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Instructional Brief</Label><Textarea required value={seriesForm.description} onChange={e => setSeriesForm(prev => ({...prev, description: e.target.value}))} className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" /></div>
                     <Button type="submit" disabled={loading || isUploadingThumb} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                       {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null} {editingItem ? 'Sync Coordinates' : 'Deploy Series'}
                     </Button>
@@ -347,7 +357,7 @@ export default function PodcastStudioAdmin() {
                     <form onSubmit={handleSaveEpisode} className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white/5 p-8 rounded-[2rem] border border-white/10">
                        <div className="space-y-4 md:col-span-2">
                           <Label className="text-[9px] font-black uppercase text-slate-500">Briefing Title</Label>
-                          <Input required value={episodeForm.title} onChange={e => setEpisodeForm({...episodeForm, title: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" />
+                          <Input required value={episodeForm.title} onChange={e => setEpisodeForm(prev => ({...prev, title: e.target.value}))} className="bg-white/5 border-white/10 text-white h-11" />
                        </div>
                        
                        <div className="space-y-4">
@@ -367,28 +377,22 @@ export default function PodcastStudioAdmin() {
                                 {isUploadingAudio ? "Capturing..." : episodeForm.audioUrl ? "Signal Captured" : "Upload MP3 Signal"}
                              </Button>
                              <input ref={audioInputRef} type="file" className="hidden" accept="audio/mpeg,audio/mp3,audio/wav" onChange={handleAudioUpload} />
-                             {episodeForm.audioUrl && (
-                               <div className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-lg border border-white/10">
-                                 <Radio className="h-3 w-3 text-primary" />
-                                 <span className="text-[8px] font-mono text-slate-400 truncate">{episodeForm.audioUrl}</span>
-                               </div>
-                             )}
                           </div>
                        </div>
 
                        <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-4">
                              <Label className="text-[9px] font-black uppercase text-slate-500">Duration</Label>
-                             <Input required value={episodeForm.duration} onChange={e => setEpisodeForm({...episodeForm, duration: e.target.value})} className="bg-white/5 border-white/10 text-white h-11 text-xs" placeholder="15:00" />
+                             <Input required value={episodeForm.duration} onChange={e => setEpisodeForm(prev => ({...prev, duration: e.target.value}))} className="bg-white/5 border-white/10 text-white h-11 text-xs" placeholder="15:00" />
                           </div>
                           <div className="space-y-4">
                              <Label className="text-[9px] font-black uppercase text-slate-500">Sequence Order</Label>
-                             <Input type="number" required value={episodeForm.order} onChange={e => setEpisodeForm({...episodeForm, order: parseInt(e.target.value)})} className="bg-white/5 border-white/10 text-white h-11 text-xs" />
+                             <Input type="number" required value={episodeForm.order} onChange={e => setEpisodeForm(prev => ({...prev, order: parseInt(e.target.value)}))} className="bg-white/5 border-white/10 text-white h-11 text-xs" />
                           </div>
                        </div>
                        <div className="space-y-4 md:col-span-2">
                           <Label className="text-[9px] font-black uppercase text-slate-500">Intelligence Description</Label>
-                          <Textarea required value={episodeForm.description} onChange={e => setEpisodeForm({...episodeForm, description: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs min-h-[80px] p-4 rounded-xl" />
+                          <Textarea required value={episodeForm.description} onChange={e => setEpisodeForm(prev => ({...prev, description: e.target.value}))} className="bg-white/5 border-white/10 text-white text-xs min-h-[80px] p-4 rounded-xl" />
                        </div>
                        <Button type="submit" disabled={loading || isUploadingAudio} className="w-full md:col-span-2 h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                           {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2 text-primary" />} Establish Episode
