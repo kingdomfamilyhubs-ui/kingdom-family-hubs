@@ -198,10 +198,13 @@ export default function LoginPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const inputRef = e.target;
     const reader = new FileReader();
     reader.onloadend = () => {
-      setFormData({ ...formData, photoBase64: reader.result as string });
+      setFormData(prev => ({ ...prev, photoBase64: reader.result as string }));
       toast({ title: "Signal Captured", description: "Identity image ready." });
+      // Reset input so same file can be re-selected if retry needed
+      if (inputRef) inputRef.value = "";
     };
     reader.readAsDataURL(file);
   };
@@ -317,7 +320,7 @@ export default function LoginPage() {
         return (
           <div className="space-y-8 animate-fade-in text-center">
             <h2 className="text-2xl font-black uppercase italic">Primary Involvement</h2>
-            <RadioGroup defaultValue="member" className="grid grid-cols-1 sm:grid-cols-3 gap-4" onValueChange={(v) => setFormData({ ...formData, role: v })}>
+            <RadioGroup defaultValue="member" className="grid grid-cols-1 sm:grid-cols-3 gap-4" onValueChange={(v) => setFormData(prev => ({ ...prev, role: v }))}>
               <Label htmlFor="leader" className="flex flex-col items-center gap-4 rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 peer-checked:border-primary transition-all cursor-pointer">
                 <Shield className="h-8 w-8 text-primary" /><RadioGroupItem value="leader" id="leader" className="sr-only" />
                 <span className="text-[10px] font-black uppercase">Leadership</span>
@@ -338,7 +341,7 @@ export default function LoginPage() {
         return (
           <div className="space-y-8 animate-fade-in text-center">
             <h2 className="text-2xl font-black uppercase italic">Partner Category</h2>
-            <RadioGroup defaultValue="Growing In Faith Global Church Partner" className="grid grid-cols-1 gap-4" onValueChange={(v) => setFormData({ ...formData, partnerCategory: v })}>
+            <RadioGroup defaultValue="Growing In Faith Global Church Partner" className="grid grid-cols-1 gap-4" onValueChange={(v) => setFormData(prev => ({ ...prev, partnerCategory: v }))}>
               <Label htmlFor="cat-gifgc" className="flex items-center gap-4 rounded-2xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 cursor-pointer transition-all">
                 <Globe className="h-6 w-6 text-primary" /><RadioGroupItem value="Growing In Faith Global Church Partner" id="cat-gifgc" className="sr-only" />
                 <span className="text-[10px] font-black uppercase">Growing In Faith Global Church</span>
@@ -359,7 +362,7 @@ export default function LoginPage() {
               {TRIBES.map((tribe) => (
                 <Label key={tribe.id} className={cn("flex flex-col items-center gap-3 p-6 rounded-2xl border-2 bg-white/5 hover:bg-white/10 cursor-pointer transition-all", formData.tribe === tribe.id ? "border-primary" : "border-white/5")}>
                   <tribe.icon className="h-6 w-6 text-primary" />
-                  <input type="radio" className="sr-only" name="tribe" checked={formData.tribe === tribe.id} onChange={() => setFormData({...formData, tribe: tribe.id})} />
+                  <input type="radio" className="sr-only" name="tribe" checked={formData.tribe === tribe.id} onChange={() => setFormData(prev => ({...prev, tribe: tribe.id}))} />
                   <span className="text-[10px] font-black uppercase">{tribe.label}</span>
                 </Label>
               ))}
@@ -372,12 +375,12 @@ export default function LoginPage() {
           <div className="space-y-6 animate-fade-in">
             <h2 className="text-2xl font-black uppercase italic text-center">Personal Information</h2>
             <div className="space-y-4">
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Name</Label><Input value={formData.fullName || ""} onChange={e => setFormData({...formData, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Name</Label><Input value={formData.fullName || ""} onChange={e => setFormData(prev => ({...prev, fullName: e.target.value}))} className="bg-white/5 border-white/10 h-11 text-white" /></div>
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label><Select onValueChange={v => setFormData({...formData, gender: v})} defaultValue={formData.gender}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" value={formData.dateOfBirth || ""} onChange={e => setFormData({...formData, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label><Select onValueChange={v => setFormData(prev => ({...prev, gender: v}))} defaultValue={formData.gender}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
+                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" value={formData.dateOfBirth || ""} onChange={e => setFormData(prev => ({...prev, dateOfBirth: e.target.value}))} className="bg-white/5 border-white/10 h-11 text-white" /></div>
               </div>
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation / School</Label><Input value={formData.occupation || ""} onChange={e => setFormData({...formData, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" placeholder="Profession or school name" /></div>
+              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation / School</Label><Input value={formData.occupation || ""} onChange={e => setFormData(prev => ({...prev, occupation: e.target.value}))} className="bg-white/5 border-white/10 h-11 text-white" placeholder="Profession or school name" /></div>
             </div>
             <Button onClick={() => setStep("STATUS")} disabled={!formData.fullName || !formData.dateOfBirth} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Next Phase</Button>
           </div>
@@ -388,7 +391,7 @@ export default function LoginPage() {
             <h2 className="text-2xl font-black uppercase italic text-center">Marital Integrity</h2>
             <div className="space-y-4">
               <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Marital Status</Label>
-                <Select value={formData.maritalStatus} onValueChange={v => setFormData({...formData, maritalStatus: v})}>
+                <Select value={formData.maritalStatus} onValueChange={v => setFormData(prev => ({...prev, maritalStatus: v}))}>
                   <SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white">
                     {MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -396,10 +399,10 @@ export default function LoginPage() {
                 </Select>
               </div>
               {(formData.maritalStatus === "MARRIED" || formData.maritalStatus === "ENGAGED") && (
-                <div className="space-y-2 animate-in slide-in-from-top-2"><Label className="text-[9px] font-black uppercase text-slate-500">Name of Partner</Label><Input value={formData.partnerName || ""} onChange={e => setFormData({...formData, partnerName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                <div className="space-y-2 animate-in slide-in-from-top-2"><Label className="text-[9px] font-black uppercase text-slate-500">Name of Partner</Label><Input value={formData.partnerName || ""} onChange={e => setFormData(prev => ({...prev, partnerName: e.target.value}))} className="bg-white/5 border-white/10 h-11 text-white" /></div>
               )}
               {(formData.maritalStatus === "DIVORCED" || formData.maritalStatus === "SEPARATED") && (
-                <div className="space-y-2 animate-in slide-in-from-top-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Separation</Label><Input type="date" value={formData.separationDate || ""} onChange={e => setFormData({...formData, separationDate: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                <div className="space-y-2 animate-in slide-in-from-top-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Separation</Label><Input type="date" value={formData.separationDate || ""} onChange={e => setFormData(prev => ({...prev, separationDate: e.target.value}))} className="bg-white/5 border-white/10 h-11 text-white" /></div>
               )}
             </div>
             <Button onClick={() => setStep("LOCATION")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Next Phase</Button>
@@ -411,10 +414,10 @@ export default function LoginPage() {
             <h2 className="text-2xl font-black uppercase italic text-center">Territorial Coordinates</h2>
             <div className="space-y-4">
               <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Country</Label>
-                <Select value={formData.country} onValueChange={v => setFormData({...formData, country: v})}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-[#0b0e14] text-white h-[300px]">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
+                <Select value={formData.country} onValueChange={v => setFormData(prev => ({...prev, country: v}))}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-[#0b0e14] text-white h-[300px]">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
               </div>
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">City</Label><Input value={formData.city || ""} onChange={e => setFormData({...formData, city: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Street Address</Label><Input value={formData.street || ""} onChange={e => setFormData({...formData, street: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">City</Label><Input value={formData.city || ""} onChange={e => setFormData(prev => ({...prev, city: e.target.value}))} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Street Address</Label><Input value={formData.street || ""} onChange={e => setFormData(prev => ({...prev, street: e.target.value}))} className="bg-white/5 border-white/10 h-11 text-white" /></div>
             </div>
             <Button onClick={() => setStep("SPIRITUAL")} disabled={!formData.city} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Next Phase</Button>
           </div>
@@ -426,38 +429,38 @@ export default function LoginPage() {
               <div className="space-y-8 pb-10">
                 <h2 className="text-2xl font-black uppercase italic text-center">Spiritual Dossier</h2>
                 <div className="space-y-4">
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Salvation Date (Approximate)</Label><Input type="date" value={formData.salvationDate || ""} onChange={e => setFormData({...formData, salvationDate: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Salvation Date (Approximate)</Label><Input type="date" value={formData.salvationDate || ""} onChange={e => setFormData(prev => ({...prev, salvationDate: e.target.value}))} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
                       <Label className="text-[8px] font-black uppercase">Water Baptized?</Label>
-                      <Switch checked={formData.waterBaptized} onCheckedChange={v => setFormData({...formData, waterBaptized: v})} />
+                      <Switch checked={formData.waterBaptized} onCheckedChange={v => setFormData(prev => ({...prev, waterBaptized: v}))} />
                     </div>
                     <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
                       <Label className="text-[8px] font-black uppercase">Holy Spirit Baptized?</Label>
-                      <Switch checked={formData.spiritBaptized} onCheckedChange={v => setFormData({...formData, spiritBaptized: v})} />
+                      <Switch checked={formData.spiritBaptized} onCheckedChange={v => setFormData(prev => ({...prev, spiritBaptized: v}))} />
                     </div>
                   </div>
                   <div className="space-y-4 p-4 rounded-2xl bg-white/5 border border-white/10">
-                    <div className="flex items-center justify-between"><Label className="text-[9px] font-black uppercase">Part of a Cell Group?</Label><Switch checked={formData.attendsCellGroup} onCheckedChange={v => setFormData({...formData, attendsCellGroup: v})} /></div>
-                    {formData.attendsCellGroup && <Input placeholder="Cell Group Name" value={formData.cellGroupName || ""} onChange={e => setFormData({...formData, cellGroupName: e.target.value})} className="bg-white/10 border-white/10 h-10 text-white text-xs mt-2" />}
+                    <div className="flex items-center justify-between"><Label className="text-[9px] font-black uppercase">Part of a Cell Group?</Label><Switch checked={formData.attendsCellGroup} onCheckedChange={v => setFormData(prev => ({...prev, attendsCellGroup: v}))} /></div>
+                    {formData.attendsCellGroup && <Input placeholder="Cell Group Name" value={formData.cellGroupName || ""} onChange={e => setFormData(prev => ({...prev, cellGroupName: e.target.value}))} className="bg-white/10 border-white/10 h-10 text-white text-xs mt-2" />}
                   </div>
                   <div className="space-y-4 p-4 rounded-2xl bg-white/5 border border-white/10">
-                    <div className="flex items-center justify-between"><Label className="text-[9px] font-black uppercase">Previous Church Member?</Label><Switch checked={formData.previousChurchMember} onCheckedChange={v => setFormData({...formData, previousChurchMember: v})} /></div>
+                    <div className="flex items-center justify-between"><Label className="text-[9px] font-black uppercase">Previous Church Member?</Label><Switch checked={formData.previousChurchMember} onCheckedChange={v => setFormData(prev => ({...prev, previousChurchMember: v}))} /></div>
                     {formData.previousChurchMember && (
                       <div className="space-y-2 mt-2">
-                        <Input placeholder="Church Name" value={formData.previousChurchName || ""} onChange={e => setFormData({...formData, previousChurchName: e.target.value})} className="bg-white/10 border-white/10 h-10 text-white text-xs" />
-                        <Textarea placeholder="Reason for leaving" value={formData.reasonForLeaving || ""} onChange={e => setFormData({...formData, reasonForLeaving: e.target.value})} className="bg-white/10 border-white/10 text-xs min-h-[60px]" />
+                        <Input placeholder="Church Name" value={formData.previousChurchName || ""} onChange={e => setFormData(prev => ({...prev, previousChurchName: e.target.value}))} className="bg-white/10 border-white/10 h-10 text-white text-xs" />
+                        <Textarea placeholder="Reason for leaving" value={formData.reasonForLeaving || ""} onChange={e => setFormData(prev => ({...prev, reasonForLeaving: e.target.value}))} className="bg-white/10 border-white/10 text-xs min-h-[60px]" />
                       </div>
                     )}
                   </div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Why join this commission?</Label><Textarea value={formData.reasonForJoining || ""} onChange={e => setFormData({...formData, reasonForJoining: e.target.value})} className="bg-white/5 border-white/10 text-xs min-h-[80px]" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Why join this commission?</Label><Textarea value={formData.reasonForJoining || ""} onChange={e => setFormData(prev => ({...prev, reasonForJoining: e.target.value}))} className="bg-white/5 border-white/10 text-xs min-h-[80px]" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Ministry Interests</Label>
                     <div className="grid grid-cols-2 gap-2">
                       {INTEREST_AREAS.map(area => (
                         <div key={area} className="flex items-center gap-2">
                           <Checkbox checked={formData.ministryInterests.includes(area)} onCheckedChange={checked => {
                             const next = checked ? [...formData.ministryInterests, area] : formData.ministryInterests.filter(a => a !== area);
-                            setFormData({...formData, ministryInterests: next});
+                            setFormData(prev => ({...prev, ministryInterests: next}));
                           }} />
                           <span className="text-[9px] font-bold uppercase text-slate-400">{area}</span>
                         </div>
@@ -480,7 +483,7 @@ export default function LoginPage() {
               </p>
             </Card>
             <div className="flex items-center justify-center gap-4 bg-primary/10 p-4 rounded-2xl border border-primary/20">
-               <Checkbox id="confirm-commit" checked={formData.commitmentSigned} onCheckedChange={v => setFormData({...formData, commitmentSigned: !!v})} className="h-6 w-6 border-white" />
+               <Checkbox id="confirm-commit" checked={formData.commitmentSigned} onCheckedChange={v => setFormData(prev => ({...prev, commitmentSigned: !!v}))} className="h-6 w-6 border-white" />
                <Label htmlFor="confirm-commit" className="font-black uppercase italic text-xs cursor-pointer">I Solemnly Commit</Label>
             </div>
             <Button onClick={() => setStep("PHOTO")} disabled={!formData.commitmentSigned} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">Acknowledge & Sign</Button>

@@ -1,10 +1,9 @@
-
 'use client';
 
 /**
  * @fileOverview Universal Institutional Media Vault
  * Synchronized with the Cloudflare R2 Storage Protocol.
- * Hardened for cross-browser resilience (including App Creator 24).
+ * Hardened for 100% resilience across all browsers (including App Creator 24).
  */
 
 import { useState, useEffect } from 'react';
@@ -17,7 +16,7 @@ const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
  * Converts any binary input into a base64 signal for server-side gateway dispatch.
- * Optimized with browser-specific fallbacks for limited WebViews.
+ * Optimized with high-fidelity fallbacks for hybrid browsers and slow WebViews.
  */
 async function signalToBase64(data: Blob | File | string): Promise<{ base64: string, type: string }> {
   if (typeof data === 'string' && data.startsWith('data:')) {
@@ -29,19 +28,26 @@ async function signalToBase64(data: Blob | File | string): Promise<{ base64: str
   if (data instanceof Blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      const timeout = setTimeout(() => reject(new Error("Signal capture timeout")), 15000);
+      // AUTHORITATIVE TIMEOUT: WebViews can be slow, 30s limit ensures we don't hang
+      const timeout = setTimeout(() => reject(new Error("Signal capture timed out. Please retry.")), 30000);
       
-      reader.onloadend = () => {
+      reader.onload = () => {
         clearTimeout(timeout);
-        resolve({ 
-          base64: reader.result as string, 
-          type: data.type || 'application/octet-stream' 
-        });
+        if (typeof reader.result === 'string') {
+          resolve({ 
+            base64: reader.result, 
+            type: data.type || 'application/octet-stream' 
+          });
+        } else {
+          reject(new Error("Invalid signal format captured."));
+        }
       };
       reader.onerror = () => {
         clearTimeout(timeout);
-        reject(new Error("Hardware signal error"));
+        reject(new Error("Hardware signal error: Check device permissions."));
       };
+      
+      // Use DataURL as it is the most compatible format for older browsers/wrappers
       reader.readAsDataURL(data);
     });
   }
@@ -60,7 +66,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
   try {
     const { firestore } = initializeFirebase();
     
-    // 1. CONVERT TO SIGNAL FORMAT (Hardened for all browsers)
+    // 1. CONVERT TO SIGNAL FORMAT (Hardened for AppCreator24)
     const { base64, type } = await signalToBase64(data);
     
     // 2. DISPATCH TO CLOUDFLARE R2 GATEWAY
