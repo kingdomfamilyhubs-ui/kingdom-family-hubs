@@ -31,8 +31,10 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       // Handle base64 / Data URL
       await uploadString(storageRef, data, 'data_url');
     } else {
-      // Handle Blob / File
-      await uploadBytes(storageRef, data);
+      // Handle Blob / File with explicit metadata for grid stability
+      await uploadBytes(storageRef, data, {
+        contentType: data.type || 'application/octet-stream'
+      });
     }
     
     downloadUrl = await getDownloadURL(storageRef);
@@ -44,13 +46,14 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       url: downloadUrl,
       createdAt: serverTimestamp(),
       provider: "FIREBASE_STORAGE"
-    });
+    }, { merge: true });
 
     // 2. MASTER FILES LOG (Audited Transparency)
     await addDoc(collection(firestore, "files"), {
       name: id,
       url: downloadUrl,
       createdAt: Date.now(),
+      type: typeof data === 'string' ? 'BASE64' : data.type
     });
 
     RESOLUTION_CACHE.set(id, downloadUrl);

@@ -10,6 +10,7 @@ service cloud.firestore {
     // INSTITUTIONAL COLLECTIONS
     match /profiles/{userId} { allow read, write: if true; }
     match /media_signals/{signalId} { allow read, write: if true; }
+    match /files/{fileId} { allow read, write: if true; }
     match /followup_logs/{id} { allow read, write: if true; }
     match /visitor_applications/{id} { allow read, write: if true; }
     match /hubs/{hubId} { allow read, write: if true; }
