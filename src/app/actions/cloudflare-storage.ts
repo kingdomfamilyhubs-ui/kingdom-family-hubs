@@ -28,6 +28,7 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
 
   try {
     // 1. STRATEGIC BUFFER CONVERSION
+    // Handle potential data URI prefixes
     const base64Content = base64Data.includes('base64,') 
       ? base64Data.split('base64,')[1] 
       : base64Data;
