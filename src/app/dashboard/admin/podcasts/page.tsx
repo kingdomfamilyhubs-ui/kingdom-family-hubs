@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -47,7 +48,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { storeMedia } from "@/lib/media-vault";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +63,13 @@ const ADMIN_EMAILS = [
 
 const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
+function PodcastThumbnailPreview({ src }: { src?: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!src) return <Camera className="h-8 w-8 text-white/20" />;
+  if (!resolved) return <Loader2 className="h-6 w-6 animate-spin text-primary" />;
+  return <img src={resolved} className="w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity" alt="" />;
+}
+
 export default function PodcastStudioAdmin() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -73,6 +81,7 @@ export default function PodcastStudioAdmin() {
   const [activeTab, setActiveTab] = useState("series");
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isUploadingThumb, setIsUploadingThumb] = useState(false);
   const [isUploadingAudio, setIsUploadingAudio] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [selectedSeries, setSelectedSeries] = useState<any>(null);
@@ -163,13 +172,13 @@ export default function PodcastStudioAdmin() {
   const handleThumbnailUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setLoading(true);
+    setIsUploadingThumb(true);
     try {
       const signalId = `pod_thumb_${Date.now()}`;
       await storeMedia(signalId, file);
       setSeriesForm({ ...seriesForm, thumbnailUrl: signalId });
       toast({ title: "Visual Signal Captured" });
-    } catch (e) { toast({ variant: "destructive", title: "Upload Failed" }); } finally { setLoading(false); }
+    } catch (e) { toast({ variant: "destructive", title: "Upload Failed" }); } finally { setIsUploadingThumb(false); }
   };
 
   const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -213,7 +222,7 @@ export default function PodcastStudioAdmin() {
              <Button onClick={() => router.push('/dashboard/admin/podcasts/record')} className="h-11 px-6 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
                <Zap className="h-4 w-4 mr-2 text-primary" /> Recording Room
              </Button>
-             <Dialog open={isEditing} onOpenChange={setIsEditing}>
+             <Dialog open={isEditing} onOpenChange={(v) => { if(!v) { setIsEditing(false); setEditingItem(null); } }}>
                <DialogTrigger asChild>
                  <Button onClick={() => { setEditingItem(null); setSeriesForm({ title: "", description: "", author: "High Command", thumbnailUrl: "", category: "Prophetic" }); setIsEditing(true); }} className="h-11 px-6 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-xl">
                    <Plus className="h-4 w-4 mr-2 text-accent" /> New Series
@@ -224,7 +233,7 @@ export default function PodcastStudioAdmin() {
                  <form onSubmit={handleSaveSeries} className="space-y-6 pt-6">
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Series Title</Label><Input required value={seriesForm.title} onChange={e => setSeriesForm({...seriesForm, title: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Mantle (Author)</Label><Input required value={seriesForm.author} onChange={e => setSeriesForm({...seriesForm, author: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
+                      <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Mantle (Author)</Label><Input required value={seriesForm.author} onChange={e => setSeriesForm({...state => setSeriesForm({...seriesForm, author: e.target.value})})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
                       <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
                         <Select onValueChange={v => setSeriesForm({...seriesForm, category: v})} value={seriesForm.category}>
                           <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px]"><SelectValue /></SelectTrigger>
@@ -236,13 +245,18 @@ export default function PodcastStudioAdmin() {
                     </div>
                     <div className="space-y-2">
                        <Label className="text-[10px] font-black uppercase text-slate-500">Strategic Banner</Label>
-                       <div className="relative group cursor-pointer h-32 w-full rounded-2xl bg-white/5 border-2 border-dashed border-white/10 flex items-center justify-center overflow-hidden" onClick={() => thumbInputRef.current?.click()}>
-                          {seriesForm.thumbnailUrl ? <img src={seriesForm.thumbnailUrl} className="w-full h-full object-cover opacity-40" alt="" /> : <Camera className="h-8 w-8 text-white/20" />}
+                       <div className="relative group cursor-pointer h-32 w-full rounded-2xl bg-white/5 border-2 border-dashed border-white/10 flex items-center justify-center overflow-hidden" onClick={() => !isUploadingThumb && thumbInputRef.current?.click()}>
+                          <PodcastThumbnailPreview src={seriesForm.thumbnailUrl} />
+                          {isUploadingThumb && (
+                            <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                              <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                            </div>
+                          )}
                           <input type="file" ref={thumbInputRef} className="hidden" accept="image/*" onChange={handleThumbnailUpload} />
                        </div>
                     </div>
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Instructional Brief</Label><Textarea required value={seriesForm.description} onChange={e => setSeriesForm({...seriesForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" /></div>
-                    <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                    <Button type="submit" disabled={loading || isUploadingThumb} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                       {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null} {editingItem ? 'Sync Coordinates' : 'Deploy Series'}
                     </Button>
                  </form>
@@ -323,7 +337,7 @@ export default function PodcastStudioAdmin() {
                              <Button 
                                 type="button" 
                                 variant="outline" 
-                                onClick={() => audioInputRef.current?.click()}
+                                onClick={() => !isUploadingAudio && audioInputRef.current?.click()}
                                 disabled={isUploadingAudio}
                                 className={cn(
                                   "w-full h-11 rounded-xl border-white/10 text-white font-bold uppercase text-[9px] gap-2 bg-white/5",

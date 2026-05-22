@@ -55,8 +55,8 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
     await r2Client.send(command);
     console.log("[R2_GATEWAY] Authorized and Transmitted.");
 
-    // 3. CONSTRUCT PUBLIC COORDINATE
-    // We strictly use the provided public delivery URL
+    // 3. CONSTRUCT PUBLIC AUTHORITATIVE COORDINATE
+    // We prioritize the Public R2 URL for global delivery
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
       : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/${objectKey}`;

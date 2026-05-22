@@ -17,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { storeMedia } from "@/lib/media-vault";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -35,6 +35,11 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
   }
   return false;
 };
+
+function VaultItemImage({ src, itemId }: { src?: string, itemId: string }) {
+  const resolved = useResolvedMedia(src);
+  return <img src={resolved || `https://picsum.photos/seed/${itemId}/200/300`} className="w-full h-full object-cover" alt="" />;
+}
 
 export default function VaultAdminManager() {
   const { user } = useUser();
@@ -70,9 +75,9 @@ export default function VaultAdminManager() {
       await storeMedia(signalId, file);
       
       if (activeTab === "store") {
-        setStoreForm({ ...storeForm, [field]: signalId });
+        setStoreForm(prev => ({ ...prev, [field]: signalId }));
       } else {
-        setLibraryForm({ ...libraryForm, [field]: signalId });
+        setLibraryForm(prev => ({ ...prev, [field]: signalId }));
       }
       
       toast({ title: "Signal Captured", description: "Resource coordinate established in cloud grid." });
@@ -175,7 +180,7 @@ export default function VaultAdminManager() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">Banner Coordinate</Label>
                       <div className="flex gap-2">
                         <Input value={storeForm.imageUrl} onChange={e => setStoreForm({...storeForm, imageUrl: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white text-[10px]" placeholder="ID or URL" />
-                        <Button type="button" size="icon" onClick={() => fileInputRef.current?.click()} className="bg-white/5 h-11 w-11 rounded-xl shrink-0">
+                        <Button type="button" size="icon" onClick={() => { setUploadingField('imageUrl'); fileInputRef.current?.click(); }} className="bg-white/5 h-11 w-11 rounded-xl shrink-0">
                           {uploadingField === 'imageUrl' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
                         </Button>
                       </div>
@@ -184,7 +189,7 @@ export default function VaultAdminManager() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">Download Signal</Label>
                       <div className="flex gap-2">
                         <Input value={storeForm.downloadUrl} onChange={e => setStoreForm({...storeForm, downloadUrl: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white text-[10px]" placeholder="ID or URL" />
-                        <Button type="button" size="icon" onClick={() => fileInputRef.current?.click()} className="bg-white/5 h-11 w-11 rounded-xl shrink-0">
+                        <Button type="button" size="icon" onClick={() => { setUploadingField('downloadUrl'); fileInputRef.current?.click(); }} className="bg-white/5 h-11 w-11 rounded-xl shrink-0">
                           {uploadingField === 'downloadUrl' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                         </Button>
                       </div>
@@ -206,7 +211,9 @@ export default function VaultAdminManager() {
                 <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-lg transition-all border border-slate-50 group">
                   <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-5 min-w-0 flex-1">
-                      <div className="h-16 w-12 rounded-lg bg-slate-100 overflow-hidden shrink-0"><img src={item.imageUrl || `https://picsum.photos/seed/${item.id}/200/300`} className="w-full h-full object-cover" alt="" /></div>
+                      <div className="h-16 w-12 rounded-lg bg-slate-100 overflow-hidden shrink-0">
+                         <VaultItemImage src={item.imageUrl} itemId={item.id} />
+                      </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 mb-1"><h4 className="text-sm font-black uppercase italic truncate">{item.title}</h4><Badge className="bg-primary/5 text-primary border-none text-[7px] font-black uppercase">{item.type}</Badge></div>
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest truncate">ZMW {item.price} • Established 2026</p>
@@ -263,7 +270,7 @@ export default function VaultAdminManager() {
                 <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-md transition-all border border-slate-50 group">
                   <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-5 min-w-0 flex-1">
-                      <div className="h-12 w-12 rounded-2xl bg-primary/5 flex items-center justify-center text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors"><FileText className="h-6 w-6" /></div>
+                      <div className="h-12 w-12 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors"><FileText className="h-6 w-6" /></div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 mb-1"><h4 className="text-sm font-black uppercase italic truncate">{item.title}</h4><Badge variant="outline" className="text-[7px] font-black uppercase">{item.type}</Badge></div>
                         <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">Global Repository • 2026 Cycle</p>
