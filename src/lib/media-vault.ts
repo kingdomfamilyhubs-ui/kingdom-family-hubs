@@ -1,79 +1,62 @@
-
 'use client';
 
 /**
- * @fileOverview Institutional Cloud-Direct Media Vault
- * Flow: Firebase App (Client) -> Server Action (Function) -> Backblaze B2
- * Every dispatch is double-registered in Firestore 'media_signals' and 'files' collection.
+ * @fileOverview Institutional Firebase Storage Vault
+ * Re-established as the primary repository for GIFGC binary assets.
+ * Double-registers coordinates in 'media_signals' and 'files' master registry.
  */
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, addDoc, collection } from 'firebase/firestore';
+import { ref, uploadBytes, uploadString, getDownloadURL } from 'firebase/storage';
 import { initializeFirebase } from '@/firebase';
-import { uploadToB2 } from '@/app/actions/b2-storage';
 
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
-async function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-}
-
 /**
- * Dispatches a binary payload directly to the cloud grid via the Server Gateway.
+ * Dispatches a binary payload directly to Firebase Storage.
  * Double-registers coordinates in 'media_signals' and 'files' master registry.
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
-  console.log(`[VAULT] Initiating cloud dispatch for signal: ${id}`);
+  console.log(`[VAULT] Initiating Firebase Storage dispatch for signal: ${id}`);
   
   try {
-    const { firestore } = initializeFirebase();
-    let base64: string;
-    let contentType: string;
-    let originalName = id;
+    const { firestore, storage } = initializeFirebase();
+    const storageRef = ref(storage, `media/${id}`);
+    
+    let downloadUrl: string;
 
     if (typeof data === 'string') {
-      base64 = data;
-      contentType = data.split(';')[0]?.split(':')[1] || 'application/octet-stream';
+      // Handle base64 / Data URL
+      await uploadString(storageRef, data, 'data_url');
     } else {
-      base64 = await blobToBase64(data);
-      contentType = data.type || 'application/octet-stream';
-      if ('name' in data) originalName = (data as File).name;
+      // Handle Blob / File
+      await uploadBytes(storageRef, data);
     }
     
-    // 1. DISPATCH TO SERVER GATEWAY (Next.js Server Action)
-    const result = await uploadToB2(id, base64, contentType);
-    
-    if (result.success && result.url) {
-      // 2. REGISTER IN INTERNAL RESOLUTION REGISTRY
-      const mediaRef = doc(firestore, "media_signals", id);
-      await setDoc(mediaRef, {
-        id,
-        url: result.url,
-        type: contentType,
-        createdAt: serverTimestamp(),
-        provider: "BACKBLAZE_B2"
-      });
+    downloadUrl = await getDownloadURL(storageRef);
 
-      // 3. MASTER FILES LOG (Audited Transparency)
-      await addDoc(collection(firestore, "files"), {
-        name: originalName,
-        url: result.url,
-        createdAt: Date.now(),
-      });
+    // 1. REGISTER IN INTERNAL RESOLUTION REGISTRY
+    const mediaRef = doc(firestore, "media_signals", id);
+    await setDoc(mediaRef, {
+      id,
+      url: downloadUrl,
+      createdAt: serverTimestamp(),
+      provider: "FIREBASE_STORAGE"
+    });
 
-      RESOLUTION_CACHE.set(id, result.url);
-      return result.url;
-    } else {
-      throw new Error(result.error || "Cloud gateway denied access.");
-    }
+    // 2. MASTER FILES LOG (Audited Transparency)
+    await addDoc(collection(firestore, "files"), {
+      name: id,
+      url: downloadUrl,
+      createdAt: Date.now(),
+    });
+
+    RESOLUTION_CACHE.set(id, downloadUrl);
+    return downloadUrl;
   } catch (e: any) {
-    console.error("[VAULT_CRITICAL] Cloud synchronization failed:", e);
+    console.error("[VAULT_CRITICAL] Firebase Storage synchronization failed:", e);
     throw e;
   }
 }
