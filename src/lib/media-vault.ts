@@ -1,85 +1,87 @@
+
 'use client';
 
 /**
- * @fileOverview Institutional Firebase Storage Vault
- * Primary repository for all GIFGC binary assets (Photos, Video, Audio).
- * RESTORED: Native Firebase Web Storage Grid.
- * Synchronized with the 'media_signals' and 'files' master registry.
+ * @fileOverview Universal Institutional Media Vault
+ * Now synchronized with the Cloudflare R2 Storage Protocol.
+ * Maintains the dual-registry in 'media_signals' and 'files' master collections.
  */
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, addDoc, collection } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { initializeFirebase } from '@/firebase';
+import { uploadToR2 } from '@/app/actions/cloudflare-storage';
 
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
- * Converts a base64 or data URL signal into a native Blob for robust cloud dispatch.
- * Hardened to prevent transmission timeouts.
+ * Converts any binary input into a base64 signal for server-side gateway dispatch.
  */
-async function signalToBlob(data: string | Blob): Promise<Blob> {
-  if (data instanceof Blob) return data;
-  try {
-    const response = await fetch(data);
-    return await response.blob();
-  } catch (e) {
-    console.error("[VAULT] Signal conversion failed", e);
-    throw new Error("Invalid binary signal format.");
+async function signalToBase64(data: Blob | string): Promise<{ base64: string, type: string }> {
+  if (typeof data === 'string' && data.startsWith('data:')) {
+    const type = data.split(';')[0].split(':')[1];
+    return { base64: data, type };
   }
+  
+  if (data instanceof Blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve({ 
+        base64: reader.result as string, 
+        type: data.type || 'application/octet-stream' 
+      });
+      reader.onerror = reject;
+      reader.readAsDataURL(data);
+    });
+  }
+
+  return { base64: data as string, type: 'application/octet-stream' };
 }
 
 /**
- * Dispatches a binary payload directly to the Firebase Storage grid.
- * Double-registers coordinates in 'media_signals' and 'files' master registry.
+ * Dispatches a binary payload to the Cloudflare R2 grid via the server gateway.
+ * Registers coordinates in 'media_signals' and 'files' master registry.
  */
 export async function storeMedia(id: string, data: Blob | string): Promise<string> {
-  console.log(`[VAULT] Initiating signal dispatch: ${id}`);
+  console.log(`[VAULT] Initiating Cloudflare R2 dispatch: ${id}`);
   
   try {
-    const { firestore, storage } = initializeFirebase();
-    const storageRef = ref(storage, `media/${id}`);
+    const { firestore } = initializeFirebase();
     
-    // 1. CONVERT TO NATIVE BLOB FOR TRANSMISSION STABILITY
-    const blob = await signalToBlob(data);
+    // 1. CONVERT TO SIGNAL FORMAT
+    const { base64, type } = await signalToBase64(data);
     
-    // 2. DISPATCH TO FIREBASE STORAGE GRID
-    // Uses uploadBytes for superior reliability over uploadString
-    const uploadResult = await uploadBytes(storageRef, blob, {
-      contentType: blob.type || 'application/octet-stream',
-      customMetadata: {
-        origin: 'GIFGC_HUB_TERMINAL',
-        dispatchId: id
-      }
-    });
+    // 2. DISPATCH TO CLOUDFLARE R2 GATEWAY (Server Action)
+    const result = await uploadToR2(id, base64, type);
     
-    const downloadUrl = await getDownloadURL(uploadResult.ref);
+    if (!result.success || !result.url) {
+      throw new Error(result.error || "R2 Grid transmission failed.");
+    }
+
+    const cloudUrl = result.url;
 
     // 3. REGISTER IN INTERNAL RESOLUTION REGISTRY
     const mediaRef = doc(firestore, "media_signals", id);
     await setDoc(mediaRef, {
       id,
-      url: downloadUrl,
+      url: cloudUrl,
       createdAt: serverTimestamp(),
-      provider: "FIREBASE_NATIVE"
+      provider: "CLOUDFLARE_R2"
     }, { merge: true });
 
     // 4. MASTER FILES LOG (Audited Transparency)
     await addDoc(collection(firestore, "files"), {
       name: id,
-      url: downloadUrl,
+      url: cloudUrl,
       createdAt: Date.now(),
-      type: blob.type || 'unknown'
+      type: type
     });
 
-    RESOLUTION_CACHE.set(id, downloadUrl);
-    return downloadUrl;
+    RESOLUTION_CACHE.set(id, cloudUrl);
+    return cloudUrl;
   } catch (e: any) {
     console.error("[VAULT_CRITICAL] Transmission interrupted:", e);
-    if (e.code === 'storage/retry-limit-exceeded') {
-      throw new Error("Grid connection timed out. Please check your signal strength and retry.");
-    }
     throw e;
   }
 }
