@@ -72,7 +72,6 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     }, { merge: true });
 
     // 4. MASTER FILES LOG (Audited Transparency)
-    // Saving on files with name, cloud url and date.now
     await addDoc(collection(firestore, "files"), {
       name: id,
       url: cloudUrl,
@@ -136,29 +135,23 @@ export function useResolvedMedia(src: string | undefined) {
       return;
     }
 
-    // Direct signals (already resolved or placeholders)
     if (src.startsWith('http') || src.startsWith('data:')) {
       setResolvedUrl(src);
       return;
     }
 
-    // Cache lookup
     if (RESOLUTION_CACHE.has(src)) {
       setResolvedUrl(RESOLUTION_CACHE.get(src));
       return;
     }
 
     let isMounted = true;
-    const { firestore } = initializeFirebase();
-
-    // Show loading state initially for IDs
-    setResolvedUrl(undefined);
-
     getMediaUrl(src).then(url => {
       if (url && isMounted) {
         setResolvedUrl(url);
       } else if (isMounted) {
         // Reactive fallback: listen for the signal to appear in the registry
+        const { firestore } = initializeFirebase();
         const mediaRef = doc(firestore, "media_signals", src);
         const unsubscribe = onSnapshot(mediaRef, (snap) => {
           if (snap.exists() && isMounted) {

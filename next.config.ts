@@ -60,19 +60,13 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: '*.backblazeb2.com',
+        hostname: 'pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev',
         port: '',
         pathname: '/**',
       },
       {
         protocol: 'https',
         hostname: '3cee1930f216c404d993568b2e6a6b5c.r2.cloudflarestorage.com',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev',
         port: '',
         pathname: '/**',
       },

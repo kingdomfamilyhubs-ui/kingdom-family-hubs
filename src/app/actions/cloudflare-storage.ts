@@ -28,7 +28,6 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
 
   try {
     // 1. STRATEGIC BUFFER CONVERSION
-    // Slices the base64 prefix if present
     const base64Content = base64Data.includes('base64,') 
       ? base64Data.split('base64,')[1] 
       : base64Data;
@@ -36,6 +35,7 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
     const buffer = Buffer.from(base64Content, 'base64');
 
     // 2. DISPATCH TO CLOUDFLARE GRID
+    // Assets are stored under the 'media/' prefix for organized delivery
     const objectKey = `media/${id}`;
     
     const command = new PutObjectCommand({
@@ -49,7 +49,7 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
     console.log("[R2_GATEWAY] Authorized and Transmitted.");
 
     // 3. CONSTRUCT PUBLIC COORDINATE
-    // We prioritize the public R2 delivery URL if provided
+    // We prioritize the provided public delivery URL
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
       : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/${objectKey}`;
