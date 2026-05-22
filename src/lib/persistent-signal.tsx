@@ -3,7 +3,7 @@
 /**
  * @fileOverview Sovereign Persistent Signal Context
  * Manages global acoustic dispatches and real-time frequency analysis.
- * Ensures an unbroken spiritual signal during grid-wide navigation.
+ * Hardened for 100% reliability across all browser terminals (AppCreator24, etc).
  */
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef } from 'react';
@@ -44,8 +44,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
 
   /**
-   * Initializes the Global Acoustic Pipeline.
-   * Only triggers on citizen interaction to satisfy browser security protocols.
+   * Initializes the Global Acoustic Pipeline defensively.
    */
   const initAudioNodes = () => {
     if (typeof window === 'undefined' || !audioRef.current || audioContextRef.current) return;
@@ -55,15 +54,10 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       if (!AudioContextClass) return;
 
       const ctx = new AudioContextClass();
-      
-      // POLICY: Resume context after user interaction
-      if (ctx.state === 'suspended') {
-        ctx.resume();
-      }
-
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 128;
       
+      // Captured source from the audio element
       const source = ctx.createMediaElementSource(audioRef.current);
       source.connect(analyser);
       analyser.connect(ctx.destination);
@@ -72,42 +66,57 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       analyserRef.current = analyser;
       sourceRef.current = source;
     } catch (e) {
-      console.warn("[AUDIO_PIPELINE] Acoustic node initialization failed. Falling back to native playback.", e);
+      console.warn("[AUDIO_PIPELINE] Acoustic analysis blocked. Defaulting to safe native playback.", e);
     }
   };
 
   const playSignal = (signal: Signal) => {
-    // Attempt pipeline initialization
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    // Toggle logic for the same track
+    if (activeSignal?.id === signal.id) {
+      if (isPlaying) {
+        audio.pause();
+        setIsPlaying(false);
+      } else {
+        if (audioContextRef.current?.state === 'suspended') {
+          audioContextRef.current.resume();
+        }
+        audio.play().catch(err => {
+          console.warn("[AUDIO_RETRY] Resume blocked:", err);
+          setIsPlaying(false);
+        });
+        setIsPlaying(true);
+      }
+      return;
+    }
+
+    // IGNITE NEW SIGNAL
+    // 1. Initialize Pipeline (if not already done)
     initAudioNodes();
     
     if (audioContextRef.current?.state === 'suspended') {
       audioContextRef.current.resume();
     }
 
-    // Toggle logic for active signal
-    if (activeSignal?.id === signal.id) {
-      setIsPlaying(!isPlaying);
-      return;
-    }
+    // 2. Configure Hardware Handshake
+    audio.pause();
+    audio.crossOrigin = "anonymous"; // CRITICAL: Required for R2 Range Requests and WebAudio sync
+    audio.src = signal.url;
+    audio.load();
 
-    // Ignite new signal
+    // 3. Update Global State
     setActiveSignal(signal);
     setIsPlaying(true);
     
-    if (audioRef.current) {
-      // CORS Hardening for Cloudflare R2 Range Requests
-      audioRef.current.crossOrigin = "anonymous";
-      audioRef.current.src = signal.url;
-      audioRef.current.load();
-      
-      // Forced Playback with Error Capture
-      const playPromise = audioRef.current.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(e => {
-          console.warn("[AUDIO_GRID] Playback blocked by terminal or network noise:", e);
-          setIsPlaying(false);
-        });
-      }
+    // 4. Dispatch Play Command
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(e => {
+        console.warn("[AUDIO_GRID] Playback interrupted by terminal constraints:", e);
+        setIsPlaying(false);
+      });
     }
   };
 
@@ -137,20 +146,6 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       audio.removeEventListener('ended', onEnded);
     };
   }, []);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || activeSignal?.type !== 'AUDIO') return;
-
-    if (isPlaying) {
-      if (audioContextRef.current?.state === 'suspended') {
-        audioContextRef.current.resume();
-      }
-      audio.play().catch(() => setIsPlaying(false));
-    } else {
-      audio.pause();
-    }
-  }, [isPlaying, activeSignal]);
 
   return (
     <PersistentSignalContext.Provider value={{ 

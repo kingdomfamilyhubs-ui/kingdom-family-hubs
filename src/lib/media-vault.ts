@@ -28,24 +28,32 @@ async function signalToBase64(data: Blob | File | string): Promise<{ base64: str
   if (data instanceof Blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      // AUTHORITATIVE TIMEOUT: Increased to 180s for large audio/video dispatches in slow WebViews
+      // AUTHORITATIVE TIMEOUT: 180s for large audio/video dispatches in slow terminals
       const timeout = setTimeout(() => {
         reader.abort();
-        reject(new Error("Signal capture timed out. The file might be too large for this browser's memory or connection."));
+        reject(new Error("Signal capture timed out. Terminal resources exhausted."));
       }, 180000);
       
       reader.onload = () => {
         clearTimeout(timeout);
         if (typeof reader.result === 'string') {
-          // MIME TYPE HARDENING: Ensure type is captured or inferred
+          // MIME TYPE HARDENING: Multi-stage detection
           let type = data.type;
+          
           if (!type && data instanceof File) {
             const ext = data.name.split('.').pop()?.toLowerCase();
-            if (ext === 'mp3') type = 'audio/mpeg';
-            else if (ext === 'wav') type = 'audio/wav';
-            else if (ext === 'mp4') type = 'video/mp4';
-            else if (ext === 'jpg' || ext === 'jpeg') type = 'image/jpeg';
-            else if (ext === 'png') type = 'image/png';
+            const typeMap: Record<string, string> = {
+              'mp3': 'audio/mpeg',
+              'm4a': 'audio/mp4',
+              'wav': 'audio/wav',
+              'ogg': 'audio/ogg',
+              'mp4': 'video/mp4',
+              'jpg': 'image/jpeg',
+              'jpeg': 'image/jpeg',
+              'png': 'image/png',
+              'pdf': 'application/pdf'
+            };
+            type = typeMap[ext || ''] || 'application/octet-stream';
           }
           
           resolve({ 
@@ -58,7 +66,7 @@ async function signalToBase64(data: Blob | File | string): Promise<{ base64: str
       };
       reader.onerror = () => {
         clearTimeout(timeout);
-        reject(new Error("Hardware signal error: Check device permissions and memory availability."));
+        reject(new Error("Hardware signal error. Check terminal permissions."));
       };
       
       reader.readAsDataURL(data);
@@ -71,15 +79,14 @@ async function signalToBase64(data: Blob | File | string): Promise<{ base64: str
 /**
  * Universal Store Protocol
  * Dispatches a binary payload (Photo, Video, Audio, Doc) to the Cloudflare R2 grid.
- * Registers coordinates in 'media_signals' and 'files' master registry.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating sovereign R2 dispatch: ${id}`);
+  console.log(`[VAULT] Initiating resilient R2 dispatch: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
     
-    // 1. CONVERT TO SIGNAL FORMAT (Hardened for AppCreator24)
+    // 1. CONVERT TO SIGNAL FORMAT
     const { base64, type } = await signalToBase64(data);
     
     // 2. DISPATCH TO CLOUDFLARE R2 GATEWAY
@@ -101,7 +108,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       provider: "CLOUDFLARE_R2"
     }, { merge: true });
 
-    // 4. MASTER FILES LOG (Institutional Audit)
+    // 4. MASTER FILES LOG (Audited Transparency)
     await addDoc(collection(firestore, "files"), {
       name: id,
       url: cloudUrl,
@@ -109,12 +116,10 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       createdAt: Date.now()
     });
 
-    // Update Local Resolution Cache for instant UI updates
     RESOLUTION_CACHE.set(id, cloudUrl);
-    
     return cloudUrl;
   } catch (e: any) {
-    console.error("[VAULT_CRITICAL] Transmission interrupted:", e);
+    console.error("[VAULT_CRITICAL] Dispatch interrupted:", e);
     throw e;
   }
 }
@@ -124,9 +129,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
  */
 export async function getMediaUrl(id: string): Promise<string | null> {
   if (!id) return null;
-  
   if (id.startsWith('http') || id.startsWith('data:')) return id;
-
   if (RESOLUTION_CACHE.has(id)) return RESOLUTION_CACHE.get(id)!;
   if (ACTIVE_RESOLUTIONS.has(id)) return ACTIVE_RESOLUTIONS.get(id)!;
 
@@ -144,7 +147,7 @@ export async function getMediaUrl(id: string): Promise<string | null> {
         }
       }
     } catch (e) {
-      console.warn(`[VAULT] Failed to resolve cloud signal for: ${id}`);
+      console.warn(`[VAULT] Resolution failed for: ${id}`);
     } finally {
       ACTIVE_RESOLUTIONS.delete(id);
     }
