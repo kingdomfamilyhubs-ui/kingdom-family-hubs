@@ -3,7 +3,7 @@
 
 /**
  * @fileOverview Universal Institutional Media Vault
- * Now synchronized with the Cloudflare R2 Storage Protocol.
+ * Synchronized with the Cloudflare R2 Storage Protocol.
  * Maintains the dual-registry in 'media_signals' and 'files' master collections.
  */
 
