@@ -51,7 +51,8 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
       Bucket: process.env.R2_BUCKET_NAME,
       Key: objectKey,
       Body: buffer,
-      ContentType: contentType,
+      ContentType: contentType || 'application/octet-stream',
+      ContentDisposition: 'inline', // CRITICAL: Allows native streaming playback
     });
 
     await r2Client.send(command);

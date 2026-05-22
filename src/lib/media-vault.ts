@@ -1,4 +1,3 @@
-
 'use client';
 
 /**
@@ -38,9 +37,20 @@ async function signalToBase64(data: Blob | File | string): Promise<{ base64: str
       reader.onload = () => {
         clearTimeout(timeout);
         if (typeof reader.result === 'string') {
+          // MIME TYPE HARDENING: Ensure type is captured or inferred
+          let type = data.type;
+          if (!type && data instanceof File) {
+            const ext = data.name.split('.').pop()?.toLowerCase();
+            if (ext === 'mp3') type = 'audio/mpeg';
+            else if (ext === 'wav') type = 'audio/wav';
+            else if (ext === 'mp4') type = 'video/mp4';
+            else if (ext === 'jpg' || ext === 'jpeg') type = 'image/jpeg';
+            else if (ext === 'png') type = 'image/png';
+          }
+          
           resolve({ 
             base64: reader.result, 
-            type: data.type || 'application/octet-stream' 
+            type: type || 'application/octet-stream' 
           });
         } else {
           reject(new Error("Invalid signal format captured."));

@@ -1,4 +1,3 @@
-
 'use client';
 
 /**
@@ -56,6 +55,12 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       if (!AudioContextClass) return;
 
       const ctx = new AudioContextClass();
+      
+      // POLICY: Resume context after user interaction
+      if (ctx.state === 'suspended') {
+        ctx.resume();
+      }
+
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 128;
       
@@ -67,11 +72,12 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       analyserRef.current = analyser;
       sourceRef.current = source;
     } catch (e) {
-      console.warn("[AUDIO_PIPELINE] Acoustic node initialization failed:", e);
+      console.warn("[AUDIO_PIPELINE] Acoustic node initialization failed. Falling back to native playback.", e);
     }
   };
 
   const playSignal = (signal: Signal) => {
+    // Attempt pipeline initialization
     initAudioNodes();
     
     if (audioContextRef.current?.state === 'suspended') {
@@ -89,14 +95,19 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
     setIsPlaying(true);
     
     if (audioRef.current) {
-      // Ensure cross-origin is allowed for cloud storage
+      // CORS Hardening for Cloudflare R2 Range Requests
       audioRef.current.crossOrigin = "anonymous";
       audioRef.current.src = signal.url;
       audioRef.current.load();
-      audioRef.current.play().catch(e => {
-        console.warn("[AUDIO_GRID] Playback blocked by terminal:", e);
-        setIsPlaying(false);
-      });
+      
+      // Forced Playback with Error Capture
+      const playPromise = audioRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(e => {
+          console.warn("[AUDIO_GRID] Playback blocked by terminal or network noise:", e);
+          setIsPlaying(false);
+        });
+      }
     }
   };
 
