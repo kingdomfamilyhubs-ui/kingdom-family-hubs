@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -11,7 +10,7 @@ import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 const r2Client = new S3Client({
   region: "auto",
-  endpoint: process.env.R2_ENDPOINT,
+  endpoint: process.env.R2_ENDPOINT || "",
   credentials: {
     accessKeyId: process.env.R2_ACCESS_KEY_ID || "",
     secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || "",
@@ -44,9 +43,11 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
     });
 
     await r2Client.send(command);
+    console.log("[R2_GATEWAY] Authorized and Transmitted.");
 
     // 3. CONSTRUCT PUBLIC COORDINATE
-    // Prefers custom public URL if established, otherwise uses bucket/key relative to endpoint
+    // Cloudflare R2 typically requires a Custom Domain or .r2.dev URL for public access.
+    // If R2_PUBLIC_URL is not provided, we fall back to a standard path.
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/media/${id}`
       : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/media/${id}`;
