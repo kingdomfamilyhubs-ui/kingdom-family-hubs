@@ -3,6 +3,7 @@
 /**
  * @fileOverview Institutional Firebase Storage Vault
  * Primary repository for all GIFGC binary assets (Photos, Video, Audio).
+ * RESTORED: Native Firebase Web Storage Grid.
  * Synchronized with the 'media_signals' and 'files' master registry.
  */
 
@@ -16,9 +17,10 @@ const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
  * Converts a base64 or data URL signal into a native Blob for robust cloud dispatch.
+ * Hardened to prevent transmission timeouts.
  */
 async function signalToBlob(data: string | Blob): Promise<Blob> {
-  if (typeof data !== 'string') return data;
+  if (data instanceof Blob) return data;
   try {
     const response = await fetch(data);
     return await response.blob();
@@ -42,7 +44,8 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     // 1. CONVERT TO NATIVE BLOB FOR TRANSMISSION STABILITY
     const blob = await signalToBlob(data);
     
-    // 2. DISPATCH TO CLOUD GRID
+    // 2. DISPATCH TO FIREBASE STORAGE GRID
+    // Uses uploadBytes for superior reliability over uploadString
     const uploadResult = await uploadBytes(storageRef, blob, {
       contentType: blob.type || 'application/octet-stream',
       customMetadata: {
@@ -62,7 +65,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       provider: "FIREBASE_NATIVE"
     }, { merge: true });
 
-    // 4. MASTER FILES LOG (Audited Transparency)
+    // 4. MASTER FILES LOG (Audited Transparency as requested)
     await addDoc(collection(firestore, "files"), {
       name: id,
       url: downloadUrl,
