@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -9,8 +8,9 @@
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
-// AUTHORITATIVE TIMEOUT: Increased for large audio/video dispatches in slow WebViews (AppCreator24, etc)
-export const maxDuration = 300; 
+// AUTHORITATIVE TIMEOUT: Configuration for large audio/video dispatches.
+// Internal constant used to document the 300s (5m) threshold for slow WebViews.
+const maxDuration = 300; 
 
 const r2Client = new S3Client({
   region: "auto",
@@ -58,6 +58,7 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
     console.log("[R2_GATEWAY] Authorized and Transmitted.");
 
     // 3. CONSTRUCT PUBLIC AUTHORITATIVE COORDINATE
+    // Utilizes the provided Public R2 URL from the environment grid.
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
       : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/${objectKey}`;
