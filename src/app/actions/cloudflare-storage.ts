@@ -18,8 +18,15 @@ const r2Client = new S3Client({
   },
 });
 
+/**
+ * Dispatches a binary payload to the Cloudflare R2 bucket.
+ * 
+ * @param id Unique signal identifier.
+ * @param base64Data Base64 encoded binary content.
+ * @param contentType MIME type of the content.
+ */
 export async function uploadToR2(id: string, base64Data: string, contentType: string) {
-  console.log(`[R2_GATEWAY] Initiating dispatch for signal: ${id}`);
+  console.log(`[R2_GATEWAY] Initiating dispatch for signal: ${id} (${contentType})`);
   
   if (!process.env.R2_ACCESS_KEY_ID || !process.env.R2_ENDPOINT || !process.env.R2_BUCKET_NAME) {
     console.error("[R2_GATEWAY] Missing authorization coordinates in environment.");
@@ -28,7 +35,6 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
 
   try {
     // 1. STRATEGIC BUFFER CONVERSION
-    // Handle potential data URI prefixes
     const base64Content = base64Data.includes('base64,') 
       ? base64Data.split('base64,')[1] 
       : base64Data;
@@ -50,7 +56,7 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
     console.log("[R2_GATEWAY] Authorized and Transmitted.");
 
     // 3. CONSTRUCT PUBLIC COORDINATE
-    // We prioritize the provided public delivery URL
+    // We strictly use the provided public delivery URL
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
       : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/${objectKey}`;

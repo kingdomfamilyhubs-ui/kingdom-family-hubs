@@ -4,7 +4,7 @@
 /**
  * @fileOverview Universal Institutional Media Vault
  * Synchronized with the Cloudflare R2 Storage Protocol.
- * Maintains the dual-registry in 'media_signals' and 'files' master collections.
+ * Orchestrates the dispatch of all binary assets across the GIFsGC grid.
  */
 
 import { useState, useEffect } from 'react';
@@ -18,7 +18,7 @@ const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 /**
  * Converts any binary input into a base64 signal for server-side gateway dispatch.
  */
-async function signalToBase64(data: Blob | string): Promise<{ base64: string, type: string }> {
+async function signalToBase64(data: Blob | File | string): Promise<{ base64: string, type: string }> {
   if (typeof data === 'string' && data.startsWith('data:')) {
     const type = data.split(';')[0].split(':')[1];
     return { base64: data, type };
@@ -40,10 +40,11 @@ async function signalToBase64(data: Blob | string): Promise<{ base64: string, ty
 }
 
 /**
- * Dispatches a binary payload to the Cloudflare R2 grid via the server gateway.
+ * Universal Store Protocol
+ * Dispatches a binary payload (Photo, Video, Audio, Doc) to the Cloudflare R2 grid.
  * Registers coordinates in 'media_signals' and 'files' master registry.
  */
-export async function storeMedia(id: string, data: Blob | string): Promise<string> {
+export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
   console.log(`[VAULT] Initiating Cloudflare R2 dispatch: ${id}`);
   
   try {
@@ -67,16 +68,18 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     await setDoc(mediaRef, {
       id,
       url: cloudUrl,
+      type: type,
       createdAt: serverTimestamp(),
       provider: "CLOUDFLARE_R2"
     }, { merge: true });
 
-    // 4. MASTER FILES LOG (Audited Transparency)
+    // 4. MASTER FILES LOG (Institutional Mandate)
+    // Records every dispatch in the central audit collection
     await addDoc(collection(firestore, "files"), {
       name: id,
       url: cloudUrl,
-      createdAt: Date.now(),
-      type: type
+      type: type,
+      createdAt: Date.now()
     });
 
     RESOLUTION_CACHE.set(id, cloudUrl);
