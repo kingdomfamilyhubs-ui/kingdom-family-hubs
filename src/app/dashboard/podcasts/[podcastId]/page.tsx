@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -128,6 +127,7 @@ export default function PodcastTerminal() {
   const router = useRouter();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const [resolving, setResolving] = useState<string | null>(null);
   
   const { 
     activeSignal, 
@@ -162,11 +162,17 @@ export default function PodcastTerminal() {
       return;
     }
 
+    // If already playing this ID, playSignal handles the toggle instantly
+    if (activeSignal?.id === ep.id) {
+      playSignal(activeSignal);
+      return;
+    }
+
+    setResolving(ep.id);
     try {
       const url = await getMediaUrl(ep.audioUrl);
       if (!url) {
-        toast({ variant: "destructive", title: "Signal Lost", description: "Audio coordinate not found in cloud grid." });
-        return;
+        throw new Error("Resolution failed");
       }
 
       playSignal({
@@ -178,7 +184,9 @@ export default function PodcastTerminal() {
         type: 'AUDIO'
       });
     } catch (err) {
-      toast({ variant: "destructive", title: "Protocol Error", description: "Failed to ignite acoustic signal." });
+      toast({ variant: "destructive", title: "Protocol Error", description: "Failed to resolve acoustic signal." });
+    } finally {
+      setResolving(null);
     }
   };
 
@@ -245,6 +253,8 @@ export default function PodcastTerminal() {
                 </div>
               ) : episodes.map((ep) => {
                 const isActive = activeSignal?.id === ep.id;
+                const isLoading = resolving === ep.id;
+
                 return (
                   <Card 
                     key={ep.id} 
@@ -260,7 +270,13 @@ export default function PodcastTerminal() {
                            "h-12 w-12 rounded-2xl flex items-center justify-center transition-all shadow-lg shrink-0",
                            isActive && isPlaying ? "bg-primary text-white" : "bg-slate-100 text-slate-400 group-hover:bg-primary group-hover:text-white"
                          )}>
-                            {isActive && isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current ml-1" />}
+                            {isLoading ? (
+                              <Loader2 className="h-5 w-5 animate-spin" />
+                            ) : (isActive && isPlaying) ? (
+                              <Pause className="h-5 w-5 fill-current" />
+                            ) : (
+                              <Play className="h-5 w-5 fill-current ml-1" />
+                            )}
                          </div>
                          <div className="min-w-0 flex-1">
                             <h4 className={cn("text-base font-black uppercase italic leading-none truncate", isActive ? "text-primary" : "text-slate-900")}>

@@ -45,6 +45,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
 
   /**
    * Initializes the Global Acoustic Pipeline defensively.
+   * MUST be called during a user gesture to prevent browser blocking.
    */
   const initAudioNodes = () => {
     if (typeof window === 'undefined' || !audioRef.current || audioContextRef.current) return;
@@ -57,7 +58,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 128;
       
-      // Captured source from the audio element
+      // TACTICAL ATTACHMENT: Link the source to the persistent audio element
       const source = ctx.createMediaElementSource(audioRef.current);
       source.connect(analyser);
       analyser.connect(ctx.destination);
@@ -65,58 +66,80 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       audioContextRef.current = ctx;
       analyserRef.current = analyser;
       sourceRef.current = source;
+      
+      console.log("[AUDIO_PIPELINE] Acoustic analysis grid established.");
     } catch (e) {
-      console.warn("[AUDIO_PIPELINE] Acoustic analysis blocked. Defaulting to safe native playback.", e);
+      console.warn("[AUDIO_PIPELINE] High-fidelity analysis blocked. Fallback active.", e);
     }
   };
 
-  const playSignal = (signal: Signal) => {
+  const playSignal = async (signal: Signal) => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    // Toggle logic for the same track
+    // 1. PRIME: Handle AudioContext handshake during user gesture
+    initAudioNodes();
+    if (audioContextRef.current?.state === 'suspended') {
+      audioContextRef.current.resume().catch(() => {});
+    }
+
+    // TOGGLE LOGIC: Handle play/pause for the same track
     if (activeSignal?.id === signal.id) {
       if (isPlaying) {
         audio.pause();
         setIsPlaying(false);
       } else {
-        if (audioContextRef.current?.state === 'suspended') {
-          audioContextRef.current.resume();
-        }
-        audio.play().catch(err => {
-          console.warn("[AUDIO_RETRY] Resume blocked:", err);
+        try {
+          const playPromise = audio.play();
+          if (playPromise !== undefined) {
+            await playPromise;
+            setIsPlaying(true);
+          }
+        } catch (err) {
+          console.warn("[AUDIO_RETRY] Signal blocked by terminal:", err);
           setIsPlaying(false);
-        });
-        setIsPlaying(true);
+        }
       }
       return;
     }
 
     // IGNITE NEW SIGNAL
-    // 1. Initialize Pipeline (if not already done)
-    initAudioNodes();
-    
-    if (audioContextRef.current?.state === 'suspended') {
-      audioContextRef.current.resume();
-    }
+    try {
+      console.log(`[SIGNAL_CONNECT] Establishing link to: ${signal.id}`);
+      
+      // Hardware Reset
+      audio.pause();
+      audio.currentTime = 0;
+      
+      // CORS SECURITY PROTOCOL
+      // Must be anonymous for Cloudflare R2 Range Requests
+      audio.crossOrigin = "anonymous"; 
+      audio.src = signal.url;
+      
+      // Ensure state synchronization
+      setActiveSignal(signal);
+      
+      // Force Load Handshake
+      audio.load();
 
-    // 2. Configure Hardware Handshake
-    audio.pause();
-    audio.crossOrigin = "anonymous"; // CRITICAL: Required for R2 Range Requests and WebAudio sync
-    audio.src = signal.url;
-    audio.load();
-
-    // 3. Update Global State
-    setActiveSignal(signal);
-    setIsPlaying(true);
-    
-    // 4. Dispatch Play Command
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(e => {
-        console.warn("[AUDIO_GRID] Playback interrupted by terminal constraints:", e);
-        setIsPlaying(false);
-      });
+      // Delay play slightly to allow src stabilization in older WebKit engines
+      setTimeout(async () => {
+        try {
+          const playPromise = audio.play();
+          if (playPromise !== undefined) {
+            await playPromise;
+            setIsPlaying(true);
+            console.log("[SIGNAL_CONNECT] Transmission verified.");
+          }
+        } catch (e) {
+          console.warn("[SIGNAL_CONNECT] Hardware handshake interrupted:", e);
+          setIsPlaying(false);
+        }
+      }, 50);
+      
+    } catch (e) {
+      console.error("[SIGNAL_CONNECT] Failed to connect with player:", e);
+      setIsPlaying(false);
     }
   };
 
