@@ -8,11 +8,25 @@
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, addDoc, collection } from 'firebase/firestore';
-import { ref, uploadBytes, uploadString, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { initializeFirebase } from '@/firebase';
 
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
+
+/**
+ * Converts a base64 or data URL signal into a native Blob for robust cloud dispatch.
+ */
+async function signalToBlob(data: string | Blob): Promise<Blob> {
+  if (typeof data !== 'string') return data;
+  try {
+    const response = await fetch(data);
+    return await response.blob();
+  } catch (e) {
+    console.error("[VAULT] Signal conversion failed", e);
+    throw new Error("Invalid binary signal format.");
+  }
+}
 
 /**
  * Dispatches a binary payload directly to the Firebase Storage grid.
@@ -25,21 +39,21 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     const { firestore, storage } = initializeFirebase();
     const storageRef = ref(storage, `media/${id}`);
     
-    let downloadUrl: string;
-
-    if (typeof data === 'string') {
-      // Handle base64 / Data URL from Identity Captures
-      await uploadString(storageRef, data, 'data_url');
-    } else {
-      // Handle Blob / File from Feed/Admin dispatches
-      await uploadBytes(storageRef, data, {
-        contentType: data.type || 'application/octet-stream'
-      });
-    }
+    // 1. CONVERT TO NATIVE BLOB FOR TRANSMISSION STABILITY
+    const blob = await signalToBlob(data);
     
-    downloadUrl = await getDownloadURL(storageRef);
+    // 2. DISPATCH TO CLOUD GRID
+    const uploadResult = await uploadBytes(storageRef, blob, {
+      contentType: blob.type || 'application/octet-stream',
+      customMetadata: {
+        origin: 'GIFGC_HUB_TERMINAL',
+        dispatchId: id
+      }
+    });
+    
+    const downloadUrl = await getDownloadURL(uploadResult.ref);
 
-    // 1. REGISTER IN INTERNAL RESOLUTION REGISTRY
+    // 3. REGISTER IN INTERNAL RESOLUTION REGISTRY
     const mediaRef = doc(firestore, "media_signals", id);
     await setDoc(mediaRef, {
       id,
@@ -48,18 +62,21 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
       provider: "FIREBASE_NATIVE"
     }, { merge: true });
 
-    // 2. MASTER FILES LOG (Audited Transparency)
+    // 4. MASTER FILES LOG (Audited Transparency)
     await addDoc(collection(firestore, "files"), {
       name: id,
       url: downloadUrl,
       createdAt: Date.now(),
-      type: typeof data === 'string' ? 'BASE64' : data.type
+      type: blob.type || 'unknown'
     });
 
     RESOLUTION_CACHE.set(id, downloadUrl);
     return downloadUrl;
   } catch (e: any) {
     console.error("[VAULT_CRITICAL] Transmission interrupted:", e);
+    if (e.code === 'storage/retry-limit-exceeded') {
+      throw new Error("Grid connection timed out. Please check your signal strength and retry.");
+    }
     throw e;
   }
 }
