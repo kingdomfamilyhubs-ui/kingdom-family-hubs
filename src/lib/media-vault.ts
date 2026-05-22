@@ -72,6 +72,7 @@ export async function storeMedia(id: string, data: Blob | string): Promise<strin
     }, { merge: true });
 
     // 4. MASTER FILES LOG (Audited Transparency)
+    // Saving on files with name, cloud url and date.now
     await addDoc(collection(firestore, "files"), {
       name: id,
       url: cloudUrl,
@@ -150,7 +151,7 @@ export function useResolvedMedia(src: string | undefined) {
     let isMounted = true;
     const { firestore } = initializeFirebase();
 
-    // Show loading state/fallback initially for IDs
+    // Show loading state initially for IDs
     setResolvedUrl(undefined);
 
     getMediaUrl(src).then(url => {

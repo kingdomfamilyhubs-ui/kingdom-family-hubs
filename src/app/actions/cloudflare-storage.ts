@@ -21,7 +21,7 @@ const r2Client = new S3Client({
 export async function uploadToR2(id: string, base64Data: string, contentType: string) {
   console.log(`[R2_GATEWAY] Initiating dispatch for signal: ${id}`);
   
-  if (!process.env.R2_ACCESS_KEY_ID || !process.env.R2_ENDPOINT) {
+  if (!process.env.R2_ACCESS_KEY_ID || !process.env.R2_ENDPOINT || !process.env.R2_BUCKET_NAME) {
     console.error("[R2_GATEWAY] Missing authorization coordinates in environment.");
     return { success: false, error: "Cloudflare grid not authorized." };
   }
@@ -36,9 +36,11 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
     const buffer = Buffer.from(base64Content, 'base64');
 
     // 2. DISPATCH TO CLOUDFLARE GRID
+    const objectKey = `media/${id}`;
+    
     const command = new PutObjectCommand({
       Bucket: process.env.R2_BUCKET_NAME,
-      Key: `media/${id}`,
+      Key: objectKey,
       Body: buffer,
       ContentType: contentType,
     });
@@ -47,10 +49,10 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
     console.log("[R2_GATEWAY] Authorized and Transmitted.");
 
     // 3. CONSTRUCT PUBLIC COORDINATE
-    // We prioritize R2_PUBLIC_URL if set, otherwise we construct a standard S3-style path
+    // We prioritize the public R2 delivery URL if provided
     const publicUrl = process.env.R2_PUBLIC_URL 
-      ? `${process.env.R2_PUBLIC_URL}/media/${id}`
-      : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/media/${id}`;
+      ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
+      : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/${objectKey}`;
 
     console.log(`[R2_GATEWAY] Signal archived at: ${publicUrl}`);
 
