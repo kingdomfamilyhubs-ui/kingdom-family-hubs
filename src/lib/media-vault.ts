@@ -1,3 +1,4 @@
+
 'use client';
 
 /**
@@ -28,11 +29,11 @@ async function signalToBase64(data: Blob | File | string): Promise<{ base64: str
   if (data instanceof Blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      // AUTHORITATIVE TIMEOUT: Increased to 120s for large audio/video dispatches in slow WebViews
+      // AUTHORITATIVE TIMEOUT: Increased to 180s for large audio/video dispatches in slow WebViews
       const timeout = setTimeout(() => {
         reader.abort();
-        reject(new Error("Signal capture timed out. The file might be too large for this browser's memory."));
-      }, 120000);
+        reject(new Error("Signal capture timed out. The file might be too large for this browser's memory or connection."));
+      }, 180000);
       
       reader.onload = () => {
         clearTimeout(timeout);
@@ -50,7 +51,6 @@ async function signalToBase64(data: Blob | File | string): Promise<{ base64: str
         reject(new Error("Hardware signal error: Check device permissions and memory availability."));
       };
       
-      // Use DataURL as it is the most compatible format for older browsers/wrappers
       reader.readAsDataURL(data);
     });
   }

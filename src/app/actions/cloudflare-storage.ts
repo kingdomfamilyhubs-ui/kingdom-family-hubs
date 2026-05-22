@@ -1,12 +1,16 @@
+
 'use server';
 
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles the secure transmission of binary payloads to the Cloudflare grid.
- * Optimized for cross-browser reliability.
+ * Optimized for cross-browser reliability and long-duration signals.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+
+// AUTHORITATIVE TIMEOUT: Increased for large audio/video dispatches in slow WebViews (AppCreator24, etc)
+export const maxDuration = 300; 
 
 const r2Client = new S3Client({
   region: "auto",
@@ -54,7 +58,6 @@ export async function uploadToR2(id: string, base64Data: string, contentType: st
     console.log("[R2_GATEWAY] Authorized and Transmitted.");
 
     // 3. CONSTRUCT PUBLIC AUTHORITATIVE COORDINATE
-    // Using the verified Public R2 URL from the environment
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
       : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/${objectKey}`;

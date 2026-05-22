@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, doc, setDoc, deleteDoc, serverTimestamp, addDoc, getDocs } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -34,7 +35,8 @@ import {
   FileAudio,
   Wifi,
   ChevronRight,
-  X
+  X,
+  AlertCircle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -205,12 +207,22 @@ export default function PodcastStudioAdmin() {
     const inputRef = e.target;
     try {
       const signalId = `pod_audio_${Date.now()}`;
+      // CRITICAL: Handled via Cloudflare R2 Server Gateway
       await storeMedia(signalId, file);
       setEpisodeForm(prev => ({ ...prev, audioUrl: signalId }));
       toast({ title: "Acoustic Signal Linked" });
     } catch (err: any) { 
       console.error("[PODCAST_AUDIO_ERR]", err);
-      toast({ variant: "destructive", title: "Audio Capture Failed", description: err.message || "The browser might have aborted the large file transmission." }); 
+      // HARDENED FEEDBACK: Capture exact server/network reason
+      const reason = err.message?.includes("unexpected response") 
+        ? "Infrastructure synchronization timeout. Try a smaller file or a faster connection."
+        : (err.message || "The browser aborted the large binary transmission.");
+        
+      toast({ 
+        variant: "destructive", 
+        title: "Audio Capture Failed", 
+        description: reason 
+      }); 
     } finally { 
       setIsUploadingAudio(false); 
       if (inputRef) inputRef.value = "";
