@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -42,8 +43,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 /**
- * Sovereign Grid Operations Manual
- * The authoritative handbook for GIFGC Citizens and Leaders.
+ * Operations Manual
+ * The authoritative handbook for GIFGC Members and Leaders.
  */
 export default function OperationsManual() {
   const router = useRouter();
@@ -61,7 +62,7 @@ export default function OperationsManual() {
           </Button>
           <div className="flex gap-3">
              <Button onClick={handlePrint} variant="outline" size="sm" className="hidden md:flex rounded-full h-10 px-4 text-[10px] font-black uppercase border-2 gap-2">
-                <Printer className="h-3.5 w-3.5" /> Print Protocol
+                <Printer className="h-3.5 w-3.5" /> Print Manual
              </Button>
              <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg">
                Official Handbook
@@ -71,11 +72,11 @@ export default function OperationsManual() {
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
             <Book className="h-4 w-4" />
-            Grid Intelligence
+            Church Information
           </div>
           <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Operations Manual</h2>
           <p className="text-muted-foreground text-sm md:text-lg font-medium leading-relaxed italic max-w-2xl">
-            "Authoritative definitions, procedural mandates, and tactical guides for the Growing In Faith Global Church grid."
+            "Official definitions, procedures, and guides for the Growing In Faith Global Church community."
           </p>
         </div>
       </header>
@@ -88,14 +89,14 @@ export default function OperationsManual() {
            <div className="relative z-10 space-y-8">
               <div className="space-y-4">
                  <Badge className="bg-primary text-accent border-none px-5 py-2 font-black text-[10px] uppercase tracking-widest rounded-full">Executive Summary</Badge>
-                 <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-none">Institutional Alignment</h3>
+                 <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-none">Church Alignment</h3>
               </div>
               <p className="text-slate-400 text-sm md:text-lg font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 max-w-3xl">
-                "This manual is designed to synchronize every citizen with the global mandate. From spiritual frequency to territorial logistics, these protocols maintain the integrity of our collective sound and ensure 100% mission readiness."
+                "This manual is designed to help every member understand our global vision. From spiritual life to local organization, these protocols help maintain our unity and mission readiness."
               </p>
               <div className="flex items-center gap-3 text-emerald-500">
                  <CheckCircle2 className="h-5 w-5" />
-                 <span className="text-[10px] font-black uppercase tracking-[0.3em]">Command Authorization: ACTIVE</span>
+                 <span className="text-[10px] font-black uppercase tracking-[0.3em]">Verified Version 1.0</span>
               </div>
            </div>
         </Card>
@@ -112,8 +113,8 @@ export default function OperationsManual() {
                     <Target className="h-7 w-7" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">01. The Mandate</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Vision, Identity, and Structure</p>
+                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">01. Our Vision</h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Purpose and Leadership Structure</p>
                   </div>
                 </div>
               </AccordionTrigger>
@@ -122,17 +123,17 @@ export default function OperationsManual() {
                   <div className="space-y-4">
                     <h4 className="text-lg font-black uppercase italic text-primary">Core Definition</h4>
                     <p className="text-sm text-slate-600 leading-relaxed font-medium italic border-l-2 border-slate-100 pl-6">
-                      "Transforming non-extinct into existence" — This is not merely a slogan, but an authoritative mandate to manifest Kingdom reality in areas of spiritual and social dormancy.
+                      "Transforming non-extinct into existence" — Our primary goal is to bring hope and life to areas of spiritual need.
                     </p>
                   </div>
                   <div className="space-y-6">
-                    <h4 className="text-lg font-black uppercase italic text-primary">High Command Hierarchy</h4>
+                    <h4 className="text-lg font-black uppercase italic text-primary">Leadership Roles</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {[
-                        { r: "Admin (High Command)", d: "Strategic vision and global grid oversight." },
-                        { r: "Coordinator", d: "Regional sector leadership and mission pathing." },
-                        { r: "Secretary", d: "Institutional record keeping and grid comms." },
-                        { r: "Treasurer", d: "Financial stewardship and resource transparency." }
+                        { r: "Admin (High Command)", d: "Oversees the global vision and app management." },
+                        { r: "Coordinator", d: "Provides local leadership and mission guidance." },
+                        { r: "Secretary", d: "Handles church administration and communication." },
+                        { r: "Treasurer", d: "Responsible for financial management and reporting." }
                       ].map(role => (
                         <div key={role.r} className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                           <span className="text-[9px] font-black uppercase text-primary block mb-2">{role.r}</span>
@@ -146,7 +147,7 @@ export default function OperationsManual() {
             </Card>
           </AccordionItem>
 
-          {/* CHAPTER 2: PROPHETIC FREQUENCY */}
+          {/* CHAPTER 2: SPIRITUAL LIFE */}
           <AccordionItem value="frequency" className="border-none">
             <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50 group">
               <AccordionTrigger className="px-8 py-8 hover:no-underline text-left group">
@@ -155,8 +156,8 @@ export default function OperationsManual() {
                     <Zap className="h-7 w-7" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">02. Prophetic Frequency</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Acoustic Alignment & Daily Signal</p>
+                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">02. Spiritual Life</h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Daily Prayer & Bible Study</p>
                   </div>
                 </div>
               </AccordionTrigger>
@@ -166,19 +167,19 @@ export default function OperationsManual() {
                     <div className="space-y-4">
                       <div className="flex items-center gap-3">
                         <Zap className="h-4 w-4 text-accent" />
-                        <h4 className="text-sm font-black uppercase italic">Daily Manna Protocol</h4>
+                        <h4 className="text-sm font-black uppercase italic">Daily Devotional</h4>
                       </div>
                       <p className="text-sm text-slate-600 leading-relaxed">
-                        Citizens must synchronize three times daily: Morning (Mantle Activation), Afternoon (Mid-Cycle Shift), and Evening (Shield Security). This maintains the unbroken signal of the church.
+                        Members are encouraged to pray three times a day: Morning, Afternoon, and Evening. This helps keep our community focused and spiritually strong.
                       </p>
                     </div>
                     <div className="space-y-4">
                       <div className="flex items-center gap-3">
                         <BookOpen className="h-4 w-4 text-primary" />
-                        <h4 className="text-sm font-black uppercase italic">Spirit Life Bible (SLT)</h4>
+                        <h4 className="text-sm font-black uppercase italic">Spirit Life Bible</h4>
                       </div>
                       <p className="text-sm text-slate-600 leading-relaxed">
-                        The primary scriptural anchor. Features multi-translation study tools and a local high-fidelity repository for core doctrinal books.
+                        Our main Bible resource, featuring multiple translations and local study guides for key books.
                       </p>
                     </div>
                     <div className="space-y-4">
@@ -187,7 +188,7 @@ export default function OperationsManual() {
                         <h4 className="text-sm font-black uppercase italic">Prophetic Decrees</h4>
                       </div>
                       <p className="text-sm text-slate-600 leading-relaxed">
-                        Identity synchronization through 66 biblically extracted decrees. Citizens should utilize the Acoustic Engine (TTS) to speak these signals into their atmosphere.
+                        Declarations to strengthen your faith. Use the audio feature in the app to hear these read aloud.
                       </p>
                     </div>
                   </div>
@@ -196,7 +197,7 @@ export default function OperationsManual() {
             </Card>
           </AccordionItem>
 
-          {/* CHAPTER 3: TERRITORIAL SECTORS */}
+          {/* CHAPTER 3: LOCAL HUBS */}
           <AccordionItem value="sectors" className="border-none">
             <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50 group">
               <AccordionTrigger className="px-8 py-8 hover:no-underline text-left group">
@@ -205,8 +206,8 @@ export default function OperationsManual() {
                     <Globe className="h-7 w-7" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">03. Territorial Sectors</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Hub Networks & Community Comms</p>
+                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">03. Local Hubs</h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Community Hubs & Communication</p>
                   </div>
                 </div>
               </AccordionTrigger>
@@ -215,16 +216,16 @@ export default function OperationsManual() {
                   <div className="space-y-6">
                     <h4 className="text-sm font-black uppercase italic text-blue-600 border-l-4 border-blue-600 pl-4">Local Family Hubs</h4>
                     <p className="text-sm text-slate-600 leading-relaxed italic">
-                      "The first ministry before another." Hubs are localized coordinates where families gather for worship and mutual support. Membership in a Hub is mandatory for grid synchronization.
+                      "Your first ministry is to your home." Hubs are local spots where families meet for prayer and fellowship. Joining a hub is key to staying connected.
                     </p>
                   </div>
                   <div className="space-y-6">
-                    <h4 className="text-sm font-black uppercase italic text-blue-600 border-l-4 border-blue-600 pl-4">Connect Signals (Chat & Voice)</h4>
+                    <h4 className="text-sm font-black uppercase italic text-blue-600 border-l-4 border-blue-600 pl-4">Messaging & Chat</h4>
                     <div className="space-y-3">
-                       <p className="text-xs font-bold text-slate-900">1. Signal Security:</p>
-                       <p className="text-xs text-slate-500">All direct messages and group signals are encrypted. No external data harvesting occurs within the grid.</p>
-                       <p className="text-xs font-bold text-slate-900 mt-2">2. Media Dispatches:</p>
-                       <p className="text-xs text-slate-500">Citizens can dispatch photos, videos, and acoustic voice notes up to 3000MB via the Cloudflare R2 Vault.</p>
+                       <p className="text-xs font-bold text-slate-900">1. Private Messaging:</p>
+                       <p className="text-xs text-slate-500">All direct messages and group chats are secure. We do not share your private data with third parties.</p>
+                       <p className="text-xs font-bold text-slate-900 mt-2">2. Sharing Media:</p>
+                       <p className="text-xs text-slate-500">You can share photos, videos, and voice notes easily through our secure storage system.</p>
                     </div>
                   </div>
                 </div>
@@ -232,7 +233,7 @@ export default function OperationsManual() {
             </Card>
           </AccordionItem>
 
-          {/* CHAPTER 4: MASTERY & ALIGNMENT */}
+          {/* CHAPTER 4: LEARNING & GROWTH */}
           <AccordionItem value="mastery" className="border-none">
             <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50 group">
               <AccordionTrigger className="px-8 py-8 hover:no-underline text-left group">
@@ -241,8 +242,8 @@ export default function OperationsManual() {
                     <GraduationCap className="h-7 w-7" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">04. Mastery & Alignment</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Academy, Vault, and Marketplace</p>
+                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">04. Learning & Growth</h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Academy, Library, and Store</p>
                   </div>
                 </div>
               </AccordionTrigger>
@@ -251,45 +252,12 @@ export default function OperationsManual() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-4 p-6 rounded-[2rem] bg-emerald-50 border border-emerald-100">
                        <h5 className="text-sm font-black uppercase italic text-emerald-700">The Academy</h5>
-                       <p className="text-xs text-emerald-800/70 leading-relaxed font-medium">Structured institutional protocols (courses) with tactical assessments. Daily progress is capped at 6 briefings for standard citizens.</p>
+                       <p className="text-xs text-emerald-800/70 leading-relaxed font-medium">Offers structured courses with quizzes to help you learn. Standard accounts can complete up to 6 lessons per day.</p>
                     </div>
                     <div className="space-y-4 p-6 rounded-[2rem] bg-slate-900 text-white">
-                       <h5 className="text-sm font-black uppercase italic text-primary">The Vault</h5>
-                       <p className="text-xs text-slate-400 leading-relaxed font-medium">A global repository of free intelligence. Restricted coordinates are reserved for authenticated institutional partners.</p>
+                       <h5 className="text-sm font-black uppercase italic text-primary">The Library</h5>
+                       <p className="text-xs text-slate-400 leading-relaxed font-medium">A collection of free resources. Some premium materials are reserved for our church partners.</p>
                     </div>
-                  </div>
-                </div>
-              </AccordionContent>
-            </Card>
-          </AccordionItem>
-
-          {/* CHAPTER 5: GRID ARCHITECTURE */}
-          <AccordionItem value="architecture" className="border-none">
-            <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50 group">
-              <AccordionTrigger className="px-8 py-8 hover:no-underline text-left group">
-                <div className="flex items-center gap-6">
-                  <div className="h-14 w-14 rounded-2xl bg-red-600 flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform shrink-0">
-                    <Lock className="h-7 w-7" />
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">05. Grid Architecture</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Technical Intelligence & Signal Vault</p>
-                  </div>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent className="px-8 pb-10 pt-0">
-                <div className="pl-20 space-y-10 max-w-3xl">
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-black uppercase italic">Binary Archive Protocol</h4>
-                    <p className="text-sm text-slate-600">
-                      The application utilizes a **Hybrid Transmission System**. Large briefings (up to 3GB) are dispatched via Presigned Authorization directly to the Cloudflare R2 Grid, bypassing proxy limitations.
-                    </p>
-                  </div>
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-black uppercase italic">Real-Time Handshake</h4>
-                    <p className="text-sm text-slate-600">
-                      Presence and typing signals are synchronized with millisecond latency to ensure the "living sound" of the community is maintained.
-                    </p>
                   </div>
                 </div>
               </AccordionContent>
@@ -298,21 +266,19 @@ export default function OperationsManual() {
         </Accordion>
       </section>
 
-      {/* FOOTER: SEAL OF AUTHORITY */}
       <footer className="text-center pt-20 space-y-10">
         <div className="inline-flex flex-col items-center gap-6 px-12 py-8 bg-slate-100 rounded-[3rem] border border-slate-200 shadow-inner relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(0,0,0,0.02)_0%,transparent_70%)]" />
           <div className="flex items-center gap-4 relative z-10">
             <Shield className="h-8 w-8 text-primary" />
-            <span className="text-lg font-black uppercase italic tracking-[0.4em] text-slate-900">Institutional Seal</span>
+            <span className="text-lg font-black uppercase italic tracking-[0.4em] text-slate-900">Official Seal</span>
           </div>
-          <p className="text-[9px] font-black uppercase tracking-[0.6em] text-slate-400">Ver. 2026.01.GIFGC</p>
+          <p className="text-[9px] font-black uppercase tracking-[0.6em] text-slate-400">Version 2026.01</p>
         </div>
         
         <div className="max-w-2xl mx-auto space-y-4">
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-            This document is a tactical coordinate of the Growing In Faith Global Church. 
-            Unauthorized alteration of protocols is a breach of grid integrity.
+            This document is the official manual of Growing In Faith Global Church.
           </p>
         </div>
       </footer>

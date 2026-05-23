@@ -82,7 +82,7 @@ function DailyPrayerMeeting({ tribe }: { tribe?: string }) {
   const MEETING_ID = "PRAYER-WALL-DAILY";
 
   const handleJoin = (type: 'PRAYER' | 'COURTS') => {
-    const title = type === 'PRAYER' ? 'Strategic Prayer' : 'Courts of Heaven';
+    const title = type === 'PRAYER' ? 'Prayer Meeting' : 'Prayer Session';
     router.push(`/dashboard/meetings/${MEETING_ID}?title=${encodeURIComponent(title)}`, { scroll: false });
   };
 
@@ -110,13 +110,13 @@ function DailyPrayerMeeting({ tribe }: { tribe?: string }) {
 
           <div className="flex flex-col items-center lg:items-end gap-4 bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-[2rem] min-w-[240px] w-full lg:w-auto">
             <div className="text-center lg:text-right space-y-1 min-w-0 w-full">
-              <span className="text-[10px] font-black uppercase text-red-500 tracking-widest">Active Tribe</span>
+              <span className="text-[10px] font-black uppercase text-red-500 tracking-widest">Active Group</span>
               <p className="text-2xl font-black uppercase italic truncate">{tribe || "GLOBAL"}</p>
             </div>
             <div className="h-px w-full bg-white/10" />
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-red-500" />
-              <span className="text-[10px] font-black uppercase tracking-widest">Meeting in Session</span>
+              <span className="text-[10px] font-black uppercase tracking-widest">Join Session</span>
             </div>
           </div>
         </div>
@@ -134,7 +134,7 @@ function DailyPrayerMeeting({ tribe }: { tribe?: string }) {
             className="h-16 md:h-20 bg-white text-red-950 hover:bg-slate-100 rounded-2xl font-black uppercase italic text-xs md:text-sm shadow-2xl flex items-center justify-center gap-4 transition-all hover:scale-[1.02] w-full"
           >
             <Gavel className="h-5 w-5 md:h-6 md:w-6 shrink-0" />
-            <span className="truncate">Enter Prayer Court</span>
+            <span className="truncate">Enter Meeting Room</span>
           </Button>
         </div>
       </CardContent>
@@ -170,7 +170,7 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
       if (authorId && authorId !== user.uid) {
         sendNotification(firestore, authorId, {
           title: "New Reflection",
-          message: `${user.displayName || 'A member'} reflected on your victory: ${victoryTitle}`,
+          message: `${user.displayName || 'A member'} replied to your post.`,
           type: "MESSAGE"
         });
       }
@@ -203,7 +203,7 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
       </ScrollArea>
       <form onSubmit={handlePostComment} className="relative mt-2 shrink-0">
         <Input 
-          placeholder="Share your Amen or reflection..." 
+          placeholder="Write a reflection..." 
           className="h-11 rounded-xl bg-white border-slate-200 text-xs pr-12" 
           value={newComment}
           onChange={e => setNewMessage(e.target.value)}
@@ -258,18 +258,18 @@ export default function PrayerWall() {
       
       if (!hasPrayed && reqUserId !== user.uid) {
         sendNotification(firestore, reqUserId, {
-          title: "Intercession Active",
+          title: "Someone is praying for you",
           message: `${user.displayName || 'A member'} is praying for your request: ${reqTitle}`,
           type: "SUCCESS"
         });
       }
 
       toast({ 
-        title: hasPrayed ? "Prayer Removed" : "Prayer Active", 
+        title: hasPrayed ? "Prayer Removed" : "Prayer Added", 
         description: hasPrayed ? "You are no longer marked as praying for this." : "You have joined in prayer for this request." 
       });
     } catch (e: any) {
-      toast({ variant: "destructive", title: "Update Error" });
+      toast({ variant: "destructive", title: "Error updating prayer" });
     }
   };
 
@@ -293,7 +293,7 @@ export default function PrayerWall() {
 
       toast({ title: hasCelebrated ? "Celebration Removed" : "Victory Celebrated!" });
     } catch (e) {
-      toast({ variant: "destructive", title: "Update Error" });
+      toast({ variant: "destructive", title: "Error updating victory" });
     }
   };
 
@@ -318,7 +318,7 @@ export default function PrayerWall() {
     
     setIsDialogOpen(false);
     setFormData({ title: "", content: "", type: "PRAYER" });
-    toast({ title: "Prayer Shared", description: "Your request has been posted on the wall." });
+    toast({ title: "Prayer Shared", description: "Your post has been shared with the community." });
   };
 
   const handleUpdate = (e: React.FormEvent) => {
@@ -329,17 +329,15 @@ export default function PrayerWall() {
       updatedAt: serverTimestamp()
     });
     setEditingRequest(null);
-    toast({ title: "Request Updated" });
+    toast({ title: "Post Updated" });
   };
 
   const handleDelete = () => {
     if (!requestToDelete) return;
     deleteDocumentNonBlocking(doc(firestore, "prayer_requests", requestToDelete));
     setRequestToDelete(null);
-    toast({ title: "Request Deleted" });
+    toast({ title: "Post Removed" });
   };
-
-  const isAdmin = profile?.roleId === "High Command";
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
@@ -386,7 +384,7 @@ export default function PrayerWall() {
                   <Label className="font-bold uppercase text-[10px] text-slate-500">Description</Label>
                   <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={formData.content} onChange={(e) => setFormData({...formData, content: e.target.value})} />
                 </div>
-                <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Share with Church</Button>
+                <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Share with Community</Button>
               </form>
             </DialogContent>
           </Dialog>
@@ -444,7 +442,7 @@ export default function PrayerWall() {
                       )}>
                         {req.type}
                       </Badge>
-                      {(isAuthor || isAdmin) && (
+                      {(isAuthor || (profile?.roleId === "High Command")) && (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="text-white/20 hover:text-white rounded-full h-8 w-8">
@@ -556,7 +554,7 @@ export default function PrayerWall() {
       <Dialog open={!!editingRequest} onOpenChange={(v) => !v && setEditingRequest(null)}>
         <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 w-[95vw]">
           <DialogHeader>
-            <DialogTitle className="text-3xl font-black uppercase italic text-primary">Edit Request</DialogTitle>
+            <DialogTitle className="text-3xl font-black uppercase italic text-primary">Edit Post</DialogTitle>
             <DialogDescription className="text-slate-500">Update your prayer request details.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleUpdate} className="space-y-8 pt-6">

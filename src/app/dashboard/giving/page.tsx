@@ -68,10 +68,10 @@ const formatDate = (date: any) => {
 };
 
 const VERIFICATION_PLANS = [
-  { id: "1_MONTH", label: "1 Month", amount: 100, description: "Initial verification signal." },
-  { id: "3_MONTHS", label: "3 Months", amount: 250, description: "Extended territorial recognition.", savings: "K50" },
-  { id: "6_MONTHS", label: "6 Months", amount: 450, description: "Advanced mantle authority.", savings: "K150" },
-  { id: "PERMANENT", label: "Permanent", amount: 850, description: "Eternal grid synchronization.", badge: "Gold Seal" }
+  { id: "1_MONTH", label: "1 Month", amount: 100, description: "Basic verification badge." },
+  { id: "3_MONTHS", label: "3 Months", amount: 250, description: "Extended member verification.", savings: "K50" },
+  { id: "6_MONTHS", label: "6 Months", amount: 450, description: "Long-term verification.", savings: "K150" },
+  { id: "PERMANENT", label: "Permanent", amount: 850, description: "Lifetime verification badge.", badge: "Gold Seal" }
 ];
 
 function WallOfHonor() {
@@ -110,10 +110,10 @@ function WallOfHonor() {
       <div className="text-center space-y-4 max-w-2xl mx-auto px-4">
         <div className="inline-flex items-center gap-2 bg-accent/10 text-accent border border-accent/20 px-6 py-2 rounded-full">
           <Trophy className="h-4 w-4" />
-          <span className="text-[10px] font-black uppercase tracking-[0.4em]">Prophetic Hall of Fame</span>
+          <span className="text-[10px] font-black uppercase tracking-[0.4em]">Church Partners</span>
         </div>
         <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-none text-slate-900 tracking-tighter">Wall of Honor</h3>
-        <p className="text-muted-foreground text-sm font-medium italic">"Celebrating the strategic alignment of citizens who empower the global mission grid."</p>
+        <p className="text-muted-foreground text-sm font-medium italic">"Recognizing members who generously support our global mission."</p>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 px-4">
         {partners.map((partner) => (
@@ -153,7 +153,7 @@ export default function GivingPage() {
 
   const handlePaymentSuccess = (amount: string, method: string) => {
     setIsContributing(false);
-    toast({ title: "Stewardship Logged", description: `Transmission of K${amount} via ${method} verified.` });
+    toast({ title: "Donation Received", description: `Your contribution of K${amount} via ${method} has been verified.` });
   };
 
   const displayName = profile?.fullName || user?.displayName || "Member";
@@ -164,16 +164,16 @@ export default function GivingPage() {
       <header className="space-y-3 px-1">
         <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
           <Wallet className="h-3.5 w-3.5" />
-          Finances
+          Giving
         </div>
         <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-primary">Stewardship</h2>
       </header>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-12">
         <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-14 w-full md:w-fit flex mb-8">
-          <TabsTrigger value="stewardship" className="flex-1 md:w-48 rounded-xl font-black uppercase italic text-[10px]">Stewardship</TabsTrigger>
+          <TabsTrigger value="stewardship" className="flex-1 md:w-48 rounded-xl font-black uppercase italic text-[10px]">Giving</TabsTrigger>
           <TabsTrigger value="partnership" className="flex-1 md:w-48 rounded-xl font-black uppercase italic text-[10px]">Partnership</TabsTrigger>
-          <TabsTrigger value="verification" className="flex-1 md:w-48 rounded-xl font-black uppercase italic text-[10px]">Verification</TabsTrigger>
+          <TabsTrigger value="verification" className="flex-1 md:w-48 rounded-xl font-black uppercase italic text-[10px]">Account Verification</TabsTrigger>
         </TabsList>
 
         <TabsContent value="stewardship" className="animate-fade-in space-y-12">
@@ -181,18 +181,18 @@ export default function GivingPage() {
               <Card className="rounded-[3rem] border-none bg-primary text-white p-10 group hover:scale-[1.01] transition-all cursor-pointer shadow-xl relative overflow-hidden border-l-8 border-accent" onClick={() => { setContributionType("TITHE"); setIsContributing(true); }}>
                 <div className="absolute top-0 right-0 p-6 opacity-10"><Shield className="h-20 w-20 text-accent" /></div>
                 <CardHeader className="p-0 mb-6">
-                  <Badge className="bg-accent text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Mandatory</Badge>
+                  <Badge className="bg-accent text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Commitment</Badge>
                   <CardTitle className="text-3xl font-black uppercase italic leading-none">Give Tithe</CardTitle>
                 </CardHeader>
-                <CardContent className="p-0"><p className="text-white/60 text-xs font-medium italic mb-8">"Honor the Lord with your firstfruits and the grid will be secured."</p><Button className="w-full h-12 bg-accent text-white font-black uppercase tracking-widest text-[10px] rounded-2xl">Give Now</Button></CardContent>
+                <CardContent className="p-0"><p className="text-white/60 text-xs font-medium italic mb-8">"Honor the Lord with your firstfruits."</p><Button className="w-full h-12 bg-accent text-white font-black uppercase tracking-widest text-[10px] rounded-2xl">Give Now</Button></CardContent>
               </Card>
               <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 group hover:scale-[1.01] transition-all cursor-pointer shadow-xl relative overflow-hidden border border-white/5" onClick={() => { setContributionType("SEED"); setIsContributing(true); }}>
                 <div className="absolute top-0 right-0 p-6 opacity-10"><TrendingUp className="h-20 w-20 text-accent" /></div>
                 <CardHeader className="p-0 mb-6">
-                  <Badge className="bg-white/10 text-accent border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Strategic</Badge>
-                  <CardTitle className="text-3xl font-black uppercase italic leading-none">Seed Sowing</CardTitle>
+                  <Badge className="bg-white/10 text-accent border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Support</Badge>
+                  <CardTitle className="text-3xl font-black uppercase italic leading-none">Seed Offering</CardTitle>
                 </CardHeader>
-                <CardContent className="p-0"><p className="text-slate-500 text-xs font-medium italic mb-8">Establish prophetic coordinates for church expansion projects.</p><Button className="w-full h-12 bg-white text-black font-black uppercase tracking-widest text-[10px] rounded-2xl">Sow Now</Button></CardContent>
+                <CardContent className="p-0"><p className="text-slate-500 text-xs font-medium italic mb-8">Support church expansion and community projects.</p><Button className="w-full h-12 bg-white text-black font-black uppercase tracking-widest text-[10px] rounded-2xl">Give Now</Button></CardContent>
               </Card>
            </div>
         </TabsContent>
@@ -221,11 +221,11 @@ export default function GivingPage() {
                              <h3 className="text-2xl font-black uppercase italic">{displayName}</h3>
                              {isVerified && <div className="h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center"><CheckCircle2 className="h-3 w-3 text-white" /></div>}
                           </div>
-                          <p className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{isVerified ? "AUTHENTICATED MANDATE" : "PENDING SYNCHRONIZATION"}</p>
+                          <p className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{isVerified ? "VERIFIED ACCOUNT" : "UNVERIFIED ACCOUNT"}</p>
                        </div>
                     </div>
                     <div className="p-6 rounded-2xl bg-white/5 border border-white/10 italic text-sm text-slate-400">
-                       "A verified tick confirms your identity as a recognized mandate holder within the GIFGC grid."
+                       "A verified badge confirms your active role and identity within our church community."
                     </div>
                  </div>
               </Card>
@@ -256,7 +256,7 @@ export default function GivingPage() {
           <DialogHeader className="flex flex-col items-center text-center">
             <div className="h-20 w-20 rounded-[2rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl mb-4"><Zap className="h-10 w-10 text-primary" /></div>
             <DialogTitle className="text-3xl font-black uppercase italic">{contributionType.replace('_', ' ')}</DialogTitle>
-            <DialogDescription className="text-slate-500 font-medium pt-2">Initializing secure Kwacha synchronization for your mantle.</DialogDescription>
+            <DialogDescription className="text-slate-500 font-medium pt-2">Secure payment for your contribution.</DialogDescription>
           </DialogHeader>
           <div className="mt-8">
             <PaymentForm 

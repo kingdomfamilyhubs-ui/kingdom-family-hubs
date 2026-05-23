@@ -41,7 +41,7 @@ function CourseModulePreview({ courseId, firestore }: { courseId: string, firest
     <div className="space-y-3 mt-6">
       <div className="flex items-center justify-between px-1">
         <span className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-500">Course Lessons</span>
-        <span className="text-[8px] font-black text-accent px-2 py-0.5 bg-accent/10 rounded-full shrink-0">{lessons.length} Modules</span>
+        <span className="text-[8px] font-black text-accent px-2 py-0.5 bg-accent/10 rounded-full shrink-0">{lessons.length} Lessons</span>
       </div>
       <ScrollArea className="h-40 pr-3 border-t border-white/5 pt-4">
         <div className="space-y-2 pb-4">
@@ -58,17 +58,6 @@ function CourseModulePreview({ courseId, firestore }: { courseId: string, firest
       </ScrollArea>
     </div>
   );
-}
-
-function getThematicBanner(title: string, id: string) {
-  const t = title.toLowerCase();
-  if (t.includes("leadership") || t.includes("oversight") || t.includes("governance")) 
-    return `https://picsum.photos/seed/lead_${id}/1200/800`;
-  if (t.includes("prayer") || t.includes("intercession") || t.includes("warfare")) 
-    return `https://picsum.photos/seed/prayer_${id}/1200/800`;
-  if (t.includes("foundation") || t.includes("protocol") || t.includes("basic")) 
-    return `https://picsum.photos/seed/training_${id}/1200/800`;
-  return `https://picsum.photos/seed/${id}/1200/800`;
 }
 
 export default function AcademyBrowser() {
@@ -103,10 +92,10 @@ export default function AcademyBrowser() {
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[10px]">
               <GraduationCap className="h-4 w-4" />
-              Bible Institute
+              Bible Academy
             </div>
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Course Library</h2>
-            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">Equipping members for leadership and spiritual transformation.</p>
+            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">Equipping members for leadership and spiritual growth.</p>
           </div>
           
           <div className="flex items-center gap-3">
@@ -193,7 +182,7 @@ export default function AcademyBrowser() {
                   <div className="mt-8 pt-6 border-t border-white/5 flex flex-col gap-4">
                     <div className="flex items-center justify-between text-[8px] font-black uppercase text-slate-500 tracking-widest px-1">
                       <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-accent" /> {course.duration || "6 Weeks"}</span>
-                      <span className="flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5 text-accent" /> {isCompleted ? "Course Mastered" : "Active Study"}</span>
+                      <span className="flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5 text-accent" /> {isCompleted ? "Completed" : "Active Study"}</span>
                     </div>
                     <Button 
                       className="w-full h-11 bg-white text-black hover:bg-accent hover:text-white rounded-xl font-black uppercase text-[10px] transition-all"
@@ -201,7 +190,7 @@ export default function AcademyBrowser() {
                       onClick={() => router.push(`/dashboard/academy/${course.id}`)}
                     >
                       {isCurrentActive ? (
-                        <><PlayCircle className="h-4 w-4 mr-2" /> Resume Study</>
+                        <><PlayCircle className="h-4 w-4 mr-2" /> Resume Course</>
                       ) : isBlocked ? (
                         <><Lock className="h-4 w-4 mr-2" /> Course Locked</>
                       ) : (
