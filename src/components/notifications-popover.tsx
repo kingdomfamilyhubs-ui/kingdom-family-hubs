@@ -14,16 +14,18 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Bell, Info, ShieldAlert, Trash2, Clock, CheckCircle2, Megaphone, MessageSquare, AtSign, Loader2, Shield } from "lucide-react";
+import { Bell, Info, ShieldAlert, Trash2, Clock, CheckCircle2, Megaphone, MessageSquare, AtSign, Loader2, Shield, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, limit, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import { collection, query, orderBy, limit, doc, updateDoc, deleteDoc, writeBatch } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
+import { useToast } from "@/hooks/use-toast";
 
 export function NotificationsPopover() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const { toast } = useToast();
   const [selectedNotification, setSelectedNotification] = useState<any>(null);
 
   const notificationsQuery = useMemoFirebase(() => {
@@ -59,6 +61,29 @@ export function NotificationsPopover() {
     await deleteDoc(notificationRef);
     if (selectedNotification?.id === id) {
       setSelectedNotification(null);
+    }
+  };
+
+  const clearAllNotifications = async () => {
+    if (!user || !notifications || notifications.length === 0) return;
+
+    try {
+      const batch = writeBatch(firestore);
+      notifications.forEach((n) => {
+        const ref = doc(firestore, "users", user.uid, "notifications", n.id);
+        batch.delete(ref);
+      });
+      await batch.commit();
+      toast({ 
+        title: "Signals Cleared", 
+        description: "All notification signals have been successfully terminated." 
+      });
+    } catch (error) {
+      toast({ 
+        variant: "destructive", 
+        title: "Operation Failed", 
+        description: "Unable to clear signals at this time." 
+      });
     }
   };
 
@@ -163,7 +188,12 @@ export function NotificationsPopover() {
             )}
           </ScrollArea>
           <div className="p-4 bg-slate-50 border-t border-slate-100">
-            <Button variant="ghost" className="w-full text-[9px] font-black uppercase tracking-[0.2em] h-11 hover:bg-white hover:text-primary rounded-xl transition-all">
+            <Button 
+              variant="ghost" 
+              onClick={clearAllNotifications}
+              disabled={!notifications || notifications.length === 0}
+              className="w-full text-[9px] font-black uppercase tracking-[0.2em] h-11 hover:bg-white hover:text-primary rounded-xl transition-all disabled:opacity-30"
+            >
               Clear All Signals
             </Button>
           </div>
