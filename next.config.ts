@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      bodySizeLimit: '300mb',
+      bodySizeLimit: '3000mb',
     },
   },
   images: {
