@@ -3,13 +3,14 @@
 
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
- * Handles the secure generation of presigned upload coordinates.
- * This architecture bypasses Vercel proxy limits for high-fidelity 300MB dispatches.
+ * Handles the secure generation of presigned upload coordinates and server-side relay.
+ * UPDATED: Resolves build errors and implements proxy fallback for CORS-restricted browsers.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
+// Internal timeout for large dispatches
 const maxDuration = 300; 
 
 let r2Client: S3Client | null = null;
@@ -39,10 +40,10 @@ function getR2Client() {
 
 /**
  * Generates a presigned upload coordinate for direct-to-grid transmission.
- * This is the ONLY reliable way to handle 300MB files on Vercel.
+ * Minimalist signing to avoid browser-side header mismatches.
  */
 export async function getPresignedUrlAction(id: string, contentType: string) {
-  console.log(`[R2_GATEWAY] Authorizing direct transmission for signal: ${id} (${contentType})`);
+  console.log(`[R2_GATEWAY] Authorizing direct transmission for signal: ${id}`);
   
   try {
     const client = getR2Client();
@@ -53,8 +54,6 @@ export async function getPresignedUrlAction(id: string, contentType: string) {
       Bucket: bucket,
       Key: objectKey,
       ContentType: contentType,
-      ContentDisposition: 'inline',
-      CacheControl: 'max-age=31536000',
     });
 
     // 1 Hour authorization window
@@ -79,9 +78,45 @@ export async function getPresignedUrlAction(id: string, contentType: string) {
 }
 
 /**
- * DEPRECATED: Standard Proxy Upload
- * Kept for legacy compatibility but restricted by Vercel's 4.5MB limit.
+ * Server-Side Relay Action
+ * Bypasses browser CORS restrictions by performing the upload from the server.
+ * Limited by environment proxy boundaries (Vercel: 4.5MB).
  */
-export async function uploadMediaAction(formData: FormData) {
-  return { success: false, error: "Use getPresignedUrlAction for resilient 300MB dispatches." };
+export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
+  console.log(`[R2_GATEWAY] Relay dispatch initialized for: ${id}`);
+  
+  try {
+    const client = getR2Client();
+    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
+    const objectKey = `media/${id}`;
+    
+    // Convert base64 to binary buffer for S3 SDK
+    const buffer = Buffer.from(base64Data, 'base64');
+    
+    const command = new PutObjectCommand({
+      Bucket: bucket,
+      Key: objectKey,
+      ContentType: contentType,
+      Body: buffer,
+      ContentDisposition: 'inline',
+      CacheControl: 'max-age=31536000',
+    });
+
+    await client.send(command);
+
+    const publicUrl = process.env.R2_PUBLIC_URL 
+      ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
+      : `https://${bucket}.r2.cloudflarestorage.com/${objectKey}`;
+
+    return { 
+      success: true, 
+      publicUrl 
+    };
+  } catch (e: any) {
+    console.error("[R2_RELAY_CRITICAL] Dispatch failed:", e);
+    return { 
+      success: false, 
+      error: e.message || "Relay signal interrupted." 
+    };
+  }
 }
