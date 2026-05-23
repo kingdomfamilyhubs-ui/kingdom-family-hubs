@@ -13,24 +13,20 @@ import {
   Globe, 
   Users, 
   Target, 
-  Search, 
   FileText, 
   Printer, 
   Flame, 
-  Swords, 
-  Scale, 
   MonitorPlay, 
-  Layout, 
   Sparkles,
-  Lock,
-  Wifi,
   Library,
   GraduationCap,
   Download,
   CheckCircle2,
   Clock,
   Mic,
-  Activity
+  Activity,
+  UserCheck,
+  Scale
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -99,7 +95,7 @@ export default function OperationsManual() {
               </p>
               <div className="flex items-center gap-3 text-emerald-500">
                  <CheckCircle2 className="h-5 w-5" />
-                 <span className="text-[10px] font-black uppercase tracking-[0.2em]">Verified Version 1.0</span>
+                 <span className="text-[10px] font-black uppercase tracking-[0.2em]">Verified Version 1.1</span>
               </div>
            </div>
         </Card>
@@ -200,67 +196,51 @@ export default function OperationsManual() {
             </Card>
           </AccordionItem>
 
-          {/* CHAPTER 3: LOCAL HUBS */}
-          <AccordionItem value="sectors" className="border-none">
+          {/* CHAPTER 5: LEADERSHIP PROTOCOLS */}
+          <AccordionItem value="leadership-protocols" className="border-none">
             <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50 group">
               <AccordionTrigger className="px-8 py-8 hover:no-underline text-left group">
                 <div className="flex items-center gap-6">
-                  <div className="h-14 w-14 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform shrink-0">
-                    <Globe className="h-7 w-7" />
+                  <div className="h-14 w-14 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform shrink-0">
+                    <UserCheck className="h-7 w-7" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">03. Local Hubs</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Community Hubs & Communication</p>
+                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">05. Leadership Protocols</h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Managing the Q&A Signal</p>
                   </div>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="px-8 pb-10 pt-0">
                 <div className="pl-20 space-y-10 max-w-3xl">
                   <div className="space-y-6">
-                    <h4 className="text-sm font-black uppercase italic text-blue-600 border-l-4 border-blue-600 pl-4">Local Family Hubs</h4>
-                    <p className="text-sm text-slate-600 leading-relaxed italic">
-                      "Your first ministry is to your home." Hubs are local spots where families meet for prayer and fellowship. Joining a hub is key to staying connected.
+                    <h4 className="text-sm font-black uppercase italic text-indigo-600 border-l-4 border-indigo-600 pl-4">Answering Citizen Inquiries</h4>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      As a leader, you have the authority to provide official answers to questions asked in the Bible Study, Leadership Hub, and Mentorship Hub.
                     </p>
-                  </div>
-                  <div className="space-y-6">
-                    <h4 className="text-sm font-black uppercase italic text-blue-600 border-l-4 border-blue-600 pl-4">Messaging & Chat</h4>
-                    <div className="space-y-3">
-                       <p className="text-xs font-bold text-slate-900">1. Private Messaging:</p>
-                       <p className="text-xs text-slate-500">All direct messages and group chats are secure. We do not share your private data with third parties.</p>
-                       <p className="text-xs font-bold text-slate-900 mt-2">2. Sharing Media:</p>
-                       <p className="text-xs text-slate-500">You can share photos, videos, and voice notes easily through our secure storage system.</p>
+                    <div className="space-y-4 bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                       <h5 className="text-[10px] font-black uppercase text-indigo-900">Step-by-Step Response Guide:</h5>
+                       <ul className="space-y-3">
+                         <li className="flex gap-3 text-xs text-slate-600">
+                           <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">1</div>
+                           <span>Navigate to the **Q&A** tab in the relevant sector (e.g. Bible Study Portal).</span>
+                         </li>
+                         <li className="flex gap-3 text-xs text-slate-600">
+                           <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">2</div>
+                           <span>Identify questions marked as **PENDING** (no answer provided yet).</span>
+                         </li>
+                         <li className="flex gap-3 text-xs text-slate-600">
+                           <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">3</div>
+                           <span>Click the **"Provide Answer"** button. A secure dialog will appear.</span>
+                         </li>
+                         <li className="flex gap-3 text-xs text-slate-600">
+                           <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">4</div>
+                           <span>Enter your instructional response and click **"Submit Answer"**.</span>
+                         </li>
+                       </ul>
                     </div>
-                  </div>
-                </div>
-              </AccordionContent>
-            </Card>
-          </AccordionItem>
-
-          {/* CHAPTER 4: LEARNING & GROWTH */}
-          <AccordionItem value="mastery" className="border-none">
-            <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50 group">
-              <AccordionTrigger className="px-8 py-8 hover:no-underline text-left group">
-                <div className="flex items-center gap-6">
-                  <div className="h-14 w-14 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform shrink-0">
-                    <GraduationCap className="h-7 w-7" />
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">04. Learning & Growth</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Academy, Library, and Store</p>
-                  </div>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent className="px-8 pb-10 pt-0">
-                <div className="pl-20 space-y-10 max-w-3xl">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="space-y-4 p-6 rounded-[2rem] bg-emerald-50 border border-emerald-100">
-                       <h5 className="text-sm font-black uppercase italic text-emerald-700">The Academy</h5>
-                       <p className="text-xs text-emerald-800/70 leading-relaxed font-medium">Offers structured courses with quizzes to help you learn. Standard accounts can complete up to 6 lessons per day.</p>
-                    </div>
-                    <div className="space-y-4 p-6 rounded-[2rem] bg-slate-900 text-white">
-                       <h5 className="text-sm font-black uppercase italic text-primary">The Library</h5>
-                       <p className="text-xs text-slate-400 leading-relaxed font-medium">A collection of free resources. Some premium materials are reserved for our church partners.</p>
-                    </div>
+                    <p className="text-xs text-slate-400 italic">
+                      Note: Once you submit an answer, the citizen will receive an automated notification alerting them that their inquiry has been synchronized with leadership.
+                    </p>
                   </div>
                 </div>
               </AccordionContent>

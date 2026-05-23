@@ -196,6 +196,10 @@ export default function LeadershipHub() {
   const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
 
+  // Answer state
+  const [answeringItem, setAnsweringId] = useState<any>(null);
+  const [answerText, setAnswerText] = useState("");
+
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
 
@@ -393,7 +397,7 @@ export default function LeadershipHub() {
           <TabsContent value="articles" className="animate-fade-in">
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {articles?.map((article) => (
-                  <Card key={article.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl flex flex-col h-full">
+                  <Card key={article.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden border border-slate-100 group transition-all hover:shadow-xl flex flex-col h-full">
                     <CardHeader className="p-6">
                        <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full mb-4 w-fit">{article.category}</Badge>
                        <h4 className="text-xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter truncate">{article.title}</h4>
@@ -434,6 +438,70 @@ export default function LeadershipHub() {
                     </div>
                     <p className="text-sm font-bold text-slate-900 leading-relaxed italic border-l-2 border-accent/20 pl-4">Q: {item.question}</p>
                     {item.answer && <p className="text-xs text-slate-600 italic leading-relaxed font-medium bg-slate-50 p-4 rounded-xl">Ans: {item.answer}</p>}
+                    
+                    {isAdmin && !item.answer && (
+                      <Dialog open={answeringItem?.id === item.id} onOpenChange={(open) => {
+                        if (!open) {
+                          setAnsweringId(null);
+                          setAnswerText("");
+                        }
+                      }}>
+                        <DialogTrigger asChild>
+                          <Button 
+                            variant="ghost" 
+                            onClick={() => {
+                              setAnsweringId(item);
+                              setAnswerText("");
+                            }}
+                            className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg"
+                          >
+                            Provide Answer
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="rounded-2xl bg-[#0b0e14] text-white border-none p-8">
+                          <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Official Response</DialogTitle></DialogHeader>
+                          <div className="space-y-4 mt-4">
+                            <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
+                            <Textarea 
+                              className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" 
+                              placeholder="Type your official response..." 
+                              value={answerText}
+                              onChange={(e) => setAnswerText(e.target.value)}
+                            />
+                            <Button 
+                              className="w-full bg-white text-black font-black uppercase h-11 rounded-full" 
+                              disabled={!answerText.trim() || submitting}
+                              onClick={async () => {
+                                setSubmitting(true);
+                                try {
+                                  await updateDoc(doc(firestore, "leadership_qa", item.id), { 
+                                    answer: answerText, 
+                                    status: "ANSWERED",
+                                    answeredAt: serverTimestamp(),
+                                    answeredBy: user?.uid
+                                  });
+                                  
+                                  sendNotification(firestore, item.userId, {
+                                    title: "Question Answered",
+                                    message: `A leader has answered your question in the Leadership Hub.`,
+                                    type: "SUCCESS"
+                                  });
+
+                                  toast({ title: "Answer Posted" });
+                                  setAnsweringId(null);
+                                } catch (e) {
+                                  toast({ variant: "destructive", title: "Sync Failed" });
+                                } finally {
+                                  setSubmitting(false);
+                                }
+                              }}
+                            >
+                              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Answer"}
+                            </Button>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    )}
                   </Card>
                 ))}
              </div>

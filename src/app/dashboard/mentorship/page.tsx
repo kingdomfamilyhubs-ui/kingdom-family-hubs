@@ -206,6 +206,10 @@ export default function MentorshipHub() {
   const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
 
+  // Answer state
+  const [answeringItem, setAnsweringId] = useState<any>(null);
+  const [answerText, setAnswerText] = useState("");
+
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
@@ -247,7 +251,7 @@ export default function MentorshipHub() {
   const { data: qaItems } = useCollection(qaQuery);
 
   const activeAlignment = applications?.find(a => a.status === "APPROVED");
-  const isAdmin = ["High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
+  const isAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -477,7 +481,7 @@ export default function MentorshipHub() {
                     <Dialog open={isRequestingSession} onOpenChange={setIsRequestingSession}>
                       <DialogTrigger asChild>
                         <Button className="h-16 bg-black/30 hover:bg-black/40 text-white rounded-2xl font-black uppercase italic text-xs border border-white/10 flex items-center justify-center gap-3 w-full relative">
-                          {isPartner && <div className="absolute -top-2 -right-2 h-6 w-6 bg-accent rounded-full flex items-center justify-center text-primary animate-pulse shadow-lg"><Zap className="h-3 w-3 fill-primary" /></div>}
+                          {isPartner && <div className="absolute -top-2 -right-2 h-6 w-6 bg-accent rounded-full flex items-center justify-center text-primary animate-pulse shadow-lg"><Zap className="h-3.5 w-3.5 fill-primary" /></div>}
                           <Calendar className="h-5 w-5 shrink-0" /> Request {isPartner ? 'Priority' : 'Direct'} Session
                         </Button>
                       </DialogTrigger>
@@ -627,7 +631,12 @@ export default function MentorshipHub() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                            {CATEGORIES.map(c => <SelectItem key={c} value={c} className="uppercase font-bold text-[10px]">{c}</SelectItem>)}
+                            <SelectItem value="Mantle" className="uppercase font-bold text-[10px]">Mantle</SelectItem>
+                            <SelectItem value="Office" className="uppercase font-bold text-[10px]">Office</SelectItem>
+                            <SelectItem value="Character" className="uppercase font-bold text-[10px]">Character</SelectItem>
+                            <SelectItem value="Doctrine" className="uppercase font-bold text-[10px]">Doctrine</SelectItem>
+                            <SelectItem value="Prophetic" className="uppercase font-bold text-[10px]">Prophetic</SelectItem>
+                            <SelectItem value="Global" className="uppercase font-bold text-[10px]">Global</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -823,9 +832,23 @@ export default function MentorshipHub() {
                   )}
 
                   {isAdmin && !item.answer && (
-                    <Dialog>
+                    <Dialog open={answeringItem?.id === item.id} onOpenChange={(open) => {
+                      if (!open) {
+                        setAnsweringId(null);
+                        setAnswerText("");
+                      }
+                    }}>
                       <DialogTrigger asChild>
-                        <Button variant="ghost" className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg border border-accent/10">Provide Answer</Button>
+                        <Button 
+                          variant="ghost" 
+                          onClick={() => {
+                            setAnsweringId(item);
+                            setAnswerText("");
+                          }}
+                          className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg border border-accent/10"
+                        >
+                          Provide Answer
+                        </Button>
                       </DialogTrigger>
                       <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 shadow-2xl">
                         <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Official Response</DialogTitle></DialogHeader>
@@ -833,22 +856,43 @@ export default function MentorshipHub() {
                           <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
                           <div className="space-y-2">
                             <Label className="text-[9px] font-black uppercase text-slate-500">Response</Label>
-                            <Textarea id="qa-ans" className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" placeholder="Type answer..." />
+                            <Textarea 
+                              className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" 
+                              placeholder="Type your official response..." 
+                              value={answerText}
+                              onChange={(e) => setAnswerText(e.target.value)}
+                            />
                           </div>
-                          <Button className="w-full bg-white text-black font-black uppercase h-14 rounded-full shadow-xl" onClick={async () => {
-                            const input = document.getElementById('qa-ans') as HTMLTextAreaElement;
-                            const ans = input?.value;
-                            if (!ans) return;
-                            await updateDoc(doc(firestore, "mentorship_qa", item.id), { answer: ans, status: "ANSWERED" });
-                            
-                            sendNotification(firestore, item.userId, {
-                              title: "Mentorship Signal Received",
-                              message: "A leader has provided an official response to your inquiry in the Mentorship Hub.",
-                              type: "SUCCESS"
-                            });
+                          <Button 
+                            className="w-full bg-white text-black font-black uppercase h-14 rounded-full shadow-xl" 
+                            disabled={!answerText.trim() || submitting}
+                            onClick={async () => {
+                              setSubmitting(true);
+                              try {
+                                await updateDoc(doc(firestore, "mentorship_qa", item.id), { 
+                                  answer: answerText, 
+                                  status: "ANSWERED",
+                                  answeredAt: serverTimestamp(),
+                                  answeredBy: user?.uid
+                                });
+                                
+                                sendNotification(firestore, item.userId, {
+                                  title: "Mentorship Signal Received",
+                                  message: "A leader has provided an official response to your inquiry in the Mentorship Hub.",
+                                  type: "SUCCESS"
+                                });
 
-                            toast({ title: "Answer Posted" });
-                          }}>Submit Response</Button>
+                                toast({ title: "Answer Posted" });
+                                setAnsweringId(null);
+                              } catch (e) {
+                                toast({ variant: "destructive", title: "Sync Failed" });
+                              } finally {
+                                setSubmitting(false);
+                              }
+                            }}
+                          >
+                            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Response"}
+                          </Button>
                         </div>
                       </DialogContent>
                     </Dialog>

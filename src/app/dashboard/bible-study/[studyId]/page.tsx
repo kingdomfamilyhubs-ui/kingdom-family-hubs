@@ -77,8 +77,6 @@ const calculateReadingTime = (content: string) => {
   return `${minutes} min read`;
 };
 
-const CATEGORIES = ["Scripture", "Doctrine", "Application", "Leadership", "Finance", "Lifestyle"];
-
 function getCategoryPhoto(category: string, id: string) {
   const c = category?.toLowerCase() || "general";
   if (c.includes("scripture") || c.includes("doctrine")) return `https://picsum.photos/seed/bible_${id}/800/400`;
@@ -181,6 +179,10 @@ export default function BibleStudyPortal() {
   const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
 
+  // Answer state
+  const [answeringItem, setAnsweringId] = useState<any>(null);
+  const [answerText, setAnswerText] = useState("");
+
   const studyRef = useMemoFirebase(() => doc(firestore, "bible_studies", studyId as string), [firestore, studyId]);
   const { data: study, isLoading: studyLoading } = useDoc(studyRef);
 
@@ -199,7 +201,7 @@ export default function BibleStudyPortal() {
   const qaQuery = useMemoFirebase(() => query(collection(firestore, "bible_studies", studyId as string, "qa"), orderBy("createdAt", "desc")), [firestore, studyId]);
   const { data: qaItems } = useCollection(qaQuery);
 
-  const isAdmin = ["High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "") || profile?.fullName === study?.leaderName;
+  const isAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "") || profile?.fullName === study?.leaderName;
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -331,7 +333,7 @@ export default function BibleStudyPortal() {
   };
 
   if (studyLoading) return <div className="p-32 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>;
-  if (!study) return <div className="p-32 text-center font-black uppercase">Study Group Not Found</div>;
+  if (!study) return <div className="p-20 text-center font-black uppercase">Study Group Not Found</div>;
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20">
@@ -422,7 +424,10 @@ export default function BibleStudyPortal() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                          {CATEGORIES.map(c => <SelectItem key={c} value={c} className="uppercase font-bold text-[10px]">{c}</SelectItem>)}
+                          <SelectItem value="Scripture" className="uppercase font-bold text-[10px]">Scripture</SelectItem>
+                          <SelectItem value="Leadership" className="uppercase font-bold text-[10px]">Leadership</SelectItem>
+                          <SelectItem value="Finance" className="uppercase font-bold text-[10px]">Finance</SelectItem>
+                          <SelectItem value="Lifestyle" className="uppercase font-bold text-[10px]">Lifestyle</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -629,30 +634,64 @@ export default function BibleStudyPortal() {
                   )}
 
                   {isAdmin && !item.answer && (
-                    <Dialog>
+                    <Dialog open={answeringItem?.id === item.id} onOpenChange={(open) => {
+                      if (!open) {
+                        setAnsweringId(null);
+                        setAnswerText("");
+                      }
+                    }}>
                       <DialogTrigger asChild>
-                        <Button variant="ghost" className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg">Provide Answer</Button>
+                        <Button 
+                          variant="ghost" 
+                          onClick={() => {
+                            setAnsweringId(item);
+                            setAnswerText("");
+                          }}
+                          className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg"
+                        >
+                          Provide Answer
+                        </Button>
                       </DialogTrigger>
                       <DialogContent className="rounded-2xl bg-[#0b0e14] text-white border-none p-8">
                         <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Answer Question</DialogTitle></DialogHeader>
                         <div className="space-y-4 mt-4">
                           <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
-                          <Textarea id="qa-ans" className="bg-white/5 border-white/10 rounded-xl text-white text-xs" placeholder="Type answer..." />
-                          <Button className="w-full bg-white text-black font-black uppercase h-11 rounded-full" onClick={async () => {
-                            const input = document.getElementById('qa-ans') as HTMLTextAreaElement;
-                            const ans = input?.value;
-                            if (!ans) return;
-                            await updateDoc(doc(firestore, "bible_studies", studyId as string, "qa", item.id), { answer: ans, status: "ANSWERED" });
-                            
-                            // Notify User
-                            sendNotification(firestore, item.userId, {
-                              title: "Question Answered",
-                              message: `A leader has answered your question in the ${study?.title} portal.`,
-                              type: "SUCCESS"
-                            });
+                          <Textarea 
+                            className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" 
+                            placeholder="Type your official response..." 
+                            value={answerText}
+                            onChange={(e) => setAnswerText(e.target.value)}
+                          />
+                          <Button 
+                            className="w-full bg-white text-black font-black uppercase h-14 rounded-full" 
+                            disabled={!answerText.trim() || submitting}
+                            onClick={async () => {
+                              setSubmitting(true);
+                              try {
+                                await updateDoc(doc(firestore, "bible_studies", studyId as string, "qa", item.id), { 
+                                  answer: answerText, 
+                                  status: "ANSWERED",
+                                  answeredAt: serverTimestamp(),
+                                  answeredBy: user?.uid
+                                });
+                                
+                                sendNotification(firestore, item.userId, {
+                                  title: "Question Answered",
+                                  message: `A leader has answered your question in the ${study?.title} portal.`,
+                                  type: "SUCCESS"
+                                });
 
-                            toast({ title: "Answer Posted" });
-                          }}>Submit Answer</Button>
+                                toast({ title: "Answer Posted" });
+                                setAnsweringId(null);
+                              } catch (e) {
+                                toast({ variant: "destructive", title: "Sync Failed" });
+                              } finally {
+                                setSubmitting(false);
+                              }
+                            }}
+                          >
+                            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Answer"}
+                          </Button>
                         </div>
                       </DialogContent>
                     </Dialog>
