@@ -8,7 +8,6 @@ import {
   Tv,
   Network,
   GraduationCap,
-  MessageCircle,
   MessageSquare,
   UserPlus,
   Target,
@@ -46,7 +45,8 @@ import {
   Headphones,
   Mic,
   Heart,
-  Flame
+  Flame,
+  Globe
 } from "lucide-react";
 
 import {
@@ -62,7 +62,6 @@ import {
   SidebarGroupLabel,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { doc } from "firebase/firestore";
@@ -115,58 +114,68 @@ export function DashboardSidebar() {
 
   const menu = [
     {
-      title: "Main Menu",
+      title: "The Mandate",
       items: [
         { name: "Home Feed", href: "/dashboard/feed", icon: Home },
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
+        { name: "My Progress", href: "/dashboard/growth", icon: TrendingUp },
+        { name: "FAQ Protocol", href: "/dashboard/faq", icon: HelpCircle },
+      ],
+    },
+    {
+      title: "Prophetic Frequency",
+      items: [
         { name: "Healing Stream", href: "/dashboard/healing", icon: Heart },
         { name: "Daily Devotional", href: "/dashboard/devotional", icon: Zap },
         { name: "Spirit Life Bible", href: "/dashboard/bible", icon: Book },
         { name: "Prophetic Decrees", href: "/dashboard/affirmations", icon: Sparkles },
         { name: "Interactive Prayers", href: "/dashboard/interactive-prayers", icon: Flame },
-        { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
         { name: "Prayer Wall", href: "/dashboard/prayer-wall", icon: Shield },
-        { name: "My Progress", href: "/dashboard/growth", icon: TrendingUp },
         { name: "Live Streams", href: "/dashboard/live", icon: Radio },
         { name: "Royal Life TV", href: "/dashboard/tv", icon: Tv },
-        { name: "FAQ Protocol", href: "/dashboard/faq", icon: HelpCircle },
       ],
     },
     {
-      title: "Community",
+      title: "Territorial Sectors",
       items: [
         { name: "Local Hubs", href: "/dashboard/hubs", icon: MapPin },
-        { name: "Groups", href: "/dashboard/communities", icon: Network },
+        { name: "Connect Groups", href: "/dashboard/communities", icon: Network },
         { name: "Bible Study", href: "/dashboard/bible-study", icon: BookMarked },
         { name: "Prophetic Pods", href: "/dashboard/podcasts", icon: Headphones },
         { name: "Kids Ministry", href: "/dashboard/kids", icon: Gamepad2 },
+      ],
+    },
+    {
+      title: "Mastery & Alignment",
+      items: [
         { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "Academy", href: "/dashboard/academy", icon: GraduationCap },
-        { name: "Store", href: "/dashboard/store", icon: ShoppingBag },
-        { name: "Library", href: "/dashboard/library", icon: Library },
+        { name: "Digital Store", href: "/dashboard/store", icon: ShoppingBag },
+        { name: "Global Library", href: "/dashboard/library", icon: Library },
         { name: "Messages", href: "/dashboard/communications", icon: MessageSquare },
       ],
     },
     {
-      title: "Leadership",
+      title: "Apostolic Oversight",
       items: [
-        { name: "Leadership Hub", href: "/dashboard/leadership", icon: Target },
+        { name: "Leadership Hub", href: "/dashboard/leadership", icon: ShieldCheck },
         { name: "Warfare Training", href: "/dashboard/warfare", icon: Swords },
         { name: "Mentorship", href: "/dashboard/mentorship", icon: Crown },
-        { name: "Accountability", href: "/dashboard/leadership/accountability", icon: ShieldCheck },
+        { name: "Accountability", href: "/dashboard/leadership/accountability", icon: Activity },
       ],
     },
     {
-      title: "Operations",
+      title: "Logistics & Grid",
       items: [
         { name: "Calendar", href: "/dashboard/leadership/calendar", icon: Calendar },
         { name: "Programs", href: "/dashboard/leadership/programs", icon: LayoutGrid },
-        { name: "Giving", href: "/dashboard/giving", icon: Wallet },
+        { name: "Stewardship", href: "/dashboard/giving", icon: Wallet },
         { name: "Treasury", href: "/dashboard/treasury", icon: PieChart },
       ],
     },
     {
-      title: "Administration",
+      title: "High Command",
       role: "admin",
       items: [
         { name: "Citizenship Registry", href: "/dashboard/admin/users", icon: UserCheck },
