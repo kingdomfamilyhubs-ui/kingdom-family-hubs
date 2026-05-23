@@ -7,6 +7,7 @@ import {
   BookOpen,
   ChevronLeft, 
   ShieldCheck, 
+  Shield,
   Zap, 
   Globe, 
   Users, 
