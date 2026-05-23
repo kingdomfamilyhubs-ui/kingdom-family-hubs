@@ -44,7 +44,8 @@ import {
   HelpCircle,
   Zap,
   Headphones,
-  Mic
+  Mic,
+  Heart
 } from "lucide-react";
 
 import {
@@ -117,6 +118,7 @@ export function DashboardSidebar() {
       items: [
         { name: "Home Feed", href: "/dashboard/feed", icon: Home },
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Healing Stream", href: "/dashboard/healing", icon: Heart },
         { name: "Daily Devotional", href: "/dashboard/devotional", icon: Zap },
         { name: "Spirit Life Bible", href: "/dashboard/bible", icon: Book },
         { name: "Prophetic Decrees", href: "/dashboard/affirmations", icon: Sparkles },

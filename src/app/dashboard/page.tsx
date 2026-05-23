@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -32,7 +31,8 @@ import {
   Signal,
   Sun,
   Moon,
-  CloudSun
+  CloudSun,
+  Heart
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -281,10 +281,11 @@ export default function Dashboard() {
       </header>
 
       {/* QUICK ACTIONS GRID */}
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-4 px-1">
+      <div className="grid grid-cols-2 md:grid-cols-7 gap-4 px-1">
         {[
           { label: "Bible", href: "/dashboard/bible", icon: Book, color: "bg-primary" },
           { label: "Live", href: "/dashboard/live", icon: Radio, color: "bg-red-600" },
+          { label: "Healing", href: "/dashboard/healing", icon: Heart, color: "bg-emerald-600" },
           { label: "Devotional", href: "/dashboard/devotional", icon: Zap, color: "bg-amber-600" },
           { label: "Store", href: "/dashboard/store", icon: ShoppingBag, color: "bg-emerald-600" },
           { label: "Library", href: "/dashboard/library", icon: Library, color: "bg-indigo-600" },

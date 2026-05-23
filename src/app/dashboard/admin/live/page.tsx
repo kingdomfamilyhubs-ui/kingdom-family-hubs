@@ -25,7 +25,8 @@ import {
   Infinity,
   GraduationCap,
   Swords,
-  Headphones
+  Headphones,
+  Heart
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -62,7 +63,7 @@ export default function LiveBroadcastAdmin() {
     status: "SCHEDULED" as "SCHEDULED" | "LIVE",
     scheduledAt: "",
     hostName: "Leadership HQ",
-    targetNetwork: "GLOBAL" as "GLOBAL" | "KIDS" | "ROYAL_TV" | "TRAINING" | "PODCAST"
+    targetNetwork: "GLOBAL" as "GLOBAL" | "KIDS" | "ROYAL_TV" | "TRAINING" | "PODCAST" | "HEALING"
   });
 
   const sessionsQuery = useMemoFirebase(() => 
@@ -102,7 +103,7 @@ export default function LiveBroadcastAdmin() {
         const profilesSnap = await getDocs(collection(firestore, "profiles"));
         profilesSnap.forEach(profileDoc => {
           sendNotification(firestore, profileDoc.id, {
-            title: form.targetNetwork === 'PODCAST' ? "Live Podcast Detected" : "Live Signal Detected",
+            title: form.targetNetwork === 'PODCAST' ? "Live Podcast Detected" : form.targetNetwork === 'HEALING' ? "Healing Stream Active" : "Live Signal Detected",
             message: `A new broadcast has started: ${form.title}. Synchronize now.`,
             type: "ANNOUNCEMENT"
           });
@@ -147,7 +148,7 @@ export default function LiveBroadcastAdmin() {
         const profilesSnap = await getDocs(collection(firestore, "profiles"));
         profilesSnap.forEach(profileDoc => {
           sendNotification(firestore, profileDoc.id, {
-            title: sessionToNotify?.targetNetwork === 'PODCAST' ? "Live Podcast Started" : "Live Broadcast Started",
+            title: sessionToNotify?.targetNetwork === 'PODCAST' ? "Live Podcast Started" : sessionToNotify?.targetNetwork === 'HEALING' ? "Healing Stream Active" : "Live Broadcast Started",
             message: `Strategic Signal Active: ${sessionToNotify?.title || 'Continuous Global Feed'}. Join the grid now.`,
             type: "ANNOUNCEMENT"
           });
@@ -198,6 +199,7 @@ export default function LiveBroadcastAdmin() {
                         <SelectItem value="ROYAL_TV" className="text-[10px] font-black uppercase">ROYAL LIFE TV</SelectItem>
                         <SelectItem value="TRAINING" className="text-[10px] font-black uppercase">WARFARE TRAINING</SelectItem>
                         <SelectItem value="PODCAST" className="text-[10px] font-black uppercase">LIVE PODCAST</SelectItem>
+                        <SelectItem value="HEALING" className="text-[10px] font-black uppercase">HEALING STREAM</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -296,9 +298,10 @@ export default function LiveBroadcastAdmin() {
                         s.targetNetwork === 'ROYAL_TV' ? 'text-blue-500 border-blue-500/20 bg-blue-500/5' :
                         s.targetNetwork === 'TRAINING' ? 'text-red-500 border-red-500/20 bg-red-500/5' :
                         s.targetNetwork === 'PODCAST' ? 'text-amber-500 border-amber-500/20 bg-amber-500/5' :
+                        s.targetNetwork === 'HEALING' ? 'text-emerald-500 border-emerald-500/20 bg-emerald-500/5' :
                         'text-slate-400'
                       )}>
-                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : s.targetNetwork === 'ROYAL_TV' ? 'ROYAL LIFE TV' : s.targetNetwork === 'TRAINING' ? 'WARFARE' : s.targetNetwork === 'PODCAST' ? 'LIVE PODCAST' : 'GLOBAL HUB'}
+                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : s.targetNetwork === 'ROYAL_TV' ? 'ROYAL LIFE TV' : s.targetNetwork === 'TRAINING' ? 'WARFARE' : s.targetNetwork === 'PODCAST' ? 'LIVE PODCAST' : s.targetNetwork === 'HEALING' ? 'HEALING STREAM' : 'GLOBAL HUB'}
                       </Badge>
                       {s.isPerpetual && (
                         <Badge className="bg-amber-500/10 text-amber-500 border-none text-[7px] font-black uppercase flex items-center gap-1">
