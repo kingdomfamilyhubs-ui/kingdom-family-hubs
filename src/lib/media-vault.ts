@@ -1,74 +1,87 @@
+
 'use client';
 
 /**
  * @fileOverview Universal Institutional Media Vault
- * Synchronized with the Cloudflare R2 Storage Protocol via FormData.
- * Hardened for 100% resilience across all browsers (including AppCreator24).
+ * Synchronized with the Cloudflare R2 Grid via Presigned Direct Uploads.
+ * Bypasses Vercel proxy limits (4.5MB) to support the requested 300MB mandate.
  */
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, addDoc, collection } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
-import { uploadMediaAction } from '@/app/actions/cloudflare-storage';
+import { getPresignedUrlAction } from '@/app/actions/cloudflare-storage';
 
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
  * Universal Store Protocol
- * Dispatches a binary payload (Photo, Video, Audio, Doc) to the Cloudflare R2 grid.
- * Utilizes FormData for maximum reliability in hybrid app environments.
+ * 1. Obtains a presigned authorization coordinate from the server.
+ * 2. Directly dispatches the binary payload from the client to the R2 grid.
+ * 3. Registers the signal in the institutional registry.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating resilient R2 dispatch: ${id}`);
+  console.log(`[VAULT] Initiating direct-to-grid R2 dispatch: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
     
-    // 1. PREPARE BINARY SIGNAL (FormData)
-    const formData = new FormData();
-    
+    // 1. PREPARE BINARY PAYLOAD
+    let binaryData: Blob | File;
+    let contentType = 'application/octet-stream';
+
     if (typeof data === 'string' && data.startsWith('data:')) {
-      // Identity capture (Base64) handling
       const response = await fetch(data);
-      const blob = await response.blob();
-      formData.append('file', blob, `${id}.jpg`);
+      binaryData = await response.blob();
+      contentType = binaryData.type;
     } else if (data instanceof Blob) {
-      formData.append('file', data);
+      binaryData = data;
+      contentType = data.type;
     } else {
-      const blob = new Blob([data], { type: 'application/octet-stream' });
-      formData.append('file', blob);
+      binaryData = new Blob([data], { type: 'application/octet-stream' });
     }
     
-    formData.append('id', id);
+    // 2. OBTAIN AUTHORIZATION COORDINATE
+    const authResult = await getPresignedUrlAction(id, contentType);
     
-    // 2. DISPATCH TO CLOUDFLARE R2 GATEWAY
-    const result = await uploadMediaAction(formData);
-    
-    if (!result.success || !result.url) {
-      throw new Error(result.error || "R2 Grid transmission failed.");
+    if (!authResult.success || !authResult.uploadUrl) {
+      throw new Error(authResult.error || "R2 Grid authorization failed.");
     }
 
-    const cloudUrl = result.url;
+    // 3. DIRECT DISPATCH (Bypasses Vercel Proxy Limits)
+    const transmission = await fetch(authResult.uploadUrl, {
+      method: 'PUT',
+      body: binaryData,
+      headers: {
+        'Content-Type': contentType
+      }
+    });
 
-    // 3. REGISTER IN INTERNAL RESOLUTION REGISTRY
+    if (!transmission.ok) {
+      throw new Error(`Grid transmission rejected: ${transmission.statusText}`);
+    }
+
+    const cloudUrl = authResult.publicUrl;
+
+    // 4. REGISTER IN INTERNAL RESOLUTION REGISTRY
     const mediaRef = doc(firestore, "media_signals", id);
     await setDoc(mediaRef, {
       id,
       url: cloudUrl,
       createdAt: serverTimestamp(),
-      provider: "CLOUDFLARE_R2"
+      provider: "CLOUDFLARE_R2_DIRECT"
     }, { merge: true });
 
-    // 4. MASTER FILES LOG (Audited Transparency)
+    // 5. MASTER FILES LOG (Audited Transparency)
     await addDoc(collection(firestore, "files"), {
       name: id,
       url: cloudUrl,
       createdAt: Date.now()
     });
 
-    RESOLUTION_CACHE.set(id, cloudUrl);
-    return cloudUrl;
+    RESOLUTION_CACHE.set(id, cloudUrl!);
+    return cloudUrl!;
   } catch (e: any) {
     console.error("[VAULT_CRITICAL] Dispatch interrupted:", e);
     throw e;

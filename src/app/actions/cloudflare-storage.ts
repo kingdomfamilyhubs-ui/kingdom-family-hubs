@@ -3,21 +3,17 @@
 
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
- * Handles the secure transmission of binary payloads to the Cloudflare grid.
- * Optimized for 100% acoustic and visual signal reliability using FormData.
+ * Handles the secure generation of presigned upload coordinates.
+ * This architecture bypasses Vercel proxy limits for high-fidelity 300MB dispatches.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-// INTERNAL TIMEOUT: 5 Minutes for high-fidelity briefings
 const maxDuration = 300; 
 
 let r2Client: S3Client | null = null;
 
-/**
- * Defensive S3 Client Initialization.
- * Ensures the gateway only ignites when coordinates are present.
- */
 function getR2Client() {
   if (r2Client) return r2Client;
   
@@ -31,7 +27,7 @@ function getR2Client() {
 
   r2Client = new S3Client({
     region: "auto",
-    endpoint: endpoint.startsWith('http') ? endpoint : `https://${endpoint}`,
+    endpoint: endpoint,
     credentials: {
       accessKeyId,
       secretAccessKey,
@@ -42,47 +38,50 @@ function getR2Client() {
 }
 
 /**
- * Dispatches a binary payload to the Cloudflare R2 bucket via FormData.
- * Optimized for large file resilience and cross-browser compatibility.
+ * Generates a presigned upload coordinate for direct-to-grid transmission.
+ * This is the ONLY reliable way to handle 300MB files on Vercel.
  */
-export async function uploadMediaAction(formData: FormData) {
-  const file = formData.get('file') as File;
-  const id = formData.get('id') as string;
-  const contentType = file.type || 'application/octet-stream';
-
-  console.log(`[R2_GATEWAY] Initiating resilient dispatch for signal: ${id} (${contentType})`);
+export async function getPresignedUrlAction(id: string, contentType: string) {
+  console.log(`[R2_GATEWAY] Authorizing direct transmission for signal: ${id} (${contentType})`);
   
   try {
     const client = getR2Client();
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
     const objectKey = `media/${id}`;
     
     const command = new PutObjectCommand({
-      Bucket: process.env.R2_BUCKET_NAME || "familyhubs-media",
+      Bucket: bucket,
       Key: objectKey,
-      Body: buffer,
       ContentType: contentType,
-      ContentDisposition: 'inline', // CRITICAL: Enables native streaming playback
-      CacheControl: 'max-age=31536000', // 1 year durability
+      ContentDisposition: 'inline',
+      CacheControl: 'max-age=31536000',
     });
 
-    await client.send(command);
+    // 1 Hour authorization window
+    const uploadUrl = await getSignedUrl(client, command, { expiresIn: 3600 });
 
-    // Determine the authoritative public coordinate
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
-      : `https://${process.env.R2_BUCKET_NAME}.r2.cloudflarestorage.com/${objectKey}`;
+      : `https://${bucket}.r2.cloudflarestorage.com/${objectKey}`;
 
     return { 
       success: true, 
-      url: publicUrl 
+      uploadUrl,
+      publicUrl 
     };
   } catch (e: any) {
-    console.error("[R2_GATEWAY_CRITICAL] Handshake failed:", e);
+    console.error("[R2_GATEWAY_CRITICAL] Authorization failed:", e);
     return { 
       success: false, 
-      error: e.message || "Transmission interrupted." 
+      error: e.message || "Authorization signal lost." 
     };
   }
+}
+
+/**
+ * DEPRECATED: Standard Proxy Upload
+ * Kept for legacy compatibility but restricted by Vercel's 4.5MB limit.
+ */
+export async function uploadMediaAction(formData: FormData) {
+  return { success: false, error: "Use getPresignedUrlAction for resilient 300MB dispatches." };
 }
