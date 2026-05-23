@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
 import { 
   Book, 
@@ -33,14 +34,13 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 /**
@@ -94,7 +94,7 @@ export default function OperationsManual() {
                  <Badge className="bg-primary text-accent border-none px-5 py-2 font-black text-[10px] uppercase tracking-widest rounded-full">Executive Summary</Badge>
                  <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-none">Church Alignment</h3>
               </div>
-              <p className="text-slate-400 text-sm md:text-lg font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 max-w-3xl">
+              <p className="text-slate-400 text-sm md:text-lg font-medium italic leading-relaxed italic border-l-4 border-accent/20 pl-8 max-w-3xl">
                 "This manual is designed to help every member understand our global vision. From spiritual life to local organization, these protocols help maintain our unity and mission readiness."
               </p>
               <div className="flex items-center gap-3 text-emerald-500">

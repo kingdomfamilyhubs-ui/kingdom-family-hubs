@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -64,7 +65,7 @@ import {
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc, useAuth } from "@/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
-import { collection, doc, query, setDoc, serverTimestamp, orderBy, increment, where } from "firebase/firestore";
+import { collection, doc, query, setDoc, serverTimestamp, orderBy, increment, where, getDocs, getDoc } from "firebase/firestore";
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -108,6 +109,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
 const INCOME_TYPES = [
@@ -237,7 +239,7 @@ export default function MemberRegistry() {
 
       setSelectedMember({ ...selectedMember, photoURL: signalId });
       setIsUploading(false);
-      toast({ title: "Identity Signal Captured", description: "Archived in local vault." });
+      toast({ title: "Photo Uploaded", description: "Member photo has been updated." });
     };
     reader.readAsDataURL(file);
   };
@@ -254,7 +256,7 @@ export default function MemberRegistry() {
       updatedAt: serverTimestamp()
     }, { merge: true });
     
-    toast({ title: "Dossier Synchronized" });
+    toast({ title: "Profile Updated" });
   };
 
   const handleAddNewMember = (e: React.FormEvent) => {
@@ -275,8 +277,8 @@ export default function MemberRegistry() {
     }, { merge: true });
 
     toast({ 
-      title: "Citizen Registered", 
-      description: tempPassword ? "Credential placeholder established." : "Profile created in the grid."
+      title: "Member Registered", 
+      description: "Profile has been successfully created."
     });
     setSelectedMember(null);
     setTempPassword("");
@@ -286,9 +288,9 @@ export default function MemberRegistry() {
     if (!selectedMember?.email || !auth) return;
     try {
       await sendPasswordResetEmail(auth, selectedMember.email);
-      toast({ title: "Reset Signal Dispatched", description: `Protocol instructions sent to ${selectedMember.email}` });
+      toast({ title: "Reset Email Sent", description: `Instructions sent to ${selectedMember.email}` });
     } catch (e) {
-      toast({ variant: "destructive", title: "Dispatch Failed" });
+      toast({ variant: "destructive", title: "Action Failed" });
     }
   };
 
@@ -312,7 +314,7 @@ export default function MemberRegistry() {
       recordedBy: currentUser?.uid
     });
 
-    toast({ title: "Stewardship Logged", description: `K${paymentForm.amount} ${paymentForm.type} recorded for ${selectedMember.fullName}.` });
+    toast({ title: "Payment Logged", description: `K${paymentForm.amount} ${paymentForm.type} recorded for ${selectedMember.fullName}.` });
     setPaymentForm({ amount: "", type: "MEMBERSHIP", note: "" });
   };
 
@@ -333,7 +335,7 @@ export default function MemberRegistry() {
       createdAt: serverTimestamp()
     });
 
-    toast({ title: "Follow-up Signal Dispatched" });
+    toast({ title: "Follow-up Logged" });
     setFollowupForm({ type: "PHONE_CALL", summary: "", status: "CONTACTED" });
   };
 
@@ -365,7 +367,7 @@ export default function MemberRegistry() {
   const handleDeleteRecord = () => {
     if (!recordToDelete) return;
     deleteDocumentNonBlocking(doc(firestore, "profiles", recordToDelete.id));
-    toast({ title: "Signal Terminated" });
+    toast({ title: "Record Deleted" });
     setRecordToDelete(null);
   };
 
@@ -392,10 +394,10 @@ export default function MemberRegistry() {
       <header className="space-y-4 px-1">
         <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[10px]">
           <UserPlus className="h-4 w-4" />
-          CITIZENSHIP REGISTRY
+          MEMBER REGISTRY
         </div>
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-black italic uppercase leading-none text-slate-900 tracking-tighter max-w-4xl">
-          GROWING IN FAITH GLOBAL CHURCH CITIZENSHIP
+          GROWING IN FAITH GLOBAL CHURCH MEMBERSHIP
         </h2>
       </header>
 
@@ -410,7 +412,7 @@ export default function MemberRegistry() {
           className="w-full h-16 bg-[#0b0e14] text-white rounded-2xl font-black uppercase italic tracking-widest text-xs shadow-2xl flex items-center justify-center gap-3 hover:bg-black transition-all"
         >
           <UserPlus className="h-5 w-5 text-accent" />
-          ADD NEW CITIZEN
+          ADD NEW MEMBER
         </Button>
       </div>
 
@@ -418,9 +420,9 @@ export default function MemberRegistry() {
         <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-4 opacity-10"><Users className="h-16 w-16" /></div>
           <div className="space-y-1 relative z-10">
-            <span className="text-[8px] font-black uppercase text-accent tracking-[0.2em]">TOTAL CITIZENSHIP</span>
+            <span className="text-[8px] font-black uppercase text-accent tracking-[0.2em]">TOTAL MEMBERSHIP</span>
             <h4 className="text-4xl font-black italic leading-none">{profiles?.length || 0}</h4>
-            <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">REGISTERED CITIZENS</p>
+            <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">REGISTERED MEMBERS</p>
           </div>
         </Card>
 
@@ -442,7 +444,7 @@ export default function MemberRegistry() {
           <div className="absolute top-0 right-0 p-4 opacity-5"><AlertCircle className="h-16 w-16" /></div>
           <span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">ATTENTION NEEDED</span>
           <h4 className="text-4xl font-black italic text-red-600 leading-none">{absentCitizens.length}</h4>
-          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">ABSENT CITIZENS</p>
+          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">ABSENT MEMBERS</p>
         </Card>
       </div>
 
@@ -468,7 +470,7 @@ export default function MemberRegistry() {
             <div className="relative group">
               <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
               <Input 
-                placeholder="Search by name, email, or Citizen ID..." 
+                placeholder="Search by name, email, or Member ID..." 
                 className="pl-14 h-16 rounded-3xl border-none ring-1 ring-slate-200 bg-white shadow-sm text-sm"
                 value={searchTerm || ""}
                 onChange={e => setSearchTerm(e.target.value)}
@@ -479,8 +481,8 @@ export default function MemberRegistry() {
               <Table>
                 <TableHeader className="bg-slate-50/50">
                   <TableRow className="border-slate-100">
-                    <TableHead className="py-8 pl-12 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">CITIZEN NAME</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">MANTLE / TRIBE</TableHead>
+                    <TableHead className="py-8 pl-12 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">MEMBER NAME</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">ROLE / TRIBE</TableHead>
                     <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">MEMBERSHIP</TableHead>
                     <TableHead className="text-right pr-12 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">ACTIONS</TableHead>
                   </TableRow>
@@ -543,20 +545,20 @@ export default function MemberRegistry() {
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-2xl bg-[#0b0e14] text-white border-white/10">
                                 <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }} className="gap-3 font-bold uppercase text-[10px] py-4 cursor-pointer focus:bg-white/5">
-                                  <FileText className="h-4 w-4" /> View Dossier
+                                  <FileText className="h-4 w-4" /> View Profile
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsLoggingPayment(true); }} className="gap-3 font-bold uppercase text-[10px] py-4 cursor-pointer focus:bg-white/5">
-                                  <Banknote className="h-4 w-4 text-emerald-500" /> Add Giving
+                                  <Banknote className="h-4 w-4 text-emerald-500" /> Add Payment
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsAddingFollowup(true); }} className="gap-3 font-bold uppercase text-[10px] py-4 cursor-pointer focus:bg-white/5">
                                   <Heart className="h-4 w-4 text-red-500" /> Add Follow-up
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsEditingDossier(true); }} className="gap-3 font-bold uppercase text-[10px] py-4 cursor-pointer focus:bg-white/5">
-                                  <Edit3 className="h-4 w-4 text-primary" /> Edit Signal
+                                  <Edit3 className="h-4 w-4 text-primary" /> Edit Profile
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator className="bg-white/5" />
                                 <DropdownMenuItem onClick={() => setRecordToDelete({ id: p.id, name: p.fullName })} className="gap-3 font-bold uppercase text-[10px] py-4 text-red-500 cursor-pointer focus:bg-red-500/10">
-                                  <Trash2 className="h-4 w-4" /> Terminate Log
+                                  <Trash2 className="h-4 w-4" /> Delete Record
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -574,8 +576,8 @@ export default function MemberRegistry() {
             <Card className="rounded-[3rem] border-none bg-white shadow-xl overflow-hidden border border-slate-100">
                <div className="bg-[#0b0e14] p-10 text-white flex flex-col md:flex-row justify-between items-center gap-6">
                   <div className="space-y-2 text-center md:text-left">
-                     <h3 className="text-3xl font-black uppercase italic leading-none">Presence Command</h3>
-                     <p className="text-[10px] font-black uppercase text-slate-500 tracking-[0.3em]">Global Church Attendance Log</p>
+                     <h3 className="text-3xl font-black uppercase italic leading-none">Attendance Manager</h3>
+                     <p className="text-[10px] font-black uppercase text-slate-500 tracking-[0.3em]">Church Attendance Records</p>
                   </div>
                   <div className="bg-white/5 p-4 rounded-2xl border border-white/10 flex items-center gap-4">
                      <CalendarIcon className="h-5 w-5 text-primary" />
@@ -592,7 +594,7 @@ export default function MemberRegistry() {
                     <Table>
                        <TableHeader>
                           <TableRow className="border-slate-100 hover:bg-transparent">
-                             <TableHead className="pl-12 py-6 text-[9px] font-black uppercase">Citizen Personnel</TableHead>
+                             <TableHead className="pl-12 py-6 text-[9px] font-black uppercase">Member Personnel</TableHead>
                              <TableHead className="text-right pr-12 text-[9px] font-black uppercase">Verify Presence</TableHead>
                           </TableRow>
                        </TableHeader>
@@ -641,7 +643,7 @@ export default function MemberRegistry() {
                    className={cn("flex-1 h-full rounded-xl font-black uppercase italic text-[9px] tracking-widest transition-all", activeFollowupMode === "logs" ? "bg-white text-primary shadow-sm" : "text-slate-500")}
                    onClick={() => setActiveFollowupMode("logs")}
                 >
-                   Outreach History
+                   Follow-up History
                 </Button>
              </div>
 
@@ -650,7 +652,7 @@ export default function MemberRegistry() {
                    {absentCitizens.length === 0 ? (
                       <div className="col-span-full text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
                         <CheckCircle2 className="h-12 w-12 mx-auto text-emerald-200 mb-4" />
-                        <p className="text-[10px] font-black uppercase text-slate-400">All Citizens Present in Grid</p>
+                        <p className="text-[10px] font-black uppercase text-slate-400">All Members Accounted For</p>
                       </div>
                    ) : absentCitizens.map((p) => (
                       <Card key={p.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 space-y-6 hover:shadow-xl transition-all border border-slate-50 border-l-4 border-red-500">
@@ -658,18 +660,18 @@ export default function MemberRegistry() {
                             <SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-12 w-12 rounded-2xl ring-2 ring-slate-100" />
                             <div className="flex flex-col">
                                <span className="font-black italic uppercase text-sm text-slate-900">{p.fullName}</span>
-                               <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.phoneNumber || 'NO PHONE SIGNAL'}</span>
+                               <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{p.phoneNumber || 'NO PHONE RECORD'}</span>
                             </div>
                          </div>
                          <div className="p-4 rounded-xl bg-red-50 border border-red-100">
                             <p className="text-[9px] font-black text-red-600 uppercase tracking-widest mb-1">Status: ABSENT</p>
-                            <p className="text-[10px] font-medium text-red-700 italic leading-tight">"Marked absent for the {formatDate(attendanceDate)} cycle."</p>
+                            <p className="text-[10px] font-medium text-red-700 italic leading-tight">"Last recorded as absent for the {formatDate(attendanceDate)} cycle."</p>
                          </div>
                          <Button 
                             className="w-full h-11 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[9px] tracking-widest gap-2"
                             onClick={() => { setSelectedMember(p); setIsAddingFollowup(true); }}
                          >
-                            <Phone className="h-3.5 w-3.5 text-primary" /> INITIALIZE OUTREACH
+                            <Phone className="h-3.5 w-3.5 text-primary" /> START FOLLOW-UP
                          </Button>
                       </Card>
                    ))}
@@ -681,7 +683,7 @@ export default function MemberRegistry() {
                    ) : (followups || []).length === 0 ? (
                      <div className="col-span-full text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
                        <Heart className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-                       <p className="text-[10px] font-black uppercase text-slate-400">Outreach History Clear</p>
+                       <p className="text-[10px] font-black uppercase text-slate-400">Follow-up History Clear</p>
                      </div>
                    ) : followups.map((log) => (
                      <Card key={log.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 space-y-4 hover:shadow-xl transition-all border border-slate-50">
@@ -691,7 +693,7 @@ export default function MemberRegistry() {
                        </div>
                        <div className="space-y-1">
                           <h4 className="font-black uppercase italic text-sm text-slate-900">{log.userName}</h4>
-                          <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Admin: {log.adminName}</p>
+                          <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Logged by: {log.adminName}</p>
                        </div>
                        <div className="p-4 rounded-xl bg-slate-50 italic text-xs text-slate-600 leading-relaxed">
                           "{log.summary}"
@@ -712,15 +714,15 @@ export default function MemberRegistry() {
       <Dialog open={isLoggingPayment} onOpenChange={setIsLoggingPayment}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader>
-             <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2"><Zap className="h-4 w-4" /> Financial Sync</div>
-             <DialogTitle className="text-3xl font-black uppercase italic leading-none">Record Giving</DialogTitle>
+             <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2"><Zap className="h-4 w-4" /> Financial Record</div>
+             <DialogTitle className="text-3xl font-black uppercase italic leading-none">Record Payment</DialogTitle>
              <DialogDescription className="text-slate-500">Record a manual contribution for {selectedMember?.fullName}.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleLogPayment} className="space-y-6 pt-6">
             <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Amount (ZMW)</Label><Input type="number" step="0.01" required value={paymentForm.amount || ""} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} className="h-12 bg-white/5 border-white/10 text-white text-lg font-black" />
             </div>
             <div className="space-y-2">
-               <Label className="text-[10px] font-black text-slate-500 uppercase">Giving Type</Label>
+               <Label className="text-[10px] font-black text-slate-500 uppercase">Payment Type</Label>
                <Select onValueChange={v => setPaymentForm({...paymentForm, type: v})} value={paymentForm.type || "MEMBERSHIP"}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-12 text-white text-xs uppercase font-bold"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] border-white/10 text-white">{INCOME_TYPES.map(t => <SelectItem key={t.value} value={t.value} className="text-[9px] font-black uppercase">{t.label}</SelectItem>)}</SelectContent>
@@ -732,7 +734,7 @@ export default function MemberRegistry() {
             </div>
             <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                <ShieldCheck className="h-5 w-5 mr-2 text-primary" />
-               Finalize Transaction
+               Record Transaction
             </Button>
           </form>
         </DialogContent>
@@ -742,7 +744,7 @@ export default function MemberRegistry() {
       <Dialog open={isAddingFollowup} onOpenChange={setIsAddingFollowup}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader>
-             <div className="flex items-center gap-3 text-red-500 font-black uppercase text-[10px] mb-2"><Heart className="h-4 w-4" /> Outreach Signal</div>
+             <div className="flex items-center gap-3 text-red-500 font-black uppercase text-[10px] mb-2"><Heart className="h-4 w-4" /> Follow-up Log</div>
              <DialogTitle className="text-3xl font-black uppercase italic leading-none">New Follow-up</DialogTitle>
              <DialogDescription className="text-slate-500">Log an outreach engagement for {selectedMember?.fullName}.</DialogDescription>
           </DialogHeader>
@@ -773,18 +775,18 @@ export default function MemberRegistry() {
               </div>
             </div>
             <div className="space-y-2">
-               <Label className="text-[10px] font-black text-slate-500 uppercase">Intelligence Summary</Label>
-               <Textarea required placeholder="Describe the outcome of the outreach..." className="bg-white/5 border-white/10 rounded-2xl text-sm p-4 min-h-[120px] text-white" value={followupForm.summary || ""} onChange={e => setFollowupForm({...followupForm, summary: e.target.value})} />
+               <Label className="text-[10px] font-black text-slate-500 uppercase">Summary</Label>
+               <Textarea required placeholder="Details of the outreach..." className="bg-white/5 border-white/10 rounded-2xl text-sm p-4 min-h-[120px] text-white" value={followupForm.summary || ""} onChange={e => setFollowupForm({...followupForm, summary: e.target.value})} />
             </div>
             <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                {submitting ? <Loader2 className="animate-spin h-5 w-5 mr-2" /> : <Send className="h-5 w-5 mr-2 text-primary" />}
-               Dispatch Outreach Report
+               Save Follow-up Report
             </Button>
           </form>
         </DialogContent>
       </Dialog>
 
-      {/* VIEW DOSSIER DIALOG */}
+      {/* VIEW PROFILE DIALOG */}
       <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-4xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
            <div className="p-8 md:p-12 bg-primary shrink-0 relative overflow-hidden">
@@ -819,11 +821,11 @@ export default function MemberRegistry() {
                     </div>
                  </section>
                  <section className="space-y-6">
-                    <h4 className="text-sm font-black uppercase italic text-primary border-l-4 border-primary pl-4">Spiritual Dossier</h4>
+                    <h4 className="text-sm font-black uppercase italic text-primary border-l-4 border-primary pl-4">Spiritual Profile</h4>
                     <div className="space-y-3">
                       {[
-                        { l: "Mantle (Role)", v: selectedMember?.roleId || "Member" },
-                        { l: "Partner Mandate", v: selectedMember?.partnerCategory || "None" },
+                        { l: "Role", v: selectedMember?.roleId || "Member" },
+                        { l: "Partner Category", v: selectedMember?.partnerCategory || "None" },
                         { l: "Salvation", v: selectedMember?.salvationDate || "N/A" },
                         { l: "Water Baptized", v: selectedMember?.waterBaptized ? "YES" : "NO" },
                         { l: "Spirit Baptized", v: selectedMember?.spiritBaptized ? "YES" : "NO" },
@@ -838,10 +840,10 @@ export default function MemberRegistry() {
 
                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                  <section className="space-y-6">
-                    <h4 className="text-sm font-black uppercase italic text-primary border-l-4 border-primary pl-4">Mastered Protocols</h4>
+                    <h4 className="text-sm font-black uppercase italic text-primary border-l-4 border-primary pl-4">Completed Courses</h4>
                     <div className="space-y-2">
                        {getMemberCourses(selectedMember?.id).length === 0 ? (
-                         <p className="text-xs italic text-slate-400">No certifications logged.</p>
+                         <p className="text-xs italic text-slate-400">No courses completed yet.</p>
                        ) : getMemberCourses(selectedMember?.id).map(p => (
                          <div key={p.id} className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-3">
                            <ShieldCheck className="h-4 w-4 text-emerald-500" />
@@ -855,18 +857,18 @@ export default function MemberRegistry() {
                     <div className="flex flex-wrap gap-2">
                        {selectedMember?.ministryInterests?.map((i: string) => (
                          <Badge key={i} className="bg-primary/5 text-primary border-none text-[8px] font-black uppercase">{i}</Badge>
-                       )) || <span className="text-xs italic text-slate-400">No interests declared.</span>}
+                       )) || <span className="text-xs italic text-slate-400">No interests selected.</span>}
                     </div>
                  </section>
                </div>
 
                <section className="space-y-6">
-                 <h4 className="text-sm font-black uppercase italic text-primary border-l-4 border-primary pl-4">Mission Intent</h4>
-                 <div className="bg-slate-50 p-6 rounded-3xl italic text-slate-600 text-sm leading-relaxed">"{selectedMember?.reasonForJoining || "No declaration logged."}"</div>
+                 <h4 className="text-sm font-black uppercase italic text-primary border-l-4 border-primary pl-4">About Me</h4>
+                 <div className="bg-slate-50 p-6 rounded-3xl italic text-slate-600 text-sm leading-relaxed">"{selectedMember?.reasonForJoining || "No information provided."}"</div>
                </section>
 
                <section className="space-y-6">
-                 <h4 className="text-sm font-black uppercase italic text-primary border-l-4 border-primary pl-4">Giving History</h4>
+                 <h4 className="text-sm font-black uppercase italic text-primary border-l-4 border-primary pl-4">Payment History</h4>
                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {getMemberFinancials(selectedMember?.id).map((tx, idx) => (
                       <div key={idx} className="p-4 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-between">
@@ -880,7 +882,7 @@ export default function MemberRegistry() {
            </ScrollArea>
            <div className="p-6 bg-slate-50 border-t border-slate-100 flex justify-end gap-3 shrink-0">
              <Button variant="outline" onClick={() => setIsViewingDossier(false)} className="rounded-xl font-black uppercase text-[10px] border-2">Close</Button>
-             <Button onClick={() => { setIsViewingDossier(false); setIsEditingDossier(true); }} className="rounded-xl font-black uppercase text-[10px] bg-[#0b0e14] text-white">Edit Coordinate</Button>
+             <Button onClick={() => { setIsViewingDossier(false); setIsEditingDossier(true); }} className="rounded-xl font-black uppercase text-[10px] bg-[#0b0e14] text-white">Edit Profile</Button>
            </div>
         </DialogContent>
       </Dialog>
@@ -891,7 +893,7 @@ export default function MemberRegistry() {
           <DialogHeader className="p-10 shrink-0 border-b border-white/5">
             <h2 className="text-[10px] font-black tracking-[0.4em] text-primary uppercase mb-2">GROWING IN FAITH GLOBAL CHURCH</h2>
             <DialogTitle className="text-3xl font-black uppercase italic">
-              {isAddingNew ? 'NEW CITIZEN REGISTRATION' : `Edit Signal: ${selectedMember?.fullName}`}
+              {isAddingNew ? 'NEW MEMBER REGISTRATION' : `Edit Profile: ${selectedMember?.fullName}`}
             </DialogTitle>
           </DialogHeader>
           <ScrollArea className="flex-1 p-10">
@@ -905,18 +907,18 @@ export default function MemberRegistry() {
                   </div>
                 </div>
                 <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} className="hidden" accept="image/*" />
-                {isUploading && <div className="flex items-center gap-2 text-[10px] font-black uppercase text-primary animate-pulse"><Loader2 className="h-3 w-3 animate-spin" /> Transmitting Image...</div>}
+                {isUploading && <div className="flex items-center gap-2 text-[10px] font-black uppercase text-primary animate-pulse"><Loader2 className="h-3 w-3 animate-spin" /> Uploading...</div>}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                 <div className="space-y-8">
-                  <h4 className="text-[10px] font-black uppercase text-primary tracking-widest border-b border-white/5 pb-2">Personal Coordinates</h4>
+                  <h4 className="text-[10px] font-black uppercase text-primary tracking-widest border-b border-white/5 pb-2">Personal Information</h4>
                   <div className="space-y-4">
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Full Name</Label><Input value={selectedMember?.fullName || ""} onChange={e => setSelectedMember({...selectedMember, fullName: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" required /></div>
-                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Email Address (Login Signal)</Label><Input type="email" value={selectedMember?.email || ""} onChange={e => setSelectedMember({...selectedMember, email: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" required /></div>
+                    <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Email Address</Label><Input type="email" value={selectedMember?.email || ""} onChange={e => setSelectedMember({...selectedMember, email: e.target.value})} className="bg-white/5 border-white/10 text-white h-11" required /></div>
                     
                     {isAddingNew && (
-                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Temporary Password</Label><Input type="text" value={tempPassword || ""} onChange={e => setTempPassword(e.target.value)} className="bg-white/5 border-white/10 text-white h-11" placeholder="Initial access key" /></div>
+                      <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Temporary Password</Label><Input type="text" value={tempPassword || ""} onChange={e => setTempPassword(e.target.value)} className="bg-white/5 border-white/10 text-white h-11" placeholder="Initial password" /></div>
                     )}
 
                     <div className="grid grid-cols-2 gap-4">
@@ -925,7 +927,7 @@ export default function MemberRegistry() {
                     </div>
                     <div className="space-y-1.5"><Label className="text-[10px] font-black uppercase text-slate-500">Phone (WhatsApp)</Label><Input value={selectedMember?.phoneNumber || ""} onChange={e => setSelectedMember({...selectedMember, phoneNumber: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Marital Status</Label><Select onValueChange={v => setSelectedMember({...selectedMember, maritalStatus: v})} value={selectedMember?.maritalStatus || "SINGLE"}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
-                    <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Partner / Fiancee Name</Label><Input value={selectedMember?.partnerName || ""} onChange={e => setSelectedMember({...selectedMember, partnerName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                    <div className="space-y-1.5"><Label className="text-[8px] uppercase text-slate-500">Partner / Spouse Name</Label><Input value={selectedMember?.partnerName || ""} onChange={e => setSelectedMember({...selectedMember, partnerName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                     <div className="space-y-1.5"><Label className="text-[9px] uppercase text-slate-500">Occupation</Label><Input value={selectedMember?.occupation || ""} onChange={e => setSelectedMember({...selectedMember, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                   </div>
                 </div>
@@ -934,7 +936,7 @@ export default function MemberRegistry() {
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <Label className="text-[9px] uppercase text-slate-500">Mantle (Role)</Label>
+                        <Label className="text-[9px] uppercase text-slate-500">Role</Label>
                         <Select onValueChange={v => setSelectedMember({...selectedMember, roleId: v, role: v.toLowerCase() === 'member' ? 'member' : 'leader'})} value={selectedMember?.roleId || "Member"}>
                           <SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
                           <SelectContent className="bg-slate-900 text-white">{ROLES.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
@@ -944,7 +946,7 @@ export default function MemberRegistry() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label className="text-[9px] uppercase text-slate-500">Hub Alignment</Label>
+                      <Label className="text-[9px] uppercase text-slate-500">Hub Assignment</Label>
                       <Select onValueChange={v => setSelectedMember({...selectedMember, hubId: v})} value={selectedMember?.hubId || "Global Network"}>
                         <SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
                         <SelectContent className="bg-slate-900 text-white">
@@ -957,7 +959,7 @@ export default function MemberRegistry() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label className="text-[9px] uppercase text-slate-500">Account Role Type</Label>
+                      <Label className="text-[9px] uppercase text-slate-500">Account Type</Label>
                       <Select onValueChange={v => setSelectedMember({...selectedMember, role: v})} value={selectedMember?.role || "member"}>
                         <SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
                         <SelectContent className="bg-slate-900 text-white">
@@ -992,11 +994,10 @@ export default function MemberRegistry() {
 
                   {!isAddingNew && (
                     <div className="space-y-6 pt-10 border-t border-white/5">
-                      <h4 className="text-[10px] font-black uppercase text-red-500 tracking-widest border-b border-white/5 pb-2 flex items-center gap-2"><Shield className="h-3 w-3" /> Security Protocol</h4>
+                      <h4 className="text-[10px] font-black uppercase text-red-500 tracking-widest border-b border-white/5 pb-2 flex items-center gap-2"><Shield className="h-3 w-3" /> Security Settings</h4>
                       <Button type="button" onClick={handlePasswordReset} variant="outline" className="w-full h-11 rounded-xl border-red-500/20 text-red-500 font-black uppercase text-[9px] hover:bg-red-500/10">
-                        <KeyRound className="h-3.5 w-3.5 mr-2" /> Dispatch Reset Signal
+                        <KeyRound className="h-3.5 w-3.5 mr-2" /> Send Password Reset
                       </Button>
-                      <p className="text-[8px] text-slate-500 uppercase tracking-widest text-center italic">Send password recovery instructions to member.</p>
                     </div>
                   )}
                 </div>
@@ -1021,7 +1022,7 @@ export default function MemberRegistry() {
                  </div>
               </div>
               <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                Authorize Sync
+                Save Profile
               </Button>
             </form>
           </ScrollArea>
@@ -1034,9 +1035,9 @@ export default function MemberRegistry() {
             <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
               <Trash2 className="h-8 w-8 text-red-500" />
             </div>
-            <AlertDialogTitle className="text-xl font-black uppercase italic text-center">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogTitle className="text-xl font-black uppercase italic text-center">Delete Record?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-center pt-4 italic">
-              "This action will permanently remove the dossier for <strong>{recordToDelete?.name}</strong> from the grid."
+              "This action will permanently remove the record for <strong>{recordToDelete?.name}</strong> from the system."
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex gap-4">

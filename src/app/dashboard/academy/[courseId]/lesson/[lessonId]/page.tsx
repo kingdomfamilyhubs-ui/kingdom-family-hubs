@@ -59,8 +59,8 @@ export default function LessonPlayer() {
   }, [firestore, user, lessonId]);
   const { data: submission } = useDoc(submissionRef);
 
-  if (isLoading || progressLoading) return <div className="p-20 text-center uppercase font-black">Syncing Lesson Data...</div>;
-  if (!lesson) return <div className="p-20 text-center uppercase font-black">Intel Missing</div>;
+  if (isLoading || progressLoading) return <div className="p-20 text-center uppercase font-black">Loading Lesson...</div>;
+  if (!lesson) return <div className="p-20 text-center uppercase font-black">Lesson Not Found</div>;
 
   if (!progress) {
     return (
@@ -70,24 +70,24 @@ export default function LessonPlayer() {
         </div>
         <div className="text-center space-y-4 max-w-md">
           <h2 className="text-3xl font-black uppercase italic text-primary leading-none">Enrollment Required</h2>
-          <p className="text-slate-500 font-medium italic">"You must be officially enrolled in this Institute Module to access this protocol briefing."</p>
+          <p className="text-slate-500 font-medium italic">"You must be enrolled in this course to access this lesson."</p>
         </div>
         
         <Dialog>
           <DialogTrigger asChild>
             <Button className="rounded-full h-16 px-12 bg-primary text-white uppercase font-black text-xs shadow-2xl">
-              Enroll in Protocol
+              Enroll in Course
             </Button>
           </DialogTrigger>
           <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-6 md:p-10 max-w-lg w-[95vw] sm:w-full">
             <DialogHeader className="space-y-4">
               <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px]">
                 <ShieldCheck className="h-4 w-4" />
-                Strategic Alignment
+                Course Alignment
               </div>
-              <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words">Module Commitment</DialogTitle>
+              <DialogTitle className="text-2xl md:text-3xl font-black uppercase italic leading-tight break-words">Member Commitment</DialogTitle>
               <DialogDescription className="text-slate-400 line-clamp-3">
-                You are about to synchronize with a new institutional protocol.
+                Review the commitment for this learning module.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-8 pt-6">
@@ -100,7 +100,7 @@ export default function LessonPlayer() {
                     className="border-white shrink-0"
                   />
                   <Label htmlFor="commit-player" className="text-[10px] font-black uppercase tracking-widest cursor-pointer leading-tight flex-1">
-                    I commit to the rigorous mastery of this institutional protocol.
+                    I commit to the study and application of this course material.
                   </Label>
                 </div>
               </div>
@@ -121,7 +121,7 @@ export default function LessonPlayer() {
                       dailyCount: 0,
                       lastCompletionDate: ""
                     });
-                    toast({ title: "Enrollment Verified" });
+                    toast({ title: "Enrollment Confirmed" });
                   } catch (e) {
                     toast({ variant: "destructive", title: "Enrollment Failed" });
                   } finally {
@@ -130,7 +130,7 @@ export default function LessonPlayer() {
                 }}
               >
                 {enrolling ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
-                Finalize Alignment
+                Finalize Enrollment
               </Button>
             </div>
           </DialogContent>
@@ -146,11 +146,11 @@ export default function LessonPlayer() {
           <ShieldAlert className="h-12 w-12 text-red-600" />
         </div>
         <div className="text-center space-y-4 max-w-md">
-          <h2 className="text-3xl font-black uppercase italic text-red-600 leading-none">Protocol Access Blocked</h2>
-          <p className="text-slate-500 font-medium italic">"Your access coordinate for this intelligence briefing has been rescinded."</p>
+          <h2 className="text-3xl font-black uppercase italic text-red-600 leading-none">Access Restricted</h2>
+          <p className="text-slate-500 font-medium italic">"Your access to this course has been restricted by an administrator."</p>
         </div>
         <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push(`/dashboard/academy/${courseId}`)}>
-          Back to Overview
+          Back to Course
         </Button>
       </div>
     );
@@ -190,16 +190,16 @@ export default function LessonPlayer() {
       await updateDoc(progressRef, updatePayload);
       
       if (isNowCompleted && !progress.isCompleted) {
-        toast({ title: "Protocol Mastered!", description: "You have completed the entire module. Growth index updated." });
+        toast({ title: "Course Completed!", description: "You have finished the entire course." });
         sendNotification(firestore, user.uid, {
-          title: "Mastery Certified",
-          message: `Congratulations! You have mastered the protocol for ${progress.courseTitle || 'this module'}.`,
+          title: "Course Completed",
+          message: `Congratulations! You have completed: ${progress.courseTitle || 'this course'}.`,
           type: "SUCCESS"
         });
       } else {
         toast({ 
-          title: "Module Completed", 
-          description: isNewCompletion ? `Intelligence captured (${updatePayload.dailyCount}/6 for today).` : "Intelligence re-verified." 
+          title: "Lesson Finished", 
+          description: isNewCompletion ? `Progress updated (${updatePayload.dailyCount}/6 for today).` : "Progress recorded." 
         });
       }
       
@@ -249,7 +249,7 @@ export default function LessonPlayer() {
         status: "PENDING",
         createdAt: serverTimestamp()
       });
-      toast({ title: "Assessment Dispatched", description: "Your report is awaiting verification by High Command." });
+      toast({ title: "Quiz Submitted", description: "Your answers have been sent for review." });
       handleCompleteLesson();
     } catch (e: any) {
       toast({ variant: "destructive", title: "Submission Failed" });
@@ -270,14 +270,14 @@ export default function LessonPlayer() {
           <ChevronLeft className="h-4 w-4 mr-2" /> Back
         </Button>
         <Badge className="bg-primary text-white uppercase font-black px-4 py-1.5 rounded-full text-[10px] tracking-widest">
-          Protocol {lesson.order}
+          Lesson {lesson.order}
         </Badge>
       </header>
 
       <div className="space-y-8">
         <div className="space-y-4 min-w-0">
           <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">{lesson.title}</h1>
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">{lesson.duration || "15 mins"} Intel Briefing</p>
+          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">{lesson.duration || "15 mins"} Lesson</p>
         </div>
 
         <Card className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 md:p-12">
@@ -293,21 +293,21 @@ export default function LessonPlayer() {
             </div>
             <div className="space-y-10 relative z-10">
               <div className="space-y-3">
-                <h3 className="text-2xl font-black uppercase italic">Tactical Assessment</h3>
-                <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Verify your mastery of this protocol.</p>
+                <h3 className="text-2xl font-black uppercase italic">Lesson Quiz</h3>
+                <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Complete the assessment below.</p>
               </div>
 
               {submission ? (
                 <div className="bg-white/5 border border-white/10 p-8 rounded-[2rem] space-y-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase text-slate-500">Mastery Status</span>
+                    <span className="text-[10px] font-black uppercase text-slate-500">Status</span>
                     <Badge className={submission.status === "PENDING" ? "bg-yellow-500 text-white" : "bg-emerald-500 text-white"}>
                       {submission.status}
                     </Badge>
                   </div>
                   <div className="text-center space-y-2">
                     <p className="text-4xl font-black italic">{submission.score} / {submission.total}</p>
-                    <p className="text-[10px] font-black uppercase text-primary">Mastery Score Captured</p>
+                    <p className="text-[10px] font-black uppercase text-primary">Score Recorded</p>
                   </div>
                 </div>
               ) : (
@@ -335,14 +335,14 @@ export default function LessonPlayer() {
                       ) : q.type === "SHORT_ANSWER" ? (
                         <Input 
                           className="bg-white/5 border-white/10 h-12 rounded-xl text-white focus:ring-primary"
-                          placeholder="Enter your response..."
+                          placeholder="Type your answer..."
                           value={answers[qIdx] || ""}
                           onChange={(e) => setAnswers({...answers, [qIdx]: e.target.value})}
                         />
                       ) : (
                         <Textarea 
                           className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white text-sm p-4 focus:ring-primary"
-                          placeholder="Provide a detailed theological reflection..."
+                          placeholder="Type your reflection..."
                           value={answers[qIdx] || ""}
                           onChange={(e) => setAnswers({...answers, [qIdx]: e.target.value})}
                         />
@@ -355,7 +355,7 @@ export default function LessonPlayer() {
                     disabled={submitting || !isQuizComplete}
                   >
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
-                    Submit Assessment Report
+                    Submit Assessment
                   </Button>
                 </div>
               )}
@@ -365,7 +365,7 @@ export default function LessonPlayer() {
 
         {!lesson.hasQuiz && (
           <Button className="w-full h-16 bg-primary text-white font-black uppercase italic text-lg rounded-full shadow-2xl shadow-primary/30" onClick={handleCompleteLesson}>
-            Complete Lesson Protocol
+            Finish Lesson
           </Button>
         )}
       </div>

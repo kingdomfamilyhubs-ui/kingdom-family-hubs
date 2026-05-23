@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -26,7 +27,9 @@ import {
   GraduationCap,
   Swords,
   Headphones,
-  Heart
+  Heart,
+  Signal,
+  Wifi
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -104,17 +107,17 @@ export default function LiveBroadcastAdmin() {
         profilesSnap.forEach(profileDoc => {
           sendNotification(firestore, profileDoc.id, {
             title: form.targetNetwork === 'PODCAST' ? "Live Podcast Detected" : form.targetNetwork === 'HEALING' ? "Healing Stream Active" : "Live Signal Detected",
-            message: `A new broadcast has started: ${form.title}. Synchronize now.`,
+            message: `A new broadcast has started: ${form.title}. Tune in now.`,
             type: "ANNOUNCEMENT"
           });
         });
       }
       
-      toast({ title: "Broadcast Dispatched", description: `Signal synchronized with the ${form.targetNetwork} grid.` });
+      toast({ title: "Broadcast Scheduled", description: `Stream has been established for the ${form.targetNetwork} network.` });
       setIsAdding(false);
       resetForm();
     } catch (e) {
-      toast({ variant: "destructive", title: "Dispatch Failed" });
+      toast({ variant: "destructive", title: "Action Failed" });
     } finally {
       setSubmitting(false);
     }
@@ -130,9 +133,9 @@ export default function LiveBroadcastAdmin() {
   const handleDelete = async (id: string) => {
     try {
       await deleteDoc(doc(firestore, "liveSessions", id));
-      toast({ title: "Signal Terminated" });
+      toast({ title: "Broadcast Removed" });
     } catch (e) {
-      toast({ variant: "destructive", title: "Termination Failed" });
+      toast({ variant: "destructive", title: "Action Failed" });
     }
   };
 
@@ -149,13 +152,13 @@ export default function LiveBroadcastAdmin() {
         profilesSnap.forEach(profileDoc => {
           sendNotification(firestore, profileDoc.id, {
             title: sessionToNotify?.targetNetwork === 'PODCAST' ? "Live Podcast Started" : sessionToNotify?.targetNetwork === 'HEALING' ? "Healing Stream Active" : "Live Broadcast Started",
-            message: `Strategic Signal Active: ${sessionToNotify?.title || 'Continuous Global Feed'}. Join the grid now.`,
+            message: `Live Broadcast: ${sessionToNotify?.title || 'Global Feed'}. Join the stream now.`,
             type: "ANNOUNCEMENT"
           });
         });
       }
 
-      toast({ title: "Status Synchronized", description: `Signal is now ${newStatus}.` });
+      toast({ title: "Status Updated", description: `Stream is now ${newStatus}.` });
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });
     }
@@ -168,22 +171,22 @@ export default function LiveBroadcastAdmin() {
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
               <MonitorPlay className="h-5 w-5" />
-              Broadcast Command
+              Live Stream Management
             </div>
-            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Live Admin</h2>
-            <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Manage external and internal video signals</p>
+            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Broadcast Admin</h2>
+            <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Manage internal and external video streams</p>
           </div>
           
           <Dialog open={isAdding} onOpenChange={(v) => { setIsAdding(v); if(!v) resetForm(); }}>
             <DialogTrigger asChild>
               <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
-                <Plus className="h-4 w-4 mr-2 text-primary" /> Dispatch New Payload
+                <Plus className="h-4 w-4 mr-2 text-primary" /> Schedule New Broadcast
               </Button>
             </DialogTrigger>
             <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic">Broadcast Entry</DialogTitle>
-                <DialogDescription className="text-slate-500 font-medium">Input tactical coordinates for the global broadcast.</DialogDescription>
+                <DialogTitle className="text-3xl font-black uppercase italic">Broadcast Settings</DialogTitle>
+                <DialogDescription className="text-slate-500 font-medium">Input the details for the upcoming broadcast.</DialogDescription>
               </DialogHeader>
               <form onSubmit={handleDispatch} className="space-y-6 pt-6">
                 <div className="grid grid-cols-2 gap-4">
@@ -210,7 +213,7 @@ export default function LiveBroadcastAdmin() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                        <SelectItem value="TIMED" className="text-[10px] font-black uppercase">TIMED MISSION</SelectItem>
+                        <SelectItem value="TIMED" className="text-[10px] font-black uppercase">TIMED SESSION</SelectItem>
                         <SelectItem value="PERPETUAL" className="text-[10px] font-black uppercase">24/7 PERPETUAL</SelectItem>
                       </SelectContent>
                     </Select>
@@ -231,18 +234,18 @@ export default function LiveBroadcastAdmin() {
                 )}
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Signal Title</Label>
-                  <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="e.g. Sunday Global Impartation" />
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Stream Title</Label>
+                  <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="e.g. Sunday Morning Service" />
                 </div>
 
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">External Video URL</Label>
-                  <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.externalUrl} onChange={e => setForm({...form, externalUrl: e.target.value})} placeholder="YouTube / Vimeo link..." />
+                  <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.externalUrl} onChange={e => setForm({...form, externalUrl: e.target.value})} placeholder="YouTube or Vimeo link" />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Initial Status</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Status</Label>
                     <Select value={form.status} onValueChange={(v: any) => setForm({...form, status: v})}>
                       <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]">
                         <SelectValue />
@@ -254,19 +257,19 @@ export default function LiveBroadcastAdmin() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Schedule Start (Optional)</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Scheduled Date</Label>
                     <Input type="datetime-local" className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]" value={form.scheduledAt} onChange={e => setForm({...form, scheduledAt: e.target.value})} />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Description</Label>
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Description</Label>
                   <Textarea className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" value={form.description} onChange={e => setForm({...form, description: e.target.value})} />
                 </div>
 
                 <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                   {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Zap className="h-5 w-5 text-primary mr-2" />}
-                  Deploy Signal
+                  Save Broadcast
                 </Button>
               </form>
             </DialogContent>
@@ -280,7 +283,7 @@ export default function LiveBroadcastAdmin() {
         ) : (!sessions || sessions.length === 0) ? (
           <Card className="rounded-[3rem] border-none bg-white p-20 text-center space-y-4 border-2 border-dashed border-slate-100">
             <Radio className="h-12 w-12 mx-auto text-slate-200" />
-            <p className="text-[10px] font-black uppercase text-slate-400">Grid Signal Clear</p>
+            <p className="text-[10px] font-black uppercase text-slate-400">No broadcasts active</p>
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -316,14 +319,14 @@ export default function LiveBroadcastAdmin() {
                   
                   <div className="space-y-2">
                     <h3 className="text-xl font-black uppercase italic leading-none text-slate-900 truncate">{s.title}</h3>
-                    <p className="text-xs text-slate-500 line-clamp-2 italic">"{s.description || 'No detailed intel.'}"</p>
+                    <p className="text-xs text-slate-500 line-clamp-2 italic">"{s.description || 'No description provided.'}"</p>
                   </div>
 
                   <div className="pt-4 border-t border-slate-50 space-y-3">
                     {s.scheduledAt && (
                       <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
                         <Calendar className="h-3.5 w-3.5 text-primary" />
-                        Start: {format(new Date(s.scheduledAt), "PPP p")}
+                        Date: {format(new Date(s.scheduledAt), "PPP p")}
                       </div>
                     )}
                     {s.expiresAt && !s.isPerpetual && (
@@ -338,7 +341,7 @@ export default function LiveBroadcastAdmin() {
                 <div className="p-6 bg-slate-50 border-t border-slate-100 flex gap-2">
                   {s.status === 'SCHEDULED' && (
                     <Button className="flex-1 h-10 bg-emerald-600 text-white font-black uppercase text-[9px] rounded-xl shadow-md" onClick={() => handleUpdateStatus(s.id, "LIVE")}>
-                      Ignite Signal
+                      Start Stream
                     </Button>
                   )}
                   {s.status === 'LIVE' && (
