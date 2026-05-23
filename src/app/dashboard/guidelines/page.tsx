@@ -14,7 +14,9 @@ import {
   Users,
   Lock,
   Flame,
-  Star
+  Star,
+  Sparkles,
+  Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -59,6 +61,46 @@ const GUIDELINES = [
     title: "Sacred Language",
     text: "Respectful Language - Vulgar, offensive, or inappropriate language is strictly prohibited.",
     icon: ShieldCheck,
+    color: "text-emerald-600",
+    bgColor: "bg-emerald-50"
+  },
+  {
+    id: 6,
+    title: "Anti-Harassment",
+    text: "No Bullying or Harassment - Think carefully before replying to a post. Treat every member with dignity and respect.",
+    icon: Users,
+    color: "text-blue-500",
+    bgColor: "bg-blue-50"
+  },
+  {
+    id: 7,
+    title: "Holiness",
+    text: "Holiness and Righteousness - These are the values of our community; please live by them in all you do.",
+    icon: Sparkles,
+    color: "text-primary",
+    bgColor: "bg-primary/5"
+  },
+  {
+    id: 8,
+    title: "Mutual Respect",
+    text: "Mutual Respect - Honor and respect one another in all interactions within the Tribe.",
+    icon: Heart,
+    color: "text-red-500",
+    bgColor: "bg-red-50"
+  },
+  {
+    id: 9,
+    title: "Confidentiality",
+    text: "Confidentiality - Keep shared testimonies, prayer requests, and personal experiences private within the community.",
+    icon: Lock,
+    color: "text-slate-900",
+    bgColor: "bg-slate-100"
+  },
+  {
+    id: 10,
+    title: "Active Participation",
+    text: "Active Participation - Engage positively, contribute to discussions, and support the growth of our Tribe.",
+    icon: Activity,
     color: "text-emerald-600",
     bgColor: "bg-emerald-50"
   }
@@ -127,6 +169,22 @@ export default function CommunityGuidelines() {
             </CardContent>
           </Card>
         ))}
+      </section>
+
+      <section className="px-2">
+        <Card className="rounded-[2.5rem] border-none bg-slate-900 text-white p-10 text-center relative overflow-hidden shadow-xl border border-white/5">
+           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
+             <ShieldAlert className="h-48 w-48" />
+           </div>
+           <div className="relative z-10 space-y-4">
+             <p className="text-lg font-medium italic text-slate-300 leading-relaxed max-w-2xl mx-auto">
+               "Remember: This is a sacred space of revelation, growth, and spiritual alignment. Upholding these values ensures a safe and holy environment for all Saints."
+             </p>
+             <div className="pt-6 border-t border-white/10">
+               <span className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">Protocol Verified • GIFGC High Command</span>
+             </div>
+           </div>
+        </Card>
       </section>
 
       <footer className="text-center pt-10">
