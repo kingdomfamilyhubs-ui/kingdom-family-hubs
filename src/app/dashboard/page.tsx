@@ -32,7 +32,8 @@ import {
   Sun,
   Moon,
   CloudSun,
-  Heart
+  Heart,
+  Flame
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -83,7 +84,7 @@ function DevotionalWidget() {
         {slotId === 'morning' ? <Sun className="h-48 w-48" /> : slotId === 'afternoon' ? <CloudSun className="h-48 w-48" /> : <Moon className="h-48 w-48" />}
       </div>
       <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-        <div className="space-y-4 flex-1 min-w-0">
+        <div className="space-y-4 flex-1 min-w-0 w-full">
           <div className="flex items-center gap-3">
              <div className="h-10 w-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
                <Zap className="h-5 w-5 fill-current" />
@@ -93,7 +94,7 @@ function DevotionalWidget() {
           <h3 className="text-xl md:text-3xl font-black uppercase italic leading-none text-slate-900 truncate">{currentDev.subtitle}</h3>
           <p className="text-xs text-slate-500 italic line-clamp-2">"{currentDev.message}"</p>
         </div>
-        <Button className="h-12 px-8 bg-[#0b0e14] text-white font-black uppercase text-[10px] rounded-2xl shrink-0 hover:bg-black transition-all shadow-xl">
+        <Button className="h-12 px-8 bg-[#0b0e14] text-white font-black uppercase text-[10px] rounded-2xl shrink-0 hover:bg-black transition-all shadow-xl w-full md:w-auto">
           Enter Protocol <ArrowRight className="ml-2 h-4 w-4 text-primary" />
         </Button>
       </div>
@@ -131,7 +132,7 @@ function AffirmationWidget() {
           </h3>
           <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{affirmation.reference}</p>
         </div>
-        <Button className="h-12 px-10 bg-white text-black font-black uppercase text-[10px] rounded-2xl shrink-0 group-hover:bg-accent group-hover:text-white transition-all shadow-xl shadow-black/20">
+        <Button className="h-12 px-10 bg-white text-black font-black uppercase text-[10px] rounded-2xl shrink-0 group-hover:bg-accent group-hover:text-white transition-all shadow-xl shadow-black/20 w-full md:w-auto">
           Open Gallery <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </div>
@@ -281,13 +282,14 @@ export default function Dashboard() {
       </header>
 
       {/* QUICK ACTIONS GRID */}
-      <div className="grid grid-cols-2 md:grid-cols-7 gap-4 px-1">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 px-1">
         {[
           { label: "Bible", href: "/dashboard/bible", icon: Book, color: "bg-primary" },
-          { label: "Live", href: "/dashboard/live", icon: Radio, color: "bg-red-600" },
+          { label: "Prayers", href: "/dashboard/interactive-prayers", icon: Flame, color: "bg-red-600" },
+          { label: "Live", href: "/dashboard/live", icon: Radio, color: "bg-red-700" },
           { label: "Healing", href: "/dashboard/healing", icon: Heart, color: "bg-emerald-600" },
           { label: "Devotional", href: "/dashboard/devotional", icon: Zap, color: "bg-amber-600" },
-          { label: "Store", href: "/dashboard/store", icon: ShoppingBag, color: "bg-emerald-600" },
+          { label: "Store", href: "/dashboard/store", icon: ShoppingBag, color: "bg-emerald-700" },
           { label: "Library", href: "/dashboard/library", icon: Library, color: "bg-indigo-600" },
           { label: "Groups", href: "/dashboard/communities", icon: Network, color: "bg-accent" }
         ].map((action) => (

@@ -45,7 +45,8 @@ import {
   Zap,
   Headphones,
   Mic,
-  Heart
+  Heart,
+  Flame
 } from "lucide-react";
 
 import {
@@ -122,6 +123,7 @@ export function DashboardSidebar() {
         { name: "Daily Devotional", href: "/dashboard/devotional", icon: Zap },
         { name: "Spirit Life Bible", href: "/dashboard/bible", icon: Book },
         { name: "Prophetic Decrees", href: "/dashboard/affirmations", icon: Sparkles },
+        { name: "Interactive Prayers", href: "/dashboard/interactive-prayers", icon: Flame },
         { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
         { name: "Prayer Wall", href: "/dashboard/prayer-wall", icon: Shield },
         { name: "My Progress", href: "/dashboard/growth", icon: TrendingUp },
