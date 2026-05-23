@@ -184,8 +184,8 @@ export default function PrayerTrackExperience() {
         </Badge>
       </header>
 
-      <main className="flex-1 overflow-hidden relative bg-slate-50/30 flex flex-col items-center justify-center p-6 md:p-12">
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
+      <main className="flex-1 overflow-y-auto relative bg-slate-50/30 flex flex-col items-center justify-start p-6 md:p-12 scrollbar-hide">
+        <div className="absolute inset-0 opacity-[0.02] pointer-events-none">
            <svg viewBox="0 0 1000 1000" className="w-full h-full fill-primary">
               <pattern id="grid-prayer" width="40" height="40" patternUnits="userSpaceOnUse">
                 <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="1" />
@@ -194,14 +194,14 @@ export default function PrayerTrackExperience() {
            </svg>
         </div>
 
-        <div className="w-full max-w-4xl space-y-12 relative z-10">
+        <div className="w-full max-w-4xl space-y-10 relative z-10 pb-10">
           <AnimatePresence mode="wait">
             <motion.div 
               key={step} 
               initial={{ opacity: 0, scale: 0.95, y: 20 }} 
               animate={{ opacity: 1, scale: 1, y: 0 }} 
               exit={{ opacity: 0, scale: 1.05, y: -20 }}
-              className="space-y-10"
+              className="space-y-8"
             >
               <div className="text-center space-y-4">
                  <Badge variant="outline" className="border-primary/20 text-primary font-black uppercase text-[10px] tracking-[0.4em] px-6 py-2 rounded-full">
@@ -209,17 +209,17 @@ export default function PrayerTrackExperience() {
                  </Badge>
               </div>
 
-              <Card className="rounded-[3.5rem] border-none bg-white shadow-2xl p-10 md:p-16 relative overflow-hidden group">
-                 <div className="absolute top-0 right-0 p-10 opacity-[0.03] group-hover:opacity-10 transition-opacity">
+              <Card className="rounded-[2.5rem] border-none bg-white shadow-2xl p-6 md:p-10 relative overflow-hidden group">
+                 <div className="absolute top-0 right-0 p-10 opacity-[0.02] group-hover:opacity-10 transition-opacity">
                     <Quote className="h-48 w-48 rotate-180" />
                  </div>
-                 <div className="space-y-10 relative z-10">
-                    <div className="space-y-6">
+                 <div className="space-y-8 relative z-10">
+                    <div className="space-y-4">
                        <div className="flex items-center gap-3">
                           <BookOpen className="h-5 w-5 text-primary" />
-                          <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Scripture</span>
+                          <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Scriptural Anchor</span>
                        </div>
-                       <p className="text-2xl md:text-4xl font-black italic text-slate-900 leading-tight">
+                       <p className="text-xl md:text-2xl font-black italic text-slate-900 leading-tight">
                          "{currentStep.scripture}"
                        </p>
                        <Badge className="bg-slate-100 text-slate-500 border-none font-bold uppercase text-[10px] px-4 py-1.5 rounded-full">
@@ -229,12 +229,12 @@ export default function PrayerTrackExperience() {
 
                     <div className="h-px w-full bg-slate-100" />
 
-                    <div className="space-y-6">
+                    <div className="space-y-4">
                        <div className="flex items-center gap-3">
                           <Flame className="h-5 w-5 text-red-500" />
                           <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Prophetic Decree</span>
                        </div>
-                       <p className="text-lg md:text-2xl font-bold italic text-primary leading-relaxed border-l-4 border-primary pl-8">
+                       <p className="text-base md:text-lg font-bold italic text-primary leading-relaxed border-l-4 border-primary pl-6">
                          "{currentStep.decree}"
                        </p>
                     </div>
@@ -256,18 +256,18 @@ export default function PrayerTrackExperience() {
         </div>
       </main>
 
-      <footer className="p-8 md:p-12 bg-slate-50 border-t border-slate-100 flex items-center justify-between shrink-0">
-        <Button variant="outline" onClick={handleBack} disabled={step === 0} className="h-14 px-8 rounded-2xl border-2 border-slate-200 font-black uppercase text-[10px] disabled:opacity-30">
+      <footer className="p-6 md:p-8 bg-slate-50 border-t border-slate-100 flex items-center justify-between shrink-0">
+        <Button variant="outline" onClick={handleBack} disabled={step === 0} className="h-12 px-6 md:px-8 rounded-xl border-2 border-slate-200 font-black uppercase text-[10px] disabled:opacity-30">
           Back
         </Button>
         
         <div className="hidden md:flex gap-3">
           {[...Array(totalSteps)].map((_, i) => (
-            <div key={i} className={cn("h-3 w-3 rounded-full transition-all duration-500", i === step ? "w-10 " + protocol.color : "bg-slate-100")} />
+            <div key={i} className={cn("h-2.5 w-2.5 rounded-full transition-all duration-500", i === step ? "w-8 " + protocol.color : "bg-slate-200")} />
           ))}
         </div>
 
-        <Button onClick={handleNext} disabled={isSyncing} className={cn("h-14 px-12 rounded-2xl text-white font-black uppercase text-[10px] shadow-xl flex items-center justify-center gap-3", protocol.color)}>
+        <Button onClick={handleNext} disabled={isSyncing} className={cn("h-12 px-8 md:px-12 rounded-xl text-white font-black uppercase text-[10px] shadow-xl flex items-center justify-center gap-3", protocol.color)}>
           {isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4 fill-current" />}
           {step === totalSteps - 1 ? "Finish Prayer" : "Next Point"}
           <ChevronRight className="ml-2 h-4 w-4" />
