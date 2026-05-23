@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -42,6 +41,7 @@ import { cn } from "@/lib/utils";
 /**
  * Operations Manual
  * The authoritative handbook for GIFGC Members and Leaders.
+ * Updated to Professional UK/US English.
  */
 export default function OperationsManual() {
   const router = useRouter();
@@ -90,7 +90,7 @@ export default function OperationsManual() {
                  <Badge className="bg-primary text-accent border-none px-5 py-2 font-black text-[10px] uppercase tracking-widest rounded-full">Executive Summary</Badge>
                  <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-none">Church Alignment</h3>
               </div>
-              <p className="text-slate-400 text-sm md:text-lg font-medium italic leading-relaxed italic border-l-4 border-accent/20 pl-8 max-w-3xl">
+              <p className="text-slate-400 text-sm md:text-lg font-medium italic leading-relaxed border-l-4 border-accent/20 pl-8 max-w-3xl">
                 "This manual is designed to help every member understand our global vision. From spiritual life to local organization, these protocols help maintain our unity and mission readiness."
               </p>
               <div className="flex items-center gap-3 text-emerald-500">
@@ -103,7 +103,7 @@ export default function OperationsManual() {
 
       <section className="px-2 space-y-12">
         <Accordion type="single" collapsible className="space-y-6 w-full">
-          {/* CHAPTER 1: THE MANDATE */}
+          {/* CHAPTER 1: OUR VISION */}
           <AccordionItem value="mandate" className="border-none">
             <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50 group">
               <AccordionTrigger className="px-8 py-8 hover:no-underline text-left group">
@@ -206,14 +206,14 @@ export default function OperationsManual() {
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">05. Leadership Protocols</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Managing the Q&A Signal</p>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Managing Q&A and Information</p>
                   </div>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="px-8 pb-10 pt-0">
                 <div className="pl-20 space-y-10 max-w-3xl">
                   <div className="space-y-6">
-                    <h4 className="text-sm font-black uppercase italic text-indigo-600 border-l-4 border-indigo-600 pl-4">Answering Citizen Inquiries</h4>
+                    <h4 className="text-sm font-black uppercase italic text-indigo-600 border-l-4 border-indigo-600 pl-4">Answering Member Inquiries</h4>
                     <p className="text-sm text-slate-600 leading-relaxed">
                       As a leader, you have the authority to provide official answers to questions asked in the Bible Study, Leadership Hub, and Mentorship Hub.
                     </p>
@@ -222,7 +222,7 @@ export default function OperationsManual() {
                        <ul className="space-y-3">
                          <li className="flex gap-3 text-xs text-slate-600">
                            <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">1</div>
-                           <span>Navigate to the **Q&A** tab in the relevant sector (e.g. Bible Study Portal).</span>
+                           <span>Navigate to the **Q&A** tab in the relevant section (e.g. Bible Study Portal).</span>
                          </li>
                          <li className="flex gap-3 text-xs text-slate-600">
                            <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">2</div>
@@ -234,12 +234,12 @@ export default function OperationsManual() {
                          </li>
                          <li className="flex gap-3 text-xs text-slate-600">
                            <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">4</div>
-                           <span>Enter your instructional response and click **"Submit Answer"**.</span>
+                           <span>Enter your response and click **"Submit Answer"**.</span>
                          </li>
                        </ul>
                     </div>
                     <p className="text-xs text-slate-400 italic">
-                      Note: Once you submit an answer, the citizen will receive an automated notification alerting them that their inquiry has been synchronized with leadership.
+                      Note: Once you submit an answer, the member will receive an automated notification alerting them that their inquiry has been answered by leadership.
                     </p>
                   </div>
                 </div>

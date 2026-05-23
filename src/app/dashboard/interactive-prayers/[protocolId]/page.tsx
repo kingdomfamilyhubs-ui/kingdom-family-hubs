@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -66,7 +65,6 @@ export default function PrayerTrackExperience() {
     if (!user) return;
     setIsSyncing(true);
     try {
-      // Logic for growth impact
       const profileRef = doc(firestore, "profiles", user.uid);
       await setDoc(profileRef, { 
         intercessionCount: increment(1),
@@ -124,9 +122,9 @@ export default function PrayerTrackExperience() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <Card className="rounded-[3rem] border-none bg-primary text-white p-8 md:p-12 shadow-xl relative group overflow-hidden h-full border-l-8 border-accent">
+          <Card className="rounded-[3rem] border-none bg-primary text-white p-8 md:p-12 shadow-xl relative group overflow-hidden h-full border-l-8 border-accent text-left">
             <div className="absolute top-0 right-0 p-6 opacity-10"><Zap className="h-32 w-32" /></div>
-            <div className="space-y-6 relative z-10 text-left">
+            <div className="space-y-6 relative z-10">
               <div className="flex items-center gap-3">
                 <Flame className="h-6 w-6 text-accent" />
                 <span className="text-[10px] font-black uppercase tracking-[0.3em]">Spiritual Impact</span>
@@ -135,9 +133,9 @@ export default function PrayerTrackExperience() {
             </div>
           </Card>
 
-          <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 shadow-xl relative group overflow-hidden h-full">
+          <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 shadow-xl relative group overflow-hidden h-full text-left">
             <div className="absolute top-0 right-0 p-6 opacity-10"><Sparkles className="h-32 w-32" /></div>
-            <div className="space-y-6 relative z-10 text-left">
+            <div className="space-y-6 relative z-10">
               <div className="flex items-center gap-3">
                 <Target className="h-6 w-6 text-primary" />
                 <span className="text-[10px] font-black uppercase tracking-[0.3em]">Next Steps</span>
@@ -219,7 +217,7 @@ export default function PrayerTrackExperience() {
                           <BookOpen className="h-5 w-5 text-primary" />
                           <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Scriptural Anchor</span>
                        </div>
-                       <p className="text-xl md:text-2xl font-black italic text-slate-900 leading-tight">
+                       <p className="text-lg md:text-2xl font-black italic text-slate-900 leading-tight">
                          "{currentStep.scripture}"
                        </p>
                        <Badge className="bg-slate-100 text-slate-500 border-none font-bold uppercase text-[10px] px-4 py-1.5 rounded-full">

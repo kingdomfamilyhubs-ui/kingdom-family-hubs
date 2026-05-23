@@ -75,14 +75,14 @@ export function NotificationsPopover() {
       });
       await batch.commit();
       toast({ 
-        title: "Signals Cleared", 
-        description: "All notification signals have been successfully terminated." 
+        title: "Feed Cleared", 
+        description: "All notifications have been successfully removed." 
       });
     } catch (error) {
       toast({ 
         variant: "destructive", 
-        title: "Operation Failed", 
-        description: "Unable to clear signals at this time." 
+        title: "Error", 
+        description: "Unable to clear notifications at this time." 
       });
     }
   };
@@ -125,7 +125,7 @@ export function NotificationsPopover() {
         </PopoverTrigger>
         <PopoverContent className="w-80 p-0 rounded-[2.5rem] border-slate-100 shadow-2xl bg-white overflow-hidden" align="end" sideOffset={12}>
           <div className="p-6 border-b border-slate-50 flex items-center justify-between bg-slate-50/50">
-            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-900">Intelligence Feed</h3>
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-900">Notifications</h3>
             {unreadCount > 0 && (
               <Badge className="bg-primary text-white border-none text-[8px] font-black px-2 py-0.5 rounded-full">
                 {unreadCount} NEW
@@ -136,14 +136,14 @@ export function NotificationsPopover() {
             {isLoading ? (
               <div className="p-10 text-center flex flex-col items-center gap-3">
                 <Loader2 className="h-6 w-6 animate-spin text-primary opacity-20" />
-                <p className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Scanning Signal...</p>
+                <p className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Loading...</p>
               </div>
             ) : !notifications || notifications.length === 0 ? (
               <div className="p-12 text-center space-y-4">
                 <div className="h-14 w-14 rounded-full bg-slate-50 flex items-center justify-center mx-auto border border-dashed border-slate-200">
                   <Bell className="h-6 w-6 text-slate-200" />
                 </div>
-                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No Active Signals</p>
+                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No Notifications</p>
               </div>
             ) : (
               <div className="divide-y divide-slate-50">
@@ -166,7 +166,7 @@ export function NotificationsPopover() {
                         </p>
                         <div className="flex items-center gap-2 pt-1.5">
                           <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-primary/60">
-                            {n.type === 'ANNOUNCEMENT' ? 'Realms Global News' : n.type}
+                            {n.type === 'ANNOUNCEMENT' ? 'Church News' : n.type}
                           </Badge>
                           <span className="text-[8px] font-bold text-slate-300 uppercase tracking-tighter">
                             {formatNotifyTime(n.createdAt)}
@@ -194,7 +194,7 @@ export function NotificationsPopover() {
               disabled={!notifications || notifications.length === 0}
               className="w-full text-[9px] font-black uppercase tracking-[0.2em] h-11 hover:bg-white hover:text-primary rounded-xl transition-all disabled:opacity-30"
             >
-              Clear All Signals
+              Clear All Notifications
             </Button>
           </div>
         </PopoverContent>
@@ -213,7 +213,7 @@ export function NotificationsPopover() {
             <div className="space-y-2">
               <div className="flex items-center justify-center gap-3">
                 <Badge className="bg-primary/20 text-primary border-none text-[8px] font-black uppercase tracking-widest px-3 py-1">
-                  {selectedNotification?.type === 'ANNOUNCEMENT' ? 'Realms Global News' : (selectedNotification?.type || 'SIGNAL')}
+                  {selectedNotification?.type === 'ANNOUNCEMENT' ? 'Church News' : (selectedNotification?.type || 'NOTIFICATION')}
                 </Badge>
                 <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-500 uppercase">
                   <Clock className="h-3 w-3" />
@@ -240,14 +240,14 @@ export function NotificationsPopover() {
               className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl hover:bg-slate-100 transition-all"
               onClick={() => setSelectedNotification(null)}
             >
-              Acknowledged
+              Close
             </Button>
             <Button 
               variant="ghost"
               className="w-full text-red-500 font-black uppercase text-[10px] h-10 hover:bg-red-500/5 rounded-full"
               onClick={(e) => selectedNotification && deleteNotification(selectedNotification.id, e as any)}
             >
-              Terminate Signal
+              Delete Notification
             </Button>
           </div>
         </DialogContent>
