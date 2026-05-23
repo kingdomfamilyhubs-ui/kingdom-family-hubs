@@ -31,7 +31,8 @@ import {
   Video,
   Play,
   Download,
-  CheckCircle2
+  CheckCircle2,
+  X
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -166,7 +167,7 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
 
       if (authorId && authorId !== user.uid) {
         sendNotification(firestore, authorId, {
-          title: "New Comment",
+          title: "New Reflection",
           message: `${user.displayName || 'A member'} commented on your update.`,
           type: "MESSAGE"
         });
@@ -294,6 +295,12 @@ export default function CommunityFeed() {
     toast({ title: "Media Attached", description: "Signal coordinate linked locally." });
   };
 
+  const handleRemoveMedia = () => {
+    setAttachedMedia(null);
+    if (mediaInputRef.current) mediaInputRef.current.value = "";
+    toast({ title: "Media Removed" });
+  };
+
   const submitPost = async () => {
     if (!newPostContent.trim()) return;
     if ((postType === 'NEWS' || postType === 'TEACHING') && !newPostTitle.trim()) {
@@ -343,7 +350,7 @@ export default function CommunityFeed() {
       setPostType("NORMAL");
       setIsPriority(false);
       setAttachedMedia(null);
-      toast({ title: "Update Dispatched", description: "Archived in device vault." });
+      toast({ title: "Update Dispatched", description: "Post shared successfully." });
     } catch (err) {
       toast({ variant: "destructive", title: "Transmission Error" });
     } finally {
@@ -491,7 +498,12 @@ export default function CommunityFeed() {
                     {attachedMedia ? "Change Media" : "Attach Media"}
                   </Button>
                   {attachedMedia && (
-                    <Badge className="bg-emerald-500 text-white border-none text-[8px] font-black uppercase animate-in fade-in">DEVICE VAULT LINKED</Badge>
+                    <div className="flex items-center gap-2 animate-in fade-in">
+                      <Badge className="bg-emerald-500 text-white border-none text-[8px] font-black uppercase">MEDIA LINKED</Badge>
+                      <Button variant="ghost" size="icon" onClick={handleRemoveMedia} className="h-6 w-6 rounded-full bg-red-500/20 text-red-500">
+                        <X className="h-3 w-3" />
+                      </Button>
+                    </div>
                   )}
                   <input ref={mediaInputRef} type="file" className="hidden" accept="image/*,video/*" onChange={handleMediaAttach} />
                 </div>
@@ -521,7 +533,7 @@ export default function CommunityFeed() {
           const isDeclaration = post.type === "DECLARATION";
           const isLiked = user && (post.likes || []).includes(user.uid);
           const catInfo = CATEGORIES.find(c => c.id === (post.category || "GLOBAL"));
-          const isVerifiedAccount = !!post.isVerified || checkIsAdmin(post.userId); // Check if the author is an admin/verified
+          const isVerifiedAccount = !!post.isVerified; 
           
           return (
             <Card key={post.id} className={cn(
