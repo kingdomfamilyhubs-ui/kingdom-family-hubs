@@ -4,13 +4,13 @@
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles the secure generation of presigned upload coordinates and server-side relay.
- * UPDATED: Resolves build errors and implements proxy fallback for CORS-restricted browsers.
+ * AUTHORITATIVE: Uses sovereign R2 coordinates from .env.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-// Internal timeout for large dispatches
+// INTERNAL TIMEOUT: Not exported to avoid build conflicts
 const maxDuration = 300; 
 
 let r2Client: S3Client | null = null;
@@ -40,7 +40,7 @@ function getR2Client() {
 
 /**
  * Generates a presigned upload coordinate for direct-to-grid transmission.
- * Minimalist signing to avoid browser-side header mismatches.
+ * Bypasses Vercel proxy limits (4.5MB).
  */
 export async function getPresignedUrlAction(id: string, contentType: string) {
   console.log(`[R2_GATEWAY] Authorizing direct transmission for signal: ${id}`);
@@ -60,8 +60,8 @@ export async function getPresignedUrlAction(id: string, contentType: string) {
     const uploadUrl = await getSignedUrl(client, command, { expiresIn: 3600 });
 
     const publicUrl = process.env.R2_PUBLIC_URL 
-      ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
-      : `https://${bucket}.r2.cloudflarestorage.com/${objectKey}`;
+      ? `${process.env.R2_PUBLIC_URL}/media/${id}`
+      : `https://${bucket}.r2.cloudflarestorage.com/media/${id}`;
 
     return { 
       success: true, 
@@ -80,7 +80,7 @@ export async function getPresignedUrlAction(id: string, contentType: string) {
 /**
  * Server-Side Relay Action
  * Bypasses browser CORS restrictions by performing the upload from the server.
- * Limited by environment proxy boundaries (Vercel: 4.5MB).
+ * Limited to 300MB per next.config.ts.
  */
 export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
   console.log(`[R2_GATEWAY] Relay dispatch initialized for: ${id}`);
@@ -105,8 +105,8 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     await client.send(command);
 
     const publicUrl = process.env.R2_PUBLIC_URL 
-      ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
-      : `https://${bucket}.r2.cloudflarestorage.com/${objectKey}`;
+      ? `${process.env.R2_PUBLIC_URL}/media/${id}`
+      : `https://${bucket}.r2.cloudflarestorage.com/media/${id}`;
 
     return { 
       success: true, 
