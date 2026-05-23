@@ -1,10 +1,10 @@
-
 "use client";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { 
   Book, 
+  BookOpen,
   ChevronLeft, 
   ShieldCheck, 
   Zap, 
@@ -50,7 +50,9 @@ export default function OperationsManual() {
   const router = useRouter();
 
   const handlePrint = () => {
-    window.print();
+    if (typeof window !== 'undefined') {
+      window.print();
+    }
   };
 
   return (
@@ -96,7 +98,7 @@ export default function OperationsManual() {
               </p>
               <div className="flex items-center gap-3 text-emerald-500">
                  <CheckCircle2 className="h-5 w-5" />
-                 <span className="text-[10px] font-black uppercase tracking-[0.3em]">Verified Version 1.0</span>
+                 <span className="text-[10px] font-black uppercase tracking-[0.2em]">Verified Version 1.0</span>
               </div>
            </div>
         </Card>
