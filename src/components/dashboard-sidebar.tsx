@@ -46,7 +46,8 @@ import {
   Mic,
   Heart,
   Flame,
-  Globe
+  Globe,
+  Activity
 } from "lucide-react";
 
 import {
