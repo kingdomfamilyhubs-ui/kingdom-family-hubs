@@ -120,6 +120,7 @@ export function DashboardSidebar() {
         { name: "Home Feed", href: "/dashboard/feed", icon: Home },
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
         { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
+        { name: "Community Guidelines", href: "/dashboard/guidelines", icon: ShieldCheck },
         { name: "Operations Manual", href: "/dashboard/manual", icon: BookMarked },
         { name: "My Progress", href: "/dashboard/growth", icon: TrendingUp },
         { name: "FAQ Protocol", href: "/dashboard/faq", icon: HelpCircle },

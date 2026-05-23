@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -40,7 +39,8 @@ import {
   FileText,
   Activity,
   Headphones,
-  UserPlus
+  UserPlus,
+  ShieldCheck
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -64,7 +64,7 @@ const SPHERES = [
       { label: "Healing Stream", href: "/dashboard/healing", icon: Heart, color: "bg-emerald-600" },
       { label: "Prayer Tracks", href: "/dashboard/interactive-prayers", icon: Flame, color: "bg-red-600" },
       { label: "Daily Devotional", href: "/dashboard/devotional", icon: Zap, color: "bg-amber-600" },
-      { label: "Bible Study", href: "/dashboard/bible", icon: Book, color: "bg-primary" },
+      { label: "Community Guidelines", href: "/dashboard/guidelines", icon: ShieldCheck, color: "bg-slate-900" },
     ]
   },
   {
