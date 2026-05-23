@@ -1,6 +1,7 @@
 /**
  * @fileOverview Institutional Interactive Prayer Protocols
  * Authoritative intercessory tracks for strategic Kingdom engagement.
+ * Expanded with Legislative Decrees and Apostolic Mandates.
  */
 
 export interface PrayerStep {
@@ -23,118 +24,159 @@ export interface PrayerProtocol {
 
 export const PRAYER_PROTOCOLS: PrayerProtocol[] = [
   {
-    id: "territorial-dominion",
-    title: "Territorial Dominion",
-    subtitle: "Clearing the Grid",
-    description: "A mandate to neutralize dark spiritual nodes and establish Kingdom authority over your physical sector.",
-    icon: "🏰",
-    color: "bg-red-600",
+    id: "legislative-mandate",
+    title: "Legislative Mandate",
+    subtitle: "Law Enforcement Protocol",
+    description: "Operate as God’s official legislator to enforce original plans and purposes over your territory.",
+    icon: "⚖️",
+    color: "bg-slate-900",
+    category: "MANTLE",
+    steps: [
+      {
+        title: "Resurrected Authority",
+        scripture: "That at the name of Jesus every knee should bow, of things in heaven, and things in earth, and things under the earth.",
+        reference: "Philippians 2:10-11",
+        decree: "I come in the name of the resurrected Jesus, whose I am and whom I serve. I affect and enforce God’s original plans and purposes over and against the plans and purposes of Satan."
+      },
+      {
+        title: "Intrinsic Victory",
+        scripture: "No weapon that is formed against thee shall prosper.",
+        reference: "Isaiah 54:17",
+        decree: "I decree and declare that in this battle no intrinsic or extrinsic weapon, be it emotional, financial, social, or spiritual, formed against me shall prosper."
+      },
+      {
+        title: "Armor of Light",
+        scripture: "Put on the whole armour of God, that ye may be able to stand against the wiles of the devil.",
+        reference: "Ephesians 6:11",
+        decree: "I place upon myself the armor of light: Truth to cover my loins, Righteousness for my heart, the Gospel of Peace for my feet, and the Shield of Faith to cover my body."
+      },
+      {
+        title: "Divine Protocol",
+        scripture: "Let all things be done decently and in order.",
+        reference: "1 Corinthians 14:40",
+        decree: "I speak that God’s anointing destroys every yoke in my life and that my soul, spirit, and body now function in order according to divine systems of protocol."
+      }
+    ]
+  },
+  {
+    id: "high-altitude-warfare",
+    title: "High-Altitude Warfare",
+    subtitle: "Strategic Domain Control",
+    description: "Pull down strongholds and cast down vain imaginations in the upper spiritual reaches.",
+    icon: "📡",
+    color: "bg-red-700",
     category: "WARFARE",
     steps: [
       {
-        title: "Establishing the Perimeter",
-        scripture: "Every place that the sole of your foot shall tread upon, that have I given unto you.",
-        reference: "Joshua 1:3",
-        decree: "I declare that this territory is established under the authority of the King of Kings. I claim the ground beneath my feet for the mandate of GIFsGC."
+        title: "Dismantling Strongholds",
+        scripture: "Casting down imaginations, and every high thing that exalteth itself against the knowledge of God.",
+        reference: "2 Corinthians 10:5",
+        decree: "I pull down strongholds and cast down vain imaginations. My thoughts are now subject to the lordship of Christ. I execute divine judgment against satanic activities."
       },
       {
-        title: "Binding Interference",
-        scripture: "No weapon that is formed against thee shall prosper.",
-        reference: "Isaiah 54:17",
-        decree: "I bind every spiritual frequency that is not aligned with the Holy Spirit. I silence the voice of the stranger in this sector."
+        title: "Atmospheric Control",
+        scripture: "I have this day set thee over the nations and over the kingdoms, to root out, and to pull down.",
+        reference: "Jeremiah 1:10",
+        decree: "I take control over the airways, galaxies, systems, spheres, stratospheres, and realms. I establish divine parameters and borders to govern all activities within."
       },
       {
-        title: "Releasing the Glory",
-        scripture: "For the earth shall be filled with the knowledge of the glory of the Lord.",
-        reference: "Habakkuk 2:14",
-        decree: "I release the glory of God over this neighborhood. Let the knowledge of His presence saturate every household."
+        title: "Angelic Employment",
+        scripture: "Bless the Lord, ye his angels, that excel in strength, that do his commandments.",
+        reference: "Psalm 103:20",
+        decree: "I dispossess master spirits and employ Michael and the angelic host to handle any satanic contentions. Angels now excel in strength to marshal and protect my personage and property."
+      },
+      {
+        title: "Muster the Arsenal",
+        scripture: "The Lord is a man of war: the Lord is his name.",
+        reference: "Exodus 15:3",
+        decree: "Jehovah-Gibbor, contend with those who contend with me. Clothe Yourself in Your garments of war. Gather Your weaponry and ammunition from Your divine arsenal to overthrow the chariots of the enemy."
       }
     ]
   },
   {
-    id: "financial-openings",
-    title: "Financial Openings",
-    subtitle: "Treasury Mobilization",
-    description: "Protocols to break through economic blockages and synchronize your stewardship with Kingdom abundance.",
-    icon: "💰",
-    color: "bg-emerald-600",
-    category: "FINANCE",
-    steps: [
-      {
-        title: "Breaking the Scarcity Signal",
-        scripture: "But my God shall supply all your need according to his riches in glory by Christ Jesus.",
-        reference: "Philippians 4:19",
-        decree: "I terminate the signal of lack and scarcity. I synchronize my finances with the unsearchable riches of Christ."
-      },
-      {
-        title: "Activating the Tithe Shield",
-        scripture: "And I will rebuke the devourer for your sakes.",
-        reference: "Malachi 3:11",
-        decree: "Because I am a faithful steward, I command the devourer to cease all activity against my resources. My storehouse is protected."
-      },
-      {
-        title: "Calling Forth Provision",
-        scripture: "The Lord shall command the blessing upon thee in thy storehouses.",
-        reference: "Deuteronomy 28:8",
-        decree: "I call forth strategic financial coordinates and opportunities. I receive the mantle of the wealthy place."
-      }
-    ]
-  },
-  {
-    id: "family-shield",
-    title: "Family Shield",
-    subtitle: "Hub Stabilization",
-    description: "Securing the home coordinate and protecting the legacy of every GIFGC family unit.",
-    icon: "🏠",
-    color: "bg-blue-600",
+    id: "generational-liberation",
+    title: "Generational Liberation",
+    subtitle: "DNA Synchronization",
+    description: "Sever unholy alliances and cleanse the biological and spiritual DNA from inherited cycles.",
+    icon: "🧬",
+    color: "bg-indigo-600",
     category: "FAMILY",
     steps: [
       {
-        title: "Blood Line Security",
-        scripture: "And the blood shall be to you for a token upon the houses where ye are.",
-        reference: "Exodus 12:13",
-        decree: "I apply the blood of Jesus over my doorposts. My children and spouse are shielded from every plague and plague-carrier."
+        title: "Severing soul ties",
+        scripture: "The Spirit of the Lord God is upon me... to bind up the brokenhearted, to proclaim liberty to the captives.",
+        reference: "Isaiah 61:1",
+        decree: "I am liberated from generational alliances, soul ties, and spirits of inheritance. I sever them by the sword of the Lord, the blood, and the Spirit."
       },
       {
-        title: "Unity Frequency",
-        scripture: "Behold, how good and how pleasant it is for brethren to dwell together in unity!",
-        reference: "Psalm 133:1",
-        decree: "I command the frequency of unity to prevail in my home. Every root of discord is extracted now in Jesus' name."
+        title: "DNA Freedom",
+        scripture: "The Lord thy God hath chosen thee to be a special people unto himself.",
+        reference: "Deuteronomy 7:6",
+        decree: "I speak to my DNA and declare that I am free from all influences passed down from one generation to another—biologically, socially, or spiritually. Father, perfect those things concerning me."
       },
       {
-        title: "Generation Transfer",
-        scripture: "I will pour my spirit upon thy seed, and my blessing upon thine offspring.",
-        reference: "Isaiah 44:3",
-        decree: "I declare that my offspring are taught of the Lord. Great is the peace and the purpose of my children."
+        title: "The Prayer Shield",
+        scripture: "For I, saith the Lord, will be unto her a wall of fire round about, and will be the glory in the midst of her.",
+        reference: "Zechariah 2:5",
+        decree: "I decree that a prayer shield, fire walls, and a bloodline form hedges of protection around me, making it impossible for the enemy to track or trace me in the spirit."
       }
     ]
   },
   {
-    id: "mantle-activation",
-    title: "Mantle Activation",
-    subtitle: "Identity Synchronization",
-    description: "Advanced protocols for those seeking to sharpen their Five Fold alignment and spiritual giftings.",
-    icon: "👑",
+    id: "treasury-mobilization",
+    title: "Treasury Mobilization",
+    subtitle: "Wealth Transfer Protocol",
+    description: "Activate the wealth of the wicked and open the gates of brass for institutional provision.",
+    icon: "🏦",
+    color: "bg-emerald-700",
+    category: "FINANCE",
+    steps: [
+      {
+        title: "Resource Call-In",
+        scripture: "I call in resources from the north, south, east, and west.",
+        reference: "2 Peter 1:3",
+        decree: "I war for the releasing of finances and resources that belong to me. Everything prepared for me before the foundation of the world comes to me now without delay."
+      },
+      {
+        title: "The Cyrus Anointing",
+        scripture: "I will give thee the treasures of darkness, and hidden riches of secret places.",
+        reference: "Isaiah 45:3",
+        decree: "Jehovah-Jireh, loose the loins of kings! Command that the two-leaved gates be opened. Grant unto me the treasures of darkness and hidden riches of secret places."
+      },
+      {
+        title: "Strangers and Walls",
+        scripture: "The sons of strangers shall build up thy walls, and their kings shall minister unto me.",
+        reference: "Isaiah 60:10",
+        decree: "I shall be enlarged as the abundance of the sea is converted unto me. I increase in substance and prosper in the land of my assignment as an ambassador of God."
+      },
+      {
+        title: "Prosperity Seals",
+        scripture: "The Lord shall command the blessing upon thee in thy storehouses.",
+        reference: "Deuteronomy 28:8",
+        decree: "I release upon my life the Jabez, Abrahamic, and Jacobian anointings for wealth and prosperity, so that God’s name alone is glorified. I am daily loaded with benefits."
+      }
+    ]
+  },
+  {
+    id: "chronos-alignment",
+    title: "Chronos Alignment",
+    subtitle: "Times and Seasons Protocol",
+    description: "Synchronize your movements with the divine timetable and discern the cycles of God.",
+    icon: "⏳",
     color: "bg-amber-600",
     category: "MANTLE",
     steps: [
       {
-        title: "Discerning the Call",
-        scripture: "Before I formed thee in the belly I knew thee; and before thou camest forth out of the womb I sanctified thee.",
-        reference: "Jeremiah 1:5",
-        decree: "I sync my heart with the original blueprint of my creation. I refuse to live in the generic; I activate my specific mandate."
+        title: "Discernment of Times",
+        scripture: "And of the children of Issachar, which were men that had understanding of the times.",
+        reference: "1 Chronicles 12:32",
+        decree: "I function under the anointing of the sons of Issachar. God gives me the divine ability to accurately discern my times and seasons. My ears are in tune with the frequency of the Spirit."
       },
       {
-        title: "Receiving the Impartation",
-        scripture: "For I long to see you, that I may impart unto you some spiritual gift.",
-        reference: "Romans 1:11",
-        decree: "I open my spirit to receive the impartation of the High Command. I honor the mantle over this house and draw from its grace."
-      },
-      {
-        title: "Polishing the Weaponry",
-        scripture: "Neglect not the gift that is in thee.",
-        reference: "1 Timothy 4:14",
-        decree: "I sharpen my discernment. I exercise my faith. I commit to the rigorous training needed to master my Kingdom assignment."
+        title: "Timetable Security",
+        scripture: "My times are in thy hand: deliver me from the hand of mine enemies.",
+        reference: "Psalm 31:15",
+        decree: "I prohibit the alteration and changing of any time or laws concerning my life and ministry. I move synchronized to the orchestrated movements of God."
       }
     ]
   }
