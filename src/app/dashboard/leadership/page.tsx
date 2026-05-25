@@ -41,9 +41,11 @@ import {
   Edit3,
   Trash2,
   Heart,
-  MoreVertical
+  MoreVertical,
+  Zap,
+  PlayCircle
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -508,21 +510,53 @@ export default function LeadershipHub() {
           </TabsContent>
 
           <TabsContent value="boardroom" className="space-y-8 animate-fade-in">
-             {(!liveBriefings || liveBriefings.length === 0) ? (
-                <Card className="rounded-[3rem] border-none bg-slate-900 text-white p-12 text-center space-y-6">
-                   <Video className="h-10 w-10 mx-auto text-slate-700" />
-                   <p className="text-slate-500 text-xs font-medium italic">"No active boardroom signals detected."</p>
-                </Card>
-             ) : (
-                <div className="grid grid-cols-1 gap-4">
-                   {liveBriefings.map((brief) => (
-                     <Card key={brief.id} className="rounded-[2rem] border-none bg-primary text-white p-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden border-l-4 border-accent">
-                        <div className="flex items-center gap-5 relative z-10"><MonitorPlay className="h-7 w-7 text-white" /><h4 className="text-lg font-black uppercase italic leading-none truncate">{brief.name} Boardroom</h4></div>
-                        <Button onClick={() => router.push(`/dashboard/meetings/${brief.id}?title=${encodeURIComponent(brief.name)}`, { scroll: false })} className="h-10 px-8 bg-white text-primary font-black uppercase text-[10px] rounded-xl">Join Signal</Button>
-                     </Card>
-                   ))}
+             <Card className="rounded-[3rem] border-none bg-primary text-white p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl relative overflow-hidden border-l-8 border-accent">
+                <div className="absolute top-0 right-0 p-12 opacity-10 pointer-events-none"><Crown className="h-48 w-48" /></div>
+                <div className="space-y-4 relative z-10 flex-1">
+                   <div className="flex items-center gap-3">
+                      <div className="h-3 w-3 bg-accent rounded-full animate-pulse" />
+                      <Badge className="bg-white/20 text-white border-none font-black text-[10px] uppercase tracking-widest px-4 py-1">Permanent Coordinate</Badge>
+                   </div>
+                   <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Leadership <br /> Round Table</h3>
+                   <p className="text-white/60 text-sm md:text-lg font-medium italic leading-relaxed max-w-xl">"Persistent strategic synchronization room for all High Command and Coordinator personnel."</p>
                 </div>
-             )}
+                <Button 
+                  onClick={() => router.push(`/dashboard/meetings/roundtable-hq?title=${encodeURIComponent('Leadership Round Table')}`, { scroll: false })}
+                  className="h-20 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 shrink-0 w-full md:w-auto"
+                >
+                   <PlayCircle className="h-6 w-6 mr-3" /> Join Primary Signal
+                </Button>
+             </Card>
+
+             <div className="grid grid-cols-1 gap-4 pt-10">
+                <div className="flex items-center gap-3 px-2">
+                   <div className="h-1 w-8 bg-slate-200 rounded-full" />
+                   <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Active Hub Briefings</h4>
+                </div>
+                {(!liveBriefings || liveBriefings.length === 0) ? (
+                   <Card className="rounded-[3rem] border-none bg-slate-900 text-white p-12 text-center space-y-6">
+                      <Video className="h-10 w-10 mx-auto text-slate-700" />
+                      <p className="text-slate-500 text-xs font-medium italic">"No active hub boardroom signals detected."</p>
+                   </Card>
+                ) : (
+                   <div className="grid grid-cols-1 gap-4">
+                      {liveBriefings.map((brief) => (
+                        <Card key={brief.id} className="rounded-[2rem] border-none bg-white p-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl border border-slate-100 group hover:border-primary/20 transition-all">
+                           <div className="flex items-center gap-5">
+                              <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
+                                 <MonitorPlay className="h-7 w-7" />
+                              </div>
+                              <div>
+                                 <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none">{brief.name} Briefing</h4>
+                                 <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Sector Active</span>
+                              </div>
+                           </div>
+                           <Button onClick={() => router.push(`/dashboard/meetings/${brief.id}?title=${encodeURIComponent(brief.name)}`, { scroll: false })} className="h-11 px-8 bg-[#0b0e14] text-white font-black uppercase text-[9px] rounded-xl shadow-lg">Join Signal</Button>
+                        </Card>
+                      ))}
+                   </div>
+                )}
+             </div>
           </TabsContent>
         </Tabs>
       </div>

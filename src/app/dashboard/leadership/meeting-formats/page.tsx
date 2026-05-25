@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -283,9 +284,12 @@ export default function MeetingFormats() {
                               <Video className="h-6 w-6 text-primary" />
                               Visual Briefing
                             </h4>
-                            {style.id === "webinar" && (
-                              <Button onClick={() => router.push('/dashboard/meetings')} className="h-10 px-6 rounded-full bg-primary text-white font-black uppercase text-[9px] shadow-lg">
-                                <PlayCircle className="h-4 w-4 mr-2" /> Check Live Signal
+                            {(style.id === "webinar" || style.id === "roundtable") && (
+                              <Button 
+                                onClick={() => router.push(`/dashboard/meetings/${style.id}-hq?title=${encodeURIComponent(style.title)}`, { scroll: false })} 
+                                className="h-10 px-6 rounded-full bg-primary text-white font-black uppercase text-[9px] shadow-lg"
+                              >
+                                <PlayCircle className="h-4 w-4 mr-2" /> Join Live {style.id === 'webinar' ? 'Teaching' : 'Roundtable'}
                               </Button>
                             )}
                           </div>
