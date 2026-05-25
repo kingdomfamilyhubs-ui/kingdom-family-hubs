@@ -76,11 +76,11 @@ const VERIFICATION_PLANS = [
 ];
 
 const PARTNERSHIP_TIERS = [
-  { id: "GENERAL_PARTNER", label: "General Partner", description: "Contribute any amount to support the church's global mission.", icon: Heart, color: "bg-slate-500", minAmount: 1 },
-  { id: "BRONZE", label: "Bronze Partner", description: "Foundation-level support for our community hubs.", icon: Shield, color: "bg-amber-700", minAmount: 500 },
-  { id: "SILVER", label: "Silver Partner", description: "Strategic support for our educational and media outreach.", icon: Star, color: "bg-slate-400", minAmount: 1000 },
-  { id: "GOLD", label: "Gold Partner", description: "Pillar-level partnership for church expansion and development.", icon: Crown, color: "bg-amber-500", minAmount: 2500 },
-  { id: "PLATINUM", label: "Platinum Partner", description: "Executive partnership for global ministerial initiatives.", icon: Zap, color: "bg-blue-600", minAmount: 5000 },
+  { id: "GENERAL_PARTNER", label: "General Partner", description: "Contribute any amount to support the church's global mission.", icon: Heart, color: "bg-slate-500", minAmount: 1, amountLabel: "Any Amount" },
+  { id: "BRONZE", label: "Bronze Partner", description: "Foundation-level support for our community hubs.", icon: Shield, color: "bg-amber-700", minAmount: 500, amountLabel: "K500+" },
+  { id: "SILVER", label: "Silver Partner", description: "Strategic support for our educational and media outreach.", icon: Star, color: "bg-slate-400", minAmount: 1000, amountLabel: "K1,000+" },
+  { id: "GOLD", label: "Gold Partner", description: "Pillar-level partnership for church expansion and development.", icon: Crown, color: "bg-amber-500", minAmount: 2500, amountLabel: "K2,500+" },
+  { id: "PLATINUM", label: "Platinum Partner", description: "Executive partnership for global ministerial initiatives.", icon: Zap, color: "bg-blue-600", minAmount: 5000, amountLabel: "K5,000+" },
 ];
 
 function WallOfHonor() {
@@ -119,7 +119,7 @@ function WallOfHonor() {
       <div className="text-center space-y-4 max-w-2xl mx-auto px-4">
         <div className="inline-flex items-center gap-2 bg-accent/10 text-accent border border-accent/20 px-6 py-2 rounded-full">
           <Trophy className="h-4 w-4" />
-          <span className="text-[10px] font-black uppercase tracking-[0.4em]">Grid of Honor</span>
+          <span className="text-[10px] font-black uppercase tracking-[0.4em]">Honor Roll</span>
         </div>
         <h3 className="text-4xl md:text-5xl font-black uppercase italic leading-none text-slate-900 tracking-tighter">Wall of Honor</h3>
         <p className="text-muted-foreground text-sm font-medium italic">"Recognizing members who generously support our global mission."</p>
@@ -133,13 +133,13 @@ function WallOfHonor() {
             </Avatar>
             <div className="text-center space-y-1">
               <p className="text-xs font-black uppercase italic text-slate-900 truncate max-w-[120px]">{partner.userName}</p>
-              <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-accent">{partner.type}</Badge>
+              <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-accent">{partner.type.replace('_', ' ')}</Badge>
             </div>
           </div>
         ))}
         {partners.length === 0 && (
           <div className="col-span-full py-10 text-center opacity-30">
-            <p className="text-[10px] font-black uppercase tracking-widest">Awaiting First Partner Sync</p>
+            <p className="text-[10px] font-black uppercase tracking-widest">Awaiting First Partner Verification</p>
           </div>
         )}
       </div>
@@ -161,7 +161,7 @@ export default function GivingPage() {
 
   const handlePaymentSuccess = (amount: string, method: string) => {
     setIsContributing(false);
-    toast({ title: "Donation Received", description: `Your contribution of K${amount} via ${method} has been verified.` });
+    toast({ title: "Contribution Received", description: `Your contribution of K${amount} via ${method} has been verified.` });
   };
 
   const displayName = profile?.fullName || user?.displayName || "Member";
@@ -221,6 +221,7 @@ export default function GivingPage() {
                        <div className="space-y-1">
                           <h4 className="text-lg font-black uppercase italic text-slate-900 leading-tight">{tier.label}</h4>
                           <p className="text-[10px] font-medium text-slate-400 italic leading-relaxed">"{tier.description}"</p>
+                          <p className="text-lg font-black text-primary mt-2 italic">{tier.amountLabel}</p>
                        </div>
                     </div>
                     <Button variant="ghost" className="w-full mt-6 h-9 rounded-xl border border-slate-100 text-[9px] font-black uppercase group-hover:bg-primary group-hover:text-white transition-all">
@@ -269,7 +270,7 @@ export default function GivingPage() {
                   {VERIFICATION_PLANS.map((plan) => (
                     <Card key={plan.id} className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 hover:border-primary transition-all group cursor-pointer" onClick={() => { setContributionType("VERIFICATION"); setSelectedPlan(plan); setIsContributing(true); }}>
                        <div className="flex justify-between items-start mb-6">
-                          <div className="h-10 w-10 rounded-xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all"><ShieldCheck className="h-5 w-5" /></div>
+                          <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all"><ShieldCheck className="h-5 w-5" /></div>
                           {plan.savings && <Badge className="bg-emerald-500 text-white border-none font-black text-[7px] uppercase">SAVE {plan.savings}</Badge>}
                           {plan.id === 'PERMANENT' && <Badge className="bg-accent text-white border-none font-black text-[7px] uppercase">ONE-TIME</Badge>}
                        </div>
@@ -289,7 +290,7 @@ export default function GivingPage() {
           <DialogHeader className="flex flex-col items-center text-center">
             <div className="h-20 w-20 rounded-[2rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl mb-4"><Zap className="h-10 w-10 text-primary" /></div>
             <DialogTitle className="text-3xl font-black uppercase italic">{contributionType.replace('_', ' ')}</DialogTitle>
-            <DialogDescription className="text-slate-500 font-medium pt-2">Secure stewardship transmission terminal.</DialogDescription>
+            <DialogDescription className="text-slate-500 font-medium pt-2">Secure contribution terminal.</DialogDescription>
           </DialogHeader>
           <div className="mt-8">
             <PaymentForm 
