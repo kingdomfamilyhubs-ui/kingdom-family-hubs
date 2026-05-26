@@ -164,6 +164,11 @@ export default function GivingPage() {
     toast({ title: "Contribution Received", description: `Your contribution of K${amount} via ${method} has been verified.` });
   };
 
+  const handleTitheRedirect = () => {
+    window.open("https://buy.stripe.com/test_bJe7sL0iL0Fa8x8giB9sk00", "_blank");
+    toast({ title: "Gateway Initialized", description: "Redirecting to external Stripe terminal for Tithe..." });
+  };
+
   const displayName = profile?.fullName || user?.displayName || "Member";
   const isVerified = !!profile?.isVerified;
 
@@ -172,9 +177,9 @@ export default function GivingPage() {
       <header className="space-y-3 px-1">
         <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
           <Wallet className="h-3.5 w-3.5" />
-          Giving Terminal
+          Stewardship Terminal
         </div>
-        <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-primary">Stewardship</h2>
+        <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-primary">Giving</h2>
       </header>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-12">
@@ -186,21 +191,31 @@ export default function GivingPage() {
 
         <TabsContent value="stewardship" className="animate-fade-in space-y-12">
            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <Card className="rounded-[3rem] border-none bg-primary text-white p-10 group hover:scale-[1.01] transition-all cursor-pointer shadow-xl relative overflow-hidden border-l-8 border-accent" onClick={() => { setContributionType("TITHE"); setIsContributing(true); }}>
+              <Card className="rounded-[3rem] border-none bg-primary text-white p-10 group hover:scale-[1.01] transition-all cursor-pointer shadow-xl relative overflow-hidden border-l-8 border-accent" onClick={handleTitheRedirect}>
                 <div className="absolute top-0 right-0 p-6 opacity-10"><Shield className="h-20 w-20 text-accent" /></div>
                 <CardHeader className="p-0 mb-6">
-                  <Badge className="bg-accent text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Commitment</Badge>
+                  <Badge className="bg-accent text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Primary Mandate</Badge>
                   <CardTitle className="text-3xl font-black uppercase italic leading-none">Give Tithe</CardTitle>
                 </CardHeader>
-                <CardContent className="p-0"><p className="text-white/60 text-xs font-medium italic mb-8">"Honor the Lord with your firstfruits."</p><Button className="w-full h-12 bg-accent text-white font-black uppercase tracking-widest text-[10px] rounded-2xl">Give Now</Button></CardContent>
+                <CardContent className="p-0">
+                  <p className="text-white/60 text-xs font-medium italic mb-8">"Honor the Lord with your firstfruits through our secure external gateway."</p>
+                  <Button className="w-full h-12 bg-accent text-white font-black uppercase tracking-widest text-[10px] rounded-2xl">
+                    Open Stripe Gateway
+                  </Button>
+                </CardContent>
               </Card>
               <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 group hover:scale-[1.01] transition-all cursor-pointer shadow-xl relative overflow-hidden border border-white/5" onClick={() => { setContributionType("SEED"); setIsContributing(true); }}>
                 <div className="absolute top-0 right-0 p-6 opacity-10"><TrendingUp className="h-20 w-20 text-accent" /></div>
                 <CardHeader className="p-0 mb-6">
-                  <Badge className="bg-white/10 text-accent border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Support</Badge>
+                  <Badge className="bg-white/10 text-accent border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Voluntary Support</Badge>
                   <CardTitle className="text-3xl font-black uppercase italic leading-none">Seed Offering</CardTitle>
                 </CardHeader>
-                <CardContent className="p-0"><p className="text-slate-500 text-xs font-medium italic mb-8">Support church expansion and community projects.</p><Button className="w-full h-12 bg-white text-black font-black uppercase tracking-widest text-[10px] rounded-2xl">Give Now</Button></CardContent>
+                <CardContent className="p-0">
+                  <p className="text-slate-500 text-xs font-medium italic mb-8">Support church expansion and community projects via Mobile Money.</p>
+                  <Button className="w-full h-12 bg-white text-black font-black uppercase tracking-widest text-[10px] rounded-2xl">
+                    Give in Kwacha
+                  </Button>
+                </CardContent>
               </Card>
            </div>
         </TabsContent>
