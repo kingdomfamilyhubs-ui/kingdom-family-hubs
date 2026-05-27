@@ -10,7 +10,25 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Edit3, Loader2, Layers, Users, ShieldAlert, CheckCircle2, Activity, Zap, UserCheck, ImageIcon, Camera, Upload, Check, XCircle, Banknote, Settings, BookOpen } from "lucide-react";
+import { 
+  Plus, 
+  Trash2, 
+  GraduationCap, 
+  X, 
+  Edit3, 
+  Loader2, 
+  Layers, 
+  Users, 
+  CheckCircle2, 
+  Zap, 
+  UserCheck, 
+  ImageIcon, 
+  Camera, 
+  Upload, 
+  Check, 
+  Banknote, 
+  BookOpen 
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -36,7 +54,8 @@ const ADMIN_EMAILS = [
 ];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
-const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: string) => {
+  if (roleId === "High Command" || roleId === "Admin") return true;
   if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
   if (phone) {
     const cleaned = phone.replace(/\D/g, "");
@@ -187,6 +206,9 @@ export default function AdminAcademyManager() {
   });
   const [sectionForm, setSectionForm] = useState({ title: "", order: 1 });
 
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
+
   const coursesQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
     [firestore, user]
@@ -240,7 +262,7 @@ export default function AdminAcademyManager() {
     fetchNames();
   }, [pendingSubmissions, firestore]);
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber, profile?.roleId);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const currentLessons = (rawCurrentLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
@@ -836,7 +858,7 @@ export default function AdminAcademyManager() {
                           onClick={() => toggleStudentAccess(student)}
                           className={`h-10 px-6 rounded-xl font-black uppercase text-[9px] shadow-lg ${isBlocked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'} text-white`}
                         >
-                          {isBlocked ? <CheckCircle2 className="h-3.5 w-3.5 mr-2" /> : <ShieldAlert className="h-3.5 w-3.5 mr-2" />}
+                          {isBlocked ? <CheckCircle2 className="h-3.5 w-3.5 mr-2" /> : <Zap className="h-3.5 w-3.5 mr-2" />}
                           {isBlocked ? 'Allow Access' : 'Block Access'}
                         </Button>
                       </div>
@@ -886,14 +908,6 @@ export default function AdminAcademyManager() {
                         <div key={rIdx} className="p-3 rounded-lg bg-black/40 border border-white/5 space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="text-[8px] font-black text-slate-500 uppercase">Q{rIdx+1} • {res.type}</span>
-                            {res.type === "MULTIPLE_CHOICE" && (
-                              <div className="flex items-center gap-1">
-                                {res.isCorrect ? <CheckCircle2 className="h-3 w-3 text-emerald-500" /> : <XCircle className="h-3 w-3 text-red-500" />}
-                                <span className={res.isCorrect ? "text-[7px] text-emerald-500 font-black uppercase" : "text-[7px] text-red-500 font-black uppercase"}>
-                                  {res.isCorrect ? "Correct" : "Incorrect"}
-                                </span>
-                              </div>
-                            )}
                           </div>
                           <p className="text-[10px] font-medium text-slate-300 italic leading-relaxed">"{res.chosenAnswer ?? 'N/A'}"</p>
                         </div>
