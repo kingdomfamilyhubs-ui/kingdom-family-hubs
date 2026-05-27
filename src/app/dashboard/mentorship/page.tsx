@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -26,10 +25,12 @@ import {
   Edit3,
   Trash2,
   HelpCircle,
-  BarChart2
+  BarChart2,
+  Video,
+  MonitorPlay
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, where, doc, serverTimestamp, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { collection, query, orderBy, where, doc, serverTimestamp, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, setDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
@@ -53,7 +54,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Select, 
   SelectContent, 
@@ -179,7 +180,6 @@ export default function MentorshipHub() {
   const [isApplying, setIsApplying] = useState(false);
   const [isRequestingSession, setIsRequestingSession] = useState(false);
   const [intent, setIntent] = useState("");
-  const [sessionNote, setSessionNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const [newMessage, setNewMessage] = useState("");
@@ -328,8 +328,10 @@ export default function MentorshipHub() {
     if (!user) return;
     const poll = polls?.find(p => p.id === pollId);
     if (!poll) return;
-    const newOptions = [...poll.options];
-    newOptions.forEach((opt, idx) => { newOptions[idx].votes = (opt.votes || []).filter((id: string) => id !== user.uid); });
+    const newOptions = poll.options.map((opt: any) => ({
+      ...opt,
+      votes: (opt.votes || []).filter((id: string) => id !== user.uid)
+    }));
     newOptions[optionIdx].votes.push(user.uid);
     try {
       await updateDoc(doc(firestore, "mentorship_polls", pollId), { options: newOptions });
@@ -379,176 +381,248 @@ export default function MentorshipHub() {
         </div>
       </header>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10 px-1">
-        <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-14 w-full flex overflow-x-auto scrollbar-hide">
-          {["Overview", "Discussion", "Articles", "Polls", "Q&A"].map((t) => (
-            <TabsTrigger key={t} value={t.toLowerCase()} className="flex-1 rounded-xl font-black uppercase italic text-[10px]">{t}</TabsTrigger>
-          ))}
-        </TabsList>
-
-        <TabsContent value="overview" className="space-y-10 animate-fade-in">
-          {activeAlignment && (
-            <Card className="rounded-[3rem] border-none bg-primary text-white p-8 md:p-10 relative overflow-hidden shadow-2xl border-l-4 border-accent">
-              <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none"><Crown className="h-48 w-48" /></div>
-              <div className="relative z-10 space-y-8">
-                <div className="space-y-4">
-                  <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Synchronized Mantle</Badge>
-                  <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.85]">{activeAlignment.office}</h3>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Button onClick={() => router.push('/dashboard/communications')} className="h-14 bg-white text-primary hover:bg-slate-100 rounded-2xl font-black uppercase italic text-[10px] flex items-center justify-center gap-3">
-                    <MessageSquare className="h-4 w-4" /> Secure Signal
-                  </Button>
-                  <Button onClick={() => setIsRequestingSession(true)} className="h-14 bg-black/20 hover:bg-black/40 text-white rounded-2xl font-black uppercase italic text-[10px] border border-white/10 flex items-center justify-center gap-3">
-                    <Calendar className="h-4 w-4" /> Request Briefing
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          )}
-
-          <div className="grid grid-cols-1 gap-6">
-            {OFFICES.map((office) => {
-              const currentApp = applications?.find(a => a.office === office.id);
-              const isApproved = currentApp?.status === "APPROVED";
-              const isPending = currentApp?.status === "PENDING";
-
-              return (
-                <Card key={office.id} className={cn("group rounded-[2.5rem] border-none shadow-xl bg-[#0b0e14] text-white overflow-hidden relative transition-all hover:scale-[1.01] h-full", isApproved && "ring-4 ring-primary ring-inset")}>
-                  <CardHeader className="p-8 md:p-10 relative z-10 flex flex-row justify-between items-start">
-                    <div className="space-y-4">
-                      <Badge className={cn("text-white border-none px-4 py-1 font-black text-[9px] uppercase", office.color)}>{office.role}</Badge>
-                      <CardTitle className="text-3xl font-black uppercase italic">{office.title}</CardTitle>
-                      <CardDescription className="text-slate-400 text-sm italic font-medium max-w-xl">"{office.description}"</CardDescription>
-                    </div>
-                    <office.icon className={cn("h-12 w-12", office.color.replace('bg-', 'text-'))} />
-                  </CardHeader>
-                  <CardFooter className="p-8 md:p-10 pt-0 relative z-10">
-                    {isApproved ? (
-                      <div className="w-full h-14 rounded-xl bg-primary text-white flex items-center justify-center gap-3"><CheckCircle2 className="h-4 w-4" /><span className="font-black text-[10px] uppercase">Aligned</span></div>
-                    ) : isPending ? (
-                      <div className="w-full h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center gap-3"><Loader2 className="h-4 w-4 animate-spin" /><span className="text-[10px] font-black uppercase">Vetting...</span></div>
-                    ) : (
-                      <Dialog open={isApplying && selectedOffice === office.id} onOpenChange={(v) => { setIsApplying(v); setSelectedOffice(v ? office.id : null); }}>
-                        <DialogTrigger asChild><Button className="w-full h-14 bg-white text-black font-black uppercase text-[10px] rounded-xl hover:bg-slate-100">Request Alignment</Button></DialogTrigger>
-                        <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10">
-                          <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">{office.title} Enrollment</DialogTitle></DialogHeader>
-                          <form onSubmit={handleApply} className="space-y-6 pt-6">
-                            <Label className="text-[10px] font-black uppercase text-slate-500">Mantle Intent</Label>
-                            <Textarea required placeholder="Describe your calling..." className="bg-white/5 border-white/10 h-32 rounded-xl text-white text-sm p-4" value={intent} onChange={e => setIntent(e.target.value)} />
-                            <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">{submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Dispatch Application"}</Button>
-                          </form>
-                        </DialogContent>
-                      </Dialog>
-                    )}
-                  </CardFooter>
-                </Card>
-              );
-            })}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="discussion" className="animate-fade-in space-y-6">
-          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl flex flex-col h-[550px] border border-slate-100">
-            <ScrollArea className="flex-1 p-8">
-              <div className="space-y-6">
-                {messages?.map((msg) => {
-                  const isMe = msg.senderId === user?.uid;
-                  return (
-                    <div key={msg.id} className={cn("flex flex-col max-w-[80%]", isMe ? "ml-auto items-end" : "items-start")}>
-                      {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
-                      <div className={cn("p-4 rounded-2xl shadow-sm", isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-slate-50 text-slate-900 rounded-tl-none border border-slate-100")}>
-                        <p className="text-sm font-medium">{msg.text}</p>
-                        <span className="text-[7px] font-black uppercase opacity-30 mt-2 block">{formatMsgTime(msg.createdAt)}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </ScrollArea>
-            <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50">
-              <div className="relative">
-                <Input placeholder="Share an insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
-                <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button>
-              </div>
-            </form>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="articles" className="animate-fade-in space-y-6">
-          <div className="flex justify-between items-center px-2">
-            <h3 className="text-xl font-black uppercase italic">Briefings</h3>
-            {isAdmin && <Button onClick={() => setIsAddingArticle(true)} className="bg-accent text-white h-10 px-6 rounded-xl font-black uppercase text-[10px]">Add Briefing</Button>}
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {articles?.map((article) => (
-              <Card key={article.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden group hover:shadow-xl flex flex-col h-full border border-slate-100">
-                <CardHeader className="p-0">
-                  <div className="aspect-video relative overflow-hidden bg-slate-100"><img src={getCategoryPhoto(article.category, article.id)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" /></div>
-                </CardHeader>
-                <CardContent className="p-6 flex-1 space-y-4">
-                  <Badge className="bg-primary/5 text-primary border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category}</Badge>
-                  <h4 className="text-xl font-black uppercase italic text-slate-900 leading-[0.9] truncate">{article.title}</h4>
-                  <p className="text-xs text-slate-500 italic line-clamp-2">"{article.content}"</p>
-                </CardContent>
-                <CardFooter className="p-6 pt-0"><Button onClick={() => setSelectedArticle(article)} className="w-full h-11 bg-primary text-white rounded-xl font-black uppercase text-[10px]">Read Briefing</Button></CardFooter>
-              </Card>
+      <div className="px-1">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10 px-1">
+          <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-14 w-full flex overflow-x-auto scrollbar-hide">
+            {["Overview", "Discussion", "Articles", "Polls", "Q&A", "Boardroom"].map((t) => (
+              <TabsTrigger key={t} value={t.toLowerCase()} className="flex-1 rounded-xl font-black uppercase italic text-[10px]">{t}</TabsTrigger>
             ))}
-          </div>
-        </TabsContent>
+          </TabsList>
 
-        <TabsContent value="polls" className="animate-fade-in space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {polls?.map((poll) => (
-              <Card key={poll.id} className="rounded-[2rem] border-none shadow-lg bg-[#0b0e14] text-white p-8 space-y-6">
-                <h4 className="text-lg font-black uppercase italic leading-tight">{poll.question}</h4>
-                <div className="space-y-3">
-                  {poll.options.map((opt: any, idx: number) => (
-                    <Button key={idx} onClick={() => handleVote(poll.id, idx)} variant="ghost" className="w-full h-12 justify-between rounded-xl border border-white/5 font-bold text-[10px] hover:bg-white/10">
-                      <span>{opt.text}</span>
-                      <span className="opacity-50">{opt.votes?.length || 0} votes</span>
+          <TabsContent value="overview" className="space-y-10 animate-fade-in">
+            {activeAlignment && (
+              <Card className="rounded-[3rem] border-none bg-primary text-white p-8 md:p-10 relative overflow-hidden shadow-2xl border-l-4 border-accent">
+                <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none"><Crown className="h-48 w-48" /></div>
+                <div className="relative z-10 space-y-8">
+                  <div className="space-y-4">
+                    <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Synchronized Mantle</Badge>
+                    <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-[0.85]">{activeAlignment.office}</h3>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Button onClick={() => router.push('/dashboard/communications')} className="h-14 bg-white text-primary hover:bg-slate-100 rounded-2xl font-black uppercase italic text-[10px] flex items-center justify-center gap-3">
+                      <MessageSquare className="h-4 w-4" /> Secure Signal
                     </Button>
-                  ))}
+                    <Button onClick={() => setIsRequestingSession(true)} className="h-14 bg-black/20 hover:bg-black/40 text-white rounded-2xl font-black uppercase italic text-[10px] border border-white/10 flex items-center justify-center gap-3">
+                      <Calendar className="h-4 w-4" /> Request Briefing
+                    </Button>
+                  </div>
                 </div>
               </Card>
-            ))}
-          </div>
-        </TabsContent>
+            )}
 
-        <TabsContent value="qa" className="animate-fade-in space-y-10">
-          <Card className="rounded-[2rem] border-none bg-primary text-white p-8 relative overflow-hidden shadow-2xl">
-            <form onSubmit={handlePostQuestion} className="space-y-4">
-              <h3 className="text-xl font-black uppercase italic">Inquiry Terminal</h3>
-              <Textarea placeholder="Dispatch a question to HQ..." className="bg-white/10 border-none rounded-2xl min-h-[100px] text-white p-4" value={newQuestion} onChange={e => setNewQuestion(e.target.value)} />
-              <Button type="submit" disabled={submitting || !newQuestion.trim()} className="h-11 px-8 bg-white text-primary rounded-xl font-black uppercase text-[10px]">Send Inquiry</Button>
-            </form>
-          </Card>
-          <div className="space-y-4">
-            {qaItems?.map((item) => (
-              <Card key={item.id} className="rounded-3xl border-none bg-white p-6 space-y-4 shadow-sm border border-slate-100">
-                <div className="flex justify-between items-start"><span className="text-xs font-black uppercase italic">{item.userName}</span>{item.answer && <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black px-2 rounded-full">ANSWERED</Badge>}</div>
-                <p className="text-sm font-bold text-slate-900 italic border-l-2 border-accent pl-4">Q: {item.question}</p>
-                {item.answer && <p className="text-xs text-slate-600 font-medium bg-slate-50 p-4 rounded-xl italic">Ans: {item.answer}</p>}
-                {isAdmin && !item.answer && (
-                  <Button variant="ghost" onClick={() => setAnsweringItem(item)} className="h-9 px-4 text-accent font-black uppercase text-[9px] border border-accent/10">Provide Response</Button>
+            <div className="grid grid-cols-1 gap-6">
+              {OFFICES.map((office) => {
+                const currentApp = applications?.find(a => a.office === office.id);
+                const isApproved = currentApp?.status === "APPROVED";
+                const isPending = currentApp?.status === "PENDING";
+
+                return (
+                  <Card key={office.id} className={cn("group rounded-[2.5rem] border-none shadow-xl bg-[#0b0e14] text-white overflow-hidden relative transition-all hover:scale-[1.01] h-full", isApproved && "ring-4 ring-primary ring-inset")}>
+                    <CardHeader className="p-8 md:p-10 relative z-10 flex flex-row justify-between items-start">
+                      <div className="space-y-4">
+                        <Badge className={cn("text-white border-none px-4 py-1 font-black text-[9px] uppercase", office.color)}>{office.role}</Badge>
+                        <CardTitle className="text-3xl font-black uppercase italic">{office.title}</CardTitle>
+                        <CardDescription className="text-slate-400 text-sm italic font-medium max-w-xl">"{office.description}"</CardDescription>
+                      </div>
+                      <office.icon className={cn("h-12 w-12", office.color.replace('bg-', 'text-'))} />
+                    </CardHeader>
+                    <CardFooter className="p-8 md:p-10 pt-0 relative z-10">
+                      {isApproved ? (
+                        <div className="w-full h-14 rounded-xl bg-primary text-white flex items-center justify-center gap-3"><CheckCircle2 className="h-4 w-4" /><span className="font-black text-[10px] uppercase">Aligned</span></div>
+                      ) : isPending ? (
+                        <div className="w-full h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center gap-3"><Loader2 className="h-4 w-4 animate-spin" /><span className="text-[10px] font-black uppercase">Vetting...</span></div>
+                      ) : (
+                        <Dialog open={isApplying && selectedOffice === office.id} onOpenChange={(v) => { setIsApplying(v); setSelectedOffice(v ? office.id : null); }}>
+                          <DialogTrigger asChild><Button className="w-full h-14 bg-white text-black font-black uppercase text-[10px] rounded-xl hover:bg-slate-100">Request Alignment</Button></DialogTrigger>
+                          <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10">
+                            <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">{office.title} Enrollment</DialogTitle></DialogHeader>
+                            <form onSubmit={handleApply} className="space-y-6 pt-6">
+                              <Label className="text-[10px] font-black uppercase text-slate-500">Mantle Intent</Label>
+                              <Textarea required placeholder="Describe your calling..." className="bg-white/5 border-white/10 h-32 rounded-xl text-white text-sm p-4" value={intent} onChange={e => setIntent(e.target.value)} />
+                              <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">{submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Dispatch Application"}</Button>
+                            </form>
+                          </DialogContent>
+                        </Dialog>
+                      )}
+                    </CardFooter>
+                  </Card>
+                );
+              })}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="discussion" className="animate-fade-in space-y-6">
+            <Card className="rounded-[2.5rem] border-none bg-white shadow-xl flex flex-col h-[550px] border border-slate-100">
+              <ScrollArea className="flex-1 p-8">
+                <div className="space-y-6">
+                  {messages?.map((msg) => {
+                    const isMe = msg.senderId === user?.uid;
+                    return (
+                      <div key={msg.id} className={cn("flex flex-col max-w-[80%]", isMe ? "ml-auto items-end" : "items-start")}>
+                        {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
+                        <div className={cn("p-4 rounded-2xl shadow-sm", isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-slate-50 text-slate-900 rounded-tl-none border border-slate-100")}>
+                          <p className="text-sm font-medium">{msg.text}</p>
+                          <span className="text-[7px] font-black uppercase opacity-30 mt-2 block">{formatMsgTime(msg.createdAt)}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </ScrollArea>
+              <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50">
+                <div className="relative">
+                  <Input placeholder="Share an insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
+                  <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button>
+                </div>
+              </form>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="articles" className="animate-fade-in space-y-6">
+            <div className="flex justify-between items-center px-2">
+              <h3 className="text-xl font-black uppercase italic">Briefings</h3>
+              {isAdmin && <Button onClick={() => setIsAddingArticle(true)} className="bg-accent text-white h-10 px-6 rounded-xl font-black uppercase text-[10px]">Add Briefing</Button>}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {articles?.map((article) => (
+                <Card key={article.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden group hover:shadow-xl flex flex-col h-full border border-slate-100">
+                  <CardHeader className="p-0">
+                    <div className="aspect-video relative overflow-hidden bg-slate-100"><img src={getCategoryPhoto(article.category, article.id)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" /></div>
+                  </CardHeader>
+                  <CardContent className="p-6 flex-1 space-y-4">
+                    <Badge className="bg-primary/5 text-primary border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category}</Badge>
+                    <h4 className="text-xl font-black uppercase italic text-slate-900 leading-[0.9] truncate">{article.title}</h4>
+                    <p className="text-xs text-slate-500 italic line-clamp-2">"{article.content}"</p>
+                  </CardContent>
+                  <CardFooter className="p-6 pt-0"><Button onClick={() => setSelectedArticle(article)} className="w-full h-11 bg-primary text-white rounded-xl font-black uppercase text-[10px]">Read Briefing</Button></CardFooter>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="polls" className="animate-fade-in space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {polls?.map((poll) => (
+                <Card key={poll.id} className="rounded-[2rem] border-none shadow-lg bg-[#0b0e14] text-white p-8 space-y-6">
+                  <h4 className="text-lg font-black uppercase italic leading-tight">{poll.question}</h4>
+                  <div className="space-y-3">
+                    {poll.options.map((opt: any, idx: number) => (
+                      <Button key={idx} onClick={() => handleVote(poll.id, idx)} variant="ghost" className="w-full h-12 justify-between rounded-xl border border-white/5 font-bold text-[10px] hover:bg-white/10">
+                        <span>{opt.text}</span>
+                        <span className="opacity-50">{opt.votes?.length || 0} votes</span>
+                      </Button>
+                    ))}
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="qa" className="animate-fade-in space-y-10">
+            <Card className="rounded-[2rem] border-none bg-primary text-white p-8 relative overflow-hidden shadow-2xl">
+              <form onSubmit={handlePostQuestion} className="space-y-4">
+                <h3 className="text-xl font-black uppercase italic">Inquiry Terminal</h3>
+                <Textarea placeholder="Dispatch a question to HQ..." className="bg-white/10 border-none rounded-2xl min-h-[100px] text-white p-4" value={newQuestion} onChange={e => setNewQuestion(e.target.value)} />
+                <Button type="submit" disabled={submitting || !newQuestion.trim()} className="h-11 px-8 bg-white text-primary rounded-xl font-black uppercase text-[10px]">Send Inquiry</Button>
+              </form>
+            </Card>
+            <div className="space-y-4">
+              {qaItems?.map((item) => (
+                <Card key={item.id} className="rounded-3xl border-none bg-white p-6 space-y-4 shadow-sm border border-slate-100">
+                  <div className="flex justify-between items-start"><span className="text-xs font-black uppercase italic">{item.userName}</span>{item.answer && <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black px-2 rounded-full">ANSWERED</Badge>}</div>
+                  <p className="text-sm font-bold text-slate-900 italic border-l-2 border-accent pl-4">Q: {item.question}</p>
+                  {item.answer && <p className="text-xs text-slate-600 font-medium bg-slate-50 p-4 rounded-xl italic">Ans: {item.answer}</p>}
+                  {isAdmin && !item.answer && (
+                    <Button variant="ghost" onClick={() => setAnsweringItem(item)} className="h-9 px-4 text-accent font-black uppercase text-[9px] border border-accent/10">Provide Response</Button>
+                  )}
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="boardroom" className="space-y-8 animate-fade-in">
+             <Card className="rounded-[3rem] border-none bg-primary text-white p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl relative overflow-hidden border-l-8 border-accent">
+                <div className="absolute top-0 right-0 p-12 opacity-10 pointer-events-none"><Crown className="h-48 w-48" /></div>
+                <div className="space-y-4 relative z-10 flex-1">
+                   <div className="flex items-center gap-3">
+                      <div className="h-3 w-3 bg-accent rounded-full animate-pulse" />
+                      <Badge className="bg-white/20 text-white border-none font-black text-[10px] uppercase tracking-widest px-4 py-1">Permanent Coordinate</Badge>
+                   </div>
+                   <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Leadership <br /> Round Table</h3>
+                   <p className="text-white/60 text-sm md:text-lg font-medium italic leading-relaxed max-w-xl">"Strategic synchronization room for all High Command and Coordinator personnel."</p>
+                </div>
+                <Button 
+                  onClick={() => router.push(`/dashboard/meetings/roundtable-hq?title=${encodeURIComponent('Leadership Round Table')}`, { scroll: false })}
+                  className="h-20 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 shrink-0 w-full md:w-auto"
+                >
+                   <PlayCircle className="h-6 w-6 mr-3" /> Join Primary Signal
+                </Button>
+             </Card>
+
+             <div className="grid grid-cols-1 gap-4 pt-10">
+                <div className="flex items-center gap-3 px-2">
+                   <div className="h-1 w-8 bg-slate-200 rounded-full" />
+                   <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Active Hub Briefings</h4>
+                </div>
+                {(!liveBriefings || liveBriefings.length === 0) ? (
+                   <Card className="rounded-[3rem] border-none bg-slate-900 text-white p-12 text-center space-y-6">
+                      <Video className="h-10 w-10 mx-auto text-slate-700" />
+                      <p className="text-slate-500 text-xs font-medium italic">"No active hub boardroom signals detected."</p>
+                   </Card>
+                ) : (
+                   <div className="grid grid-cols-1 gap-4">
+                      {liveBriefings.map((brief) => (
+                        <Card key={brief.id} className="rounded-[2rem] border-none bg-white p-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl border border-slate-100 group hover:border-primary/20 transition-all">
+                           <div className="flex items-center gap-5">
+                              <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
+                                 <MonitorPlay className="h-7 w-7" />
+                              </div>
+                              <div>
+                                 <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none">{brief.name} Briefing</h4>
+                                 <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Sector Active</span>
+                              </div>
+                           </div>
+                           <Button onClick={() => router.push(`/dashboard/meetings/${brief.id}?title=${encodeURIComponent(brief.name)}`, { scroll: false })} className="h-11 px-8 bg-[#0b0e14] text-white font-black uppercase text-[9px] rounded-xl shadow-lg">Join Signal</Button>
+                        </Card>
+                      ))}
+                   </div>
                 )}
-              </Card>
-            ))}
-          </div>
-        </TabsContent>
-      </Tabs>
+             </div>
+          </TabsContent>
+        </Tabs>
+      </div>
 
       {/* ARTICLE BRIEFING DIALOG */}
       <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden">
           <div className="p-10 bg-[#0b0e14] text-white shrink-0">
-             <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest mb-4">{selectedArticle?.category}</Badge>
+             <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest mb-4">{selectedArticle?.category}</Badge>
              <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic">{selectedArticle?.title}</DialogTitle>
+             <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
+                <span className="flex items-center gap-2"><User className="h-4 w-4 text-accent" /> {selectedArticle?.author}</span>
+                <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-accent" /> {selectedArticle?.content ? calculateReadingTime(selectedArticle.content) : '15 min read'}</span>
+              </div>
           </div>
-          <ScrollArea className="flex-1 p-8 md:p-12"><div className="space-y-12">
-            <p className="text-lg text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap">{selectedArticle?.content}</p>
-            <div className="pt-12 border-t border-slate-100"><ArticleComments articleId={selectedArticle?.id} authorId={selectedArticle?.authorId} articleTitle={selectedArticle?.title} /></div>
-          </div></ScrollArea>
+          <ScrollArea className="flex-1 p-8 md:p-12">
+            <div className="space-y-12">
+              <p className="text-lg text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap">{selectedArticle?.content}</p>
+              <div className="pt-12 border-t border-slate-100">
+                <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
+                  <MessageCircle className="h-6 w-6 text-accent" /> Reflections
+                </h4>
+                <ArticleComments articleId={selectedArticle?.id} authorId={selectedArticle?.authorId} articleTitle={selectedArticle?.title} />
+              </div>
+            </div>
+          </ScrollArea>
+          <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-between items-center shrink-0">
+            <div className="flex items-center gap-2">
+              <Shield className="h-4 w-4 text-primary" />
+              <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">GIFGC Institutional Intel</span>
+            </div>
+            <Button onClick={() => setSelectedArticle(null)} className="h-12 px-8 bg-black text-white rounded-xl font-black uppercase text-[10px]">
+              Acknowledge Briefing
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
 

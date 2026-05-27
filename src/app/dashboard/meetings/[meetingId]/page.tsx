@@ -16,7 +16,8 @@ import {
   X,
   Signal,
   Clock,
-  Wifi
+  Wifi,
+  MessageSquare
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

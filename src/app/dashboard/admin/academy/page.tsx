@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -27,7 +26,8 @@ import {
   Upload, 
   Check, 
   Banknote, 
-  BookOpen 
+  BookOpen,
+  Activity
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";

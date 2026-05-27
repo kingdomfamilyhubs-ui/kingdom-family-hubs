@@ -42,7 +42,8 @@ import {
   Heart,
   MoreVertical,
   Zap,
-  PlayCircle
+  PlayCircle,
+  Quote
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -139,11 +140,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
         createdAt: serverTimestamp()
       });
       if (authorId && authorId !== user.uid) {
-        sendNotification(firestore, authorId, {
-          title: "New Reflection Received",
-          message: `${user.displayName || 'A leader'} shared a reflection on your briefing: ${articleTitle}`,
-          type: "MESSAGE"
-        });
+        sendNotification(firestore, authorId, { title: "New Reflection Received", message: `${user.displayName || 'A leader'} shared a reflection on your briefing: ${articleTitle}`, type: "MESSAGE" });
       }
       setNewMessage("");
     } catch (e) {
@@ -197,7 +194,6 @@ export default function LeadershipHub() {
   const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
 
-  // Answer state
   const [answeringItem, setAnsweringItem] = useState<any>(null);
   const [answerText, setAnswerText] = useState("");
 
@@ -310,8 +306,10 @@ export default function LeadershipHub() {
     const pollRef = doc(firestore, "leadership_polls", pollId);
     const poll = polls?.find(p => p.id === pollId);
     if (!poll) return;
-    const newOptions = [...poll.options];
-    newOptions.forEach((opt, idx) => { newOptions[idx].votes = (opt.votes || []).filter((id: string) => id !== user.uid); });
+    const newOptions = poll.options.map((opt: any) => ({
+      ...opt,
+      votes: (opt.votes || []).filter((id: string) => id !== user.uid)
+    }));
     newOptions[optionIdx].votes.push(user.uid);
     try {
       await updateDoc(pollRef, { options: newOptions });
@@ -329,13 +327,9 @@ export default function LeadershipHub() {
       <div className="px-1">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10 px-1">
           <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-14 w-full flex overflow-x-auto scrollbar-hide">
-            <TabsTrigger value="overview" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Overview</TabsTrigger>
-            <TabsTrigger value="structure" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Structure</TabsTrigger>
-            <TabsTrigger value="discussion" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Discussion</TabsTrigger>
-            <TabsTrigger value="articles" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Articles</TabsTrigger>
-            <TabsTrigger value="polls" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Polls</TabsTrigger>
-            <TabsTrigger value="qa" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Q&A</TabsTrigger>
-            <TabsTrigger value="boardroom" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Boardroom</TabsTrigger>
+            {["Overview", "Structure", "Discussion", "Articles", "Polls", "Q&A", "Boardroom"].map((t) => (
+              <TabsTrigger key={t} value={t.toLowerCase()} className="flex-1 rounded-xl font-black uppercase italic text-[10px]">{t}</TabsTrigger>
+            ))}
           </TabsList>
 
           <TabsContent value="overview" className="space-y-10 animate-fade-in">
@@ -390,7 +384,10 @@ export default function LeadershipHub() {
                 </div>
               </ScrollArea>
               <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50">
-                <div className="relative"><Input placeholder="Share insights..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} /><Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button></div>
+                <div className="relative">
+                  <Input placeholder="Share insights..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
+                  <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button>
+                </div>
               </form>
             </Card>
           </TabsContent>
@@ -420,7 +417,7 @@ export default function LeadershipHub() {
                         {poll.options.map((opt: any, idx: number) => (
                           <Button key={idx} onClick={() => handleVote(poll.id, idx)} variant="ghost" className="w-full h-12 justify-between rounded-xl border border-white/5 font-bold text-[10px] hover:bg-white/10">
                             <span>{opt.text}</span>
-                            <span className="opacity-50">{votes} votes</span>
+                            <span className="opacity-50">{opt.votes?.length || 0} votes</span>
                           </Button>
                         ))}
                      </div>
@@ -560,12 +557,12 @@ export default function LeadershipHub() {
         </Tabs>
       </div>
 
-      {/* ARTICLE READING TERMINAL */}
+      {/* ARTICLE BRIEFING DIALOG */}
       <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
             <div className="absolute inset-0 z-0">
-               <img src={getCategoryPhoto(selectedArticle?.category, selectedArticle?.id)} className="w-full h-full object-cover opacity-20" alt="" />
+               <img src={getCategoryPhoto(selectedArticle?.category || 'Vision', selectedArticle?.id || 'default')} className="w-full h-full object-cover opacity-20" alt="" />
                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
             </div>
             <div className="relative z-10 space-y-4">
@@ -589,6 +586,59 @@ export default function LeadershipHub() {
               </div>
             </ScrollArea>
           </div>
+          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-6">
+            <div className="flex items-center gap-3">
+              <ShieldCheck className="h-5 w-5 text-emerald-500" />
+              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Authorized Briefing Verified</span>
+            </div>
+            <Button onClick={() => setSelectedArticle(null)} className="w-full sm:w-auto h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all">
+              Acknowledge Briefing
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden">
+          <div className="p-10 bg-[#0b0e14] text-white shrink-0">
+             <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest mb-4">{selectedArticle?.category}</Badge>
+             <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic">{selectedArticle?.title}</DialogTitle>
+          </div>
+          <ScrollArea className="flex-1 p-8 md:p-12"><div className="space-y-12">
+            <p className="text-lg text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap">{selectedArticle?.content}</p>
+            <div className="pt-12 border-t border-slate-100"><ArticleComments articleId={selectedArticle?.id} authorId={selectedArticle?.authorId} articleTitle={selectedArticle?.title} /></div>
+          </div></ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* RENDER POSTR TYPE */}
+      <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
+          <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Add Briefing</DialogTitle></DialogHeader>
+          <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
+             <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
+               <Select onValueChange={(v) => setArticleForm({...articleForm, category: v})} value={articleForm.category}>
+                 <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                   <SelectValue placeholder="Select" />
+                 </SelectTrigger>
+                 <SelectContent className="bg-[#0b0e14] text-white">
+                   {CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                 </SelectContent>
+               </Select>
+             </div>
+             <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Title</Label>
+               <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} />
+             </div>
+             <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
+               <Textarea required className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} />
+             </div>
+             <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Publish Briefing"}
+             </Button>
+          </form>
         </DialogContent>
       </Dialog>
     </div>
