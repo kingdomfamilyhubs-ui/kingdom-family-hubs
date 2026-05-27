@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -13,21 +12,16 @@ import {
   Wifi,
   Signal
 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useUser } from "@/firebase";
 
 /**
  * Global Briefing Room Terminal
  * Authoritative entry point for all guests, members, and leaders to join corporate meetings.
- * Accessible to all citizens of the GIFGC grid.
  */
 export default function GlobalBriefingRoom() {
-  const { user } = useUser();
   const router = useRouter();
-
-  if (!user) return null;
 
   const handleJoinBriefing = () => {
     // AUTHORIZED COORDINATE: Restream Studio Guest/Member Entry

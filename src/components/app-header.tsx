@@ -1,9 +1,7 @@
-
 "use client";
 
 import React from "react";
-import { Users, ChevronLeft, Search, MessageSquare, CheckCircle2 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Users, MessageSquare, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { useUser, useDoc, useFirestore, useMemoFirebase } from "@/firebase";
@@ -26,7 +24,7 @@ const checkIsAdmin = (email?: string | null) => {
 
 /**
  * High-Fidelity App Header
- * Centralizes institutional branding and system intelligence (notifications/presence).
+ * Centralizes institutional branding and system intelligence.
  */
 export function AppHeader() {
   const { user } = useUser();
@@ -52,17 +50,7 @@ export function AppHeader() {
   return (
     <header className="h-16 md:h-20 w-full flex items-center justify-between px-4 md:px-8 bg-white/80 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
       <div className="flex items-center gap-2 md:gap-4">
-        <div className="flex items-center">
-          <SidebarTrigger className="h-9 w-9 md:h-10 md:w-10 rounded-xl hover:bg-slate-50 transition-colors" />
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 md:h-9 md:w-9 rounded-xl text-slate-400 hover:text-primary transition-all md:hidden ml-1"
-            onClick={() => router.back()}
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </Button>
-        </div>
+        <SidebarTrigger className="h-9 w-9 md:h-10 md:w-10 rounded-xl hover:bg-slate-50 transition-colors" />
         
         <div className="flex items-center gap-3 border-l border-slate-100 pl-3 md:pl-4 ml-1 md:ml-2">
           <div className="bg-primary p-1.5 md:p-2 rounded-lg md:rounded-xl shadow-lg shadow-primary/20 shrink-0">
@@ -110,20 +98,14 @@ export function AppHeader() {
               <div className="flex items-center gap-1.5 mt-1">
                 <div className={cn(
                   "h-1.5 w-1.5 rounded-full transition-all duration-1000",
-                  isOnline ? "bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" : "bg-slate-300"
+                  isOnline ? "bg-emerald-500 animate-pulse" : "bg-slate-300"
                 )} />
                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">
                   {isOnline ? "Online" : "Offline"}
                 </span>
               </div>
             </div>
-            <div className="relative shrink-0">
-              <SmartAvatar src={profile?.photoURL} fallback={displayName[0]?.toUpperCase()} className="h-8 w-8 md:h-10 md:w-10 ring-2 ring-white shadow-sm group-hover:ring-primary/20 transition-all" />
-              <div className={cn(
-                "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white md:hidden transition-colors duration-500",
-                isOnline ? "bg-emerald-500" : "bg-slate-300"
-              )} />
-            </div>
+            <SmartAvatar src={profile?.photoURL} fallback={displayName[0]?.toUpperCase()} className="h-8 w-8 md:h-10 md:w-10 ring-2 ring-white shadow-sm transition-all" />
           </div>
         </div>
       </div>

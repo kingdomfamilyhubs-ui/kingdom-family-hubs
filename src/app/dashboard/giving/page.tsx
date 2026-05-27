@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,64 +8,32 @@ import {
   Wallet, 
   Banknote, 
   Shield, 
-  History, 
   TrendingUp, 
   Loader2,
-  CheckCircle2,
   Zap,
   ChevronRight,
   Crown,
   Star,
-  ShieldCheck,
-  Award,
-  Calendar,
   Heart,
-  Globe,
-  Flame,
-  Rocket,
-  QrCode,
-  Fingerprint,
-  Users,
-  Search,
   Trophy,
-  Lock,
-  BadgeCheck,
-  ArrowRight
+  ShieldCheck,
+  CheckCircle2
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, where, serverTimestamp, doc, addDoc, orderBy, updateDoc } from "firebase/firestore";
+import { collection, query, where, doc, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
-import { sendNotification } from "@/lib/notifications";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PaymentForm } from "@/components/payments/PaymentForm";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-
-const formatDate = (date: any) => {
-  if (!date) return "Processing...";
-  try {
-    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-    if (isNaN(d.getTime())) return "Recently";
-    return d.toLocaleString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      hour: '2-digit', 
-      minute: '2-digit' 
-    });
-  } catch (e) {
-    return "Recently";
-  }
-};
 
 const VERIFICATION_PLANS = [
   { id: "1_MONTH", label: "1 Month", amount: 100, description: "Basic verification badge." },
@@ -74,10 +42,6 @@ const VERIFICATION_PLANS = [
   { id: "PERMANENT", label: "Permanent", amount: 850, description: "Lifetime verification badge.", badge: "Gold Seal" }
 ];
 
-/**
- * INSTITUTIONAL PARTNERSHIP TIERS
- * Authoritative commit levels for global expansion.
- */
 const PARTNERSHIP_TIERS = [
   { id: "GENERAL_PARTNER", label: "General Partner", description: "Contribute any amount to support our mission.", icon: Heart, color: "bg-slate-500", minAmount: 1, amountLabel: "Any Amount" },
   { id: "BRONZE", label: "Bronze Partner", description: "Strategic support for local community hubs.", icon: Shield, color: "bg-amber-700", minAmount: 500, amountLabel: "K500+" },
@@ -111,7 +75,7 @@ function WallOfHonor() {
     });
     return Array.from(partnerMap.entries()).map(([uid, data]) => {
       const profile = allProfiles?.find(p => p.id === uid);
-      return { uid, ...data, photoURL: profile?.photoURL, tribe: profile?.tribe || "Global" };
+      return { uid, ...data, photoURL: profile?.photoURL };
     }).sort((a, b) => b.amount - a.amount);
   }, [transactions, allProfiles]);
 
@@ -125,7 +89,6 @@ function WallOfHonor() {
           <span className="text-[10px] font-black uppercase tracking-[0.4em]">Honor Roll</span>
         </div>
         <h3 className="text-4xl md:text-5xl font-black uppercase italic leading-none text-slate-900 tracking-tighter">Wall of Honor</h3>
-        <p className="text-muted-foreground text-sm font-medium italic">"Recognizing members who generously support our global mission."</p>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 px-4">
         {partners.map((partner) => (
@@ -140,11 +103,6 @@ function WallOfHonor() {
             </div>
           </div>
         ))}
-        {partners.length === 0 && (
-          <div className="col-span-full py-10 text-center opacity-30">
-            <p className="text-[10px] font-black uppercase tracking-widest">Awaiting Initial Synchronizations</p>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -162,15 +120,11 @@ export default function GivingPage() {
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
 
-  const handlePaymentSuccess = (amount: string, method: string) => {
+  const handlePaymentSuccess = (amount: string) => {
     setIsContributing(false);
     toast({ title: "Stewardship Verified", description: `Your transmission of K${amount} has been successfully logged.` });
   };
 
-  /**
-   * AUTHORIZED TITHE GATEWAY
-   * Redirects to the specified high-security Stripe terminal.
-   */
   const handleTitheRedirect = () => {
     window.open("https://buy.stripe.com/test_bJe7sL0iL0Fa8x8giB9sk00", "_blank");
     toast({ title: "Gateway Initialized", description: "Redirecting to the authorized Tithe terminal." });
@@ -229,10 +183,6 @@ export default function GivingPage() {
 
         <TabsContent value="partnership" className="animate-fade-in space-y-20">
            <section className="space-y-10">
-              <div className="flex items-center gap-3 px-4">
-                <div className="h-1 w-8 bg-accent rounded-full" />
-                <h3 className="text-xl font-black uppercase italic text-slate-900">Partner Alignment</h3>
-              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 px-4">
                 {PARTNERSHIP_TIERS.map((tier) => (
                   <Card key={tier.id} className="rounded-3xl border-none bg-white shadow-xl p-6 flex flex-col justify-between group hover:border-primary border border-slate-50 transition-all cursor-pointer" onClick={() => { setContributionType(tier.id); setIsContributing(true); }}>
@@ -242,18 +192,13 @@ export default function GivingPage() {
                        </div>
                        <div className="space-y-1">
                           <h4 className="text-lg font-black uppercase italic text-slate-900 leading-tight">{tier.label}</h4>
-                          <p className="text-[10px] font-medium text-slate-400 italic leading-relaxed">"{tier.description}"</p>
                           <p className="text-lg font-black text-primary mt-2 italic">{tier.amountLabel}</p>
                        </div>
                     </div>
-                    <Button variant="ghost" className="w-full mt-6 h-9 rounded-xl border border-slate-100 text-[9px] font-black uppercase group-hover:bg-primary group-hover:text-white transition-all">
-                       Select Tier
-                    </Button>
                   </Card>
                 ))}
               </div>
            </section>
-
            <WallOfHonor />
         </TabsContent>
 
@@ -261,7 +206,7 @@ export default function GivingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-5">
               <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden h-full flex flex-col justify-center text-center">
-                 <div className="absolute top-0 right-0 p-10 opacity-5"><BadgeCheck className="h-48 w-48 text-primary" /></div>
+                 <div className="absolute top-0 right-0 p-10 opacity-5"><ShieldCheck className="h-48 w-48 text-primary" /></div>
                  <div className="relative z-10 space-y-8">
                     <div className="flex flex-col items-center gap-6">
                        <div className="relative">
@@ -273,31 +218,18 @@ export default function GivingPage() {
                           )}
                        </div>
                        <div className="space-y-1">
-                          <div className="flex items-center justify-center gap-2">
-                             <h3 className="text-2xl font-black uppercase italic">{displayName}</h3>
-                             {isVerified && <div className="h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center"><CheckCircle2 className="h-3 w-3 text-white" /></div>}
-                          </div>
+                          <h3 className="text-2xl font-black uppercase italic">{displayName}</h3>
                           <p className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{isVerified ? "VERIFIED ACCOUNT" : "UNVERIFIED ACCOUNT"}</p>
                        </div>
-                    </div>
-                    <div className="p-6 rounded-2xl bg-white/5 border border-white/10 italic text-sm text-slate-400">
-                       "A verified badge confirms your identity and institutional role within the GIFGC grid."
                     </div>
                  </div>
               </Card>
             </div>
-
             <div className="lg:col-span-7 space-y-8">
                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {VERIFICATION_PLANS.map((plan) => (
                     <Card key={plan.id} className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 hover:border-primary transition-all group cursor-pointer" onClick={() => { setContributionType("VERIFICATION"); setSelectedPlan(plan); setIsContributing(true); }}>
-                       <div className="flex justify-between items-start mb-6">
-                          <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all"><ShieldCheck className="h-5 w-5" /></div>
-                          {plan.savings && <Badge className="bg-emerald-500 text-white border-none font-black text-[7px] uppercase">SAVE {plan.savings}</Badge>}
-                          {plan.id === 'PERMANENT' && <Badge className="bg-accent text-white border-none font-black text-[7px] uppercase">LIFETIME</Badge>}
-                       </div>
                        <h4 className="text-xl font-black uppercase italic text-slate-900">{plan.label}</h4>
-                       <p className="text-xs text-slate-500 italic mt-1 leading-relaxed">"{plan.description}"</p>
                        <p className="text-2xl font-black text-primary mt-6 italic">K{plan.amount}</p>
                     </Card>
                   ))}
@@ -312,7 +244,6 @@ export default function GivingPage() {
           <DialogHeader className="flex flex-col items-center text-center">
             <div className="h-20 w-20 rounded-[2rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl mb-4"><Zap className="h-10 w-10 text-primary" /></div>
             <DialogTitle className="text-3xl font-black uppercase italic">{contributionType.replace('_', ' ')}</DialogTitle>
-            <DialogDescription className="text-slate-500 font-medium pt-2">Secure stewardship transmission.</DialogDescription>
           </DialogHeader>
           <div className="mt-8">
             <PaymentForm 

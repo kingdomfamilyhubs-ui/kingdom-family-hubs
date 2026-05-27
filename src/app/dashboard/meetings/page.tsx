@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar as CalendarIcon, Clock, Users, Video, Plus, Radio, Shield, Loader2, MonitorPlay, ChevronRight, Zap } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Users, Video, Radio, MonitorPlay, ChevronRight, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
@@ -12,15 +12,49 @@ import { useUser, useFirestore } from "@/firebase";
 import { collection, serverTimestamp } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
+interface Meeting {
+  id: string;
+  title: string;
+  type: string;
+  date: Date;
+  time: string;
+  participants: number;
+  host: string;
+}
+
 export default function MeetingsPage() {
   const [date, setDate] = useState<Date | undefined>(undefined);
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
 
   useEffect(() => {
-    setDate(new Date());
+    const now = new Date();
+    setDate(now);
+    
+    // Initialize meetings data on client to avoid hydration mismatch
+    setMeetings([
+      {
+        id: "briefing-001",
+        title: "Global Mandate Briefing",
+        type: "VIRTUAL",
+        date: now,
+        time: "09:00 AM - 10:30 AM",
+        participants: 124,
+        host: "Global Hub HQ",
+      },
+      {
+        id: "strategy-002",
+        title: "Regional Strategy Council",
+        type: "VIRTUAL",
+        date: new Date(new Date().setDate(now.getDate() + 1)),
+        time: "02:00 PM - 03:30 PM",
+        participants: 45,
+        host: "European Sector",
+      }
+    ]);
   }, []);
 
   const handleEnterRoom = (meetingId: string, title: string) => {
@@ -47,28 +81,12 @@ export default function MeetingsPage() {
     });
   };
 
-  const MEETINGS = [
-    {
-      id: "briefing-001",
-      title: "Global Mandate Briefing",
-      type: "VIRTUAL",
-      date: new Date(),
-      time: "09:00 AM - 10:30 AM",
-      participants: 124,
-      host: "Global Hub HQ",
-    },
-    {
-      id: "strategy-002",
-      title: "Regional Strategy Council",
-      type: "VIRTUAL",
-      date: new Date(new Date().setDate(new Date().getDate() + 1)),
-      time: "02:00 PM - 03:30 PM",
-      participants: 45,
-      host: "European Sector",
-    }
-  ];
-
-  if (!date) return <div className="p-20 text-center"><Loader2 className="animate-spin h-8 w-8 mx-auto" /></div>;
+  if (!date || meetings.length === 0) return (
+    <div className="p-40 text-center flex flex-col items-center gap-4">
+      <Loader2 className="animate-spin h-8 w-8 text-primary opacity-20" />
+      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Synchronizing Time...</p>
+    </div>
+  );
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-10 animate-fade-in">
@@ -84,8 +102,7 @@ export default function MeetingsPage() {
           </div>
         </header>
 
-        {/* PRIMARY GLOBAL SIGNAL CARD */}
-        <Card className="rounded-[3rem] border-none bg-primary text-white p-10 shadow-2xl relative overflow-hidden group border-l-8 border-accent transition-all hover:scale-[1.01]">
+        <Card className="rounded-[3rem] border-none bg-primary text-white p-10 shadow-2xl relative overflow-hidden group border-l-8 border-accent transition-all hover:scale-[1.01] cursor-pointer" onClick={() => router.push('/dashboard/meetings/global-briefing')}>
           <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-125 transition-transform duration-700">
             <MonitorPlay className="h-32 w-32 text-accent" />
           </div>
@@ -98,7 +115,6 @@ export default function MeetingsPage() {
               </p>
             </div>
             <Button 
-              onClick={() => router.push('/dashboard/meetings/global-briefing')}
               className="h-16 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase text-xs shadow-2xl transition-all"
             >
               Enter Global Briefing <ChevronRight className="ml-2 h-4 w-4" />
@@ -112,7 +128,7 @@ export default function MeetingsPage() {
             Upcoming Briefings
           </h3>
           <div className="space-y-8">
-            {MEETINGS.map((meeting) => (
+            {meetings.map((meeting) => (
               <Card key={meeting.id} className="border-none bg-white text-slate-900 shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden group rounded-[3.5rem] relative border border-slate-50">
                 <div className="flex flex-col md:flex-row relative z-10">
                   <div className="bg-slate-50 p-12 flex flex-col items-center justify-center border-r border-slate-100 min-w-[180px] group-hover:bg-primary group-hover:text-white transition-colors">

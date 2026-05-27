@@ -1,20 +1,17 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, ArrowRight, ShieldCheck, Zap, Heart } from "lucide-react";
+import { CheckCircle2, ArrowRight, ShieldCheck, Heart } from "lucide-react";
 
 /**
  * High-fidelity verification terminal for successful stewardship protocols.
- * UPDATED: Hardened against hydration mismatches for random string generation.
  */
 export default function PaymentSuccessTerminal() {
   const [refId, setRefId] = useState("");
 
   useEffect(() => {
-    // Generate transaction reference after hydration
     setRefId(`GIFT-${Math.random().toString(36).substring(7).toUpperCase()}`);
   }, []);
 
