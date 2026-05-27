@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -29,7 +28,8 @@ import {
   Headphones,
   Heart,
   Signal,
-  Wifi
+  Wifi,
+  ExternalLink
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -38,6 +38,7 @@ import { Select, SelectContent, SelectTrigger, SelectValue, SelectItem } from "@
 import { format } from "date-fns";
 import { sendNotification } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -51,6 +52,7 @@ export default function LiveBroadcastAdmin() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
   
   const [isAdding, setIsAdding] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -177,103 +179,111 @@ export default function LiveBroadcastAdmin() {
             <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Manage internal and external video streams</p>
           </div>
           
-          <Dialog open={isAdding} onOpenChange={(v) => { setIsAdding(v); if(!v) resetForm(); }}>
-            <DialogTrigger asChild>
-              <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
-                <Plus className="h-4 w-4 mr-2 text-primary" /> Schedule New Broadcast
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic">Broadcast Settings</DialogTitle>
-                <DialogDescription className="text-slate-500 font-medium">Input the details for the upcoming broadcast.</DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleDispatch} className="space-y-6 pt-6">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Target Network</Label>
-                    <Select value={form.targetNetwork} onValueChange={(v: any) => setForm({...form, targetNetwork: v})}>
-                      <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                        <SelectItem value="GLOBAL" className="text-[10px] font-black uppercase">GLOBAL HUB</SelectItem>
-                        <SelectItem value="KIDS" className="text-[10px] font-black uppercase">KIDS TV</SelectItem>
-                        <SelectItem value="ROYAL_TV" className="text-[10px] font-black uppercase">ROYAL LIFE TV</SelectItem>
-                        <SelectItem value="TRAINING" className="text-[10px] font-black uppercase">WARFARE TRAINING</SelectItem>
-                        <SelectItem value="PODCAST" className="text-[10px] font-black uppercase">LIVE PODCAST</SelectItem>
-                        <SelectItem value="HEALING" className="text-[10px] font-black uppercase">HEALING STREAM</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Duration Mode</Label>
-                    <Select value={durationMode} onValueChange={(v: any) => setDurationMode(v)}>
-                      <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                        <SelectItem value="TIMED" className="text-[10px] font-black uppercase">TIMED SESSION</SelectItem>
-                        <SelectItem value="PERPETUAL" className="text-[10px] font-black uppercase">24/7 PERPETUAL</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                {durationMode === "TIMED" && (
-                  <div className="grid grid-cols-2 gap-4 animate-in slide-in-from-top-2 duration-300">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Hours</Label>
-                      <Input type="number" min="0" className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={hours} onChange={e => setHours(e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Minutes</Label>
-                      <Input type="number" min="0" max="59" className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={minutes} onChange={e => setMinutes(e.target.value)} />
-                    </div>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Stream Title</Label>
-                  <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="e.g. Sunday Morning Service" />
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">External Video URL</Label>
-                  <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.externalUrl} onChange={e => setForm({...form, externalUrl: e.target.value})} placeholder="YouTube or Vimeo link" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Status</Label>
-                    <Select value={form.status} onValueChange={(v: any) => setForm({...form, status: v})}>
-                      <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                        <SelectItem value="SCHEDULED" className="text-[10px] font-black uppercase">SCHEDULED</SelectItem>
-                        <SelectItem value="LIVE" className="text-[10px] font-black uppercase">LIVE NOW</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Scheduled Date</Label>
-                    <Input type="datetime-local" className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]" value={form.scheduledAt} onChange={e => setForm({...form, scheduledAt: e.target.value})} />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Description</Label>
-                  <Textarea className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" value={form.description} onChange={e => setForm({...form, description: e.target.value})} />
-                </div>
-
-                <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                  {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Zap className="h-5 w-5 text-primary mr-2" />}
-                  Save Broadcast
+          <div className="flex gap-3 flex-wrap">
+            <Button 
+              onClick={() => router.push('/dashboard/admin/broadcasting')}
+              className="h-14 px-8 rounded-2xl bg-primary text-white font-black uppercase text-[10px] shadow-2xl flex items-center gap-2"
+            >
+              <ExternalLink className="h-4 w-4 text-accent" /> Access Studio Suite
+            </Button>
+            <Dialog open={isAdding} onOpenChange={(v) => { setIsAdding(v); if(!v) resetForm(); }}>
+              <DialogTrigger asChild>
+                <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
+                  <Plus className="h-4 w-4 mr-2 text-primary" /> Schedule New Broadcast
                 </Button>
-              </form>
-            </DialogContent>
-          </Dialog>
+              </DialogTrigger>
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="text-3xl font-black uppercase italic">Broadcast Settings</DialogTitle>
+                  <DialogDescription className="text-slate-500 font-medium">Input the details for the upcoming broadcast.</DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleDispatch} className="space-y-6 pt-6">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Target Network</Label>
+                      <Select value={form.targetNetwork} onValueChange={(v: any) => setForm({...form, targetNetwork: v})}>
+                        <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                          <SelectItem value="GLOBAL" className="text-[10px] font-black uppercase">GLOBAL HUB</SelectItem>
+                          <SelectItem value="KIDS" className="text-[10px] font-black uppercase">KIDS TV</SelectItem>
+                          <SelectItem value="ROYAL_TV" className="text-[10px] font-black uppercase">ROYAL LIFE TV</SelectItem>
+                          <SelectItem value="TRAINING" className="text-[10px] font-black uppercase">WARFARE TRAINING</SelectItem>
+                          <SelectItem value="PODCAST" className="text-[10px] font-black uppercase">LIVE PODCAST</SelectItem>
+                          <SelectItem value="HEALING" className="text-[10px] font-black uppercase">HEALING STREAM</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Duration Mode</Label>
+                      <Select value={durationMode} onValueChange={(v: any) => setDurationMode(v)}>
+                        <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                          <SelectItem value="TIMED" className="text-[10px] font-black uppercase">TIMED SESSION</SelectItem>
+                          <SelectItem value="PERPETUAL" className="text-[10px] font-black uppercase">24/7 PERPETUAL</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  {durationMode === "TIMED" && (
+                    <div className="grid grid-cols-2 gap-4 animate-in slide-in-from-top-2 duration-300">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500">Hours</Label>
+                        <Input type="number" min="0" className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={hours} onChange={e => setHours(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500">Minutes</Label>
+                        <Input type="number" min="0" max="59" className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={minutes} onChange={e => setMinutes(e.target.value)} />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Stream Title</Label>
+                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="e.g. Sunday Morning Service" />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">External Video URL</Label>
+                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.externalUrl} onChange={e => setForm({...form, externalUrl: e.target.value})} placeholder="YouTube or Vimeo link" />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Status</Label>
+                      <Select value={form.status} onValueChange={(v: any) => setForm({...form, status: v})}>
+                        <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                          <SelectItem value="SCHEDULED" className="text-[10px] font-black uppercase">SCHEDULED</SelectItem>
+                          <SelectItem value="LIVE" className="text-[10px] font-black uppercase">LIVE NOW</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Scheduled Date</Label>
+                      <Input type="datetime-local" className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-[10px]" value={form.scheduledAt} onChange={e => setForm({...form, scheduledAt: e.target.value})} />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Description</Label>
+                    <Textarea className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" value={form.description} onChange={e => setForm({...form, description: e.target.value})} />
+                  </div>
+
+                  <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                    {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Zap className="h-5 w-5 text-primary mr-2" />}
+                    Save Broadcast
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
       </header>
 

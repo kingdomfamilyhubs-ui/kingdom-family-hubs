@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -23,7 +22,9 @@ import {
   AlertCircle,
   ExternalLink,
   BookOpen,
-  Upload
+  Upload,
+  Radio,
+  Tv
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -32,6 +33,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { storeMedia } from "@/lib/media-vault";
+import { useRouter } from "next/navigation";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -63,6 +65,7 @@ export default function LeadershipAdminTerminal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
   
   const [isAddingResource, setIsAddingResource] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -149,73 +152,81 @@ export default function LeadershipAdminTerminal() {
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Manage meeting format resources</p>
           </div>
           
-          <Dialog open={isAddingResource} onOpenChange={setIsAddingResource}>
-            <DialogTrigger asChild>
-              <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
-                <Plus className="h-4 w-4 mr-2 text-primary" /> Dispatch Payload
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic">New Resource Signal</DialogTitle>
-              </DialogHeader>
-              <form onSubmit={handleSaveResource} className="space-y-6 pt-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Format Target</Label>
-                  <Select onValueChange={(v) => setResourceForm({...resourceForm, formatId: v})} defaultValue={resourceForm.formatId}>
-                    <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {FORMATS.map(f => <SelectItem key={f.id} value={f.id}>{f.label}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Type</Label>
-                  <Select onValueChange={(v: any) => setResourceForm({...resourceForm, type: v})} defaultValue={resourceForm.type}>
-                    <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="VIDEO">VIDEO (YouTube/Webinar)</SelectItem>
-                      <SelectItem value="LESSON">LESSON (Curriculum Topic)</SelectItem>
-                      <SelectItem value="PDF">PDF (Guide Download)</SelectItem>
-                      <SelectItem value="GUIDE">GUIDE (Instructions)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Resource Title</Label>
-                  <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={resourceForm.title} onChange={e => setResourceForm({...resourceForm, title: e.target.value})} />
-                </div>
-
-                {resourceForm.type === "LESSON" ? (
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Lesson Content</Label>
-                    <Textarea required className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white text-xs p-4" value={resourceForm.content} onChange={e => setResourceForm({...resourceForm, content: e.target.value})} />
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Tactical Signal (URL or File ID)</Label>
-                    <div className="flex gap-2">
-                      <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white flex-1 text-xs" value={resourceForm.url} onChange={e => setResourceForm({...resourceForm, url: e.target.value})} placeholder="Signal coordinate" />
-                      <Button type="button" size="icon" onClick={() => fileInputRef.current?.click()} className="bg-white/5 h-12 w-12 rounded-xl shrink-0">
-                        {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                      </Button>
-                      <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileUpload} />
-                    </div>
-                  </div>
-                )}
-
-                <Button type="submit" disabled={loading || isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Deploy to Grid"}
+          <div className="flex gap-3 flex-wrap">
+            <Button 
+              onClick={() => router.push('/dashboard/admin/broadcasting')}
+              className="h-14 px-6 rounded-2xl bg-primary text-white font-black uppercase text-[10px] shadow-2xl flex items-center gap-2"
+            >
+              <Tv className="h-4 w-4 text-accent" /> Broadcast Studio
+            </Button>
+            <Dialog open={isAddingResource} onOpenChange={setIsAddingResource}>
+              <DialogTrigger asChild>
+                <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
+                  <Plus className="h-4 w-4 mr-2 text-primary" /> Dispatch Payload
                 </Button>
-              </form>
-            </DialogContent>
-          </Dialog>
+              </DialogTrigger>
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="text-3xl font-black uppercase italic">New Resource Signal</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleSaveResource} className="space-y-6 pt-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Format Target</Label>
+                    <Select onValueChange={(v) => setResourceForm({...resourceForm, formatId: v})} defaultValue={resourceForm.formatId}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {FORMATS.map(f => <SelectItem key={f.id} value={f.id}>{f.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Type</Label>
+                    <Select onValueChange={(v: any) => setResourceForm({...resourceForm, type: v})} defaultValue={resourceForm.type}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="VIDEO">VIDEO (YouTube/Webinar)</SelectItem>
+                        <SelectItem value="LESSON">LESSON (Curriculum Topic)</SelectItem>
+                        <SelectItem value="PDF">PDF (Guide Download)</SelectItem>
+                        <SelectItem value="GUIDE">GUIDE (Instructions)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Resource Title</Label>
+                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={resourceForm.title} onChange={e => setResourceForm({...resourceForm, title: e.target.value})} />
+                  </div>
+
+                  {resourceForm.type === "LESSON" ? (
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Lesson Content</Label>
+                      <Textarea required className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white text-xs p-4" value={resourceForm.content} onChange={e => setResourceForm({...resourceForm, content: e.target.value})} />
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Tactical Signal (URL or File ID)</Label>
+                      <div className="flex gap-2">
+                        <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white flex-1 text-xs" value={resourceForm.url} onChange={e => setResourceForm({...resourceForm, url: e.target.value})} placeholder="Signal coordinate" />
+                        <Button type="button" size="icon" onClick={() => fileInputRef.current?.click()} className="bg-white/5 h-12 w-12 rounded-xl shrink-0">
+                          {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                        </Button>
+                        <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileUpload} />
+                      </div>
+                    </div>
+                  )}
+
+                  <Button type="submit" disabled={loading || isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Deploy to Grid"}
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
       </header>
 

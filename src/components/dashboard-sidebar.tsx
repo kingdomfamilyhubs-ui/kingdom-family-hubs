@@ -189,6 +189,7 @@ export function DashboardSidebar() {
         { name: "Mentorship Admin", href: "/dashboard/admin/mentorship", icon: Crown },
         { name: "Library Admin", href: "/dashboard/admin/vault", icon: Library },
         { name: "Live Broadcast Admin", href: "/dashboard/admin/live", icon: Radio },
+        { name: "Broadcasting Suite", href: "/dashboard/admin/broadcasting", icon: Tv },
         { name: "Meetings Admin", href: "/dashboard/admin/leadership", icon: MonitorPlay },
       ],
     },
