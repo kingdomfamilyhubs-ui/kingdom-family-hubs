@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, GraduationCap, X, Edit3, HelpCircle, AlertCircle, BookOpen, Loader2, Layers, Search, ChevronRight, Users, ShieldAlert, CheckCircle2, FileText, Activity, Zap, FileQuestion, UserCheck, ImageIcon, Camera, Upload, Check, XCircle, Banknote, Settings } from "lucide-react";
+import { Plus, Trash2, GraduationCap, X, Edit3, Loader2, Layers, Users, ShieldAlert, CheckCircle2, Activity, Zap, UserCheck, ImageIcon, Camera, Upload, Check, XCircle, Banknote, Settings, BookOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -593,7 +593,7 @@ export default function AdminAcademyManager() {
                           </div>
                         </Button>
                       )}
-                      <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+                      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" />
                     </div>
                   </div>
 

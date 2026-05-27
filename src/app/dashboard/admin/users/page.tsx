@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -15,31 +16,23 @@ import { AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Search, 
   MoreHorizontal, 
-  Shield, 
   Trash2, 
   Loader2, 
-  CheckCircle2, 
   UserPlus, 
   Edit3, 
   Users, 
-  Calendar as CalendarIcon, 
   Banknote, 
   FileText, 
-  ShieldCheck, 
-  MapPin, 
   KeyRound, 
   Mail, 
   Camera, 
   Handshake, 
-  Check, 
-  Activity, 
-  AlertCircle, 
-  Send
+  Heart
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useAuth } from "@/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { collection, doc, query, serverTimestamp, orderBy, increment, where } from "firebase/firestore";
-import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { deleteDocumentNonBlocking, updateDocumentNonBlocking, setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { storeMedia } from "@/lib/media-vault";
@@ -69,10 +62,9 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import {
   AlertDialog,
@@ -94,17 +86,7 @@ const INCOME_TYPES = [
   { value: "MISSIONS", label: "MISSIONS" }
 ];
 
-const ROLES = ["Member", "Secretary", "Treasurer", "Coordinator", "High Command"];
-
-const TRIBES = [
-  { id: "Eagles", label: "Eagles" },
-  { id: "Lions", label: "Lions" },
-  { id: "Authorities", label: "Authorities" },
-  { id: "All Tribes", label: "All Tribes" },
-];
-
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
-const INTEREST_AREAS = ["Worship", "Media", "Intercession", "Outreach", "Kids", "Hospitality", "Finance", "Leadership"];
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -115,21 +97,6 @@ const ADMIN_EMAILS = [
 
 const checkIsAdmin = (email?: string | null) => {
   return email && ADMIN_EMAILS.includes(email.toLowerCase());
-};
-
-const formatDate = (date: any) => {
-  if (!date) return "N/A";
-  try {
-    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-    if (isNaN(d.getTime())) return "Recently";
-    return d.toLocaleString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      year: 'numeric'
-    });
-  } catch (e) {
-    return "Recently";
-  }
 };
 
 export default function MemberRegistry() {
@@ -148,7 +115,6 @@ export default function MemberRegistry() {
   const [isLoggingPayment, setIsLoggingPayment] = useState(false);
   const [isAddingFollowup, setIsAddingFollowup] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
   const [attendanceDate, setAttendanceDate] = useState<string>(new Date().toISOString().split('T')[0]);
@@ -161,9 +127,6 @@ export default function MemberRegistry() {
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
   const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
-  const hubsQuery = useMemoFirebase(() => query(collection(firestore, "hubs"), orderBy("name", "asc")), [firestore]);
-  const { data: allHubs } = useCollection(hubsQuery);
-
   const transactionsQuery = useMemoFirebase(() => query(collection(firestore, "transactions")), [firestore]);
   const { data: allTransactions } = useCollection(transactionsQuery);
 
@@ -171,7 +134,7 @@ export default function MemberRegistry() {
   const { data: allProgress } = useCollection(progressQuery);
 
   const followupsQuery = useMemoFirebase(() => query(collection(firestore, "followup_logs"), orderBy("createdAt", "desc")), [firestore]);
-  const { data: followups, isLoading: followupsLoading } = useCollection(followupsQuery);
+  const { data: followups } = useCollection(followupsQuery);
 
   const attendanceQuery = useMemoFirebase(() => 
     query(collection(firestore, "global_attendance"), where("date", "==", attendanceDate)),
@@ -272,7 +235,6 @@ export default function MemberRegistry() {
     setRecordToDelete(null);
   };
 
-  const getMemberFinancials = (userId: string) => (allTransactions || []).filter(tx => tx.userId === userId && tx.status === "VERIFIED");
   const getMemberCourses = (userId: string) => (allProgress || []).filter(p => p.userId === userId);
 
   if (!currentUser || !checkIsAdmin(currentUser.email)) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;

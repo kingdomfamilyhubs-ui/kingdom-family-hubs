@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -16,8 +17,6 @@ import {
   Sparkles,
   ChevronLeft,
   Edit3,
-  UserPlus,
-  Quote as QuoteIcon,
   BookOpen,
   Megaphone,
   Flame,
@@ -32,7 +31,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
-import { deleteDocumentNonBlocking, updateDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { updateDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { 
   collection, 
   doc, 
@@ -54,34 +53,15 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription
 } from "@/components/ui/dialog";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Switch } from "@/components/ui/switch";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 
@@ -211,7 +191,7 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
   );
 }
 
-function PostMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VIDEO' }) {
+function MessageMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VIDEO' }) {
   const url = useResolvedMedia(mediaId);
   const { toast } = useToast();
 
@@ -470,7 +450,7 @@ export default function CommunityFeed() {
               <CardContent className="px-8 md:px-16 py-8 relative">
                 {post.title && <h3 className="text-xl font-black uppercase italic mb-4">{post.title}</h3>}
                 <p className="text-sm md:text-base text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-6 break-words">"{post.content}"</p>
-                {post.mediaId && <PostMedia mediaId={post.mediaId} type={post.mediaType} />}
+                {post.mediaId && <MessageMedia mediaId={post.mediaId} type={post.mediaType} />}
               </CardContent>
 
               <CardFooter className="px-6 md:px-10 py-6 border-t border-white/5 flex items-center gap-4">
