@@ -1,15 +1,23 @@
 
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight, ShieldCheck, Zap, Heart } from "lucide-react";
 
 /**
  * High-fidelity verification terminal for successful stewardship protocols.
+ * UPDATED: Hardened against hydration mismatches for random string generation.
  */
 export default function PaymentSuccessTerminal() {
+  const [refId, setRefId] = useState("");
+
+  useEffect(() => {
+    // Generate transaction reference after hydration
+    setRefId(`GIFT-${Math.random().toString(36).substring(7).toUpperCase()}`);
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#0b0e14] text-white flex flex-col items-center justify-center p-6 text-center space-y-8 animate-fade-in">
       <div className="relative">
@@ -50,7 +58,7 @@ export default function PaymentSuccessTerminal() {
             <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>
-        <p className="text-[8px] font-black text-slate-600 uppercase tracking-[0.4em]">Transaction Reference: GIFT-{Math.random().toString(36).substring(7).toUpperCase()}</p>
+        <p className="text-[8px] font-black text-slate-600 uppercase tracking-[0.4em]">Transaction Reference: {refId || 'SYNCING...'}</p>
       </div>
     </div>
   );
