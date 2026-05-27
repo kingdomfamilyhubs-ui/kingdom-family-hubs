@@ -1,10 +1,9 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar as CalendarIcon, Clock, Users, Video, Plus, Radio, Shield, Loader2 } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Users, Video, Plus, Radio, Shield, Loader2, MonitorPlay, ChevronRight, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
@@ -37,21 +36,14 @@ export default function MeetingsPage() {
     addDocumentNonBlocking(collection(firestore, "support_signals"), {
       userId: user.uid,
       email: user.email || "anonymous@hub.net",
-      subject: "Tactical Briefing Interference",
-      message: "Citizen requested immediate tactical support from the Briefing Room terminal.",
+      subject: "Briefing Room Interference",
+      message: "Citizen requested immediate technical support from the Briefing Room terminal.",
       status: "PENDING",
       createdAt: serverTimestamp()
     });
     toast({
       title: "Support Signal Dispatched",
-      description: "High Command has been notified. Tactical support is incoming.",
-    });
-  };
-
-  const handleScheduleBriefing = () => {
-    toast({
-      title: "Scheduling Protocol Initiated",
-      description: "Requesting slot from High Command... Status: Pending.",
+      description: "Technical support has been notified and is synchronizing.",
     });
   };
 
@@ -87,33 +79,44 @@ export default function MeetingsPage() {
               <Radio className="h-4 w-4 animate-pulse" />
               Live Briefings
             </div>
-            <h2 className="text-5xl md:text-8xl font-black italic uppercase leading-none">The Briefing Room</h2>
-            <p className="text-muted-foreground text-lg md:text-xl font-medium">Coordinate with global Hub leaders and receive strategic updates.</p>
+            <h2 className="text-5xl md:text-8xl font-black italic uppercase leading-none text-slate-900">Briefing Room</h2>
+            <p className="text-muted-foreground text-lg md:text-xl font-medium">Coordinate with global leaders and receive institutional updates.</p>
           </div>
-          <Button 
-            onClick={handleScheduleBriefing}
-            className="bg-primary text-white h-16 px-12 rounded-full font-black uppercase tracking-widest text-xs shadow-2xl shadow-primary/30 hidden md:flex"
-          >
-            <Plus className="h-5 w-5 mr-2" />
-            Schedule Briefing
-          </Button>
         </header>
+
+        {/* PRIMARY GLOBAL SIGNAL CARD */}
+        <Card className="rounded-[3rem] border-none bg-primary text-white p-10 shadow-2xl relative overflow-hidden group border-l-8 border-accent transition-all hover:scale-[1.01]">
+          <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-125 transition-transform duration-700">
+            <MonitorPlay className="h-32 w-32 text-accent" />
+          </div>
+          <div className="relative z-10 space-y-8">
+            <div className="space-y-4">
+              <Badge className="bg-accent text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full">Primary Signal</Badge>
+              <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Global Meeting Room</h3>
+              <p className="text-white/60 text-base md:text-lg font-medium italic max-w-xl leading-relaxed">
+                "Enter the authorized global briefing for all members, leaders, and guests. Direct synchronization with High Command."
+              </p>
+            </div>
+            <Button 
+              onClick={() => router.push('/dashboard/meetings/global-briefing')}
+              className="h-16 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase text-xs shadow-2xl transition-all"
+            >
+              Enter Global Briefing <ChevronRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+        </Card>
 
         <div className="space-y-8">
           <h3 className="font-black text-2xl flex items-center gap-3 uppercase tracking-tight">
             <CalendarIcon className="h-7 w-7 text-primary" />
-            Upcoming Engagements
+            Upcoming Briefings
           </h3>
           <div className="space-y-8">
             {MEETINGS.map((meeting) => (
-              <Card key={meeting.id} className="border-none bg-[#0b0e14] text-white shadow-2xl hover:scale-[1.01] transition-all duration-500 overflow-hidden group rounded-[3.5rem] relative">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
-                  <Shield className="h-64 w-64" />
-                </div>
-                
+              <Card key={meeting.id} className="border-none bg-white text-slate-900 shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden group rounded-[3.5rem] relative border border-slate-50">
                 <div className="flex flex-col md:flex-row relative z-10">
-                  <div className="bg-white/5 p-12 flex flex-col items-center justify-center border-r border-white/5 min-w-[180px] group-hover:bg-primary transition-colors">
-                    <span className="text-[11px] uppercase font-black text-slate-500 tracking-[0.3em] group-hover:text-white/70 transition-colors">
+                  <div className="bg-slate-50 p-12 flex flex-col items-center justify-center border-r border-slate-100 min-w-[180px] group-hover:bg-primary group-hover:text-white transition-colors">
+                    <span className="text-[11px] uppercase font-black text-slate-400 group-hover:text-white/70 transition-colors tracking-[0.3em]">
                       {meeting.date.toLocaleDateString('en-US', { month: 'short' })}
                     </span>
                     <span className="text-6xl font-black text-primary group-hover:text-white transition-colors mt-2">
@@ -123,10 +126,10 @@ export default function MeetingsPage() {
                   <CardContent className="p-12 flex-1 flex flex-col md:flex-row md:items-center justify-between gap-10">
                     <div className="space-y-5">
                       <div className="flex items-center gap-4">
-                        <Badge className="text-[10px] font-black tracking-[0.2em] px-4 py-1.5 bg-primary text-white uppercase border-none rounded-full">{meeting.type}</Badge>
-                        <span className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Commanded by {meeting.host}</span>
+                        <Badge className="text-[10px] font-black tracking-[0.2em] px-4 py-1.5 bg-primary/10 text-primary uppercase border-none rounded-full">{meeting.type}</Badge>
+                        <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Host: {meeting.host}</span>
                       </div>
-                      <CardTitle className="text-4xl font-black uppercase italic group-hover:text-primary transition-colors leading-none">{meeting.title}</CardTitle>
+                      <CardTitle className="text-3xl font-black uppercase italic group-hover:text-primary transition-colors leading-none">{meeting.title}</CardTitle>
                       <div className="flex wrap gap-8 text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
                         <div className="flex items-center gap-2">
                           <Clock className="h-4 w-4 text-primary" />
@@ -139,10 +142,10 @@ export default function MeetingsPage() {
                       </div>
                     </div>
                     <Button 
-                      className="shrink-0 h-16 px-12 rounded-full bg-white text-black font-black uppercase tracking-widest text-xs shadow-xl shadow-white/5"
+                      className="shrink-0 h-16 px-12 rounded-full bg-[#0b0e14] text-white font-black uppercase tracking-widest text-xs shadow-xl"
                       onClick={() => handleEnterRoom(meeting.id, meeting.title)}
                     >
-                      <Video className="h-4 w-4 mr-2" />
+                      <Video className="h-4 w-4 mr-2 text-primary" />
                       Enter Room
                     </Button>
                   </CardContent>
@@ -154,9 +157,9 @@ export default function MeetingsPage() {
       </div>
 
       <div className="lg:col-span-4 space-y-10">
-        <Card className="border-none shadow-2xl rounded-[3rem] bg-white p-8 overflow-hidden">
+        <Card className="border-none shadow-2xl rounded-[3rem] bg-white p-8 overflow-hidden border border-slate-50">
           <CardHeader className="p-4 mb-4">
-            <CardTitle className="text-3xl font-black uppercase italic text-primary">Command Calendar</CardTitle>
+            <CardTitle className="text-3xl font-black uppercase italic text-primary">Calendar</CardTitle>
           </CardHeader>
           <CardContent className="p-2">
             <Calendar
@@ -182,15 +185,15 @@ export default function MeetingsPage() {
           </div>
           
           <CardHeader className="p-0 mb-8 relative z-10">
-            <CardTitle className="text-4xl font-black uppercase italic leading-none">Signal HQ</CardTitle>
+            <CardTitle className="text-4xl font-black uppercase italic leading-none">Support</CardTitle>
           </CardHeader>
           <CardContent className="p-0 space-y-8 relative z-10">
             <p className="text-slate-400 text-xl font-medium leading-relaxed italic">
-              "Encountering interference or need to reschedule a briefing? Contact your Sector Lead immediately."
+              "Experiencing technical interference during a briefing? Contact High Command for assistance."
             </p>
             <Button 
               onClick={handleSignalSupport}
-              className="w-full h-16 rounded-full bg-white text-black font-black uppercase tracking-widest text-xs shadow-xl shadow-white/5 transition-all"
+              className="w-full h-16 rounded-full bg-white text-black font-black uppercase tracking-widest text-xs shadow-xl transition-all"
             >
               Signal Support
             </Button>

@@ -129,6 +129,7 @@ export function DashboardSidebar() {
     {
       title: "Prophetic Frequency",
       items: [
+        { name: "Briefing Room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay },
         { name: "Healing Stream", href: "/dashboard/healing", icon: Heart },
         { name: "Daily Devotional", href: "/dashboard/devotional", icon: Zap },
         { name: "Spirit Life Bible", href: "/dashboard/bible", icon: Book },
@@ -205,7 +206,7 @@ export function DashboardSidebar() {
             <Users className="h-4 w-4" />
           </div>
           <div className="flex flex-col leading-none">
-            <h1 className="text-lg font-headline font-black italic tracking-tighter text-white uppercase leading-none">
+            <h1 className="text-lg font-headline text-white uppercase leading-none italic font-black">
               Family Hubs
             </h1>
             <span className="text-[6px] font-bold text-accent uppercase tracking-[0.2em] mt-1 whitespace-nowrap">Global Network</span>
