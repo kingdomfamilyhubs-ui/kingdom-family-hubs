@@ -41,7 +41,7 @@ import { cn } from "@/lib/utils";
 /**
  * Operations Manual
  * The authoritative handbook for GIFGC Members and Leaders.
- * Updated to Professional UK/US English.
+ * Written in professional UK/US English for institutional clarity.
  */
 export default function OperationsManual() {
   const router = useRouter();
@@ -61,7 +61,7 @@ export default function OperationsManual() {
           </Button>
           <div className="flex gap-3">
              <Button onClick={handlePrint} variant="outline" size="sm" className="hidden md:flex rounded-full h-10 px-4 text-[10px] font-black uppercase border-2 gap-2">
-                <Printer className="h-3.5 w-3.5" /> Print Manual
+                <Printer className="h-3.5 w-3.5" /> Print Handbook
              </Button>
              <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg">
                Official Handbook
@@ -71,11 +71,11 @@ export default function OperationsManual() {
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
             <Book className="h-4 w-4" />
-            Church Information
+            Governance Library
           </div>
           <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Operations Manual</h2>
           <p className="text-muted-foreground text-sm md:text-lg font-medium leading-relaxed italic max-w-2xl">
-            "Official definitions, procedures, and guides for the Growing In Faith Global Church community."
+            "Official definitions, procedures, and institutional guides for the Growing In Faith Global Church network."
           </p>
         </div>
       </header>
@@ -88,14 +88,14 @@ export default function OperationsManual() {
            <div className="relative z-10 space-y-8">
               <div className="space-y-4">
                  <Badge className="bg-primary text-accent border-none px-5 py-2 font-black text-[10px] uppercase tracking-widest rounded-full">Executive Summary</Badge>
-                 <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-none">Church Alignment</h3>
+                 <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-none">Organizational Alignment</h3>
               </div>
               <p className="text-slate-400 text-sm md:text-lg font-medium italic leading-relaxed border-l-4 border-accent/20 pl-8 max-w-3xl">
-                "This manual is designed to help every member understand our global vision. From spiritual life to local organization, these protocols help maintain our unity and mission readiness."
+                "This manual is designed to ensure every member understands our global vision. From spiritual life to local coordination, these protocols maintain our unity and mission readiness."
               </p>
               <div className="flex items-center gap-3 text-emerald-500">
                  <CheckCircle2 className="h-5 w-5" />
-                 <span className="text-[10px] font-black uppercase tracking-[0.2em]">Verified Version 1.1</span>
+                 <span className="text-[10px] font-black uppercase tracking-[0.2em]">Verified Version 2026.01</span>
               </div>
            </div>
         </Card>
@@ -103,8 +103,8 @@ export default function OperationsManual() {
 
       <section className="px-2 space-y-12">
         <Accordion type="single" collapsible className="space-y-6 w-full">
-          {/* CHAPTER 1: OUR VISION */}
-          <AccordionItem value="mandate" className="border-none">
+          {/* CHAPTER 1: VISION & STRUCTURE */}
+          <AccordionItem value="vision" className="border-none">
             <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50 group">
               <AccordionTrigger className="px-8 py-8 hover:no-underline text-left group">
                 <div className="flex items-center gap-6">
@@ -112,27 +112,27 @@ export default function OperationsManual() {
                     <Target className="h-7 w-7" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">01. Our Vision</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Purpose and Leadership Structure</p>
+                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">01. Vision & Structure</h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Mandate and Leadership Framework</p>
                   </div>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="px-8 pb-10 pt-0">
                 <div className="pl-20 space-y-10 max-w-3xl">
                   <div className="space-y-4">
-                    <h4 className="text-lg font-black uppercase italic text-primary">Core Definition</h4>
+                    <h4 className="text-lg font-black uppercase italic text-primary">The Mandate</h4>
                     <p className="text-sm text-slate-600 leading-relaxed font-medium italic border-l-2 border-slate-100 pl-6">
-                      "Transforming non-extinct into existence" — Our primary goal is to bring hope and life to areas of spiritual need.
+                      "Transforming non-extinct into existence" — Our mission is to restore life and purpose to communities through the manifestation of Kingdom realities.
                     </p>
                   </div>
                   <div className="space-y-6">
-                    <h4 className="text-lg font-black uppercase italic text-primary">Leadership Roles</h4>
+                    <h4 className="text-lg font-black uppercase italic text-primary">Leadership Framework</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {[
-                        { r: "Admin (High Command)", d: "Oversees the global vision and app management." },
-                        { r: "Coordinator", d: "Provides local leadership and mission guidance." },
-                        { r: "Secretary", d: "Handles church administration and communication." },
-                        { r: "Treasurer", d: "Responsible for financial management and reporting." }
+                        { r: "Admin (High Command)", d: "Directs global vision and network administration." },
+                        { r: "Coordinator", d: "Manages regional hubs and local mission projects." },
+                        { r: "Secretary", d: "Oversees communication and institutional records." },
+                        { r: "Treasurer", d: "Responsible for financial stewardship and membership tracking." }
                       ].map(role => (
                         <div key={role.r} className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                           <span className="text-[9px] font-black uppercase text-primary block mb-2">{role.r}</span>
@@ -146,8 +146,8 @@ export default function OperationsManual() {
             </Card>
           </AccordionItem>
 
-          {/* CHAPTER 2: SPIRITUAL LIFE */}
-          <AccordionItem value="frequency" className="border-none">
+          {/* CHAPTER 2: SPIRITUAL DISCIPLINE */}
+          <AccordionItem value="discipline" className="border-none">
             <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50 group">
               <AccordionTrigger className="px-8 py-8 hover:no-underline text-left group">
                 <div className="flex items-center gap-6">
@@ -155,8 +155,8 @@ export default function OperationsManual() {
                     <Zap className="h-7 w-7" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">02. Spiritual Life</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Daily Prayer & Bible Study</p>
+                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">02. Spiritual Discipline</h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Daily Synchronization Protocols</p>
                   </div>
                 </div>
               </AccordionTrigger>
@@ -169,25 +169,16 @@ export default function OperationsManual() {
                         <h4 className="text-sm font-black uppercase italic">Daily Devotional</h4>
                       </div>
                       <p className="text-sm text-slate-600 leading-relaxed">
-                        Members are encouraged to pray three times a day: Morning, Afternoon, and Evening. This helps keep our community focused and spiritually strong.
+                        Members are expected to synchronize their hearts three times daily: Morning, Afternoon, and Evening. This maintains our collective spiritual focus.
                       </p>
                     </div>
                     <div className="space-y-4">
                       <div className="flex items-center gap-3">
                         <BookOpen className="h-4 w-4 text-primary" />
-                        <h4 className="text-sm font-black uppercase italic">Spirit Life Bible</h4>
+                        <h4 className="text-sm font-black uppercase italic">Bible Mastery</h4>
                       </div>
                       <p className="text-sm text-slate-600 leading-relaxed">
-                        Our main Bible resource, featuring multiple translations and local study guides for key books.
-                      </p>
-                    </div>
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-3">
-                        <Sparkles className="h-4 w-4 text-accent" />
-                        <h4 className="text-sm font-black uppercase italic">Prophetic Decrees</h4>
-                      </div>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        Declarations to strengthen your faith. Use the audio feature in the app to hear these read aloud.
+                        The Spirit Life Bible is our primary study tool, providing high-fidelity translations and sector-specific study guides.
                       </p>
                     </div>
                   </div>
@@ -197,7 +188,7 @@ export default function OperationsManual() {
           </AccordionItem>
 
           {/* CHAPTER 5: LEADERSHIP PROTOCOLS */}
-          <AccordionItem value="leadership-protocols" className="border-none">
+          <AccordionItem value="leadership" className="border-none">
             <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50 group">
               <AccordionTrigger className="px-8 py-8 hover:no-underline text-left group">
                 <div className="flex items-center gap-6">
@@ -206,7 +197,7 @@ export default function OperationsManual() {
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">05. Leadership Protocols</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Managing Q&A and Information</p>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Managing Inquiries & Information</p>
                   </div>
                 </div>
               </AccordionTrigger>
@@ -215,32 +206,24 @@ export default function OperationsManual() {
                   <div className="space-y-6">
                     <h4 className="text-sm font-black uppercase italic text-indigo-600 border-l-4 border-indigo-600 pl-4">Answering Member Inquiries</h4>
                     <p className="text-sm text-slate-600 leading-relaxed">
-                      As a leader, you have the authority to provide official answers to questions asked in the Bible Study, Leadership Hub, and Mentorship Hub.
+                      Authorized leaders have the responsibility to provide official answers to questions asked in the Bible Study, Leadership, and Mentorship Hubs.
                     </p>
                     <div className="space-y-4 bg-slate-50 p-6 rounded-2xl border border-slate-100">
-                       <h5 className="text-[10px] font-black uppercase text-indigo-900">Step-by-Step Response Guide:</h5>
+                       <h5 className="text-[10px] font-black uppercase text-indigo-900">Official Response Guide:</h5>
                        <ul className="space-y-3">
-                         <li className="flex gap-3 text-xs text-slate-600">
-                           <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">1</div>
-                           <span>Navigate to the **Q&A** tab in the relevant section (e.g. Bible Study Portal).</span>
-                         </li>
-                         <li className="flex gap-3 text-xs text-slate-600">
-                           <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">2</div>
-                           <span>Identify questions marked as **PENDING** (no answer provided yet).</span>
-                         </li>
-                         <li className="flex gap-3 text-xs text-slate-600">
-                           <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">3</div>
-                           <span>Click the **"Provide Answer"** button. A secure dialog will appear.</span>
-                         </li>
-                         <li className="flex gap-3 text-xs text-slate-600">
-                           <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">4</div>
-                           <span>Enter your response and click **"Submit Answer"**.</span>
-                         </li>
+                         {[
+                           "Navigate to the Q&A tab within the relevant Hub portal.",
+                           "Identify member questions marked as PENDING.",
+                           "Engage the 'Provide Answer' button to launch the secure dialog.",
+                           "Enter the official response and click 'Submit Answer'."
+                         ].map((step, i) => (
+                           <li key={i} className="flex gap-3 text-xs text-slate-600 italic">
+                             <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">{i+1}</div>
+                             <span>{step}</span>
+                           </li>
+                         ))}
                        </ul>
                     </div>
-                    <p className="text-xs text-slate-400 italic">
-                      Note: Once you submit an answer, the member will receive an automated notification alerting them that their inquiry has been answered by leadership.
-                    </p>
                   </div>
                 </div>
               </AccordionContent>
@@ -256,13 +239,7 @@ export default function OperationsManual() {
             <Shield className="h-8 w-8 text-primary" />
             <span className="text-lg font-black uppercase italic tracking-[0.4em] text-slate-900">Official Seal</span>
           </div>
-          <p className="text-[9px] font-black uppercase tracking-[0.6em] text-slate-400">Version 2026.01</p>
-        </div>
-        
-        <div className="max-w-2xl mx-auto space-y-4">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-            This document is the official manual of Growing In Faith Global Church.
-          </p>
+          <p className="text-[9px] font-black uppercase tracking-[0.6em] text-slate-400">Authorized Version 2026</p>
         </div>
       </footer>
     </div>

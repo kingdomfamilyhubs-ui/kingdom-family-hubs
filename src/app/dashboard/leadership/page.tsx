@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -159,7 +158,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
           {(!comments || comments.length === 0) ? (
             <div className="text-center py-10 opacity-30">
               <MessageCircle className="h-8 w-8 mx-auto mb-2" />
-              <p className="text-[10px] font-black uppercase text-slate-400">No reflections shared yet</p>
+              <p className="text-[10px] font-black uppercase text-slate-400">No reflections yet</p>
             </div>
           ) : comments.map((c) => (
             <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
@@ -199,7 +198,7 @@ export default function LeadershipHub() {
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
 
   // Answer state
-  const [answeringItem, setAnsweringId] = useState<any>(null);
+  const [answeringItem, setAnsweringItem] = useState<any>(null);
   const [answerText, setAnswerText] = useState("");
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
@@ -421,7 +420,7 @@ export default function LeadershipHub() {
                         {poll.options.map((opt: any, idx: number) => (
                           <Button key={idx} onClick={() => handleVote(poll.id, idx)} variant="ghost" className="w-full h-12 justify-between rounded-xl border border-white/5 font-bold text-[10px] hover:bg-white/10">
                             <span>{opt.text}</span>
-                            <span className="opacity-50">{opt.votes?.length || 0} votes</span>
+                            <span className="opacity-50">{votes} votes</span>
                           </Button>
                         ))}
                      </div>
@@ -444,7 +443,7 @@ export default function LeadershipHub() {
                     {isAdmin && !item.answer && (
                       <Dialog open={answeringItem?.id === item.id} onOpenChange={(open) => {
                         if (!open) {
-                          setAnsweringId(null);
+                          setAnsweringItem(null);
                           setAnswerText("");
                         }
                       }}>
@@ -452,12 +451,12 @@ export default function LeadershipHub() {
                           <Button 
                             variant="ghost" 
                             onClick={() => {
-                              setAnsweringId(item);
+                              setAnsweringItem(item);
                               setAnswerText("");
                             }}
-                            className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg"
+                            className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg border border-accent/10"
                           >
-                            Provide Answer
+                            Provide Official Response
                           </Button>
                         </DialogTrigger>
                         <DialogContent className="rounded-2xl bg-[#0b0e14] text-white border-none p-8">
@@ -489,8 +488,8 @@ export default function LeadershipHub() {
                                     type: "SUCCESS"
                                   });
 
-                                  toast({ title: "Answer Posted" });
-                                  setAnsweringId(null);
+                                  toast({ title: "Response Posted" });
+                                  setAnsweringItem(null);
                                 } catch (e) {
                                   toast({ variant: "destructive", title: "Sync Failed" });
                                 } finally {
@@ -498,7 +497,7 @@ export default function LeadershipHub() {
                                 }
                               }}
                             >
-                              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Answer"}
+                              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Response"}
                             </Button>
                           </div>
                         </DialogContent>
@@ -518,7 +517,7 @@ export default function LeadershipHub() {
                       <Badge className="bg-white/20 text-white border-none font-black text-[10px] uppercase tracking-widest px-4 py-1">Permanent Coordinate</Badge>
                    </div>
                    <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Leadership <br /> Round Table</h3>
-                   <p className="text-white/60 text-sm md:text-lg font-medium italic leading-relaxed max-w-xl">"Persistent strategic synchronization room for all High Command and Coordinator personnel."</p>
+                   <p className="text-white/60 text-sm md:text-lg font-medium italic leading-relaxed max-w-xl">"Strategic synchronization room for all High Command and Coordinator personnel."</p>
                 </div>
                 <Button 
                   onClick={() => router.push(`/dashboard/meetings/roundtable-hq?title=${encodeURIComponent('Leadership Round Table')}`, { scroll: false })}

@@ -23,6 +23,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
+/**
+ * Community Guidelines Terminal
+ * The authoritative code of conduct for the Tribe of Enoch.
+ */
 const GUIDELINES = [
   {
     id: 1,
@@ -67,7 +71,7 @@ const GUIDELINES = [
   {
     id: 6,
     title: "Anti-Harassment",
-    text: "No Bullying or Harassment - Think carefully before replying to a post. Treat every member with dignity and respect.",
+    text: "No Bullying or Harassment - Discern before replying to a post. Treat every member with dignity.",
     icon: Users,
     color: "text-blue-500",
     bgColor: "bg-blue-50"
@@ -75,7 +79,7 @@ const GUIDELINES = [
   {
     id: 7,
     title: "Holiness",
-    text: "Holiness and Righteousness - These are the values of our community; please live by them in all you do.",
+    text: "Holiness and Righteousness - These are the banners of our community; live by them in all you do.",
     icon: Sparkles,
     color: "text-primary",
     bgColor: "bg-primary/5"
@@ -83,7 +87,7 @@ const GUIDELINES = [
   {
     id: 8,
     title: "Mutual Respect",
-    text: "Mutual Respect - Honor and respect one another in all interactions within the Tribe.",
+    text: "Mutual Respect - Honor and respect one another in all interactions.",
     icon: Heart,
     color: "text-red-500",
     bgColor: "bg-red-50"
@@ -91,7 +95,7 @@ const GUIDELINES = [
   {
     id: 9,
     title: "Confidentiality",
-    text: "Confidentiality - Keep shared testimonies, prayer requests, and personal experiences private within the community.",
+    text: "Confidentiality - Keep shared testimonies, prayer requests, and personal experiences within the community.",
     icon: Lock,
     color: "text-slate-900",
     bgColor: "bg-slate-100"
@@ -99,17 +103,13 @@ const GUIDELINES = [
   {
     id: 10,
     title: "Active Participation",
-    text: "Active Participation - Engage positively, contribute to discussions, and support the growth of our Tribe.",
+    text: "Active Participation - Engage positively, contribute to discussions, and support the growth of the Tribe.",
     icon: Activity,
     color: "text-emerald-600",
     bgColor: "bg-emerald-50"
   }
 ];
 
-/**
- * Community Guidelines Terminal
- * The authoritative code of conduct for the Tribe of Enoch.
- */
 export default function CommunityGuidelines() {
   const router = useRouter();
 
@@ -127,11 +127,11 @@ export default function CommunityGuidelines() {
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
             <Scale className="h-4 w-4" />
-            Code of Conduct
+            Tribe of Enoch
           </div>
           <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Community Guidelines</h2>
           <p className="text-muted-foreground text-sm md:text-lg font-medium leading-relaxed italic max-w-2xl">
-            "Establishing divine order within the Tribe of Enoch. Honor these standards to maintain our sacred environment."
+            "Establishing divine order within the community. Honor these standards to maintain our sacred environment."
           </p>
         </div>
       </header>

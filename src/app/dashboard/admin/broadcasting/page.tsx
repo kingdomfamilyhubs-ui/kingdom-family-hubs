@@ -22,18 +22,10 @@ import { useUser, useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { cn } from "@/lib/utils";
 
-const ADMIN_EMAILS = [
-  "kingdomfamilyhubs@gmail.com", 
-  "josephtryson@gmail.com", 
-  "growinginfaithglobalchurch@gmail.com",
-  "norahtryson0@gmail.com"
-];
-
-const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
-
 /**
  * Broadcasting Studio Suite
  * Secure Administrative Terminal for High-Fidelity Global Broadcasts.
+ * Uses the authorized Restream Studio coordinate.
  */
 export default function BroadcastingSuite() {
   const { user } = useUser();
@@ -46,11 +38,15 @@ export default function BroadcastingSuite() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  const isAdmin = checkIsAdmin(user?.email) || profile?.roleId === "High Command";
+  const isAdmin = user?.email?.toLowerCase().includes("kingdomfamilyhubs@gmail.com") || 
+                  user?.email?.toLowerCase().includes("josephtryson@gmail.com") ||
+                  profile?.roleId === "High Command" || 
+                  profile?.roleId === "Admin";
 
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Access</div>;
 
   const handleOpenStudio = () => {
+    // AUTHORIZED COORDINATE: Isolated Admin Studio Link
     window.open("https://studio.restream.io/ebw-tobw-ncf", "_blank");
   };
 
@@ -68,11 +64,11 @@ export default function BroadcastingSuite() {
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
             <Tv className="h-4 w-4" />
-            Global Broadcasting Suite
+            Administrative Studio
           </div>
           <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Admin Studio</h2>
           <p className="text-muted-foreground text-sm md:text-lg font-medium leading-relaxed max-w-2xl italic">
-            "Professional administrative interface for multi-stream synchronization and high-fidelity global impartation."
+            "Professional interface for multi-stream synchronization and high-fidelity global broadcasts."
           </p>
         </div>
       </header>
@@ -92,7 +88,7 @@ export default function BroadcastingSuite() {
                 </div>
                 <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Restream <br /> <span className="text-primary">Command</span></h3>
                 <p className="text-slate-400 text-sm md:text-lg font-medium italic leading-relaxed">
-                  "Authorize the establishment of the global broadcast coordinate. This studio is isolated for High Command oversight."
+                  "Authorize the global broadcast coordinate. This studio is isolated for High Command oversight."
                 </p>
               </div>
 
@@ -119,15 +115,15 @@ export default function BroadcastingSuite() {
               <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/10 space-y-4 text-center">
                 <Activity className="h-8 w-8 text-primary mx-auto" />
                 <div className="space-y-1">
-                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Latency Signal</span>
+                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Latency</span>
                   <p className="text-xs font-bold uppercase text-white">12ms</p>
                 </div>
               </div>
               <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/10 space-y-4 text-center">
                 <ShieldCheck className="h-8 w-8 text-primary mx-auto" />
                 <div className="space-y-1">
-                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Security Link</span>
-                  <p className="text-xs font-bold uppercase text-white">ENCRYPTED</p>
+                  <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Encryption</span>
+                  <p className="text-xs font-bold uppercase text-white">ACTIVE</p>
                 </div>
               </div>
               <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/10 space-y-4 text-center">
@@ -148,14 +144,14 @@ export default function BroadcastingSuite() {
             <div className="space-y-6">
               <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
                 <Zap className="h-6 w-6 text-primary" />
-                Studio Protocol
+                Studio Procedures
               </h4>
               <ul className="space-y-4">
                 {[
-                  "Ensure your hardware coordinates are verified before entry.",
-                  "Coordinate with Sector Leads for invitation link dispatch.",
-                  "Monitor the Global Grid Feed for signal interference.",
-                  "Document all prophetic briefings in the Archive."
+                  "Verify hardware coordinates before entry.",
+                  "Coordinate with leaders for invitation link dispatch.",
+                  "Monitor the global feed for any interference.",
+                  "Document prophetic insights in the official archive."
                 ].map((item, i) => (
                   <li key={i} className="flex gap-4 items-start">
                     <div className="h-6 w-6 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400 font-black text-[10px] shrink-0">{i+1}</div>
@@ -171,10 +167,10 @@ export default function BroadcastingSuite() {
                 <h4 className="text-lg font-black uppercase italic">Leader Invitations</h4>
               </div>
               <p className="text-xs text-slate-500 italic leading-relaxed">
-                "As the Administrator, you are responsible for dispatching invitation links to specific leaders. This ensures only authorized personnel enter the live briefing room."
+                "Administrators are responsible for dispatching invitation links to specific leaders. This ensures only authorized personnel enter the live briefing."
               </p>
               <Button variant="outline" className="w-full h-11 border-white/10 text-white font-black uppercase text-[9px] rounded-xl hover:bg-white/5">
-                Generate Invite Coordinate
+                Generate Invitation
               </Button>
             </div>
           </div>

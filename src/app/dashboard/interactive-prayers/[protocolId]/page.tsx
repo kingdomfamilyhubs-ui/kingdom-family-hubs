@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { PRAYER_PROTOCOLS } from "@/lib/prayer-protocols";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,11 @@ import { useToast } from "@/hooks/use-toast";
 import { usePersistentSignal } from "@/lib/persistent-signal";
 import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
 
+/**
+ * Spiritual Warfare Command Terminal
+ * Optimized for high-fidelity intercession.
+ * Text handling refined for 100% visibility of prophetic decrees.
+ */
 export default function PrayerTrackExperience() {
   const { protocolId } = useParams();
   const router = useRouter();
@@ -72,7 +77,7 @@ export default function PrayerTrackExperience() {
       }, { merge: true });
       
       setIsFinished(true);
-      toast({ title: "Prayer Complete", description: "Your intercession has been recorded." });
+      toast({ title: "Intercession Complete", description: "Your spiritual signal has been established." });
     } catch (e) {
       setIsFinished(true);
     } finally {
@@ -100,7 +105,7 @@ export default function PrayerTrackExperience() {
         type: 'AUDIO'
       });
     } catch (e) {
-      console.error("Audio failed", e);
+      console.error("Acoustic sync failed", e);
     } finally {
       setLoadingAudio(false);
     }
@@ -117,8 +122,8 @@ export default function PrayerTrackExperience() {
         </motion.div>
 
         <div className="space-y-4">
-          <h2 className="text-4xl md:text-7xl font-black uppercase italic text-slate-900 leading-none">Prayer <br /> Completed</h2>
-          <p className="text-slate-500 text-lg font-medium italic">"You've finished the {protocol.title} prayer mandate."</p>
+          <h2 className="text-4xl md:text-7xl font-black uppercase italic text-slate-900 leading-none">Intercession <br /> Complete</h2>
+          <p className="text-slate-500 text-lg font-medium italic">"You've successfully finished the {protocol.title} mandate."</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -129,7 +134,7 @@ export default function PrayerTrackExperience() {
                 <Flame className="h-6 w-6 text-accent" />
                 <span className="text-[10px] font-black uppercase tracking-[0.3em]">Spiritual Impact</span>
               </div>
-              <p className="text-xl md:text-2xl font-black uppercase italic leading-tight">"Your prayer has been established and recorded."</p>
+              <p className="text-xl md:text-2xl font-black uppercase italic leading-tight">"Your decree is now established in the network."</p>
             </div>
           </Card>
 
@@ -140,7 +145,7 @@ export default function PrayerTrackExperience() {
                 <Target className="h-6 w-6 text-primary" />
                 <span className="text-[10px] font-black uppercase tracking-[0.3em]">Next Steps</span>
               </div>
-              <p className="text-lg md:text-xl font-medium leading-relaxed italic text-slate-400">"Continue in faith and maintain your daily prayer rhythm."</p>
+              <p className="text-lg md:text-xl font-medium leading-relaxed italic text-slate-400">"Continue in faith and maintain your daily intercession cycle."</p>
             </div>
           </Card>
         </div>
@@ -178,11 +183,11 @@ export default function PrayerTrackExperience() {
           </div>
         </div>
         <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full shadow-lg">
-          Active Prayer Room
+          ACTIVE SIGNAL
         </Badge>
       </header>
 
-      <main className="flex-1 overflow-y-auto relative bg-slate-50/30 flex flex-col items-center justify-start p-6 md:p-12 scrollbar-hide">
+      <main className="flex-1 overflow-y-auto relative bg-slate-50/30 flex flex-col items-center justify-start p-4 md:p-12 scrollbar-hide">
         <div className="absolute inset-0 opacity-[0.02] pointer-events-none">
            <svg viewBox="0 0 1000 1000" className="w-full h-full fill-primary">
               <pattern id="grid-prayer" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -192,7 +197,7 @@ export default function PrayerTrackExperience() {
            </svg>
         </div>
 
-        <div className="w-full max-w-4xl space-y-10 relative z-10 pb-10">
+        <div className="w-full max-w-4xl space-y-8 relative z-10 pb-20">
           <AnimatePresence mode="wait">
             <motion.div 
               key={step} 
@@ -201,7 +206,7 @@ export default function PrayerTrackExperience() {
               exit={{ opacity: 0, scale: 1.05, y: -20 }}
               className="space-y-8"
             >
-              <div className="text-center space-y-4">
+              <div className="text-center">
                  <Badge variant="outline" className="border-primary/20 text-primary font-black uppercase text-[10px] tracking-[0.4em] px-6 py-2 rounded-full">
                     Point {step + 1}: {currentStep.title}
                  </Badge>
@@ -217,10 +222,10 @@ export default function PrayerTrackExperience() {
                           <BookOpen className="h-5 w-5 text-primary" />
                           <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Scriptural Anchor</span>
                        </div>
-                       <p className="text-lg md:text-2xl font-black italic text-slate-900 leading-tight">
+                       <p className="text-base md:text-xl font-black italic text-slate-900 leading-tight">
                          "{currentStep.scripture}"
                        </p>
-                       <Badge className="bg-slate-100 text-slate-500 border-none font-bold uppercase text-[10px] px-4 py-1.5 rounded-full">
+                       <Badge className="bg-slate-100 text-slate-500 border-none font-bold uppercase text-[9px] px-4 py-1.5 rounded-full">
                          {currentStep.reference}
                        </Badge>
                     </div>
@@ -232,7 +237,7 @@ export default function PrayerTrackExperience() {
                           <Flame className="h-5 w-5 text-red-500" />
                           <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Prophetic Decree</span>
                        </div>
-                       <p className="text-base md:text-lg font-bold italic text-primary leading-relaxed border-l-4 border-primary pl-6">
+                       <p className="text-sm md:text-base font-bold italic text-primary leading-relaxed border-l-4 border-primary pl-6">
                          "{currentStep.decree}"
                        </p>
                     </div>
@@ -246,7 +251,7 @@ export default function PrayerTrackExperience() {
                   className="h-16 px-10 bg-[#0b0e14] hover:bg-black text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105"
                  >
                    {loadingAudio ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : <Volume2 className="h-5 w-5 mr-3" />}
-                   Listen to Prayer
+                   Listen to Signal
                  </Button>
               </div>
             </motion.div>
@@ -267,7 +272,7 @@ export default function PrayerTrackExperience() {
 
         <Button onClick={handleNext} disabled={isSyncing} className={cn("h-12 px-8 md:px-12 rounded-xl text-white font-black uppercase text-[10px] shadow-xl flex items-center justify-center gap-3", protocol.color)}>
           {isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4 fill-current" />}
-          {step === totalSteps - 1 ? "Finish Prayer" : "Next Point"}
+          {step === totalSteps - 1 ? "Complete Protocol" : "Next Point"}
           <ChevronRight className="ml-2 h-4 w-4" />
         </Button>
       </footer>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -75,12 +74,16 @@ const VERIFICATION_PLANS = [
   { id: "PERMANENT", label: "Permanent", amount: 850, description: "Lifetime verification badge.", badge: "Gold Seal" }
 ];
 
+/**
+ * INSTITUTIONAL PARTNERSHIP TIERS
+ * Authoritative commit levels for global expansion.
+ */
 const PARTNERSHIP_TIERS = [
-  { id: "GENERAL_PARTNER", label: "General Partner", description: "Contribute any amount to support the church's global mission.", icon: Heart, color: "bg-slate-500", minAmount: 1, amountLabel: "Any Amount" },
-  { id: "BRONZE", label: "Bronze Partner", description: "Foundation-level support for our community hubs.", icon: Shield, color: "bg-amber-700", minAmount: 500, amountLabel: "K500+" },
-  { id: "SILVER", label: "Silver Partner", description: "Strategic support for our educational and media outreach.", icon: Star, color: "bg-slate-400", minAmount: 1000, amountLabel: "K1,000+" },
-  { id: "GOLD", label: "Gold Partner", description: "Pillar-level partnership for church expansion and development.", icon: Crown, color: "bg-amber-500", minAmount: 2500, amountLabel: "K2,500+" },
-  { id: "PLATINUM", label: "Platinum Partner", description: "Executive partnership for global ministerial initiatives.", icon: Zap, color: "bg-blue-600", minAmount: 5000, amountLabel: "K5,000+" },
+  { id: "GENERAL_PARTNER", label: "General Partner", description: "Contribute any amount to support our mission.", icon: Heart, color: "bg-slate-500", minAmount: 1, amountLabel: "Any Amount" },
+  { id: "BRONZE", label: "Bronze Partner", description: "Strategic support for local community hubs.", icon: Shield, color: "bg-amber-700", minAmount: 500, amountLabel: "K500+" },
+  { id: "SILVER", label: "Silver Partner", description: "Critical support for our educational outreach.", icon: Star, color: "bg-slate-400", minAmount: 1000, amountLabel: "K1,000+" },
+  { id: "GOLD", label: "Gold Partner", description: "Pillar partnership for global expansion.", icon: Crown, color: "bg-amber-500", minAmount: 2500, amountLabel: "K2,500+" },
+  { id: "PLATINUM", label: "Platinum Partner", description: "Executive partnership for major initiatives.", icon: Zap, color: "bg-blue-600", minAmount: 5000, amountLabel: "K5,000+" },
 ];
 
 function WallOfHonor() {
@@ -139,7 +142,7 @@ function WallOfHonor() {
         ))}
         {partners.length === 0 && (
           <div className="col-span-full py-10 text-center opacity-30">
-            <p className="text-[10px] font-black uppercase tracking-widest">Awaiting First Partner Verification</p>
+            <p className="text-[10px] font-black uppercase tracking-widest">Awaiting Initial Synchronizations</p>
           </div>
         )}
       </div>
@@ -161,12 +164,16 @@ export default function GivingPage() {
 
   const handlePaymentSuccess = (amount: string, method: string) => {
     setIsContributing(false);
-    toast({ title: "Contribution Received", description: `Your contribution of K${amount} via ${method} has been verified.` });
+    toast({ title: "Stewardship Verified", description: `Your transmission of K${amount} has been successfully logged.` });
   };
 
+  /**
+   * AUTHORIZED TITHE GATEWAY
+   * Redirects to the specified high-security Stripe terminal.
+   */
   const handleTitheRedirect = () => {
     window.open("https://buy.stripe.com/test_bJe7sL0iL0Fa8x8giB9sk00", "_blank");
-    toast({ title: "Gateway Initialized", description: "Redirecting to external Stripe terminal for Tithe..." });
+    toast({ title: "Gateway Initialized", description: "Redirecting to the authorized Tithe terminal." });
   };
 
   const displayName = profile?.fullName || user?.displayName || "Member";
@@ -200,20 +207,20 @@ export default function GivingPage() {
                 <CardContent className="p-0">
                   <p className="text-white/60 text-xs font-medium italic mb-8">"Honor the Lord with your firstfruits through our secure external gateway."</p>
                   <Button className="w-full h-12 bg-accent text-white font-black uppercase tracking-widest text-[10px] rounded-2xl">
-                    Open Stripe Gateway
+                    Open Stripe Terminal
                   </Button>
                 </CardContent>
               </Card>
               <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 group hover:scale-[1.01] transition-all cursor-pointer shadow-xl relative overflow-hidden border border-white/5" onClick={() => { setContributionType("SEED"); setIsContributing(true); }}>
                 <div className="absolute top-0 right-0 p-6 opacity-10"><TrendingUp className="h-20 w-20 text-accent" /></div>
                 <CardHeader className="p-0 mb-6">
-                  <Badge className="bg-white/10 text-accent border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Voluntary Support</Badge>
+                  <Badge className="bg-white/10 text-accent border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Voluntary Seed</Badge>
                   <CardTitle className="text-3xl font-black uppercase italic leading-none">Seed Offering</CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <p className="text-slate-500 text-xs font-medium italic mb-8">Support church expansion and community projects via Mobile Money.</p>
+                  <p className="text-slate-500 text-xs font-medium italic mb-8">Support church expansion and specialized projects via our Kwacha gateway.</p>
                   <Button className="w-full h-12 bg-white text-black font-black uppercase tracking-widest text-[10px] rounded-2xl">
-                    Give in Kwacha
+                    Initialize Dispatch
                   </Button>
                 </CardContent>
               </Card>
@@ -224,7 +231,7 @@ export default function GivingPage() {
            <section className="space-y-10">
               <div className="flex items-center gap-3 px-4">
                 <div className="h-1 w-8 bg-accent rounded-full" />
-                <h3 className="text-xl font-black uppercase italic text-slate-900">Become a Partner</h3>
+                <h3 className="text-xl font-black uppercase italic text-slate-900">Partner Alignment</h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 px-4">
                 {PARTNERSHIP_TIERS.map((tier) => (
@@ -274,7 +281,7 @@ export default function GivingPage() {
                        </div>
                     </div>
                     <div className="p-6 rounded-2xl bg-white/5 border border-white/10 italic text-sm text-slate-400">
-                       "A verified badge confirms your active role and identity within our church community."
+                       "A verified badge confirms your identity and institutional role within the GIFGC grid."
                     </div>
                  </div>
               </Card>
@@ -287,7 +294,7 @@ export default function GivingPage() {
                        <div className="flex justify-between items-start mb-6">
                           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all"><ShieldCheck className="h-5 w-5" /></div>
                           {plan.savings && <Badge className="bg-emerald-500 text-white border-none font-black text-[7px] uppercase">SAVE {plan.savings}</Badge>}
-                          {plan.id === 'PERMANENT' && <Badge className="bg-accent text-white border-none font-black text-[7px] uppercase">ONE-TIME</Badge>}
+                          {plan.id === 'PERMANENT' && <Badge className="bg-accent text-white border-none font-black text-[7px] uppercase">LIFETIME</Badge>}
                        </div>
                        <h4 className="text-xl font-black uppercase italic text-slate-900">{plan.label}</h4>
                        <p className="text-xs text-slate-500 italic mt-1 leading-relaxed">"{plan.description}"</p>
@@ -305,7 +312,7 @@ export default function GivingPage() {
           <DialogHeader className="flex flex-col items-center text-center">
             <div className="h-20 w-20 rounded-[2rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl mb-4"><Zap className="h-10 w-10 text-primary" /></div>
             <DialogTitle className="text-3xl font-black uppercase italic">{contributionType.replace('_', ' ')}</DialogTitle>
-            <DialogDescription className="text-slate-500 font-medium pt-2">Secure contribution terminal.</DialogDescription>
+            <DialogDescription className="text-slate-500 font-medium pt-2">Secure stewardship transmission.</DialogDescription>
           </DialogHeader>
           <div className="mt-8">
             <PaymentForm 

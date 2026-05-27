@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -180,7 +179,7 @@ export default function BibleStudyPortal() {
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
 
   // Answer state
-  const [answeringItem, setAnsweringId] = useState<any>(null);
+  const [answeringItem, setAnsweringItem] = useState<any>(null);
   const [answerText, setAnswerText] = useState("");
 
   const studyRef = useMemoFirebase(() => doc(firestore, "bible_studies", studyId as string), [firestore, studyId]);
@@ -414,7 +413,7 @@ export default function BibleStudyPortal() {
                 <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
                   <DialogHeader>
                     <DialogTitle className="text-2xl font-black uppercase italic">{editingArticle ? 'Edit Article' : 'New Article'}</DialogTitle>
-                    <DialogDescription className="text-slate-400">Publish professional educational content for the study group.</DialogDescription>
+                    <DialogDescription className="text-slate-400">Publish educational content for the study group.</DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
                     <div className="space-y-2">
@@ -465,7 +464,6 @@ export default function BibleStudyPortal() {
                         src={getCategoryPhoto(article.category, article.id)} 
                         alt={article.title} 
                         className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700" 
-                        data-ai-hint="bible study article cover"
                       />
                       <div className="absolute top-4 right-4">
                         <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category || 'Scripture'}</Badge>
@@ -501,7 +499,7 @@ export default function BibleStudyPortal() {
                           onClick={() => setSelectedArticle(article)}
                           className="w-full h-11 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-lg hover:bg-accent transition-all"
                         >
-                          Read Full Publication
+                          Read Full Briefing
                         </Button>
                         <div className="flex items-center gap-2">
                           <Button variant="ghost" size="sm" className={cn("flex-1 h-9 rounded-xl font-black text-[9px] uppercase gap-2", isLiked ? "bg-red-50 text-red-500" : "bg-slate-50 text-slate-400")} onClick={() => handleLikeArticle(article)}>
@@ -627,7 +625,7 @@ export default function BibleStudyPortal() {
                   {item.answer && (
                     <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2">
                       <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px]">
-                        <CheckCircle2 className="h-3 w-3" /> Leader Answer:
+                        <CheckCircle2 className="h-3 w-3" /> Official Answer:
                       </div>
                       <p className="text-xs text-slate-600 italic leading-relaxed">"{item.answer}"</p>
                     </div>
@@ -636,7 +634,7 @@ export default function BibleStudyPortal() {
                   {isAdmin && !item.answer && (
                     <Dialog open={answeringItem?.id === item.id} onOpenChange={(open) => {
                       if (!open) {
-                        setAnsweringId(null);
+                        setAnsweringItem(null);
                         setAnswerText("");
                       }
                     }}>
@@ -644,16 +642,16 @@ export default function BibleStudyPortal() {
                         <Button 
                           variant="ghost" 
                           onClick={() => {
-                            setAnsweringId(item);
+                            setAnsweringItem(item);
                             setAnswerText("");
                           }}
-                          className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg"
+                          className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg border border-accent/10"
                         >
                           Provide Answer
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="rounded-2xl bg-[#0b0e14] text-white border-none p-8">
-                        <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Answer Question</DialogTitle></DialogHeader>
+                        <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Provide Official Response</DialogTitle></DialogHeader>
                         <div className="space-y-4 mt-4">
                           <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
                           <Textarea 
@@ -681,8 +679,8 @@ export default function BibleStudyPortal() {
                                   type: "SUCCESS"
                                 });
 
-                                toast({ title: "Answer Posted" });
-                                setAnsweringId(null);
+                                toast({ title: "Response Posted" });
+                                setAnsweringItem(null);
                               } catch (e) {
                                 toast({ variant: "destructive", title: "Sync Failed" });
                               } finally {
@@ -755,7 +753,7 @@ export default function BibleStudyPortal() {
           <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-6">
             <div className="flex items-center gap-3">
               <ShieldCheck className="h-5 w-5 text-emerald-500" />
-              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Verified Institutional Publication</span>
+              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Authorized Briefing Verified</span>
             </div>
             <Button onClick={() => setSelectedArticle(null)} className="w-full sm:w-auto h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all">
               Acknowledge Briefing

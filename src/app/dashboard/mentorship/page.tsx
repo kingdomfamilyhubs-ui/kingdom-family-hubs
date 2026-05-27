@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -74,11 +73,11 @@ import {
 import { cn } from "@/lib/utils";
 
 const OFFICES = [
-  { id: "APOSTLE", title: "Apostolic", icon: Crown, color: "bg-amber-500", description: "Governance, strategy, and territorial oversight.", role: "The Builder" },
-  { id: "PROPHET", title: "Prophetic", icon: Bird, color: "bg-purple-500", description: "Intelligence, vision, and spiritual alignment.", role: "The Voice" },
-  { id: "EVANGELIST", title: "Evangelistic", icon: Flame, color: "bg-red-500", description: "Expansion, outreach, and grid growth.", role: "The Gatherer" },
-  { id: "PASTOR", title: "Pastoral", icon: Shield, color: "bg-emerald-500", description: "Shepherding, care, and family stabilization.", role: "The Guardian" },
-  { id: "TEACHER", title: "Teaching", icon: BookOpen, color: "bg-blue-500", description: "Instruction, doctrine, and system clarity.", role: "The Architect" }
+  { id: "APOSTLE", title: "Apostolic", icon: Crown, color: "bg-amber-500", description: "Governance, strategy, and organizational oversight.", role: "The Builder" },
+  { id: "PROPHET", title: "Prophetic", icon: Bird, color: "bg-purple-500", description: "Insight, vision, and organizational alignment.", role: "The Voice" },
+  { id: "EVANGELIST", title: "Evangelistic", icon: Flame, color: "bg-red-500", description: "Expansion, outreach, and church growth.", role: "The Gatherer" },
+  { id: "PASTOR", title: "Pastoral", icon: Shield, color: "bg-emerald-500", description: "Shepherding, care, and local hub stability.", role: "The Guardian" },
+  { id: "TEACHER", title: "Teaching", icon: BookOpen, color: "bg-blue-500", description: "Instruction, doctrine, and structural clarity.", role: "The Architect" }
 ];
 
 const CATEGORIES = ["Mantle", "Office", "Character", "Doctrine", "Prophetic", "Global"];
@@ -207,7 +206,7 @@ export default function MentorshipHub() {
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
 
   // Answer state
-  const [answeringItem, setAnsweringId] = useState<any>(null);
+  const [answeringItem, setAnsweringItem] = useState<any>(null);
   const [answerText, setAnswerText] = useState("");
 
   const profileRef = useMemoFirebase(() => 
@@ -422,7 +421,7 @@ export default function MentorshipHub() {
         createdAt: serverTimestamp()
       });
 
-      toast({ title: "Session Requested", description: isPartner ? "Priority signal dispatched to HQ." : "Leadership has been notified." });
+      toast({ title: "Session Requested", description: isPartner ? "Priority request dispatched to HQ." : "Leadership has been notified." });
       setIsRequestingSession(false);
       setSessionNote("");
     } catch (e) {
@@ -489,7 +488,7 @@ export default function MentorshipHub() {
                         <DialogHeader>
                           <DialogTitle className="text-2xl font-black uppercase italic">Meeting Request</DialogTitle>
                           <DialogDescription className="text-slate-400">
-                            {isPartner ? "Initializing high-priority session signal for institutional partners." : "Request a private mentorship session with a church leader."}
+                            {isPartner ? "Initializing high-priority session request for institutional partners." : "Request a private mentorship session with a church leader."}
                           </DialogDescription>
                         </DialogHeader>
                         <form onSubmit={handleRequestSession} className="space-y-6 pt-6">
@@ -621,7 +620,7 @@ export default function MentorshipHub() {
                   <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-3xl">
                     <DialogHeader>
                       <DialogTitle className="text-2xl font-black uppercase italic">{editingArticle ? 'Edit Briefing' : 'New Briefing'}</DialogTitle>
-                      <DialogDescription className="text-slate-400">Publish professional mentorship content for all members.</DialogDescription>
+                      <DialogDescription className="text-slate-400">Publish professional mentorship content for the network.</DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
                       <div className="space-y-2">
@@ -719,7 +718,7 @@ export default function MentorshipHub() {
 
           <TabsContent value="polls" className="animate-fade-in space-y-6">
             <div className="flex justify-between items-center px-2">
-              <h3 className="text-xl font-black uppercase italic">Mentorship Polls</h3>
+              <h3 className="text-xl font-black uppercase italic">Hub Polls</h3>
               {isAdmin && (
                 <Dialog open={isCreatingPoll} onOpenChange={setIsCreatingPoll}>
                   <DialogTrigger asChild>
@@ -834,7 +833,7 @@ export default function MentorshipHub() {
                   {isAdmin && !item.answer && (
                     <Dialog open={answeringItem?.id === item.id} onOpenChange={(open) => {
                       if (!open) {
-                        setAnsweringId(null);
+                        setAnsweringItem(null);
                         setAnswerText("");
                       }
                     }}>
@@ -842,16 +841,16 @@ export default function MentorshipHub() {
                         <Button 
                           variant="ghost" 
                           onClick={() => {
-                            setAnsweringId(item);
+                            setAnsweringItem(item);
                             setAnswerText("");
                           }}
                           className="h-9 px-4 text-accent font-black uppercase text-[9px] hover:bg-accent/5 rounded-lg border border-accent/10"
                         >
-                          Provide Answer
+                          Provide Official Response
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 shadow-2xl">
-                        <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Official Response</DialogTitle></DialogHeader>
+                        <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Provide Official Response</DialogTitle></DialogHeader>
                         <div className="space-y-6 mt-4">
                           <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
                           <div className="space-y-2">
@@ -877,13 +876,13 @@ export default function MentorshipHub() {
                                 });
                                 
                                 sendNotification(firestore, item.userId, {
-                                  title: "Mentorship Signal Received",
-                                  message: "A leader has provided an official response to your inquiry in the Mentorship Hub.",
+                                  title: "Inquiry Answered",
+                                  message: "A leader has provided an official response to your mentorship inquiry.",
                                   type: "SUCCESS"
                                 });
 
-                                toast({ title: "Answer Posted" });
-                                setAnsweringId(null);
+                                toast({ title: "Response Posted" });
+                                setAnsweringItem(null);
                               } catch (e) {
                                 toast({ variant: "destructive", title: "Sync Failed" });
                               } finally {
@@ -897,163 +896,55 @@ export default function MentorshipHub() {
                       </DialogContent>
                     </Dialog>
                   )}
+                </div>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="library" className="animate-fade-in space-y-8">
+          <div className="flex items-center justify-between px-2">
+            <div className="flex items-center gap-3">
+              <Library className="h-5 w-5 text-primary" />
+              <h3 className="text-xl font-black uppercase italic">Repository</h3>
+            </div>
+            {libraryLoading && <Loader2 className="h-4 w-4 animate-spin text-primary opacity-40" />}
+          </div>
+          
+          {(!globalLibrary || globalLibrary.length === 0) && !libraryLoading ? (
+            <div className="p-12 text-center bg-white/50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
+              <BookMarked className="h-8 w-8 mx-auto text-slate-300 mb-2" />
+              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Repository Empty</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {globalLibrary?.map((item) => (
+                <Card key={item.id} className="rounded-3xl border-none shadow-xl bg-white p-6 group hover:scale-[1.02] transition-all cursor-pointer flex flex-col justify-between h-full">
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-start">
+                      <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
+                        <BookMarked className="h-5 w-5" />
+                      </div>
+                      <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase shrink-0">{item.type}</Badge>
+                    </div>
+                    <div className="space-y-1 min-w-0">
+                      <h4 className="text-sm font-black uppercase italic text-slate-900 leading-none truncate">{item.title}</h4>
+                      <p className="text-[10px] text-slate-400 font-medium italic line-clamp-2 mt-2">"{item.description || 'Core textual resource.'}"</p>
+                    </div>
+                  </div>
+                  <Button 
+                    onClick={() => setSelectedLibraryItem(item)}
+                    variant="ghost" 
+                    className="w-full mt-6 h-9 rounded-xl border border-slate-100 text-[9px] font-black uppercase text-primary group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-all shrink-0"
+                  >
+                    Open Document
+                  </Button>
                 </Card>
               ))}
             </div>
-          </TabsContent>
-
-          <TabsContent value="library" className="animate-fade-in space-y-8">
-            <div className="flex items-center justify-between px-2">
-              <div className="flex items-center gap-3">
-                <Library className="h-5 w-5 text-primary" />
-                <h3 className="text-xl font-black uppercase italic">Institutional Library</h3>
-              </div>
-              {libraryLoading && <Loader2 className="h-4 w-4 animate-spin text-primary opacity-40" />}
-            </div>
-            
-            {(!globalLibrary || globalLibrary.length === 0) && !libraryLoading ? (
-              <div className="p-12 text-center bg-white/50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
-                <BookMarked className="h-8 w-8 mx-auto text-slate-300 mb-2" />
-                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Library Empty</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {globalLibrary?.map((item) => (
-                  <Card key={item.id} className="rounded-3xl border-none shadow-xl bg-white p-6 group hover:scale-[1.02] transition-all cursor-pointer flex flex-col justify-between h-full">
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-start">
-                        <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
-                          <BookMarked className="h-5 w-5" />
-                        </div>
-                        <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase shrink-0">{item.type}</Badge>
-                      </div>
-                      <div className="space-y-1 min-w-0">
-                        <h4 className="text-sm font-black uppercase italic text-slate-900 leading-none truncate">{item.title}</h4>
-                        <p className="text-[10px] text-slate-400 font-medium italic line-clamp-2 mt-2">"{item.description || 'Core institutional text.'}"</p>
-                      </div>
-                    </div>
-                    <Button 
-                      onClick={() => setSelectedLibraryItem(item)}
-                      variant="ghost" 
-                      className="w-full mt-6 h-9 rounded-xl border border-slate-100 text-[9px] font-black uppercase text-primary group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-all shrink-0"
-                    >
-                      Read More
-                    </Button>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
-      </div>
-
-      <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
-        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-          <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
-            <div className="absolute inset-0 z-0">
-               <img src={getCategoryPhoto(selectedArticle?.category, selectedArticle?.id)} className="w-full h-full object-cover opacity-20" alt="" />
-               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
-            </div>
-            <div className="relative z-10 space-y-4">
-              <div className="flex items-center gap-3">
-                <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
-                  {selectedArticle?.category || 'Mantle'}
-                </Badge>
-                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] truncate">Growing In Faith Global Church</span>
-              </div>
-              <DialogTitle className="text-3xl md:text-5xl font-headline font-black uppercase italic leading-[0.9] tracking-tighter">
-                {selectedArticle?.title}
-              </DialogTitle>
-              <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
-                <span className="flex items-center gap-2"><User className="h-4 w-4 text-accent" /> {selectedArticle?.author}</span>
-                <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-accent" /> {calculateReadingTime(selectedArticle?.content)}</span>
-              </div>
-            </div>
-          </div>
-          
-          <div className="flex-1 overflow-hidden flex flex-col">
-            <ScrollArea className="flex-1 p-8 md:p-16 bg-white">
-              <div className="max-w-3xl mx-auto space-y-12">
-                <div className="prose prose-slate max-w-none">
-                  <p className="text-lg md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap break-words">
-                    {selectedArticle?.content}
-                  </p>
-                </div>
-
-                <div className="pt-12 border-t border-slate-100">
-                  <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
-                    <MessageCircle className="h-6 w-6 text-accent" /> Member Reflections
-                  </h4>
-                  <ArticleComments 
-                    articleId={selectedArticle?.id} 
-                    authorId={selectedArticle?.authorId}
-                    articleTitle={selectedArticle?.title}
-                  />
-                </div>
-              </div>
-            </ScrollArea>
-          </div>
-          
-          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-4">
-            <div className="flex items-center gap-2 min-w-0">
-              <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" />
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] truncate">Verified Mentorship Publication</span>
-            </div>
-            <Button onClick={() => setSelectedArticle(null)} className="w-full sm:w-auto h-12 px-10 bg-black text-white rounded-xl font-black uppercase text-[10px] shrink-0">
-              Acknowledge Briefing
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={!!selectedLibraryItem} onOpenChange={(v) => !v && setSelectedLibraryItem(null)}>
-        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-          <div className="p-8 md:p-10 bg-[#0b0e14] text-white shrink-0">
-            <div className="flex items-center gap-3 mb-4">
-              <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest px-3 py-1 shrink-0">
-                {selectedLibraryItem?.type}
-              </Badge>
-              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] truncate">Institutional Text</span>
-            </div>
-            <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic leading-none break-words">{selectedLibraryItem?.title}</DialogTitle>
-          </div>
-          
-          <div className="flex-1 overflow-hidden flex flex-col">
-            <ScrollArea className="flex-1 p-8 md:p-16">
-              <div className="max-w-none prose prose-slate text-slate-700 font-medium leading-loose text-base md:text-lg italic whitespace-pre-wrap break-words">
-                {selectedLibraryItem?.content || selectedLibraryItem?.description}
-                
-                {selectedLibraryItem?.link && (
-                  <div className="mt-12 p-8 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-6">
-                    <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm shrink-0">
-                      <Download className="h-8 w-8 text-primary" />
-                    </div>
-                    <div className="space-y-2">
-                      <h4 className="text-xl font-black uppercase italic text-slate-900">External Document</h4>
-                      <p className="text-sm text-slate-500">"This resource is available for download or external reading."</p>
-                    </div>
-                    <Button asChild className="h-14 px-10 rounded-full bg-primary text-white font-black uppercase text-xs shadow-xl w-full sm:w-auto">
-                      <a href={selectedLibraryItem.link} target="_blank" rel="noopener noreferrer">
-                        Open Resource <ExternalLink className="ml-2 h-4 w-4 shrink-0" />
-                      </a>
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </ScrollArea>
-          </div>
-          
-          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-4">
-            <div className="flex items-center gap-2 min-w-0">
-              <Shield className="h-4 w-4 text-primary shrink-0" />
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] truncate">Growing In Faith Global Church</span>
-            </div>
-            <Button onClick={() => setSelectedLibraryItem(null)} className="w-full sm:w-auto h-12 px-8 bg-black text-white rounded-xl font-black uppercase text-[10px] shrink-0">
-              Close Document
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
