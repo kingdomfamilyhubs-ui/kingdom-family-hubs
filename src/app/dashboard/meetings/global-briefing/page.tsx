@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -32,8 +33,13 @@ export default function GlobalBriefingRoom() {
     <div className="max-w-6xl mx-auto space-y-10 animate-fade-in pb-24">
       <header className="space-y-4 px-2">
         <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 border border-slate-100" onClick={() => router.back()}>
-            <ChevronLeft className="h-4 w-4 mr-2" /> Back
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="rounded-full h-10 px-6 text-[10px] font-black uppercase bg-slate-50 border border-slate-100 hover:bg-slate-100 transition-all" 
+            onClick={() => router.back()}
+          >
+            <ChevronLeft className="h-4 w-4 mr-2" /> Go Back
           </Button>
           <Badge className="bg-emerald-600 text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg animate-pulse">
             Briefing Signal Active

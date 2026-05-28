@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -15,12 +16,11 @@ import {
   Lock,
   Globe
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
-import { cn } from "@/lib/utils";
 
 /**
  * Broadcasting Studio Suite
@@ -54,8 +54,13 @@ export default function BroadcastingSuite() {
     <div className="max-w-6xl mx-auto space-y-10 animate-fade-in pb-24">
       <header className="space-y-4 px-2">
         <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50" onClick={() => router.back()}>
-            <ChevronLeft className="h-4 w-4 mr-2" /> Back
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="rounded-full h-10 px-6 text-[10px] font-black uppercase bg-slate-50 border border-slate-100 hover:bg-slate-100 transition-all" 
+            onClick={() => router.back()}
+          >
+            <ChevronLeft className="h-4 w-4 mr-2" /> Go Back
           </Button>
           <Badge className="bg-red-600 text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg animate-pulse">
             Studio Terminal Active

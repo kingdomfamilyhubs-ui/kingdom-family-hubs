@@ -161,8 +161,12 @@ function BriefingRoomContent() {
     <div className="fixed inset-0 z-[100] bg-[#020617] flex flex-col animate-fade-in overflow-hidden font-body">
       <header className="h-16 md:h-20 px-4 md:px-8 flex items-center justify-between border-b border-white/5 bg-[#0f172a]/80 backdrop-blur-2xl shrink-0">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" className="text-white/40 h-9 w-9" onClick={() => router.back()}>
-            <ChevronLeft className="h-5 w-5" />
+          <Button 
+            variant="ghost" 
+            className="rounded-full h-10 px-4 text-[10px] font-black uppercase text-white/40 hover:text-white hover:bg-white/10" 
+            onClick={() => router.back()}
+          >
+            <ChevronLeft className="h-4 w-4 mr-2" /> Back
           </Button>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
