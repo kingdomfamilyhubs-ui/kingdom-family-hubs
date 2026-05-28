@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useRef, useState, Suspense } from "react";
@@ -17,7 +18,8 @@ import {
   Signal,
   Clock,
   Wifi,
-  MessageSquare
+  MessageSquare,
+  ShieldCheck
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -94,7 +96,7 @@ function BriefingRoomContent() {
       clearInterval(heartbeat);
       deleteDoc(presenceRef).catch(() => {});
     };
-  }, [user, profile, meetingId, isHost, isMuted, isVideoOff]);
+  }, [user, profile, meetingId, isHost, isMuted, isVideoOff, firestore]);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -125,7 +127,7 @@ function BriefingRoomContent() {
   const formatTime = (s: number) => {
     const mins = Math.floor(s / 60);
     const secs = s % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    return `${mins}:${secs.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
   const toggleMute = () => {
@@ -212,7 +214,7 @@ function BriefingRoomContent() {
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
                    <Avatar className="h-24 w-24 ring-4 ring-white/5">
                      <AvatarImage src={p.photo} />
-                     <AvatarFallback className="bg-primary text-white font-black text-2xl">{p.name[0]}</AvatarFallback>
+                     <AvatarFallback className="bg-primary text-white font-black text-2xl">{p.name?.[0] || '?'}</AvatarFallback>
                    </Avatar>
                    <div className="flex flex-col items-center gap-1">
                       <p className="text-[10px] font-black text-white uppercase italic">{p.name}</p>
@@ -241,8 +243,8 @@ function BriefingRoomContent() {
               <h3 className="text-xs md:text-sm font-black uppercase tracking-[0.2em] text-white italic">
                 {showChat ? 'Sector Comms' : 'Personnel'}
               </h3>
-              <Button variant="ghost" size="icon" onClick={() => { setShowChat(false); setShowParticipants(false); }} className="rounded-full">
-                <X className="h-5 w-5 text-white/20" />
+              <Button variant="ghost" size="icon" onClick={() => { setShowChat(false); setShowParticipants(false); }} className="rounded-full text-white/40 hover:text-white">
+                <X className="h-5 w-5" />
               </Button>
             </div>
             <ScrollArea className="flex-1 p-6 md:p-8">
@@ -256,7 +258,10 @@ function BriefingRoomContent() {
                 <div className="space-y-4">
                   {(participants || []).map(p => (
                     <div key={p.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                      <Avatar className="h-8 w-8 ring-1 ring-white/10"><AvatarImage src={p.photo} /></Avatar>
+                      <Avatar className="h-8 w-8 ring-1 ring-white/10">
+                        <AvatarImage src={p.photo} />
+                        <AvatarFallback className="bg-primary text-white font-bold text-xs">{p.name?.[0] || '?'}</AvatarFallback>
+                      </Avatar>
                       <div className="flex flex-col flex-1 min-w-0">
                         <span className="text-[10px] font-black text-white uppercase truncate">{p.name}</span>
                         <span className="text-[7px] font-bold text-primary uppercase">{p.role}</span>
@@ -281,10 +286,10 @@ function BriefingRoomContent() {
         </div>
 
         <div className="flex items-center gap-1 md:gap-2">
-          <Button variant="ghost" size="icon" onClick={() => setShowParticipants(!showParticipants)} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", showParticipants ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
+          <Button variant="ghost" size="icon" onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); }} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", showParticipants ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
             <UsersIcon className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
-          <Button variant="ghost" size="icon" onClick={() => setShowChat(!showChat)} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", showChat ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
+          <Button variant="ghost" size="icon" onClick={() => { setShowChat(!showChat); setShowParticipants(false); }} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl", showChat ? 'bg-primary text-white' : 'bg-white/5 text-white')}>
             <MessageSquare className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
           <Button variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl bg-white/5 text-white">

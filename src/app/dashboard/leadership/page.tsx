@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -306,11 +307,12 @@ export default function LeadershipHub() {
     const pollRef = doc(firestore, "leadership_polls", pollId);
     const poll = polls?.find(p => p.id === pollId);
     if (!poll) return;
-    const newOptions = poll.options.map((opt: any) => ({
+    const newOptions = poll.options.map((opt: any, idx: number) => ({
       ...opt,
-      votes: (opt.votes || []).filter((id: string) => id !== user.uid)
+      votes: idx === optionIdx 
+        ? ((opt.votes || []).includes(user.uid) ? opt.votes : [...(opt.votes || []), user.uid])
+        : (opt.votes || []).filter((id: string) => id !== user.uid)
     }));
-    newOptions[optionIdx].votes.push(user.uid);
     try {
       await updateDoc(pollRef, { options: newOptions });
       toast({ title: "Vote Recorded" });
@@ -417,7 +419,7 @@ export default function LeadershipHub() {
                         {poll.options.map((opt: any, idx: number) => (
                           <Button key={idx} onClick={() => handleVote(poll.id, idx)} variant="ghost" className="w-full h-12 justify-between rounded-xl border border-white/5 font-bold text-[10px] hover:bg-white/10">
                             <span>{opt.text}</span>
-                            <span className="opacity-50">{opt.votes?.length || 0} votes</span>
+                            <span className="opacity-50">{(opt.votes?.length || 0)} votes</span>
                           </Button>
                         ))}
                      </div>
@@ -598,20 +600,7 @@ export default function LeadershipHub() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
-        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden">
-          <div className="p-10 bg-[#0b0e14] text-white shrink-0">
-             <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest mb-4">{selectedArticle?.category}</Badge>
-             <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic">{selectedArticle?.title}</DialogTitle>
-          </div>
-          <ScrollArea className="flex-1 p-8 md:p-12"><div className="space-y-12">
-            <p className="text-lg text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap">{selectedArticle?.content}</p>
-            <div className="pt-12 border-t border-slate-100"><ArticleComments articleId={selectedArticle?.id} authorId={selectedArticle?.authorId} articleTitle={selectedArticle?.title} /></div>
-          </div></ScrollArea>
-        </DialogContent>
-      </Dialog>
-
-      {/* RENDER POSTR TYPE */}
+      {/* RENDER POST TYPE DIALOG */}
       <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
           <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Add Briefing</DialogTitle></DialogHeader>

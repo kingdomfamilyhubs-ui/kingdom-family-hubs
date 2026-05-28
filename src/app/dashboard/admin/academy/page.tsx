@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -375,9 +376,9 @@ export default function AdminAcademyManager() {
           const userId = data.userId;
           if (!userId) return null;
 
-          const profileRef = doc(firestore, "profiles", userId);
-          const pSnap = await getDoc(profileRef);
-          const profile = pSnap.exists() ? pSnap.data() : { fullName: `Member ${userId.substring(0,5)}`, id: userId };
+          const pRef = doc(firestore, "profiles", userId);
+          const pSnap = await getDoc(pRef);
+          const profileData = pSnap.exists() ? pSnap.data() : { fullName: `Member ${userId.substring(0,5)}`, id: userId };
           
           const sQuery = query(
             collection(firestore, "submissions"), 
@@ -393,7 +394,7 @@ export default function AdminAcademyManager() {
 
           return {
             ...data,
-            profile,
+            profile: profileData,
             submissions,
             progressId: d.id
           };
@@ -435,7 +436,7 @@ export default function AdminAcademyManager() {
   const handleAddQuizQuestion = () => {
     setLessonForm({
       ...lessonForm,
-      quizQuestions: [...lessonForm.quizQuestions, { type: "MULTIPLE_CHOICE", question: "", options: ["", ""] , correctAnswer: 0 }]
+      quizQuestions: [...lessonForm.quizQuestions, { type: "MULTIPLE_CHOICE", question: "", options: ["", ""], correctAnswer: 0 }]
     });
   };
 
@@ -615,7 +616,7 @@ export default function AdminAcademyManager() {
                           </div>
                         </Button>
                       )}
-                      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" />
+                      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
                     </div>
                   </div>
 
@@ -816,7 +817,7 @@ export default function AdminAcademyManager() {
               <div className="space-y-4 pb-20">
                 {students.map((student) => {
                   const isBlocked = student.status === "BLOCKED";
-                  const lessonsCompleted = student.completedLessons?.length || 0;
+                  const lessonsCompletedCount = student.completedLessons?.length || 0;
                   const totalSubmissions = student.submissions?.length || 0;
                   
                   return (
@@ -834,9 +835,9 @@ export default function AdminAcademyManager() {
                           <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest truncate">{student.profile?.tribe || 'All'} Tribe • {student.profile?.roleId}</span>
                           <div className="mt-2 flex items-center gap-3">
                             <div className="h-1 w-24 bg-white/5 rounded-full overflow-hidden">
-                              <div className="h-full bg-primary" style={{ width: `${(lessonsCompleted / (currentLessons.length || 1)) * 100}%` }} />
+                              <div className="h-full bg-primary" style={{ width: `${(lessonsCompletedCount / (currentLessons.length || 1)) * 100}%` }} />
                             </div>
-                            <span className="text-[8px] font-black text-primary uppercase">{lessonsCompleted} Lessons Completed</span>
+                            <span className="text-[8px] font-black text-primary uppercase">{lessonsCompletedCount} Lessons Completed</span>
                           </div>
                         </div>
                       </div>

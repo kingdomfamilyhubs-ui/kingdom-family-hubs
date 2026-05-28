@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -25,9 +26,9 @@ import {
   Edit3,
   Trash2,
   HelpCircle,
-  BarChart2,
   Video,
-  MonitorPlay
+  MonitorPlay,
+  Quote
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc, serverTimestamp, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, setDoc } from "firebase/firestore";
@@ -328,11 +329,13 @@ export default function MentorshipHub() {
     if (!user) return;
     const poll = polls?.find(p => p.id === pollId);
     if (!poll) return;
-    const newOptions = poll.options.map((opt: any) => ({
-      ...opt,
-      votes: (opt.votes || []).filter((id: string) => id !== user.uid)
-    }));
-    newOptions[optionIdx].votes.push(user.uid);
+    const newOptions = poll.options.map((opt: any, idx: number) => {
+      const currentVotes = opt.votes || [];
+      const updatedVotes = idx === optionIdx 
+        ? (currentVotes.includes(user.uid) ? currentVotes : [...currentVotes, user.uid])
+        : currentVotes.filter((id: string) => id !== user.uid);
+      return { ...opt, votes: updatedVotes };
+    });
     try {
       await updateDoc(doc(firestore, "mentorship_polls", pollId), { options: newOptions });
       toast({ title: "Vote Captured" });
@@ -384,7 +387,7 @@ export default function MentorshipHub() {
       <div className="px-1">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10 px-1">
           <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-14 w-full flex overflow-x-auto scrollbar-hide">
-            {["Overview", "Discussion", "Articles", "Polls", "Q&A", "Boardroom"].map((t) => (
+            {["Overview", "Discussion", "Articles", "Polls", "Q&A"].map((t) => (
               <TabsTrigger key={t} value={t.toLowerCase()} className="flex-1 rounded-xl font-black uppercase italic text-[10px]">{t}</TabsTrigger>
             ))}
           </TabsList>
@@ -434,7 +437,7 @@ export default function MentorshipHub() {
                       ) : (
                         <Dialog open={isApplying && selectedOffice === office.id} onOpenChange={(v) => { setIsApplying(v); setSelectedOffice(v ? office.id : null); }}>
                           <DialogTrigger asChild><Button className="w-full h-14 bg-white text-black font-black uppercase text-[10px] rounded-xl hover:bg-slate-100">Request Alignment</Button></DialogTrigger>
-                          <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10">
+                          <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
                             <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">{office.title} Enrollment</DialogTitle></DialogHeader>
                             <form onSubmit={handleApply} className="space-y-6 pt-6">
                               <Label className="text-[10px] font-black uppercase text-slate-500">Mantle Intent</Label>
@@ -509,7 +512,7 @@ export default function MentorshipHub() {
                     {poll.options.map((opt: any, idx: number) => (
                       <Button key={idx} onClick={() => handleVote(poll.id, idx)} variant="ghost" className="w-full h-12 justify-between rounded-xl border border-white/5 font-bold text-[10px] hover:bg-white/10">
                         <span>{opt.text}</span>
-                        <span className="opacity-50">{opt.votes?.length || 0} votes</span>
+                        <span className="opacity-50">{(opt.votes?.length || 0)} votes</span>
                       </Button>
                     ))}
                   </div>
@@ -538,56 +541,6 @@ export default function MentorshipHub() {
                 </Card>
               ))}
             </div>
-          </TabsContent>
-
-          <TabsContent value="boardroom" className="space-y-8 animate-fade-in">
-             <Card className="rounded-[3rem] border-none bg-primary text-white p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl relative overflow-hidden border-l-8 border-accent">
-                <div className="absolute top-0 right-0 p-12 opacity-10 pointer-events-none"><Crown className="h-48 w-48" /></div>
-                <div className="space-y-4 relative z-10 flex-1">
-                   <div className="flex items-center gap-3">
-                      <div className="h-3 w-3 bg-accent rounded-full animate-pulse" />
-                      <Badge className="bg-white/20 text-white border-none font-black text-[10px] uppercase tracking-widest px-4 py-1">Permanent Coordinate</Badge>
-                   </div>
-                   <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Leadership <br /> Round Table</h3>
-                   <p className="text-white/60 text-sm md:text-lg font-medium italic leading-relaxed max-w-xl">"Strategic synchronization room for all High Command and Coordinator personnel."</p>
-                </div>
-                <Button 
-                  onClick={() => router.push(`/dashboard/meetings/roundtable-hq?title=${encodeURIComponent('Leadership Round Table')}`, { scroll: false })}
-                  className="h-20 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 shrink-0 w-full md:w-auto"
-                >
-                   <PlayCircle className="h-6 w-6 mr-3" /> Join Primary Signal
-                </Button>
-             </Card>
-
-             <div className="grid grid-cols-1 gap-4 pt-10">
-                <div className="flex items-center gap-3 px-2">
-                   <div className="h-1 w-8 bg-slate-200 rounded-full" />
-                   <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Active Hub Briefings</h4>
-                </div>
-                {(!liveBriefings || liveBriefings.length === 0) ? (
-                   <Card className="rounded-[3rem] border-none bg-slate-900 text-white p-12 text-center space-y-6">
-                      <Video className="h-10 w-10 mx-auto text-slate-700" />
-                      <p className="text-slate-500 text-xs font-medium italic">"No active hub boardroom signals detected."</p>
-                   </Card>
-                ) : (
-                   <div className="grid grid-cols-1 gap-4">
-                      {liveBriefings.map((brief) => (
-                        <Card key={brief.id} className="rounded-[2rem] border-none bg-white p-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl border border-slate-100 group hover:border-primary/20 transition-all">
-                           <div className="flex items-center gap-5">
-                              <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
-                                 <MonitorPlay className="h-7 w-7" />
-                              </div>
-                              <div>
-                                 <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none">{brief.name} Briefing</h4>
-                                 <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Sector Active</span>
-                              </div>
-                           </div>
-                           <Button onClick={() => router.push(`/dashboard/meetings/${brief.id}?title=${encodeURIComponent(brief.name)}`, { scroll: false })} className="h-11 px-8 bg-[#0b0e14] text-white font-black uppercase text-[9px] rounded-xl shadow-lg">Join Signal</Button>
-                        </Card>
-                      ))}
-                   </div>
-                )}
-             </div>
           </TabsContent>
         </Tabs>
       </div>
@@ -623,6 +576,37 @@ export default function MentorshipHub() {
               Acknowledge Briefing
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* RENDER POST TYPE DIALOG */}
+      <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
+          <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Add Briefing</DialogTitle></DialogHeader>
+          <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
+             <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
+               <Select onValueChange={(v) => setArticleForm({...articleForm, category: v})} value={articleForm.category}>
+                 <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                   <SelectValue placeholder="Select" />
+                 </SelectTrigger>
+                 <SelectContent className="bg-[#0b0e14] text-white">
+                   {["Mantle", "Character", "Prophetic", "Vision"].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                 </SelectContent>
+               </Select>
+             </div>
+             <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Title</Label>
+               <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} />
+             </div>
+             <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
+               <Textarea required className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} />
+             </div>
+             <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Publish Briefing"}
+             </Button>
+          </form>
         </DialogContent>
       </Dialog>
 
