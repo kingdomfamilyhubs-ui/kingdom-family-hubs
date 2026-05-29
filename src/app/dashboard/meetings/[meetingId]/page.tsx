@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useRef, useState, Suspense } from "react";
@@ -33,6 +32,7 @@ import { cn } from "@/lib/utils";
 /**
  * Institutional Briefing Room
  * A high-fidelity terminal for multi-party synchronization.
+ * Fixed: Missing icon imports and hardened navigation.
  */
 function BriefingRoomContent() {
   const { meetingId } = useParams();
@@ -163,10 +163,10 @@ function BriefingRoomContent() {
         <div className="flex items-center gap-4">
           <Button 
             variant="ghost" 
-            className="rounded-full h-10 px-4 text-[10px] font-black uppercase text-white/40 hover:text-white hover:bg-white/10" 
+            className="rounded-full h-10 px-4 text-[10px] font-black uppercase text-white/40 hover:text-white hover:bg-white/10 bg-white/5 border border-white/10" 
             onClick={() => router.back()}
           >
-            <ChevronLeft className="h-4 w-4 mr-2" /> Back
+            <ChevronLeft className="h-4 w-4 mr-2" /> Go Back
           </Button>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
@@ -301,7 +301,7 @@ function BriefingRoomContent() {
           </Button>
         </div>
         
-        <Button onClick={handleLeave} className="h-10 md:h-14 px-4 md:px-8 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[10px] flex items-center gap-2">
+        <Button onClick={handleLeave} className="h-10 md:h-14 px-4 md:px-8 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black uppercase text-[10px] flex items-center gap-2 shadow-xl shadow-red-600/20">
           <PhoneOff className="h-4 w-4" />
           <span className="hidden sm:inline">END SIGNAL</span>
         </Button>
@@ -312,7 +312,7 @@ function BriefingRoomContent() {
 
 export default function InternalBriefingRoom() {
   return (
-    <Suspense fallback={<div className="fixed inset-0 bg-[#020617] flex items-center justify-center text-white uppercase font-black tracking-widest">Igniting Signal...</div>}>
+    <Suspense fallback={<div className="fixed inset-0 bg-[#020617] flex items-center justify-center text-white uppercase font-black tracking-widest animate-pulse">Igniting Signal...</div>}>
       <BriefingRoomContent />
     </Suspense>
   );

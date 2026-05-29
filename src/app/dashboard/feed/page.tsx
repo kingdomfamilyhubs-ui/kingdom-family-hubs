@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -27,7 +26,8 @@ import {
   Video,
   Download,
   CheckCircle2,
-  X
+  X,
+  Quote
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -378,7 +378,7 @@ export default function CommunityFeed() {
                     <TabsTrigger value="NEWS" className="rounded-lg h-9 w-9 p-0"><Megaphone className="h-4 w-4" /></TabsTrigger>
                     <TabsTrigger value="TEACHING" className="rounded-lg h-9 w-9 p-0"><BookOpen className="h-4 w-4" /></TabsTrigger>
                     <TabsTrigger value="DECLARATION" className="rounded-lg h-9 w-9 p-0"><Flame className="h-4 w-4" /></TabsTrigger>
-                    <TabsTrigger value="QUOTE" className="rounded-lg h-9 w-9 p-0"><QuoteIcon className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="QUOTE" className="rounded-lg h-9 w-9 p-0"><Quote className="h-4 w-4" /></TabsTrigger>
                   </TabsList>
                 </Tabs>
               </div>
