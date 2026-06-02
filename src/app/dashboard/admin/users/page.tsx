@@ -41,7 +41,8 @@ import {
   Crown,
   Anchor,
   Globe,
-  X
+  X,
+  Activity
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useAuth } from "@/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
@@ -386,7 +387,7 @@ export default function MemberRegistry() {
 
       <Dialog open={isLoggingPayment} onOpenChange={setIsLoggingPayment}><DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-10 max-w-lg shadow-2xl"><DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Log Stewardship</DialogTitle></DialogHeader><form onSubmit={handleLogPayment} className="space-y-6 pt-4"><div className="space-y-2"><Label className="text-[10px] uppercase text-slate-500">Amount (ZMW)</Label><Input type="number" step="0.01" required value={paymentForm.amount} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white" /></div><div className="space-y-2"><Label className="text-[10px] uppercase text-slate-500">Classification</Label><Select value={paymentForm.type} onValueChange={v => setPaymentForm({...paymentForm, type: v})}><SelectTrigger className="bg-white/5 border-white/10 h-12 text-white"><SelectValue /></SelectTrigger><SelectContent className="bg-[#0b0e14] text-white">{INCOME_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent></Select></div><Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Transmission</Button></form></DialogContent></Dialog>
 
-      <Dialog open={isAddingFollowup} onOpenChange={setIsAddingFollowup}><DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-10 max-w-lg shadow-2xl"><DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Follow-up Intelligence</DialogTitle></DialogHeader><form onSubmit={handleLogFollowup} className="space-y-6 pt-4"><div className="space-y-2"><Label className="text-[10px] uppercase text-slate-500">Tactical Summary</Label><Textarea required value={followupForm.summary} onChange={e => setFollowupForm({...followupForm, summary: e.target.value})} className="bg-white/5 border-white/10 h-32 text-white" /></div><Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Archive Report</Button></form></DialogContent></Dialog>
+      <Dialog open={isAddingFollowup} onOpenChange={setIsAddingFollowup}><DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-10 max-w-lg shadow-2xl"><DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Follow-up Intelligence</DialogTitle></DialogHeader><form onSubmit={handleLogFollowup} className="space-y-6 pt-4"><div className="space-y-2"><Label className="text-[10px] uppercase text-slate-500">Tactical Summary</Label><Textarea required value={followupForm.summary} onChange={e => setFocus({...followupForm, summary: e.target.value})} className="bg-white/5 border-white/10 h-32 text-white" /></div><Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Archive Report</Button></form></DialogContent></Dialog>
 
       {/* FULL CITIZEN DOSSIER VIEW */}
       <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
