@@ -19,18 +19,14 @@ import {
   Moon,
   Target,
   CheckCircle2,
-  Calendar,
-  X,
   Square,
   Clock,
-  User,
   Shield,
   ChevronRight
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, query, doc, setDoc, serverTimestamp, arrayUnion } from "firebase/firestore";
-import { motion, AnimatePresence } from "framer-motion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
@@ -43,7 +39,7 @@ function DevotionalCover({ src, id }: { src?: string, id: string }) {
     <img 
       src={resolved || `https://picsum.photos/seed/dev_${id}/800/400`} 
       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
-      alt="Devotional Cover" 
+      alt="Devotion Cover" 
     />
   );
 }
@@ -85,7 +81,7 @@ export default function DailyDevotionalTerminal() {
       const completedList = profile?.completedDevotions || [];
       
       if (completedList.includes(dayKey)) {
-        toast({ title: "Already Synchronized", description: "This briefing was previously recorded." });
+        toast({ title: "Already Synchronized", description: "This devotion was previously recorded." });
         setCompleting(false);
         return;
       }
@@ -144,9 +140,9 @@ export default function DailyDevotionalTerminal() {
             <Sparkles className="h-4 w-4" />
             Prophetic Synchronization
           </div>
-          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Spiritual Briefings</h2>
+          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Daily Devotions</h2>
           <p className="text-muted-foreground text-sm font-medium italic max-w-2xl">
-            "Access high-fidelity daily intelligence to maintain your spiritual frequency."
+            "Access high-fidelity daily intelligence to maintain your spiritual frequency through our institutional devotions."
           </p>
         </div>
       </header>
@@ -197,7 +193,7 @@ export default function DailyDevotionalTerminal() {
                   disabled={!dev}
                   className="w-full h-11 bg-slate-900 text-white rounded-xl font-black uppercase text-[10px] group-hover:bg-primary transition-all"
                 >
-                  {isDone ? "Review Briefing" : "Open Briefing"} <ChevronRight className="ml-2 h-4 w-4" />
+                  {isDone ? "Review Devotion" : "Open Devotion"} <ChevronRight className="ml-2 h-4 w-4" />
                 </Button>
               </CardContent>
             </Card>
@@ -215,7 +211,7 @@ export default function DailyDevotionalTerminal() {
             <div className="relative z-10 space-y-4">
               <div className="flex items-center gap-3">
                 <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
-                  {selectedDev?.id.split('_')[1]?.toUpperCase()} Signal
+                  {selectedDev?.id.split('_')[1]?.toUpperCase()} Devotion
                 </Badge>
                 <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Institutional Daily Sync</span>
               </div>
@@ -261,7 +257,7 @@ export default function DailyDevotionalTerminal() {
                   )}
                 >
                   {isPlaying === selectedDev?.id ? <Square className="h-4 w-4 mr-3 fill-current" /> : <Volume2 className="h-4 w-4 mr-3" />}
-                  {isPlaying === selectedDev?.id ? "Stop Briefing" : "Acoustic Signal"}
+                  {isPlaying === selectedDev?.id ? "Stop Devotion" : "Acoustic Signal"}
                 </Button>
               </div>
             </div>

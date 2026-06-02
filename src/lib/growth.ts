@@ -36,7 +36,7 @@ export function calculateGrowth(data: {
   // Spiritual Devotion (Prayer & Intercession)
   const prayerScore = Math.min((data.prayerRequestsCount * 3) + (data.intercessionCount * 2), 15);
   
-  // Daily Synchronization (Devotionals)
+  // Daily Synchronization (Devotions)
   const devotionScore = Math.min(data.completedDevotionsCount * 2, 15);
   
   // Mastery (Study & Academy)

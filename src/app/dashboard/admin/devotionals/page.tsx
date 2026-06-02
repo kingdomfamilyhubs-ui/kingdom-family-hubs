@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,10 +21,8 @@ import {
   History,
   Camera,
   Trash2,
-  Calendar,
-  Sparkles,
   Search,
-  Plus
+  Edit3
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -109,7 +107,7 @@ export default function AdminDevotionalManager() {
         updatedBy: user.uid
       }, { merge: true });
 
-      toast({ title: "Signal Synchronized", description: "Daily briefing has been updated." });
+      toast({ title: "Signal Synchronized", description: "Daily devotion has been updated." });
       if (!editingId) resetForm();
     } catch (err) {
       toast({ variant: "destructive", title: "Transmission Failed" });
@@ -171,10 +169,10 @@ export default function AdminDevotionalManager() {
       <header className="space-y-4 px-2">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
           <Zap className="h-5 w-5 text-accent" />
-          Devotional Command
+          Devotion Command
         </div>
-        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Manage Daily Signals</h2>
-        <p className="text-muted-foreground text-sm font-medium italic">"Schedule and synchronize article-style briefings across the global grid."</p>
+        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Manage Daily Devotions</h2>
+        <p className="text-muted-foreground text-sm font-medium italic">"Schedule and synchronize article-style devotions across the global grid."</p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
@@ -184,7 +182,7 @@ export default function AdminDevotionalManager() {
               <div className="flex justify-between items-center">
                 <div className="space-y-1">
                   <Badge className="bg-primary text-accent border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">Mission Control</Badge>
-                  <CardTitle className="text-2xl font-black uppercase italic">{editingId ? 'Edit Briefing' : 'New Dispatch'}</CardTitle>
+                  <CardTitle className="text-2xl font-black uppercase italic">{editingId ? 'Edit Devotion' : 'New Dispatch'}</CardTitle>
                 </div>
                 <Button variant="ghost" onClick={resetForm} className="text-white/40 hover:text-white uppercase text-[8px] font-black">Reset Form</Button>
               </div>
@@ -220,7 +218,7 @@ export default function AdminDevotionalManager() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Briefing Title</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Devotion Title</Label>
                     <Input value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} className="h-12 bg-slate-50 rounded-xl font-black uppercase italic" required />
                   </div>
                   <div className="space-y-2">
@@ -251,7 +249,7 @@ export default function AdminDevotionalManager() {
 
                 <Button type="submit" disabled={submitting || isUploading} className="w-full h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-xs shadow-2xl">
                    {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Save className="h-5 w-5 mr-2 text-primary" />}
-                   {editingId ? 'Sync Briefing' : 'Dispatch to Grid'}
+                   {editingId ? 'Sync Devotion' : 'Dispatch to Grid'}
                 </Button>
               </form>
             </CardContent>
