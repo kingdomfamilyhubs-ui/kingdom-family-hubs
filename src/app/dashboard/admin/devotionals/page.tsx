@@ -1,8 +1,9 @@
+
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, setDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
+import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,17 +13,30 @@ import { Badge } from "@/components/ui/badge";
 import { 
   Zap, 
   Loader2, 
-  CheckCircle2, 
   Sun, 
   CloudSun, 
   Moon, 
   Save,
   ShieldCheck,
-  History
+  History,
+  Camera,
+  Trash2,
+  Calendar,
+  Sparkles,
+  Search,
+  Plus
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -41,44 +55,44 @@ const DEFAULT_SLOTS = [
   { id: "evening", label: "Evening Encounter", icon: Moon }
 ];
 
+function DevotionalThumb({ src }: { src?: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!src) return <Camera className="h-6 w-6 text-white/20" />;
+  return <img src={resolved} className="w-full h-full object-cover" alt="Devotional Thumbnail" />;
+}
+
 export default function AdminDevotionalManager() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
-  const [activeTab, setActiveTab] = useState("morning");
   const [submitting, setSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
   
   const [formData, setFormData] = useState({
+    date: new Date().toISOString().split('T')[0],
+    slot: "morning",
     title: "",
     subtitle: "",
     verse: "",
     reference: "",
     message: "",
-    focus: ""
+    focus: "Identity",
+    imageUrl: ""
   });
 
   const devotionalsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "devotionals")),
+    query(collection(firestore, "devotionals"), orderBy("id", "desc")),
     [firestore]
   );
   const { data: allDevotionals, isLoading } = useCollection(devotionalsQuery);
 
-  useEffect(() => {
-    if (allDevotionals) {
-      const current = allDevotionals.find(d => d.id === activeTab);
-      if (current) {
-        setFormData({
-          title: current.title || "",
-          subtitle: current.subtitle || "",
-          verse: current.verse || "",
-          reference: current.reference || "",
-          message: current.message || "",
-          focus: current.focus || ""
-        });
-      }
-    }
-  }, [activeTab, allDevotionals]);
+  const filteredDevs = (allDevotionals || []).filter(d => 
+    d.id.includes(searchTerm) || d.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const isAdmin = checkIsAdmin(user?.email);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
@@ -87,14 +101,16 @@ export default function AdminDevotionalManager() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await setDoc(doc(firestore, "devotionals", activeTab), {
+      const docId = `${formData.date}_${formData.slot}`;
+      await setDoc(doc(firestore, "devotionals", docId), {
         ...formData,
-        id: activeTab,
+        id: docId,
         updatedAt: serverTimestamp(),
         updatedBy: user.uid
       }, { merge: true });
 
-      toast({ title: "Signal Synchronized", description: `${activeTab.toUpperCase()} devotional has been updated across the grid.` });
+      toast({ title: "Signal Synchronized", description: "Daily briefing has been updated." });
+      if (!editingId) resetForm();
     } catch (err) {
       toast({ variant: "destructive", title: "Transmission Failed" });
     } finally {
@@ -102,122 +118,186 @@ export default function AdminDevotionalManager() {
     }
   };
 
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const signalId = `dev_thumb_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setFormData(prev => ({ ...prev, imageUrl: signalId }));
+      toast({ title: "Banner Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      date: new Date().toISOString().split('T')[0],
+      slot: "morning",
+      title: "",
+      subtitle: "",
+      verse: "",
+      reference: "",
+      message: "",
+      focus: "Identity",
+      imageUrl: ""
+    });
+    setEditingId(null);
+  };
+
+  const startEdit = (dev: any) => {
+    setEditingId(dev.id);
+    const [date, slot] = dev.id.split('_');
+    setFormData({
+      date,
+      slot,
+      title: dev.title,
+      subtitle: dev.subtitle,
+      verse: dev.verse,
+      reference: dev.reference,
+      message: dev.message,
+      focus: dev.focus || "Identity",
+      imageUrl: dev.imageUrl || ""
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <div className="max-w-4xl mx-auto space-y-10 animate-fade-in pb-24">
+    <div className="max-w-6xl mx-auto space-y-10 animate-fade-in pb-24 px-1">
       <header className="space-y-4 px-2">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
           <Zap className="h-5 w-5 text-accent" />
           Devotional Command
         </div>
         <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Manage Daily Signals</h2>
-        <p className="text-muted-foreground text-sm font-medium italic">"Establish the spiritual coordinates for all citizens from sunrise to sunset."</p>
+        <p className="text-muted-foreground text-sm font-medium italic">"Schedule and synchronize article-style briefings across the global grid."</p>
       </header>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10 px-2">
-        <TabsList className="bg-slate-100 p-1.5 rounded-[2.5rem] h-20 w-full flex shadow-inner">
-          {DEFAULT_SLOTS.map((slot) => (
-            <TabsTrigger 
-              key={slot.id} 
-              value={slot.id} 
-              className="flex-1 rounded-[1.8rem] font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all"
-            >
-              <slot.icon className="h-4 w-4" /> {slot.id}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-
-        <TabsContent value={activeTab} className="m-0 animate-fade-in">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
+        <div className="lg:col-span-7">
           <Card className="rounded-[3rem] border-none bg-white shadow-2xl overflow-hidden border border-slate-50">
             <CardHeader className="p-10 pb-6 bg-[#0b0e14] text-white">
               <div className="flex justify-between items-center">
                 <div className="space-y-1">
                   <Badge className="bg-primary text-accent border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">Mission Control</Badge>
-                  <CardTitle className="text-2xl font-black uppercase italic">Edit {activeTab} Signal</CardTitle>
+                  <CardTitle className="text-2xl font-black uppercase italic">{editingId ? 'Edit Briefing' : 'New Dispatch'}</CardTitle>
                 </div>
-                <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-primary">
-                  {activeTab === 'morning' ? <Sun className="h-6 w-6" /> : activeTab === 'afternoon' ? <CloudSun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}
-                </div>
+                <Button variant="ghost" onClick={resetForm} className="text-white/40 hover:text-white uppercase text-[8px] font-black">Reset Form</Button>
               </div>
             </CardHeader>
             <CardContent className="p-10">
               <form onSubmit={handleUpdate} className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Display Title</Label>
-                    <Input 
-                      className="h-12 rounded-xl bg-slate-50 border-none ring-1 ring-slate-100" 
-                      value={formData.title} 
-                      onChange={e => setFormData({...formData, title: e.target.value})} 
-                      placeholder="e.g. Morning Manna"
-                    />
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Date Coordinate</Label>
+                    <Input type="date" value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} className="h-12 bg-slate-50 rounded-xl" />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Subtitle / Call to Action</Label>
-                    <Input 
-                      className="h-12 rounded-xl bg-slate-50 border-none ring-1 ring-slate-100" 
-                      value={formData.subtitle} 
-                      onChange={e => setFormData({...formData, subtitle: e.target.value})} 
-                      placeholder="e.g. Initializing Daily Mandate"
-                    />
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Signal Slot</Label>
+                    <Select value={formData.slot} onValueChange={v => setFormData({...formData, slot: v})}>
+                      <SelectTrigger className="h-12 bg-slate-50 rounded-xl"><SelectValue /></SelectTrigger>
+                      <SelectContent className="bg-[#0b0e14] text-white">
+                        {DEFAULT_SLOTS.map(s => <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Canonical Verse</Label>
-                  <Textarea 
-                    className="min-h-[80px] rounded-2xl bg-slate-50 border-none ring-1 ring-slate-100 text-sm italic p-4" 
-                    value={formData.verse} 
-                    onChange={e => setFormData({...formData, verse: e.target.value})} 
-                    placeholder="Type the full scripture text..."
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Scripture Reference</Label>
-                    <Input 
-                      className="h-12 rounded-xl bg-slate-50 border-none ring-1 ring-slate-100" 
-                      value={formData.reference} 
-                      onChange={e => setFormData({...formData, reference: e.target.value})} 
-                      placeholder="e.g. Lamentations 3:22-23"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Focus Area</Label>
-                    <Input 
-                      className="h-12 rounded-xl bg-slate-50 border-none ring-1 ring-slate-100 font-bold text-accent" 
-                      value={formData.focus} 
-                      onChange={e => setFormData({...formData, focus: e.target.value})} 
-                      placeholder="e.g. Mantle Activation"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Prophetic Message</Label>
-                  <Textarea 
-                    className="min-h-[150px] rounded-2xl bg-slate-50 border-none ring-1 ring-slate-100 text-sm leading-relaxed p-6" 
-                    value={formData.message} 
-                    onChange={e => setFormData({...formData, message: e.target.value})} 
-                    placeholder="Enter the leadership briefing for this time slot..."
-                  />
-                </div>
-
-                <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-6">
-                   <div className="flex items-center gap-3">
-                      <ShieldCheck className="h-5 w-5 text-emerald-500" />
-                      <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">High Command Authorization Required</span>
+                <div className="space-y-4">
+                   <Label className="text-[10px] font-black uppercase text-slate-500">Cover Banner</Label>
+                   <div className="relative group cursor-pointer h-48 w-full rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 flex items-center justify-center overflow-hidden" onClick={() => fileInputRef.current?.click()}>
+                      <DevotionalThumb src={formData.imageUrl} />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                        {isUploading ? <Loader2 className="h-6 w-6 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
+                      </div>
                    </div>
-                   <Button type="submit" disabled={submitting} className="w-full sm:w-auto h-16 px-12 bg-[#0b0e14] text-white hover:bg-black rounded-full shadow-2xl font-black uppercase italic text-xs transition-all active:scale-95">
-                      {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Save className="h-5 w-5 mr-2 text-primary" />}
-                      Sync Global Signal
-                   </Button>
+                   <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handlePhotoUpload} />
                 </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Briefing Title</Label>
+                    <Input value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} className="h-12 bg-slate-50 rounded-xl font-black uppercase italic" required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Focus Coordinate</Label>
+                    <Input value={formData.focus} onChange={e => setFormData({...formData, focus: e.target.value})} className="h-12 bg-slate-50 rounded-xl" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Secondary Subtitle</Label>
+                  <Input value={formData.subtitle} onChange={e => setFormData({...formData, subtitle: e.target.value})} className="h-12 bg-slate-50 rounded-xl" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Canonical Verse</Label>
+                  <Textarea value={formData.verse} onChange={e => setFormData({...formData, verse: e.target.value})} className="min-h-[100px] bg-slate-50 rounded-2xl italic p-6" required />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Scripture Reference</Label>
+                  <Input value={formData.reference} onChange={e => setFormData({...formData, reference: e.target.value})} className="h-12 bg-slate-50 rounded-xl" required />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Detailed Intelligence</Label>
+                  <Textarea value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})} className="min-h-[200px] bg-slate-50 rounded-2xl p-6" required />
+                </div>
+
+                <Button type="submit" disabled={submitting || isUploading} className="w-full h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-xs shadow-2xl">
+                   {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Save className="h-5 w-5 mr-2 text-primary" />}
+                   {editingId ? 'Sync Briefing' : 'Dispatch to Grid'}
+                </Button>
               </form>
             </CardContent>
           </Card>
-        </TabsContent>
-      </Tabs>
+        </div>
+
+        <div className="lg:col-span-5 space-y-8">
+           <div className="space-y-4 px-2">
+              <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
+                <History className="h-5 w-5 text-primary" /> Recent Signals
+              </h3>
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Input placeholder="Filter by date or title..." className="pl-10 h-11 rounded-xl bg-white border-slate-100 shadow-sm" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+              </div>
+           </div>
+
+           <ScrollArea className="h-[800px] pr-4">
+              <div className="space-y-4">
+                {isLoading ? (
+                  <div className="py-20 text-center opacity-20"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>
+                ) : filteredDevs.map(dev => (
+                  <Card key={dev.id} className="rounded-3xl bg-white border-none shadow-md overflow-hidden group hover:shadow-xl transition-all">
+                    <div className="flex items-center p-4 gap-4">
+                       <div className="h-16 w-16 rounded-2xl bg-slate-100 overflow-hidden shrink-0 border border-slate-100">
+                         <DevotionalThumb src={dev.imageUrl} />
+                       </div>
+                       <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                             <Badge variant="ghost" className="p-0 text-[7px] font-black uppercase text-primary">{dev.id.split('_')[1]}</Badge>
+                             <span className="text-[7px] font-bold text-slate-400 uppercase tracking-widest">{dev.id.split('_')[0]}</span>
+                          </div>
+                          <h4 className="text-sm font-black uppercase italic truncate text-slate-900">{dev.title}</h4>
+                          <p className="text-[9px] text-slate-500 font-bold uppercase mt-1">Focus: {dev.focus || 'Identity'}</p>
+                       </div>
+                       <div className="flex gap-2">
+                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-slate-100 text-slate-400" onClick={() => startEdit(dev)}><Edit3 className="h-4 w-4" /></Button>
+                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-red-50 text-red-500" onClick={() => deleteDoc(doc(firestore, "devotionals", dev.id))}><Trash2 className="h-4 w-4" /></Button>
+                       </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+           </ScrollArea>
+        </div>
+      </div>
     </div>
   );
 }

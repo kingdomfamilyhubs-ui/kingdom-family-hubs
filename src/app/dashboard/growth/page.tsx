@@ -23,7 +23,8 @@ import {
   Crown,
   Clock,
   MessageCircle,
-  Gamepad2
+  Gamepad2,
+  Sun
 } from "lucide-react";
 import { calculateGrowth } from "@/lib/growth";
 
@@ -44,7 +45,7 @@ export default function GrowthDashboard() {
   const { data: transactions } = useCollection(txQuery);
 
   const progressQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "progress"), where("userId", "==", user.uid)) : null,
+    user ? query(collection(firestore, "progress"), where("userId", "==", user.uid), where("isCompleted", "==", true)) : null,
     [firestore, user]
   );
   const { data: allProgress } = useCollection(progressQuery);
@@ -74,16 +75,15 @@ export default function GrowthDashboard() {
     </div>
   );
 
-  const completedCoursesCount = (allProgress || []).filter(p => p.isCompleted).length;
-
   const metrics = calculateGrowth({
-    completedCoursesCount: completedCoursesCount,
+    completedCoursesCount: allProgress?.length || 0,
     prayerRequestsCount: prayers?.length || 0,
     intercessionCount: intercessions?.length || 0,
     transactionsCount: transactions?.length || 0,
     attendanceCount: (profile as any)?.attendanceCount || 0,
     postsCount: posts?.length || 0,
-    kidsAdventuresCount: (profile as any)?.kidsAdventuresCount || 0
+    kidsAdventuresCount: (profile as any)?.kidsAdventuresCount || 0,
+    completedDevotionsCount: (profile as any)?.completedDevotionsCount || 0
   });
 
   const recentActivity = [
@@ -158,69 +158,62 @@ export default function GrowthDashboard() {
         </div>
 
         <div className="lg:col-span-8 space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
             <GrowthCard 
-              title="Spiritual Devotion" 
+              title="Daily Briefings" 
+              value={metrics.devotionScore} 
+              max={15} 
+              icon={<Sun className="h-6 w-6" />} 
+              color="bg-amber-500" 
+            />
+            <GrowthCard 
+              title="Spiritual Warfare" 
               value={metrics.prayerScore} 
-              max={20} 
+              max={15} 
               icon={<Flame className="h-6 w-6" />} 
               color="bg-red-500" 
             />
             <GrowthCard 
               title="Bible Mastery" 
               value={metrics.studyScore} 
-              max={25} 
+              max={20} 
               icon={<BookOpen className="h-6 w-6" />} 
               color="bg-blue-500" 
             />
             <GrowthCard 
               title="Kingdom Giving" 
               value={metrics.givingScore} 
-              max={25} 
+              max={20} 
               icon={<Zap className="h-6 w-6" />} 
-              color="bg-amber-500" 
+              color="bg-emerald-600" 
+            />
+            <GrowthCard 
+              title="Hub Presence" 
+              value={metrics.attendanceScore} 
+              max={15} 
+              icon={<Users className="h-6 w-6" />} 
+              color="bg-indigo-600" 
             />
             <GrowthCard 
               title="Hero Adventures" 
               value={metrics.kidsScore} 
-              max={20} 
+              max={10} 
               icon={<Gamepad2 className="h-6 w-6" />} 
               color="bg-emerald-500" 
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50">
-              <CardHeader className="p-0 mb-6">
-                <CardTitle className="text-xl font-black uppercase italic flex items-center gap-3">
-                  <Clock className="h-5 w-5 text-primary" />
-                  Activity Timeline
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <ActivityTimeline activities={recentActivity} />
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-[2.5rem] border-none bg-primary text-white p-8 relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:scale-110 transition-transform"><Crown className="h-24 w-24 text-accent" /></div>
-              <div className="relative z-10 space-y-6">
-                <div className="space-y-2">
-                  <h4 className="text-xl font-black uppercase italic leading-none">Next Milestone</h4>
-                  <p className="text-xs text-white/70 font-medium italic">"Achieve {metrics.totalScore + 10} points to synchronize with the next Mastery Tier."</p>
-                </div>
-                <div className="pt-4">
-                  <div className="flex justify-between items-center mb-2">
-                    <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[8px] uppercase tracking-widest">Tactical Goal</Badge>
-                    <span className="text-[10px] font-black">{Math.round((metrics.totalScore / 100) * 100)}%</span>
-                  </div>
-                  <div className="h-1.5 w-full bg-black/20 rounded-full overflow-hidden">
-                    <div className="h-full bg-white transition-all duration-1000" style={{ width: `${metrics.totalScore}%` }} />
-                  </div>
-                </div>
-              </div>
-            </Card>
-          </div>
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50">
+            <CardHeader className="p-0 mb-6">
+              <CardTitle className="text-xl font-black uppercase italic flex items-center gap-3">
+                <Clock className="h-5 w-5 text-primary" />
+                Activity Timeline
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <ActivityTimeline activities={recentActivity} />
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

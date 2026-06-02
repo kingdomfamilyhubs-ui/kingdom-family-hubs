@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -11,147 +12,129 @@ import {
   Volume2, 
   ShieldCheck, 
   Quote,
-  Flame,
-  Loader2,
-  BookOpen,
+  Loader2, 
   Sun,
   CloudSun,
   Moon,
   Target,
-  ArrowRight,
-  Square
+  CheckCircle2,
+  Calendar,
+  X,
+  Square,
+  Clock,
+  User,
+  Shield
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
+import { collection, query, doc, setDoc, serverTimestamp, arrayUnion } from "firebase/firestore";
 import { motion, AnimatePresence } from "framer-motion";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { useToast } from "@/hooks/use-toast";
+import { useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 
-const ADMIN_EMAILS = [
-  "kingdomfamilyhubs@gmail.com", 
-  "josephtryson@gmail.com", 
-  "growinginfaithglobalchurch@gmail.com",
-  "norahtryson0@gmail.com"
+function DevotionalCover({ src, id }: { src?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <img 
+      src={resolved || `https://picsum.photos/seed/dev_${id}/800/400`} 
+      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+      alt="Devotional Cover" 
+    />
+  );
+}
+
+const SLOTS = [
+  { id: "morning", label: "Morning Manna", icon: Sun, color: "text-amber-500", bg: "bg-amber-50" },
+  { id: "afternoon", label: "Afternoon Alignment", icon: CloudSun, color: "text-blue-500", bg: "bg-blue-50" },
+  { id: "evening", label: "Evening Encounter", icon: Moon, color: "text-indigo-500", bg: "bg-indigo-50" }
 ];
 
-const checkIsAdmin = (email?: string | null) => {
-  return email && ADMIN_EMAILS.includes(email.toLowerCase());
-};
-
-/**
- * Realm of Daily Bread
- * High-fidelity atmospheric terminal for time-sensitive intercession.
- * Optimized with Device-Native Acoustic Engine for zero-latency briefings.
- */
 export default function DailyDevotionalTerminal() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
-  const [activeTab, setActiveTab] = useState("morning");
+  const { toast } = useToast();
+  
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedDev, setSelectedDev] = useState<any>(null);
   const [isPlaying, setIsPlaying] = useState<string | null>(null);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [completing, setCompleting] = useState(false);
 
   const devotionalsQuery = useMemoFirebase(() => 
     query(collection(firestore, "devotionals")),
     [firestore]
   );
-  const { data: remoteDevotionals, isLoading } = useCollection(devotionalsQuery);
+  const { data: allDevotionals, isLoading } = useCollection(devotionalsQuery);
 
-  useEffect(() => {
-    const loadVoices = () => {
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        try {
-          setVoices(window.speechSynthesis.getVoices());
-        } catch (e) {
-          console.warn("[ACOUSTIC] Failed to load device voices.");
-        }
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
+
+  const handleComplete = async (dev: any) => {
+    if (!user || !profileRef) return;
+    setCompleting(true);
+    try {
+      const dayKey = `${selectedDate}_${dev.id}`;
+      const completedList = profile?.completedDevotions || [];
+      
+      if (completedList.includes(dayKey)) {
+        toast({ title: "Already Synchronized", description: "This briefing was previously recorded." });
+        setCompleting(false);
+        return;
       }
-    };
 
-    loadVoices();
-    if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
-      window.speechSynthesis.onvoiceschanged = loadVoices;
+      await setDoc(profileRef, {
+        completedDevotions: arrayUnion(dayKey),
+        completedDevotionsCount: (profile?.completedDevotionsCount || 0) + 1,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      toast({ title: "Signal Synchronized", description: "Spiritual frequency verified for today." });
+      setSelectedDev(null);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Sync Failure" });
+    } finally {
+      setCompleting(false);
     }
-
-    const hour = new Date().getHours();
-    if (hour >= 18 || hour < 5) setActiveTab("evening");
-    else if (hour >= 12) setActiveTab("afternoon");
-    else setActiveTab("morning");
-
-    return () => {
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
-
-  const stopAudio = () => {
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch (e) {}
-    }
-    setIsPlaying(null);
   };
 
-  const playDevotionalAudio = (devId: string, text: string) => {
-    if (isPlaying === devId) {
-      stopAudio();
+  const playAudio = (text: string, id: string) => {
+    if (isPlaying === id) {
+      window.speechSynthesis.cancel();
+      setIsPlaying(null);
       return;
     }
-
-    if (typeof window === 'undefined' || !window.speechSynthesis) return;
-    
-    stopAudio();
-    setIsPlaying(devId);
-    
-    try {
-      const utterance = new SpeechSynthesisUtterance(text);
-      
-      const preferredVoice = voices.find(v => 
-        (v.lang.startsWith('en') && v.name.includes('Male')) || 
-        v.name.includes('Google UK English') ||
-        v.name.includes('Daniel')
-      ) || voices[0];
-
-      if (preferredVoice) utterance.voice = preferredVoice;
-      utterance.rate = 0.85; 
-
-      utterance.onend = () => setIsPlaying(null);
-      utterance.onerror = () => setIsPlaying(null);
-      
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {
-      setIsPlaying(null);
-    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.onend = () => setIsPlaying(null);
+    window.speechSynthesis.speak(utterance);
+    setIsPlaying(id);
   };
 
-  if (isLoading) return (
-    <div className="p-40 text-center flex flex-col items-center gap-6">
-      <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
-      <p className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-400">Synchronizing Mandate...</p>
-    </div>
-  );
+  const dayDevs = allDevotionals?.filter(d => d.id.startsWith(selectedDate)) || [];
 
-  const isOfficial = checkIsAdmin(user?.email);
+  if (isLoading) return <div className="p-40 text-center"><Loader2 className="animate-spin h-10 w-10 mx-auto text-primary opacity-20" /></div>;
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-2">
         <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 border border-slate-100" onClick={() => router.push('/dashboard')}>
+          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50" onClick={() => router.push('/dashboard')}>
             <ChevronLeft className="h-4 w-4 mr-2" /> Back
           </Button>
-          <div className="flex items-center gap-2">
-             {isOfficial && (
-               <Badge className="bg-accent text-primary border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full flex items-center gap-2">
-                 <ShieldCheck className="h-3.5 w-3.5" /> OFFICIAL ACCOUNT
-               </Badge>
-             )}
-             <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">
-               Daily Bread
-             </Badge>
+          <div className="flex items-center gap-4">
+            <Input 
+              type="date" 
+              value={selectedDate} 
+              onChange={e => setSelectedDate(e.target.value)}
+              className="h-10 rounded-xl bg-white border-slate-200 font-black text-[10px] w-40"
+            />
+            <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">Daily Bread</Badge>
           </div>
         </div>
         <div className="space-y-2">
@@ -159,138 +142,148 @@ export default function DailyDevotionalTerminal() {
             <Sparkles className="h-4 w-4" />
             Prophetic Synchronization
           </div>
-          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Daily Devotional</h2>
-          <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
-            "Three specific coordinates of intelligence to maintain your spiritual frequency from sunrise to sunset."
+          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Spiritual Briefings</h2>
+          <p className="text-muted-foreground text-sm font-medium italic max-w-2xl">
+            "Access high-fidelity daily intelligence to maintain your spiritual frequency."
           </p>
         </div>
       </header>
 
-      <Tabs value={activeTab} onValueChange={(v) => { stopAudio(); setActiveTab(v); }} className="w-full space-y-10">
-        <TabsList className="bg-slate-100 p-1.5 rounded-[2.5rem] h-20 w-full flex overflow-x-auto scrollbar-hide shadow-inner max-w-2xl mx-auto">
-          <TabsTrigger value="morning" className="flex-1 rounded-[1.8rem] font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-lg transition-all">
-            <Sun className="h-4 w-4" /> Morning
-          </TabsTrigger>
-          <TabsTrigger value="afternoon" className="flex-1 rounded-[1.8rem] font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-lg transition-all">
-            <CloudSun className="h-4 w-4" /> Afternoon
-          </TabsTrigger>
-          <TabsTrigger value="evening" className="flex-1 rounded-[1.8rem] font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-lg transition-all">
-            <Moon className="h-4 w-4" /> Evening
-          </TabsTrigger>
-        </TabsList>
+      <section className="px-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {SLOTS.map((slot) => {
+          const dev = dayDevs.find(d => d.id.endsWith(slot.id));
+          const isDone = profile?.completedDevotions?.includes(`${selectedDate}_${slot.id}`);
 
-        {["morning", "afternoon", "evening"].map((slotId) => {
-          const dev = remoteDevotionals?.find(d => d.id === slotId);
-          if (!dev) return null;
-          
           return (
-            <TabsContent key={slotId} value={slotId} className="animate-fade-in outline-none m-0">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
-                <div className="lg:col-span-8">
-                  <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-10 md:p-16 relative overflow-hidden shadow-2xl min-h-[500px] flex flex-col group border-t-4 border-accent/20">
-                    <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity duration-1000">
-                      <Target className="h-64 w-64 text-accent" />
-                    </div>
-                    
-                    <div className="relative z-10 space-y-10 h-full flex flex-col">
-                      <div className="space-y-4">
-                        <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-primary shadow-xl">
-                            <Zap className="h-6 w-6 text-accent fill-accent" />
-                          </div>
-                          <div className="space-y-1 min-w-0 flex-1">
-                            <span className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">{dev.subtitle}</span>
-                            <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter truncate">{dev.title}</h3>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="space-y-6">
-                        <div className="relative py-6">
-                          <Quote className="absolute top-0 left-0 h-10 w-10 text-accent/10 -translate-x-4 -translate-y-4 rotate-180" />
-                          <p className="text-2xl md:text-4xl font-black italic text-white leading-tight break-words drop-shadow-lg">
-                            "{dev.verse}"
-                          </p>
-                          <Badge variant="outline" className="mt-4 border-accent/30 text-accent font-black uppercase text-[10px] tracking-widest px-4 py-1">
-                            {dev.reference}
-                          </Badge>
-                        </div>
-
-                        <p className="text-sm md:text-lg text-slate-300 leading-relaxed font-medium italic border-l-4 border-accent/20 pl-8">
-                          {dev.message}
-                        </p>
-                      </div>
-
-                      <div className="mt-auto pt-10 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-white/5">
-                        <div className="flex items-center gap-4">
-                          <Button 
-                            onClick={() => playDevotionalAudio(slotId, `${dev.title}. ${dev.verse}. ${dev.message}`)}
-                            className={cn(
-                              "h-14 px-8 rounded-2xl font-black uppercase italic text-[10px] shadow-2xl transition-all",
-                              isPlaying === slotId ? "bg-red-500 text-white" : "bg-white text-black hover:bg-accent hover:text-white"
-                            )}
-                          >
-                            {isPlaying === slotId ? (
-                              <Square className="h-4 w-4 mr-2 fill-current" />
-                            ) : (
-                              <Volume2 className="h-4 w-4 mr-2" />
-                            )}
-                            {isPlaying === slotId ? "Stop Signal" : "Spoken Signal"}
-                          </Button>
-                          <Badge className="bg-emerald-500/20 text-emerald-500 border-none px-4 py-1.5 font-black text-[8px] uppercase tracking-widest rounded-full flex items-center gap-2">
-                            <ShieldCheck className="h-3 w-3" /> Encrypted Coordinate
-                          </Badge>
-                        </div>
-                      </div>
-                    </div>
-                  </Card>
+            <Card 
+              key={slot.id} 
+              className={cn(
+                "rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden flex flex-col group h-full border border-slate-100 transition-all hover:scale-[1.02]",
+                !dev && "opacity-50 grayscale"
+              )}
+              onClick={() => dev && setSelectedDev(dev)}
+            >
+              <div className="aspect-video relative overflow-hidden bg-slate-100 shrink-0">
+                <DevotionalCover src={dev?.imageUrl} id={slot.id} />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                <div className="absolute top-4 right-4">
+                  <Badge className={cn("text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full", dev ? "bg-primary" : "bg-slate-400")}>
+                    {slot.id}
+                  </Badge>
                 </div>
-
-                <div className="lg:col-span-4 space-y-8">
-                  <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-8 border border-slate-50 relative overflow-hidden group">
-                    <div className="absolute -right-4 -top-4 opacity-5 group-hover:scale-110 transition-transform"><Target className="h-32 w-32" /></div>
-                    <div className="space-y-4 relative z-10">
-                      <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-accent shadow-lg">
-                        <Target className="h-6 w-6" />
-                      </div>
-                      <div className="space-y-1">
-                        <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none">Focus Area</h4>
-                        <p className="text-[10px] font-black uppercase text-accent tracking-widest">{dev.focus}</p>
-                      </div>
-                    </div>
-                    <p className="text-sm text-slate-500 font-medium italic leading-relaxed relative z-10">
-                      "This signal is designed to activate specific sectors of your spiritual armor today. Ensure full focus during this synchronization cycle."
-                    </p>
-                  </Card>
-
-                  <Card className="rounded-[3rem] border-none bg-primary text-white p-10 space-y-8 shadow-2xl relative overflow-hidden group border-l-8 border-accent">
-                    <div className="absolute top-0 right-0 p-6 opacity-10"><Flame className="h-24 w-24" /></div>
-                    <div className="space-y-4 relative z-10">
-                        <h4 className="text-xl font-black uppercase italic">Action Protocol</h4>
-                        <p className="text-white/60 text-sm font-medium italic leading-relaxed">
-                          "Do not merely listen to the word, but walk it out. Establish this truth in your local sector today."
-                        </p>
-                        <Button variant="ghost" onClick={() => router.push('/dashboard/feed')} className="p-0 text-white font-black uppercase text-[9px] tracking-widest flex items-center gap-2 hover:text-accent hover:bg-transparent">
-                          Share Insight to Feed <ArrowRight className="h-3 w-3" />
-                        </Button>
-                    </div>
-                  </Card>
-                </div>
+                {isDone && (
+                  <div className="absolute top-4 left-4 bg-emerald-500 text-white p-2 rounded-full shadow-lg">
+                    <CheckCircle2 className="h-4 w-4" />
+                  </div>
+                )}
               </div>
-            </TabsContent>
+              <CardContent className="p-8 flex-1 flex flex-col justify-between space-y-6">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <slot.icon className={cn("h-4 w-4", slot.color)} />
+                    <span className="text-[8px] font-black uppercase text-slate-400 tracking-widest">{slot.label}</span>
+                  </div>
+                  <h4 className="text-xl font-black uppercase italic leading-none group-hover:text-primary transition-colors line-clamp-2">
+                    {dev?.title || "Signal Pending"}
+                  </h4>
+                  <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-2">
+                    {dev ? `"${dev.subtitle}"` : "Awaiting leadership dispatch for this coordinate."}
+                  </p>
+                </div>
+                
+                <Button 
+                  disabled={!dev}
+                  className="w-full h-11 bg-slate-900 text-white rounded-xl font-black uppercase text-[10px] group-hover:bg-primary transition-all"
+                >
+                  {isDone ? "Review Briefing" : "Open Briefing"} <ChevronRight className="ml-2 h-4 w-4" />
+                </Button>
+              </CardContent>
+            </Card>
           );
         })}
-      </Tabs>
+      </section>
 
-      <footer className="text-center pt-10">
-        <div className="inline-flex flex-col items-center gap-4 px-10 py-6 bg-slate-100 rounded-[2.5rem] border border-slate-200">
-          <div className="flex items-center gap-4">
-            <BookOpen className="h-5 w-5 text-primary shrink-0" />
-            <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">Unbroken Daily Signal</span>
+      <Dialog open={!!selectedDev} onOpenChange={(v) => !v && setSelectedDev(null)}>
+        <DialogContent className="rounded-[3rem] bg-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
+            <div className="absolute inset-0 z-0">
+               <DevotionalCover src={selectedDev?.imageUrl} id={selectedDev?.id || 'reading'} />
+               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
+            </div>
+            <div className="relative z-10 space-y-4">
+              <div className="flex items-center gap-3">
+                <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
+                  {selectedDev?.id.split('_')[1]?.toUpperCase()} Signal
+                </Badge>
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Institutional Daily Sync</span>
+              </div>
+              <DialogTitle className="text-3xl md:text-5xl font-black uppercase italic leading-none">{selectedDev?.title}</DialogTitle>
+              <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
+                <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> {selectedDate}</span>
+                <span className="flex items-center gap-2"><Target className="h-4 w-4 text-primary" /> {selectedDev?.focus}</span>
+              </div>
+            </div>
           </div>
-          <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Growing In Faith Global Church • 2026</p>
-        </div>
-      </footer>
+          
+          <ScrollArea className="flex-1 p-8 md:p-16 bg-white">
+            <div className="max-w-3xl mx-auto space-y-12">
+              <div className="prose prose-slate max-w-none">
+                <div className="p-8 rounded-[2.5rem] bg-slate-50 border-l-8 border-primary space-y-6">
+                   <div className="flex items-center gap-3">
+                      <Quote className="h-6 w-6 text-primary rotate-180" />
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Canonical Coordinate</span>
+                   </div>
+                   <p className="text-xl md:text-2xl font-black italic text-slate-900 leading-tight">
+                     "{selectedDev?.verse}"
+                   </p>
+                   <Badge variant="outline" className="border-slate-200 text-slate-500 font-bold uppercase text-[9px]">{selectedDev?.reference}</Badge>
+                </div>
+
+                <div className="mt-12 space-y-6">
+                  <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
+                    <Zap className="h-6 w-6 text-primary" />
+                    Strategic Intelligence
+                  </h4>
+                  <p className="text-lg text-slate-600 font-medium leading-relaxed italic border-l-4 border-slate-100 pl-8 whitespace-pre-wrap break-words">
+                    {selectedDev?.message}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex justify-center pt-10">
+                <Button 
+                  onClick={() => playAudio(selectedDev?.message, selectedDev?.id)}
+                  className={cn(
+                    "h-16 px-10 rounded-full font-black uppercase italic text-xs shadow-xl transition-all",
+                    isPlaying === selectedDev?.id ? "bg-red-500 text-white" : "bg-[#0b0e14] text-white"
+                  )}
+                >
+                  {isPlaying === selectedDev?.id ? <Square className="h-4 w-4 mr-3 fill-current" /> : <Volume2 className="h-4 w-4 mr-3" />}
+                  {isPlaying === selectedDev?.id ? "Stop Briefing" : "Acoustic Signal"}
+                </Button>
+              </div>
+            </div>
+          </ScrollArea>
+          
+          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-6">
+            <div className="flex items-center gap-3">
+              <ShieldCheck className="h-5 w-5 text-emerald-500" />
+              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Authorized Signal Verified</span>
+            </div>
+            <div className="flex gap-4 w-full sm:w-auto">
+               <Button onClick={() => setSelectedDev(null)} variant="ghost" className="flex-1 sm:flex-none h-12 px-8 font-black uppercase text-[10px]">Close</Button>
+               <Button 
+                 onClick={() => handleComplete(selectedDev)} 
+                 disabled={completing}
+                 className="flex-1 sm:flex-none h-12 px-10 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all"
+               >
+                 {completing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
+                 Complete Sync
+               </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
