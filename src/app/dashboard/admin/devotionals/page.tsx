@@ -168,6 +168,16 @@ export default function AdminDevotionalManager() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleDelete = async (id: string) => {
+    if (!confirm("Confirm termination of this devotion signal? This cannot be undone.")) return;
+    try {
+      await deleteDoc(doc(firestore, "devotionals", id));
+      toast({ title: "Signal Terminated" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Action Failed" });
+    }
+  };
+
   return (
     <div className="max-w-6xl mx-auto space-y-10 animate-fade-in pb-24 px-1">
       <header className="space-y-4 px-2">
@@ -299,7 +309,7 @@ export default function AdminDevotionalManager() {
                        </div>
                        <div className="flex gap-2">
                           <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-slate-100 text-slate-400" onClick={() => startEdit(dev)}><Edit3 className="h-4 w-4" /></Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-red-50 text-red-500" onClick={() => deleteDoc(doc(firestore, "devotionals", dev.id))}><Trash2 className="h-4 w-4" /></Button>
+                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-red-50 text-red-500" onClick={() => handleDelete(dev.id)}><Trash2 className="h-4 w-4" /></Button>
                        </div>
                     </div>
                   </Card>
