@@ -52,7 +52,7 @@ export default function GlobalLibrary() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeType, setActiveCategory] = useState("ALL");
+  const [activeType, setActiveType] = useState("ALL");
   const [selectedItem, setSelectedItem] = useState<any>(null);
 
   const libraryQuery = useMemoFirebase(() => 
