@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useRef, useState, Suspense } from "react";
@@ -32,7 +33,6 @@ import { cn } from "@/lib/utils";
 /**
  * Institutional Briefing Room
  * A high-fidelity terminal for multi-party synchronization.
- * Fixed: Missing icon imports and hardened navigation.
  */
 function BriefingRoomContent() {
   const { meetingId } = useParams();
@@ -127,7 +127,7 @@ function BriefingRoomContent() {
   const formatTime = (s: number) => {
     const mins = Math.floor(s / 60);
     const secs = s % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
   const toggleMute = () => {
@@ -166,7 +166,7 @@ function BriefingRoomContent() {
             className="rounded-full h-10 px-4 text-[10px] font-black uppercase text-white/40 hover:text-white hover:bg-white/10 bg-white/5 border border-white/10" 
             onClick={() => router.back()}
           >
-            <ChevronLeft className="h-4 w-4 mr-2" /> Go Back
+            <ChevronLeft className="h-4 w-4 mr-2" /> Back to Terminal
           </Button>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
@@ -261,7 +261,7 @@ function BriefingRoomContent() {
               ) : (
                 <div className="space-y-4">
                   {(participants || []).map(p => (
-                    <div key={p.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/5">
+                    <div key={p.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/5">
                       <Avatar className="h-8 w-8 ring-1 ring-white/10">
                         <AvatarImage src={p.photo} />
                         <AvatarFallback className="bg-primary text-white font-bold text-xs">{p.name?.[0] || '?'}</AvatarFallback>

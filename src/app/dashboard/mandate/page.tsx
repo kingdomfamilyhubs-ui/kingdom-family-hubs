@@ -26,7 +26,11 @@ import {
   Sword,
   Sparkles,
   Calendar,
-  CheckCircle2
+  CheckCircle2,
+  Activity,
+  ArrowRight,
+  Clock,
+  LayoutGrid
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -36,6 +40,7 @@ import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { SmartAvatar } from "@/components/smart-avatar";
+import { cn } from "@/lib/utils";
 
 const DEFAULT_FOUNDERS = [
   {
@@ -68,6 +73,13 @@ const WEEKLY_PROGRAMS = [
   { day: "Wednesday", title: "Mid-Week Service", focus: "Teaching", icon: Zap },
   { day: "Friday", title: "Prayer Night", focus: "Prayer", icon: Sword },
   { day: "Sunday", title: "Main Service", focus: "Community", icon: Globe }
+];
+
+const CORE_VALUES = [
+  { title: "Identity", desc: "Knowing who you are in Christ Jesus.", icon: User },
+  { title: "Integrity", desc: "Living with unshakeable righteousness.", icon: ShieldCheck },
+  { title: "Impact", desc: "Dominating your assigned territory.", icon: Zap },
+  { title: "Inheritance", desc: "Securing generational spiritual wealth.", icon: Crown }
 ];
 
 export default function ChurchMandatePage() {
@@ -152,24 +164,106 @@ export default function ChurchMandatePage() {
           </div>
           <div className="relative z-10 space-y-8">
             <div className="space-y-4">
-              <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">Our Vision</Badge>
+              <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">The Mandate</Badge>
               <h3 className="text-2xl md:text-5xl font-black uppercase italic leading-[0.85] tracking-tighter break-words">
                 Transforming <br /> <span className="text-accent">non extinct</span> <br /> into existence
               </h3>
             </div>
-            <p className="text-white/70 text-sm md:text-lg font-medium leading-relaxed italic max-w-2xl break-words">
+            <p className="text-white/70 text-sm md:text-lg font-medium italic leading-relaxed max-w-2xl break-words">
               "We are dedicated to showing the reality of God's Kingdom in places of need, helping people find hope and purpose again."
             </p>
           </div>
         </Card>
       </section>
 
+      {/* CORE VALUES SECTION */}
       <section className="px-2 space-y-10">
-        <div className="flex items-center justify-between px-2">
-          <div className="flex items-center gap-3">
-            <Crown className="h-6 w-6 text-primary" />
-            <h3 className="text-xl font-black uppercase italic text-slate-900">Our Founders</h3>
-          </div>
+        <div className="flex items-center gap-3 px-2">
+          <Sparkles className="h-6 w-6 text-primary" />
+          <h3 className="text-xl font-black uppercase italic text-slate-900">Core Values</h3>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {CORE_VALUES.map((val) => (
+            <Card key={val.title} className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 group hover:shadow-2xl transition-all">
+              <div className="space-y-4">
+                <div className="h-12 w-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
+                  <val.icon className="h-6 w-6" />
+                </div>
+                <div>
+                  <h4 className="text-lg font-black uppercase italic leading-none mb-2">{val.title}</h4>
+                  <p className="text-xs text-slate-500 italic">"{val.desc}"</p>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* PROGRAM SCHEDULE SECTION */}
+      <section className="px-2 space-y-10">
+        <div className="flex items-center gap-3 px-2">
+          <LayoutGrid className="h-6 w-6 text-primary" />
+          <h3 className="text-xl font-black uppercase italic text-slate-900">Program Schedule</h3>
+        </div>
+
+        <Tabs defaultValue="daily" className="w-full">
+          <TabsList className="bg-slate-100 p-1.5 rounded-[2rem] h-16 w-full max-w-md mx-auto flex mb-10">
+            <TabsTrigger value="daily" className="flex-1 rounded-[1.5rem] font-black uppercase italic text-[10px]">Daily Sync</TabsTrigger>
+            <TabsTrigger value="weekly" className="flex-1 rounded-[1.5rem] font-black uppercase italic text-[10px]">Weekly Gathering</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="daily" className="animate-fade-in">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {DAILY_PROGRAMS.map((prog) => (
+                <Card key={prog.time} className="rounded-[2rem] border-none bg-white shadow-lg p-6 border border-slate-50 group hover:border-primary/20 transition-all">
+                  <div className="flex items-center gap-6">
+                    <div className="h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
+                      <prog.icon className="h-7 w-7" />
+                    </div>
+                    <div className="space-y-1 flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-black uppercase text-accent tracking-widest">{prog.time}</span>
+                        <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-slate-400">{prog.type}</Badge>
+                      </div>
+                      <h4 className="text-xl font-black uppercase italic leading-none">{prog.title}</h4>
+                      <p className="text-xs text-slate-500 italic truncate">"{prog.description}"</p>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="weekly" className="animate-fade-in">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {WEEKLY_PROGRAMS.map((prog) => (
+                <Card key={prog.day} className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-xl p-8 group hover:scale-[1.05] transition-all">
+                  <div className="space-y-6">
+                    <div className="flex justify-between items-start">
+                      <div className="h-10 w-10 rounded-xl bg-white/5 flex items-center justify-center text-primary shadow-inner">
+                        <prog.icon className="h-5 w-5" />
+                      </div>
+                      <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest">{prog.day}</Badge>
+                    </div>
+                    <div className="space-y-1">
+                      <h4 className="text-lg font-black uppercase italic leading-tight">{prog.title}</h4>
+                      <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Focus: {prog.focus}</p>
+                    </div>
+                    <Button variant="ghost" className="p-0 h-auto text-primary font-black uppercase text-[8px] tracking-[0.3em] group-hover:translate-x-2 transition-transform">
+                      VIEW BRIEFING <ArrowRight className="h-3 w-3 ml-2" />
+                    </Button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+      </section>
+
+      <section className="px-2 space-y-10">
+        <div className="flex items-center gap-3 px-2">
+          <Crown className="h-6 w-6 text-primary" />
+          <h3 className="text-xl font-black uppercase italic text-slate-900">Our Founders</h3>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
