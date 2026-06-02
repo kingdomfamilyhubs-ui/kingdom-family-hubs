@@ -22,7 +22,8 @@ import {
   Crown,
   Banknote,
   Star,
-  ExternalLink
+  ExternalLink,
+  PackageCheck
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, where, doc, setDoc, serverTimestamp } from "firebase/firestore";
@@ -84,7 +85,15 @@ export default function DigitalStore() {
     return purchases?.some(p => p.metadata?.itemId === itemId);
   };
 
-  const handleDownload = async (item: any) => {
+  const handleAccess = async (item: any) => {
+    if (item.type === 'MANTLE') {
+      toast({ 
+        title: "Deployment Active", 
+        description: "Your physical mantle order is being processed for territorial delivery." 
+      });
+      return;
+    }
+
     if (item.downloadUrl) {
       if (item.downloadUrl.startsWith('http')) {
         window.open(item.downloadUrl, "_blank");
@@ -101,7 +110,7 @@ export default function DigitalStore() {
 
   const handlePurchaseSuccess = (amount: string) => {
     setPurchasingItem(null);
-    toast({ title: "Purchase Verified", description: "This resource is now permanently in your vault." });
+    toast({ title: "Stewardship Verified", description: "This coordinate is now permanently in your vault." });
   };
 
   return (
@@ -124,7 +133,7 @@ export default function DigitalStore() {
           </div>
         </div>
         <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
-          "Acquire specialized tools and spiritual intelligence to master your territorial mandate."
+          "Acquire specialized tools, physical mantles, and spiritual intelligence to master your territorial mandate."
         </p>
       </header>
 
@@ -132,7 +141,7 @@ export default function DigitalStore() {
         <div className="relative flex-1 group">
           <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
           <Input 
-            placeholder="Scan marketplace resources..." 
+            placeholder="Scan marketplace resources (Books, Oil, Audio)..." 
             className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm pl-12 text-sm focus-visible:ring-primary"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -163,6 +172,8 @@ export default function DigitalStore() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-2">
           {filteredItems.map((item) => {
             const purchased = isPurchased(item.id);
+            const isMantle = item.type === 'MANTLE';
+
             return (
               <Card key={item.id} className="rounded-[3rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100 relative">
                 <div className="aspect-[4/5] relative overflow-hidden bg-slate-100">
@@ -184,7 +195,7 @@ export default function DigitalStore() {
                   
                   <div className="pt-6 border-t border-slate-50 flex items-center justify-between">
                     <div className="space-y-1">
-                       <span className="text-[8px] font-black text-slate-400 uppercase block">Price Coordination</span>
+                       <span className="text-[8px] font-black text-slate-400 uppercase block">Stewardship Requirement</span>
                        <p className="text-2xl font-black text-primary italic">ZMW {item.price}</p>
                     </div>
                     {purchased ? (
@@ -204,28 +215,32 @@ export default function DigitalStore() {
                 <CardFooter className="p-8 pt-0">
                   {purchased ? (
                     <Button 
-                      onClick={() => handleDownload(item)}
+                      onClick={() => handleAccess(item)}
                       className="w-full h-14 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px] hover:bg-black transition-all shadow-xl"
                     >
-                      <Download className="h-4 w-4 mr-2" /> Access Intelligence
+                      {isMantle ? (
+                        <><PackageCheck className="h-4 w-4 mr-2" /> Verify Deployment</>
+                      ) : (
+                        <><Download className="h-4 w-4 mr-2" /> Access Intelligence</>
+                      )}
                     </Button>
                   ) : (
                     <Dialog open={purchasingItem?.id === item.id} onOpenChange={(v) => setPurchasingItem(v ? item : null)}>
                       <DialogTrigger asChild>
                         <Button className="w-full h-14 bg-primary text-white hover:bg-accent rounded-2xl font-black uppercase text-[10px] shadow-lg transition-all">
-                          <Banknote className="h-4 w-4 mr-2" /> Purchase Resource
+                          <Banknote className="h-4 w-4 mr-2" /> Purchase {isMantle ? 'Mantle' : 'Resource'}
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
                         <DialogHeader>
-                          <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2"><Zap className="h-4 w-4" /> Resource Acquisition</div>
+                          <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2"><Zap className="h-4 w-4" /> Stewardship Synchronization</div>
                           <DialogTitle className="text-3xl font-black uppercase italic">{item.title}</DialogTitle>
-                          <DialogDescription className="text-slate-400">Initialize secure kwacha synchronization for this mantle.</DialogDescription>
+                          <DialogDescription className="text-slate-400 font-medium pt-2">Initialize secure Kwacha synchronization for this mantle.</DialogDescription>
                         </DialogHeader>
                         <div className="mt-8">
                           <PaymentForm 
                             defaultType="STORE_PURCHASE" 
-                            metadata={{ itemId: item.id, itemTitle: item.title }}
+                            metadata={{ itemId: item.id, itemTitle: item.title, itemType: item.type }}
                             onSuccess={() => handlePurchaseSuccess(item.price.toString())} 
                           />
                         </div>
@@ -239,16 +254,16 @@ export default function DigitalStore() {
         </div>
       )}
 
-      <Card className="rounded-[4rem] border-none bg-primary text-white p-12 overflow-hidden relative mx-2 shadow-2xl group text-center md:text-left">
+      <Card className="rounded-[4rem] border-none bg-primary text-white p-12 overflow-hidden relative mx-2 shadow-2xl group text-center md:text-left border-l-8 border-accent">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
-          <Crown className="h-96 w-96" />
+          <Crown className="h-96 w-96 text-accent" />
         </div>
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10 relative z-10">
           <div className="space-y-4 flex-1">
             <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Institutional Press</Badge>
-            <h3 className="text-4xl font-black uppercase italic leading-tight">Authorize Your <br /> Knowledge Expansion</h3>
+            <h3 className="text-4xl font-black uppercase italic leading-tight">Authorize Your <br /> Growth Expansion</h3>
             <p className="text-white/60 text-lg font-medium italic leading-relaxed">
-              "Every resource in the marketplace is a strategic coordinate, designed to amplify your mantle and secure your territorial dominion."
+              "Every resource and mantle in the marketplace is a strategic coordinate, designed to amplify your faith and secure your territorial dominion."
             </p>
           </div>
           <Button 

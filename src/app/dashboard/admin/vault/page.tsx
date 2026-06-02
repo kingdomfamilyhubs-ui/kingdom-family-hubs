@@ -100,7 +100,7 @@ export default function VaultAdminManager() {
         createdAt: editingItem ? editingItem.createdAt : serverTimestamp(),
         updatedAt: serverTimestamp()
       }, { merge: true });
-      toast({ title: editingItem ? "Mantle Synchronized" : "Resource Dispatched" });
+      toast({ title: editingItem ? "Coordinates Synchronized" : "Mantle Dispatched" });
       setIsEditing(false);
       setEditingItem(null);
       setStoreForm({ title: "", description: "", price: "", type: "BOOK", imageUrl: "", downloadUrl: "" });
@@ -144,7 +144,7 @@ export default function VaultAdminManager() {
       <header className="space-y-4 px-1">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
           <Crown className="h-5 w-5" />
-          Vault Command
+          Vault Management
         </div>
         <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Vault Terminal</h2>
         
@@ -158,19 +158,24 @@ export default function VaultAdminManager() {
             <Dialog open={isEditing && activeTab === "store"} onOpenChange={(v) => { setIsEditing(v); if(!v) setEditingItem(null); }}>
               <DialogTrigger asChild>
                 <Button onClick={() => { setEditingItem(null); setStoreForm({ title: "", description: "", price: "", type: "BOOK", imageUrl: "", downloadUrl: "" }); setIsEditing(true); }} className="w-full h-14 rounded-2xl bg-primary text-white font-black uppercase tracking-widest text-[10px] shadow-2xl">
-                  <Plus className="h-4 w-4 mr-2 text-accent" /> Dispatch Premium Payload
+                  <Plus className="h-4 w-4 mr-2 text-accent" /> Dispatch New Item
                 </Button>
               </DialogTrigger>
               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
-                <DialogHeader><DialogTitle className="text-3xl font-black uppercase italic">Marketplace Command</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle className="text-3xl font-black uppercase italic">Store Dispatch</DialogTitle></DialogHeader>
                 <form onSubmit={handleSaveStoreItem} className="space-y-6 pt-6">
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Payload Title</Label><Input required value={storeForm.title} onChange={e => setStoreForm({...storeForm, title: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Item Title (e.g. Anointing Oil)</Label><Input required value={storeForm.title} onChange={e => setStoreForm({...storeForm, title: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Acquisition Price</Label><Input required type="number" step="0.01" value={storeForm.price} onChange={e => setStoreForm({...storeForm, price: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Mantle Type</Label>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Stewardship Price (ZMW)</Label><Input required type="number" step="0.01" value={storeForm.price} onChange={e => setStoreForm({...storeForm, price: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" /></div>
+                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
                       <Select onValueChange={v => setStoreForm({...storeForm, type: v})} value={storeForm.type}>
                         <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white"><SelectValue /></SelectTrigger>
-                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white"><SelectItem value="BOOK">BOOK</SelectItem><SelectItem value="AUDIO">AUDIO</SelectItem><SelectItem value="VIDEO">VIDEO</SelectItem><SelectItem value="MANTLE">MANTLE</SelectItem></SelectContent>
+                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                          <SelectItem value="BOOK">BOOK</SelectItem>
+                          <SelectItem value="AUDIO">AUDIO</SelectItem>
+                          <SelectItem value="VIDEO">VIDEO</SelectItem>
+                          <SelectItem value="MANTLE">MANTLE (Oil/Water)</SelectItem>
+                        </SelectContent>
                       </Select>
                     </div>
                   </div>
@@ -186,9 +191,9 @@ export default function VaultAdminManager() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Download Signal</Label>
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Download/Source Signal</Label>
                       <div className="flex gap-2">
-                        <Input value={storeForm.downloadUrl} onChange={e => setStoreForm({...storeForm, downloadUrl: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white text-[10px]" placeholder="ID or URL" />
+                        <Input value={storeForm.downloadUrl} onChange={e => setStoreForm({...storeForm, downloadUrl: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white text-[10px]" placeholder={storeForm.type === 'MANTLE' ? 'Optional for physical' : 'ID or URL'} />
                         <Button type="button" size="icon" onClick={() => { setUploadingField('downloadUrl'); fileInputRef.current?.click(); }} className="bg-white/5 h-11 w-11 rounded-xl shrink-0">
                           {uploadingField === 'downloadUrl' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                         </Button>
@@ -198,9 +203,9 @@ export default function VaultAdminManager() {
 
                   <input type="file" ref={fileInputRef} className="hidden" onChange={(e) => handleFileUpload(e, uploadingField === 'imageUrl' ? 'imageUrl' : 'downloadUrl')} />
 
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Brief</Label><Textarea required value={storeForm.description} onChange={e => setStoreForm({...storeForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Item Intelligence (Description)</Label><Textarea required value={storeForm.description} onChange={e => setStoreForm({...storeForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" /></div>
                   <Button type="submit" disabled={loading || !!uploadingField} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                    {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />} {editingItem ? 'Sync Mantle' : 'Dispatch to Grid'}
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />} {editingItem ? 'Sync Item' : 'Dispatch to Grid'}
                   </Button>
                 </form>
               </DialogContent>
