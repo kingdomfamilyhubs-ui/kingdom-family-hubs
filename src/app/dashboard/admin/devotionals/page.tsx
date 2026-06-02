@@ -185,23 +185,23 @@ export default function AdminDevotionalManager() {
           <Zap className="h-5 w-5 text-accent" />
           Devotion Command
         </div>
-        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Manage Daily Devotions</h2>
+        <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Manage Daily Devotions</h2>
         <p className="text-muted-foreground text-sm font-medium italic">"Schedule and synchronize devotions across the global grid."</p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
         <div className="lg:col-span-7">
           <Card className="rounded-[3rem] border-none bg-white shadow-2xl overflow-hidden border border-slate-50">
-            <CardHeader className="p-10 pb-6 bg-[#0b0e14] text-white">
-              <div className="flex justify-between items-center">
+            <CardHeader className="p-8 md:p-10 pb-6 bg-[#0b0e14] text-white">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div className="space-y-1">
                   <Badge className="bg-primary text-accent border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">Mission Control</Badge>
                   <CardTitle className="text-2xl font-black uppercase italic">{editingId ? 'Edit Devotion' : 'New Dispatch'}</CardTitle>
                 </div>
-                <Button variant="ghost" onClick={resetForm} className="text-white/40 hover:text-white uppercase text-[8px] font-black">Reset Form</Button>
+                <Button variant="ghost" onClick={resetForm} className="text-white/40 hover:text-white uppercase text-[8px] font-black p-0 h-auto">Reset Form</Button>
               </div>
             </CardHeader>
-            <CardContent className="p-10">
+            <CardContent className="p-8 md:p-10">
               <form onSubmit={handleUpdate} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
@@ -266,9 +266,9 @@ export default function AdminDevotionalManager() {
                   <Textarea value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})} className="min-h-[200px] bg-slate-50 rounded-2xl p-6" required />
                 </div>
 
-                <Button type="submit" disabled={submitting || isUploading} className="w-full h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-xs shadow-2xl">
-                   {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Save className="h-5 w-5 mr-2 text-primary" />}
-                   {editingId ? 'Sync Devotion' : 'Dispatch to Grid'}
+                <Button type="submit" disabled={submitting || isUploading} className="w-full h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-xs shadow-2xl px-6 py-2">
+                   {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2 shrink-0" /> : <Save className="h-5 w-5 mr-2 text-primary shrink-0" />}
+                   <span className="truncate">{editingId ? 'Sync Devotion' : 'Dispatch to Grid'}</span>
                 </Button>
               </form>
             </CardContent>
@@ -298,18 +298,18 @@ export default function AdminDevotionalManager() {
                        </div>
                        <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                             <Badge variant="ghost" className="p-0 text-[7px] font-black uppercase text-primary">{dev.id.split('_')[1]}</Badge>
-                             <span className="text-[7px] font-bold text-slate-400 uppercase tracking-widest">{dev.id.split('_')[0]}</span>
+                             <Badge variant="ghost" className="p-0 text-[7px] font-black uppercase text-primary shrink-0">{dev.id.split('_')[1]}</Badge>
+                             <span className="text-[7px] font-bold text-slate-400 uppercase tracking-widest truncate">{dev.id.split('_')[0]}</span>
                           </div>
-                          <h4 className="text-sm font-black uppercase italic truncate text-slate-900">{dev.title}</h4>
-                          <div className="flex items-center gap-2 mt-1">
-                             <User className="h-2.5 w-2.5 text-primary" />
+                          <h4 className="text-sm font-black uppercase italic truncate text-slate-900 leading-none">{dev.title}</h4>
+                          <div className="flex items-center gap-2 mt-2">
+                             <User className="h-2.5 w-2.5 text-primary shrink-0" />
                              <p className="text-[8px] text-slate-500 font-bold uppercase truncate">{dev.author || 'High Command'}</p>
                           </div>
                        </div>
-                       <div className="flex gap-2">
-                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-slate-100 text-slate-400" onClick={() => startEdit(dev)}><Edit3 className="h-4 w-4" /></Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-red-50 text-red-500" onClick={() => handleDelete(dev.id)}><Trash2 className="h-4 w-4" /></Button>
+                       <div className="flex gap-1 shrink-0">
+                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-slate-100 text-slate-400" onClick={() => startEdit(dev)}><Edit3 className="h-3.5 w-3.5" /></Button>
+                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-red-50 text-red-500" onClick={() => handleDelete(dev.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                        </div>
                     </div>
                   </Card>

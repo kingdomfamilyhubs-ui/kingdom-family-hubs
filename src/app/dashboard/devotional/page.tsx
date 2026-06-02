@@ -122,26 +122,26 @@ export default function DailyDevotionalTerminal() {
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-2">
-        <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50" onClick={() => router.push('/dashboard')}>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 w-full sm:w-auto" onClick={() => router.push('/dashboard')}>
             <ChevronLeft className="h-4 w-4 mr-2" /> Back
           </Button>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 w-full sm:w-auto">
             <Input 
               type="date" 
               value={selectedDate} 
               onChange={e => setSelectedDate(e.target.value)}
-              className="h-10 rounded-xl bg-white border-slate-200 font-black text-[10px] w-40"
+              className="h-10 rounded-xl bg-white border-slate-200 font-black text-[10px] flex-1 sm:w-40"
             />
-            <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">Daily Bread</Badge>
+            <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shrink-0">Daily Bread</Badge>
           </div>
         </div>
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-accent font-black uppercase tracking-[0.3em] text-[10px]">
+        <div className="space-y-2 text-center sm:text-left">
+          <div className="flex items-center justify-center sm:justify-start gap-2 text-accent font-black uppercase tracking-[0.3em] text-[10px]">
             <Sparkles className="h-4 w-4" />
             Prophetic Synchronization
           </div>
-          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Daily Devotions</h2>
+          <h2 className="text-3xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Daily Devotions</h2>
           <p className="text-muted-foreground text-sm font-medium italic max-w-2xl">
             "Access high-fidelity daily intelligence to maintain your spiritual frequency through our institutional devotions."
           </p>
@@ -157,7 +157,7 @@ export default function DailyDevotionalTerminal() {
             <Card 
               key={slot.id} 
               className={cn(
-                "rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden flex flex-col group h-full border border-slate-100 transition-all hover:scale-[1.02]",
+                "rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden flex flex-col group h-full border border-slate-100 transition-all hover:scale-[1.02] cursor-pointer",
                 !dev && "opacity-50 grayscale"
               )}
               onClick={() => dev && setSelectedDev(dev)}
@@ -182,7 +182,7 @@ export default function DailyDevotionalTerminal() {
                     <slot.icon className={cn("h-4 w-4", slot.color)} />
                     <span className="text-[8px] font-black uppercase text-slate-400 tracking-widest">{slot.label}</span>
                   </div>
-                  <h4 className="text-xl font-black uppercase italic leading-none group-hover:text-primary transition-colors line-clamp-2">
+                  <h4 className="text-xl font-black uppercase italic leading-none group-hover:text-primary transition-colors line-clamp-2 min-h-[2.5rem]">
                     {dev?.title || "Signal Pending"}
                   </h4>
                   <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-2">
@@ -192,9 +192,10 @@ export default function DailyDevotionalTerminal() {
                 
                 <Button 
                   disabled={!dev}
-                  className="w-full h-11 bg-slate-900 text-white rounded-xl font-black uppercase text-[10px] group-hover:bg-primary transition-all"
+                  className="w-full h-11 bg-slate-900 text-white rounded-xl font-black uppercase text-[10px] group-hover:bg-primary transition-all px-4"
                 >
-                  {isDone ? "Review Devotion" : "Open Devotion"} <ChevronRight className="ml-2 h-4 w-4" />
+                  <span className="truncate">{isDone ? "Review Devotion" : "Open Devotion"}</span>
+                  <ChevronRight className="ml-2 h-4 w-4 shrink-0" />
                 </Button>
               </CardContent>
             </Card>
@@ -210,22 +211,22 @@ export default function DailyDevotionalTerminal() {
                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
             </div>
             <div className="relative z-10 space-y-4">
-              <div className="flex items-center gap-3">
-                <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
+              <div className="flex items-center gap-3 flex-wrap">
+                <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full shrink-0">
                   {selectedDev?.id.split('_')[1]?.toUpperCase()} Devotion
                 </Badge>
-                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">GROWING IN FAITH GLOBAL CHURCH</span>
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] truncate">GROWING IN FAITH GLOBAL CHURCH</span>
               </div>
-              <DialogTitle className="text-3xl md:text-5xl font-black uppercase italic leading-none">{selectedDev?.title}</DialogTitle>
-              <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
-                <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> {selectedDate}</span>
-                <span className="flex items-center gap-2"><User className="h-4 w-4 text-primary" /> {selectedDev?.author || "High Command"}</span>
-                <span className="flex items-center gap-2"><Target className="h-4 w-4 text-primary" /> {selectedDev?.focus}</span>
+              <DialogTitle className="text-2xl md:text-5xl font-black uppercase italic leading-none break-words">{selectedDev?.title}</DialogTitle>
+              <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4 flex-wrap">
+                <span className="flex items-center gap-2 shrink-0"><Clock className="h-4 w-4 text-primary" /> {selectedDate}</span>
+                <span className="flex items-center gap-2 shrink-0"><User className="h-4 w-4 text-primary" /> <span className="truncate max-w-[120px]">{selectedDev?.author || "High Command"}</span></span>
+                <span className="flex items-center gap-2 shrink-0"><Target className="h-4 w-4 text-primary" /> <span className="truncate max-w-[120px]">{selectedDev?.focus}</span></span>
               </div>
             </div>
           </div>
           
-          <ScrollArea className="flex-1 p-8 md:p-16 bg-white">
+          <ScrollArea className="flex-1 p-6 md:p-16 bg-white">
             <div className="max-w-3xl mx-auto space-y-12">
               <div className="prose prose-slate max-w-none">
                 <div className="p-8 rounded-[2.5rem] bg-slate-50 border-l-8 border-primary space-y-6">
@@ -233,10 +234,12 @@ export default function DailyDevotionalTerminal() {
                       <Quote className="h-6 w-6 text-primary rotate-180" />
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Canonical Coordinate</span>
                    </div>
-                   <p className="text-xl md:text-2xl font-black italic text-slate-900 leading-tight">
+                   <p className="text-xl md:text-2xl font-black italic text-slate-900 leading-tight break-words">
                      "{selectedDev?.verse}"
                    </p>
-                   <Badge variant="outline" className="border-slate-200 text-slate-500 font-bold uppercase text-[9px]">{selectedDev?.reference}</Badge>
+                   <Badge variant="outline" className="border-slate-200 text-slate-500 font-bold uppercase text-[9px] px-4 py-1.5 rounded-full shrink-0">
+                     {selectedDev?.reference}
+                   </Badge>
                 </div>
 
                 <div className="mt-12 space-y-6">
@@ -244,7 +247,7 @@ export default function DailyDevotionalTerminal() {
                     <Zap className="h-6 w-6 text-primary" />
                     Strategic Intelligence
                   </h4>
-                  <p className="text-lg text-slate-600 font-medium leading-relaxed italic border-l-4 border-slate-100 pl-8 whitespace-pre-wrap break-words">
+                  <p className="text-lg text-slate-600 font-medium leading-relaxed italic border-l-4 border-slate-100 pl-4 md:pl-8 whitespace-pre-wrap break-words">
                     {selectedDev?.message}
                   </p>
                 </div>
@@ -254,31 +257,31 @@ export default function DailyDevotionalTerminal() {
                 <Button 
                   onClick={() => playAudio(selectedDev?.message, selectedDev?.id)}
                   className={cn(
-                    "h-16 px-10 rounded-full font-black uppercase italic text-xs shadow-xl transition-all",
+                    "h-16 px-10 rounded-full font-black uppercase italic text-xs shadow-xl transition-all w-full sm:w-auto",
                     isPlaying === selectedDev?.id ? "bg-red-500 text-white" : "bg-[#0b0e14] text-white"
                   )}
                 >
-                  {isPlaying === selectedDev?.id ? <Square className="h-4 w-4 mr-3 fill-current" /> : <Volume2 className="h-4 w-4 mr-3" />}
-                  {isPlaying === selectedDev?.id ? "Stop Devotion" : "Acoustic Signal"}
+                  {isPlaying === selectedDev?.id ? <Square className="h-4 w-4 mr-3 fill-current shrink-0" /> : <Volume2 className="h-4 w-4 mr-3 shrink-0" />}
+                  <span className="truncate">{isPlaying === selectedDev?.id ? "Stop Devotion" : "Acoustic Signal"}</span>
                 </Button>
               </div>
             </div>
           </ScrollArea>
           
-          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-6">
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="h-5 w-5 text-emerald-500" />
-              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Authorized Signal Verified</span>
+          <div className="p-6 md:p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-6">
+            <div className="flex items-center gap-3 w-full sm:w-auto">
+              <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" />
+              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] truncate">Authorized Signal Verified</span>
             </div>
-            <div className="flex gap-4 w-full sm:w-auto">
-               <Button onClick={() => setSelectedDev(null)} variant="ghost" className="flex-1 sm:flex-none h-12 px-8 font-black uppercase text-[10px]">Close</Button>
+            <div className="flex gap-3 w-full sm:w-auto">
+               <Button onClick={() => setSelectedDev(null)} variant="ghost" className="flex-1 sm:flex-none h-12 px-6 font-black uppercase text-[10px] min-w-0">Close</Button>
                <Button 
                  onClick={() => handleComplete(selectedDev)} 
                  disabled={completing}
-                 className="flex-1 sm:flex-none h-12 px-10 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all"
+                 className="flex-1 sm:flex-none h-12 px-8 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all min-w-0"
                >
-                 {completing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
-                 Complete Sync
+                 {completing ? <Loader2 className="h-4 w-4 animate-spin shrink-0" /> : <CheckCircle2 className="h-4 w-4 mr-2 shrink-0" />}
+                 <span className="truncate">Complete Sync</span>
                </Button>
             </div>
           </div>
