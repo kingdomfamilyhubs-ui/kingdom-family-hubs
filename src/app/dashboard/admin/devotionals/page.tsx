@@ -22,7 +22,8 @@ import {
   Camera,
   Trash2,
   Search,
-  Edit3
+  Edit3,
+  User
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -79,6 +80,7 @@ export default function AdminDevotionalManager() {
     reference: "",
     message: "",
     focus: "Identity",
+    author: "High Command",
     imageUrl: ""
   });
 
@@ -142,6 +144,7 @@ export default function AdminDevotionalManager() {
       reference: "",
       message: "",
       focus: "Identity",
+      author: "High Command",
       imageUrl: ""
     });
     setEditingId(null);
@@ -159,6 +162,7 @@ export default function AdminDevotionalManager() {
       reference: dev.reference,
       message: dev.message,
       focus: dev.focus || "Identity",
+      author: dev.author || "High Command",
       imageUrl: dev.imageUrl || ""
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -172,7 +176,7 @@ export default function AdminDevotionalManager() {
           Devotion Command
         </div>
         <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Manage Daily Devotions</h2>
-        <p className="text-muted-foreground text-sm font-medium italic">"Schedule and synchronize article-style devotions across the global grid."</p>
+        <p className="text-muted-foreground text-sm font-medium italic">"Schedule and synchronize devotions across the global grid."</p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
@@ -222,9 +226,14 @@ export default function AdminDevotionalManager() {
                     <Input value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} className="h-12 bg-slate-50 rounded-xl font-black uppercase italic" required />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Focus Coordinate</Label>
-                    <Input value={formData.focus} onChange={e => setFormData({...formData, focus: e.target.value})} className="h-12 bg-slate-50 rounded-xl" />
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Author / Mantle</Label>
+                    <Input value={formData.author} onChange={e => setFormData({...formData, author: e.target.value})} className="h-12 bg-slate-50 rounded-xl" placeholder="e.g. High Command" />
                   </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Focus Coordinate</Label>
+                  <Input value={formData.focus} onChange={e => setFormData({...formData, focus: e.target.value})} className="h-12 bg-slate-50 rounded-xl" />
                 </div>
 
                 <div className="space-y-2">
@@ -283,7 +292,10 @@ export default function AdminDevotionalManager() {
                              <span className="text-[7px] font-bold text-slate-400 uppercase tracking-widest">{dev.id.split('_')[0]}</span>
                           </div>
                           <h4 className="text-sm font-black uppercase italic truncate text-slate-900">{dev.title}</h4>
-                          <p className="text-[9px] text-slate-500 font-bold uppercase mt-1">Focus: {dev.focus || 'Identity'}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                             <User className="h-2.5 w-2.5 text-primary" />
+                             <p className="text-[8px] text-slate-500 font-bold uppercase truncate">{dev.author || 'High Command'}</p>
+                          </div>
                        </div>
                        <div className="flex gap-2">
                           <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg hover:bg-slate-100 text-slate-400" onClick={() => startEdit(dev)}><Edit3 className="h-4 w-4" /></Button>

@@ -22,7 +22,8 @@ import {
   Square,
   Clock,
   Shield,
-  ChevronRight
+  ChevronRight,
+  User
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
@@ -213,11 +214,12 @@ export default function DailyDevotionalTerminal() {
                 <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
                   {selectedDev?.id.split('_')[1]?.toUpperCase()} Devotion
                 </Badge>
-                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Institutional Daily Sync</span>
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">GROWING IN FAITH GLOBAL CHURCH</span>
               </div>
               <DialogTitle className="text-3xl md:text-5xl font-black uppercase italic leading-none">{selectedDev?.title}</DialogTitle>
               <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
                 <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> {selectedDate}</span>
+                <span className="flex items-center gap-2"><User className="h-4 w-4 text-primary" /> {selectedDev?.author || "High Command"}</span>
                 <span className="flex items-center gap-2"><Target className="h-4 w-4 text-primary" /> {selectedDev?.focus}</span>
               </div>
             </div>
