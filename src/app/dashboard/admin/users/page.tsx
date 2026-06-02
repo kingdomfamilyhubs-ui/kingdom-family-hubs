@@ -27,7 +27,15 @@ import {
   Mail, 
   Camera, 
   Handshake, 
-  Heart
+  Heart,
+  ShieldCheck,
+  CheckCircle2,
+  Zap,
+  Clock,
+  MapPin,
+  Flame,
+  Target,
+  Sparkles
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useAuth } from "@/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
@@ -85,8 +93,6 @@ const INCOME_TYPES = [
   { value: "SEED", label: "SEED" },
   { value: "MISSIONS", label: "MISSIONS" }
 ];
-
-const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -163,10 +169,15 @@ export default function MemberRegistry() {
       const base64 = reader.result as string;
       const signalId = `identity_${selectedMember.id || Date.now()}_${Date.now()}`;
       
-      await storeMedia(signalId, base64);
-      setSelectedMember({ ...selectedMember, photoURL: signalId });
-      setIsUploading(false);
-      toast({ title: "Photo Uploaded" });
+      try {
+        await storeMedia(signalId, base64);
+        setSelectedMember({ ...selectedMember, photoURL: signalId });
+        toast({ title: "Photo Captured" });
+      } catch (e) {
+        toast({ variant: "destructive", title: "Upload Failed" });
+      } finally {
+        setIsUploading(false);
+      }
     };
     reader.readAsDataURL(file);
   };
@@ -185,7 +196,14 @@ export default function MemberRegistry() {
     if (!selectedMember) return;
     setIsAddingNew(false);
     const newId = doc(collection(firestore, "profiles")).id;
-    setDocumentNonBlocking(doc(firestore, "profiles", newId), { ...selectedMember, id: newId, roleId: selectedMember.roleId || "Member", createdAt: serverTimestamp(), updatedAt: serverTimestamp(), status: "Active", hubId: selectedMember.hubId || "Global Network" }, { merge: true });
+    setDocumentNonBlocking(doc(firestore, "profiles", newId), { 
+      ...selectedMember, 
+      id: newId, 
+      createdAt: serverTimestamp(), 
+      updatedAt: serverTimestamp(), 
+      status: "Active",
+      isVerified: false
+    }, { merge: true });
     toast({ title: "Member Registered" });
     setSelectedMember(null);
   };
@@ -248,37 +266,37 @@ export default function MemberRegistry() {
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20 px-1">
       <header className="space-y-4 px-1">
-        <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[10px]"><UserPlus className="h-4 w-4" /> MEMBER REGISTRY</div>
-        <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">CHURCH MEMBERSHIP</h2>
+        <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[10px]"><Users className="h-4 w-4" /> MEMBER REGISTRY</div>
+        <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">CITIZENSHIP COMMAND</h2>
       </header>
 
       <div className="px-1">
-        <Button onClick={() => { setSelectedMember({ fullName: "", email: "", gender: "male", dateOfBirth: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member", role: "member", photoURL: "", hubId: "Global Network" }); setIsAddingNew(true); }} className="w-full h-16 bg-[#0b0e14] text-white rounded-2xl font-black uppercase italic tracking-widest text-xs shadow-2xl flex items-center justify-center gap-3">
-          <UserPlus className="h-5 w-5 text-accent" /> ADD NEW MEMBER
+        <Button onClick={() => { setSelectedMember({ fullName: "", email: "", gender: "male", dateOfBirth: "", maritalStatus: "SINGLE", tribe: "All Tribes", roleId: "Member", photoURL: "", hubId: "Global Network" }); setIsAddingNew(true); }} className="w-full h-16 bg-[#0b0e14] text-white rounded-2xl font-black uppercase italic tracking-widest text-xs shadow-2xl flex items-center justify-center gap-3">
+          <UserPlus className="h-5 w-5 text-accent" /> ADD NEW CITIZEN
         </Button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-1">
-        <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden"><div className="space-y-1 relative z-10"><span className="text-[8px] font-black uppercase text-accent tracking-[0.2em]">TOTAL MEMBERSHIP</span><h4 className="text-4xl font-black italic leading-none">{profiles?.length || 0}</h4></div></Card>
-        <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 space-y-1 border border-slate-50"><span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">MEMBERSHIP PAID</span><h4 className="text-4xl font-black italic text-emerald-600 leading-none">{membershipPaidCount}</h4></Card>
-        <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 space-y-1 border border-slate-50"><span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">ATTENDANCE</span><h4 className="text-4xl font-black italic text-slate-900 leading-none">{attendanceDoc?.presentUserIds?.length || 0}</h4></Card>
-        <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 space-y-1 border border-slate-50"><span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">ABSENT MEMBERS</span><h4 className="text-4xl font-black italic text-red-600 leading-none">{absentCitizens.length}</h4></Card>
+        <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden"><div className="space-y-1 relative z-10"><span className="text-[8px] font-black uppercase text-accent tracking-[0.2em]">TOTAL POPULATION</span><h4 className="text-4xl font-black italic leading-none">{profiles?.length || 0}</h4></div></Card>
+        <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 space-y-1 border border-slate-50"><span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">STREWARDSHIP ACTIVE</span><h4 className="text-4xl font-black italic text-emerald-600 leading-none">{membershipPaidCount}</h4></Card>
+        <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 space-y-1 border border-slate-50"><span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">GRID PRESENCE</span><h4 className="text-4xl font-black italic text-slate-900 leading-none">{attendanceDoc?.presentUserIds?.length || 0}</h4></Card>
+        <Card className="rounded-[2rem] border-none bg-white shadow-xl p-6 space-y-1 border border-slate-50"><span className="text-[8px] font-black uppercase text-slate-400 tracking-[0.2em]">MISSING SIGNALS</span><h4 className="text-4xl font-black italic text-red-600 leading-none">{absentCitizens.length}</h4></Card>
       </div>
 
       <div className="px-1">
         <div className="bg-slate-100 p-1 rounded-full flex h-16 shadow-inner mb-10">
           {["REGISTRY", "ATTENDANCE", "FOLLOW-UP"].map((tab) => (
-            <Button key={tab} variant="ghost" className={cn("flex-1 h-full rounded-full font-black italic uppercase text-[10px] tracking-widest transition-all", activeTab === tab.toLowerCase() ? "bg-accent text-white" : "text-slate-500")} onClick={() => setActiveTab(tab.toLowerCase())}>{tab}</Button>
+            <Button key={tab} variant="ghost" className={cn("flex-1 h-full rounded-full font-black italic uppercase text-[10px] tracking-widest transition-all", activeTab === tab.toLowerCase() ? "bg-[#0b0e14] text-white" : "text-slate-500")} onClick={() => setActiveTab(tab.toLowerCase())}>{tab}</Button>
           ))}
         </div>
 
         <Tabs value={activeTab} className="w-full">
           <TabsContent value="registry" className="space-y-8 animate-fade-in m-0">
-            <div className="relative"><Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" /><Input placeholder="Search members..." className="pl-14 h-16 rounded-3xl border-none ring-1 ring-slate-200 bg-white shadow-sm" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} /></div>
+            <div className="relative"><Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" /><Input placeholder="Scan names or email signals..." className="pl-14 h-16 rounded-3xl border-none ring-1 ring-slate-200 bg-white shadow-sm" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} /></div>
             <div className="bg-white rounded-[3rem] shadow-2xl overflow-hidden border border-slate-100">
               <Table>
                 <TableHeader className="bg-slate-50/50">
-                  <TableRow><TableHead className="py-8 pl-12 text-[10px] font-black uppercase">MEMBER NAME</TableHead><TableHead className="text-[10px] font-black uppercase">ROLE / TRIBE</TableHead><TableHead className="text-[10px] font-black uppercase">MEMBERSHIP</TableHead><TableHead className="text-right pr-12 text-[10px] font-black uppercase">ACTIONS</TableHead></TableRow>
+                  <TableRow><TableHead className="py-8 pl-12 text-[10px] font-black uppercase">CITIZEN NAME</TableHead><TableHead className="text-[10px] font-black uppercase">MANTLE / TRIBE</TableHead><TableHead className="text-[10px] font-black uppercase">SIGNAL STATUS</TableHead><TableHead className="text-right pr-12 text-[10px] font-black uppercase">COMMAND</TableHead></TableRow>
                 </TableHeader>
                 <TableBody>
                   {profilesLoading ? (
@@ -297,12 +315,12 @@ export default function MemberRegistry() {
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-10 w-10"><MoreHorizontal className="h-5 w-5 text-slate-300" /></Button></DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 bg-[#0b0e14] text-white border-white/10 shadow-2xl">
-                              <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }} className="gap-3 font-bold uppercase text-[10px] focus:bg-white/5 py-3 cursor-pointer"><FileText className="h-4 w-4" /> View Profile</DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsLoggingPayment(true); }} className="gap-3 font-bold uppercase text-[10px] focus:bg-white/5 py-3 cursor-pointer"><Banknote className="h-4 w-4 text-emerald-500" /> Add Payment</DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsAddingFollowup(true); }} className="gap-3 font-bold uppercase text-[10px] focus:bg-white/5 py-3 cursor-pointer"><Heart className="h-4 w-4 text-red-500" /> Add Follow-up</DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsEditingDossier(true); }} className="gap-3 font-bold uppercase text-[10px] focus:bg-white/5 py-3 cursor-pointer"><Edit3 className="h-4 w-4 text-primary" /> Edit Profile</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }} className="gap-3 font-bold uppercase text-[10px] focus:bg-white/5 py-3 cursor-pointer"><FileText className="h-4 w-4" /> View Dossier</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsLoggingPayment(true); }} className="gap-3 font-bold uppercase text-[10px] focus:bg-white/5 py-3 cursor-pointer"><Banknote className="h-4 w-4 text-emerald-500" /> Log Stewardship</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsAddingFollowup(true); }} className="gap-3 font-bold uppercase text-[10px] focus:bg-white/5 py-3 cursor-pointer"><Heart className="h-4 w-4 text-red-500" /> Follow-up Signal</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => { setSelectedMember(p); setIsEditingDossier(true); }} className="gap-3 font-bold uppercase text-[10px] focus:bg-white/5 py-3 cursor-pointer"><Edit3 className="h-4 w-4 text-primary" /> Edit Dossier</DropdownMenuItem>
                               <DropdownMenuSeparator className="bg-white/5" />
-                              <DropdownMenuItem onClick={() => setRecordToDelete({ id: p.id, name: p.fullName })} className="gap-3 font-bold uppercase text-[10px] focus:bg-red-500/10 py-3 text-red-500 cursor-pointer"><Trash2 className="h-4 w-4" /> Delete Record</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => setRecordToDelete({ id: p.id, name: p.fullName })} className="gap-3 font-bold uppercase text-[10px] focus:bg-red-500/10 py-3 text-red-500 cursor-pointer"><Trash2 className="h-4 w-4" /> Terminate Record</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </TableCell>
@@ -317,7 +335,7 @@ export default function MemberRegistry() {
           <TabsContent value="attendance" className="space-y-8 animate-fade-in m-0">
             <Card className="rounded-[3rem] border-none bg-white shadow-xl overflow-hidden border border-slate-100">
                <div className="bg-[#0b0e14] p-10 text-white flex justify-between items-center">
-                  <h3 className="text-3xl font-black uppercase italic">Attendance</h3>
+                  <h3 className="text-3xl font-black uppercase italic">Presence Log</h3>
                   <Input type="date" value={attendanceDate} onChange={e => setAttendanceDate(e.target.value)} className="bg-white/5 border-none text-white font-black w-40 h-12 rounded-xl" />
                </div>
                <ScrollArea className="h-[500px]">
@@ -326,7 +344,7 @@ export default function MemberRegistry() {
                       {profiles?.map(p => {
                         const isPresent = attendanceDoc?.presentUserIds?.includes(p.id);
                         return (
-                          <TableRow key={p.id} className="border-slate-50"><TableCell className="pl-12 py-4"><div className="flex items-center gap-4"><SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-10 w-10" /><div className="flex flex-col"><span className="font-bold text-xs uppercase">{p.fullName}</span></div></div></TableCell><TableCell className="text-right pr-12"><Checkbox checked={isPresent || false} onCheckedChange={() => toggleAttendance(p.id)} className="h-6 w-6 rounded-lg" /></TableCell></TableRow>
+                          <TableRow key={p.id} className="border-slate-50 hover:bg-slate-50 transition-colors"><TableCell className="pl-12 py-4"><div className="flex items-center gap-4"><SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-10 w-10" /><div className="flex flex-col"><span className="font-bold text-xs uppercase">{p.fullName}</span></div></div></TableCell><TableCell className="text-right pr-12"><Checkbox checked={isPresent || false} onCheckedChange={() => toggleAttendance(p.id)} className="h-8 w-8 rounded-xl" /></TableCell></TableRow>
                         );
                       })}
                    </TableBody>
@@ -336,27 +354,153 @@ export default function MemberRegistry() {
           </TabsContent>
 
           <TabsContent value="follow-up" className="space-y-8 animate-fade-in m-0">
-             <div className="flex gap-4"><Button variant="ghost" className={cn("rounded-xl text-[10px] font-black uppercase", activeFollowupMode === "attention" ? "bg-primary text-white" : "text-slate-400")} onClick={() => setActiveFollowupMode("attention")}>Attention Needed</Button><Button variant="ghost" className={cn("rounded-xl text-[10px] font-black uppercase", activeFollowupMode === "logs" ? "bg-primary text-white" : "text-slate-400")} onClick={() => setActiveFollowupMode("logs")}>History</Button></div>
+             <div className="flex gap-4"><Button variant="ghost" className={cn("rounded-xl text-[10px] font-black uppercase", activeFollowupMode === "attention" ? "bg-primary text-white" : "text-slate-400")} onClick={() => setActiveFollowupMode("attention")}>Signal Required</Button><Button variant="ghost" className={cn("rounded-xl text-[10px] font-black uppercase", activeFollowupMode === "logs" ? "bg-primary text-white" : "text-slate-400")} onClick={() => setActiveFollowupMode("logs")}>History Archive</Button></div>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {activeFollowupMode === "attention" ? absentCitizens.map(p => (
-                  <Card key={p.id} className="p-6 rounded-[2rem] bg-white border-l-4 border-red-500 shadow-md flex flex-col gap-6"><div className="flex items-center gap-4"><SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-12 w-12 rounded-2xl" /><div><p className="font-black uppercase italic text-sm">{p.fullName}</p><p className="text-[10px] text-slate-400">{p.phoneNumber}</p></div></div><Button onClick={() => { setSelectedMember(p); setIsAddingFollowup(true); }} className="w-full bg-[#0b0e14] text-white rounded-xl text-[10px] uppercase font-black h-11">Start Follow-up</Button></Card>
+                  <Card key={p.id} className="p-6 rounded-[2rem] bg-white border-l-4 border-red-500 shadow-md flex flex-col gap-6"><div className="flex items-center gap-4"><SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-12 w-12 rounded-2xl" /><div><p className="font-black uppercase italic text-sm">{p.fullName}</p><p className="text-[10px] text-slate-400">{p.phoneNumber}</p></div></div><Button onClick={() => { setSelectedMember(p); setIsAddingFollowup(true); }} className="w-full bg-[#0b0e14] text-white rounded-xl text-[10px] uppercase font-black h-11">Initiate Follow-up</Button></Card>
                 )) : (followups || []).map(log => (
-                  <Card key={log.id} className="p-6 rounded-[2rem] bg-white shadow-md space-y-4"><Badge className="bg-primary/5 text-primary text-[8px] font-black uppercase w-fit">{log.type}</Badge><h4 className="font-black uppercase italic text-sm">{log.userName}</h4><p className="text-xs text-slate-500 italic">"{log.summary}"</p></Card>
+                  <Card key={log.id} className="p-6 rounded-[2rem] bg-white shadow-md space-y-4"><Badge className="bg-primary/5 text-primary text-[8px] font-black uppercase w-fit">{log.type}</Badge><h4 className="font-black uppercase italic text-sm">{log.userName}</h4><p className="text-xs text-slate-500 italic leading-relaxed">"{log.summary}"</p></Card>
                 ))}
              </div>
           </TabsContent>
         </Tabs>
       </div>
 
-      <Dialog open={isLoggingPayment} onOpenChange={setIsLoggingPayment}><DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-10 max-w-lg shadow-2xl"><DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Record Payment</DialogTitle></DialogHeader><form onSubmit={handleLogPayment} className="space-y-6 pt-4"><div className="space-y-2"><Label className="text-[10px] uppercase text-slate-500">Amount (ZMW)</Label><Input type="number" step="0.01" required value={paymentForm.amount} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white" /></div><div className="space-y-2"><Label className="text-[10px] uppercase text-slate-500">Type</Label><Select value={paymentForm.type} onValueChange={v => setPaymentForm({...paymentForm, type: v})}><SelectTrigger className="bg-white/5 border-white/10 h-12 text-white"><SelectValue /></SelectTrigger><SelectContent className="bg-[#0b0e14] text-white">{INCOME_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent></Select></div><Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Record Transaction</Button></form></DialogContent></Dialog>
+      <Dialog open={isLoggingPayment} onOpenChange={setIsLoggingPayment}><DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-10 max-w-lg shadow-2xl"><DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Log Stewardship</DialogTitle></DialogHeader><form onSubmit={handleLogPayment} className="space-y-6 pt-4"><div className="space-y-2"><Label className="text-[10px] uppercase text-slate-500">Amount (ZMW)</Label><Input type="number" step="0.01" required value={paymentForm.amount} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white" /></div><div className="space-y-2"><Label className="text-[10px] uppercase text-slate-500">Classification</Label><Select value={paymentForm.type} onValueChange={v => setPaymentForm({...paymentForm, type: v})}><SelectTrigger className="bg-white/5 border-white/10 h-12 text-white"><SelectValue /></SelectTrigger><SelectContent className="bg-[#0b0e14] text-white">{INCOME_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent></Select></div><Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Transmission</Button></form></DialogContent></Dialog>
 
-      <Dialog open={isAddingFollowup} onOpenChange={setIsAddingFollowup}><DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-10 max-w-lg shadow-2xl"><DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Log Follow-up</DialogTitle></DialogHeader><form onSubmit={handleLogFollowup} className="space-y-6 pt-4"><div className="space-y-2"><Label className="text-[10px] uppercase text-slate-500">Summary</Label><Textarea required value={followupForm.summary} onChange={e => setFollowupForm({...followupForm, summary: e.target.value})} className="bg-white/5 border-white/10 h-32 text-white" /></div><Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Save Report</Button></form></DialogContent></Dialog>
+      <Dialog open={isAddingFollowup} onOpenChange={setIsAddingFollowup}><DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-10 max-w-lg shadow-2xl"><DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Follow-up Intelligence</DialogTitle></DialogHeader><form onSubmit={handleLogFollowup} className="space-y-6 pt-4"><div className="space-y-2"><Label className="text-[10px] uppercase text-slate-500">Tactical Summary</Label><Textarea required value={followupForm.summary} onChange={e => setFollowupForm({...followupForm, summary: e.target.value})} className="bg-white/5 border-white/10 h-32 text-white" /></div><Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Archive Report</Button></form></DialogContent></Dialog>
 
-      <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}><DialogContent className="rounded-[2.5rem] bg-white text-slate-900 p-0 max-w-4xl h-[80vh] flex flex-col overflow-hidden shadow-2xl"><div className="p-10 bg-primary text-white shrink-0 flex items-center gap-6"><SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-24 w-24 rounded-3xl" /><h2 className="text-4xl font-black uppercase italic">{selectedMember?.fullName}</h2></div><ScrollArea className="flex-1 p-10"><div className="space-y-12"><div><h4 className="text-xl font-black uppercase italic mb-4">Spiritual Growth</h4><p className="text-sm leading-relaxed text-slate-600 italic">"{selectedMember?.spiritualInfo || "No briefing active."}"</p></div><div><h4 className="text-xl font-black uppercase italic mb-4">Academy Mastery</h4><div className="grid gap-2">{getMemberCourses(selectedMember?.id).map(c => <div key={c.id} className="p-4 rounded-xl bg-slate-50 border border-slate-100 text-xs font-black uppercase italic">{c.courseTitle}</div>)}</div></div></div></ScrollArea></DialogContent></Dialog>
+      {/* FULL CITIZEN DOSSIER VIEW */}
+      <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
+        <DialogContent className="rounded-[2.5rem] bg-white text-slate-900 p-0 max-w-4xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="p-10 bg-[#0b0e14] text-white shrink-0 flex items-center gap-8 relative overflow-hidden">
+             <div className="absolute top-0 right-0 p-10 opacity-5"><Shield className="h-48 w-48 text-accent" /></div>
+             <SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-28 w-28 rounded-[2.5rem] border-4 border-white/10 relative z-10" />
+             <div className="relative z-10 space-y-2">
+                <Badge className="bg-primary text-accent border-none font-black text-[9px] uppercase tracking-widest">{selectedMember?.roleId || 'Citizen'}</Badge>
+                <h2 className="text-4xl font-black uppercase italic leading-none">{selectedMember?.fullName}</h2>
+                <div className="flex items-center gap-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest pt-2">
+                   <span className="flex items-center gap-1.5"><MapPin className="h-3 w-3 text-primary" /> {selectedMember?.city}, {selectedMember?.country}</span>
+                   <span className="flex items-center gap-1.5"><Users className="h-3 w-3 text-primary" /> {selectedMember?.tribe} Tribe</span>
+                </div>
+             </div>
+          </div>
+          <ScrollArea className="flex-1 p-10">
+            <div className="space-y-12">
+               <section className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                  <div className="space-y-6">
+                    <h4 className="text-lg font-black uppercase italic border-b border-slate-100 pb-2 flex items-center gap-3"><Flame className="h-5 w-5 text-red-500" /> Spiritual Standing</h4>
+                    <div className="space-y-4">
+                       <div className="flex flex-col gap-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Salvation Signal</span><p className="text-sm font-bold text-emerald-600 italic">{selectedMember?.salvationDate || 'N/A'}</p></div>
+                       <div className="flex gap-4">
+                          <div className="flex-1 p-3 bg-slate-50 rounded-xl border border-slate-100 text-center"><span className="text-[7px] font-black uppercase block mb-1">Water</span>{selectedMember?.waterBaptized ? <CheckCircle2 className="h-4 w-4 text-emerald-500 mx-auto" /> : <X className="h-4 w-4 text-slate-300 mx-auto" />}</div>
+                          <div className="flex-1 p-3 bg-slate-50 rounded-xl border border-slate-100 text-center"><span className="text-[7px] font-black uppercase block mb-1">Spirit</span>{selectedMember?.spiritBaptized ? <Zap className="h-4 w-4 text-amber-500 mx-auto fill-current" /> : <X className="h-4 w-4 text-slate-300 mx-auto" />}</div>
+                       </div>
+                       <div className="flex flex-col gap-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Cell Group</span><p className="text-sm font-medium text-slate-600">{selectedMember?.attendsCellGroup ? selectedMember.cellGroupName : 'Awaiting alignment'}</p></div>
+                    </div>
+                  </div>
+                  <div className="space-y-6">
+                    <h4 className="text-lg font-black uppercase italic border-b border-slate-100 pb-2 flex items-center gap-3"><MapPin className="h-5 w-5 text-primary" /> Location Intel</h4>
+                    <div className="space-y-4">
+                       <div className="flex flex-col gap-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Address</span><p className="text-sm font-medium text-slate-600">{selectedMember?.street || 'No street signal'}</p></div>
+                       <div className="flex flex-col gap-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Contact Signal</span><p className="text-sm font-bold">{selectedMember?.phoneNumber || 'No phone'}</p><p className="text-xs text-primary">{selectedMember?.email}</p></div>
+                    </div>
+                  </div>
+               </section>
 
-      <Dialog open={isEditingDossier || isAddingNew} onOpenChange={(v) => { if(!v) { setIsEditingDossier(false); setIsAddingNew(false); setSelectedMember(null); } }}><DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden shadow-2xl"><DialogHeader className="p-8 shrink-0 border-b border-white/5"><DialogTitle className="text-3xl font-black uppercase italic">{isAddingNew ? 'REGISTRATION' : 'EDIT PROFILE'}</DialogTitle></DialogHeader><ScrollArea className="flex-1 p-10"><form onSubmit={isAddingNew ? handleAddNewMember : handleUpdateMember} className="space-y-10 pb-10"><div className="flex flex-col items-center gap-6 pb-6 border-b border-white/5"><div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}><SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-32 w-32 rounded-3xl border-4 border-white/10 shadow-2xl" /><div className="absolute inset-0 bg-black/60 rounded-3xl opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Camera className="h-6 w-6 text-white" /></div></div><input type="file" ref={fileInputRef} onChange={handlePhotoUpload} className="hidden" accept="image/*" /></div><div className="grid grid-cols-1 md:grid-cols-2 gap-10"><div><Label className="text-[10px] uppercase text-slate-500 font-black">Full Name</Label><Input value={selectedMember?.fullName || ""} onChange={e => setSelectedMember({...selectedMember, fullName: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white" /></div><div><Label className="text-[10px] uppercase text-slate-500 font-black">Email</Label><Input value={selectedMember?.email || ""} onChange={e => setSelectedMember({...selectedMember, email: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white" /></div></div>{!isAddingNew && <Button type="button" onClick={handlePasswordReset} variant="outline" className="w-full h-12 rounded-xl border-red-500/20 text-red-500 uppercase font-black text-[10px]">Reset Password</Button>}<Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">Save Member Protocol</Button></form></ScrollArea></DialogContent></Dialog>
+               <section className="space-y-6">
+                  <h4 className="text-lg font-black uppercase italic flex items-center gap-3"><Activity className="h-5 w-5 text-accent" /> Grid Performance</h4>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                     <div className="p-5 bg-slate-50 rounded-[1.5rem] border border-slate-100 text-center"><span className="text-[8px] font-black text-slate-400 uppercase block mb-1">Attendance</span><p className="text-xl font-black">{selectedMember?.attendanceCount || 0}</p></div>
+                     <div className="p-5 bg-slate-50 rounded-[1.5rem] border border-slate-100 text-center"><span className="text-[8px] font-black text-slate-400 uppercase block mb-1">Courses Mastered</span><p className="text-xl font-black">{getMemberCourses(selectedMember?.id).length}</p></div>
+                  </div>
+               </section>
 
-      <AlertDialog open={!!recordToDelete} onOpenChange={() => setRecordToDelete(null)}><AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-10 shadow-2xl"><AlertDialogHeader><AlertDialogTitle className="text-2xl font-black uppercase italic">Terminate Record?</AlertDialogTitle><AlertDialogDescription className="text-slate-400">Permanently remove this member signal from the church grid.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter className="pt-8 flex gap-4"><AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-slate-400 uppercase font-black text-[10px]">Cancel</AlertDialogCancel><AlertDialogAction onClick={handleDeleteRecord} className="bg-red-600 rounded-full flex-1 h-12 uppercase font-black text-[10px]">Terminate</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+               <section className="space-y-6">
+                  <h4 className="text-lg font-black uppercase italic flex items-center gap-3"><Target className="h-5 w-5 text-primary" /> Spiritual Intelligence</h4>
+                  <div className="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 italic text-sm text-slate-600 leading-relaxed font-medium whitespace-pre-wrap">
+                    "{selectedMember?.spiritualInfo || "No briefing active."}"
+                  </div>
+               </section>
+
+               <section className="space-y-6">
+                  <h4 className="text-lg font-black uppercase italic flex items-center gap-3"><Sparkles className="h-5 w-5 text-accent" /> Sector Interests</h4>
+                  <div className="flex flex-wrap gap-2">
+                     {selectedMember?.ministryInterests?.map((i: string) => (
+                       <Badge key={i} className="bg-slate-900 text-white font-black text-[9px] uppercase px-4 py-2 rounded-xl">{i}</Badge>
+                     ))}
+                  </div>
+               </section>
+            </div>
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* EDIT MEMBER DOSSIER */}
+      <Dialog open={isEditingDossier || isAddingNew} onOpenChange={(v) => { if(!v) { setIsEditingDossier(false); setIsAddingNew(false); setSelectedMember(null); } }}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-0 max-w-5xl h-[92vh] flex flex-col overflow-hidden shadow-2xl border-none">
+          <DialogHeader className="p-8 md:p-10 shrink-0 border-b border-white/5 bg-slate-900/50">
+            <div className="flex items-center gap-3 mb-2">
+              <Zap className="h-5 w-5 text-primary" />
+              <span className="text-[9px] font-black uppercase tracking-[0.4em] text-slate-500">Signal Adjustment</span>
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic">{isAddingNew ? 'ESTABLISH CITIZEN' : 'ADJUST DOSSIER'}</DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="flex-1 p-8 md:p-12">
+            <form onSubmit={isAddingNew ? handleAddNewMember : handleUpdateMember} className="space-y-16 pb-20">
+              <div className="flex flex-col items-center gap-6 pb-10 border-b border-white/5 relative">
+                <div className="absolute top-0 right-0 opacity-5 pointer-events-none"><Users className="h-32 w-32" /></div>
+                <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                  <SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-32 w-32 rounded-[2.5rem] border-4 border-white/10 shadow-2xl relative z-10" />
+                  <div className="absolute inset-0 bg-black/60 rounded-[2.5rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity z-20"><Camera className="h-6 w-6 text-white" /></div>
+                </div>
+                <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} className="hidden" accept="image/*" />
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Synchronize Identity Signal</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div className="space-y-4">
+                  <Label className="text-[10px] uppercase text-slate-500 font-black tracking-widest ml-1">Citizen Full Name</Label>
+                  <Input value={selectedMember?.fullName || ""} onChange={e => setSelectedMember({...selectedMember, fullName: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white font-bold" required />
+                </div>
+                <div className="space-y-4">
+                  <Label className="text-[10px] uppercase text-slate-500 font-black tracking-widest ml-1">Email Coordinate</Label>
+                  <Input type="email" value={selectedMember?.email || ""} onChange={e => setSelectedMember({...selectedMember, email: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white" required />
+                </div>
+                <div className="space-y-4">
+                  <Label className="text-[10px] uppercase text-slate-500 font-black tracking-widest ml-1">Signal Mantle (Role)</Label>
+                  <Select value={selectedMember?.roleId || "Member"} onValueChange={v => setSelectedMember({...selectedMember, roleId: v})}>
+                    <SelectTrigger className="bg-white/5 border-white/10 h-12"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white border-white/10">{["High Command", "Admin", "Coordinator", "Secretary", "Treasurer", "Member", "Visitor"].map(r => <SelectItem key={r} value={r} className="text-[10px] font-black uppercase">{r}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-4">
+                  <Label className="text-[10px] uppercase text-slate-500 font-black tracking-widest ml-1">Tribe Assignment</Label>
+                  <Select value={selectedMember?.tribe || "All Tribes"} onValueChange={v => setSelectedMember({...selectedMember, tribe: v})}>
+                    <SelectTrigger className="bg-white/5 border-white/10 h-12"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white border-white/10">{TRIBES.map(t => <SelectItem key={t.id} value={t.id} className="text-[10px] font-black uppercase">{t.label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {!isAddingNew && (
+                <div className="pt-8 border-t border-white/5">
+                   <Button type="button" onClick={handlePasswordReset} variant="outline" className="w-full h-12 rounded-xl border-red-500/20 text-red-500 uppercase font-black text-[9px] gap-2 tracking-[0.2em] hover:bg-red-500/10">
+                     <KeyRound className="h-3.5 w-3.5" /> RE-INITIALIZE PASSWORD SIGNAL
+                   </Button>
+                </div>
+              )}
+
+              <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.01] active:scale-95">
+                {isAddingNew ? 'AUTHORIZE NEW CITIZENSHIP' : 'AUTHORIZE DOSSIER SYNC'}
+              </Button>
+            </form>
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!recordToDelete} onOpenChange={() => setRecordToDelete(null)}><AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-10 shadow-2xl border-none"><AlertDialogHeader><AlertDialogTitle className="text-2xl font-black uppercase italic">Terminate Citizen Record?</AlertDialogTitle><AlertDialogDescription className="text-slate-400 pt-4 leading-relaxed font-medium italic">"Permanently remove <strong>{recordToDelete?.name}</strong> from the institutional grid. This action is mathematical and irreversible."</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter className="pt-10 flex gap-4"><AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-slate-400 uppercase font-black text-[10px]">Cancel</AlertDialogCancel><AlertDialogAction onClick={handleDeleteRecord} className="bg-red-600 rounded-full flex-1 h-12 uppercase font-black text-[10px] shadow-xl shadow-red-600/20">Confirm Termination</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </div>
   );
 }
+
