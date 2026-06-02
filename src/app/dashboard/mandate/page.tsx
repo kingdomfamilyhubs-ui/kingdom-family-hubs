@@ -30,17 +30,16 @@ import {
   Activity,
   ArrowRight,
   Clock,
-  LayoutGrid
+  LayoutGrid,
+  User
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { SmartAvatar } from "@/components/smart-avatar";
-import { cn } from "@/lib/utils";
 
 const DEFAULT_FOUNDERS = [
   {
@@ -48,7 +47,7 @@ const DEFAULT_FOUNDERS = [
     name: "Apostle Joseph Tryson",
     role: "Founder & Global Visionary",
     bio: "A dedicated servant of the Lord with a mission to help people discover their true purpose. Apostle Joseph provides leadership and spiritual guidance to our global network of church hubs.",
-    photo: "https://picsum.photos/seed/joseph/400/400",
+    photo: "https://picsum.photos/seed/josephtryson/400/400",
     specialty: "Church Leadership & Vision"
   },
   {
@@ -56,7 +55,7 @@ const DEFAULT_FOUNDERS = [
     name: "Prophetess Norah Tryson",
     role: "Co-Founder & Leading Prophetess",
     bio: "A pillar of faith for our church community. Prophetess Norah focuses on spiritual growth, helping individuals and families align their lives with God's purpose while providing prophetic insight.",
-    photo: "https://picsum.photos/seed/norah/400/400",
+    photo: "https://picsum.photos/seed/norahtryson/400/400",
     specialty: "Spiritual Growth & Character Development"
   }
 ];
@@ -176,7 +175,6 @@ export default function ChurchMandatePage() {
         </Card>
       </section>
 
-      {/* CORE VALUES SECTION */}
       <section className="px-2 space-y-10">
         <div className="flex items-center gap-3 px-2">
           <Sparkles className="h-6 w-6 text-primary" />
@@ -199,7 +197,6 @@ export default function ChurchMandatePage() {
         </div>
       </section>
 
-      {/* PROGRAM SCHEDULE SECTION */}
       <section className="px-2 space-y-10">
         <div className="flex items-center gap-3 px-2">
           <LayoutGrid className="h-6 w-6 text-primary" />
