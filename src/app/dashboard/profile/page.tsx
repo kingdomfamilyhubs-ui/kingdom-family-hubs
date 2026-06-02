@@ -37,7 +37,8 @@ import {
   Briefcase,
   Flame,
   Home,
-  Check
+  Check,
+  X
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
@@ -120,7 +121,7 @@ export default function ProfilePage() {
   const progressQuery = useMemoFirebase(() => user ? query(collection(firestore, "progress"), where("userId", "==", user.uid), where("isCompleted", "==", true)) : null, [firestore, user]);
   const { data: completedCourses } = useCollection(progressQuery);
 
-  // Synchronize form only when NOT editing to prevent UI jitter/freeze
+  // CRITICAL: Synchronize form only when NOT editing to prevent recursive state freezes
   useEffect(() => {
     if (profile && !isEditing) {
       setEditForm({ ...profile });
@@ -137,10 +138,9 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!user || !profileRef) return;
     
-    // Close dialog immediately to prevent user interaction during save
+    // Close terminal immediately for a smooth non-blocking transition
     setIsEditing(false);
 
-    // Dispatch update to Firestore
     setDocumentNonBlocking(profileRef, { 
       ...editForm, 
       updatedAt: serverTimestamp() 
@@ -249,7 +249,6 @@ export default function ProfilePage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
         <div className="lg:col-span-4 space-y-8">
-           {/* CITIZEN IDENTITY CARD */}
            <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative border-t-4 border-accent p-10 flex flex-col items-center text-center">
              <div className="absolute top-0 right-0 p-8 opacity-5"><Shield className="h-48 w-48 text-accent" /></div>
              <div className="relative z-10 space-y-8 w-full">
@@ -258,7 +257,7 @@ export default function ProfilePage() {
                     <SmartAvatar src={profile?.photoURL} fallback={displayName[0]?.toUpperCase()} className="h-40 w-40 rounded-[2.5rem] border-4 border-white/10 ring-4 ring-primary/20 shadow-2xl transition-transform group-hover:scale-105" />
                     {isUploading && <div className="absolute inset-0 bg-black/60 rounded-[2.5rem] flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}
                  </div>
-                 <div className="absolute inset-0 bg-black/60 rounded-[2.5rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Camera className="h-6 w-6" /></div>
+                 <div className="absolute inset-0 bg-black/60 rounded-[2.5rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><Camera className="h-6 w-6 text-white" /></div>
                  <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
                </div>
                <div className="space-y-2">
@@ -333,7 +332,6 @@ export default function ProfilePage() {
         </div>
 
         <div className="lg:col-span-8 space-y-10">
-           {/* DETAILED DOSSIER DISPLAY */}
            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 border border-slate-50 space-y-8">
                  <h4 className="text-xl font-black uppercase italic flex items-center gap-3"><MapPin className="h-6 w-6 text-primary" /> Territorial Link</h4>
@@ -420,7 +418,6 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* FULL CITIZEN DOSSIER EDIT TERMINAL */}
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-5xl h-[92vh] flex flex-col overflow-hidden shadow-2xl">
           <DialogHeader className="p-8 md:p-10 shrink-0 border-b border-white/5 bg-slate-900/50">
@@ -433,7 +430,6 @@ export default function ProfilePage() {
           
           <ScrollArea className="flex-1 p-8 md:p-12">
             <form onSubmit={handleUpdateProfile} className="space-y-16 pb-20">
-              {/* SECTION 1: IDENTITY */}
               <div className="space-y-10">
                 <div className="flex items-center gap-4 border-b border-white/10 pb-4">
                    <User className="h-6 w-6 text-primary" />
@@ -468,7 +464,6 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              {/* SECTION 2: TERRITORY */}
               <div className="space-y-10">
                 <div className="flex items-center gap-4 border-b border-white/10 pb-4">
                    <MapPin className="h-6 w-6 text-primary" />
@@ -476,7 +471,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="space-y-2">
-                    <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest ml-1">Country of Residence</Label>
+                    <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest ml-1">Country</Label>
                     <Select value={editForm.country || "Zambia"} onValueChange={v => setEditForm({...editForm, country: v})}>
                       <SelectTrigger className="bg-white/5 border-white/10 h-12 text-white"><SelectValue /></SelectTrigger>
                       <SelectContent className="bg-slate-900 text-white h-80">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
@@ -493,7 +488,6 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              {/* SECTION 3: SPIRITUAL */}
               <div className="space-y-10">
                 <div className="flex items-center gap-4 border-b border-white/10 pb-4">
                    <Flame className="h-6 w-6 text-red-500" />
@@ -561,7 +555,7 @@ export default function ProfilePage() {
                  <div className="flex items-center gap-4 bg-primary/10 p-6 rounded-[2rem] border border-primary/20 max-w-xl w-full">
                     <ShieldCheck className="h-8 w-8 text-primary shrink-0" />
                     <p className="text-xs italic text-slate-400 leading-relaxed font-medium">
-                      "By authorizing these adjustments, I re-affirm my synchronization with the institutional mandate and mission paths of GIFsGC."
+                      "By authorizing these adjustments, I re-affirm my synchronization with the institutional mandate and mission paths of Growing In Faith Global Church."
                     </p>
                  </div>
                  <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02] active:scale-95">
@@ -575,4 +569,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-

@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,11 +35,17 @@ import {
   MapPin,
   Flame,
   Target,
-  Sparkles
+  Sparkles,
+  Shield,
+  Bird,
+  Crown,
+  Anchor,
+  Globe,
+  X
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useAuth } from "@/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
-import { collection, doc, query, serverTimestamp, orderBy, increment, where } from "firebase/firestore";
+import { collection, doc, query, serverTimestamp, orderBy, increment, where, getDoc, getDocs } from "firebase/firestore";
 import { deleteDocumentNonBlocking, updateDocumentNonBlocking, setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -73,6 +79,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import {
   AlertDialog,
@@ -93,6 +100,17 @@ const INCOME_TYPES = [
   { value: "SEED", label: "SEED" },
   { value: "MISSIONS", label: "MISSIONS" }
 ];
+
+const TRIBES = [
+  { id: "Eagles", label: "Eagles", icon: Bird },
+  { id: "Lions", label: "Lions", icon: Crown },
+  { id: "Authorities", label: "Authorities (Marines)", icon: Anchor },
+  { id: "All Tribes", label: "All Tribes", icon: Globe },
+];
+
+const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
+const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
+const INTEREST_AREAS = ["Worship", "Media", "Intercession", "Outreach", "Kids", "Hospitality", "Finance", "Leadership"];
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -503,4 +521,3 @@ export default function MemberRegistry() {
     </div>
   );
 }
-
