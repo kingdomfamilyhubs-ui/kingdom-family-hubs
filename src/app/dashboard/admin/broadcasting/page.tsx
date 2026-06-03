@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { useUser, useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 /**
  * Broadcasting Studio Suite
@@ -31,6 +32,7 @@ export default function BroadcastingSuite() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const { toast } = useToast();
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -48,6 +50,25 @@ export default function BroadcastingSuite() {
   const handleOpenStudio = () => {
     // AUTHORIZED COORDINATE: Isolated Admin Studio Link
     window.open("https://studio.restream.io/ebw-tobw-ncf", "_blank");
+  };
+
+  const handleGenerateLink = async () => {
+    try {
+      // AUTHORIZED INVITE LINK
+      const inviteLink = "https://studio.restream.io/ebw-tobw-ncf";
+      await navigator.clipboard.writeText(inviteLink);
+      
+      toast({
+        title: "Invitation Link Generated",
+        description: "Guest coordinate copied to clipboard. Dispatch to authorized personnel.",
+      });
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Dispatch Error",
+        description: "Browser blocked clipboard access. Manually copy the link from Mission Control.",
+      });
+    }
   };
 
   return (
@@ -160,7 +181,11 @@ export default function BroadcastingSuite() {
               <p className="text-xs text-slate-500 italic leading-relaxed">
                 "Administrators are responsible for dispatching invitation links to specific leaders. This ensures only authorized personnel enter the live briefing."
               </p>
-              <Button variant="outline" className="w-full h-11 border-white/10 text-white font-black uppercase text-[9px] rounded-xl hover:bg-white/5 px-4">
+              <Button 
+                onClick={handleGenerateLink}
+                variant="outline" 
+                className="w-full h-11 border-white/10 text-white font-black uppercase text-[9px] rounded-xl hover:bg-white/5 px-4"
+              >
                 <span className="truncate">Generate Invitation Link</span>
               </Button>
             </div>
