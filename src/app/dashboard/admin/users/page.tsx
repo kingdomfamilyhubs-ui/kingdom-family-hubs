@@ -68,6 +68,22 @@ import {
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
+// AUTHORITATIVE DATE FORMATTER
+const formatDate = (date: any) => {
+  if (!date) return "Synchronizing...";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Recently";
+    return d.toLocaleDateString('en-US', { 
+      day: 'numeric', 
+      month: 'short', 
+      year: 'numeric' 
+    });
+  } catch (e) {
+    return "Recently";
+  }
+};
+
 export default function MemberRegistry() {
   const { user: currentUser } = useUser();
   const firestore = useFirestore();
@@ -106,7 +122,7 @@ export default function MemberRegistry() {
             </div>
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">CITIZENSHIP COMMAND</h2>
           </div>
-          <div className="flex items-center gap-3 bg-primary/5 px-6 py-3 rounded-2xl border border-primary/10">
+          <div className="flex items-center gap-3 bg-primary/5 px-6 py-3 rounded-2xl border border-primary/10 shrink-0">
             <Users className="h-5 w-5 text-primary" />
             <div className="flex flex-col">
               <span className="text-lg font-black text-slate-900 leading-none">{profiles?.length || 0}</span>
@@ -127,77 +143,79 @@ export default function MemberRegistry() {
               onChange={e => setSearchTerm(e.target.value)} 
             />
           </div>
-          <Table>
-            <TableHeader className="bg-slate-50/50">
-              <TableRow>
-                <TableHead className="py-8 pl-12 text-[10px] font-black uppercase tracking-widest">Citizen Identity</TableHead>
-                <TableHead className="text-[10px] font-black uppercase tracking-widest">Mantle / Role</TableHead>
-                <TableHead className="text-[10px] font-black uppercase tracking-widest text-right pr-12">HQ Command</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {profilesLoading ? (
-                <TableRow><TableCell colSpan={3} className="h-64 text-center"><Loader2 className="animate-spin mx-auto text-primary opacity-20" /></TableCell></TableRow>
-              ) : filteredUsers.map(p => (
-                <TableRow key={p.id} className="hover:bg-slate-50 border-slate-50 transition-colors">
-                  <TableCell className="pl-12 py-6">
-                    <div className="flex items-center gap-6">
-                      <SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-14 w-14 rounded-2xl ring-4 ring-slate-50" />
-                      <div className="flex flex-col min-w-0">
-                        <span 
-                          className="font-black italic uppercase text-sm text-slate-900 cursor-pointer hover:text-primary transition-colors" 
-                          onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}
-                        >
-                          {p.fullName}
-                        </span>
-                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">{p.email}</span>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={cn(
-                      "border-none text-[8px] font-black uppercase px-3 py-1 rounded-full",
-                      p.roleId === 'High Command' ? "bg-accent text-white" : "bg-primary/5 text-primary"
-                    )}>
-                      {p.roleId || 'Member'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right pr-12">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="icon" className="rounded-xl hover:bg-primary/10 hover:text-primary" onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}>
-                        <FileText className="h-5 w-5" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="rounded-xl hover:bg-red-50 text-red-500" onClick={() => setRecordToDelete(p)}>
-                        <Trash2 className="h-5 w-5" />
-                      </Button>
-                    </div>
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader className="bg-slate-50/50">
+                <TableRow>
+                  <TableHead className="py-8 pl-12 text-[10px] font-black uppercase tracking-widest">Citizen Identity</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest">Mantle / Role</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest text-right pr-12">HQ Command</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {profilesLoading ? (
+                  <TableRow><TableCell colSpan={3} className="h-64 text-center"><Loader2 className="animate-spin mx-auto text-primary opacity-20" /></TableCell></TableRow>
+                ) : filteredUsers.map(p => (
+                  <TableRow key={p.id} className="hover:bg-slate-50 border-slate-50 transition-colors">
+                    <TableCell className="pl-12 py-6">
+                      <div className="flex items-center gap-6 min-w-0">
+                        <SmartAvatar src={p.photoURL} fallback={p.fullName?.[0]} className="h-14 w-14 rounded-2xl ring-4 ring-slate-50 shrink-0" />
+                        <div className="flex flex-col min-w-0">
+                          <span 
+                            className="font-black italic uppercase text-sm text-slate-900 cursor-pointer hover:text-primary transition-colors truncate max-w-[200px]" 
+                            onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}
+                          >
+                            {p.fullName}
+                          </span>
+                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">{p.email}</span>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge className={cn(
+                        "border-none text-[8px] font-black uppercase px-3 py-1 rounded-full shrink-0",
+                        p.roleId === 'High Command' ? "bg-accent text-white" : "bg-primary/5 text-primary"
+                      )}>
+                        {p.roleId || 'Member'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right pr-12">
+                      <div className="flex items-center justify-end gap-2">
+                        <Button variant="ghost" size="icon" className="rounded-xl hover:bg-primary/10 hover:text-primary" onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}>
+                          <FileText className="h-5 w-5" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="rounded-xl hover:bg-red-50 text-red-500" onClick={() => setRecordToDelete(p)}>
+                          <Trash2 className="h-5 w-5" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       </div>
 
       <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
         <DialogContent className="rounded-[2.5rem] bg-white text-slate-900 p-0 max-w-5xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-          <div className="p-10 bg-[#0b0e14] text-white shrink-0 flex items-center gap-8 relative overflow-hidden">
+          <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 flex flex-col sm:flex-row items-center gap-8 relative overflow-hidden">
              <div className="absolute top-0 right-0 p-10 opacity-5"><Shield className="h-48 w-48 text-accent" /></div>
-             <SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-32 w-32 rounded-[2.5rem] border-4 border-white/10 relative z-10 shadow-2xl" />
-             <div className="relative z-10 space-y-3">
-                <div className="flex items-center gap-3">
+             <SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-32 w-32 rounded-[2.5rem] border-4 border-white/10 relative z-10 shadow-2xl shrink-0" />
+             <div className="relative z-10 space-y-4 text-center sm:text-left min-w-0">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
                   <Badge className="bg-primary text-accent border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">{selectedMember?.roleId || 'Citizen'}</Badge>
                   {selectedMember?.isVerified && <Badge className="bg-blue-500 text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1 flex items-center gap-1.5"><ShieldCheck className="h-3 w-3" /> VERIFIED</Badge>}
                 </div>
-                <h2 className="text-4xl md:text-5xl font-black uppercase italic leading-none tracking-tighter">{selectedMember?.fullName}</h2>
-                <div className="flex flex-wrap items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-2">
-                   <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" /> {selectedMember?.city}, {selectedMember?.countryOfResidence}</span>
-                   <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> {selectedMember?.tribe} Tribe</span>
-                   <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> Joined {formatDate(selectedMember?.createdAt)}</span>
+                <h2 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter truncate">{selectedMember?.fullName}</h2>
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-2">
+                   <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary shrink-0" /> {selectedMember?.city}, {selectedMember?.countryOfResidence}</span>
+                   <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary shrink-0" /> {selectedMember?.tribe} Tribe</span>
+                   <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary shrink-0" /> Joined {formatDate(selectedMember?.createdAt)}</span>
                 </div>
              </div>
           </div>
-          <ScrollArea className="flex-1 p-10 bg-slate-50/30">
+          <ScrollArea className="flex-1 p-6 md:p-12 bg-slate-50/30">
             <div className="space-y-12 max-w-4xl mx-auto">
                <section className="grid grid-cols-1 md:grid-cols-2 gap-10">
                   <div className="space-y-6">
@@ -213,9 +231,9 @@ export default function MemberRegistry() {
                     <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><Flame className="h-6 w-6 text-red-500" /> Section C: Spiritual</h4>
                     <div className="space-y-5">
                        <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Salvation Frequency</span><p className="text-sm font-black text-emerald-600 italic">{selectedMember?.salvationDate || 'N/A'}</p></div>
-                       <div className="flex gap-4">
-                          <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase", selectedMember?.waterBaptized ? "border-emerald-500 text-emerald-600 bg-emerald-50" : "opacity-30")}>Water: {selectedMember?.waterBaptized ? 'YES' : 'NO'}</Badge>
-                          <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase", selectedMember?.spiritBaptized ? "border-amber-500 text-amber-600 bg-amber-50" : "opacity-30")}>Spirit: {selectedMember?.spiritBaptized ? 'YES' : 'NO'}</Badge>
+                       <div className="flex flex-wrap gap-3">
+                          <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase shrink-0", selectedMember?.waterBaptized ? "border-emerald-500 text-emerald-600 bg-emerald-50" : "opacity-30")}>Water: {selectedMember?.waterBaptized ? 'YES' : 'NO'}</Badge>
+                          <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase shrink-0", selectedMember?.spiritBaptized ? "border-amber-500 text-amber-600 bg-amber-50" : "opacity-30")}>Spirit: {selectedMember?.spiritBaptized ? 'YES' : 'NO'}</Badge>
                        </div>
                        <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Membership Reason</span><p className="text-xs text-slate-500 italic leading-relaxed">"{selectedMember?.membershipReason || 'N/A'}"</p></div>
                     </div>
@@ -224,7 +242,7 @@ export default function MemberRegistry() {
 
                <section className="space-y-6">
                   <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Activity className="h-6 w-6 text-accent" /> Grid Performance</h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                      <div className="p-6 bg-white rounded-[2rem] border border-slate-100 text-center shadow-sm">
                         <span className="text-[9px] font-black text-slate-400 uppercase block mb-1">Attendance</span>
                         <p className="text-3xl font-black italic">{selectedMember?.attendanceCount || 0}</p>
@@ -252,28 +270,28 @@ export default function MemberRegistry() {
                     <div className="space-y-3">
                        <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Ministry Interests</span>
                        <div className="flex flex-wrap gap-2">
-                          {selectedMember?.ministryInterests?.map((i: string) => <Badge key={i} className="bg-primary text-white font-black text-[9px] uppercase px-4 py-2 rounded-xl shadow-md">{i}</Badge>)}
+                          {selectedMember?.ministryInterests?.map((i: string) => <Badge key={i} className="bg-primary text-white font-black text-[9px] uppercase px-4 py-2 rounded-xl shadow-md shrink-0">{i}</Badge>)}
                           {(!selectedMember?.ministryInterests || selectedMember.ministryInterests.length === 0) && <p className="text-xs text-slate-400 italic">No interests recorded.</p>}
                        </div>
                     </div>
                     <div className="space-y-3">
                        <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Expertise & Skills</span>
                        <div className="flex flex-wrap gap-2">
-                          {selectedMember?.skillsGifts?.map((s: string) => <Badge key={s} className="bg-[#0b0e14] text-accent border border-white/10 font-black text-[9px] uppercase px-4 py-2 rounded-xl shadow-md">{s}</Badge>)}
+                          {selectedMember?.skillsGifts?.map((s: string) => <Badge key={s} className="bg-[#0b0e14] text-accent border border-white/10 font-black text-[9px] uppercase px-4 py-2 rounded-xl shadow-md shrink-0">{s}</Badge>)}
                           {(!selectedMember?.skillsGifts || selectedMember.skillsGifts.length === 0) && <p className="text-xs text-slate-400 italic">No skills recorded.</p>}
                        </div>
                     </div>
                   </div>
                </section>
 
-               <section className="space-y-8 p-10 bg-[#0b0e14] text-white rounded-[3rem] relative overflow-hidden border-t-4 border-accent">
+               <section className="space-y-8 p-8 md:p-12 bg-[#0b0e14] text-white rounded-[3rem] relative overflow-hidden border-t-4 border-accent">
                   <div className="absolute top-0 right-0 p-8 opacity-5"><Verified className="h-32 w-32 text-accent" /></div>
                   <div className="space-y-6 relative z-10">
                     <div className="flex items-center gap-3 border-b border-white/5 pb-4">
-                       <CheckCircle2 className="h-6 w-6 text-primary" />
+                       <CheckCircle2 className="h-6 w-6 text-primary shrink-0" />
                        <h4 className="text-xl font-black uppercase italic">Section G: Declaration</h4>
                     </div>
-                    <p className="text-lg font-medium text-slate-400 leading-relaxed italic border-l-4 border-accent/20 pl-8">
+                    <p className="text-base md:text-lg font-medium text-slate-400 leading-relaxed italic border-l-4 border-accent/20 pl-6 md:pl-8">
                        "I hereby certify that the information provided in this application is true and accurate. I desire to become a member of Growing In Faith Global Church."
                     </p>
                     <div className="flex flex-col gap-2 pt-4">
@@ -298,7 +316,7 @@ export default function MemberRegistry() {
               "This action will permanently remove <strong>{recordToDelete?.fullName}</strong> from the institutional registry. This coordination is irreversible."
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="pt-10 flex gap-4">
+          <AlertDialogFooter className="pt-10 flex flex-col sm:flex-row gap-4">
             <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-14 font-black uppercase text-[10px] tracking-widest text-slate-500">Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteRecord} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-14 font-black uppercase text-[10px] tracking-widest shadow-xl shadow-red-600/20">Confirm Delete</AlertDialogAction>
           </AlertDialogFooter>
@@ -307,4 +325,3 @@ export default function MemberRegistry() {
     </div>
   );
 }
-
