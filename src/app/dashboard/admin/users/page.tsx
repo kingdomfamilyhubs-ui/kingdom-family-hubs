@@ -380,12 +380,9 @@ export default function MemberRegistry() {
       {/* DOSSIER VIEWER */}
       <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
         <DialogContent className="rounded-[2.5rem] bg-white text-slate-900 p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-          <DialogHeader className="sr-only">
-            <DialogTitle>Member Dossier: Saint {selectedMember?.fullName}</DialogTitle>
-          </DialogHeader>
-          
-          <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 flex flex-col sm:flex-row items-center gap-8 relative overflow-hidden">
+          <DialogHeader className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 flex flex-col sm:flex-row items-center gap-8 relative overflow-hidden">
              <div className="absolute top-0 right-0 p-10 opacity-5"><Shield className="h-48 w-48 text-accent" /></div>
+             <DialogTitle className="sr-only">Member Dossier: Saint {selectedMember?.fullName}</DialogTitle>
              <SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-32 w-32 rounded-[2.5rem] border-4 border-white/10 relative z-10 shadow-2xl shrink-0" />
              <div className="relative z-10 space-y-4 text-center sm:text-left min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
@@ -407,7 +404,7 @@ export default function MemberRegistry() {
                   <Banknote className="h-4 w-4 text-primary" /> Log Giving
                 </Button>
              </div>
-          </div>
+          </DialogHeader>
           <ScrollArea className="flex-1 p-6 md:p-12 bg-slate-50/30">
             <div className="space-y-12 max-w-4xl mx-auto">
                <section className="grid grid-cols-1 md:grid-cols-2 gap-10">

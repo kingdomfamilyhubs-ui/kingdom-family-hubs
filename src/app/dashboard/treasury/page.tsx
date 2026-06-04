@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, addDoc, serverTimestamp, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -32,16 +32,6 @@ import {
   Trash2,
   ChevronDown
 } from "lucide-react";
-import { 
-  AreaChart, 
-  Area, 
-  XAxis, 
-  YAxis, 
-  Tooltip, 
-  ResponsiveContainer,
-  BarChart,
-  Bar
-} from "recharts";
 import { useToast } from "@/hooks/use-toast";
 import { 
   Dialog, 
@@ -52,6 +42,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import {
@@ -189,14 +180,14 @@ export default function TreasuryTransparency() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10 px-1">
-        <TabsList className="bg-slate-100 p-1.5 rounded-[1.5rem] h-14 w-full flex">
+        <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-14 w-full flex">
           <TabsTrigger value="overview" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Analytics</TabsTrigger>
           <TabsTrigger value="income" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Inflow Logs</TabsTrigger>
           <TabsTrigger value="expenses" className="flex-1 rounded-xl font-black uppercase italic text-[10px]">Expenditure</TabsTrigger>
         </TabsList>
 
         <TabsContent value="income" className="space-y-4 animate-fade-in">
-          {incomeLoading ? <div className="text-center py-10 opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto" /></div> : incomeLogs?.map(log => (
+          {incomeLoading ? <div className="text-center py-10 opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div> : incomeLogs?.map(log => (
             <Card key={log.id} className="rounded-2xl border-none shadow-sm bg-white p-5 hover:bg-slate-50 border border-slate-50 group">
               <div className="flex items-center justify-between gap-6">
                 <div className="flex items-center gap-5 flex-1 min-w-0">
@@ -222,7 +213,7 @@ export default function TreasuryTransparency() {
         </TabsContent>
 
         <TabsContent value="expenses" className="space-y-4 animate-fade-in">
-           {expensesLoading ? <div className="text-center py-10 opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto" /></div> : expenditureLogs?.map(log => (
+           {expensesLoading ? <div className="text-center py-10 opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div> : expenditureLogs?.map(log => (
              <Card key={log.id} className="rounded-2xl border-none shadow-sm bg-white p-6 hover:bg-slate-50 transition-all border border-slate-50">
                 <div className="flex items-start justify-between gap-6">
                    <div className="space-y-4 flex-1">
@@ -249,7 +240,7 @@ export default function TreasuryTransparency() {
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader>
             <DialogTitle className="text-3xl font-black uppercase italic">{editingRecord ? 'Correct' : 'Log'} Inflow</DialogTitle>
-            <DialogDescription className="text-slate-500">Log a manual stewardship signal into the grid.</DialogDescription>
+            <DialogDescription className="text-slate-400">Log a manual stewardship signal into the grid.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleLogIncome} className="space-y-6 pt-6">
             <div className="space-y-2">
