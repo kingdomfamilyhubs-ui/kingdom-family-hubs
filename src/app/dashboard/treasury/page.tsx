@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -28,7 +27,9 @@ import {
   Heart,
   User,
   AlertCircle,
-  FileText
+  FileText,
+  Edit3,
+  Trash2
 } from "lucide-react";
 import { 
   AreaChart, 
