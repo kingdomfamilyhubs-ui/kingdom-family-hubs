@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,7 +94,7 @@ const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: str
   return false;
 };
 
-const TITLES = ["Mr.", "Mrs.", "Miss", "Dr.", "Rev.", "Prof.", "Other"];
+const TITLES = ["Saint"];
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
 const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
 const INTEREST_AREAS = [
@@ -244,7 +244,7 @@ export default function MemberRegistry() {
           </div>
           <div className="flex items-center gap-3">
             <Button 
-              onClick={() => { setEditForm({ countryOfResidence: "Zambia", title: "Mr.", gender: "male", maritalStatus: "SINGLE", ministryInterests: [], skillsGifts: [] }); setIsEnrolling(true); }}
+              onClick={() => { setEditForm({ title: "Saint", countryOfResidence: "Zambia", gender: "male", maritalStatus: "SINGLE", ministryInterests: [], skillsGifts: [] }); setIsEnrolling(true); }}
               className="h-12 px-6 bg-[#0b0e14] text-white hover:bg-black rounded-xl font-black uppercase text-[10px] shadow-xl gap-2"
             >
               <UserPlus className="h-4 w-4 text-primary" />
@@ -295,7 +295,7 @@ export default function MemberRegistry() {
                             className="font-black italic uppercase text-sm text-slate-900 cursor-pointer hover:text-primary transition-colors truncate max-w-[200px]" 
                             onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}
                           >
-                            {p.fullName}
+                            {p.title || 'Saint'} {p.fullName}
                           </span>
                           <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">{p.email}</span>
                         </div>
@@ -338,7 +338,7 @@ export default function MemberRegistry() {
                   <Badge className="bg-primary text-accent border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">{selectedMember?.roleId || 'Citizen'}</Badge>
                   {selectedMember?.isVerified && <Badge className="bg-blue-500 text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1 flex items-center gap-1.5"><ShieldCheck className="h-3 w-3" /> VERIFIED</Badge>}
                 </div>
-                <h2 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter truncate">{selectedMember?.fullName}</h2>
+                <h2 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter truncate">{selectedMember?.title || 'Saint'} {selectedMember?.fullName}</h2>
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-2">
                    <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary shrink-0" /> {selectedMember?.city}, {selectedMember?.countryOfResidence}</span>
                    <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary shrink-0" /> {selectedMember?.tribe} Tribe</span>
@@ -357,7 +357,7 @@ export default function MemberRegistry() {
                   <div className="space-y-6">
                     <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><User className="h-6 w-6 text-primary" /> Section A: Personal</h4>
                     <div className="space-y-5">
-                       <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Legal Identity</span><p className="text-sm font-bold uppercase">{selectedMember?.title} {selectedMember?.fullName}</p></div>
+                       <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Legal Identity</span><p className="text-sm font-bold uppercase">{selectedMember?.title || 'Saint'} {selectedMember?.fullName}</p></div>
                        <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Passport / ID</span><p className="text-sm font-bold text-primary">{selectedMember?.idNumber || 'N/A'}</p></div>
                        <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Profession</span><p className="text-sm font-medium uppercase">{selectedMember?.occupation} @ {selectedMember?.employer || 'N/A'}</p></div>
                        <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Contact Signal</span><p className="text-sm font-bold">{selectedMember?.mobileNumber || selectedMember?.phoneNumber}</p><p className="text-xs text-primary font-bold">{selectedMember?.email}</p></div>
@@ -470,7 +470,7 @@ export default function MemberRegistry() {
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" value={editForm.dateOfBirth || ""} onChange={e => setEditForm({...editForm, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mantle Role</Label><Select value={editForm.roleId || "Member"} onValueChange={v => setEditForm({...editForm, roleId: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="Member">Member</SelectItem><SelectItem value="Coordinator">Coordinator</SelectItem><SelectItem value="Secretary">Secretary</SelectItem><SelectItem value="Treasurer">Treasurer</SelectItem><SelectItem value="High Command">High Command</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">National ID/Passport</Label><Input value={editForm.idNumber || ""} onChange={e => setEditForm({...editForm, idNumber: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Profession</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Employer</Label><Input value={editForm.employer || ""} onChange={e => setEditForm({...editForm, employer: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mobile Number</Label><Input value={editForm.mobileNumber || ""} onChange={e => setEditForm({...editForm, mobileNumber: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Residential Address</Label><Textarea value={editForm.residentialAddress || ""} onChange={e => setEditForm({...editForm, residentialAddress: e.target.value})} className="bg-white/5 border-white/10" /></div>
@@ -550,4 +550,3 @@ export default function MemberRegistry() {
     </div>
   );
 }
-

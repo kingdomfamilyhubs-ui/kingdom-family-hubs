@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -196,7 +197,7 @@ export function DashboardSidebar() {
     },
   ];
 
-  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
+  const displayName = profile?.fullName ? `${profile.title || 'Saint'} ${profile.fullName}` : (user?.displayName || "Member");
 
   return (
     <Sidebar className="border-r border-white/5 bg-sidebar text-sidebar-foreground sidebar-grid-pattern">

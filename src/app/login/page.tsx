@@ -42,7 +42,7 @@ const TRIBES = [
   { id: "All Tribes", label: "All Tribes", icon: Globe },
 ];
 
-const TITLES = ["Mr.", "Mrs.", "Miss", "Dr.", "Rev.", "Prof.", "Other"];
+const TITLES = ["Saint"];
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
 const INTEREST_AREAS = [
   "Worship & Music Ministry", "Prayer & Intercession Ministry", "Evangelism & Missions", "Children's Ministry",
@@ -78,7 +78,7 @@ export default function LoginPage() {
 
   const [formData, setFormData] = useState({
     role: "member", partnerCategory: "", tribe: "All Tribes",
-    title: "Mr.", otherTitle: "", fullName: "", preferredName: "", gender: "male", dateOfBirth: "",
+    title: "Saint", otherTitle: "", fullName: "", preferredName: "", gender: "male", dateOfBirth: "",
     nationality: "", countryOfResidence: "Zambia", idNumber: "", occupation: "", employer: "",
     mobileNumber: "", whatsappNumber: "", residentialAddress: "", city: "", stateProvince: "", postalCode: "",
     maritalStatus: "SINGLE", spouseName: "", weddingAnniversary: "", childrenCount: "0", childrenDetails: "",
@@ -256,7 +256,6 @@ export default function LoginPage() {
               <div className="text-center space-y-2"><Badge className="bg-primary/20 text-primary uppercase font-black text-[8px] px-3">Section A</Badge><h2 className="text-2xl font-black uppercase italic">Personal Information</h2></div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Select value={formData.title} onValueChange={v => setFormData(prev => ({...prev, title: v}))}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent>{TITLES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div>
-                {formData.title === "Other" && <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Specify</Label><Input value={formData.otherTitle} onChange={e => setFormData(prev => ({...prev, otherTitle: e.target.value}))} className="bg-white/5 border-white/10" /></div>}
                 <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={formData.fullName} onChange={e => setFormData(prev => ({...prev, fullName: e.target.value}))} className="bg-white/5 border-white/10" required /></div>
                 <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Preferred Name</Label><Input value={formData.preferredName} onChange={e => setFormData(prev => ({...prev, preferredName: e.target.value}))} className="bg-white/5 border-white/10" /></div>
                 <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label><Select value={formData.gender} onValueChange={v => setFormData(prev => ({...prev, gender: v}))}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
@@ -364,7 +363,7 @@ export default function LoginPage() {
         return (
           <div className="space-y-8 animate-fade-in">
             <div className="text-center space-y-2"><Badge className="bg-primary/20 text-primary uppercase font-black text-[8px] px-3">Section G</Badge><h2 className="text-2xl font-black uppercase italic">Solemn Declaration</h2></div>
-            <Card className="bg-white/5 border-white/10 p-6 rounded-3xl"><p className="text-[11px] italic leading-relaxed text-slate-400">"I hereby certify that the information provided is true and accurate. I desire to become a member of Growing In Faith Global Church and commit to its vision and protocols."</p></Card>
+            <Card className="bg-white/5 border-white/10 p-6 rounded-3xl"><p className="text-[11px] italic leading-relaxed text-slate-400">"I hereby certify that the information provided in this application is true and accurate. I desire to become a member of Growing In Faith Global Church and commit to its vision and protocols."</p></Card>
             <div className="flex items-center space-x-3 p-4 bg-primary/10 rounded-2xl border border-primary/20"><Checkbox id="sign-cert" checked={formData.commitmentSigned} onCheckedChange={v => setFormData(p => ({...p, commitmentSigned: !!v}))} className="border-white" /><Label htmlFor="sign-cert" className="text-[10px] font-black uppercase italic cursor-pointer">I Certify and Commit</Label></div>
             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Digital Signature (Type Name)</Label><Input value={formData.declarationSignature} onChange={e => setFormData(p => ({...p, declarationSignature: e.target.value}))} className="bg-white/5 border-white/10 font-serif italic text-lg" /></div>
             <div className="flex items-center space-x-3 p-4 bg-primary/10 rounded-2xl border border-primary/20"><Checkbox id="privacy-cert" checked={formData.privacyConsent} onCheckedChange={v => setFormData(p => ({...p, privacyConsent: !!v}))} className="border-white" /><Label htmlFor="privacy-cert" className="text-[10px] font-black uppercase italic cursor-pointer">I Consent to Data Handling</Label></div>
@@ -413,4 +412,3 @@ export default function LoginPage() {
     </div>
   );
 }
-

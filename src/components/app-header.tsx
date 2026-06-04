@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -43,7 +44,7 @@ export function AppHeader() {
   );
   const { data: presence } = useDoc(presenceRef);
 
-  const displayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
+  const displayName = profile?.fullName ? `${profile.title || 'Saint'} ${profile.fullName}` : (user?.displayName || "Member");
   const isOnline = presence?.status === "online";
   const isVerified = !!profile?.isVerified || checkIsAdmin(user?.email);
 

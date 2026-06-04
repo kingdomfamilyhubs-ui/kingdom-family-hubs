@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 import { storeMedia } from "@/lib/media-vault";
 import { SmartAvatar } from "@/components/smart-avatar";
 
-const TITLES = ["Mr.", "Mrs.", "Miss", "Dr.", "Rev.", "Prof.", "Other"];
+const TITLES = ["Saint"];
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
 const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
 const INTEREST_AREAS = [
@@ -108,7 +108,7 @@ export default function ProfilePage() {
       <header className="flex flex-col md:flex-row items-center justify-between gap-6 px-2">
         <div className="space-y-2 text-center md:text-left">
           <div className="flex items-center justify-center md:justify-start gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]"><ShieldCheck className="h-4 w-4" /> Citizen Dossier</div>
-          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">{profile?.fullName || "Citizen"}</h2>
+          <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">{profile?.title || 'Saint'} {profile?.fullName || "Citizen"}</h2>
         </div>
         <div className="flex gap-3">
           <Button onClick={() => setIsEditing(true)} className="h-11 px-8 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-lg hover:brightness-110 transition-all"><Edit3 className="h-4 w-4 mr-2" /> Edit Record</Button>
@@ -130,7 +130,7 @@ export default function ProfilePage() {
                </div>
                <div className="space-y-2">
                  <div className="flex items-center justify-center gap-2">
-                   <h3 className="text-2xl md:text-3xl font-black uppercase italic leading-none">{profile?.fullName}</h3>
+                   <h3 className="text-2xl md:text-3xl font-black uppercase italic leading-none">{profile?.title || 'Saint'} {profile?.fullName}</h3>
                    {isVerified && <div className="h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center shadow-sm"><CheckCircle2 className="h-3.5 w-3.5 text-white" /></div>}
                  </div>
                  <p className="text-[10px] font-black uppercase text-accent tracking-widest">{profile?.roleId || "Member"}</p>
@@ -168,7 +168,7 @@ export default function ProfilePage() {
                 <User className="h-6 w-6 text-primary" /> Section A: Personal Intelligence
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Title & Full Name</span><p className="text-sm font-bold uppercase italic text-slate-900">{profile?.title} {profile?.fullName}</p></div>
+                <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Title & Full Name</span><p className="text-sm font-bold uppercase italic text-slate-900">{profile?.title || 'Saint'} {profile?.fullName}</p></div>
                 <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Preferred Name</span><p className="text-sm font-medium text-slate-900">{profile?.preferredName || 'N/A'}</p></div>
                 <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Date of Birth</span><p className="text-sm font-medium text-slate-900">{profile?.dateOfBirth || 'N/A'}</p></div>
                 <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Nationality / Residence</span><p className="text-sm font-medium text-slate-900">{profile?.nationality} • {profile?.countryOfResidence}</p></div>
@@ -268,7 +268,6 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* COMPREHENSIVE EDIT DIALOG */}
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-5xl h-[92vh] flex flex-col overflow-hidden shadow-2xl">
           <DialogHeader className="p-8 md:p-10 shrink-0 border-b border-white/5 bg-slate-900/50">
@@ -359,4 +358,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-    
