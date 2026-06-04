@@ -29,7 +29,8 @@ import {
   AlertCircle,
   FileText,
   Edit3,
-  Trash2
+  Trash2,
+  ChevronDown
 } from "lucide-react";
 import { 
   AreaChart, 
@@ -46,7 +47,8 @@ import {
   Dialog, 
   DialogContent, 
   DialogHeader, 
-  DialogTitle 
+  DialogTitle,
+  DialogDescription 
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -70,11 +72,12 @@ import {
 } from "@/components/ui/alert-dialog";
 
 const INCOME_TYPES = [
-  { value: "MEMBERSHIP", label: "MONTHLY MEMBERSHIP" },
-  { value: "OFFERING", label: "OFFERING" },
   { value: "CHURCH_TITHE", label: "CHURCH TITHE" },
   { value: "PASTOR_TITHE", label: "PASTOR'S TITHE" },
+  { value: "OFFERING", label: "OFFERING" },
   { value: "SEED", label: "SEED" },
+  { value: "PARTNERSHIP", label: "PARTNERSHIP" },
+  { value: "MEMBERSHIP", label: "MONTHLY MEMBERSHIP" },
   { value: "MISSIONS", label: "MISSIONS" },
   { value: "OTHER_CONTRIBUTION", label: "OTHER CONTRIBUTION" }
 ];
@@ -91,7 +94,7 @@ export default function TreasuryTransparency() {
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
 
   const [expenseForm, setExpenseForm] = useState({ amount: "", category: "OPERATIONAL", description: "", project: "General Church" });
-  const [incomeForm, setIncomeForm] = useState({ amount: "", type: "OFFERING", userName: "Church Service", date: new Date().toISOString().split('T')[0], note: "" });
+  const [incomeForm, setIncomeForm] = useState({ amount: "", type: "OFFERING", userId: "", userName: "Church Service", date: new Date().toISOString().split('T')[0], note: "" });
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
@@ -102,6 +105,9 @@ export default function TreasuryTransparency() {
 
   const expensesQuery = useMemoFirebase(() => query(collection(firestore, "expenditures"), orderBy("createdAt", "desc")), [firestore]);
   const { data: expenditureLogs, isLoading: expensesLoading } = useCollection(expensesQuery);
+
+  const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
+  const { data: allMembers } = useCollection(profilesQuery);
 
   const totalChurchIncome = (incomeLogs || []).filter(l => l.type !== "PASTOR_TITHE").reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
   const totalExpenses = (expenditureLogs || []).reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
@@ -115,6 +121,7 @@ export default function TreasuryTransparency() {
       const payload = { 
         amount: parseFloat(incomeForm.amount), 
         type: incomeForm.type, 
+        userId: incomeForm.userId || null,
         userName: incomeForm.userName, 
         note: incomeForm.note, 
         status: "VERIFIED", 
@@ -128,6 +135,7 @@ export default function TreasuryTransparency() {
       toast({ title: editingRecord ? "Record Corrected" : "Inflow Logged" });
       setIsLoggingIncome(false);
       setEditingRecord(null);
+      setIncomeForm({ amount: "", type: "OFFERING", userId: "", userName: "Church Service", date: new Date().toISOString().split('T')[0], note: "" });
     } catch (e) { toast({ variant: "destructive", title: "Operation Failed" }); } finally { setSubmitting(false); }
   };
 
@@ -142,6 +150,7 @@ export default function TreasuryTransparency() {
       toast({ title: editingRecord ? "Expenditure Corrected" : "Expense Logged" });
       setIsLoggingExpense(false);
       setEditingRecord(null);
+      setExpenseForm({ amount: "", category: "OPERATIONAL", description: "", project: "General Church" });
     } catch (e) { toast({ variant: "destructive", title: "Operation Failed" }); } finally { setSubmitting(false); }
   };
 
@@ -155,7 +164,7 @@ export default function TreasuryTransparency() {
     } catch (e) { toast({ variant: "destructive", title: "Deletion Failed" }); }
   };
 
-  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Treasury Access</div>;
+  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Treasury Access</div>;
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
@@ -167,8 +176,8 @@ export default function TreasuryTransparency() {
             <p className="text-muted-foreground text-xs font-medium max-w-2xl italic">"Stewardship transparency for the global grid mobilization."</p>
           </div>
           <div className="flex gap-3">
-             <Button onClick={() => setIsLoggingIncome(true)} className="h-11 px-6 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-lg">Log Inflow</Button>
-             <Button variant="outline" onClick={() => setIsLoggingExpense(true)} className="h-11 px-6 rounded-xl border-2 font-black uppercase text-[10px]">Record Expense</Button>
+             <Button onClick={() => { setEditingRecord(null); setIsLoggingIncome(true); }} className="h-11 px-6 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-lg">Log Inflow</Button>
+             <Button variant="outline" onClick={() => { setEditingRecord(null); setIsLoggingExpense(true); }} className="h-11 px-6 rounded-xl border-2 font-black uppercase text-[10px]">Record Expense</Button>
           </div>
         </div>
       </header>
@@ -187,13 +196,13 @@ export default function TreasuryTransparency() {
         </TabsList>
 
         <TabsContent value="income" className="space-y-4 animate-fade-in">
-          {incomeLogs?.map(log => (
+          {incomeLoading ? <div className="text-center py-10 opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto" /></div> : incomeLogs?.map(log => (
             <Card key={log.id} className="rounded-2xl border-none shadow-sm bg-white p-5 hover:bg-slate-50 border border-slate-50 group">
               <div className="flex items-center justify-between gap-6">
                 <div className="flex items-center gap-5 flex-1 min-w-0">
                   <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center shrink-0", log.type === 'PASTOR_TITHE' ? 'bg-purple-50 text-purple-600' : 'bg-emerald-50 text-emerald-600')}><Banknote className="h-6 w-6" /></div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 mb-1"><h4 className="font-black uppercase italic text-sm truncate">{log.userName}</h4><Badge className="text-[7px] bg-slate-100 text-slate-500">{log.type}</Badge></div>
+                    <div className="flex items-center gap-2 mb-1"><h4 className="font-black uppercase italic text-sm truncate">Saint {log.userName}</h4><Badge className="text-[7px] bg-slate-100 text-slate-500 uppercase">{log.type.replace('_', ' ')}</Badge></div>
                     <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{log.createdAt?.toDate?.()?.toLocaleDateString()}</p>
                   </div>
                 </div>
@@ -202,7 +211,7 @@ export default function TreasuryTransparency() {
                    <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 rounded-full"><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl">
-                        <DropdownMenuItem onClick={() => { setEditingRecord(log); setIsLoggingIncome(true); }} className="text-[10px] font-black uppercase gap-2 cursor-pointer py-3"><Edit3 className="h-3.5 w-3.5" /> Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => { setEditingRecord(log); setIncomeForm({ amount: log.amount.toString(), type: log.type, userId: log.userId || "", userName: log.userName, date: log.createdAt?.toDate?.()?.toISOString().split('T')[0] || "", note: log.note || "" }); setIsLoggingIncome(true); }} className="text-[10px] font-black uppercase gap-2 cursor-pointer py-3"><Edit3 className="h-3.5 w-3.5 text-primary" /> Edit</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setRecordToDelete({...log, source: "INCOME"})} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer py-3"><Trash2 className="h-3.5 w-3.5" /> Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                    </DropdownMenu>
@@ -213,7 +222,7 @@ export default function TreasuryTransparency() {
         </TabsContent>
 
         <TabsContent value="expenses" className="space-y-4 animate-fade-in">
-           {expenditureLogs?.map(log => (
+           {expensesLoading ? <div className="text-center py-10 opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto" /></div> : expenditureLogs?.map(log => (
              <Card key={log.id} className="rounded-2xl border-none shadow-sm bg-white p-6 hover:bg-slate-50 transition-all border border-slate-50">
                 <div className="flex items-start justify-between gap-6">
                    <div className="space-y-4 flex-1">
@@ -226,7 +235,7 @@ export default function TreasuryTransparency() {
                    <div className="text-right shrink-0">
                       <p className="text-2xl font-black text-red-600 italic">K{Number(log.amount).toLocaleString()}</p>
                       <div className="flex items-center justify-end gap-2 mt-4">
-                         <Button variant="ghost" onClick={() => { setEditingRecord(log); setIsLoggingExpense(true); }} className="text-slate-400 hover:text-primary"><Edit3 className="h-4 w-4" /></Button>
+                         <Button variant="ghost" onClick={() => { setEditingRecord(log); setExpenseForm({ amount: log.amount.toString(), category: log.category, description: log.description, project: log.project }); setIsLoggingExpense(true); }} className="text-slate-400 hover:text-primary"><Edit3 className="h-4 w-4" /></Button>
                          <Button variant="ghost" onClick={() => setRecordToDelete({...log, source: "EXPENSE"})} className="text-slate-400 hover:text-red-500"><Trash2 className="h-4 w-4" /></Button>
                       </div>
                    </div>
@@ -238,23 +247,73 @@ export default function TreasuryTransparency() {
 
       <Dialog open={isLoggingIncome} onOpenChange={setIsLoggingIncome}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
-          <DialogHeader><DialogTitle className="text-3xl font-black uppercase italic">{editingRecord ? 'Correct' : 'Log'} Inflow</DialogTitle></DialogHeader>
-          <form onSubmit={handleLogIncome} className="space-y-8 pt-6">
+          <DialogHeader>
+            <DialogTitle className="text-3xl font-black uppercase italic">{editingRecord ? 'Correct' : 'Log'} Inflow</DialogTitle>
+            <DialogDescription className="text-slate-500">Log a manual stewardship signal into the grid.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleLogIncome} className="space-y-6 pt-6">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500">Select Saint (Member)</Label>
+              <Select value={incomeForm.userId} onValueChange={v => {
+                const member = allMembers?.find(m => m.id === v);
+                setIncomeForm({...incomeForm, userId: v, userName: member?.fullName || "Church Service"});
+              }}>
+                <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] uppercase font-bold"><SelectValue placeholder="Universal Service" /></SelectTrigger>
+                <SelectContent className="bg-[#0b0e14] text-white border-white/10 max-h-[300px]">
+                  <SelectItem value="" className="font-bold text-[10px]">UNIVERSAL (CHURCH SERVICE)</SelectItem>
+                  {allMembers?.map(m => <SelectItem key={m.id} value={m.id} className="font-bold text-[10px] uppercase">SAINT {m.fullName}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Amount (ZMW)</Label><Input type="number" step="0.01" required value={incomeForm.amount} onChange={e => setIncomeForm({...incomeForm, amount: e.target.value})} className="h-14 bg-white/5 border-white/10 text-xl font-black" /></div>
-            <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Source Name</Label><Input required value={incomeForm.userName} onChange={e => setIncomeForm({...incomeForm, userName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-            <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Type</Label>
+            <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Transaction Type</Label>
                <Select onValueChange={v => setIncomeForm({...incomeForm, type: v})} value={incomeForm.type}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-11 uppercase font-bold text-[10px]"><SelectValue /></SelectTrigger>
-                  <SelectContent className="bg-slate-900 text-white">{INCOME_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
+                  <SelectContent className="bg-[#0b0e14] text-white border-white/10">{INCOME_TYPES.map(t => <SelectItem key={t.value} value={t.value} className="font-bold text-[10px] uppercase">{t.label}</SelectItem>)}</SelectContent>
                </Select>
             </div>
+            <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Date Coordinate</Label><Input type="date" value={incomeForm.date} onChange={e => setIncomeForm({...incomeForm, date: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
             <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">{submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2 text-accent" />} Authorize Signal</Button>
           </form>
         </DialogContent>
       </Dialog>
 
+      <Dialog open={isLoggingExpense} onOpenChange={setIsLoggingExpense}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+          <DialogHeader><DialogTitle className="text-3xl font-black uppercase italic">{editingRecord ? 'Correct' : 'Record'} Expense</DialogTitle></DialogHeader>
+          <form onSubmit={handleLogExpense} className="space-y-6 pt-6">
+            <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Amount (ZMW)</Label><Input type="number" step="0.01" required value={expenseForm.amount} onChange={e => setExpenseForm({...expenseForm, amount: e.target.value})} className="h-14 bg-white/5 border-white/10 text-xl font-black text-red-500" /></div>
+            <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
+               <Select onValueChange={v => setExpenseForm({...expenseForm, category: v})} value={expenseForm.category}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-11 uppercase font-bold text-[10px] text-white"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                    <SelectItem value="OPERATIONAL">OPERATIONAL</SelectItem>
+                    <SelectItem value="MISSIONS">MISSIONS / OUTREACH</SelectItem>
+                    <SelectItem value="EQUIPMENT">EQUIPMENT / HARDWARE</SelectItem>
+                    <SelectItem value="WELFARE">CITIZEN WELFARE</SelectItem>
+                    <SelectItem value="ADMIN">ADMINISTRATION</SelectItem>
+                  </SelectContent>
+               </Select>
+            </div>
+            <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Brief (Description)</Label><Textarea required value={expenseForm.description} onChange={e => setExpenseForm({...expenseForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px]" /></div>
+            <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">{submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Deploy Funds"}</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       <AlertDialog open={!!recordToDelete} onOpenChange={() => setRecordToDelete(null)}>
-        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10"><AlertDialogHeader><AlertDialogTitle className="text-xl font-black uppercase italic text-center">Terminate Financial Record?</AlertDialogTitle><AlertDialogDescription className="text-slate-400 text-center pt-4 italic">This action is irreversible and will permanently remove this financial coordinate.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter className="pt-8 flex gap-4"><AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-[10px] font-black uppercase">Cancel</AlertDialogCancel><AlertDialogAction onClick={handleDeleteRecord} className="bg-red-600 rounded-full flex-1 h-12 text-[10px] font-black uppercase shadow-lg shadow-red-600/20">Confirm</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-xl font-black uppercase italic text-center">Terminate Financial Record?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400 text-center pt-4 italic">
+              "This action is irreversible and will permanently remove this financial coordinate from the grid."
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="pt-8 flex gap-4">
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-[10px] font-black uppercase text-slate-400">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteRecord} className="bg-red-600 rounded-full flex-1 h-12 text-[10px] font-black uppercase shadow-lg shadow-red-600/20">Confirm Termination</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
       </AlertDialog>
     </div>
   );

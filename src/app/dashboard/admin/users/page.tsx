@@ -41,10 +41,13 @@ import {
   Save,
   Check,
   Anchor,
-  Bird
+  Bird,
+  ChevronDown,
+  Navigation,
+  DollarSign
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc } from "firebase/firestore";
+import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc, addDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { SmartAvatar } from "@/components/smart-avatar";
@@ -61,6 +64,8 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Label } from "@/components/ui/label";
@@ -93,10 +98,15 @@ const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: str
   return false;
 };
 
-// CANONICAL TITLES - Ephesians 4:12 mandate
-const TITLES = ["Saint"];
-const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
 const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
+const TRIBES = [
+  { id: "Eagles", label: "Eagles", icon: Bird },
+  { id: "Lions", label: "Lions", icon: Crown },
+  { id: "Authorities", label: "Authorities (Marines)", icon: Anchor },
+  { id: "All Tribes", label: "All Tribes", icon: Globe },
+];
+
+const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
 const INTEREST_AREAS = [
   "Worship & Music Ministry", "Prayer & Intercession Ministry", "Evangelism & Missions", "Children's Ministry",
   "Youth & Teen Ministry", "Men's Ministry", "Women's Ministry", "Singles Ministry", "Marriage & Family Ministry",
@@ -125,6 +135,15 @@ const formatDate = (date: any) => {
   }
 };
 
+const GIVING_TYPES = [
+  { value: "TITHE", label: "TITHE" },
+  { value: "OFFERING", label: "OFFERING" },
+  { value: "SEED", label: "SEED" },
+  { value: "PARTNERSHIP", label: "PARTNERSHIP" },
+  { value: "MEMBERSHIP", label: "MEMBERSHIP FEE" },
+  { value: "VERIFICATION", label: "VERIFICATION" }
+];
+
 function MemberGiftsList({ userId }: { userId: string }) {
   const firestore = useFirestore();
   const txQuery = useMemoFirebase(() => query(collection(firestore, "transactions"), where("userId", "==", userId), orderBy("createdAt", "desc")), [firestore, userId]);
@@ -140,7 +159,7 @@ function MemberGiftsList({ userId }: { userId: string }) {
           <div className="flex items-center gap-3 min-w-0">
              <div className="h-9 w-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0"><Banknote className="h-4 w-4" /></div>
              <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase text-slate-900 truncate">{tx.type}</p>
+                <p className="text-[10px] font-black uppercase text-slate-900 truncate">{tx.type.replace('_', ' ')}</p>
                 <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{formatDate(tx.createdAt)}</p>
              </div>
           </div>
@@ -161,8 +180,10 @@ export default function MemberRegistry() {
   const [isViewingDossier, setIsViewingDossier] = useState(false);
   const [isEditingDossier, setIsEditingDossier] = useState(false);
   const [isEnrolling, setIsEnrolling] = useState(false);
+  const [isLoggingGiving, setIsLoggingGiving] = useState(false);
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
   const [editForm, setEditForm] = useState<any>({});
+  const [givingForm, setGivingForm] = useState({ amount: "", type: "TITHE", note: "" });
   const [isUpdating, setIsUpdating] = useState(false);
 
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
@@ -180,7 +201,7 @@ export default function MemberRegistry() {
     try {
       await updateDoc(doc(firestore, "profiles", editForm.id), {
         ...editForm,
-        title: "Saint", // Enforce canonical title
+        title: "Saint", 
         updatedAt: serverTimestamp()
       });
       toast({ title: "Record Synchronized" });
@@ -202,10 +223,10 @@ export default function MemberRegistry() {
       await setDoc(doc(firestore, "profiles", newId), {
         ...editForm,
         id: newId,
-        title: "Saint", // Enforce canonical title
+        title: "Saint",
         roleId: editForm.roleId || "Member",
         status: "Active",
-        hubId: "Global Network",
+        hubId: editForm.hubId || "Global Network",
         attendanceCount: 0,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
@@ -215,6 +236,33 @@ export default function MemberRegistry() {
       setEditForm({});
     } catch (e) {
       toast({ variant: "destructive", title: "Enrollment Failed" });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleLogGiving = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedMember || !givingForm.amount || !firestore) return;
+    setIsUpdating(true);
+    try {
+      await addDoc(collection(firestore, "transactions"), {
+        userId: selectedMember.id,
+        userName: selectedMember.fullName,
+        amount: parseFloat(givingForm.amount),
+        type: givingForm.type,
+        note: givingForm.note,
+        status: "VERIFIED",
+        currency: "ZMW",
+        recordedBy: currentUser?.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      toast({ title: "Stewardship Logged", description: `K${givingForm.amount} ${givingForm.type} verified.` });
+      setIsLoggingGiving(false);
+      setGivingForm({ amount: "", type: "TITHE", note: "" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Logging Failed" });
     } finally {
       setIsUpdating(false);
     }
@@ -231,7 +279,7 @@ export default function MemberRegistry() {
     }
   };
 
-  if (!currentUser || !checkIsAdmin(currentUser.email)) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
+  if (!currentUser || !checkIsAdmin(currentUser.email)) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Access</div>;
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20 px-1">
@@ -297,7 +345,7 @@ export default function MemberRegistry() {
                             className="font-black italic uppercase text-sm text-slate-900 cursor-pointer hover:text-primary transition-colors truncate max-w-[200px]" 
                             onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}
                           >
-                            {p.title || 'Saint'} {p.fullName}
+                            Saint {p.fullName}
                           </span>
                           <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">{p.email}</span>
                         </div>
@@ -331,9 +379,9 @@ export default function MemberRegistry() {
 
       {/* DOSSIER VIEWER */}
       <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
-        <DialogContent className="rounded-[2.5rem] bg-white text-slate-900 p-0 max-w-5xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+        <DialogContent className="rounded-[2.5rem] bg-white text-slate-900 p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           <DialogHeader className="sr-only">
-            <DialogTitle>Member Dossier: {selectedMember?.fullName}</DialogTitle>
+            <DialogTitle>Member Dossier: Saint {selectedMember?.fullName}</DialogTitle>
           </DialogHeader>
           
           <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 flex flex-col sm:flex-row items-center gap-8 relative overflow-hidden">
@@ -347,13 +395,16 @@ export default function MemberRegistry() {
                 <h2 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter truncate">Saint {selectedMember?.fullName}</h2>
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-2">
                    <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary shrink-0" /> {selectedMember?.city}, {selectedMember?.countryOfResidence}</span>
-                   <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary shrink-0" /> {selectedMember?.tribe} Tribe</span>
+                   <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary shrink-0" /> {selectedMember?.tribe || 'All'} Tribe</span>
                    <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary shrink-0" /> Joined {formatDate(selectedMember?.createdAt)}</span>
                 </div>
              </div>
              <div className="relative z-10 shrink-0 flex flex-col gap-2">
                 <Button onClick={() => { setEditForm({...selectedMember}); setIsEditingDossier(true); setIsEnrolling(false); setIsViewingDossier(false); }} className="bg-white text-black font-black uppercase text-[10px] h-12 px-8 rounded-xl shadow-xl hover:bg-slate-100">
                   <Edit3 className="h-4 w-4 mr-2" /> Adjust Dossier
+                </Button>
+                <Button onClick={() => setIsLoggingGiving(true)} variant="outline" className="h-12 border-white/20 text-white hover:bg-white/10 rounded-xl font-black uppercase text-[10px] gap-2">
+                  <Banknote className="h-4 w-4 text-primary" /> Log Giving
                 </Button>
              </div>
           </div>
@@ -397,7 +448,12 @@ export default function MemberRegistry() {
                </section>
 
                <section className="space-y-6">
-                  <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Banknote className="h-6 w-6 text-emerald-500" /> Citizenship Givers (Stewardship)</h4>
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Banknote className="h-6 w-6 text-emerald-500" /> Citizenship Givers</h4>
+                    <Button onClick={() => setIsLoggingGiving(true)} size="sm" className="h-9 px-4 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[8px] gap-2">
+                      <Plus className="h-3 w-3" /> Log Stewardship
+                    </Button>
+                  </div>
                   <div className="bg-white rounded-[2rem] border border-slate-100 p-6 md:p-8 shadow-sm">
                     <MemberGiftsList userId={selectedMember?.id} />
                   </div>
@@ -454,6 +510,42 @@ export default function MemberRegistry() {
         </DialogContent>
       </Dialog>
 
+      {/* LOG STEWARDSHIP DIALOG */}
+      <Dialog open={isLoggingGiving} onOpenChange={setIsLoggingGiving}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-3xl font-black uppercase italic">Log Stewardship</DialogTitle>
+            <DialogDescription className="text-slate-400">Record a manual financial contribution for Saint {selectedMember?.fullName}.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleLogGiving} className="space-y-8 pt-6">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Amount (ZMW)</Label>
+              <div className="relative">
+                 <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-primary text-lg">K</span>
+                 <Input type="number" step="0.01" required value={givingForm.amount} onChange={e => setGivingForm({...givingForm, amount: e.target.value})} className="h-16 pl-10 text-2xl font-black rounded-2xl bg-white/5 border-white/10 text-white" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Transaction Type</Label>
+              <Select value={givingForm.type} onValueChange={v => setGivingForm({...givingForm, type: v})}>
+                <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-black"><SelectValue /></SelectTrigger>
+                <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                   {GIVING_TYPES.map(t => <SelectItem key={t.value} value={t.value} className="font-bold text-[10px] uppercase">{t.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Note / Reference</Label>
+              <Input value={givingForm.note} onChange={e => setGivingForm({...givingForm, note: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" placeholder="Manual entry by HQ" />
+            </div>
+            <Button type="submit" disabled={isUpdating} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+              {isUpdating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2 text-primary" />}
+              Authorize Stewardship Entry
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       {/* ADMIN ENROLLMENT & DOSSIER EDITOR */}
       <Dialog open={isEditingDossier} onOpenChange={(v) => { if(!v) setIsEditingDossier(false); }}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-5xl h-[92vh] flex flex-col overflow-hidden shadow-2xl">
@@ -462,7 +554,7 @@ export default function MemberRegistry() {
                {isEnrolling ? <UserPlus className="h-5 w-5 text-primary" /> : <Edit3 className="h-5 w-5 text-primary" />}
                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">{isEnrolling ? 'New Citizen Enrollment' : 'Record Override'}</span>
              </div>
-             <DialogTitle className="text-3xl md:text-4xl font-black uppercase italic truncate">{isEnrolling ? 'Enroll New Recruit' : `Adjust: ${editForm.fullName}`}</DialogTitle>
+             <DialogTitle className="text-3xl md:text-4xl font-black uppercase italic truncate">{isEnrolling ? 'Enroll New Recruit' : `Adjust: Saint ${editForm.fullName}`}</DialogTitle>
           </DialogHeader>
           <ScrollArea className="flex-1 p-8 md:p-12">
             <form onSubmit={isEnrolling ? handleEnrollNewMember : handleUpdateDossier} className="space-y-16 pb-20">
@@ -537,19 +629,19 @@ export default function MemberRegistry() {
       </Dialog>
 
       <AlertDialog open={!!recordToDelete} onOpenChange={() => setRecordToDelete(null)}>
-        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-10 border-none shadow-2xl">
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
           <AlertDialogHeader>
             <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
               <Trash2 className="h-8 w-8 text-red-500" />
             </div>
             <AlertDialogTitle className="text-2xl font-black uppercase italic text-center leading-none">Terminate Citizen Record?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-center pt-4 italic">
-              "This action will permanently remove <strong>{recordToDelete?.fullName}</strong> from the institutional registry. This coordination is irreversible."
+              "This action will permanently remove <strong>Saint {recordToDelete?.fullName}</strong> from the institutional registry. This coordination is irreversible."
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="pt-10 flex flex-col sm:flex-row gap-4">
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-14 font-black uppercase text-[10px] tracking-widest text-slate-500">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteRecord} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-14 font-black uppercase text-[10px] tracking-widest shadow-xl shadow-red-600/20">Confirm Delete</AlertDialogAction>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteRecord} className="bg-red-600 hover:bg-red-700 text-white rounded-full text-[10px] font-black uppercase">Confirm Deletion</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
