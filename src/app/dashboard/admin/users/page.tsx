@@ -36,10 +36,16 @@ import {
   Award,
   Edit3,
   Droplets,
-  Heart
+  Heart,
+  UserPlus,
+  Plus,
+  Save,
+  Check,
+  Anchor,
+  Bird
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc } from "firebase/firestore";
+import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { SmartAvatar } from "@/components/smart-avatar";
@@ -75,8 +81,18 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
-const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com", "norahtryson0@gmail.com"];
+const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
+
+const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: string) => {
+  if (roleId === "High Command" || roleId === "Admin") return true;
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
+  return false;
+};
 
 const TITLES = ["Mr.", "Mrs.", "Miss", "Dr.", "Rev.", "Prof.", "Other"];
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
@@ -144,6 +160,7 @@ export default function MemberRegistry() {
   const [selectedMember, setSelectedMember] = useState<any>(null);
   const [isViewingDossier, setIsViewingDossier] = useState(false);
   const [isEditingDossier, setIsEditingDossier] = useState(false);
+  const [isEnrolling, setIsEnrolling] = useState(false);
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
   const [editForm, setEditForm] = useState<any>({});
   const [isUpdating, setIsUpdating] = useState(false);
@@ -158,17 +175,44 @@ export default function MemberRegistry() {
 
   const handleUpdateDossier = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedMember || !firestore) return;
+    if (!editForm.id || !firestore) return;
     setIsUpdating(true);
     try {
-      await updateDoc(doc(firestore, "profiles", selectedMember.id), {
+      await updateDoc(doc(firestore, "profiles", editForm.id), {
         ...editForm,
         updatedAt: serverTimestamp()
       });
       toast({ title: "Record Synchronized" });
       setIsEditingDossier(false);
+      setIsEnrolling(false);
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleEnrollNewMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editForm.fullName || !firestore) return;
+    setIsUpdating(true);
+    try {
+      const newId = `MEMBER-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
+      await setDoc(doc(firestore, "profiles", newId), {
+        ...editForm,
+        id: newId,
+        roleId: editForm.roleId || "Member",
+        status: "Active",
+        hubId: "Global Network",
+        attendanceCount: 0,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      toast({ title: "Citizen Enrolled", description: "Manual registration successful." });
+      setIsEnrolling(false);
+      setEditForm({});
+    } catch (e) {
+      toast({ variant: "destructive", title: "Enrollment Failed" });
     } finally {
       setIsUpdating(false);
     }
@@ -189,8 +233,8 @@ export default function MemberRegistry() {
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20 px-1">
-      <header className="space-y-4 px-1">
-        <div className="flex items-center justify-between gap-6">
+      <header className="space-y-6 px-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[10px]">
               <Users className="h-4 w-4" /> 
@@ -198,27 +242,37 @@ export default function MemberRegistry() {
             </div>
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">CITIZENSHIP COMMAND</h2>
           </div>
-          <div className="flex items-center gap-3 bg-primary/5 px-6 py-3 rounded-2xl border border-primary/10 shrink-0">
-            <Users className="h-5 w-5 text-primary" />
-            <div className="flex flex-col">
-              <span className="text-lg font-black text-slate-900 leading-none">{profiles?.length || 0}</span>
-              <span className="text-[7px] font-black uppercase text-slate-400 tracking-widest">Total Citizens</span>
+          <div className="flex items-center gap-3">
+            <Button 
+              onClick={() => { setEditForm({ countryOfResidence: "Zambia", title: "Mr.", gender: "male", maritalStatus: "SINGLE", ministryInterests: [], skillsGifts: [] }); setIsEnrolling(true); }}
+              className="h-12 px-6 bg-[#0b0e14] text-white hover:bg-black rounded-xl font-black uppercase text-[10px] shadow-xl gap-2"
+            >
+              <UserPlus className="h-4 w-4 text-primary" />
+              Enroll New Citizen
+            </Button>
+            <div className="flex items-center gap-3 bg-primary/5 px-6 py-3 rounded-2xl border border-primary/10 shrink-0">
+              <Users className="h-5 w-5 text-primary" />
+              <div className="flex flex-col leading-none">
+                <span className="text-lg font-black text-slate-900">{profiles?.length || 0}</span>
+                <span className="text-[7px] font-black uppercase text-slate-400 tracking-widest">Total Citizens</span>
+              </div>
             </div>
           </div>
+        </div>
+
+        <div className="relative group">
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+          <Input 
+            placeholder="Scan signals (Names, Emails)..." 
+            className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white pl-14 text-sm font-bold shadow-sm focus-visible:ring-primary" 
+            value={searchTerm} 
+            onChange={e => setSearchTerm(e.target.value)} 
+          />
         </div>
       </header>
 
       <div className="px-1">
         <div className="bg-white rounded-[3rem] shadow-2xl overflow-hidden border border-slate-100">
-          <div className="p-8 border-b border-slate-100 flex flex-col md:flex-row gap-4 items-center">
-            <Search className="h-5 w-5 text-slate-300" />
-            <Input 
-              placeholder="Scan signals (Names, Emails)..." 
-              className="border-none shadow-none focus-visible:ring-0 text-sm font-bold bg-transparent" 
-              value={searchTerm} 
-              onChange={e => setSearchTerm(e.target.value)} 
-            />
-          </div>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader className="bg-slate-50/50">
@@ -273,6 +327,7 @@ export default function MemberRegistry() {
         </div>
       </div>
 
+      {/* DOSSIER VIEWER */}
       <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
         <DialogContent className="rounded-[2.5rem] bg-white text-slate-900 p-0 max-w-5xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 flex flex-col sm:flex-row items-center gap-8 relative overflow-hidden">
@@ -393,28 +448,34 @@ export default function MemberRegistry() {
         </DialogContent>
       </Dialog>
 
-      {/* ADMIN DOSSIER EDITOR */}
-      <Dialog open={isEditingDossier} onOpenChange={setIsEditingDossier}>
+      {/* ADMIN ENROLLMENT & DOSSIER EDITOR */}
+      <Dialog open={isEditingDossier || isEnrolling} onOpenChange={(v) => { if(!v) { setIsEditingDossier(false); setIsEnrolling(false); } }}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-5xl h-[92vh] flex flex-col overflow-hidden shadow-2xl">
           <DialogHeader className="p-8 md:p-10 shrink-0 border-b border-white/5 bg-slate-900/50">
-             <div className="flex items-center gap-3 mb-2"><Edit3 className="h-5 w-5 text-primary" /><span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">Admin Record Override</span></div>
-             <DialogTitle className="text-3xl md:text-4xl font-black uppercase italic truncate">Adjust: {selectedMember?.fullName}</DialogTitle>
+             <div className="flex items-center gap-3 mb-2">
+               {isEnrolling ? <UserPlus className="h-5 w-5 text-primary" /> : <Edit3 className="h-5 w-5 text-primary" />}
+               <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">{isEnrolling ? 'New Citizen Enrollment' : 'Record Override'}</span>
+             </div>
+             <DialogTitle className="text-3xl md:text-4xl font-black uppercase italic truncate">{isEnrolling ? 'Enroll New Recruit' : `Adjust: ${editForm.fullName}`}</DialogTitle>
           </DialogHeader>
           <ScrollArea className="flex-1 p-8 md:p-12">
-            <form onSubmit={handleUpdateDossier} className="space-y-16 pb-20">
+            <form onSubmit={isEnrolling ? handleEnrollNewMember : handleUpdateDossier} className="space-y-16 pb-20">
               <section className="space-y-10">
                 <div className="flex items-center gap-4 border-b border-white/10 pb-4"><User className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Personal (Section A)</h5></div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Select value={editForm.title} onValueChange={v => setEditForm({...editForm, title: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{TITLES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={editForm.fullName || ""} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Preferred Name</Label><Input value={editForm.preferredName || ""} onChange={e => setEditForm({...editForm, preferredName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={editForm.fullName || ""} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11" required /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Email Address</Label><Input type="email" value={editForm.email || ""} onChange={e => setEditForm({...editForm, email: e.target.value})} className="bg-white/5 border-white/10 h-11" required /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label><Select value={editForm.gender} onValueChange={v => setEditForm({...editForm, gender: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" value={editForm.dateOfBirth || ""} onChange={e => setEditForm({...editForm, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mantle Role</Label><Select value={editForm.roleId || "Member"} onValueChange={v => setEditForm({...editForm, roleId: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="Member">Member</SelectItem><SelectItem value="Coordinator">Coordinator</SelectItem><SelectItem value="Secretary">Secretary</SelectItem><SelectItem value="Treasurer">Treasurer</SelectItem><SelectItem value="High Command">High Command</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">National ID/Passport</Label><Input value={editForm.idNumber || ""} onChange={e => setEditForm({...editForm, idNumber: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Profession</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Employer</Label><Input value={editForm.employer || ""} onChange={e => setEditForm({...editForm, employer: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mobile Number</Label><Input value={editForm.mobileNumber || ""} onChange={e => setEditForm({...editForm, mobileNumber: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Residential Address</Label><Textarea value={editForm.residentialAddress || ""} onChange={e => setEditForm({...editForm, residentialAddress: e.target.value})} className="bg-white/5 border-white/10" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">City</Label><Input value={editForm.city || ""} onChange={e => setEditForm({...editForm, city: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Country of Residence</Label><Select value={editForm.countryOfResidence || "Zambia"} onValueChange={v => setEditForm({...editForm, countryOfResidence: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white h-60 overflow-y-auto">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
                 </div>
               </section>
 
@@ -440,9 +501,28 @@ export default function MemberRegistry() {
                 </div>
               </section>
 
+              <section className="space-y-10">
+                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Sparkles className="h-6 w-6 text-accent" /><h5 className="text-xl font-black uppercase italic">Gifting (Section D & E)</h5></div>
+                <div className="space-y-4">
+                   <Label className="text-[10px] font-black uppercase text-slate-500">Ministry Interests</Label>
+                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {INTEREST_AREAS.map(area => (
+                        <div key={area} className="flex items-center space-x-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                          <Checkbox id={`enroll-interest-${area}`} checked={(editForm.ministryInterests || []).includes(area)} onCheckedChange={(checked) => {
+                            const next = checked ? [...(editForm.ministryInterests || []), area] : (editForm.ministryInterests || []).filter((x: string) => x !== area);
+                            setEditForm({...editForm, ministryInterests: next});
+                          }} />
+                          <Label htmlFor={`enroll-interest-${area}`} className="text-[9px] font-bold uppercase cursor-pointer text-slate-400">{area}</Label>
+                        </div>
+                      ))}
+                   </div>
+                </div>
+              </section>
+
               <div className="pt-10 border-t border-white/5">
                 <Button type="submit" disabled={isUpdating} className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02]">
-                  {isUpdating ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : "Authorize Record Overwrite"}
+                  {isUpdating ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : isEnrolling ? <UserPlus className="h-5 w-5 mr-2" /> : <Save className="h-5 w-5 mr-2" />}
+                  {isEnrolling ? "Authorize New Enrollment" : "Authorize Record Overwrite"}
                 </Button>
               </div>
             </form>
@@ -471,4 +551,3 @@ export default function MemberRegistry() {
   );
 }
 
-    
