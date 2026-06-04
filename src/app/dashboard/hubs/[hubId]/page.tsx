@@ -31,7 +31,8 @@ import {
   AlertCircle,
   MessageSquare,
   Send,
-  UserPlus
+  UserPlus,
+  ChevronDown
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -40,6 +41,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +64,7 @@ export default function HubSectorDashboard() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
+  const [selectedService, setSelectedService] = useState("SUNDAY");
   const [togglingLive, setTogglingLive] = useState(false);
   const [followupMember, setFollowupMember] = useState<any>(null);
   const [followupNote, setFollowupNote] = useState("");
@@ -89,8 +92,8 @@ export default function HubSectorDashboard() {
   const { data: members, isLoading: membersLoading } = useCollection(hubMembersQuery);
 
   const attendanceRef = useMemoFirebase(() => 
-    hubId ? doc(firestore, "hubs", hubId as string, "attendance", today) : null,
-    [firestore, hubId, today]
+    hubId ? doc(firestore, "hubs", hubId as string, "attendance", `${today}_${selectedService}`) : null,
+    [firestore, hubId, today, selectedService]
   );
   const { data: attendance } = useDoc(attendanceRef);
 
@@ -158,6 +161,7 @@ export default function HubSectorDashboard() {
       await setDoc(attendanceRef, {
         hubId,
         date: today,
+        service: selectedService,
         presentUserIds: newPresent,
         updatedAt: serverTimestamp()
       }, { merge: true });
@@ -186,6 +190,7 @@ export default function HubSectorDashboard() {
         note: followupNote,
         callerId: user.uid,
         callerName: profile?.fullName || user.displayName || "Hub Leader",
+        service: selectedService,
         date: today,
         createdAt: serverTimestamp()
       });
@@ -230,7 +235,7 @@ export default function HubSectorDashboard() {
             <h1 className="text-3xl md:text-5xl lg:text-7xl font-black italic uppercase leading-none break-words tracking-tighter">{hub.name}</h1>
             <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
               <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><MapPin className="h-3.5 w-3.5 text-primary shrink-0" /> <span className="truncate">{hub.city}, {hub.country}</span></span>
-              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><Users className="h-3.5 w-3.5 text-primary shrink-0" /> <span className="truncate">{totalHubMembers} Aligned Citizens</span></span>
+              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><Users className="h-3.5 w-3.5 text-primary shrink-0" /> <span className="truncate">{totalHubMembers} Aligned Saints</span></span>
               {hub.isLive && (
                 <span className="flex items-center gap-2 bg-red-600/20 text-red-500 px-4 py-2 rounded-full animate-pulse border border-red-500/20">
                   <Wifi className="h-3.5 w-3.5 shrink-0" /> LIVE BROADCAST
@@ -273,7 +278,7 @@ export default function HubSectorDashboard() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8 px-2">
         <TabsList className="bg-slate-100 p-1.5 rounded-[1.5rem] h-16 w-full flex shadow-inner">
           <TabsTrigger value="overview" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all">Overview</TabsTrigger>
-          <TabsTrigger value="roster" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all">Personnel</TabsTrigger>
+          <TabsTrigger value="roster" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all">Saints</TabsTrigger>
           <TabsTrigger value="attendance" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all">Presence</TabsTrigger>
         </TabsList>
 
@@ -316,7 +321,7 @@ export default function HubSectorDashboard() {
         <TabsContent value="roster" className="animate-fade-in space-y-6">
           <div className="flex items-center justify-between px-4 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900">
-              <Users className="h-6 w-6 text-primary" /> Sector Personnel
+              <Users className="h-6 w-6 text-primary" /> Sector Saints
             </h3>
             <Badge className="bg-primary/5 text-primary border-none px-6 py-2 font-black text-[10px] uppercase rounded-full shrink-0">{totalHubMembers} Aligned</Badge>
           </div>
@@ -335,11 +340,11 @@ export default function HubSectorDashboard() {
                     <SmartAvatar src={member.photoURL} fallback={member.fullName?.[0]} className="h-20 w-20 md:h-24 md:w-24 rounded-3xl ring-4 ring-slate-100 shrink-0 shadow-lg" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
-                        <h4 className="text-2xl font-black uppercase italic leading-none truncate">{member.fullName}</h4>
+                        <h4 className="text-2xl font-black uppercase italic leading-none truncate">Saint {member.fullName}</h4>
                         {member.isVerified && <div className="h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center shadow-sm shrink-0"><CheckCircle2 className="h-3 w-3 text-white" /></div>}
                       </div>
                       <div className="flex flex-wrap items-center gap-3 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-                        <span className="bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100">{member.roleId || 'CITIZEN'}</span>
+                        <span className="bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100">{member.roleId || 'SAINT'}</span>
                         <span className="bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100">{member.tribe || 'ALL TRIBES'}</span>
                       </div>
                     </div>
@@ -351,7 +356,7 @@ export default function HubSectorDashboard() {
                         <Sparkles className="h-4 w-4 shrink-0 text-accent" /> Specialization
                       </div>
                       <p className="text-sm text-slate-500 leading-relaxed font-medium italic line-clamp-3">
-                        "{member.occupation || "Kingdom Citizen"}"
+                        "{member.occupation || "Kingdom Saint"}"
                       </p>
                     </div>
                     <div className="space-y-3 min-w-0">
@@ -393,16 +398,32 @@ export default function HubSectorDashboard() {
 
           <Card className="rounded-[3.5rem] border-none bg-white shadow-2xl overflow-hidden border border-slate-100">
             <div className="bg-[#0b0e14] p-10 text-white border-b-4 border-accent">
-              <div className="flex items-center justify-between gap-6">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
                 <div className="space-y-2 min-w-0 flex-1">
                   <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.4em]">
                     <CalendarCheck className="h-4 w-4 text-accent" /> Command Presence Log
                   </div>
-                  <h3 className="text-3xl font-black uppercase italic truncate">Daily Verification</h3>
+                  <h3 className="text-3xl font-black uppercase italic truncate">Service Verification</h3>
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Grid Date</p>
-                  <p className="text-2xl font-black italic text-accent">{new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
+                
+                <div className="flex flex-wrap items-center gap-4 shrink-0">
+                  <div className="space-y-1">
+                    <Label className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Select Service</Label>
+                    <Select value={selectedService} onValueChange={setSelectedService}>
+                      <SelectTrigger className="h-10 bg-white/5 border-white/10 text-white text-[10px] font-black uppercase w-44">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                        <SelectItem value="SUNDAY" className="text-[10px] font-black uppercase">Sunday Service</SelectItem>
+                        <SelectItem value="WEDNESDAY" className="text-[10px] font-black uppercase">Wednesday Mid-Week</SelectItem>
+                        <SelectItem value="FRIDAY" className="text-[10px] font-black uppercase">Friday Prayer Night</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Grid Date</p>
+                    <p className="text-2xl font-black italic text-accent">{new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -421,7 +442,7 @@ export default function HubSectorDashboard() {
                         <div className="flex items-center gap-4 min-w-0">
                           <SmartAvatar src={member.photoURL} fallback={member.fullName?.[0]} className="h-12 w-12 rounded-2xl ring-2 ring-white shrink-0" />
                           <div className="flex flex-col min-w-0">
-                            <span className="text-sm font-black uppercase italic text-slate-900 truncate">{member.fullName}</span>
+                            <span className="text-sm font-black uppercase italic text-slate-900 truncate">Saint {member.fullName}</span>
                             <span className="text-[9px] font-bold text-slate-400 uppercase truncate">Presence Verified</span>
                           </div>
                         </div>
@@ -435,7 +456,7 @@ export default function HubSectorDashboard() {
                     ))}
                     {presentMembers.length === 0 && (
                       <div className="p-12 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100">
-                        <p className="text-[10px] font-black uppercase text-slate-400">No active signals logged for today.</p>
+                        <p className="text-[10px] font-black uppercase text-slate-400">No active signals logged for {selectedService.toLowerCase()} today.</p>
                       </div>
                     )}
                   </div>
@@ -453,7 +474,7 @@ export default function HubSectorDashboard() {
                         <div className="flex items-center gap-4 min-w-0">
                           <SmartAvatar src={member.photoURL} fallback={member.fullName?.[0]} className="h-12 w-12 rounded-2xl ring-2 ring-white shrink-0" />
                           <div className="flex flex-col min-w-0">
-                            <span className="text-sm font-black uppercase italic text-slate-900 truncate">{member.fullName}</span>
+                            <span className="text-sm font-black uppercase italic text-slate-900 truncate">Saint {member.fullName}</span>
                             <span className="text-[9px] font-bold text-red-400 uppercase truncate">Awaiting Sync</span>
                           </div>
                         </div>
@@ -490,8 +511,8 @@ export default function HubSectorDashboard() {
             <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] tracking-widest mb-2">
               <Signal className="h-4 w-4" /> Follow-up Protocol
             </div>
-            <DialogTitle className="text-3xl font-black uppercase italic leading-none">Dispatch Signal to <span className="text-primary">{followupMember?.fullName}</span></DialogTitle>
-            <DialogDescription className="text-slate-400 font-medium pt-2">Record the details of your pastoral outreach coordinate.</DialogDescription>
+            <DialogTitle className="text-3xl font-black uppercase italic leading-none">Dispatch Signal to <span className="text-primary">Saint {followupMember?.fullName}</span></DialogTitle>
+            <DialogDescription className="text-slate-400 font-medium pt-2">Record the details of your pastoral outreach coordinate for {selectedService} Service.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleFollowup} className="space-y-8 pt-6">
             <div className="space-y-3">

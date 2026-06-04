@@ -45,7 +45,9 @@ import {
   Bird,
   ChevronDown,
   Navigation,
-  DollarSign
+  DollarSign,
+  MessageSquare,
+  Send
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc, addDoc } from "firebase/firestore";
@@ -100,12 +102,6 @@ const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: str
 };
 
 const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
-const TRIBES = [
-  { id: "Eagles", label: "Eagles", icon: Bird },
-  { id: "Lions", label: "Lions", icon: Crown },
-  { id: "Authorities", label: "Authorities (Marines)", icon: Anchor },
-  { id: "All Tribes", label: "All Tribes", icon: Globe },
-];
 
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
 const INTEREST_AREAS = [
@@ -182,9 +178,11 @@ export default function MemberRegistry() {
   const [isEditingDossier, setIsEditingDossier] = useState(false);
   const [isEnrolling, setIsEnrolling] = useState(false);
   const [isLoggingGiving, setIsLoggingGiving] = useState(false);
+  const [isLoggingFollowup, setIsLoggingFollowup] = useState(false);
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
   const [editForm, setEditForm] = useState<any>({});
   const [givingForm, setGivingForm] = useState({ amount: "", type: "TITHE", note: "" });
+  const [followupNote, setFollowupNote] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
@@ -264,6 +262,29 @@ export default function MemberRegistry() {
       setGivingForm({ amount: "", type: "TITHE", note: "" });
     } catch (e) {
       toast({ variant: "destructive", title: "Logging Failed" });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleLogFollowup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedMember || !followupNote.trim()) return;
+    setIsUpdating(true);
+    try {
+      await addDoc(collection(firestore, "followup_logs"), {
+        memberId: selectedMember.id,
+        memberName: selectedMember.fullName,
+        note: followupNote,
+        callerId: currentUser?.uid,
+        callerName: currentUser?.displayName || "Admin",
+        createdAt: serverTimestamp()
+      });
+      toast({ title: "Follow-up Archived" });
+      setIsLoggingFollowup(false);
+      setFollowupNote("");
+    } catch (e) {
+      toast({ variant: "destructive", title: "Dispatch Failed" });
     } finally {
       setIsUpdating(false);
     }
@@ -401,9 +422,14 @@ export default function MemberRegistry() {
                 <Button onClick={() => { setEditForm({...selectedMember}); setIsEditingDossier(true); setIsEnrolling(false); setIsViewingDossier(false); }} className="bg-white text-black font-black uppercase text-[10px] h-12 px-8 rounded-xl shadow-xl hover:bg-slate-100">
                   <Edit3 className="h-4 w-4 mr-2" /> Adjust Dossier
                 </Button>
-                <Button onClick={() => setIsLoggingGiving(true)} variant="outline" className="h-12 border-white/20 text-white hover:bg-white/10 rounded-xl font-black uppercase text-[10px] gap-2">
-                  <Banknote className="h-4 w-4 text-primary" /> Log Giving
-                </Button>
+                <div className="flex gap-2">
+                  <Button onClick={() => setIsLoggingGiving(true)} variant="outline" className="flex-1 h-12 border-white/20 text-white hover:bg-white/10 rounded-xl font-black uppercase text-[10px] gap-2">
+                    <Banknote className="h-4 w-4 text-primary" /> Log Giving
+                  </Button>
+                  <Button onClick={() => setIsLoggingFollowup(true)} variant="outline" className="flex-1 h-12 border-white/20 text-white hover:bg-white/10 rounded-xl font-black uppercase text-[10px] gap-2">
+                    <MessageSquare className="h-4 w-4 text-primary" /> Follow-up
+                  </Button>
+                </div>
              </div>
           </DialogHeader>
           <ScrollArea className="flex-1 p-6 md:p-12 bg-slate-50/30">
@@ -539,6 +565,32 @@ export default function MemberRegistry() {
             <Button type="submit" disabled={isUpdating} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
               {isUpdating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2 text-primary" />}
               Authorize Stewardship Entry
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* LOG FOLLOW-UP DIALOG */}
+      <Dialog open={isLoggingFollowup} onOpenChange={setIsLoggingFollowup}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-3xl font-black uppercase italic">Dispatch Follow-up</DialogTitle>
+            <DialogDescription className="text-slate-400">Record a pastoral care signal for Saint {selectedMember?.fullName}.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleLogFollowup} className="space-y-6 pt-6">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Follow-up Intelligence</Label>
+              <Textarea 
+                required 
+                placeholder="Log call or visit details..." 
+                className="bg-white/5 border-white/10 rounded-2xl min-h-[150px] text-white text-sm p-6"
+                value={followupNote}
+                onChange={e => setFollowupNote(e.target.value)}
+              />
+            </div>
+            <Button type="submit" disabled={isUpdating} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+              {isUpdating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2 text-primary" />}
+              Archive Follow-up
             </Button>
           </form>
         </DialogContent>
