@@ -359,14 +359,4 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-const formatDate = (date: any) => {
-  if (!date) return "Synchronizing...";
-  try {
-    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-    if (isNaN(d.getTime())) return "Recently";
-    return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
-  } catch (e) {
-    return "Recently";
-  }
-};
+    

@@ -33,11 +33,13 @@ import {
   Verified,
   Banknote,
   TrendingUp,
-  Award
+  Award,
+  Edit3,
+  Droplets,
+  Heart
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc } from "firebase/firestore";
-import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { SmartAvatar } from "@/components/smart-avatar";
@@ -78,7 +80,7 @@ const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(e
 
 const TITLES = ["Mr.", "Mrs.", "Miss", "Dr.", "Rev.", "Prof.", "Other"];
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
-const COUNTRIES = ["Zambia", "Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
+const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
 const INTEREST_AREAS = [
   "Worship & Music Ministry", "Prayer & Intercession Ministry", "Evangelism & Missions", "Children's Ministry",
   "Youth & Teen Ministry", "Men's Ministry", "Women's Ministry", "Singles Ministry", "Marriage & Family Ministry",
@@ -364,7 +366,7 @@ export default function MemberRegistry() {
                        <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Expertise & Skills</span>
                        <div className="flex flex-wrap gap-2">
                           {selectedMember?.skillsGifts?.map((s: string) => <Badge key={s} className="bg-[#0b0e14] text-accent border border-white/10 font-black text-[9px] uppercase px-4 py-2 rounded-xl shadow-md shrink-0">{s}</Badge>)}
-                          {(!selectedMember?.skillsGifts || selectedMember.skillsGifts.length === 0) && <p className="text-xs text-slate-400 italic">No skills recorded.</p>}
+                          {(!selectedMember?.skillsGifts || selectedMember.skillsGifts.length === 0) && <p className="text-xs text-slate-300 italic">No skills recorded.</p>}
                        </div>
                     </div>
                   </div>
@@ -468,3 +470,5 @@ export default function MemberRegistry() {
     </div>
   );
 }
+
+    
