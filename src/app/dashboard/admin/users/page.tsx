@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,10 +30,13 @@ import {
   Phone,
   Briefcase,
   Scale,
-  Verified
+  Verified,
+  Banknote,
+  TrendingUp,
+  Award
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, query, orderBy, where } from "firebase/firestore";
+import { collection, doc, query, orderBy, where, getDocs } from "firebase/firestore";
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -68,7 +71,6 @@ import {
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
-// AUTHORITATIVE DATE FORMATTER
 const formatDate = (date: any) => {
   if (!date) return "Synchronizing...";
   try {
@@ -83,6 +85,32 @@ const formatDate = (date: any) => {
     return "Recently";
   }
 };
+
+function MemberGiftsList({ userId }: { userId: string }) {
+  const firestore = useFirestore();
+  const txQuery = useMemoFirebase(() => query(collection(firestore, "transactions"), where("userId", "==", userId), orderBy("createdAt", "desc")), [firestore, userId]);
+  const { data: transactions, isLoading } = useCollection(txQuery);
+
+  if (isLoading) return <div className="h-20 animate-pulse bg-slate-50 rounded-xl" />;
+  if (!transactions || transactions.length === 0) return <p className="text-[10px] text-slate-400 italic">No financial signal recorded.</p>;
+
+  return (
+    <div className="space-y-3">
+      {transactions.map((tx: any) => (
+        <div key={tx.id} className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between group hover:border-emerald-200 transition-all">
+          <div className="flex items-center gap-3 min-w-0">
+             <div className="h-9 w-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0"><Banknote className="h-4 w-4" /></div>
+             <div className="min-w-0">
+                <p className="text-[10px] font-black uppercase text-slate-900 truncate">{tx.type}</p>
+                <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{formatDate(tx.createdAt)}</p>
+             </div>
+          </div>
+          <p className="text-sm font-black text-emerald-600 italic">K{tx.amount}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function MemberRegistry() {
   const { user: currentUser } = useUser();
@@ -251,6 +279,13 @@ export default function MemberRegistry() {
                         <span className="text-[9px] font-black text-slate-400 uppercase block mb-1">Devotions</span>
                         <p className="text-3xl font-black italic">{selectedMember?.completedDevotionsCount || 0}</p>
                      </div>
+                  </div>
+               </section>
+
+               <section className="space-y-6">
+                  <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Banknote className="h-6 w-6 text-emerald-500" /> Citizenship Givers (Stewardship)</h4>
+                  <div className="bg-white rounded-[2rem] border border-slate-100 p-6 md:p-8 shadow-sm">
+                    <MemberGiftsList userId={selectedMember?.id} />
                   </div>
                </section>
 

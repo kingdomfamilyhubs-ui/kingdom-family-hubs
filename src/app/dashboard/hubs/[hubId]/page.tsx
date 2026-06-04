@@ -4,8 +4,8 @@
 import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useCollection, useUser } from "@/firebase";
-import { doc, query, collection, where, updateDoc, setDoc, serverTimestamp, increment } from "firebase/firestore";
-import { Card, CardContent } from "@/components/ui/card";
+import { doc, query, collection, where, updateDoc, setDoc, serverTimestamp, increment, addDoc } from "firebase/firestore";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -28,12 +28,20 @@ import {
   Signal,
   Wifi,
   Activity,
-  AlertCircle
+  AlertCircle,
+  MessageSquare,
+  Send,
+  UserPlus
 } from "lucide-react";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { SmartAvatar } from "@/components/smart-avatar";
+import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -55,6 +63,9 @@ export default function HubSectorDashboard() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
   const [togglingLive, setTogglingLive] = useState(false);
+  const [followupMember, setFollowupMember] = useState<any>(null);
+  const [followupNote, setFollowupNote] = useState("");
+  const [submittingFollowup, setSubmittingFollowup] = useState(false);
 
   const today = new Date().toISOString().split('T')[0];
 
@@ -125,7 +136,7 @@ export default function HubSectorDashboard() {
       });
       toast({ 
         title: newStatus ? "Broadcast Active" : "Signal Terminated", 
-        description: newStatus ? "Your Hub is now visible on the global feed for all citizens." : "Broadcast signal has been cut." 
+        description: newStatus ? "Your Hub is now visible on the global feed." : "Broadcast signal has been cut." 
       });
     } catch (e: any) {
       toast({ variant: "destructive", title: "Protocol Breach" });
@@ -151,7 +162,6 @@ export default function HubSectorDashboard() {
         updatedAt: serverTimestamp()
       }, { merge: true });
 
-      // Update Member's Profile attendanceCount for Growth vitality
       const memberProfileRef = doc(firestore, "profiles", memberId);
       await updateDoc(memberProfileRef, {
         attendanceCount: increment(isPresent ? -1 : 1),
@@ -164,19 +174,38 @@ export default function HubSectorDashboard() {
     }
   };
 
-  const calculateAge = (dob?: string) => {
-    if (!dob) return "N/A";
+  const handleFollowup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!followupMember || !followupNote.trim() || !user) return;
+    setSubmittingFollowup(true);
     try {
-      const birth = new Date(dob);
-      const age = new Date().getFullYear() - birth.getFullYear();
-      return isNaN(age) ? "N/A" : age;
-    } catch (e) { return "N/A"; }
+      await addDoc(collection(firestore, "followup_logs"), {
+        hubId: hub.name,
+        memberId: followupMember.id,
+        memberName: followupMember.fullName,
+        note: followupNote,
+        callerId: user.uid,
+        callerName: profile?.fullName || user.displayName || "Hub Leader",
+        date: today,
+        createdAt: serverTimestamp()
+      });
+      toast({ title: "Follow-up Logged", description: "Pastoral care record established." });
+      setFollowupMember(null);
+      setFollowupNote("");
+    } catch (e) {
+      toast({ variant: "destructive", title: "Dispatch Failed" });
+    } finally {
+      setSubmittingFollowup(false);
+    }
   };
 
-  // SECTOR TELEMETRY CALCULATIONS
   const totalHubMembers = members?.length || 0;
-  const presentCount = attendance?.presentUserIds?.length || 0;
+  const presentUserIds = attendance?.presentUserIds || [];
+  const presentCount = presentUserIds.length;
   const absentCount = totalHubMembers - presentCount;
+
+  const presentMembers = (members || []).filter(m => presentUserIds.includes(m.id));
+  const absentMembers = (members || []).filter(m => !presentUserIds.includes(m.id));
 
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
@@ -285,9 +314,9 @@ export default function HubSectorDashboard() {
         </TabsContent>
 
         <TabsContent value="roster" className="animate-fade-in space-y-6">
-          <div className="flex items-center justify-between px-4 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-50">
+          <div className="flex items-center justify-between px-4 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
             <h3 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900">
-              <Users className="h-6 w-6 text-primary" /> Sector Roster
+              <Users className="h-6 w-6 text-primary" /> Sector Personnel
             </h3>
             <Badge className="bg-primary/5 text-primary border-none px-6 py-2 font-black text-[10px] uppercase rounded-full shrink-0">{totalHubMembers} Aligned</Badge>
           </div>
@@ -303,10 +332,7 @@ export default function HubSectorDashboard() {
               <Card key={member.id} className="rounded-[2.5rem] border-none shadow-sm bg-white overflow-hidden group hover:shadow-lg transition-all border border-slate-50">
                 <CardContent className="p-8 space-y-8">
                   <div className="flex items-center gap-6 min-w-0">
-                    <Avatar className="h-20 w-20 md:h-24 md:w-24 rounded-3xl ring-4 ring-slate-100 shrink-0 shadow-lg">
-                      <AvatarImage src={member.photoURL} className="object-cover" />
-                      <AvatarFallback className="bg-primary text-white font-black text-xl">{member.fullName?.[0]}</AvatarFallback>
-                    </Avatar>
+                    <SmartAvatar src={member.photoURL} fallback={member.fullName?.[0]} className="h-20 w-20 md:h-24 md:w-24 rounded-3xl ring-4 ring-slate-100 shrink-0 shadow-lg" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
                         <h4 className="text-2xl font-black uppercase italic leading-none truncate">{member.fullName}</h4>
@@ -314,8 +340,7 @@ export default function HubSectorDashboard() {
                       </div>
                       <div className="flex flex-wrap items-center gap-3 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
                         <span className="bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100">{member.roleId || 'CITIZEN'}</span>
-                        <span className="bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100">AGE {calculateAge(member.dateOfBirth)}</span>
-                        <span className="bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100">{member.gender}</span>
+                        <span className="bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100">{member.tribe || 'ALL TRIBES'}</span>
                       </div>
                     </div>
                   </div>
@@ -323,10 +348,10 @@ export default function HubSectorDashboard() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-slate-100">
                     <div className="space-y-3 min-w-0">
                       <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-[0.3em]">
-                        <Sparkles className="h-4 w-4 shrink-0 text-accent" /> Spiritual Standing
+                        <Sparkles className="h-4 w-4 shrink-0 text-accent" /> Specialization
                       </div>
                       <p className="text-sm text-slate-500 leading-relaxed font-medium italic line-clamp-3">
-                        "{member.spiritualInfo || member.membershipReason || "Spiritual Standing Verified."}"
+                        "{member.occupation || "Kingdom Citizen"}"
                       </p>
                     </div>
                     <div className="space-y-3 min-w-0">
@@ -334,7 +359,7 @@ export default function HubSectorDashboard() {
                         <MapPin className="h-4 w-4 shrink-0 text-accent" /> Territorial Link
                       </div>
                       <p className="text-sm text-slate-500 font-bold uppercase truncate">
-                        {member.city}, {member.stateProvince || member.countryOfResidence}
+                        {member.city}, {member.countryOfResidence}
                       </p>
                     </div>
                   </div>
@@ -345,29 +370,23 @@ export default function HubSectorDashboard() {
         </TabsContent>
 
         <TabsContent value="attendance" className="animate-fade-in space-y-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white p-6 shadow-xl relative overflow-hidden group border-t-2 border-primary">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+            <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 shadow-xl relative overflow-hidden group border-t-2 border-primary">
               <div className="relative z-10 space-y-1">
-                <span className="text-[8px] font-black uppercase tracking-widest text-primary">Sector Force</span>
-                <h4 className="text-3xl font-black italic leading-none">{totalHubMembers}</h4>
+                <span className="text-[10px] font-black uppercase tracking-widest text-primary">Sector Force</span>
+                <h4 className="text-4xl font-black italic leading-none">{totalHubMembers}</h4>
               </div>
             </Card>
-            <Card className="rounded-[2rem] border-none bg-emerald-600 text-white p-6 shadow-xl relative overflow-hidden group">
+            <Card className="rounded-[2.5rem] border-none bg-emerald-600 text-white p-8 shadow-xl relative overflow-hidden group">
               <div className="relative z-10 space-y-1">
-                <span className="text-[8px] font-black uppercase tracking-widest text-white/60">Presence</span>
-                <h4 className="text-3xl font-black italic leading-none">{presentCount}</h4>
+                <span className="text-[10px] font-black uppercase tracking-widest text-white/60">Signal Active</span>
+                <h4 className="text-4xl font-black italic leading-none">{presentCount}</h4>
               </div>
             </Card>
-            <Card className="rounded-[2rem] border-none bg-red-600 text-white p-6 shadow-xl relative overflow-hidden group">
+            <Card className="rounded-[2.5rem] border-none bg-red-600 text-white p-8 shadow-xl relative overflow-hidden group">
               <div className="relative z-10 space-y-1">
-                <span className="text-[8px] font-black uppercase tracking-widest text-white/60">Missing</span>
-                <h4 className="text-3xl font-black italic leading-none">{absentCount}</h4>
-              </div>
-            </Card>
-            <Card className="rounded-[2rem] border-none bg-white text-slate-900 p-6 shadow-xl relative overflow-hidden group border border-slate-100">
-              <div className="relative z-10 space-y-1">
-                <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Readiness</span>
-                <h4 className="text-3xl font-black italic leading-none">{totalHubMembers > 0 ? Math.round((presentCount / totalHubMembers) * 100) : 0}%</h4>
+                <span className="text-[10px] font-black uppercase tracking-widest text-white/60">Signal Missing</span>
+                <h4 className="text-4xl font-black italic leading-none">{absentCount}</h4>
               </div>
             </Card>
           </div>
@@ -389,49 +408,109 @@ export default function HubSectorDashboard() {
             </div>
             
             <CardContent className="p-8 md:p-12">
-              {!isAdmin && (
-                <div className="p-6 bg-amber-50 border border-amber-100 rounded-3xl flex items-start gap-4 mb-10">
-                  <AlertCircle className="h-6 w-6 text-amber-500 shrink-0" />
-                  <p className="text-[11px] font-bold text-amber-900 uppercase leading-relaxed italic">
-                    "Oversight Terminal: Presence signals are verified by authorized Hub Commanders only. View-only mode active."
-                  </p>
-                </div>
-              )}
-
-              <div className="space-y-4">
-                <div className="grid grid-cols-12 px-8 py-4 text-[9px] font-black text-slate-400 uppercase tracking-[0.3em] border-b border-slate-50">
-                  <div className="col-span-8">CITIZEN PERSONNEL</div>
-                  <div className="col-span-4 text-center">SYNC SIGNAL</div>
-                </div>
-                
-                {members?.map((member) => {
-                  const isPresent = attendance?.presentUserIds?.includes(member.id);
-                  return (
-                    <div key={member.id} className="grid grid-cols-12 items-center px-8 py-5 rounded-[2rem] hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100 group">
-                      <div className="col-span-8 flex items-center gap-5 min-w-0">
-                        <SmartAvatar src={member.photoURL} fallback={member.fullName?.[0]} className="h-12 w-12 rounded-xl ring-2 ring-slate-100 shrink-0" />
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-sm font-black uppercase italic leading-none truncate mb-1.5">{member.fullName}</span>
-                          <span className="text-[9px] font-bold text-slate-400 uppercase truncate">ID: {member.id.substring(0,10).toUpperCase()}</span>
+              <div className="space-y-12">
+                {/* PRESENT PERSONNEL SECTION */}
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3 px-4">
+                    <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                    <h4 className="text-sm font-black uppercase tracking-widest text-slate-900">Active Signals ({presentMembers.length})</h4>
+                  </div>
+                  <div className="space-y-4">
+                    {presentMembers.map((member) => (
+                      <div key={member.id} className="flex items-center justify-between p-5 rounded-[2rem] bg-emerald-50/30 border border-emerald-100 hover:bg-emerald-50 transition-all group">
+                        <div className="flex items-center gap-4 min-w-0">
+                          <SmartAvatar src={member.photoURL} fallback={member.fullName?.[0]} className="h-12 w-12 rounded-2xl ring-2 ring-white shrink-0" />
+                          <div className="flex flex-col min-w-0">
+                            <span className="text-sm font-black uppercase italic text-slate-900 truncate">{member.fullName}</span>
+                            <span className="text-[9px] font-bold text-slate-400 uppercase truncate">Presence Verified</span>
+                          </div>
                         </div>
-                      </div>
-                      <div className="col-span-4 flex justify-center">
                         <Checkbox 
-                          checked={isPresent} 
+                          checked={true} 
                           onCheckedChange={() => toggleAttendance(member.id)}
                           disabled={!isAdmin}
-                          className="h-10 w-10 rounded-2xl border-2 border-slate-200 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 transition-all shadow-sm"
+                          className="h-10 w-10 rounded-2xl border-2 border-emerald-200 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 transition-all"
                         />
                       </div>
-                    </div>
-                  );
-                })}
+                    ))}
+                    {presentMembers.length === 0 && (
+                      <div className="p-12 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100">
+                        <p className="text-[10px] font-black uppercase text-slate-400">No active signals logged for today.</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* ABSENT PERSONNEL SECTION */}
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3 px-4">
+                    <AlertCircle className="h-5 w-5 text-red-500" />
+                    <h4 className="text-sm font-black uppercase tracking-widest text-slate-900">Missing Signals ({absentMembers.length})</h4>
+                  </div>
+                  <div className="space-y-4">
+                    {absentMembers.map((member) => (
+                      <div key={member.id} className="flex items-center justify-between p-5 rounded-[2rem] bg-red-50/30 border border-red-100 hover:bg-red-50 transition-all group">
+                        <div className="flex items-center gap-4 min-w-0">
+                          <SmartAvatar src={member.photoURL} fallback={member.fullName?.[0]} className="h-12 w-12 rounded-2xl ring-2 ring-white shrink-0" />
+                          <div className="flex flex-col min-w-0">
+                            <span className="text-sm font-black uppercase italic text-slate-900 truncate">{member.fullName}</span>
+                            <span className="text-[9px] font-bold text-red-400 uppercase truncate">Awaiting Sync</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-9 px-4 rounded-xl border-red-200 text-red-600 font-black uppercase text-[8px] gap-2 bg-white"
+                            onClick={() => { setFollowupMember(member); setFollowupNote(""); }}
+                          >
+                            <MessageSquare className="h-3 w-3" /> Dispatch Follow-up
+                          </Button>
+                          <Checkbox 
+                            checked={false} 
+                            onCheckedChange={() => toggleAttendance(member.id)}
+                            disabled={!isAdmin}
+                            className="h-10 w-10 rounded-2xl border-2 border-red-200 transition-all"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* FOLLOW-UP DIALOG */}
+      <Dialog open={!!followupMember} onOpenChange={(v) => !v && setFollowupMember(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+          <DialogHeader>
+            <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] tracking-widest mb-2">
+              <Signal className="h-4 w-4" /> Follow-up Protocol
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic leading-none">Dispatch Signal to <span className="text-primary">{followupMember?.fullName}</span></DialogTitle>
+            <DialogDescription className="text-slate-400 font-medium pt-2">Record the details of your pastoral outreach coordinate.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleFollowup} className="space-y-8 pt-6">
+            <div className="space-y-3">
+              <Label className="text-[10px] font-black uppercase text-slate-500">Outreach Intelligence</Label>
+              <Textarea 
+                required 
+                placeholder="Briefing of the follow-up call or visit..." 
+                className="bg-white/5 border-white/10 rounded-2xl min-h-[150px] text-white text-sm p-6"
+                value={followupNote}
+                onChange={e => setFollowupNote(e.target.value)}
+              />
+            </div>
+            <Button type="submit" disabled={submittingFollowup} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+              {submittingFollowup ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
+              Archive Follow-up Log
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
-
