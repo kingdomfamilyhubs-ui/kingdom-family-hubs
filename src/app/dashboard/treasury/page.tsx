@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -85,7 +86,7 @@ export default function TreasuryTransparency() {
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
 
   const [expenseForm, setExpenseForm] = useState({ amount: "", category: "OPERATIONAL", description: "", project: "General Church" });
-  const [incomeForm, setIncomeForm] = useState({ amount: "", type: "OFFERING", userId: "", userName: "Church Service", date: new Date().toISOString().split('T')[0], note: "" });
+  const [incomeForm, setIncomeForm] = useState({ amount: "", type: "OFFERING", userId: "UNIVERSAL", userName: "Church Service", date: new Date().toISOString().split('T')[0], note: "" });
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
@@ -112,7 +113,7 @@ export default function TreasuryTransparency() {
       const payload = { 
         amount: parseFloat(incomeForm.amount), 
         type: incomeForm.type, 
-        userId: incomeForm.userId || null,
+        userId: incomeForm.userId === "UNIVERSAL" ? null : incomeForm.userId,
         userName: incomeForm.userName, 
         note: incomeForm.note, 
         status: "VERIFIED", 
@@ -126,7 +127,7 @@ export default function TreasuryTransparency() {
       toast({ title: editingRecord ? "Record Corrected" : "Inflow Logged" });
       setIsLoggingIncome(false);
       setEditingRecord(null);
-      setIncomeForm({ amount: "", type: "OFFERING", userId: "", userName: "Church Service", date: new Date().toISOString().split('T')[0], note: "" });
+      setIncomeForm({ amount: "", type: "OFFERING", userId: "UNIVERSAL", userName: "Church Service", date: new Date().toISOString().split('T')[0], note: "" });
     } catch (e) { toast({ variant: "destructive", title: "Operation Failed" }); } finally { setSubmitting(false); }
   };
 
@@ -202,7 +203,7 @@ export default function TreasuryTransparency() {
                    <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 rounded-full"><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl">
-                        <DropdownMenuItem onClick={() => { setEditingRecord(log); setIncomeForm({ amount: log.amount.toString(), type: log.type, userId: log.userId || "", userName: log.userName, date: log.createdAt?.toDate?.()?.toISOString().split('T')[0] || "", note: log.note || "" }); setIsLoggingIncome(true); }} className="text-[10px] font-black uppercase gap-2 cursor-pointer py-3"><Edit3 className="h-3.5 w-3.5 text-primary" /> Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => { setEditingRecord(log); setIncomeForm({ amount: log.amount.toString(), type: log.type, userId: log.userId || "UNIVERSAL", userName: log.userName, date: log.createdAt?.toDate?.()?.toISOString().split('T')[0] || "", note: log.note || "" }); setIsLoggingIncome(true); }} className="text-[10px] font-black uppercase gap-2 cursor-pointer py-3"><Edit3 className="h-3.5 w-3.5 text-primary" /> Edit</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setRecordToDelete({...log, source: "INCOME"})} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer py-3"><Trash2 className="h-3.5 w-3.5" /> Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                    </DropdownMenu>
@@ -246,12 +247,16 @@ export default function TreasuryTransparency() {
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase text-slate-500">Select Saint (Member)</Label>
               <Select value={incomeForm.userId} onValueChange={v => {
-                const member = allMembers?.find(m => m.id === v);
-                setIncomeForm({...incomeForm, userId: v, userName: member?.fullName || "Church Service"});
+                if (v === "UNIVERSAL") {
+                  setIncomeForm({...incomeForm, userId: "UNIVERSAL", userName: "Church Service"});
+                } else {
+                  const member = allMembers?.find(m => m.id === v);
+                  setIncomeForm({...incomeForm, userId: v, userName: member?.fullName || "Church Service"});
+                }
               }}>
                 <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] uppercase font-bold"><SelectValue placeholder="Universal Service" /></SelectTrigger>
                 <SelectContent className="bg-[#0b0e14] text-white border-white/10 max-h-[300px]">
-                  <SelectItem value="" className="font-bold text-[10px]">UNIVERSAL (CHURCH SERVICE)</SelectItem>
+                  <SelectItem value="UNIVERSAL" className="font-bold text-[10px]">UNIVERSAL (CHURCH SERVICE)</SelectItem>
                   {allMembers?.map(m => <SelectItem key={m.id} value={m.id} className="font-bold text-[10px] uppercase">SAINT {m.fullName}</SelectItem>)}
                 </SelectContent>
               </Select>
@@ -309,3 +314,4 @@ export default function TreasuryTransparency() {
     </div>
   );
 }
+
