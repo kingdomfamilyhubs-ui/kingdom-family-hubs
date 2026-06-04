@@ -159,6 +159,7 @@ export default function LoginPage() {
       const isAdminUser = checkIsAdmin(userEmail);
       const profileData = {
         ...formData, id: userId, email: userEmail, photoURL: photoId,
+        title: "Saint", // Ephesians 4:12 mandate
         roleId: isAdminUser ? "High Command" : (formData.role === "leader" ? "Coordinator" : "Member"),
         status: "Active", hubId: "Global Network", attendanceCount: 0,
         lastLoginAt: serverTimestamp(), createdAt: serverTimestamp(), updatedAt: serverTimestamp()
@@ -255,7 +256,7 @@ export default function LoginPage() {
             <div className="space-y-8 pb-10">
               <div className="text-center space-y-2"><Badge className="bg-primary/20 text-primary uppercase font-black text-[8px] px-3">Section A</Badge><h2 className="text-2xl font-black uppercase italic">Personal Information</h2></div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Select value={formData.title} onValueChange={v => setFormData(prev => ({...prev, title: v}))}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent>{TITLES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div>
+                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Select value="Saint" disabled><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Saint">Saint</SelectItem></SelectContent></Select></div>
                 <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={formData.fullName} onChange={e => setFormData(prev => ({...prev, fullName: e.target.value}))} className="bg-white/5 border-white/10" required /></div>
                 <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Preferred Name</Label><Input value={formData.preferredName} onChange={e => setFormData(prev => ({...prev, preferredName: e.target.value}))} className="bg-white/5 border-white/10" /></div>
                 <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label><Select value={formData.gender} onValueChange={v => setFormData(prev => ({...prev, gender: v}))}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
@@ -376,7 +377,7 @@ export default function LoginPage() {
             <h2 className="text-2xl font-black uppercase italic">Identity Capture</h2>
             <div className="flex flex-col items-center gap-6">
               <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                <Avatar className="h-48 w-48 rounded-[3rem] ring-4 ring-primary/20 shadow-2xl overflow-hidden border-4 border-white/10">
+                <Avatar className="h-48 w-48 rounded-[3rem] ring-4 ring-primary/20 shadow-2xl overflow-hidden border-4 border-white/5">
                   <AvatarImage src={formData.photoBase64} className="object-cover" />
                   <AvatarFallback className="bg-white/5 text-slate-500"><Camera className="h-14 w-14" /></AvatarFallback>
                 </Avatar>
