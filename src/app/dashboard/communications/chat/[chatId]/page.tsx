@@ -57,6 +57,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { usePersistentSignal } from "@/lib/persistent-signal";
 
 /**
  * Tactical Waveform Visualization
@@ -125,6 +126,7 @@ export default function DirectMessageRoom() {
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
+  const { playSignal } = usePersistentSignal();
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -250,8 +252,14 @@ export default function DirectMessageRoom() {
   const playVoiceNote = async (mediaId: string) => {
     const url = await getMediaUrl(mediaId);
     if (url) {
-      const audio = new Audio(url);
-      audio.play();
+      playSignal({
+        id: mediaId,
+        url: url,
+        title: "Voice Note",
+        author: friendProfile?.fullName || "Citizen",
+        thumbnailUrl: friendProfile?.photoURL,
+        type: 'AUDIO'
+      });
     } else {
       toast({ variant: "destructive", title: "Signal Lost", description: "This media coordinate is not available on this device." });
     }

@@ -55,6 +55,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
+import { getConversationId } from "@/lib/chat";
 
 export default function SignalHub() {
   const { user } = useUser();
@@ -131,7 +132,7 @@ export default function SignalHub() {
   const handleAcceptRequest = async (requestId: string, fromUserId: string) => {
     if (!user) return;
     try {
-      const convoId = doc(collection(firestore, "conversations")).id;
+      const convoId = getConversationId(user.uid, fromUserId);
       await setDoc(doc(firestore, "conversations", convoId), {
         id: convoId,
         participantIds: [user.uid, fromUserId],
@@ -139,7 +140,7 @@ export default function SignalHub() {
         createdAt: serverTimestamp(),
         lastMessage: "Secure link established.",
         lastRead: { [user.uid]: serverTimestamp(), [fromUserId]: serverTimestamp() }
-      });
+      }, { merge: true });
 
       await updateDoc(doc(firestore, "friend_requests", requestId), {
         status: "ACCEPTED"

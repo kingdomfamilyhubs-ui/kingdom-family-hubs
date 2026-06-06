@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef, Suspense } from "react";
@@ -104,6 +103,7 @@ function CallInterfaceContent() {
 
       pc.current.onicecandidate = (event) => {
         if (event.candidate && callRef) {
+          console.log("[PEER] New ICE candidate found.");
           const colName = isIncoming ? "receiverCandidates" : "callerCandidates";
           addDoc(collection(callRef, colName), event.candidate.toJSON());
         }
@@ -149,9 +149,11 @@ function CallInterfaceContent() {
     setStatus(callData.status);
 
     if (callData.status === "CONNECTED" && status !== "CONNECTED") {
+      console.log("[PEER] Signal Connected. Initializing media...");
       cleanupRinging();
       initMediaAndSignal();
     } else if (["REJECTED", "ENDED", "MISSED"].includes(callData.status)) {
+      console.log("[PEER] Signal terminated remotely.");
       terminateSession();
     }
   }, [callData]);
@@ -264,15 +266,6 @@ function CallInterfaceContent() {
   const handleMissedCall = () => {
     if (!callRef || !user || status === "CONNECTED") return;
     updateDoc(callRef, { status: "MISSED", updatedAt: serverTimestamp() });
-    
-    const chatId = [user.uid, targetId].sort().join("_");
-    addDoc(collection(firestore, "conversations", chatId, "messages"), {
-      senderId: user.uid,
-      text: `Missed ${callType.toLowerCase()} call`,
-      type: "SYSTEM",
-      createdAt: serverTimestamp()
-    });
-
     terminateSession();
   };
 

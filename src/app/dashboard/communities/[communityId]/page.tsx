@@ -43,6 +43,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { setTyping, listenTyping, setUserOnline } from "@/lib/presence";
 import { storeMedia, getMediaUrl, useResolvedMedia } from "@/lib/media-vault";
+import { usePersistentSignal } from "@/lib/persistent-signal";
 
 /**
  * Tactical Waveform Visualization
@@ -110,6 +111,7 @@ export default function CommunityChatroom() {
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
+  const { playSignal } = usePersistentSignal();
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -230,8 +232,13 @@ export default function CommunityChatroom() {
   const playVoiceNote = async (mediaId: string) => {
     const url = await getMediaUrl(mediaId);
     if (url) {
-      const audio = new Audio(url);
-      audio.play();
+      playSignal({
+        id: mediaId,
+        url: url,
+        title: "Community Voice Note",
+        author: community?.name || "Hub Dispatch",
+        type: 'AUDIO'
+      });
     } else {
       toast({ variant: "destructive", title: "Signal Lost", description: "This media coordinate is not available on this device." });
     }

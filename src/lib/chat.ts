@@ -11,11 +11,19 @@ import {
 } from "firebase/firestore";
 
 /**
+ * Generates a deterministic conversation coordinate for two citizens.
+ * Ensures both parties connect to the same grid node.
+ */
+export const getConversationId = (uid1: string, uid2: string) => {
+  return [uid1, uid2].sort().join("_");
+};
+
+/**
  * Dispatches a direct message between two citizens.
  */
 export const sendMessage = async (firestore: Firestore, text: string, senderId: string, receiverId: string, type: "TEXT" | "VOICE" | "POLL" = "TEXT") => {
   if (!firestore || !senderId || !receiverId) return;
-  const chatId = [senderId, receiverId].sort().join("_");
+  const chatId = getConversationId(senderId, receiverId);
   const msgData = {
     senderId,
     text,
