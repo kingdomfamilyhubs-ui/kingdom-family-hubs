@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -19,7 +20,7 @@ import { format } from "date-fns";
 export default function RoyalKidsTV() {
   const router = useRouter();
   const firestore = useFirestore();
-  const [activeTab, setActiveTab] = useState("pray");
+  const [activeTab, setActiveTab] = useState("schedule");
   const [notes, setNotes] = useState("");
 
   const kidsTvQuery = useMemoFirebase(() => 
@@ -84,7 +85,7 @@ export default function RoyalKidsTV() {
         </div>
 
         <TabsList className="h-14 bg-white w-full rounded-none p-0 flex border-b border-slate-100">
-          {["Pray", "Schedule", "Notes", "Bible"].map((tab) => (
+          {["Schedule", "Notes", "Bible"].map((tab) => (
             <TabsTrigger 
               key={tab} 
               value={tab.toLowerCase()} 
@@ -99,19 +100,6 @@ export default function RoyalKidsTV() {
       <div className="flex-1 overflow-hidden bg-slate-50/30">
         <ScrollArea className="h-full">
           <div className="p-4 md:p-8 max-w-2xl mx-auto w-full">
-            <TabsContent value="pray" className="m-0 animate-fade-in">
-              <div className="h-[600px]">
-                {activeSession ? (
-                  <LiveChat sessionId={activeSession.id} />
-                ) : (
-                  <div className="h-full flex flex-col items-center justify-center text-center p-12 space-y-6 opacity-30 bg-white rounded-[2rem] border border-slate-100">
-                    <Gamepad2 className="h-12 w-12 text-primary animate-bounce" />
-                    <p className="text-[10px] font-black uppercase tracking-widest text-primary">Hero Chat Offline</p>
-                  </div>
-                )}
-              </div>
-            </TabsContent>
-
             <TabsContent value="schedule" className="m-0 animate-fade-in space-y-10 pb-20">
               <div className="space-y-6">
                 <div className="flex items-center justify-between px-2">
