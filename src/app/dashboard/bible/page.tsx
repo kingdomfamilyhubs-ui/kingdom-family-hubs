@@ -19,6 +19,7 @@ import {
   Maximize2,
   Minimize2
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { BIBLE_BOOKS, TRANSLATIONS, type BibleBook } from "@/lib/bible-data";
 import { LOCAL_BIBLE_DATA } from "@/lib/bible-local";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -32,6 +33,7 @@ import { useToast } from "@/hooks/use-toast";
  * The SLT (v) uses a modern, literal translation methodology from Hebrew and Greek sources.
  */
 export default function SpiritLifeBible() {
+  const router = useRouter();
   const { toast } = useToast();
   const [selectedBook, setSelectedBook] = useState<BibleBook>(BIBLE_BOOKS[0]);
   const [selectedChapter, setSelectedChapter] = useState(1);
