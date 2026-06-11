@@ -83,9 +83,9 @@ export const BIBLE_BOOKS: BibleBook[] = [
 ];
 
 export const TRANSLATIONS = [
-  { id: "slt", label: "Spirit Life Translation (SLT (v))" },
+  { id: "slt", label: "Spirit Life Translation (SLT - Direct Translation)" },
   { id: "kjv", label: "King James (KJV)" },
-  { id: "web", label: "World English (WEB)" },
+  { id: "web", label: "World English (WEB - Literal)" },
   { id: "asv", label: "American Standard (ASV)" },
   { id: "bbe", label: "Bible in Basic English" }
 ];

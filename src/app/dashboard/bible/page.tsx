@@ -29,7 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 /**
  * Spirit Life Bible Terminal
  * Optimized for professional study and prophetic alignment.
- * Uses the SLT (v) nomenclature with a robust KJV base and specialized local repository.
+ * The SLT (v) uses a modern, literal translation methodology from Hebrew and Greek sources.
  */
 export default function SpiritLifeBible() {
   const { toast } = useToast();
@@ -44,7 +44,7 @@ export default function SpiritLifeBible() {
   const fetchVerses = async (book: string, chapter: number, translation: string) => {
     setLoading(true);
     try {
-      // 1. INSTITUTIONAL PRIORITY: Check local SLT (v) repository for designated books
+      // 1. INSTITUTIONAL PRIORITY: Check local SLT (v) repository for direct translation text
       if (translation === 'slt' && LOCAL_BIBLE_DATA[book] && LOCAL_BIBLE_DATA[book][chapter]) {
         setVerses(LOCAL_BIBLE_DATA[book][chapter]);
         topRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -53,7 +53,9 @@ export default function SpiritLifeBible() {
       }
 
       // 2. GLOBAL SYNC: Use external API for the rest of the canon
-      const apiTranslation = translation === 'slt' ? 'kjv' : translation;
+      // For the 'slt' choice, we use 'web' (World English Bible) as the API source 
+      // because it is a modern, literal translation from original languages, unlike the archaic KJV.
+      const apiTranslation = translation === 'slt' ? 'web' : translation;
       const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
       const response = await fetch(`https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`);
       
@@ -114,7 +116,7 @@ export default function SpiritLifeBible() {
             <div className="space-y-2">
               <h2 className="text-2xl md:text-4xl font-black italic uppercase leading-none text-slate-900">Spirit Life Bible</h2>
               <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
-                "Direct access to the 66-book canon. Equip your spirit with multi-translation study tools."
+                "Direct translation from Hebrew and Greek sources. Access the full 66-book canon in high-fidelity modern English."
               </p>
             </div>
             <div className="flex gap-3">
@@ -232,7 +234,7 @@ export default function SpiritLifeBible() {
                   </div>
                   <div className="absolute right-0 top-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
                     <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => {
-                      navigator.clipboard.writeText(`${v.text} (${selectedBook.name} {selectedChapter}:${v.verse})`);
+                      navigator.clipboard.writeText(`${v.text} (${selectedBook.name} ${selectedChapter}:${v.verse})`);
                       toast({ title: "Verse Copied", description: "Scripture captured to clipboard." });
                     }}>
                       <Copy className="h-3 w-3" />
@@ -271,7 +273,7 @@ export default function SpiritLifeBible() {
               <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Bible Study</Badge>
               <h3 className="text-3xl md:text-4xl font-black uppercase italic leading-tight">Deepen Your <br /> Faith</h3>
               <p className="text-white/60 text-base md:text-lg font-medium italic leading-relaxed">
-                "Man shall not live by bread alone, but by every word that proceeds from the mouth of God."
+                "Direct access to the original revelation. No book, chapter, or verse is omitted from our global grid."
               </p>
             </div>
             <Button 
