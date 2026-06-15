@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -17,7 +18,8 @@ import {
   Heart,
   Trophy,
   ShieldCheck,
-  CheckCircle2
+  CheckCircle2,
+  Sparkles
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
@@ -50,6 +52,10 @@ const PARTNERSHIP_TIERS = [
   { id: "PLATINUM", label: "Platinum Partner", description: "Executive partnership for major initiatives.", icon: Zap, color: "bg-blue-600", minAmount: 5000, amountLabel: "K5,000+" },
 ];
 
+/**
+ * High-Fidelity Wall of Honor
+ * Recognizes givers who have dispatched signals to the grid.
+ */
 function WallOfHonor() {
   const firestore = useFirestore();
   const partnersQuery = useMemoFirebase(() => 
@@ -63,47 +69,94 @@ function WallOfHonor() {
   const partners = React.useMemo(() => {
     if (!transactions) return [];
     const partnerMap = new Map();
-    transactions.forEach(data => {
-      if (["GOLD", "PLATINUM", "SILVER", "BRONZE", "GENERAL_PARTNER"].includes(data.type)) {
-        const current = partnerMap.get(data.userId) || { amount: 0, type: data.type, userName: data.userName };
-        partnerMap.set(data.userId, {
-          ...current,
-          amount: current.amount + (Number(data.amount) || 0),
-          type: data.type 
-        });
-      }
+
+    transactions.forEach(tx => {
+      const current = partnerMap.get(tx.userId) || { 
+        amount: 0, 
+        userName: tx.userName || "Kingdom Steward", 
+        maxType: tx.type 
+      };
+      
+      const newAmount = current.amount + (Number(tx.amount) || 0);
+      
+      // LOGIC: Determine Highest Mantle based on amount or specific type
+      let highestType = current.maxType;
+      if (tx.type.includes('PARTNER')) highestType = tx.type;
+      
+      partnerMap.set(tx.userId, {
+        ...current,
+        amount: newAmount,
+        maxType: highestType
+      });
     });
+
     return Array.from(partnerMap.entries()).map(([uid, data]) => {
       const profile = allProfiles?.find(p => p.id === uid);
-      return { uid, ...data, photoURL: profile?.photoURL };
+      
+      // Determine Badge Label
+      let tierLabel = data.maxType.replace('_', ' ');
+      if (data.amount >= 5000) tierLabel = "PLATINUM PARTNER";
+      else if (data.amount >= 2500) tierLabel = "GOLD PARTNER";
+      else if (data.amount >= 1000) tierLabel = "SILVER PARTNER";
+      else if (data.amount >= 500) tierLabel = "BRONZE PARTNER";
+      else if (data.amount > 0) tierLabel = "KINGDOM PARTNER";
+
+      return { 
+        uid, 
+        ...data, 
+        tierLabel,
+        photoURL: profile?.photoURL 
+      };
     }).sort((a, b) => b.amount - a.amount);
   }, [transactions, allProfiles]);
 
   if (isLoading) return <div className="py-20 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-accent opacity-20" /></div>;
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-16 py-10">
       <div className="text-center space-y-4 max-w-2xl mx-auto px-4">
         <div className="inline-flex items-center gap-2 bg-accent/10 text-accent border border-accent/20 px-6 py-2 rounded-full">
           <Trophy className="h-4 w-4" />
           <span className="text-[10px] font-black uppercase tracking-[0.4em]">Honor Roll</span>
         </div>
-        <h3 className="text-4xl md:text-5xl font-black uppercase italic leading-none text-slate-900 tracking-tighter">Wall of Honor</h3>
+        <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-none text-slate-900 tracking-tighter">Wall of Honor</h3>
+        <p className="text-slate-400 text-xs md:text-sm font-medium italic">"Recognizing givers who sustain the global grid through strategic stewardship."</p>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 px-4">
-        {partners.map((partner) => (
-          <div key={partner.uid} className="flex flex-col items-center gap-4 group animate-in zoom-in-95 duration-500">
-            <Avatar className={cn("h-24 w-24 md:h-28 md:w-28 rounded-[2rem] border-4 transition-all duration-500 group-hover:scale-105 border-white shadow-xl")}>
-              <AvatarImage src={partner.photoURL} className="object-cover" />
-              <AvatarFallback className="bg-[#0b0e14] text-white text-2xl font-black">{partner.userName?.[0]}</AvatarFallback>
-            </Avatar>
-            <div className="text-center space-y-1">
-              <p className="text-xs font-black uppercase italic text-slate-900 truncate max-w-[120px]">{partner.userName}</p>
-              <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-accent">{partner.type.replace('_', ' ')}</Badge>
+
+      {partners.length === 0 ? (
+        <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100 mx-4">
+           <Sparkles className="h-10 w-10 mx-auto text-slate-200 mb-4" />
+           <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Awaiting First Signals</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 md:gap-10 px-4">
+          {partners.map((partner) => (
+            <div key={partner.uid} className="flex flex-col items-center gap-5 group animate-in zoom-in-95 duration-500">
+              <div className="relative">
+                 <Avatar className={cn(
+                   "h-24 w-24 md:h-32 md:w-32 rounded-[2.5rem] border-4 transition-all duration-500 group-hover:scale-105 group-hover:rotate-3 shadow-2xl",
+                   partner.amount >= 2500 ? "border-accent ring-4 ring-accent/10" : "border-white"
+                 )}>
+                   <AvatarImage src={partner.photoURL} className="object-cover" />
+                   <AvatarFallback className="bg-[#0b0e14] text-white text-3xl font-black italic">{partner.userName?.[0]}</AvatarFallback>
+                 </Avatar>
+                 {partner.amount >= 2500 && (
+                   <div className="absolute -top-2 -right-2 h-8 w-8 bg-accent rounded-full flex items-center justify-center border-4 border-white shadow-lg">
+                      <Crown className="h-3.5 w-3.5 text-white" />
+                   </div>
+                 )}
+              </div>
+              <div className="text-center space-y-1.5 w-full">
+                <p className="text-xs md:text-sm font-black uppercase italic text-slate-900 truncate px-2">{partner.userName}</p>
+                <div className="flex flex-col gap-0.5">
+                   <span className="text-[8px] font-black text-accent uppercase tracking-widest">{partner.tierLabel}</span>
+                   <span className="text-[7px] font-bold text-slate-400 uppercase tracking-[0.2em]">Verified Contributor</span>
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -134,47 +187,52 @@ export default function GivingPage() {
   const isVerified = !!profile?.isVerified;
 
   return (
-    <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20 px-1">
-      <header className="space-y-3 px-1">
-        <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[9px]">
-          <Wallet className="h-3.5 w-3.5" />
-          Stewardship Terminal
+    <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20 px-1">
+      <header className="space-y-4 px-1">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
+            <Wallet className="h-5 w-5" />
+          </div>
+          <div className="space-y-0.5">
+            <span className="text-[9px] font-black uppercase tracking-[0.4em] text-accent leading-none">Global Grid</span>
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-primary">Stewardship</h2>
+          </div>
         </div>
-        <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-primary">Giving</h2>
       </header>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-12">
-        <TabsList className="bg-slate-100 p-1 rounded-[1.5rem] h-14 w-full md:w-fit flex mb-8">
-          <TabsTrigger value="stewardship" className="flex-1 md:w-48 rounded-xl font-black uppercase italic text-[10px]">Stewardship</TabsTrigger>
+        <TabsList className="bg-slate-100 p-1.5 rounded-[1.5rem] h-14 w-full md:w-fit flex mb-8">
+          <TabsTrigger value="stewardship" className="flex-1 md:w-48 rounded-xl font-black uppercase italic text-[10px]">Giving</TabsTrigger>
           <TabsTrigger value="partnership" className="flex-1 md:w-48 rounded-xl font-black uppercase italic text-[10px]">Partnership</TabsTrigger>
           <TabsTrigger value="verification" className="flex-1 md:w-48 rounded-xl font-black uppercase italic text-[10px]">Verification</TabsTrigger>
         </TabsList>
 
         <TabsContent value="stewardship" className="animate-fade-in space-y-12">
            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <Card className="rounded-[3rem] border-none bg-primary text-white p-10 group hover:scale-[1.01] transition-all cursor-pointer shadow-xl relative overflow-hidden border-l-8 border-accent" onClick={handleTitheRedirect}>
-                <div className="absolute top-0 right-0 p-6 opacity-10"><Shield className="h-20 w-20 text-accent" /></div>
-                <CardHeader className="p-0 mb-6">
-                  <Badge className="bg-accent text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Primary Mandate</Badge>
-                  <CardTitle className="text-3xl font-black uppercase italic leading-none">Give Tithe</CardTitle>
+              <Card className="rounded-[3rem] border-none bg-primary text-white p-10 group hover:scale-[1.01] transition-all cursor-pointer shadow-2xl relative overflow-hidden border-l-8 border-accent" onClick={handleTitheRedirect}>
+                <div className="absolute top-0 right-0 p-6 opacity-10"><Shield className="h-24 w-24 text-accent" /></div>
+                <CardHeader className="p-0 mb-6 relative z-10">
+                  <Badge className="bg-accent text-white border-none text-[8px] font-black mb-4 uppercase tracking-widest px-4 py-1.5 w-fit rounded-full">Primary Signal</Badge>
+                  <CardTitle className="text-4xl font-black uppercase italic leading-none">Holy Tithe</CardTitle>
                 </CardHeader>
-                <CardContent className="p-0">
-                  <p className="text-white/60 text-xs font-medium italic mb-8">"Honor the Lord with your firstfruits through our secure external gateway."</p>
-                  <Button className="w-full h-12 bg-accent text-white font-black uppercase tracking-widest text-[10px] rounded-2xl">
-                    Open Stripe Terminal
+                <CardContent className="p-0 relative z-10">
+                  <p className="text-white/60 text-sm font-medium italic mb-8 max-w-sm">"Honor the Lord with your firstfruits through our secure external gateway terminal."</p>
+                  <Button className="w-full h-16 bg-accent text-white font-black uppercase tracking-widest text-xs rounded-2xl shadow-xl hover:brightness-110">
+                    Open Stripe Gateway
                   </Button>
                 </CardContent>
               </Card>
-              <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 group hover:scale-[1.01] transition-all cursor-pointer shadow-xl relative overflow-hidden border border-white/5" onClick={() => { setContributionType("SEED"); setIsContributing(true); }}>
-                <div className="absolute top-0 right-0 p-6 opacity-10"><TrendingUp className="h-20 w-20 text-accent" /></div>
-                <CardHeader className="p-0 mb-6">
-                  <Badge className="bg-white/10 text-accent border-none text-[8px] font-black mb-4 uppercase tracking-widest px-3 py-1 w-fit rounded-full">Voluntary Seed</Badge>
-                  <CardTitle className="text-3xl font-black uppercase italic leading-none">Seed Offering</CardTitle>
+
+              <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 group hover:scale-[1.01] transition-all cursor-pointer shadow-2xl relative overflow-hidden border border-white/5" onClick={() => { setContributionType("SEED"); setIsContributing(true); }}>
+                <div className="absolute top-0 right-0 p-6 opacity-10"><TrendingUp className="h-24 w-24 text-accent" /></div>
+                <CardHeader className="p-0 mb-6 relative z-10">
+                  <Badge className="bg-white/10 text-accent border-none text-[8px] font-black mb-4 uppercase tracking-widest px-4 py-1.5 w-fit rounded-full">Voluntary Dispatch</Badge>
+                  <CardTitle className="text-4xl font-black uppercase italic leading-none">Seed Dispatch</CardTitle>
                 </CardHeader>
-                <CardContent className="p-0">
-                  <p className="text-slate-500 text-xs font-medium italic mb-8">Support church expansion and specialized projects via our Kwacha gateway.</p>
-                  <Button className="w-full h-12 bg-white text-black font-black uppercase tracking-widest text-[10px] rounded-2xl">
-                    Initialize Dispatch
+                <CardContent className="p-0 relative z-10">
+                  <p className="text-slate-500 text-sm font-medium italic mb-8 max-w-sm">Support expansion projects and institutional logistics via our secure Kwacha gateway.</p>
+                  <Button className="w-full h-16 bg-white text-black font-black uppercase tracking-widest text-xs rounded-2xl shadow-xl hover:bg-slate-100">
+                    Initialize Signal
                   </Button>
                 </CardContent>
               </Card>
@@ -182,17 +240,17 @@ export default function GivingPage() {
         </TabsContent>
 
         <TabsContent value="partnership" className="animate-fade-in space-y-20">
-           <section className="space-y-10">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 px-4">
+           <section className="space-y-12">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
                 {PARTNERSHIP_TIERS.map((tier) => (
-                  <Card key={tier.id} className="rounded-3xl border-none bg-white shadow-xl p-6 flex flex-col justify-between group hover:border-primary border border-slate-50 transition-all cursor-pointer" onClick={() => { setContributionType(tier.id); setIsContributing(true); }}>
-                    <div className="space-y-4">
-                       <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center text-white shadow-lg", tier.color)}>
-                          <tier.icon className="h-6 w-6" />
+                  <Card key={tier.id} className="rounded-3xl border-none bg-white shadow-xl p-8 flex flex-col justify-between group hover:border-primary border border-slate-50 transition-all cursor-pointer" onClick={() => { setContributionType(tier.id); setIsContributing(true); }}>
+                    <div className="space-y-6">
+                       <div className={cn("h-14 w-14 rounded-2xl flex items-center justify-center text-white shadow-xl", tier.color)}>
+                          <tier.icon className="h-8 w-8" />
                        </div>
                        <div className="space-y-1">
-                          <h4 className="text-lg font-black uppercase italic text-slate-900 leading-tight">{tier.label}</h4>
-                          <p className="text-lg font-black text-primary mt-2 italic">{tier.amountLabel}</p>
+                          <h4 className="text-xl font-black uppercase italic text-slate-900 leading-tight">{tier.label}</h4>
+                          <p className="text-xl font-black text-primary mt-2 italic">{tier.amountLabel}</p>
                        </div>
                     </div>
                   </Card>
@@ -207,30 +265,36 @@ export default function GivingPage() {
             <div className="lg:col-span-5">
               <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden h-full flex flex-col justify-center text-center">
                  <div className="absolute top-0 right-0 p-10 opacity-5"><ShieldCheck className="h-48 w-48 text-primary" /></div>
-                 <div className="relative z-10 space-y-8">
-                    <div className="flex flex-col items-center gap-6">
+                 <div className="relative z-10 space-y-10">
+                    <div className="flex flex-col items-center gap-8">
                        <div className="relative">
-                          <Avatar className="h-32 w-32 border-4 border-white/10 shadow-2xl"><AvatarFallback className="bg-primary text-4xl font-black">{displayName[0]}</AvatarFallback></Avatar>
+                          <Avatar className="h-40 w-40 border-4 border-white/10 shadow-2xl rounded-[3rem]"><AvatarFallback className="bg-primary text-4xl font-black italic">{displayName[0]}</AvatarFallback></Avatar>
                           {isVerified && (
-                             <div className="absolute -bottom-2 -right-2 h-10 w-10 bg-primary rounded-full flex items-center justify-center border-4 border-[#0b0e14]">
-                                <CheckCircle2 className="h-6 w-6 text-white" />
+                             <div className="absolute -bottom-3 -right-3 h-12 w-12 bg-primary rounded-full flex items-center justify-center border-4 border-[#0b0e14] shadow-xl animate-in zoom-in duration-700">
+                                <CheckCircle2 className="h-7 w-7 text-white" />
                              </div>
                           )}
                        </div>
-                       <div className="space-y-1">
-                          <h3 className="text-2xl font-black uppercase italic">{displayName}</h3>
-                          <p className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{isVerified ? "VERIFIED ACCOUNT" : "UNVERIFIED ACCOUNT"}</p>
+                       <div className="space-y-2">
+                          <h3 className="text-3xl font-black uppercase italic">{displayName}</h3>
+                          <Badge variant="ghost" className="text-[10px] font-black uppercase text-slate-500 tracking-[0.4em]">{isVerified ? "VERIFIED ACCOUNT" : "UNVERIFIED SIGNAL"}</Badge>
                        </div>
                     </div>
                  </div>
               </Card>
             </div>
-            <div className="lg:col-span-7 space-y-8">
-               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="lg:col-span-7">
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {VERIFICATION_PLANS.map((plan) => (
                     <Card key={plan.id} className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 hover:border-primary transition-all group cursor-pointer" onClick={() => { setContributionType("VERIFICATION"); setSelectedPlan(plan); setIsContributing(true); }}>
-                       <h4 className="text-xl font-black uppercase italic text-slate-900">{plan.label}</h4>
-                       <p className="text-2xl font-black text-primary mt-6 italic">K{plan.amount}</p>
+                       <div className="space-y-6">
+                          <div className="flex justify-between items-start">
+                             <h4 className="text-2xl font-black uppercase italic text-slate-900">{plan.label}</h4>
+                             {plan.savings && <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] uppercase">SAVE {plan.savings}</Badge>}
+                          </div>
+                          <p className="text-3xl font-black text-primary italic">K{plan.amount}</p>
+                          <p className="text-xs text-slate-400 font-medium italic">"{plan.description}"</p>
+                       </div>
                     </Card>
                   ))}
                </div>
@@ -242,8 +306,11 @@ export default function GivingPage() {
       <Dialog open={isContributing} onOpenChange={setIsContributing}>
         <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-8 md:p-12 max-w-lg shadow-2xl">
           <DialogHeader className="flex flex-col items-center text-center">
-            <div className="h-20 w-20 rounded-[2rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl mb-4"><Zap className="h-10 w-10 text-primary" /></div>
+            <div className="h-20 w-20 rounded-[2.2rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl mb-6 animate-in zoom-in duration-500">
+               <Zap className="h-10 w-10 text-primary" />
+            </div>
             <DialogTitle className="text-3xl font-black uppercase italic">{contributionType.replace('_', ' ')}</DialogTitle>
+            <DialogDescription className="text-slate-500 pt-2">Initialize secure financial synchronization.</DialogDescription>
           </DialogHeader>
           <div className="mt-8">
             <PaymentForm 
