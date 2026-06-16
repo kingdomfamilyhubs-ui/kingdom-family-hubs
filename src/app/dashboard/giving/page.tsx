@@ -54,109 +54,170 @@ const PARTNERSHIP_TIERS = [
 
 /**
  * High-Fidelity Wall of Honor
- * Recognizes givers who have dispatched signals to the grid.
+ * Recognizes givers with categorical distinction between Partners and Tithers.
  */
 function WallOfHonor() {
   const firestore = useFirestore();
-  const partnersQuery = useMemoFirebase(() => 
+  const txQuery = useMemoFirebase(() => 
     query(collection(firestore, "transactions"), where("status", "==", "VERIFIED")),
     [firestore]
   );
-  const { data: transactions, isLoading } = useCollection(partnersQuery);
+  const { data: transactions, isLoading } = useCollection(txQuery);
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
   const { data: allProfiles } = useCollection(profilesQuery);
 
-  const partners = React.useMemo(() => {
-    if (!transactions) return [];
-    const partnerMap = new Map();
+  const { partners, tithers } = React.useMemo(() => {
+    if (!transactions) return { partners: [], tithers: [] };
+    
+    const partnersMap = new Map();
+    const tithersMap = new Map();
+
+    const PARTNER_TYPES = ["PARTNERSHIP", "GENERAL_PARTNER", "BRONZE", "SILVER", "GOLD", "PLATINUM", "STORE_PURCHASE"];
+    const TITHE_TYPES = ["TITHE", "CHURCH_TITHE", "PASTOR_TITHE"];
 
     transactions.forEach(tx => {
-      const current = partnerMap.get(tx.userId) || { 
-        amount: 0, 
-        userName: tx.userName || "Kingdom Steward", 
-        maxType: tx.type 
-      };
-      
-      const newAmount = current.amount + (Number(tx.amount) || 0);
-      
-      // LOGIC: Determine Highest Mantle based on amount or specific type
-      let highestType = current.maxType;
-      if (tx.type.includes('PARTNER')) highestType = tx.type;
-      
-      partnerMap.set(tx.userId, {
-        ...current,
-        amount: newAmount,
-        maxType: highestType
-      });
+      const uid = tx.userId;
+      if (!uid) return;
+
+      const amount = Number(tx.amount) || 0;
+      const userName = tx.userName || "Kingdom Steward";
+
+      // GROUP PARTNERS
+      if (PARTNER_TYPES.some(t => tx.type?.includes(t))) {
+        const current = partnersMap.get(uid) || { amount: 0, userName, maxType: tx.type };
+        partnersMap.set(uid, {
+          uid,
+          amount: current.amount + amount,
+          userName: current.userName,
+          maxType: current.maxType
+        });
+      }
+
+      // GROUP TITHERS
+      if (TITHE_TYPES.some(t => tx.type?.includes(t))) {
+        const current = tithersMap.get(uid) || { amount: 0, userName };
+        tithersMap.set(uid, {
+          uid,
+          amount: current.amount + amount,
+          userName: current.userName
+        });
+      }
     });
 
-    return Array.from(partnerMap.entries()).map(([uid, data]) => {
-      const profile = allProfiles?.find(p => p.id === uid);
-      
-      // Determine Badge Label
-      let tierLabel = data.maxType.replace('_', ' ');
-      if (data.amount >= 5000) tierLabel = "PLATINUM PARTNER";
-      else if (data.amount >= 2500) tierLabel = "GOLD PARTNER";
-      else if (data.amount >= 1000) tierLabel = "SILVER PARTNER";
-      else if (data.amount >= 500) tierLabel = "BRONZE PARTNER";
-      else if (data.amount > 0) tierLabel = "KINGDOM PARTNER";
+    const getList = (map: Map<string, any>, isPartner: boolean) => {
+      return Array.from(map.values()).map(data => {
+        const profile = allProfiles?.find(p => p.id === data.uid);
+        let tierLabel = isPartner ? "KINGDOM PARTNER" : "FAITHFUL TITHER";
+        
+        if (isPartner) {
+          if (data.amount >= 5000) tierLabel = "PLATINUM PARTNER";
+          else if (data.amount >= 2500) tierLabel = "GOLD PARTNER";
+          else if (data.amount >= 1000) tierLabel = "SILVER PARTNER";
+          else if (data.amount >= 500) tierLabel = "BRONZE PARTNER";
+        }
 
-      return { 
-        uid, 
-        ...data, 
-        tierLabel,
-        photoURL: profile?.photoURL 
-      };
-    }).sort((a, b) => b.amount - a.amount);
+        return {
+          ...data,
+          tierLabel,
+          photoURL: profile?.photoURL
+        };
+      }).sort((a, b) => b.amount - a.amount);
+    };
+
+    return {
+      partners: getList(partnersMap, true),
+      tithers: getList(tithersMap, false)
+    };
   }, [transactions, allProfiles]);
 
   if (isLoading) return <div className="py-20 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-accent opacity-20" /></div>;
 
   return (
-    <div className="space-y-16 py-10">
+    <div className="space-y-24 py-10">
       <div className="text-center space-y-4 max-w-2xl mx-auto px-4">
         <div className="inline-flex items-center gap-2 bg-accent/10 text-accent border border-accent/20 px-6 py-2 rounded-full">
           <Trophy className="h-4 w-4" />
           <span className="text-[10px] font-black uppercase tracking-[0.4em]">Honor Roll</span>
         </div>
         <h3 className="text-4xl md:text-6xl font-black uppercase italic leading-none text-slate-900 tracking-tighter">Wall of Honor</h3>
-        <p className="text-slate-400 text-xs md:text-sm font-medium italic">"Recognizing givers who sustain the global grid through strategic stewardship."</p>
+        <p className="text-slate-400 text-xs md:text-sm font-medium italic">"Recognizing citizens who sustain the global grid through categorical stewardship."</p>
       </div>
 
-      {partners.length === 0 ? (
-        <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100 mx-4">
-           <Sparkles className="h-10 w-10 mx-auto text-slate-200 mb-4" />
-           <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Awaiting First Signals</p>
+      {/* KINGDOM PARTNERS SECTION */}
+      <section className="space-y-12">
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex items-center gap-3 text-amber-500 font-black uppercase tracking-[0.3em] text-xs">
+            <Crown className="h-5 w-5" /> Kingdom Partners
+          </div>
+          <div className="h-px w-24 bg-amber-500/20" />
         </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 md:gap-10 px-4">
-          {partners.map((partner) => (
-            <div key={partner.uid} className="flex flex-col items-center gap-5 group animate-in zoom-in-95 duration-500">
-              <div className="relative">
-                 <Avatar className={cn(
-                   "h-24 w-24 md:h-32 md:w-32 rounded-[2.5rem] border-4 transition-all duration-500 group-hover:scale-105 group-hover:rotate-3 shadow-2xl",
-                   partner.amount >= 2500 ? "border-accent ring-4 ring-accent/10" : "border-white"
-                 )}>
-                   <AvatarImage src={partner.photoURL} className="object-cover" />
-                   <AvatarFallback className="bg-[#0b0e14] text-white text-3xl font-black italic">{partner.userName?.[0]}</AvatarFallback>
-                 </Avatar>
-                 {partner.amount >= 2500 && (
-                   <div className="absolute -top-2 -right-2 h-8 w-8 bg-accent rounded-full flex items-center justify-center border-4 border-white shadow-lg">
-                      <Crown className="h-3.5 w-3.5 text-white" />
-                   </div>
-                 )}
-              </div>
-              <div className="text-center space-y-1.5 w-full">
-                <p className="text-xs md:text-sm font-black uppercase italic text-slate-900 truncate px-2">{partner.userName}</p>
-                <div className="flex flex-col gap-0.5">
-                   <span className="text-[8px] font-black text-accent uppercase tracking-widest">{partner.tierLabel}</span>
-                   <span className="text-[7px] font-bold text-slate-400 uppercase tracking-[0.2em]">Verified Contributor</span>
+        
+        {partners.length === 0 ? (
+          <p className="text-[10px] font-black uppercase text-slate-400 text-center">Awaiting Partner Signals</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 md:gap-10 px-4">
+            {partners.map((partner) => (
+              <div key={`partner-${partner.uid}`} className="flex flex-col items-center gap-5 group animate-in zoom-in-95 duration-500">
+                <div className="relative">
+                   <Avatar className={cn(
+                     "h-24 w-24 md:h-32 md:w-32 rounded-[2.5rem] border-4 transition-all duration-500 group-hover:scale-105 group-hover:rotate-3 shadow-2xl",
+                     partner.amount >= 2500 ? "border-accent ring-4 ring-accent/10" : "border-white"
+                   )}>
+                     <AvatarImage src={partner.photoURL} className="object-cover" />
+                     <AvatarFallback className="bg-[#0b0e14] text-white text-3xl font-black italic">{partner.userName?.[0]}</AvatarFallback>
+                   </Avatar>
+                   {partner.amount >= 2500 && (
+                     <div className="absolute -top-2 -right-2 h-8 w-8 bg-accent rounded-full flex items-center justify-center border-4 border-white shadow-lg">
+                        <Crown className="h-3.5 w-3.5 text-white" />
+                     </div>
+                   )}
+                </div>
+                <div className="text-center space-y-1.5 w-full">
+                  <p className="text-xs md:text-sm font-black uppercase italic text-slate-900 truncate px-2">{partner.userName}</p>
+                  <div className="flex flex-col gap-0.5">
+                     <span className="text-[8px] font-black text-accent uppercase tracking-widest">{partner.tierLabel}</span>
+                     <span className="text-[7px] font-bold text-slate-400 uppercase tracking-[0.2em]">Strategic Support</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* FAITHFUL TITHERS SECTION */}
+      <section className="space-y-12">
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex items-center gap-3 text-primary font-black uppercase tracking-[0.3em] text-xs">
+            <ShieldCheck className="h-5 w-5" /> Faithful Tithers
+          </div>
+          <div className="h-px w-24 bg-primary/20" />
         </div>
-      )}
+        
+        {tithers.length === 0 ? (
+          <p className="text-[10px] font-black uppercase text-slate-400 text-center">Awaiting Tithe Signals</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 md:gap-10 px-4">
+            {tithers.map((tither) => (
+              <div key={`tither-${tither.uid}`} className="flex flex-col items-center gap-5 group animate-in zoom-in-95 duration-500">
+                <div className="relative">
+                   <Avatar className="h-20 w-20 md:h-24 md:w-24 rounded-[2rem] border-4 border-white shadow-xl transition-all group-hover:scale-105">
+                     <AvatarImage src={tither.photoURL} className="object-cover" />
+                     <AvatarFallback className="bg-slate-100 text-slate-400 text-2xl font-black italic">{tither.userName?.[0]}</AvatarFallback>
+                   </Avatar>
+                   <div className="absolute -bottom-1 -right-1 h-6 w-6 bg-primary rounded-full flex items-center justify-center border-2 border-white shadow-md">
+                      <ShieldCheck className="h-3 w-3 text-white" />
+                   </div>
+                </div>
+                <div className="text-center space-y-1 w-full">
+                  <p className="text-xs font-black uppercase italic text-slate-900 truncate px-2">{tither.userName}</p>
+                  <span className="text-[7px] font-black text-primary uppercase tracking-widest">Verified Tither</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
