@@ -30,7 +30,9 @@ import {
   MonitorPlay,
   Quote,
   Type,
-  Megaphone
+  Megaphone,
+  Lock,
+  ShieldAlert
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc, serverTimestamp, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, setDoc } from "firebase/firestore";
@@ -66,6 +68,14 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
 const OFFICES = [
   { id: "APOSTLE", title: "Apostolic", icon: Crown, color: "bg-amber-500", description: "Governance, strategy, and organizational oversight.", role: "The Builder" },
@@ -204,6 +214,9 @@ export default function MentorshipHub() {
   );
   const { data: profile } = useDoc(profileRef);
 
+  const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "system"), [firestore]);
+  const { data: settings } = useDoc(settingsRef);
+
   const appsQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "mentorship_applications"), where("userId", "==", user.uid)) : null,
     [firestore, user]
@@ -232,8 +245,8 @@ export default function MentorshipHub() {
   const qaQuery = useMemoFirebase(() => query(collection(firestore, "mentorship_qa"), orderBy("createdAt", "desc")), [firestore]);
   const { data: qaItems } = useCollection(qaQuery);
 
-  const activeAlignment = applications?.find(a => a.status === "APPROVED");
-  const isAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
+  const isFullAdmin = checkIsAdmin(user?.email) || profile?.roleId === "High Command";
+  const isLocked = settings?.mentorshipLocked && !isFullAdmin;
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -367,6 +380,27 @@ export default function MentorshipHub() {
     } catch (e) { toast({ variant: "destructive", title: "Application Error" }); }
     finally { setSubmitting(false); }
   };
+
+  if (isLocked) {
+    return (
+      <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in text-center">
+        <div className="h-24 w-24 rounded-[2rem] bg-indigo-600/10 border border-indigo-600/20 flex items-center justify-center">
+          <Lock className="h-12 w-12 text-indigo-600" />
+        </div>
+        <div className="space-y-4 max-w-md">
+          <h2 className="text-3xl font-black uppercase italic text-indigo-600 leading-none">Mantle Access Blocked</h2>
+          <p className="text-slate-500 font-medium italic">
+            "The Mentorship Hub is currently under institutional security oversight. Alignment requests are temporarily suspended."
+          </p>
+        </div>
+        <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push('/dashboard')}>
+          Back to Terminal
+        </Button>
+      </div>
+    );
+  }
+
+  const activeAlignment = applications?.find(a => a.status === "APPROVED");
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
@@ -551,7 +585,7 @@ export default function MentorshipHub() {
       <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden">
           <div className="p-10 bg-[#0b0e14] text-white shrink-0">
-             <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest mb-4">{selectedArticle?.category}</Badge>
+             <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest mb-4">{selectedArticle?.category}</Badge>
              <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic">{selectedArticle?.title}</DialogTitle>
              <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
                 <span className="flex items-center gap-2"><User className="h-4 w-4 text-accent" /> {selectedArticle?.author}</span>

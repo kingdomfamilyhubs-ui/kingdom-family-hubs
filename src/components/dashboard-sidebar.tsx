@@ -48,7 +48,8 @@ import {
   Heart,
   Flame,
   Globe,
-  Activity
+  Activity,
+  Lock
 } from "lucide-react";
 
 import {
@@ -183,6 +184,7 @@ export function DashboardSidebar() {
       title: "High Command",
       role: "admin",
       items: [
+        { name: "Grid Security", href: "/dashboard/admin/security", icon: Lock },
         { name: "Citizenship Registry", href: "/dashboard/admin/users", icon: UserCheck },
         { name: "Devotional Admin", href: "/dashboard/admin/devotionals", icon: Zap },
         { name: "Visitor Admin", href: "/dashboard/admin/visitors", icon: ShieldAlert },

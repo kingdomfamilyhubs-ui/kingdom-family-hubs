@@ -31,7 +31,9 @@ import {
   FileText,
   Edit3,
   Trash2,
-  ChevronDown
+  ChevronDown,
+  Lock,
+  ShieldAlert
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { 
@@ -62,6 +64,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useRouter } from "next/navigation";
+
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
 const INCOME_TYPES = [
   { value: "CHURCH_TITHE", label: "CHURCH TITHE" },
@@ -78,6 +89,7 @@ export default function TreasuryTransparency() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("overview");
   const [isLoggingExpense, setIsLoggingExpense] = useState(false);
   const [isLoggingIncome, setIsLoggingIncome] = useState(false);
@@ -90,7 +102,13 @@ export default function TreasuryTransparency() {
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
-  const isAdmin = ["Admin", "Treasurer", "High Command", "Coordinator"].includes(profile?.roleId || "");
+  
+  const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "system"), [firestore]);
+  const { data: settings } = useDoc(settingsRef);
+
+  const isFullAdmin = checkIsAdmin(user?.email) || profile?.roleId === "High Command";
+  const isTreasurer = profile?.roleId === "Treasurer" || profile?.roleId === "Admin";
+  const canAccess = isFullAdmin || isTreasurer;
 
   const transactionsQuery = useMemoFirebase(() => query(collection(firestore, "transactions"), orderBy("createdAt", "desc")), [firestore]);
   const { data: incomeLogs, isLoading: incomeLoading } = useCollection(transactionsQuery);
@@ -101,13 +119,35 @@ export default function TreasuryTransparency() {
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
   const { data: allMembers } = useCollection(profilesQuery);
 
+  const isLocked = settings?.treasuryLocked && !isFullAdmin;
+
+  if (!user || !canAccess) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Treasury Access</div>;
+
+  if (isLocked) {
+    return (
+      <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in text-center">
+        <div className="h-24 w-24 rounded-[2rem] bg-amber-600/10 border border-amber-600/20 flex items-center justify-center">
+          <ShieldAlert className="h-12 w-12 text-amber-600" />
+        </div>
+        <div className="space-y-4 max-w-md">
+          <h2 className="text-3xl font-black uppercase italic text-amber-600 leading-none">Vault Lockdown Active</h2>
+          <p className="text-slate-500 font-medium italic">
+            "Financial intelligence coordinates are currently under institutional lockdown. Consult High Command for authorization."
+          </p>
+        </div>
+        <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push('/dashboard')}>
+          Back to Terminal
+        </Button>
+      </div>
+    );
+  }
+
   const totalChurchIncome = (incomeLogs || []).filter(l => l.type !== "PASTOR_TITHE").reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
   const totalExpenses = (expenditureLogs || []).reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
   const churchBalance = totalChurchIncome - totalExpenses;
 
   const handleLogIncome = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAdmin) return;
     setSubmitting(true);
     try {
       const payload = { 
@@ -133,7 +173,6 @@ export default function TreasuryTransparency() {
 
   const handleLogExpense = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAdmin) return;
     setSubmitting(true);
     try {
       const payload = { amount: parseFloat(expenseForm.amount), category: expenseForm.category, description: expenseForm.description, project: expenseForm.project, recordedBy: profile?.fullName || "Admin", updatedAt: serverTimestamp() };
@@ -156,10 +195,8 @@ export default function TreasuryTransparency() {
     } catch (e) { toast({ variant: "destructive", title: "Deletion Failed" }); }
   };
 
-  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Treasury Access</div>;
-
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-1">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
@@ -314,4 +351,3 @@ export default function TreasuryTransparency() {
     </div>
   );
 }
-

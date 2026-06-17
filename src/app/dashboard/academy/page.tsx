@@ -6,14 +6,22 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, UserCheck, PlayCircle, Lock, Calendar, Radio, Wifi } from "lucide-react";
-import { useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, query, orderBy, where, limit } from "firebase/firestore";
+import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, UserCheck, PlayCircle, Lock, Calendar, Radio, Wifi, ShieldAlert } from "lucide-react";
+import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
+import { collection, query, orderBy, where, limit, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
+
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
 function MediaImage({ src, alt, className }: { src?: string, alt: string, className?: string }) {
   const resolved = useResolvedMedia(src);
@@ -66,6 +74,9 @@ export default function AcademyBrowser() {
   const firestore = useFirestore();
   const router = useRouter();
 
+  const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "system"), [firestore]);
+  const { data: settings } = useDoc(settingsRef);
+
   const coursesQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
     [firestore, user]
@@ -84,6 +95,26 @@ export default function AcademyBrowser() {
   );
 
   const activeEnrollment = (userProgress || []).find(p => !p.isCompleted);
+  const isLocked = settings?.academyLocked && !checkIsAdmin(user?.email);
+
+  if (isLocked) {
+    return (
+      <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in text-center">
+        <div className="h-24 w-24 rounded-[2rem] bg-red-600/10 border border-red-600/20 flex items-center justify-center">
+          <Lock className="h-12 w-12 text-red-600" />
+        </div>
+        <div className="space-y-4 max-w-md">
+          <h2 className="text-3xl font-black uppercase italic text-red-600 leading-none">Briefing Shield Active</h2>
+          <p className="text-slate-500 font-medium italic">
+            "The Bible Academy is currently in a scheduled maintenance or security cycle. Entry coordinates have been rescinded by High Command."
+          </p>
+        </div>
+        <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push('/dashboard')}>
+          Return to Hub
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20">
