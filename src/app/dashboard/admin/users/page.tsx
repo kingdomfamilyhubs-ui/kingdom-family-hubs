@@ -47,7 +47,8 @@ import {
   Navigation,
   DollarSign,
   MessageSquare,
-  Send
+  Send,
+  ShieldAlert
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc, addDoc } from "firebase/firestore";
@@ -122,7 +123,7 @@ const formatDate = (date: any) => {
   try {
     const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
     if (isNaN(d.getTime())) return "Recently";
-    return d.toLocaleDateString('en-US', { 
+    return d.toLocaleDateString('en-GB', { 
       day: 'numeric', 
       month: 'short', 
       year: 'numeric' 
@@ -198,16 +199,21 @@ export default function MemberRegistry() {
     if (!editForm.id || !firestore) return;
     setIsUpdating(true);
     try {
-      await updateDoc(doc(firestore, "profiles", editForm.id), {
-        ...editForm,
+      // SANITIZE PAYLOAD: Prevent update failures caused by system-managed indices
+      const { id, createdAt, updatedAt, ...sanitizedData } = editForm;
+      
+      await updateDoc(doc(firestore, "profiles", id), {
+        ...sanitizedData,
         title: "Saint", 
         updatedAt: serverTimestamp()
       });
-      toast({ title: "Record Synchronized" });
+      
+      toast({ title: "Record Synchronized", description: "Citizen dossier has been updated." });
       setIsEditingDossier(false);
       setIsEnrolling(false);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
+    } catch (e: any) {
+      console.error("[MEMBER_UPDATE_ERROR]", e);
+      toast({ variant: "destructive", title: "Sync Failed", description: "Grid refused the update signal." });
     } finally {
       setIsUpdating(false);
     }
@@ -292,12 +298,15 @@ export default function MemberRegistry() {
 
   const handleDeleteRecord = async () => {
     if (!recordToDelete) return;
+    setIsUpdating(true);
     try {
       await deleteDoc(doc(firestore, "profiles", recordToDelete.id));
       toast({ title: "Signal Terminated", description: "Citizen record has been removed from the grid." });
       setRecordToDelete(null);
     } catch (e) {
       toast({ variant: "destructive", title: "Termination Failed" });
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -691,7 +700,10 @@ export default function MemberRegistry() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteRecord} className="bg-red-600 hover:bg-red-700 text-white rounded-full text-[10px] font-black uppercase">Confirm Deletion</AlertDialogAction>
+            <AlertDialogAction onClick={handleDeleteRecord} disabled={isUpdating} className="bg-red-600 hover:bg-red-700 text-white rounded-full text-[10px] font-black uppercase">
+               {isUpdating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+               Confirm Deletion
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

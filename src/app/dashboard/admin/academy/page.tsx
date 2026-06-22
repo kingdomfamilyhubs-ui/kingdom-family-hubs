@@ -156,12 +156,6 @@ function CourseLessonsPreview({ courseId, firestore }: { courseId: string, fires
   );
 }
 
-function CourseBannerPreview({ src }: { src?: string }) {
-  const resolvedUrl = useResolvedMedia(src);
-  if (!resolvedUrl) return null;
-  return <img src={resolvedUrl} className="w-full h-full object-cover" alt="Course Banner" />;
-}
-
 export default function AdminAcademyManager() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -173,14 +167,13 @@ export default function AdminAcademyManager() {
   const [isEditingLesson, setIsEditingLesson] = useState(false);
   const [isManagingSections, setIsManagingSections] = useState(false);
   const [isViewingStudents, setIsViewingStudents] = useState(false);
-  const [isViewingPerformance, setIsViewingPerformance] = useState(false);
   const [isEditingCourse, setIsEditingCourse] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isFinalizingGrading, setIsFinalizingGrading] = useState<string | null>(null);
+  const [isUpdating, setIsUpdating] = useState(false);
   
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
-  const [selectedPerformance, setSelectedPerformance] = useState<any>(null);
   const [students, setStudents] = useState<any[]>([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
   const [gradedSubmissions, setGradedSubmissions] = useState<any[]>([]);
@@ -216,24 +209,6 @@ export default function AdminAcademyManager() {
   );
   const { data: courses } = useCollection(coursesQuery);
 
-  const profilesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "profiles"), where("roleId", "in", ["High Command", "Coordinator", "Secretary", "Treasurer"])),
-    [firestore]
-  );
-  const { data: authorizedLeaders } = useCollection(profilesQuery);
-
-  const lessonsQuery = useMemoFirebase(() => {
-    if (!selectedCourse) return null;
-    return query(collection(firestore, "courses", selectedCourse.id, "lessons"));
-  }, [firestore, selectedCourse]);
-  const { data: rawCurrentLessons } = useCollection(lessonsQuery);
-
-  const sectionsQuery = useMemoFirebase(() => {
-    if (!selectedCourse) return null;
-    return query(collection(firestore, "courses", selectedCourse.id, "sections"));
-  }, [firestore, selectedCourse]);
-  const { data: rawSections } = useCollection(sectionsQuery);
-
   const submissionsQuery = useMemoFirebase(() => {
     return query(collection(firestore, "submissions"), where("status", "==", "PENDING"));
   }, [firestore]);
@@ -266,9 +241,6 @@ export default function AdminAcademyManager() {
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber, profile?.roleId);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
-  const currentLessons = (rawCurrentLessons || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
-  const sections = (rawSections || []).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
-
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -288,6 +260,7 @@ export default function AdminAcademyManager() {
 
   const handleCreateCourse = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsUpdating(true);
     try {
       const courseId = selectedCourse ? selectedCourse.id : doc(collection(firestore, "courses")).id;
       const courseData = {
@@ -306,12 +279,15 @@ export default function AdminAcademyManager() {
       toast({ title: selectedCourse ? "Course Updated" : "Course Created" });
     } catch (err: any) {
       toast({ variant: "destructive", title: "Creation Error" });
+    } finally {
+      setIsUpdating(false);
     }
   };
 
   const handleSaveSection = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCourse) return;
+    setIsUpdating(true);
     try {
       const actualSectionId = doc(collection(firestore, "courses", selectedCourse.id, "sections")).id;
       await setDoc(doc(firestore, "courses", selectedCourse.id, "sections", actualSectionId), {
@@ -319,16 +295,19 @@ export default function AdminAcademyManager() {
         id: actualSectionId,
         createdAt: serverTimestamp()
       });
-      setSectionForm({ title: "", order: (sections?.length || 0) + 2 });
+      setSectionForm({ title: "", order: 1 });
       toast({ title: "Section Created" });
     } catch (err: any) {
       toast({ variant: "destructive", title: "Save Failed" });
+    } finally {
+      setIsUpdating(false);
     }
   };
 
   const handleSaveLesson = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCourse) return;
+    setIsUpdating(true);
     try {
       const lessonId = selectedLesson ? selectedLesson.id : doc(collection(firestore, "courses", selectedCourse.id, "lessons")).id;
       const lessonRef = doc(firestore, "courses", selectedCourse.id, "lessons", lessonId);
@@ -343,6 +322,8 @@ export default function AdminAcademyManager() {
       toast({ title: "Lesson Saved" });
     } catch (err: any) {
       toast({ variant: "destructive", title: "Save Failed" });
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -370,37 +351,6 @@ export default function AdminAcademyManager() {
       setStudents(studentData.filter(s => s !== null));
     } catch (e: any) { toast({ variant: "destructive", title: "Load Failed" }); } 
     finally { setStudentsLoading(false); }
-  };
-
-  const toggleStudentAccess = async (student: any) => {
-    try {
-      const newStatus = student.status === "BLOCKED" ? "ACTIVE" : "BLOCKED";
-      await updateDoc(doc(firestore, "progress", `${student.userId}_${student.courseId}`), { status: newStatus, updatedAt: serverTimestamp() });
-      toast({ title: newStatus === "BLOCKED" ? "Access Blocked" : "Access Restored" });
-      loadStudents(student.courseId);
-    } catch (e) { toast({ variant: "destructive", title: "Update Failed" }); }
-  };
-
-  const handleAddQuizQuestion = () => {
-    setLessonForm({ ...lessonForm, quizQuestions: [...lessonForm.quizQuestions, { type: "MULTIPLE_CHOICE", question: "", options: ["", ""], correctAnswer: 0 }] });
-  };
-
-  const updateQuizQuestion = (idx: number, field: string, value: any) => {
-    const updated = [...lessonForm.quizQuestions];
-    (updated[idx] as any)[field] = value;
-    setLessonForm({ ...lessonForm, quizQuestions: updated });
-  };
-
-  const updateQuizOption = (qIdx: number, oIdx: number, value: string) => {
-    const updated = [...lessonForm.quizQuestions];
-    updated[qIdx].options[oIdx] = value;
-    setLessonForm({ ...lessonForm, quizQuestions: updated });
-  };
-
-  const openEditCourse = (course: any) => {
-    setSelectedCourse(course);
-    setNewCourse({ title: course.title, description: course.description, level: course.level || "FOUNDATIONAL", mentorId: course.mentorId || "", mentorName: course.mentorName || "Unassigned", thumbnailUrl: course.thumbnailUrl || "", price: course.price || 0 });
-    setIsEditingCourse(true);
   };
 
   const finalizeGrading = async (sub: any) => {
@@ -445,8 +395,8 @@ export default function AdminAcademyManager() {
                     <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Price (ZMW)</Label><Input type="number" step="0.01" value={newCourse.price} onChange={e => setNewCourse({...newCourse, price: parseFloat(e.target.value)})} className="bg-white/5 border-white/10 h-12 text-white" /></div>
                   </div>
                   <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Description</Label><Textarea required value={newCourse.description} onChange={e => setNewCourse({...newCourse, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] text-white" /></div>
-                  <Button type="submit" disabled={isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                    {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2 shrink-0" /> : null} <span className="truncate">{isEditingCourse ? 'Update Course' : 'Create Course'}</span>
+                  <Button type="submit" disabled={isUpdating || isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                    {isUpdating ? <Loader2 className="h-4 w-4 animate-spin mr-2 shrink-0" /> : null} <span className="truncate">{isEditingCourse ? 'Update Course' : 'Create Course'}</span>
                   </Button>
                 </form>
               </DialogContent>
@@ -462,7 +412,7 @@ export default function AdminAcademyManager() {
                         <StudentCountBadge courseId={course.id} firestore={firestore} />
                       </div>
                       <div className="flex gap-1 shrink-0">
-                        <Button variant="ghost" size="icon" className="text-white/40 hover:text-white h-8 w-8 rounded-full" onClick={() => openEditCourse(course)}><Edit3 className="h-3.5 w-3.5" /></Button>
+                        <Button variant="ghost" size="icon" className="text-white/40 hover:text-white h-8 w-8 rounded-full" onClick={() => { setSelectedCourse(course); setNewCourse({ ...course }); setIsEditingCourse(true); }}><Edit3 className="h-3.5 w-3.5" /></Button>
                         <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-500/10 h-8 w-8 rounded-full" onClick={() => deleteDoc(doc(firestore, "courses", course.id))}><Trash2 className="h-3.5 w-3.5" /></Button>
                       </div>
                     </div>

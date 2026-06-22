@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
@@ -54,6 +55,7 @@ export default function ProfilePage() {
   
   const [isUploading, setIsUploading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   const [editForm, setEditForm] = useState<any>({});
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
@@ -69,34 +71,48 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!user || !profileRef) return;
     
+    setIsUpdating(true);
     try {
+      // SANITIZE PAYLOAD: Remove system-managed coordinates that interfere with update logic
+      const { id, createdAt, updatedAt, ...sanitizedData } = editForm;
+      
       await updateDoc(profileRef, { 
-        ...editForm, 
-        title: "Saint", // Ephesians 4:12 mandate
+        ...sanitizedData, 
+        title: "Saint", 
         updatedAt: serverTimestamp() 
       });
+      
       setIsEditing(false);
       toast({ title: "Dossier Synchronized", description: "Your citizen record has been updated." });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failure" });
+    } catch (e: any) {
+      console.error("[SYNC_ERROR]", e);
+      toast({ variant: "destructive", title: "Sync Failure", description: "Grid refused the update signal." });
+    } finally {
+      setIsUpdating(false);
     }
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file || !user || !profileRef) return;
+
     setIsUploading(true);
-    const reader = new FileReader();
-    reader.onloadend = async () => {
+    try {
       const signalId = `identity_${user.uid}_${Date.now()}`;
-      try {
-        await storeMedia(signalId, reader.result as string);
-        await updateDoc(profileRef, { photoURL: signalId, updatedAt: serverTimestamp() });
-        toast({ title: "Photo Updated" });
-      } catch (e) { toast({ variant: "destructive", title: "Upload Failed" }); }
-      finally { setIsUploading(false); }
-    };
-    reader.readAsDataURL(file);
+      // Direct binary dispatch to the cloud grid
+      await storeMedia(signalId, file);
+      await updateDoc(profileRef, { 
+        photoURL: signalId, 
+        updatedAt: serverTimestamp() 
+      });
+      toast({ title: "Visual Signal Updated", description: "Identity photo has been synchronized." });
+    } catch (e: any) { 
+      console.error("[PHOTO_ERROR]", e);
+      toast({ variant: "destructive", title: "Capture Failed", description: "Binary transmission interrupted." }); 
+    } finally { 
+      setIsUploading(false); 
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
   };
 
   if (profileLoading) return <div className="p-40 text-center"><Loader2 className="animate-spin h-10 w-10 mx-auto text-primary opacity-20" /></div>;
@@ -121,7 +137,7 @@ export default function ProfilePage() {
            <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative border-t-4 border-accent p-10 flex flex-col items-center text-center">
              <div className="absolute top-0 right-0 p-8 opacity-5"><Crown className="h-48 w-48 text-accent" /></div>
              <div className="relative z-10 space-y-8 w-full">
-               <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+               <div className="relative group cursor-pointer" onClick={() => !isUploading && fileInputRef.current?.click()}>
                  <SmartAvatar src={profile?.photoURL} fallback={profile?.fullName?.[0]} className="h-40 w-40 rounded-[2.5rem] border-4 border-white/10 ring-4 ring-primary/20 shadow-2xl" />
                  <div className="absolute inset-0 bg-black/60 rounded-[2.5rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                    {isUploading ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
@@ -282,7 +298,7 @@ export default function ProfilePage() {
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Select value="Saint" disabled><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Saint">Saint</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={editForm.fullName || ""} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Preferred Name</Label><Input value={editForm.preferredName || ""} onChange={e => setEditForm({...editForm, preferredName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px) font-black uppercase text-slate-500">Gender</Label><Select value={editForm.gender} onValueChange={v => setEditForm({...editForm, gender: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label><Select value={editForm.gender} onValueChange={v => setEditForm({...editForm, gender: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" value={editForm.dateOfBirth || ""} onChange={e => setEditForm({...editForm, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">National ID/Passport</Label><Input value={editForm.idNumber || ""} onChange={e => setEditForm({...editForm, idNumber: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
@@ -349,7 +365,10 @@ export default function ProfilePage() {
               </section>
 
               <div className="pt-10 border-t border-white/5">
-                <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02] active:scale-95">Authorize Record Sync</Button>
+                <Button type="submit" disabled={isUpdating} className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02] active:scale-95">
+                  {isUpdating ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2" />}
+                  Authorize Record Sync
+                </Button>
               </div>
             </form>
           </ScrollArea>

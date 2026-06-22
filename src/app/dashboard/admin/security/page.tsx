@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,6 +38,7 @@ export default function GridSecurityTerminal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const [updatingSector, setUpdatingSector] = useState<string | null>(null);
   
   const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "system"), [firestore]);
   const { data: settings, isLoading } = useDoc(settingsRef);
@@ -47,6 +48,7 @@ export default function GridSecurityTerminal() {
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Security Access</div>;
 
   const toggleLock = async (sector: string, currentStatus: boolean) => {
+    setUpdatingSector(sector);
     try {
       await setDoc(settingsRef, {
         [`${sector}Locked`]: !currentStatus,
@@ -60,6 +62,8 @@ export default function GridSecurityTerminal() {
       });
     } catch (e) {
       toast({ variant: "destructive", title: "Protocol Breach", description: "Failed to update grid security." });
+    } finally {
+      setUpdatingSector(null);
     }
   };
 
@@ -86,6 +90,8 @@ export default function GridSecurityTerminal() {
         ) : (
           SECTORS.map((sector) => {
             const isLocked = settings?.[`${sector.id}Locked`] || false;
+            const isToggling = updatingSector === sector.id;
+
             return (
               <Card key={sector.id} className={cn(
                 "rounded-[2.5rem] border-none shadow-xl overflow-hidden transition-all duration-500",
@@ -97,7 +103,7 @@ export default function GridSecurityTerminal() {
                       "h-16 w-16 rounded-[1.8rem] flex items-center justify-center shadow-lg shrink-0 transition-all",
                       isLocked ? "bg-red-600 text-white" : "bg-slate-100 text-slate-400"
                     )}>
-                      <sector.icon className="h-8 w-8" />
+                      {isToggling ? <Loader2 className="h-8 w-8 animate-spin" /> : <sector.icon className="h-8 w-8" />}
                     </div>
                     <div className="space-y-1 min-w-0">
                        <div className="flex items-center gap-3">
@@ -120,6 +126,7 @@ export default function GridSecurityTerminal() {
                       <span className="text-[7px] font-black uppercase text-slate-400">Status</span>
                     </div>
                     <Switch 
+                      disabled={isToggling}
                       checked={isLocked} 
                       onCheckedChange={() => toggleLock(sector.id, isLocked)}
                       className="data-[state=checked]:bg-red-600"
