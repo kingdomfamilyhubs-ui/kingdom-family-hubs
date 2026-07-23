@@ -99,7 +99,7 @@ export default function LiveTrainingTerminal() {
 
       <div className="flex-1 overflow-hidden bg-slate-50/30">
         <ScrollArea className="h-full">
-          <div className="p-4 md:p-8 max-w-2xl mx-auto w-full">
+          <div className="p-4 md:p-8 max-w-5xl mx-auto w-full">
             <TabsContent value="schedule" className="m-0 animate-fade-in space-y-10 pb-20">
               <div className="space-y-6">
                 <div className="flex items-center justify-between px-2">
@@ -125,22 +125,22 @@ export default function LiveTrainingTerminal() {
             </TabsContent>
 
             <TabsContent value="notes" className="m-0 animate-fade-in space-y-8">
-              <div className="space-y-4">
-                 <div className="flex items-center justify-between px-2">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Classroom Briefings</h4>
-                    <Button variant="ghost" onClick={downloadNotes} disabled={!notes.trim()} className="h-8 px-3 text-[8px] font-black uppercase tracking-widest gap-2 bg-slate-100 rounded-lg">
+              <div className="space-y-6">
+                 <div className="flex items-center justify-between px-4">
+                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-500">Classroom Briefings</h4>
+                    <Button variant="ghost" onClick={downloadNotes} disabled={!notes.trim()} className="h-10 px-6 text-[9px] font-black uppercase tracking-widest gap-2 bg-slate-100 rounded-xl">
                        <Download className="h-3 w-3" /> Download Intel
                     </Button>
                  </div>
-                 <div className="bg-white p-2 rounded-[2.5rem] border border-slate-100 shadow-xl">
+                 <div className="bg-white p-2 rounded-[3rem] border border-slate-100 shadow-2xl">
                    <Textarea 
                      placeholder="Capture classroom briefings..." 
-                     className="min-h-[400px] border-none shadow-none focus-visible:ring-0 p-8 text-base leading-relaxed italic text-slate-700 bg-transparent"
+                     className="min-h-[700px] border-none shadow-none focus-visible:ring-0 p-10 md:p-16 text-lg md:text-2xl leading-relaxed italic text-slate-700 bg-transparent"
                      value={notes}
                      onChange={e => setNotes(e.target.value)}
                    />
                  </div>
-                 <Button className="w-full h-14 bg-primary text-white rounded-full font-black uppercase text-[10px] shadow-2xl">
+                 <Button className="w-full h-16 bg-primary text-white rounded-full font-black uppercase text-xs shadow-2xl transition-transform active:scale-[0.98]">
                    Archive Academy Intel
                  </Button>
               </div>

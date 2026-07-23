@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -356,8 +357,8 @@ export default function BibleStudyPortal() {
             </div>
             <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none">{study.title}</h1>
             <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
-              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0"><User className="h-3.5 w-3.5 text-primary" /> Leader: {study.leaderName}</span>
-              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0"><Clock className="h-3.5 w-3.5 text-primary" /> {study.day} @ {study.time}</span>
+              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0"><User className="h-3.5 w-3.5 text-primary shrink-0" /> Leader: {study.leaderName}</span>
+              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0"><Clock className="h-3.5 w-3.5 text-primary shrink-0" /> {study.day} @ {study.time}</span>
             </div>
           </div>
           
@@ -703,7 +704,7 @@ export default function BibleStudyPortal() {
 
       {/* ARTICLE READING TERMINAL */}
       <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
-        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-7xl h-[95vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
             <div className="absolute inset-0 z-0">
                <img src={getCategoryPhoto(selectedArticle?.category, selectedArticle?.id)} className="w-full h-full object-cover opacity-20" alt="" />
@@ -716,7 +717,7 @@ export default function BibleStudyPortal() {
                 </Badge>
                 <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Growing In Faith Global Church</span>
               </div>
-              <DialogTitle className="text-3xl md:text-5xl font-headline font-black uppercase italic leading-[0.9] tracking-tighter">
+              <DialogTitle className="text-3xl md:text-6xl font-headline font-black uppercase italic leading-[0.9] tracking-tighter">
                 {selectedArticle?.title}
               </DialogTitle>
               <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
@@ -727,17 +728,17 @@ export default function BibleStudyPortal() {
           </div>
           
           <div className="flex-1 overflow-hidden flex flex-col">
-            <ScrollArea className="flex-1 p-8 md:p-16 bg-white">
-              <div className="max-w-3xl mx-auto space-y-12">
+            <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
+              <div className="max-w-5xl mx-auto space-y-16">
                 <div className="prose prose-slate max-w-none">
-                  <p className="text-lg md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap break-words">
+                  <p className="text-xl md:text-4xl text-slate-700 font-medium leading-loose italic border-l-8 border-accent/20 pl-10 whitespace-pre-wrap break-words">
                     {selectedArticle?.content}
                   </p>
                 </div>
 
-                <div className="pt-12 border-t border-slate-100">
-                  <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
-                    <MessageCircle className="h-6 w-6 text-accent" /> Member Reflections
+                <div className="pt-16 border-t border-slate-100">
+                  <h4 className="text-2xl font-black uppercase italic text-slate-900 mb-10 flex items-center gap-4">
+                    <MessageCircle className="h-8 w-8 text-accent" /> Member Reflections
                   </h4>
                   <ArticleComments 
                     studyId={studyId as string} 
@@ -752,10 +753,10 @@ export default function BibleStudyPortal() {
           
           <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-6">
             <div className="flex items-center gap-3">
-              <ShieldCheck className="h-5 w-5 text-emerald-500" />
-              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Authorized Briefing Verified</span>
+              <ShieldCheck className="h-6 w-6 text-emerald-500" />
+              <span className="text-xs font-black uppercase text-slate-500 tracking-[0.2em]">Authorized Briefing Verified</span>
             </div>
-            <Button onClick={() => setSelectedArticle(null)} className="w-full sm:w-auto h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all">
+            <Button onClick={() => setSelectedArticle(null)} className="w-full sm:w-auto h-16 px-12 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-xs shadow-xl hover:bg-black transition-all">
               Acknowledge Briefing
             </Button>
           </div>

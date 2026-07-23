@@ -186,14 +186,14 @@ export default function MentorshipTrackEnvironment() {
                   onClick={() => setSelectedResource(res)}
                 >
                   <CardContent className="p-6 flex items-center justify-between gap-6">
-                    <div className="flex items-center gap-5 min-w-0">
+                    <div className="flex items-center gap-5 min-w-0 flex-1">
                       <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary shrink-0 group-hover:scale-110 transition-transform">
                         <BookOpen className="h-6 w-6" />
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <Badge variant="outline" className="text-[7px] font-black uppercase border-primary/20 text-primary mb-1">{res.type}</Badge>
                         <h4 className="text-lg md:text-xl font-black uppercase italic leading-none truncate">{res.title}</h4>
-                        <p className="text-[9px] font-bold text-slate-400 uppercase mt-1">Dispatched {formatSignalDate(res.createdAt)}</p>
+                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Dispatched {formatSignalDate(res.createdAt)}</p>
                       </div>
                     </div>
                     <ChevronRight className="h-5 w-5 text-slate-300" />
@@ -307,7 +307,7 @@ export default function MentorshipTrackEnvironment() {
 
       {/* RESOURCE READING TERMINAL */}
       <Dialog open={!!selectedResource} onOpenChange={(v) => !v && setSelectedResource(null)}>
-        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden">
+        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-7xl h-[95vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-10 bg-[#0b0e14] text-white shrink-0">
             <div className="flex items-center gap-3 mb-4">
               <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest px-3 py-1">
@@ -315,12 +315,21 @@ export default function MentorshipTrackEnvironment() {
               </Badge>
               <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Institutional Protocol</span>
             </div>
-            <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic leading-none">{selectedResource?.title}</DialogTitle>
+            <DialogTitle className="text-2xl md:text-5xl font-black uppercase italic leading-none">{selectedResource?.title}</DialogTitle>
           </div>
           
-          <ScrollArea className="flex-1 p-8 md:p-16">
-            <div className="max-w-none prose prose-slate text-slate-700 font-medium leading-loose text-base md:text-lg italic whitespace-pre-wrap break-words">
-              {selectedResource?.content || selectedResource?.description}
+          <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
+            <div className="max-w-5xl mx-auto space-y-16">
+              <div className="prose prose-slate max-w-none">
+                <p className="text-xl md:text-4xl text-slate-700 font-medium leading-loose italic border-l-8 border-accent/20 pl-10 whitespace-pre-wrap break-words">
+                  {selectedResource?.content || selectedResource?.description}
+                </p>
+                {selectedResource?.content && (
+                   <div className="mt-12 text-slate-600 leading-loose text-lg md:text-2xl italic">
+                     {selectedResource.content}
+                   </div>
+                )}
+              </div>
               
               {selectedResource?.link && (
                 <div className="mt-12 p-8 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-6">
@@ -344,9 +353,9 @@ export default function MentorshipTrackEnvironment() {
           <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-between items-center shrink-0">
             <div className="flex items-center gap-2">
               <Shield className="h-4 w-4 text-primary" />
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">GIFGC Institutional Intel</span>
+              <span className="text-xs font-black uppercase text-slate-400 tracking-widest">GIFGC Institutional Intel</span>
             </div>
-            <Button onClick={() => setSelectedResource(null)} className="h-12 px-8 bg-black text-white rounded-xl font-black uppercase text-[10px]">
+            <Button onClick={() => setSelectedResource(null)} className="h-16 px-12 bg-black text-white rounded-2xl font-black uppercase text-xs">
               Acknowledge Briefing
             </Button>
           </div>
