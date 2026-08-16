@@ -186,8 +186,12 @@ export default function MemberRegistry() {
   const [followupNote, setFollowupNote] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
-  const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles"), orderBy("fullName", "asc")), [firestore]);
-  const { data: profiles, isLoading: profilesLoading } = useCollection(profilesQuery);
+  // CRITICAL: Remove server-side orderBy to ensure all documents (even incomplete ones) are visible in the registry.
+  const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
+  const { data: rawProfiles, isLoading: profilesLoading } = useCollection(profilesQuery);
+
+  // Client-side sorting for robustness
+  const profiles = (rawProfiles || []).sort((a, b) => (a.fullName || "").localeCompare(b.fullName || ""));
 
   const filteredUsers = (profiles || []).filter(p => 
     (p.fullName || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -199,21 +203,17 @@ export default function MemberRegistry() {
     if (!editForm.id || !firestore) return;
     setIsUpdating(true);
     try {
-      // SANITIZE PAYLOAD: Prevent update failures caused by system-managed indices
       const { id, createdAt, updatedAt, ...sanitizedData } = editForm;
-      
       await updateDoc(doc(firestore, "profiles", id), {
         ...sanitizedData,
         title: "Saint", 
         updatedAt: serverTimestamp()
       });
-      
       toast({ title: "Record Synchronized", description: "Citizen dossier has been updated." });
       setIsEditingDossier(false);
       setIsEnrolling(false);
     } catch (e: any) {
-      console.error("[MEMBER_UPDATE_ERROR]", e);
-      toast({ variant: "destructive", title: "Sync Failed", description: "Grid refused the update signal." });
+      toast({ variant: "destructive", title: "Sync Failed" });
     } finally {
       setIsUpdating(false);
     }
@@ -236,7 +236,7 @@ export default function MemberRegistry() {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
-      toast({ title: "Citizen Enrolled", description: "Manual registration successful." });
+      toast({ title: "Citizen Enrolled" });
       setIsEnrolling(false);
       setEditForm({});
     } catch (e) {
@@ -263,7 +263,7 @@ export default function MemberRegistry() {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
-      toast({ title: "Stewardship Logged", description: `K${givingForm.amount} ${givingForm.type} verified.` });
+      toast({ title: "Stewardship Logged" });
       setIsLoggingGiving(false);
       setGivingForm({ amount: "", type: "TITHE", note: "" });
     } catch (e) {
@@ -301,7 +301,7 @@ export default function MemberRegistry() {
     setIsUpdating(true);
     try {
       await deleteDoc(doc(firestore, "profiles", recordToDelete.id));
-      toast({ title: "Signal Terminated", description: "Citizen record has been removed from the grid." });
+      toast({ title: "Signal Terminated" });
       setRecordToDelete(null);
     } catch (e) {
       toast({ variant: "destructive", title: "Termination Failed" });
@@ -366,6 +366,8 @@ export default function MemberRegistry() {
               <TableBody>
                 {profilesLoading ? (
                   <TableRow><TableCell colSpan={3} className="h-64 text-center"><Loader2 className="animate-spin mx-auto text-primary opacity-20" /></TableCell></TableRow>
+                ) : filteredUsers.length === 0 ? (
+                  <TableRow><TableCell colSpan={3} className="h-64 text-center text-slate-400 font-black uppercase text-[10px]">Registry Clear</TableCell></TableRow>
                 ) : filteredUsers.map(p => (
                   <TableRow key={p.id} className="hover:bg-slate-50 border-slate-50 transition-colors">
                     <TableCell className="pl-12 py-6">
@@ -376,9 +378,9 @@ export default function MemberRegistry() {
                             className="font-black italic uppercase text-sm text-slate-900 cursor-pointer hover:text-primary transition-colors truncate max-w-[200px]" 
                             onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}
                           >
-                            Saint {p.fullName}
+                            {p.fullName ? `Saint ${p.fullName}` : `Recruit ${p.id.substring(0, 8)}`}
                           </span>
-                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">{p.email}</span>
+                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">{p.email || 'Awaiting Sync'}</span>
                         </div>
                       </div>
                     </TableCell>

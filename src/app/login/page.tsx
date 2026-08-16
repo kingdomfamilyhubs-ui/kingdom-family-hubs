@@ -42,7 +42,6 @@ const TRIBES = [
   { id: "All Tribes", label: "All Tribes", icon: Globe },
 ];
 
-const TITLES = ["Saint"];
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
 const INTEREST_AREAS = [
   "Worship & Music Ministry", "Prayer & Intercession Ministry", "Evangelism & Missions", "Children's Ministry",
@@ -154,20 +153,38 @@ export default function LoginPage() {
         photoId = `identity_${userId}_${Date.now()}`;
         await storeMedia(photoId, formData.photoBase64);
       }
+      
       await updateProfile(auth.currentUser, { displayName: formData.fullName });
+      
       const userEmail = email || auth.currentUser.email || "";
       const isAdminUser = checkIsAdmin(userEmail);
+      
+      // CRITICAL: Remove photoBase64 from Firestore payload to avoid 1MB document limit
+      const { photoBase64, ...profilePayload } = formData;
+
       const profileData = {
-        ...formData, id: userId, email: userEmail, photoURL: photoId,
-        title: "Saint", // Ephesians 4:12 mandate
+        ...profilePayload,
+        id: userId,
+        email: userEmail,
+        photoURL: photoId,
+        title: "Saint",
         roleId: isAdminUser ? "High Command" : (formData.role === "leader" ? "Coordinator" : "Member"),
-        status: "Active", hubId: "Global Network", attendanceCount: 0,
-        lastLoginAt: serverTimestamp(), createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+        status: "Active",
+        hubId: "Global Network",
+        attendanceCount: 0,
+        lastLoginAt: serverTimestamp(),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
       };
+
       await setDoc(doc(firestore, "profiles", userId), profileData);
+      
       setStep("COMPLETE");
       setTimeout(() => router.push("/dashboard"), 1500);
-    } catch (error: any) { toast({ variant: "destructive", title: "Registration Error", description: error.message }); }
+    } catch (error: any) { 
+      console.error("[SIGNUP_ERROR]", error);
+      toast({ variant: "destructive", title: "Registration Error", description: error.message }); 
+    }
     finally { setLoading(false); }
   };
 
