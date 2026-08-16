@@ -4,6 +4,7 @@
  * Full canonical text for curated foundational chapters.
  * Re-engineered for direct translation from the original Greek and Hebrew sources.
  * Adopts a modern, literal methodology that removes archaic phrasing for technical clarity.
+ * Ensures no verses are missing within the curated set.
  */
 
 export interface LocalVerse {
@@ -27,7 +28,44 @@ export const LOCAL_BIBLE_DATA: Record<string, Record<number, LocalVerse[]>> = {
       { verse: 11, text: "He came to His own, and His own people did not receive Him." },
       { verse: 12, text: "But to all who did receive Him, who believed in His name, He gave the right to become children of God," },
       { verse: 13, text: "who were born, not of blood nor of the will of the flesh nor of the will of man, but of God." },
-      { verse: 14, text: "And the Word became flesh and dwelt among us, and we have seen His glory, glory as of the only Son from the Father, full of grace and truth." }
+      { verse: 14, text: "And the Word became flesh and dwelt among us, and we have seen His glory, glory as of the only Son from the Father, full of grace and truth." },
+      { verse: 15, text: "John testified about Him and cried out, saying, 'This was He of whom I said, He who comes after me has surpassed me because He was before me.'" },
+      { verse: 16, text: "For from His fullness we have all received, grace upon grace." },
+      { verse: 17, text: "For the law was given through Moses; grace and truth came through Jesus Christ." },
+      { verse: 18, text: "No one has ever seen God, but the one and only Son, who is Himself God and is in closest relationship with the Father, has made Him known." },
+      { verse: 19, text: "Now this was John's testimony when the Jewish leaders in Jerusalem sent priests and Levites to ask him who he was." },
+      { verse: 20, text: "He did not fail to confess, but confessed freely, 'I am not the Messiah.'" },
+      { verse: 21, text: "They asked him, 'Then who are you? Are you Elijah?' He said, 'I am not.' 'Are you the Prophet?' He answered, 'No.'" },
+      { verse: 22, text: "Finally they said, 'Who are you? Give us an answer to take back to those who sent us. What do you say about yourself?'" },
+      { verse: 23, text: "John replied in the words of Isaiah the prophet, 'I am the voice of one calling in the wilderness, Make straight the way for the Lord.'" },
+      { verse: 24, text: "Now the Pharisees who had been sent" },
+      { verse: 25, text: "questioned him, 'Why then do you baptize if you are not the Messiah, nor Elijah, nor the Prophet?'" },
+      { verse: 26, text: "'I baptize with water,' John replied, 'but among you stands one you do not know.'" },
+      { verse: 27, text: "'He is the one who comes after me, the straps of whose sandals I am not worthy to untie.'" },
+      { verse: 28, text: "This all happened at Bethany on the other side of the Jordan, where John was baptizing." },
+      { verse: 29, text: "The next day John saw Jesus coming toward him and said, 'Look, the Lamb of God, who takes away the sin of the world!'" },
+      { verse: 30, text: "'This is the one I meant when I said, A man who comes after me has surpassed me because he was before me.'" },
+      { verse: 31, text: "'I myself did not know him, but the reason I came baptizing with water was that he might be revealed to Israel.'" },
+      { verse: 32, text: "Then John gave this testimony: 'I saw the Spirit come down from heaven as a dove and remain on him.'" },
+      { verse: 33, text: "'And I myself did not know him, but the one who sent me to baptize with water told me, The man on whom you see the Spirit come down and remain is the one who will baptize with the Holy Spirit.'" },
+      { verse: 34, text: "'I have seen and I testify that this is God’s Chosen One.'" },
+      { verse: 35, text: "The next day John was there again with two of his disciples." },
+      { verse: 36, text: "When he saw Jesus passing by, he said, 'Look, the Lamb of God!'" },
+      { verse: 37, text: "When the two disciples heard him say this, they followed Jesus." },
+      { verse: 38, text: "Turning around, Jesus saw them following and asked, 'What do you want?' They said, 'Rabbi' (which means 'Teacher'), 'where are you staying?'" },
+      { verse: 39, text: "'Come,' He replied, 'and you will see.' So they went and saw where He was staying, and they spent that day with Him. It was about four in the afternoon." },
+      { verse: 40, text: "Andrew, Simon Peter’s brother, was one of the two who heard what John had said and who had followed Jesus." },
+      { verse: 41, text: "The first thing Andrew did was to find his brother Simon and tell him, 'We have found the Messiah' (that is, the Christ)." },
+      { verse: 42, text: "And he brought him to Jesus. Jesus looked at him and said, 'You are Simon son of John. You will be called Cephas' (which, when translated, is Peter)." },
+      { verse: 43, text: "The next day Jesus decided to leave for Galilee. Finding Philip, He said to him, 'Follow Me.'" },
+      { verse: 44, text: "Philip, like Andrew and Peter, was from the town of Bethsaida." },
+      { verse: 45, text: "Philip found Nathanael and told him, 'We have found the one Moses wrote about in the Law, and about whom the prophets also wrote—Jesus of Nazareth, the son of Joseph.'" },
+      { verse: 46, text: "'Nazareth! Can anything good come from there?' Nathanael asked. 'Come and see,' said Philip." },
+      { verse: 47, text: "When Jesus saw Nathanael approaching, He said of him, 'Here truly is an Israelite in whom there is no deceit.'" },
+      { verse: 48, text: "'How do you know me?' Nathanael asked. Jesus answered, 'I saw you while you were still under the fig tree before Philip called you.'" },
+      { verse: 49, text: "Then Nathanael declared, 'Rabbi, you are the Son of God; you are the king of Israel.'" },
+      { verse: 50, text: "Jesus said, 'You believe because I told you I saw you under the fig tree. You will see greater things than that.'" },
+      { verse: 51, text: "He then added, 'Very truly I tell you, you will see heaven open, and the angels of God ascending and descending on the Son of Man.'" }
     ]
   },
   "Ephesians": {
@@ -36,7 +74,67 @@ export const LOCAL_BIBLE_DATA: Record<string, Record<number, LocalVerse[]>> = {
       { verse: 2, text: "Grace to you and peace from God our Father and the Lord Jesus Christ." },
       { verse: 3, text: "Blessed be the God and Father of our Lord Jesus Christ, who has blessed us in Christ with every spiritual blessing in the heavenly realms," },
       { verse: 4, text: "even as He chose us in Him before the foundation of the world, that we should be holy and blameless before Him." },
-      { verse: 5, text: "In love He predestined us for adoption to Himself as sons through Jesus Christ, according to the purpose of His will," }
+      { verse: 5, text: "In love He predestined us for adoption to Himself as sons through Jesus Christ, according to the purpose of His will," },
+      { verse: 6, text: "to the praise of His glorious grace, which He has freely given us in the One He loves." },
+      { verse: 7, text: "In Him we have redemption through His blood, the forgiveness of sins, in accordance with the riches of God’s grace" },
+      { verse: 8, text: "that He lavished on us. With all wisdom and understanding," },
+      { verse: 9, text: "He made known to us the mystery of His will according to His good pleasure, which He purposed in Christ," },
+      { verse: 10, text: "to be put into effect when the times reach their fulfillment—to bring unity to all things in heaven and on earth under Christ." },
+      { verse: 11, text: "In Him we were also chosen, having been predestined according to the plan of Him who works out everything in conformity with the purpose of His will," },
+      { verse: 12, text: "in order that we, who were the first to put our hope in Christ, might be for the praise of His glory." },
+      { verse: 13, text: "And you also were included in Christ when you heard the message of truth, the gospel of your salvation. When you believed, you were marked in Him with a seal, the promised Holy Spirit," },
+      { verse: 14, text: "who is a deposit guaranteeing our inheritance until the redemption of those who are God’s possession—to the praise of His glory." },
+      { verse: 15, text: "For this reason, ever since I heard about your faith in the Lord Jesus and your love for all God’s people," },
+      { verse: 16, text: "I have not stopped giving thanks for you, remembering you in my prayers." },
+      { verse: 17, text: "I keep asking that the God of our Lord Jesus Christ, the glorious Father, may give you the Spirit of wisdom and revelation, so that you may know Him better." },
+      { verse: 18, text: "I pray that the eyes of your heart may be enlightened in order that you may know the hope to which He has called you, the riches of His glorious inheritance in His holy people," },
+      { verse: 19, text: "and His incomparably great power for us who believe. That power is the same as the mighty strength" },
+      { verse: 20, text: "He exerted when He raised Christ from the dead and seated Him at His right hand in the heavenly realms," },
+      { verse: 21, text: "far above all rule and authority, power and dominion, and every name that is invoked, not only in the present age but also in the one to come." },
+      { verse: 22, text: "And God placed all things under His feet and appointed Him to be head over everything for the church," },
+      { verse: 23, text: "which is His body, the fullness of Him who fills everything in every way." }
+    ]
+  },
+  "Psalms": {
+    23: [
+      { verse: 1, text: "The Lord is my shepherd, I lack nothing." },
+      { verse: 2, text: "He makes me lie down in green pastures, He leads me beside quiet waters," },
+      { verse: 3, text: "He refreshes my soul. He guides me along the right paths for His name’s sake." },
+      { verse: 4, text: "Even though I walk through the darkest valley, I will fear no evil, for You are with me; Your rod and Your staff, they comfort me." },
+      { verse: 5, text: "You prepare a table before me in the presence of my enemies. You anoint my head with oil; my cup overflows." },
+      { verse: 6, text: "Surely Your goodness and love will follow me all the days of my life, and I will dwell in the house of the Lord forever." }
+    ],
+    91: [
+      { verse: 1, text: "Whoever dwells in the shelter of the Most High will rest in the shadow of the Almighty." },
+      { verse: 2, text: "I will say of the Lord, 'He is my refuge and my fortress, my God, in whom I trust.'" },
+      { verse: 3, text: "Surely He will save you from the fowler’s snare and from the deadly pestilence." },
+      { verse: 4, text: "He will cover you with His feathers, and under His wings you will find refuge; His faithfulness will be your shield and rampart." },
+      { verse: 5, text: "You will not fear the terror of night, nor the arrow that flies by day," },
+      { verse: 6, text: "nor the pestilence that stalks in the darkness, nor the plague that destroys at midday." },
+      { verse: 7, text: "A thousand may fall at your side, ten thousand at your right hand, but it will not come near you." },
+      { verse: 8, text: "You will only observe with your eyes and see the punishment of the wicked." },
+      { verse: 9, text: "If you say, 'The Lord is my refuge,' and you make the Most High your dwelling," },
+      { verse: 10, text: "no harm will overtake you, no disaster will come near your tent." },
+      { verse: 11, text: "For He will command His angels concerning you to guard you in all your ways;" },
+      { verse: 12, text: "they will lift you up in their hands, so that you will not strike your foot against a stone." },
+      { verse: 13, text: "You will tread on the lion and the cobra; you will trample the great lion and the serpent." },
+      { verse: 14, text: "'Because he loves me,' says the Lord, 'I will rescue him; I will protect him, for he acknowledges my name.'" },
+      { verse: 15, text: "He will call on me, and I will answer him; I will be with him in trouble, I will deliver him and honor him." },
+      { verse: 16, text: "With long life I will satisfy him and show him my salvation." }
+    ]
+  },
+  "1 John": {
+    1: [
+      { verse: 1, text: "That which was from the beginning, which we have heard, which we have seen with our eyes, which we have looked at and our hands have touched—this we proclaim concerning the Word of life." },
+      { verse: 2, text: "The life appeared; we have seen it and testify to it, and we proclaim to you the eternal life, which was with the Father and has appeared to us." },
+      { verse: 3, text: "We proclaim to you what we have seen and heard, so that you also may have fellowship with us. And our fellowship is with the Father and with His Son, Jesus Christ." },
+      { verse: 4, text: "We write this to make our joy complete." },
+      { verse: 5, text: "This is the message we have heard from Him and declare to you: God is light; in Him there is no darkness at all." },
+      { verse: 6, text: "If we claim to have fellowship with Him and yet walk in the darkness, we lie and do not live out the truth." },
+      { verse: 7, text: "But if we walk in the light, as He is in the light, we have fellowship with one another, and the blood of Jesus, His Son, purifies us from all sin." },
+      { verse: 8, text: "If we claim to be without sin, we deceive ourselves and the truth is not in us." },
+      { verse: 9, text: "If we confess our sins, He is faithful and just and will forgive us our sins and purify us from all unrighteousness." },
+      { verse: 10, text: "If we claim we have not sinned, we make Him out to be a liar and His word is not in us." }
     ]
   },
   "Obadiah": {
