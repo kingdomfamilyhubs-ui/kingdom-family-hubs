@@ -31,6 +31,9 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
+// Institutional In-Memory Cache for rapid signal synchronization
+const SIGNAL_CACHE = new Map<string, any[]>();
+
 /**
  * Spirit Life Bible Terminal
  * Optimized for professional study and prophetic alignment.
@@ -56,18 +59,27 @@ export default function SpiritLifeBible() {
   const topRef = useRef<HTMLDivElement>(null);
 
   const fetchVerses = async (book: string, chapter: number, translation: string) => {
+    const cacheKey = `${book}_${chapter}_${translation}`;
+    
+    // 1. CACHE SYNC: Instant restoration if already synchronized
+    if (SIGNAL_CACHE.has(cacheKey)) {
+      setVerses(SIGNAL_CACHE.get(cacheKey)!);
+      return;
+    }
+
     setLoading(true);
     try {
-      // 1. INSTITUTIONAL PRIORITY: Check local SLT (v) repository for direct translation text
+      // 2. INSTITUTIONAL PRIORITY: Check local SLT (v) repository for direct translation text
       if (translation === 'slt' && LOCAL_BIBLE_DATA[book] && LOCAL_BIBLE_DATA[book][chapter]) {
-        setVerses(LOCAL_BIBLE_DATA[book][chapter]);
+        const localVerses = LOCAL_BIBLE_DATA[book][chapter];
+        setVerses(localVerses);
+        SIGNAL_CACHE.set(cacheKey, localVerses);
         topRef.current?.scrollIntoView({ behavior: "smooth" });
         setLoading(false);
         return;
       }
 
-      // 2. GLOBAL SYNC: Use external API for the rest of the canon
-      // Fallback to 'web' (World English Bible) if slt is not available locally for this chapter
+      // 3. GLOBAL SYNC: Use external API for the rest of the canon
       const apiTranslation = translation === 'slt' ? 'web' : translation;
       const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
       const response = await fetch(`https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`);
@@ -77,6 +89,7 @@ export default function SpiritLifeBible() {
       const data = await response.json();
       if (data.verses && data.verses.length > 0) {
         setVerses(data.verses);
+        SIGNAL_CACHE.set(cacheKey, data.verses);
         topRef.current?.scrollIntoView({ behavior: "smooth" });
       } else {
         throw new Error("No data received");
@@ -98,11 +111,8 @@ export default function SpiritLifeBible() {
     setIsSearching(true);
     
     try {
-      // Use World English Bible as source for global keyword search
       const response = await fetch(`https://api.biblesupersearch.com/search?text=${encodeURIComponent(searchQuery)}&translation=web`);
-      
       if (!response.ok) throw new Error("Search signal lost");
-      
       const data = await response.json();
       
       if (data.results && Array.isArray(data.results)) {
@@ -274,7 +284,7 @@ export default function SpiritLifeBible() {
                 <div className="relative flex-1">
                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                    <Input 
-                    placeholder="Search keywords or phrases (e.g. Identity, Kingdom, Power)..." 
+                    placeholder="Search keywords (e.g. Identity, Kingdom)..." 
                     className="h-12 bg-white/5 border-white/10 rounded-xl pl-12 text-xs font-medium focus-visible:ring-primary"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
