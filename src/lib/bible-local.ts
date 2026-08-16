@@ -121,6 +121,16 @@ export const LOCAL_BIBLE_DATA: Record<string, Record<number, LocalVerse[]>> = {
       { verse: 14, text: "'Because he loves me,' says the Lord, 'I will rescue him; I will protect him, for he acknowledges my name.'" },
       { verse: 15, text: "He will call on me, and I will answer him; I will be with him in trouble, I will deliver him and honor him." },
       { verse: 16, text: "With long life I will satisfy him and show him my salvation." }
+    ],
+    121: [
+      { verse: 1, text: "I lift up my eyes to the hills—where does my help come from?" },
+      { verse: 2, text: "My help comes from the Lord, the Maker of heaven and earth." },
+      { verse: 3, text: "He will not let your foot slip—He who watches over you will not slumber;" },
+      { verse: 4, text: "indeed, He who watches over Israel will neither slumber nor sleep." },
+      { verse: 5, text: "The Lord watches over you—the Lord is your shade at your right hand;" },
+      { verse: 6, text: "the sun will not harm you by day, nor the moon by night." },
+      { verse: 7, text: "The Lord will keep you from all harm—He will watch over your life;" },
+      { verse: 8, text: "the Lord will watch over your coming and going both now and forevermore." }
     ]
   },
   "1 John": {
@@ -135,6 +145,26 @@ export const LOCAL_BIBLE_DATA: Record<string, Record<number, LocalVerse[]>> = {
       { verse: 8, text: "If we claim to be without sin, we deceive ourselves and the truth is not in us." },
       { verse: 9, text: "If we confess our sins, He is faithful and just and will forgive us our sins and purify us from all unrighteousness." },
       { verse: 10, text: "If we claim we have not sinned, we make Him out to be a liar and His word is not in us." }
+    ]
+  },
+  "Matthew": {
+    5: [
+      { verse: 1, text: "Now when Jesus saw the crowds, He went up on a mountainside and sat down. His disciples came to Him," },
+      { verse: 2, text: "and He began to teach them. He said:" },
+      { verse: 3, text: "'Blessed are the poor in spirit, for theirs is the kingdom of heaven." },
+      { verse: 4, text: "Blessed are those who mourn, for they will be comforted." },
+      { verse: 5, text: "Blessed are the meek, for they will inherit the earth." },
+      { verse: 6, text: "Blessed are those who hunger and thirst for righteousness, for they will be filled." },
+      { verse: 7, text: "Blessed are the merciful, for they will be shown mercy." },
+      { verse: 8, text: "Blessed are the pure in heart, for they will see God." },
+      { verse: 9, text: "Blessed are the peacemakers, for they will be called children of God." },
+      { verse: 10, text: "Blessed are those who are persecuted because of righteousness, for theirs is the kingdom of heaven." },
+      { verse: 11, text: "Blessed are you when people insult you, persecute you and falsely say all kinds of evil against you because of Me." },
+      { verse: 12, text: "Rejoice and be glad, because great is your reward in heaven, for in the same way they persecuted the prophets who were before you." },
+      { verse: 13, text: "'You are the salt of the earth. But if the salt loses its saltiness, how can it be made salty again? It is no longer good for anything, except to be thrown out and trampled underfoot." },
+      { verse: 14, text: "You are the light of the world. A town built on a hill cannot be hidden." },
+      { verse: 15, text: "Neither do people light a lamp and put it under a bowl. Instead they put it on its stand, and it gives light to everyone in the house." },
+      { verse: 16, text: "In the same way, let your light shine before others, that they may see your good deeds and glorify your Father in heaven.'" }
     ]
   },
   "Obadiah": {

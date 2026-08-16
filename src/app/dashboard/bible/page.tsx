@@ -51,7 +51,7 @@ export default function SpiritLifeBible() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [viewMode, setViewMode] = useState<"READ" | "SEARCH">("read");
+  const [viewMode, setViewMode] = useState<"READ" | "SEARCH">("READ");
 
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -67,6 +67,7 @@ export default function SpiritLifeBible() {
       }
 
       // 2. GLOBAL SYNC: Use external API for the rest of the canon
+      // Fallback to 'web' (World English Bible) if slt is not available locally for this chapter
       const apiTranslation = translation === 'slt' ? 'web' : translation;
       const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
       const response = await fetch(`https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`);
@@ -81,7 +82,8 @@ export default function SpiritLifeBible() {
         throw new Error("No data received");
       }
     } catch (e) {
-      toast({ variant: "destructive", title: "Bible Sync Error", description: "Failed to load verses. Please check your connection." });
+      console.error("[BIBLE_SYNC_ERR]", e);
+      toast({ variant: "destructive", title: "Bible Sync Error", description: "Failed to load verses. Fallback signal lost." });
     } finally {
       setLoading(false);
     }
@@ -96,8 +98,7 @@ export default function SpiritLifeBible() {
     setIsSearching(true);
     
     try {
-      // For keyword searching, we use a specialized API endpoint that supports text searching.
-      // This is using a different, open Bible API for searching across the canon.
+      // Use World English Bible as source for global keyword search
       const response = await fetch(`https://api.biblesupersearch.com/search?text=${encodeURIComponent(searchQuery)}&translation=web`);
       
       if (!response.ok) throw new Error("Search signal lost");
@@ -342,7 +343,7 @@ export default function SpiritLifeBible() {
                     </div>
                  </div>
                )) : (
-                 <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+                 <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100">
                     <p className="text-[10px] font-black uppercase text-slate-400">No verses found matching that query. Try broader coordinates.</p>
                  </div>
                )}
@@ -386,8 +387,8 @@ export default function SpiritLifeBible() {
                   </div>
                 </div>
               )) : (
-                <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
-                  <p className="text-[10px] font-black uppercase text-slate-400">Verses not found for this chapter. Try a different translation.</p>
+                <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100">
+                  <p className="text-[10px] font-black uppercase text-slate-400">Verses not found for this chapter. Fallback sync required.</p>
                 </div>
               )}
             </div>
