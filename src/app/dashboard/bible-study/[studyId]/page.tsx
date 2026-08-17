@@ -29,7 +29,8 @@ import {
   Library,
   ExternalLink,
   Download,
-  Shield
+  Shield,
+  X
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -125,7 +126,7 @@ function ArticleComments({ studyId, articleId, authorId, articleTitle }: { study
   };
 
   return (
-    <div className="flex flex-col h-[500px] gap-4">
+    <div className="flex flex-col h-full gap-4">
       <ScrollArea className="flex-1 pr-4">
         <div className="space-y-4">
           {(!comments || comments.length === 0) ? (
@@ -147,11 +148,11 @@ function ArticleComments({ studyId, articleId, authorId, articleTitle }: { study
       <form onSubmit={handlePostComment} className="relative mt-2 shrink-0">
         <Input 
           placeholder="Share your reflection..." 
-          className="h-11 rounded-xl bg-white border-slate-200 text-xs pr-12" 
+          className="h-12 rounded-xl bg-white border-slate-200 text-xs pr-12" 
           value={newComment}
           onChange={e => setNewMessage(e.target.value)}
         />
-        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1 top-1 h-9 w-9 rounded-lg bg-primary">
+        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary">
           <Send className="h-4 w-4" />
         </Button>
       </form>
@@ -179,7 +180,6 @@ export default function BibleStudyPortal() {
   const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
 
-  // Answer state
   const [answeringItem, setAnsweringItem] = useState<any>(null);
   const [answerText, setAnswerText] = useState("");
 
@@ -332,7 +332,7 @@ export default function BibleStudyPortal() {
     else router.push(`/dashboard/meetings/${studyId}?title=${encodeURIComponent(study?.title + ' Study')}`, { scroll: false });
   };
 
-  if (studyLoading) return <div className="p-32 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>;
+  if (studyLoading) return <div className="p-32 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary opacity-20" /></div>;
   if (!study) return <div className="p-20 text-center font-black uppercase">Study Group Not Found</div>;
 
   return (
@@ -357,8 +357,8 @@ export default function BibleStudyPortal() {
             </div>
             <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none">{study.title}</h1>
             <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
-              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0"><User className="h-3.5 w-3.5 text-primary shrink-0" /> Leader: {study.leaderName}</span>
-              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0"><Clock className="h-3.5 w-3.5 text-primary shrink-0" /> {study.day} @ {study.time}</span>
+              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><User className="h-3.5 w-3.5 text-primary shrink-0" /> Leader: {study.leaderName}</span>
+              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><Clock className="h-3.5 w-3.5 text-primary shrink-0" /> {study.day} @ {study.time}</span>
             </div>
           </div>
           
@@ -727,19 +727,27 @@ export default function BibleStudyPortal() {
             </div>
           </div>
           
-          <div className="flex-1 overflow-hidden flex flex-col">
-            <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
-              <div className="max-w-5xl mx-auto space-y-16">
-                <div className="prose prose-slate max-w-none">
-                  <p className="text-xl md:text-4xl text-slate-700 font-medium leading-loose italic border-l-8 border-accent/20 pl-10 whitespace-pre-wrap break-words">
-                    {selectedArticle?.content}
-                  </p>
-                </div>
+          <div className="flex-1 overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
+              {/* Left Column: Article Content */}
+              <div className="lg:col-span-8 border-r border-slate-100 h-full flex flex-col">
+                <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
+                  <div className="max-w-4xl mx-auto">
+                    <p className="text-xl md:text-3xl lg:text-4xl text-slate-900 font-bold leading-relaxed italic border-l-8 border-accent/20 pl-8 md:pl-12 whitespace-pre-wrap break-words">
+                      {selectedArticle?.content}
+                    </p>
+                  </div>
+                </ScrollArea>
+              </div>
 
-                <div className="pt-16 border-t border-slate-100">
-                  <h4 className="text-2xl font-black uppercase italic text-slate-900 mb-10 flex items-center gap-4">
-                    <MessageCircle className="h-8 w-8 text-accent" /> Member Reflections
+              {/* Right Column: Reflections (Notes) */}
+              <div className="lg:col-span-4 h-full flex flex-col bg-slate-50/50">
+                <div className="p-8 border-b border-slate-100 bg-white/50 shrink-0">
+                  <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
+                    <MessageCircle className="h-6 w-6 text-accent" /> Reflections
                   </h4>
+                </div>
+                <div className="flex-1 p-6 md:p-8">
                   <ArticleComments 
                     studyId={studyId as string} 
                     articleId={selectedArticle?.id} 
@@ -748,15 +756,15 @@ export default function BibleStudyPortal() {
                   />
                 </div>
               </div>
-            </ScrollArea>
+            </div>
           </div>
           
-          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-6">
+          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-center items-center shrink-0 gap-10">
             <div className="flex items-center gap-3">
-              <ShieldCheck className="h-6 w-6 text-emerald-500" />
-              <span className="text-xs font-black uppercase text-slate-500 tracking-[0.2em]">Authorized Briefing Verified</span>
+              <ShieldCheck className="h-7 w-7 text-emerald-500" />
+              <span className="text-[10px] md:text-xs font-black uppercase text-slate-500 tracking-[0.3em]">Authorized Briefing Verified</span>
             </div>
-            <Button onClick={() => setSelectedArticle(null)} className="w-full sm:w-auto h-16 px-12 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-xs shadow-xl hover:bg-black transition-all">
+            <Button onClick={() => setSelectedArticle(null)} className="h-16 px-16 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-xs shadow-xl hover:bg-black transition-all active:scale-95">
               Acknowledge Briefing
             </Button>
           </div>

@@ -32,7 +32,9 @@ import {
   Target,
   Library,
   ExternalLink,
-  Download
+  Download,
+  ShieldCheck,
+  X
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -45,6 +47,80 @@ const formatSignalDate = (date: any) => {
     const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
     if (isNaN(d.getTime())) return "Recently";
     return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    return "Recently";
+  }
+};
+
+const calculateReadingTime = (content: string) => {
+  const wordsPerMinute = 200;
+  const words = content?.split(/\s+/).length || 0;
+  const minutes = Math.ceil(words / wordsPerMinute);
+  return `${minutes} min read`;
+};
+
+function ArticleComments({ trackId, articleId, authorId, articleTitle }: { trackId: string, articleId?: string, authorId?: string, articleTitle?: string }) {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [newComment, setNewMessage] = useState("");
+  
+  const commentsQuery = useMemoFirebase(() => {
+    if (!firestore || !trackId || !articleId) return null;
+    return query(collection(firestore, "mentorship_programs", trackId, "resources", articleId, "comments"), orderBy("createdAt", "asc"));
+  }, [firestore, trackId, articleId]);
+  
+  const { data: comments } = useCollection(commentsQuery);
+
+  const handlePostComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newComment.trim() || !user || !articleId) return;
+    try {
+      await addDoc(collection(firestore, "mentorship_programs", trackId, "resources", articleId, "comments"), {
+        userId: user.uid,
+        userName: user.displayName || "Member",
+        text: newComment,
+        createdAt: serverTimestamp()
+      });
+      setNewMessage("");
+    } catch (e) {
+      toast({ variant: "destructive", title: "Comment Error" });
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full gap-4">
+      <ScrollArea className="flex-1 pr-4">
+        <div className="space-y-4">
+          {(!comments || comments.length === 0) ? (
+            <div className="text-center py-10 opacity-30">
+              <MessageCircle className="h-8 w-8 mx-auto mb-2" />
+              <p className="text-[10px] font-black uppercase text-slate-400">No reflections shared yet</p>
+            </div>
+          ) : comments.map((c) => (
+            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
+                <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
+              </div>
+              <p className="text-xs text-slate-600 font-medium italic">"{c.text}"</p>
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+      <form onSubmit={handlePostComment} className="relative mt-2 shrink-0">
+        <Input placeholder="Share your reflection..." className="h-12 rounded-xl bg-white border-slate-200 text-xs pr-12" value={newComment} onChange={e => setNewMessage(e.target.value)} />
+        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary"><Send className="h-4 w-4" /></Button>
+      </form>
+    </div>
+  );
+}
+
+const formatMsgTime = (date: any) => {
+  if (!date) return "Just now";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } catch (e) {
     return "Recently";
   }
@@ -143,7 +219,7 @@ export default function MentorshipTrackEnvironment() {
               <Zap className="h-4 w-4" /> Mentorship Track
             </div>
             <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">{track.title}</h1>
-            <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
+            <div className="flex wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
               <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full"><Users className="h-3.5 w-3.5 text-primary shrink-0" /> Mentor: {track.mentorName}</span>
               <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full"><Clock className="h-3.5 w-3.5 text-primary shrink-0" /> {track.duration}</span>
             </div>
@@ -308,54 +384,82 @@ export default function MentorshipTrackEnvironment() {
       {/* RESOURCE READING TERMINAL */}
       <Dialog open={!!selectedResource} onOpenChange={(v) => !v && setSelectedResource(null)}>
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-7xl h-[95vh] flex flex-col overflow-hidden shadow-2xl">
-          <div className="p-10 bg-[#0b0e14] text-white shrink-0">
-            <div className="flex items-center gap-3 mb-4">
-              <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest px-3 py-1">
-                {selectedResource?.type}
-              </Badge>
-              <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Institutional Protocol</span>
+          <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
+            <div className="absolute inset-0 z-0 opacity-10">
+               <BookOpen className="w-full h-full text-primary" />
             </div>
-            <DialogTitle className="text-2xl md:text-5xl font-black uppercase italic leading-none">{selectedResource?.title}</DialogTitle>
+            <div className="relative z-10 space-y-4">
+              <div className="flex items-center gap-3">
+                <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
+                  {selectedResource?.type}
+                </Badge>
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Institutional Protocol</span>
+              </div>
+              <DialogTitle className="text-2xl md:text-5xl font-black uppercase italic leading-none">{selectedResource?.title}</DialogTitle>
+              <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
+                <span className="flex items-center gap-2"><Users className="h-4 w-4 text-accent" /> {track?.mentorName}</span>
+                <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-accent" /> {selectedResource?.content ? calculateReadingTime(selectedResource.content) : '15 min read'}</span>
+              </div>
+            </div>
           </div>
           
-          <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
-            <div className="max-w-5xl mx-auto space-y-16">
-              <div className="prose prose-slate max-w-none">
-                <p className="text-xl md:text-4xl text-slate-700 font-medium leading-loose italic border-l-8 border-accent/20 pl-10 whitespace-pre-wrap break-words">
-                  {selectedResource?.content || selectedResource?.description}
-                </p>
-                {selectedResource?.content && (
-                   <div className="mt-12 text-slate-600 leading-loose text-lg md:text-2xl italic">
-                     {selectedResource.content}
-                   </div>
-                )}
+          <div className="flex-1 overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
+              {/* Left Column: Resource Content */}
+              <div className="lg:col-span-8 border-r border-slate-100 h-full flex flex-col">
+                <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
+                  <div className="max-w-4xl mx-auto space-y-12">
+                    <div className="prose prose-slate max-w-none">
+                      <p className="text-xl md:text-3xl lg:text-4xl text-slate-900 font-bold leading-relaxed italic border-l-8 border-accent/20 pl-8 md:pl-12 whitespace-pre-wrap break-words">
+                        {selectedResource?.content || selectedResource?.description}
+                      </p>
+                    </div>
+                    
+                    {selectedResource?.link && (
+                      <div className="mt-12 p-8 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-6">
+                        <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm">
+                          <Download className="h-8 w-8 text-primary" />
+                        </div>
+                        <div className="space-y-2">
+                          <h4 className="text-xl font-black uppercase italic text-slate-900">External Coordinate</h4>
+                          <p className="text-sm text-slate-500">"This resource is hosted on a secure external grid."</p>
+                        </div>
+                        <Button asChild className="h-14 px-10 rounded-full bg-primary text-white font-black uppercase text-xs shadow-xl">
+                          <a href={selectedResource.link} target="_blank" rel="noopener noreferrer">
+                            Open Resource Link <ExternalLink className="ml-2 h-4 w-4" />
+                          </a>
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </ScrollArea>
               </div>
-              
-              {selectedResource?.link && (
-                <div className="mt-12 p-8 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-6">
-                  <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm">
-                    <Download className="h-8 w-8 text-primary" />
-                  </div>
-                  <div className="space-y-2">
-                    <h4 className="text-xl font-black uppercase italic text-slate-900">External Coordinate</h4>
-                    <p className="text-sm text-slate-500">"This resource is hosted on a secure external grid."</p>
-                  </div>
-                  <Button asChild className="h-14 px-10 rounded-full bg-primary text-white font-black uppercase text-xs shadow-xl">
-                    <a href={selectedResource.link} target="_blank" rel="noopener noreferrer">
-                      Open Resource Link <ExternalLink className="ml-2 h-4 w-4" />
-                    </a>
-                  </Button>
+
+              {/* Right Column: Reflections (Notes) */}
+              <div className="lg:col-span-4 h-full flex flex-col bg-slate-50/50">
+                <div className="p-8 border-b border-slate-100 bg-white/50 shrink-0">
+                  <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
+                    <MessageCircle className="h-6 w-6 text-accent" /> Reflections
+                  </h4>
                 </div>
-              )}
+                <div className="flex-1 p-6 md:p-8">
+                  <ArticleComments 
+                    trackId={trackId as string}
+                    articleId={selectedResource?.id} 
+                    authorId={track?.mentorId}
+                    articleTitle={selectedResource?.title}
+                  />
+                </div>
+              </div>
             </div>
-          </ScrollArea>
+          </div>
           
-          <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-between items-center shrink-0">
-            <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-primary" />
-              <span className="text-xs font-black uppercase text-slate-400 tracking-widest">GIFGC Institutional Intel</span>
+          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-center items-center shrink-0 gap-10">
+            <div className="flex items-center gap-3">
+              <ShieldCheck className="h-7 w-7 text-emerald-500" />
+              <span className="text-[10px] md:text-xs font-black uppercase text-slate-500 tracking-[0.3em]">Authorized Signal Verified</span>
             </div>
-            <Button onClick={() => setSelectedResource(null)} className="h-16 px-12 bg-black text-white rounded-2xl font-black uppercase text-xs">
+            <Button onClick={() => setSelectedResource(null)} className="h-16 px-16 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-xs shadow-xl hover:bg-black transition-all active:scale-95">
               Acknowledge Briefing
             </Button>
           </div>

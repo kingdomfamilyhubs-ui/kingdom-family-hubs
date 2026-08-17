@@ -97,7 +97,7 @@ function getCategoryPhoto(category: string, id: string) {
   if (c.includes("vision") || c.includes("doctrine")) return `https://picsum.photos/seed/vision_${id}/800/400`;
   if (c.includes("strategy") || c.includes("governance")) return `https://picsum.photos/seed/strat_${id}/800/400`;
   if (c.includes("operational")) return `https://picsum.photos/seed/ops_${id}/800/400`;
-  return `https://picsum.photos/seed/lead_${id}/800/400`;
+  return `https://picsum.photos/seed/mentorship_${id}/800/400`;
 }
 
 const formatMsgTime = (date: any) => {
@@ -150,7 +150,7 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
   };
 
   return (
-    <div className="flex flex-col h-[500px] gap-4">
+    <div className="flex flex-col h-full gap-4">
       <ScrollArea className="flex-1 pr-4">
         <div className="space-y-4">
           {(!comments || comments.length === 0) ? (
@@ -170,8 +170,8 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
         </div>
       </ScrollArea>
       <form onSubmit={handlePostComment} className="relative mt-2 shrink-0">
-        <Input placeholder="Share your reflection..." className="h-11 rounded-xl bg-white border-slate-200 text-xs pr-12" value={newComment} onChange={e => setNewMessage(e.target.value)} />
-        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1 top-1 h-9 w-9 rounded-lg bg-primary"><Send className="h-4 w-4" /></Button>
+        <Input placeholder="Share your reflection..." className="h-12 rounded-xl bg-white border-slate-200 text-xs pr-12" value={newComment} onChange={e => setNewMessage(e.target.value)} />
+        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary"><Send className="h-4 w-4" /></Button>
       </form>
     </div>
   );
@@ -568,7 +568,10 @@ export default function LeadershipHub() {
                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
             </div>
             <div className="relative z-10 space-y-4">
-              <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">{selectedArticle?.category}</Badge>
+              <div className="flex items-center gap-3">
+                <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">{selectedArticle?.category}</Badge>
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Growing In Faith Global Church</span>
+              </div>
               <DialogTitle className="text-3xl md:text-6xl font-headline font-black uppercase italic leading-[0.9] tracking-tighter">{selectedArticle?.title}</DialogTitle>
               <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
                 <span className="flex items-center gap-2"><User className="h-4 w-4 text-accent" /> {selectedArticle?.author}</span>
@@ -577,23 +580,43 @@ export default function LeadershipHub() {
             </div>
           </div>
           
-          <div className="flex-1 overflow-hidden flex flex-col">
-            <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
-              <div className="max-w-5xl mx-auto space-y-16">
-                <p className="text-xl md:text-4xl text-slate-700 font-medium leading-loose italic border-l-8 border-accent/20 pl-10 whitespace-pre-wrap break-words">{selectedArticle?.content}</p>
-                <div className="pt-16 border-t border-slate-100">
-                  <h4 className="text-2xl font-black uppercase italic text-slate-900 mb-10 flex items-center gap-4"><MessageCircle className="h-8 w-8 text-accent" /> Reflections</h4>
-                  <ArticleComments articleId={selectedArticle?.id} authorId={selectedArticle?.authorId} articleTitle={selectedArticle?.title} />
+          <div className="flex-1 overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
+              {/* Left Column: Article Content */}
+              <div className="lg:col-span-8 border-r border-slate-100 h-full flex flex-col">
+                <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
+                  <div className="max-w-4xl mx-auto">
+                    <p className="text-xl md:text-3xl lg:text-4xl text-slate-900 font-bold leading-relaxed italic border-l-8 border-accent/20 pl-8 md:pl-12 whitespace-pre-wrap break-words">
+                      {selectedArticle?.content}
+                    </p>
+                  </div>
+                </ScrollArea>
+              </div>
+
+              {/* Right Column: Reflections (Notes) */}
+              <div className="lg:col-span-4 h-full flex flex-col bg-slate-50/50">
+                <div className="p-8 border-b border-slate-100 bg-white/50 shrink-0">
+                  <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
+                    <MessageCircle className="h-6 w-6 text-accent" /> Reflections
+                  </h4>
+                </div>
+                <div className="flex-1 p-6 md:p-8">
+                  <ArticleComments 
+                    articleId={selectedArticle?.id} 
+                    authorId={selectedArticle?.authorId} 
+                    articleTitle={selectedArticle?.title} 
+                  />
                 </div>
               </div>
-            </ScrollArea>
-          </div>
-          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center shrink-0 gap-6">
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="h-6 w-6 text-emerald-500" />
-              <span className="text-xs font-black uppercase text-slate-500 tracking-[0.2em]">Authorized Briefing Verified</span>
             </div>
-            <Button onClick={() => setSelectedArticle(null)} className="w-full sm:w-auto h-16 px-12 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-xs shadow-xl hover:bg-black transition-all">
+          </div>
+
+          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-center items-center shrink-0 gap-10">
+            <div className="flex items-center gap-3">
+              <ShieldCheck className="h-7 w-7 text-emerald-500" />
+              <span className="text-[10px] md:text-xs font-black uppercase text-slate-500 tracking-[0.3em]">Authorized Briefing Verified</span>
+            </div>
+            <Button onClick={() => setSelectedArticle(null)} className="h-16 px-16 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-xs shadow-xl hover:bg-black transition-all active:scale-95">
               Acknowledge Briefing
             </Button>
           </div>
