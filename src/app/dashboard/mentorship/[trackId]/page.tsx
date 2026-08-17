@@ -34,7 +34,8 @@ import {
   ExternalLink,
   Download,
   ShieldCheck,
-  X
+  X,
+  User
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -89,7 +90,7 @@ function ArticleComments({ trackId, articleId, authorId, articleTitle }: { track
   };
 
   return (
-    <div className="flex flex-col h-full gap-4 overflow-hidden">
+    <div className="flex flex-col h-full gap-4 overflow-hidden min-h-0">
       <ScrollArea className="flex-1 pr-4">
         <div className="space-y-4">
           {(!comments || comments.length === 0) ? (
@@ -403,10 +404,10 @@ export default function MentorshipTrackEnvironment() {
             </div>
           </div>
           
-          <div className="flex-1 overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
+          <div className="flex-1 overflow-hidden min-h-0">
+            <div className="grid grid-cols-1 lg:grid-cols-12 h-full min-h-0">
               {/* Left Column: Resource Content */}
-              <div className="lg:col-span-8 border-r border-slate-100 h-full flex flex-col">
+              <div className="lg:col-span-8 border-r border-slate-100 h-full flex flex-col min-h-0">
                 <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
                   <div className="max-w-4xl mx-auto space-y-12">
                     <div className="prose prose-slate max-w-none">
@@ -436,13 +437,13 @@ export default function MentorshipTrackEnvironment() {
               </div>
 
               {/* Right Column: Reflections (Notes) */}
-              <div className="lg:col-span-4 h-full flex flex-col bg-slate-50/50 overflow-hidden">
+              <div className="lg:col-span-4 h-full flex flex-col bg-slate-50/50 overflow-hidden min-h-0">
                 <div className="p-8 border-b border-slate-100 bg-white/50 shrink-0">
                   <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
                     <MessageCircle className="h-6 w-6 text-accent" /> Reflections
                   </h4>
                 </div>
-                <div className="flex-1 p-6 md:p-8 overflow-hidden">
+                <div className="flex-1 p-6 md:p-8 overflow-hidden min-h-0">
                   <ArticleComments 
                     trackId={trackId as string}
                     articleId={selectedResource?.id} 
