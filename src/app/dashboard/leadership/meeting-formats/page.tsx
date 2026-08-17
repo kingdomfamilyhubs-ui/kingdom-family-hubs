@@ -439,16 +439,6 @@ export default function MeetingFormats() {
                   </ScrollArea>
                 </div>
               </Tabs>
-
-              <div className="p-8 bg-[#0b0e14] border-t border-white/5 flex justify-between items-center shrink-0">
-                <div className="flex items-center gap-3">
-                  <Shield className="h-5 w-5 text-primary" />
-                  <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Institutional Command Validated</span>
-                </div>
-                <Button onClick={() => setSelectedStyle(null)} className="h-12 px-8 bg-white text-black rounded-xl font-black uppercase text-[10px]">
-                  Acknowledge Intel
-                </Button>
-              </div>
             </DialogContent>
           </Dialog>
         ))}

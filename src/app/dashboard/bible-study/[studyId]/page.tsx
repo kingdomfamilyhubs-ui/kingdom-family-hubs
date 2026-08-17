@@ -459,7 +459,7 @@ export default function BibleStudyPortal() {
               articles.map((article) => {
                 const isLiked = user && (article.likes || []).includes(user.uid);
                 return (
-                  <Card key={article.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden border border-slate-50 group transition-all hover:shadow-xl flex flex-col h-full">
+                  <Card key={article.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden border border-slate-100 group transition-all hover:shadow-xl flex flex-col h-full">
                     <div className="aspect-video relative overflow-hidden bg-slate-100">
                       <img 
                         src={getCategoryPhoto(article.category, article.id)} 
@@ -757,16 +757,6 @@ export default function BibleStudyPortal() {
                 </div>
               </div>
             </div>
-          </div>
-          
-          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-center items-center shrink-0 gap-10">
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="h-7 w-7 text-emerald-500" />
-              <span className="text-[10px] md:text-xs font-black uppercase text-slate-500 tracking-[0.3em]">Authorized Briefing Verified</span>
-            </div>
-            <Button onClick={() => setSelectedArticle(null)} className="h-16 px-16 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-xs shadow-xl hover:bg-black transition-all active:scale-95">
-              Acknowledge Briefing
-            </Button>
           </div>
         </DialogContent>
       </Dialog>

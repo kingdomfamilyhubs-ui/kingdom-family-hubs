@@ -454,16 +454,6 @@ export default function MentorshipTrackEnvironment() {
               </div>
             </div>
           </div>
-          
-          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-center items-center shrink-0 gap-10">
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="h-7 w-7 text-emerald-500" />
-              <span className="text-[10px] md:text-xs font-black uppercase text-slate-500 tracking-[0.3em]">Authorized Signal Verified</span>
-            </div>
-            <Button onClick={() => setSelectedResource(null)} className="h-16 px-16 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-xs shadow-xl hover:bg-black transition-all active:scale-95">
-              Acknowledge Briefing
-            </Button>
-          </div>
         </DialogContent>
       </Dialog>
     </div>

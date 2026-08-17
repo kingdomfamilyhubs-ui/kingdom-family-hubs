@@ -34,7 +34,7 @@ import {
   Lock,
   ShieldAlert
 } from "lucide-react";
-import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { useUser, useAuth, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc, serverTimestamp, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, setDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -603,15 +603,6 @@ export default function MentorshipHub() {
               </div>
             </div>
           </ScrollArea>
-          <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-between items-center shrink-0">
-            <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-primary" />
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">GIFGC Institutional Intel</span>
-            </div>
-            <Button onClick={() => setSelectedArticle(null)} className="h-12 px-8 bg-black text-white rounded-xl font-black uppercase text-[10px]">
-              Acknowledge Briefing
-            </Button>
-          </div>
         </DialogContent>
       </Dialog>
 

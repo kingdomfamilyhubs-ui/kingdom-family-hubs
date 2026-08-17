@@ -610,15 +610,57 @@ export default function LeadershipHub() {
               </div>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
 
-          <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-center items-center shrink-0 gap-10">
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="h-7 w-7 text-emerald-500" />
-              <span className="text-[10px] md:text-xs font-black uppercase text-slate-500 tracking-[0.3em]">Authorized Briefing Verified</span>
-            </div>
-            <Button onClick={() => setSelectedArticle(null)} className="h-16 px-16 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-xs shadow-xl hover:bg-black transition-all active:scale-95">
-              Acknowledge Briefing
-            </Button>
+      {/* RENDER POST TYPE DIALOG */}
+      <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
+          <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Add Briefing</DialogTitle></DialogHeader>
+          <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
+             <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
+               <Select onValueChange={(v) => setArticleForm({...articleForm, category: v})} value={articleForm.category}>
+                 <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                   <SelectValue placeholder="Select" />
+                 </SelectTrigger>
+                 <SelectContent className="bg-[#0b0e14] text-white">
+                   {["Mantle", "Character", "Prophetic", "Vision"].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                 </SelectContent>
+               </Select>
+             </div>
+             <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Title</Label>
+               <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} />
+             </div>
+             <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
+               <Textarea required className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} />
+             </div>
+             <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Publish Briefing"}
+             </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* ANSWER DIALOG */}
+      <Dialog open={!!answeringItem} onOpenChange={(v) => !v && setAnsweringItem(null)}>
+        <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+          <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Mantle Response</DialogTitle></DialogHeader>
+          <div className="space-y-6 pt-4">
+            <p className="text-xs text-slate-400 italic">"Q: {answeringItem?.question}"</p>
+            <Textarea required placeholder="Official response..." className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 h-40" value={answerText} onChange={e => setAnswerText(e.target.value)} />
+            <Button onClick={async () => {
+              setSubmitting(true);
+              try {
+                await updateDoc(doc(firestore, "mentorship_qa", answeringItem.id), { answer: answerText, status: "ANSWERED", answeredAt: serverTimestamp(), answeredBy: user?.uid });
+                toast({ title: "Response Synchronized" });
+                setAnsweringItem(null);
+                setAnswerText("");
+              } catch (e) { toast({ variant: "destructive", title: "Sync Failed" }); }
+              finally { setSubmitting(false); }
+            }} disabled={submitting || !answerText.trim()} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Dispatch Answer</Button>
           </div>
         </DialogContent>
       </Dialog>
