@@ -89,7 +89,7 @@ function ArticleComments({ trackId, articleId, authorId, articleTitle }: { track
   };
 
   return (
-    <div className="flex flex-col h-full gap-4">
+    <div className="flex flex-col h-full gap-4 overflow-hidden">
       <ScrollArea className="flex-1 pr-4">
         <div className="space-y-4">
           {(!comments || comments.length === 0) ? (
@@ -436,13 +436,13 @@ export default function MentorshipTrackEnvironment() {
               </div>
 
               {/* Right Column: Reflections (Notes) */}
-              <div className="lg:col-span-4 h-full flex flex-col bg-slate-50/50">
+              <div className="lg:col-span-4 h-full flex flex-col bg-slate-50/50 overflow-hidden">
                 <div className="p-8 border-b border-slate-100 bg-white/50 shrink-0">
                   <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
                     <MessageCircle className="h-6 w-6 text-accent" /> Reflections
                   </h4>
                 </div>
-                <div className="flex-1 p-6 md:p-8">
+                <div className="flex-1 p-6 md:p-8 overflow-hidden">
                   <ArticleComments 
                     trackId={trackId as string}
                     articleId={selectedResource?.id} 
