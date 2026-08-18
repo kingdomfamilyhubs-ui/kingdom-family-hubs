@@ -479,15 +479,15 @@ export default function DirectMessageRoom() {
                       <div className="space-y-2">
                         <MessageMedia mediaId={msg.mediaId} type={msg.type === 'VIDEO' ? 'VIDEO' : 'IMAGE'} />
                         {msg.text && msg.text !== "Image Signal" && msg.text !== "Video Signal" && (
-                          <p className="text-sm font-medium leading-relaxed break-words">
+                          <div className="text-sm font-medium leading-relaxed break-words">
                             <AutoTranslate>{msg.text}</AutoTranslate>
-                          </p>
+                          </div>
                         )}
                       </div>
                     ) : (
-                      <p className="text-sm font-medium leading-relaxed break-words">
+                      <div className="text-sm font-medium leading-relaxed break-words">
                         <AutoTranslate>{msg.text}</AutoTranslate>
-                      </p>
+                      </div>
                     )}
                     
                     <div className={cn("flex items-center gap-1.5 mt-2 opacity-40", isMe ? 'justify-end' : 'justify-start')}>

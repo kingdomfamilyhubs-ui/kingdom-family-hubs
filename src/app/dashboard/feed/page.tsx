@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -167,9 +168,9 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
                 <span className="text-[9px] font-black uppercase text-accent">{c.userName}</span>
                 <span className="text-[8px] text-slate-500">{formatMsgTime(c.createdAt)}</span>
               </div>
-              <p className="text-xs text-slate-300 font-medium italic leading-relaxed">
-                <AutoTranslate>"{c.text}"</AutoTranslate>
-              </p>
+              <div className="text-xs text-slate-300 font-medium italic leading-relaxed">
+                <AutoTranslate>{c.text}</AutoTranslate>
+              </div>
             </div>
           ))}
         </div>
@@ -448,9 +449,9 @@ export default function CommunityFeed() {
 
               <CardContent className="px-8 md:px-16 py-8 relative">
                 {post.title && <h3 className="text-xl font-black uppercase italic mb-4"><AutoTranslate>{post.title}</AutoTranslate></h3>}
-                <p className="text-sm md:text-base text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-6 break-words">
+                <div className="text-sm md:text-base text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-6 break-words">
                   <AutoTranslate>"{post.content}"</AutoTranslate>
-                </p>
+                </div>
                 {post.mediaId && <MessageMedia mediaId={post.mediaId} type={post.mediaType} />}
               </CardContent>
 

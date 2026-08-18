@@ -163,9 +163,9 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
                 <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
                 <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
               </div>
-              <p className="text-xs text-slate-600 font-medium italic">
+              <div className="text-xs text-slate-600 font-medium italic">
                 <AutoTranslate>{c.text}</AutoTranslate>
-              </p>
+              </div>
             </div>
           ))}
         </div>
@@ -464,7 +464,7 @@ export default function MentorshipHub() {
                       <div className="space-y-4">
                         <Badge className={cn("text-white border-none px-4 py-1 font-black text-[9px] uppercase", office.color)}>{office.role}</Badge>
                         <CardTitle className="text-3xl font-black uppercase italic">{office.title}</CardTitle>
-                        <CardDescription className="text-slate-400 text-sm italic font-medium max-w-xl">"<AutoTranslate>{office.description}</AutoTranslate>"</CardDescription>
+                        <div className="text-slate-400 text-sm italic font-medium max-w-xl">"<AutoTranslate>{office.description}</AutoTranslate>"</div>
                       </div>
                       <office.icon className={cn("h-12 w-12", office.color.replace('bg-', 'text-'))} />
                     </CardHeader>
@@ -503,7 +503,7 @@ export default function MentorshipHub() {
                       <div key={msg.id} className={cn("flex flex-col max-w-[80%]", isMe ? "ml-auto items-end" : "items-start")}>
                         {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
                         <div className={cn("p-4 rounded-2xl shadow-sm", isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-slate-50 text-slate-900 rounded-tl-none border border-slate-100")}>
-                          <p className="text-sm font-medium"><AutoTranslate>{msg.text}</AutoTranslate></p>
+                          <div className="text-sm font-medium"><AutoTranslate>{msg.text}</AutoTranslate></div>
                           <span className="text-[7px] font-black uppercase opacity-30 mt-2 block">{formatMsgTime(msg.createdAt)}</span>
                         </div>
                       </div>
@@ -523,7 +523,7 @@ export default function MentorshipHub() {
           <TabsContent value="articles" className="animate-fade-in space-y-6">
             <div className="flex justify-between items-center px-2">
               <h3 className="text-xl font-black uppercase italic">Briefings</h3>
-              {isAdmin && <Button onClick={() => setIsAddingArticle(true)} className="bg-accent text-white h-10 px-6 rounded-xl font-black uppercase text-[10px]">Add Briefing</Button>}
+              {isFullAdmin && <Button onClick={() => setIsAddingArticle(true)} className="bg-accent text-white h-10 px-6 rounded-xl font-black uppercase text-[10px]">Add Briefing</Button>}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {articles?.map((article) => (
@@ -534,7 +534,7 @@ export default function MentorshipHub() {
                   <CardContent className="p-6 flex-1 space-y-4">
                     <Badge className="bg-primary/5 text-primary border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category}</Badge>
                     <h4 className="text-xl font-black uppercase italic text-slate-900 leading-[0.9] truncate"><AutoTranslate>{article.title}</AutoTranslate></h4>
-                    <p className="text-xs text-slate-500 italic line-clamp-2">"<AutoTranslate>{article.content}</AutoTranslate>"</p>
+                    <div className="text-xs text-slate-500 italic line-clamp-2">"<AutoTranslate>{article.content}</AutoTranslate>"</div>
                   </CardContent>
                   <CardFooter className="p-6 pt-0"><Button onClick={() => setSelectedArticle(article)} className="w-full h-11 bg-primary text-white rounded-xl font-black uppercase text-[10px]">Read Briefing</Button></CardFooter>
                 </Card>
@@ -572,9 +572,9 @@ export default function MentorshipHub() {
               {qaItems?.map((item) => (
                 <Card key={item.id} className="rounded-3xl border-none bg-white p-6 space-y-4 shadow-sm border border-slate-100">
                   <div className="flex justify-between items-start"><span className="text-xs font-black uppercase italic">{item.userName}</span>{item.answer && <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black px-2 rounded-full">ANSWERED</Badge>}</div>
-                  <p className="text-sm font-bold text-slate-900 italic border-l-2 border-accent pl-4">Q: <AutoTranslate>{item.question}</AutoTranslate></p>
-                  {item.answer && <p className="text-xs text-slate-600 font-medium bg-slate-50 p-4 rounded-xl italic">Ans: <AutoTranslate>{item.answer}</AutoTranslate></p>}
-                  {isAdmin && !item.answer && (
+                  <div className="text-sm font-bold text-slate-900 italic border-l-2 border-accent pl-4">Q: <AutoTranslate>{item.question}</AutoTranslate></div>
+                  {item.answer && <div className="text-xs text-slate-600 font-medium bg-slate-50 p-4 rounded-xl italic">Ans: <AutoTranslate>{item.answer}</AutoTranslate></div>}
+                  {isFullAdmin && !item.answer && (
                     <Button variant="ghost" onClick={() => setAnsweringItem(item)} className="h-9 px-4 text-accent font-black uppercase text-[9px] border border-accent/10">Provide Response</Button>
                   )}
                 </Card>
@@ -596,7 +596,7 @@ export default function MentorshipHub() {
           </div>
           <ScrollArea className="flex-1 p-8 md:p-12">
             <div className="space-y-12">
-              <p className="text-lg text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap"><AutoTranslate>{selectedArticle?.content}</AutoTranslate></p>
+              <div className="text-lg text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap"><AutoTranslate>{selectedArticle?.content}</AutoTranslate></div>
               <div className="pt-12 border-t border-slate-100">
                 <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
                   <MessageCircle className="h-6 w-6 text-accent" /> Reflections
@@ -642,7 +642,7 @@ export default function MentorshipHub() {
         <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
           <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Mantle Response</DialogTitle></DialogHeader>
           <div className="space-y-6 pt-4">
-            <p className="text-xs text-slate-400 italic">"Q: {answeringItem?.question}"</p>
+            <div className="text-xs text-slate-400 italic">"Q: <AutoTranslate>{answeringItem?.question}</AutoTranslate>"</div>
             <Textarea required placeholder="Official response..." className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 h-40" value={answerText} onChange={e => setAnswerText(e.target.value)} />
             <Button onClick={async () => {
               setSubmitting(true);

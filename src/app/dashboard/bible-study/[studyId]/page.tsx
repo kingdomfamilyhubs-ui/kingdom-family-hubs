@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -141,9 +142,9 @@ function ArticleComments({ studyId, articleId, authorId, articleTitle }: { study
                 <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
                 <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
               </div>
-              <p className="text-xs text-slate-600 font-medium italic">
-                <AutoTranslate>"{c.text}"</AutoTranslate>
-              </p>
+              <div className="text-xs text-slate-600 font-medium italic">
+                <AutoTranslate>{c.text}</AutoTranslate>
+              </div>
             </div>
           ))}
         </div>
@@ -392,9 +393,9 @@ export default function BibleStudyPortal() {
                     <div key={msg.id} className={cn("flex flex-col max-w-[80%]", isMe ? "ml-auto items-end" : "items-start")}>
                       {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
                       <div className={cn("p-4 rounded-2xl shadow-sm", isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-slate-50 text-slate-900 rounded-tl-none border border-slate-100")}>
-                        <p className="text-sm font-medium">
+                        <div className="text-sm font-medium">
                             <AutoTranslate>{msg.text}</AutoTranslate>
-                        </p>
+                        </div>
                         <span className="text-[7px] font-black uppercase opacity-30 mt-2 block">{formatMsgTime(msg.createdAt)}</span>
                       </div>
                     </div>
@@ -501,9 +502,9 @@ export default function BibleStudyPortal() {
                         <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-accent" /> {calculateReadingTime(article.content)}</span>
                       </div>
 
-                      <p className="text-xs text-slate-500 italic line-clamp-2 mt-2">
+                      <div className="text-xs text-slate-500 italic line-clamp-2 mt-2">
                         <AutoTranslate>"{article.content?.substring(0, 100)}..."</AutoTranslate>
-                      </p>
+                      </div>
                       
                       <div className="mt-auto pt-6 flex flex-col gap-3">
                         <Button 
@@ -633,18 +634,18 @@ export default function BibleStudyPortal() {
                     </div>
                     {item.answer && <Badge className="bg-emerald-100 text-emerald-600 border-none text-[7px] font-black px-2">ANSWERED</Badge>}
                   </div>
-                  <p className="text-sm font-bold text-slate-900 leading-relaxed italic">
+                  <div className="text-sm font-bold text-slate-900 leading-relaxed italic">
                     Q: <AutoTranslate>{item.question}</AutoTranslate>
-                  </p>
+                  </div>
                   
                   {item.answer && (
                     <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2">
                       <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px]">
                         <CheckCircle2 className="h-3 w-3" /> Official Answer:
                       </div>
-                      <p className="text-xs text-slate-600 italic leading-relaxed">
+                      <div className="text-xs text-slate-600 italic leading-relaxed">
                         <AutoTranslate>"{item.answer}"</AutoTranslate>
-                      </p>
+                      </div>
                     </div>
                   )}
 
@@ -670,7 +671,7 @@ export default function BibleStudyPortal() {
                       <DialogContent className="rounded-2xl bg-[#0b0e14] text-white border-none p-8">
                         <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Provide Official Response</DialogTitle></DialogHeader>
                         <div className="space-y-4 mt-4">
-                          <p className="text-xs text-slate-400 italic">"Q: {item.question}"</p>
+                          <div className="text-xs text-slate-400 italic">"Q: <AutoTranslate>{item.question}</AutoTranslate>"</div>
                           <Textarea 
                             className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" 
                             placeholder="Type your official response..." 
@@ -749,9 +750,9 @@ export default function BibleStudyPortal() {
               <div className="lg:col-span-8 border-r border-slate-100 h-full flex flex-col min-h-0">
                 <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
                   <div className="max-w-4xl mx-auto">
-                    <p className="text-xl md:text-3xl lg:text-4xl text-slate-900 font-bold leading-relaxed italic border-l-8 border-accent/20 pl-8 md:pl-12 whitespace-pre-wrap break-words">
+                    <div className="text-xl md:text-3xl lg:text-4xl text-slate-900 font-bold leading-relaxed italic border-l-8 border-accent/20 pl-8 md:pl-12 whitespace-pre-wrap break-words">
                       <AutoTranslate>{selectedArticle?.content}</AutoTranslate>
-                    </p>
+                    </div>
                   </div>
                 </ScrollArea>
               </div>

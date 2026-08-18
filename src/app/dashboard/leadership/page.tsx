@@ -165,9 +165,9 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
                 <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
                 <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
               </div>
-              <p className="text-xs text-slate-600 font-medium italic">
+              <div className="text-xs text-slate-600 font-medium italic">
                 <AutoTranslate>{c.text}</AutoTranslate>
-              </p>
+              </div>
             </div>
           ))}
         </div>
@@ -346,7 +346,7 @@ export default function LeadershipHub() {
                     <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center shadow-lg", p.color)}><p.icon className="h-5 w-5 text-white" /></div>
                     <div className="space-y-1">
                       <h4 className="text-sm font-black uppercase italic leading-none"><AutoTranslate>{p.title}</AutoTranslate></h4>
-                      <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest"><AutoTranslate>{p.description}</AutoTranslate></p>
+                      <div className="text-[8px] text-slate-400 font-bold uppercase tracking-widest"><AutoTranslate>{p.description}</AutoTranslate></div>
                     </div>
                   </div>
                 </Card>
@@ -363,7 +363,7 @@ export default function LeadershipHub() {
                     <div className="space-y-2">
                       <Badge className="bg-accent/10 text-accent border-none text-[7px] font-black uppercase tracking-widest px-2 py-0.5">{pos.role}</Badge>
                       <h4 className="text-lg font-black uppercase italic leading-none text-slate-900"><AutoTranslate>{pos.title}</AutoTranslate></h4>
-                      <p className="text-xs text-slate-500 font-medium italic leading-relaxed">"<AutoTranslate>{pos.responsibility}</AutoTranslate>"</p>
+                      <div className="text-xs text-slate-500 font-medium italic leading-relaxed">"<AutoTranslate>{pos.responsibility}</AutoTranslate>"</div>
                     </div>
                   </div>
                 </Card>
@@ -380,9 +380,9 @@ export default function LeadershipHub() {
                     return (
                       <div key={msg.id} className={cn("flex flex-col max-w-[80%]", isMe ? "ml-auto items-end" : "items-start")}>
                         <div className={cn("p-4 rounded-2xl shadow-sm", isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-slate-50 text-slate-900 rounded-tl-none border border-slate-100")}>
-                          <p className="text-sm font-medium">
+                          <div className="text-sm font-medium">
                               <AutoTranslate>{msg.text}</AutoTranslate>
-                          </p>
+                          </div>
                           <span className="text-[7px] font-black uppercase opacity-30 mt-2 block">{formatMsgTime(msg.createdAt)}</span>
                         </div>
                       </div>
@@ -407,7 +407,7 @@ export default function LeadershipHub() {
                        <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full mb-4 w-fit">{article.category}</Badge>
                        <h4 className="text-xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter truncate"><AutoTranslate>{article.title}</AutoTranslate></h4>
                     </CardHeader>
-                    <CardContent className="px-6 flex-1"><p className="text-xs text-slate-500 italic line-clamp-3">"<AutoTranslate>{article.content}</AutoTranslate>"</p></CardContent>
+                    <CardContent className="px-6 flex-1"><div className="text-xs text-slate-500 italic line-clamp-3">"<AutoTranslate>{article.content}</AutoTranslate>"</div></CardContent>
                     <CardFooter className="p-6 pt-0"><Button onClick={() => setSelectedArticle(article)} className="w-full h-11 bg-primary text-white rounded-xl font-black uppercase text-[10px]">Read Briefing</Button></CardFooter>
                   </Card>
                 ))}
@@ -441,8 +441,8 @@ export default function LeadershipHub() {
                        <span className="text-xs font-black uppercase italic">{item.userName}</span>
                        {item.answer && <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black px-2 py-0.5 rounded-full">ANSWERED</Badge>}
                     </div>
-                    <p className="text-sm font-bold text-slate-900 leading-relaxed italic border-l-2 border-accent/20 pl-4">Q: <AutoTranslate>{item.question}</AutoTranslate></p>
-                    {item.answer && <p className="text-xs text-slate-600 italic leading-relaxed font-medium bg-slate-50 p-4 rounded-xl">Ans: <AutoTranslate>{item.answer}</AutoTranslate></p>}
+                    <div className="text-sm font-bold text-slate-900 leading-relaxed italic border-l-2 border-accent/20 pl-4">Q: <AutoTranslate>{item.question}</AutoTranslate></div>
+                    {item.answer && <div className="text-xs text-slate-600 italic leading-relaxed font-medium bg-slate-50 p-4 rounded-xl">Ans: <AutoTranslate>{item.answer}</AutoTranslate></div>}
                     
                     {isAdmin && !item.answer && (
                       <Dialog open={answeringItem?.id === item.id} onOpenChange={(open) => {
@@ -466,7 +466,7 @@ export default function LeadershipHub() {
                         <DialogContent className="rounded-2xl bg-[#0b0e14] text-white border-none p-8">
                           <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Official Response</DialogTitle></DialogHeader>
                           <div className="space-y-4 mt-4">
-                            <p className="text-xs text-slate-400 italic">"Q: <AutoTranslate>{item.question}</AutoTranslate>"</p>
+                            <div className="text-xs text-slate-400 italic">"Q: <AutoTranslate>{item.question}</AutoTranslate>"</div>
                             <Textarea 
                               className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 min-h-[150px]" 
                               placeholder="Type your official response..." 
@@ -589,9 +589,9 @@ export default function LeadershipHub() {
               <div className="lg:col-span-8 border-r border-slate-100 h-full flex flex-col min-h-0">
                 <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
                   <div className="max-w-4xl mx-auto">
-                    <p className="text-xl md:text-3xl lg:text-4xl text-slate-900 font-bold leading-relaxed italic border-l-8 border-accent/20 pl-8 md:pl-12 whitespace-pre-wrap break-words">
+                    <div className="text-xl md:text-3xl lg:text-4xl text-slate-900 font-bold leading-relaxed italic border-l-8 border-accent/20 pl-8 md:pl-12 whitespace-pre-wrap break-words">
                       <AutoTranslate>{selectedArticle?.content}</AutoTranslate>
-                    </p>
+                    </div>
                   </div>
                 </ScrollArea>
               </div>
