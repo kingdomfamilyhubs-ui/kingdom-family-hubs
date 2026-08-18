@@ -1,0 +1,161 @@
+/**
+ * @fileOverview Institutional Translation Dictionary
+ * Localized signals for English (EN) and Chichewa (NY).
+ */
+
+export const translations = {
+  en: {
+    // Navigation
+    dashboard: "Dashboard",
+    home_feed: "Home Feed",
+    our_vision: "Our Vision",
+    community_guidelines: "Guidelines",
+    operations_manual: "Manual",
+    my_progress: "My Progress",
+    faq_protocol: "FAQ Protocol",
+    
+    // Sectors
+    prophetic_frequency: "Prophetic Frequency",
+    briefing_room: "Briefing Room",
+    healing_stream: "Healing Stream",
+    daily_devotional: "Daily Devotional",
+    spirit_life_bible: "Spirit Life Bible",
+    prophetic_decrees: "Prophetic Decrees",
+    interactive_prayers: "Interactive Prayers",
+    prayer_wall: "Prayer Wall",
+    live_streams: "Live Streams",
+    royal_life_tv: "Royal Life TV",
+    
+    territorial_sectors: "Territorial Sectors",
+    local_hubs: "Local Hubs",
+    connect_groups: "Connect Groups",
+    bible_study: "Bible Study",
+    prophetic_pods: "Prophetic Pods",
+    kids_ministry: "Kids Ministry",
+    
+    mastery_alignment: "Mastery & Alignment",
+    visitor_portal: "Visitor Portal",
+    academy: "Bible Academy",
+    digital_store: "Digital Store",
+    global_library: "Global Library",
+    messages: "Messages",
+    
+    apostolic_oversight: "Apostolic Oversight",
+    leadership_hub: "Leadership Hub",
+    warfare_training: "Warfare Training",
+    mentorship: "Mentorship",
+    accountability: "Accountability",
+    
+    logistics_grid: "Logistics & Grid",
+    calendar: "Calendar",
+    programs: "Programs",
+    stewardship: "Stewardship",
+    treasury: "Treasury",
+    
+    high_command: "High Command",
+    grid_security: "Grid Security",
+    citizenship_registry: "Citizenship Registry",
+    
+    // UI Actions
+    login: "Log In",
+    signup: "Sign Up",
+    logout: "Log Out",
+    search: "Search",
+    welcome: "Welcome",
+    profile: "Profile",
+    notifications: "Notifications",
+    back: "Back",
+    continue: "Continue",
+    save: "Save",
+    cancel: "Cancel",
+    read_more: "Read More",
+    join_now: "Join Now",
+    
+    // Bible Specific
+    select_book: "Select Book",
+    chapter: "Chapter",
+    translation: "Translation",
+    search_keywords: "Search keywords...",
+    scan_canon: "Scan Canon",
+    prev_chapter: "Prev Chapter",
+    next_chapter: "Next Chapter"
+  },
+  ny: {
+    // Navigation
+    dashboard: "Bolodi",
+    home_feed: "Chakudya Chakunyumba",
+    our_vision: "Masomphenya Athu",
+    community_guidelines: "Malamulo",
+    operations_manual: "Bukhu la Ntchito",
+    my_progress: "Kupita Patsogolo Kwanga",
+    faq_protocol: "Mafunso Omwe Amakonda Kufunsidwa",
+    
+    // Sectors
+    prophetic_frequency: "Mphamvu ya Mneneri",
+    briefing_room: "Chipinda Chofunsira",
+    healing_stream: "Mtsinje wa Machiritso",
+    daily_devotional: "Kupembedza kwa Tsiku ndi Tsiku",
+    spirit_life_bible: "Baibulo la Moyo wa Mizimu",
+    prophetic_decrees: "Zilengezo za Mneneri",
+    interactive_prayers: "Mapemphero Olimbikitsa",
+    prayer_wall: "Khoma la Pemphero",
+    live_streams: "Mitsinje ya Moyo",
+    royal_life_tv: "TV ya Moyo Wachifumu",
+    
+    territorial_sectors: "Magulu a Teritome",
+    local_hubs: "Malo a Local",
+    connect_groups: "Magulu Olumikizana",
+    bible_study: "Phunziro la Baibulo",
+    prophetic_pods: "Mapulogalamu a Mneneri",
+    kids_ministry: "Utumiki wa Ana",
+    
+    mastery_alignment: "Kuchita Bwino & Kugwirizana",
+    visitor_portal: "Portal ya Mlendo",
+    academy: "Sukulu ya Baibulo",
+    digital_store: "Sitolo ya Pakompyuta",
+    global_library: "Layibulare ya Padziko Lonse",
+    messages: "Mauthenga",
+    
+    apostolic_oversight: "Kuyang'anira kwa Atumwi",
+    leadership_hub: "Malo a Utsogoleri",
+    warfare_training: "Maphunziro a Nkhondo",
+    mentorship: "Ulangizi",
+    accountability: "Kuyankha Mlandu",
+    
+    logistics_grid: "Logistics & Grid",
+    calendar: "Kalendala",
+    programs: "Mapulogalamu",
+    stewardship: "Ustiwadi",
+    treasury: "Chuma",
+    
+    high_command: "Lamulo Lalikulu",
+    grid_security: "Chitetezo cha Grid",
+    citizenship_registry: "Registry ya Nzika",
+    
+    // UI Actions
+    login: "Lowani",
+    signup: "Lowani m'gulu",
+    logout: "Tulukani",
+    search: "Fufuzani",
+    welcome: "Takulandirani",
+    profile: "Mbiri Yanu",
+    notifications: "Zidziwitso",
+    back: "Bwererani",
+    continue: "Pitirizani",
+    save: "Sungani",
+    cancel: "Tiyeni tisiye",
+    read_more: "Werengani Zambiri",
+    join_now: "Lowani Tsopano",
+    
+    // Bible Specific
+    select_book: "Sankhani Buku",
+    chapter: "Mutu",
+    translation: "Tanthauzo",
+    search_keywords: "Fufuzani mawu...",
+    scan_canon: "Sakani m'Baibulo",
+    prev_chapter: "Mutu Wakale",
+    next_chapter: "Mutu Wotsatira"
+  }
+};
+
+export type Language = 'en' | 'ny';

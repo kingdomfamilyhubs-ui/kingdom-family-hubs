@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -53,45 +54,14 @@ import {
   limit
 } from "firebase/firestore";
 import { useResponsive } from "@/hooks/use-responsive";
+import { useTranslation } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 import { AFFIRMATIONS } from "@/lib/affirmations";
-
-const SPHERES = [
-  {
-    title: "Spiritual Life",
-    color: "text-red-500",
-    items: [
-      { label: "Healing Stream", href: "/dashboard/healing", icon: Heart, color: "bg-emerald-600" },
-      { label: "Prayer Tracks", href: "/dashboard/interactive-prayers", icon: Flame, color: "bg-red-600" },
-      { label: "Daily Devotional", href: "/dashboard/devotional", icon: Zap, color: "bg-amber-600" },
-      { label: "Community Guidelines", href: "/dashboard/guidelines", icon: ShieldCheck, color: "bg-slate-900" },
-    ]
-  },
-  {
-    title: "Local Hubs & Groups",
-    color: "text-blue-500",
-    items: [
-      { label: "Church Hubs", href: "/dashboard/hubs", icon: MapPin, color: "bg-slate-900" },
-      { label: "Connect Groups", href: "/dashboard/communities", icon: Network, color: "bg-accent" },
-      { label: "Podcasts", href: "/dashboard/podcasts", icon: Headphones, color: "bg-indigo-600" },
-      { label: "Kids Ministry", href: "/dashboard/kids", icon: Gamepad2, color: "bg-emerald-500" },
-    ]
-  },
-  {
-    title: "Training & Resources",
-    color: "text-emerald-500",
-    items: [
-      { label: "Bible Academy", href: "/dashboard/academy", icon: GraduationCap, color: "bg-primary" },
-      { label: "Digital Store", href: "/dashboard/store", icon: ShoppingBag, color: "bg-emerald-700" },
-      { label: "Global Library", href: "/dashboard/library", icon: Library, color: "bg-indigo-600" },
-      { label: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus, color: "bg-slate-700" },
-    ]
-  }
-];
 
 function DevotionalWidget() {
   const router = useRouter();
   const firestore = useFirestore();
+  const { t } = useTranslation();
   const [slotId, setSlotId] = useState("morning");
 
   const devotionalsQuery = useMemoFirebase(() => 
@@ -129,13 +99,13 @@ function DevotionalWidget() {
              <div className="h-10 w-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
                <Zap className="h-5 w-5 fill-current" />
              </div>
-             <span className="text-[10px] font-black uppercase tracking-[0.4em] text-accent">{currentDev.title}</span>
+             <span className="text-[10px] font-black uppercase tracking-[0.4em] text-accent">{t('daily_devotional')}</span>
           </div>
-          <h3 className="text-xl md:text-3xl font-black uppercase italic leading-none text-slate-900 truncate">{currentDev.subtitle}</h3>
+          <h3 className="text-xl md:text-3xl font-black uppercase italic leading-none text-slate-900 truncate">{currentDev.title}</h3>
           <p className="text-xs text-slate-500 italic line-clamp-2">"{currentDev.message}"</p>
         </div>
         <Button className="h-12 px-8 bg-[#0b0e14] text-white font-black uppercase text-[10px] rounded-2xl shrink-0 hover:bg-black transition-all shadow-xl w-full md:w-auto">
-          Read More <ArrowRight className="ml-2 h-4 w-4 text-primary" />
+          {t('read_more')} <ArrowRight className="ml-2 h-4 w-4 text-primary" />
         </Button>
       </div>
     </Card>
@@ -144,6 +114,7 @@ function DevotionalWidget() {
 
 function AffirmationWidget() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [affirmation, setAffirmation] = useState<any>(null);
 
   useEffect(() => {
@@ -165,7 +136,7 @@ function AffirmationWidget() {
         <div className="space-y-4 text-center md:text-left flex-1 min-w-0 w-full">
           <div className="flex items-center justify-center md:justify-start gap-3">
             <Sparkles className="h-4 w-4 text-accent animate-pulse" />
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-accent">Daily Identity</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-accent">{t('prophetic_decrees')}</span>
           </div>
           <h3 className="text-xl md:text-3xl font-black uppercase italic leading-tight truncate max-w-full drop-shadow-lg">
             {affirmation.text}
@@ -173,7 +144,7 @@ function AffirmationWidget() {
           <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{affirmation.reference}</p>
         </div>
         <Button className="h-12 px-10 bg-white text-black font-black uppercase text-[10px] rounded-2xl shrink-0 group-hover:bg-accent group-hover:text-white transition-all shadow-xl shadow-black/20 w-full md:w-auto">
-          View All <ArrowRight className="ml-2 h-4 w-4" />
+          {t('read_more')} <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </div>
     </Card>
@@ -183,6 +154,7 @@ function AffirmationWidget() {
 function GlobalBroadcastPreview() {
   const firestore = useFirestore();
   const router = useRouter();
+  const { t } = useTranslation();
   
   const sessionsQuery = useMemoFirebase(() => 
     query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(10)),
@@ -229,6 +201,7 @@ export default function Dashboard() {
   const firestore = useFirestore();
   const router = useRouter();
   const { isMobile } = useResponsive();
+  const { t, language } = useTranslation();
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -250,17 +223,54 @@ export default function Dashboard() {
 
   const currentDisplayName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
 
+  const SPHERES = [
+    {
+      title: language === 'ny' ? "Moyo wa Mizimu" : "Spiritual Life",
+      color: "text-red-500",
+      items: [
+        { label: "healing_stream", href: "/dashboard/healing", icon: Heart, color: "bg-emerald-600" },
+        { label: "prayer_wall", href: "/dashboard/prayer-wall", icon: Flame, color: "bg-red-600" },
+        { label: "daily_devotional", href: "/dashboard/devotional", icon: Zap, color: "bg-amber-600" },
+        { label: "community_guidelines", href: "/dashboard/guidelines", icon: ShieldCheck, color: "bg-slate-900" },
+      ]
+    },
+    {
+      title: language === 'ny' ? "Malo a Local & Magulu" : "Local Hubs & Groups",
+      color: "text-blue-500",
+      items: [
+        { label: "local_hubs", href: "/dashboard/hubs", icon: MapPin, color: "bg-slate-900" },
+        { label: "connect_groups", href: "/dashboard/communities", icon: Network, color: "bg-accent" },
+        { label: "prophetic_pods", href: "/dashboard/podcasts", icon: Headphones, color: "bg-indigo-600" },
+        { label: "kids_ministry", href: "/dashboard/kids", icon: Gamepad2, color: "bg-emerald-500" },
+      ]
+    },
+    {
+      title: language === 'ny' ? "Maphunziro & Zida" : "Training & Resources",
+      color: "text-emerald-500",
+      items: [
+        { label: "academy", href: "/dashboard/academy", icon: GraduationCap, color: "bg-primary" },
+        { label: "digital_store", href: "/dashboard/store", icon: ShoppingBag, color: "bg-emerald-700" },
+        { label: "global_library", href: "/dashboard/library", icon: Library, color: "bg-indigo-600" },
+        { label: "visitor_portal", href: "/dashboard/visitors", icon: UserPlus, color: "bg-slate-700" },
+      ]
+    }
+  ];
+
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20">
       <header className="flex flex-col gap-4 px-1">
         <div className="flex items-center gap-2 text-accent font-black tracking-widest text-[9px] uppercase">
           <Sparkles className="h-3.5 w-3.5" />
-          Welcome back, {currentDisplayName.split(' ')[0]}
+          {t('welcome')}, {currentDisplayName.split(' ')[0]}
         </div>
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900 tracking-tight", isMobile ? "text-3xl" : "text-4xl")}>
-          Dashboard
+          {t('dashboard')}
         </h2>
-        <p className="text-muted-foreground text-xs font-medium leading-relaxed max-xl italic">Manage your account and track your activity in our church community.</p>
+        <p className="text-muted-foreground text-xs font-medium leading-relaxed max-xl italic">
+          {language === 'ny' 
+            ? 'Yankhani mauthenga anu ndi kuyang\'anira zomwe mukuchita m\'dera lathu la tchalitchi.'
+            : 'Manage your account and track your activity in our church community.'}
+        </p>
       </header>
 
       {/* CATEGORIZED SECTIONS */}
@@ -283,7 +293,7 @@ export default function Dashboard() {
                     <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center shadow-inner">
                       <action.icon className="h-5 w-5" />
                     </div>
-                    <span className="font-black uppercase italic text-[11px] leading-none truncate w-full">{action.label}</span>
+                    <span className="font-black uppercase italic text-[11px] leading-none truncate w-full">{t(action.label)}</span>
                   </div>
                 </Card>
               ))}
@@ -305,7 +315,7 @@ export default function Dashboard() {
             </div>
             <div className="relative z-10 space-y-10">
               <div className="space-y-4">
-                <Badge className="bg-accent/20 text-accent border-none px-5 py-2 font-black text-[9px] uppercase tracking-widest rounded-full">My Growth</Badge>
+                <Badge className="bg-accent/20 text-accent border-none px-5 py-2 font-black text-[9px] uppercase tracking-widest rounded-full">{t('my_progress')}</Badge>
                 <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter">Progress Profile</h3>
               </div>
               <p className="text-slate-400 text-sm md:text-base font-medium italic max-w-xl leading-relaxed">
@@ -315,7 +325,7 @@ export default function Dashboard() {
                 onClick={() => router.push('/dashboard/growth')}
                 className="h-12 px-12 bg-accent text-white font-black uppercase text-[10px] rounded-2xl shadow-xl hover:brightness-110 transition-all"
               >
-                Full Progress Report <ChevronRight className="ml-2 h-4 w-4" />
+                {language === 'ny' ? 'Lipoti Lonse la Kupita Patsogolo' : 'Full Progress Report'} <ChevronRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
           </Card>
@@ -325,12 +335,12 @@ export default function Dashboard() {
               <div className="absolute -right-4 -top-4 opacity-5 group-hover:scale-110 transition-transform"><GraduationCap className="h-32 w-32" /></div>
               <h3 className="text-lg font-black uppercase italic flex items-center gap-4 relative z-10 text-slate-900">
                 <div className="h-10 w-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent"><BookOpen className="h-5 w-5" /></div>
-                Academy
+                {t('academy')}
               </h3>
               <div className="space-y-6 relative z-10">
                 <div className="space-y-3">
                   <p className="text-sm font-black uppercase italic truncate text-slate-800 leading-none">
-                    {activeProgress?.[0]?.courseTitle || "No Active Course"}
+                    {activeProgress?.[0]?.courseTitle || (language === 'ny' ? 'Palibe Maphunziro' : "No Active Course")}
                   </p>
                   <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
                     <div className={cn("h-full bg-accent transition-all duration-1000", activeProgress?.[0] ? "w-[40%]" : "w-0")} />
@@ -341,7 +351,7 @@ export default function Dashboard() {
                   variant="outline"
                   className="w-full h-12 rounded-xl font-black uppercase text-[10px] border-2 shadow-sm"
                 >
-                  Continue Learning <ArrowRight className="ml-2 h-4 w-4" />
+                  {t('continue')} <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </div>
             </Card>
@@ -350,7 +360,7 @@ export default function Dashboard() {
               <div className="absolute -right-4 -top-4 opacity-5 group-hover:scale-110 transition-transform"><Target className="h-32 w-32" /></div>
               <h3 className="text-lg font-black uppercase italic flex items-center gap-4 relative z-10 text-slate-900">
                 <div className="h-10 w-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent"><Target className="h-5 w-5" /></div>
-                Our Vision
+                {t('our_vision')}
               </h3>
               <div className="space-y-6 relative z-10">
                 <p className="text-xs md:text-sm text-slate-500 font-medium italic leading-relaxed line-clamp-3">
@@ -361,7 +371,7 @@ export default function Dashboard() {
                   variant="outline"
                   className="w-full h-12 rounded-xl font-black uppercase text-[10px] border-2 shadow-sm"
                 >
-                  Read Vision <ArrowRight className="ml-2 h-4 w-4 ml-2" />
+                  {language === 'ny' ? 'Werengani Masomphenya' : 'Read Vision'} <ArrowRight className="ml-2 h-4 w-4 ml-2" />
                 </Button>
               </div>
             </Card>
@@ -373,7 +383,7 @@ export default function Dashboard() {
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-black uppercase italic flex items-center gap-3">
                 <CalendarIcon className="h-5 w-5 text-accent" />
-                Events
+                {t('calendar')}
               </h3>
               <Badge variant="ghost" className="p-0 text-[8px] font-black text-slate-500 uppercase tracking-widest">Upcoming</Badge>
             </div>

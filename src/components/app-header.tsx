@@ -2,7 +2,7 @@
 "use client";
 
 import React from "react";
-import { Users, MessageSquare, CheckCircle2 } from "lucide-react";
+import { Users, MessageSquare, CheckCircle2, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { useUser, useDoc, useFirestore, useMemoFirebase } from "@/firebase";
@@ -10,6 +10,13 @@ import { doc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { SmartAvatar } from "@/components/smart-avatar";
+import { useTranslation } from "@/context/LanguageContext";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = [
@@ -31,6 +38,7 @@ export function AppHeader() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const { t, language, setLanguage } = useTranslation();
 
   const profileRef = useMemoFirebase(() =>
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -62,7 +70,7 @@ export function AppHeader() {
               Family Hubs
             </h1>
             <p className="text-[7px] md:text-[9px] font-bold text-primary uppercase tracking-[0.2em] md:tracking-[0.3em] mt-0.5 hidden sm:block">
-              Connect. Grow. Lead. Together.
+              {language === 'ny' ? 'Lumikizani. Kukula. Atsogolere. Pamodzi.' : 'Connect. Grow. Lead. Together.'}
             </p>
           </div>
         </div>
@@ -70,6 +78,18 @@ export function AppHeader() {
 
       <div className="flex items-center gap-2 md:gap-6">
         <div className="flex items-center gap-1 md:gap-3">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary transition-all">
+                <Globe className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1">
+              <DropdownMenuItem onClick={() => setLanguage('en')} className={cn("text-[10px] font-black uppercase py-2 cursor-pointer", language === 'en' && "bg-primary/20")}>English</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setLanguage('ny')} className={cn("text-[10px] font-black uppercase py-2 cursor-pointer", language === 'ny' && "bg-primary/20")}>Chichewa</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <Button 
             variant="ghost" 
             size="icon" 
@@ -102,7 +122,7 @@ export function AppHeader() {
                   isOnline ? "bg-emerald-500 animate-pulse" : "bg-slate-300"
                 )} />
                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">
-                  {isOnline ? "Online" : "Offline"}
+                  {isOnline ? (language === 'ny' ? "Wotsogolera" : "Online") : (language === 'ny' ? "Kunja" : "Offline")}
                 </span>
               </div>
             </div>

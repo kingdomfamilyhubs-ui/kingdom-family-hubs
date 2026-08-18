@@ -30,6 +30,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/context/LanguageContext";
 
 // Institutional In-Memory Cache for rapid signal synchronization
 const SIGNAL_CACHE = new Map<string, any[]>();
@@ -43,6 +44,7 @@ const SIGNAL_CACHE = new Map<string, any[]>();
 export default function SpiritLifeBible() {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [selectedBook, setSelectedBook] = useState<BibleBook>(BIBLE_BOOKS[0]);
   const [selectedChapter, setSelectedChapter] = useState(1);
   const [selectedTranslation, setSelectedTranslation] = useState("slt");
@@ -80,6 +82,7 @@ export default function SpiritLifeBible() {
       }
 
       // 3. GLOBAL SYNC: Use external API for the rest of the canon
+      // For Chichewa (ny), we'll try to find an API source or use WEB as fallback for now
       const apiTranslation = translation === 'slt' ? 'web' : translation;
       const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
       const response = await fetch(`https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`);
@@ -190,13 +193,15 @@ export default function SpiritLifeBible() {
         <header className="space-y-4 px-2">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
             <Book className="h-4 w-4" />
-            Spirit Life Bible
+            {t('spirit_life_bible')}
           </div>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2">
-              <h2 className="text-2xl md:text-4xl font-black italic uppercase leading-none text-slate-900">Spirit Life Bible</h2>
+              <h2 className="text-2xl md:text-4xl font-black italic uppercase leading-none text-slate-900">{t('spirit_life_bible')}</h2>
               <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
-                "Direct translation from Hebrew and Greek sources. Access the full 66-book canon in high-fidelity modern English."
+                {t('ny') === 'Baibulo la Moyo wa Mizimu' 
+                  ? '"Kumasulira kolunjika kuchokera ku Chihebri ndi Chigriki. Pezani mndandanda wonse wa mabuku 66 m\'Chingerezi chamakono komanso chodalirika."'
+                  : '"Direct translation from Hebrew and Greek sources. Access the full 66-book canon in high-fidelity modern English."'}
               </p>
             </div>
             <div className="flex gap-3">
@@ -212,7 +217,7 @@ export default function SpiritLifeBible() {
           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full lg:w-auto">
               <div className="space-y-1.5">
-                <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">Select Book</span>
+                <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">{t('select_book')}</span>
                 <Select value={selectedBook.name} onValueChange={(v) => {
                   const book = BIBLE_BOOKS.find(b => b.name === v);
                   if (book) {
@@ -233,21 +238,21 @@ export default function SpiritLifeBible() {
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">Chapter</span>
+                <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">{t('chapter')}</span>
                 <Select value={selectedChapter.toString()} onValueChange={(v) => { setSelectedChapter(parseInt(v)); setViewMode("READ"); }}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white border-white/10 max-h-[300px]">
                     {[...Array(selectedBook.chapters)].map((_, i) => (
-                      <SelectItem key={i+1} value={(i+1).toString()} className="uppercase font-bold text-[9px]">Chapter {i+1}</SelectItem>
+                      <SelectItem key={i+1} value={(i+1).toString()} className="uppercase font-bold text-[9px]">{t('chapter')} {i+1}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">Translation</span>
+                <span className="text-[7px] font-black uppercase tracking-[0.4em] text-slate-500 ml-1">{t('translation')}</span>
                 <Select value={selectedTranslation} onValueChange={(v) => { setSelectedTranslation(v); setViewMode("READ"); }}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-11 rounded-xl text-[10px] font-black uppercase italic">
                     <SelectValue />
@@ -284,7 +289,7 @@ export default function SpiritLifeBible() {
                 <div className="relative flex-1">
                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                    <Input 
-                    placeholder="Search keywords (e.g. Identity, Kingdom)..." 
+                    placeholder={t('search_keywords')} 
                     className="h-12 bg-white/5 border-white/10 rounded-xl pl-12 text-xs font-medium focus-visible:ring-primary"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
@@ -302,7 +307,7 @@ export default function SpiritLifeBible() {
                    )}
                 </div>
                 <Button type="submit" className="h-12 px-8 bg-primary text-white font-black uppercase text-[10px] rounded-xl shadow-lg">
-                   Scan Canon
+                   {t('scan_canon')}
                 </Button>
              </form>
           </div>
@@ -320,7 +325,7 @@ export default function SpiritLifeBible() {
           <div className="space-y-12 max-w-4xl mx-auto">
              <div className="text-center space-y-4">
                 <h3 className="text-3xl font-black italic uppercase text-slate-900 tracking-tighter">
-                  Search Results
+                  {t('ny') === 'Chakudya Chakunyumba' ? 'Zotsatira Sakani' : 'Search Results'}
                 </h3>
                 <Badge variant="outline" className="border-primary/20 text-primary font-black uppercase text-[8px] tracking-widest px-4 py-1">
                   Query: "{searchQuery}" • {searchResults.length} Points Detected
@@ -409,8 +414,8 @@ export default function SpiritLifeBible() {
                  <span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Verified Canonical Text</span>
                </div>
                <div className="flex gap-4">
-                 <Button variant="outline" onClick={handlePrevChapter} className="h-12 px-8 rounded-xl border-2 font-black uppercase text-[10px]">Prev Chapter</Button>
-                 <Button onClick={handleNextChapter} className="h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px]">Next Chapter</Button>
+                 <Button variant="outline" onClick={handlePrevChapter} className="h-12 px-8 rounded-xl border-2 font-black uppercase text-[10px]">{t('prev_chapter')}</Button>
+                 <Button onClick={handleNextChapter} className="h-12 px-10 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px]">{t('next_chapter')}</Button>
                </div>
             </div>
           </div>
@@ -434,7 +439,7 @@ export default function SpiritLifeBible() {
               className="h-16 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase text-xs shadow-2xl transition-all"
               onClick={() => router.push('/dashboard/academy')}
             >
-              Study in Academy
+              {t('academy')}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>

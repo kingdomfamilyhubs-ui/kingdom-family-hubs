@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Institutional Bible Metadata
  * Canonical structure and translation coordinates for the GIFGC grid.
@@ -84,6 +83,7 @@ export const BIBLE_BOOKS: BibleBook[] = [
 
 export const TRANSLATIONS = [
   { id: "slt", label: "Spirit Life Translation (SLT - Direct Translation)" },
+  { id: "ny", label: "Chichewa (Buku Lopatulika)" },
   { id: "kjv", label: "King James (KJV)" },
   { id: "web", label: "World English (WEB - Literal)" },
   { id: "asv", label: "American Standard (ASV)" },

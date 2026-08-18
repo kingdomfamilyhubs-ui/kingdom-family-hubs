@@ -70,6 +70,7 @@ import { signOut } from "firebase/auth";
 import { doc } from "firebase/firestore";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { SmartAvatar } from "@/components/smart-avatar";
+import { useTranslation } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = [
@@ -96,6 +97,7 @@ export function DashboardSidebar() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { setOpenMobile } = useSidebar();
+  const { t } = useTranslation();
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -117,84 +119,84 @@ export function DashboardSidebar() {
 
   const menu = [
     {
-      title: "The Mandate",
+      title: "the_mandate",
       items: [
-        { name: "Home Feed", href: "/dashboard/feed", icon: Home },
-        { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-        { name: "Our Vision", href: "/dashboard/mandate", icon: Target },
-        { name: "Community Guidelines", href: "/dashboard/guidelines", icon: ShieldCheck },
-        { name: "Operations Manual", href: "/dashboard/manual", icon: BookMarked },
-        { name: "My Progress", href: "/dashboard/growth", icon: TrendingUp },
-        { name: "FAQ Protocol", href: "/dashboard/faq", icon: HelpCircle },
+        { name: "home_feed", href: "/dashboard/feed", icon: Home },
+        { name: "dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "our_vision", href: "/dashboard/mandate", icon: Target },
+        { name: "community_guidelines", href: "/dashboard/guidelines", icon: ShieldCheck },
+        { name: "operations_manual", href: "/dashboard/manual", icon: BookMarked },
+        { name: "my_progress", href: "/dashboard/growth", icon: TrendingUp },
+        { name: "faq_protocol", href: "/dashboard/faq", icon: HelpCircle },
       ],
     },
     {
-      title: "Prophetic Frequency",
+      title: "prophetic_frequency",
       items: [
-        { name: "Briefing Room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay },
-        { name: "Healing Stream", href: "/dashboard/healing", icon: Heart },
-        { name: "Daily Devotional", href: "/dashboard/devotional", icon: Zap },
-        { name: "Spirit Life Bible", href: "/dashboard/bible", icon: Book },
-        { name: "Prophetic Decrees", href: "/dashboard/affirmations", icon: Sparkles },
-        { name: "Interactive Prayers", href: "/dashboard/interactive-prayers", icon: Flame },
-        { name: "Prayer Wall", href: "/dashboard/prayer-wall", icon: Shield },
-        { name: "Live Streams", href: "/dashboard/live", icon: Radio },
-        { name: "Royal Life TV", href: "/dashboard/tv", icon: Tv },
+        { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay },
+        { name: "healing_stream", href: "/dashboard/healing", icon: Heart },
+        { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap },
+        { name: "spirit_life_bible", href: "/dashboard/bible", icon: Book },
+        { name: "prophetic_decrees", href: "/dashboard/affirmations", icon: Sparkles },
+        { name: "interactive_prayers", href: "/dashboard/interactive-prayers", icon: Flame },
+        { name: "prayer_wall", href: "/dashboard/prayer-wall", icon: Shield },
+        { name: "live_streams", href: "/dashboard/live", icon: Radio },
+        { name: "royal_life_tv", href: "/dashboard/tv", icon: Tv },
       ],
     },
     {
-      title: "Territorial Sectors",
+      title: "territorial_sectors",
       items: [
-        { name: "Local Hubs", href: "/dashboard/hubs", icon: MapPin },
-        { name: "Connect Groups", href: "/dashboard/communities", icon: Network },
-        { name: "Bible Study", href: "/dashboard/bible-study", icon: BookMarked },
-        { name: "Prophetic Pods", href: "/dashboard/podcasts", icon: Headphones },
-        { name: "Kids Ministry", href: "/dashboard/kids", icon: Gamepad2 },
+        { name: "local_hubs", href: "/dashboard/hubs", icon: MapPin },
+        { name: "connect_groups", href: "/dashboard/communities", icon: Network },
+        { name: "bible_study", href: "/dashboard/bible-study", icon: BookMarked },
+        { name: "prophetic_pods", href: "/dashboard/podcasts", icon: Headphones },
+        { name: "kids_ministry", href: "/dashboard/kids", icon: Gamepad2 },
       ],
     },
     {
-      title: "Mastery & Alignment",
+      title: "mastery_alignment",
       items: [
-        { name: "Visitor Portal", href: "/dashboard/visitors", icon: UserPlus },
-        { name: "Academy", href: "/dashboard/academy", icon: GraduationCap },
-        { name: "Digital Store", href: "/dashboard/store", icon: ShoppingBag },
-        { name: "Global Library", href: "/dashboard/library", icon: Library },
-        { name: "Messages", href: "/dashboard/communications", icon: MessageSquare },
+        { name: "visitor_portal", href: "/dashboard/visitors", icon: UserPlus },
+        { name: "academy", href: "/dashboard/academy", icon: GraduationCap },
+        { name: "digital_store", href: "/dashboard/store", icon: ShoppingBag },
+        { name: "global_library", href: "/dashboard/library", icon: Library },
+        { name: "messages", href: "/dashboard/communications", icon: MessageSquare },
       ],
     },
     {
-      title: "Apostolic Oversight",
+      title: "apostolic_oversight",
       items: [
-        { name: "Leadership Hub", href: "/dashboard/leadership", icon: ShieldCheck },
-        { name: "Warfare Training", href: "/dashboard/warfare", icon: Swords },
-        { name: "Mentorship", href: "/dashboard/mentorship", icon: Crown },
-        { name: "Accountability", href: "/dashboard/leadership/accountability", icon: Activity },
+        { name: "leadership_hub", href: "/dashboard/leadership", icon: ShieldCheck },
+        { name: "warfare_training", href: "/dashboard/warfare", icon: Swords },
+        { name: "mentorship", href: "/dashboard/mentorship", icon: Crown },
+        { name: "accountability", href: "/dashboard/leadership/accountability", icon: Activity },
       ],
     },
     {
-      title: "Logistics & Grid",
+      title: "logistics_grid",
       items: [
-        { name: "Calendar", href: "/dashboard/leadership/calendar", icon: Calendar },
-        { name: "Programs", href: "/dashboard/leadership/programs", icon: LayoutGrid },
-        { name: "Stewardship", href: "/dashboard/giving", icon: Wallet },
-        { name: "Treasury", href: "/dashboard/treasury", icon: PieChart },
+        { name: "calendar", href: "/dashboard/leadership/calendar", icon: Calendar },
+        { name: "programs", href: "/dashboard/leadership/programs", icon: LayoutGrid },
+        { name: "stewardship", href: "/dashboard/giving", icon: Wallet },
+        { name: "treasury", href: "/dashboard/treasury", icon: PieChart },
       ],
     },
     {
-      title: "High Command",
+      title: "high_command",
       role: "admin",
       items: [
-        { name: "Grid Security", href: "/dashboard/admin/security", icon: Lock },
-        { name: "Citizenship Registry", href: "/dashboard/admin/users", icon: UserCheck },
-        { name: "Devotional Admin", href: "/dashboard/admin/devotionals", icon: Zap },
-        { name: "Visitor Admin", href: "/dashboard/admin/visitors", icon: ShieldAlert },
-        { name: "Academy Admin", href: "/dashboard/admin/academy", icon: Settings },
-        { name: "Podcast Studio", href: "/dashboard/admin/podcasts", icon: Mic },
-        { name: "Mentorship Admin", href: "/dashboard/admin/mentorship", icon: Crown },
-        { name: "Library Admin", href: "/dashboard/admin/vault", icon: Library },
-        { name: "Live Broadcast Admin", href: "/dashboard/admin/live", icon: Radio },
-        { name: "Broadcasting Suite", href: "/dashboard/admin/broadcasting", icon: Tv },
-        { name: "Meetings Admin", href: "/dashboard/admin/leadership", icon: MonitorPlay },
+        { name: "grid_security", href: "/dashboard/admin/security", icon: Lock },
+        { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck },
+        { name: "daily_devotional", href: "/dashboard/admin/devotionals", icon: Zap },
+        { name: "visitor_portal", href: "/dashboard/admin/visitors", icon: ShieldAlert },
+        { name: "academy", href: "/dashboard/admin/academy", icon: Settings },
+        { name: "prophetic_pods", href: "/dashboard/admin/podcasts", icon: Mic },
+        { name: "mentorship", href: "/dashboard/admin/mentorship", icon: Crown },
+        { name: "global_library", href: "/dashboard/admin/vault", icon: Library },
+        { name: "live_streams", href: "/dashboard/admin/live", icon: Radio },
+        { name: "royal_life_tv", href: "/dashboard/admin/broadcasting", icon: Tv },
+        { name: "leadership_hub", href: "/dashboard/admin/leadership", icon: MonitorPlay },
       ],
     },
   ];
@@ -212,7 +214,7 @@ export function DashboardSidebar() {
             <h1 className="text-lg font-headline text-white uppercase leading-none italic font-black">
               Family Hubs
             </h1>
-            <span className="text-[6px] font-bold text-accent uppercase tracking-[0.2em] mt-1 whitespace-nowrap">Global Network</span>
+            <span className="text-[6px] font-bold text-accent uppercase tracking-[0.2em] mt-1 whitespace-nowrap">{t('global_library').split(' ')[0]} Network</span>
           </div>
         </Link>
       </SidebarHeader>
@@ -226,7 +228,7 @@ export function DashboardSidebar() {
               <SidebarGroup className="p-0">
                 <CollapsibleTrigger asChild>
                   <SidebarGroupLabel className="flex w-full items-center justify-between text-[9px] font-black tracking-[0.3em] text-white/40 uppercase cursor-pointer hover:text-accent transition-colors px-4 mb-2">
-                    {section.title}
+                    {t(section.title)}
                     <ChevronDown className="h-2.5 w-2.5 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                   </SidebarGroupLabel>
                 </CollapsibleTrigger>
@@ -248,7 +250,7 @@ export function DashboardSidebar() {
                             >
                                 <Link href={item.href} className="flex items-center gap-3" onClick={() => setOpenMobile(false)}>
                                   <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-30 group-hover:opacity-100")} />
-                                  <span className="text-xs tracking-tight truncate uppercase italic">{item.name}</span>
+                                  <span className="text-xs tracking-tight truncate uppercase italic">{t(item.name)}</span>
                                 </Link>
                             </SidebarMenuButton>
                           </SidebarMenuItem>
