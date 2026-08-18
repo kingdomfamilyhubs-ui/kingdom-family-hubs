@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { sendNotification } from "@/lib/notifications";
+import { AutoTranslate } from "@/components/auto-translate";
+import { useTranslation } from "@/context/LanguageContext";
 
 export default function LessonPlayer() {
   const { courseId, lessonId } = useParams();
@@ -32,6 +34,7 @@ export default function LessonPlayer() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   
   const [answers, setAnswers] = useState<Record<number, any>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -267,22 +270,24 @@ export default function LessonPlayer() {
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
       <header className="flex items-center justify-between">
         <Button variant="ghost" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push(`/dashboard/academy/${courseId}`)}>
-          <ChevronLeft className="h-4 w-4 mr-2" /> Back
+          <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
         </Button>
         <Badge className="bg-primary text-white uppercase font-black px-4 py-1.5 rounded-full text-[10px] tracking-widest">
-          Lesson {lesson.order}
+          {t('academy')} {lesson.order}
         </Badge>
       </header>
 
       <div className="space-y-8">
         <div className="space-y-4 min-w-0">
-          <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">{lesson.title}</h1>
+          <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">
+            <AutoTranslate>{lesson.title}</AutoTranslate>
+          </h1>
           <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">{lesson.duration || "15 mins"} Lesson</p>
         </div>
 
         <Card className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 md:p-12">
           <CardContent className="p-0 prose prose-slate max-w-none text-base leading-relaxed font-medium text-slate-700 whitespace-pre-wrap break-words">
-            {lesson.content}
+            <AutoTranslate>{lesson.content}</AutoTranslate>
           </CardContent>
         </Card>
 
@@ -318,7 +323,7 @@ export default function LessonPlayer() {
                         <div className="h-8 w-8 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
                           {q.type === "MULTIPLE_CHOICE" ? <HelpCircle className="h-4 w-4 text-primary" /> : q.type === "SHORT_ANSWER" ? <FileText className="h-4 w-4 text-primary" /> : <MessageCircle className="h-4 w-4 text-primary" />}
                         </div>
-                        <h4 className="text-lg font-bold italic leading-tight break-words"><span className="text-primary mr-2 not-italic">Q{qIdx+1}.</span> {q.question}</h4>
+                        <h4 className="text-lg font-bold italic leading-tight break-words"><span className="text-primary mr-2 not-italic">Q{qIdx+1}.</span> <AutoTranslate>{q.question}</AutoTranslate></h4>
                       </div>
 
                       {q.type === "MULTIPLE_CHOICE" ? (
@@ -327,7 +332,9 @@ export default function LessonPlayer() {
                             return (
                               <div key={oIdx} className="flex items-center space-x-3 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
                                 <RadioGroupItem value={oIdx.toString()} id={`q${qIdx}-o${oIdx}`} className="border-white" />
-                                <Label htmlFor={`q${qIdx}-o${oIdx}`} className="text-sm font-medium cursor-pointer flex-1 break-words">{opt}</Label>
+                                <Label htmlFor={`q${qIdx}-o${oIdx}`} className="text-sm font-medium cursor-pointer flex-1 break-words">
+                                  <AutoTranslate>{opt}</AutoTranslate>
+                                </Label>
                               </div>
                             );
                           })}

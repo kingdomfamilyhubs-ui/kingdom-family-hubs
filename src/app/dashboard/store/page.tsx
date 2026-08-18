@@ -40,6 +40,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
+import { AutoTranslate } from "@/components/auto-translate";
+import { useTranslation } from "@/context/LanguageContext";
 
 const CATEGORIES = ["ALL", "BOOK", "AUDIO", "VIDEO", "MANTLE"];
 
@@ -58,6 +60,7 @@ export default function DigitalStore() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [purchasingItem, setPurchasingItem] = useState<any>(null);
@@ -122,7 +125,7 @@ export default function DigitalStore() {
               <ShoppingBag className="h-3.5 w-3.5" />
               Kingdom Marketplace
             </div>
-            <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Digital Store</h2>
+            <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">{t('digital_store')}</h2>
           </div>
           
           <div className="flex items-center gap-3">
@@ -185,13 +188,17 @@ export default function DigitalStore() {
                     </Badge>
                   </div>
                   <div className="absolute bottom-8 left-8 right-8">
-                     <p className="text-white font-black uppercase italic text-2xl leading-none drop-shadow-xl truncate">{item.title}</p>
+                     <p className="text-white font-black uppercase italic text-2xl leading-none drop-shadow-xl truncate">
+                       <AutoTranslate>{item.title}</AutoTranslate>
+                     </p>
                      <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest mt-2">GIFGC Press • 2026</p>
                   </div>
                 </div>
 
                 <CardContent className="p-8 space-y-6 flex-1 flex flex-col justify-between">
-                  <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-3">"{item.description}"</p>
+                  <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-3">
+                    "<AutoTranslate>{item.description}</AutoTranslate>"
+                  </p>
                   
                   <div className="pt-6 border-t border-slate-50 flex items-center justify-between">
                     <div className="space-y-1">
@@ -234,7 +241,9 @@ export default function DigitalStore() {
                       <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
                         <DialogHeader>
                           <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2"><Zap className="h-4 w-4" /> Stewardship Synchronization</div>
-                          <DialogTitle className="text-3xl font-black uppercase italic">{item.title}</DialogTitle>
+                          <DialogTitle className="text-3xl font-black uppercase italic">
+                            <AutoTranslate>{item.title}</AutoTranslate>
+                          </DialogTitle>
                           <DialogDescription className="text-slate-400 font-medium pt-2">Initialize secure Kwacha synchronization for this mantle.</DialogDescription>
                         </DialogHeader>
                         <div className="mt-8">

@@ -44,6 +44,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { cn } from "@/lib/utils";
+import { AutoTranslate } from "@/components/auto-translate";
+import { useTranslation } from "@/context/LanguageContext";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -63,6 +65,7 @@ export default function HubSectorDashboard() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedService, setSelectedService] = useState("SUNDAY");
   const [togglingLive, setTogglingLive] = useState(false);
@@ -216,7 +219,7 @@ export default function HubSectorDashboard() {
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
       <header className="flex items-center justify-between px-2">
         <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50" onClick={() => router.push('/dashboard/hubs')}>
-          <ChevronLeft className="h-4 w-4 mr-2" /> Back to Grid
+          <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
         </Button>
         <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg">
           Sector Active
@@ -232,9 +235,11 @@ export default function HubSectorDashboard() {
             <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.3em]">
               <Globe className="h-4 w-4 text-accent" /> Sector Command Hub
             </div>
-            <h1 className="text-3xl md:text-5xl lg:text-7xl font-black italic uppercase leading-none break-words tracking-tighter">{hub.name}</h1>
+            <h1 className="text-3xl md:text-5xl lg:text-7xl font-black italic uppercase leading-none break-words tracking-tighter">
+              <AutoTranslate>{hub.name}</AutoTranslate>
+            </h1>
             <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
-              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><MapPin className="h-3.5 w-3.5 text-primary shrink-0" /> <span className="truncate">{hub.city}, {hub.country}</span></span>
+              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><MapPin className="h-3.5 w-3.5 text-primary shrink-0" /> <span className="truncate"><AutoTranslate>{hub.city}</AutoTranslate>, <AutoTranslate>{hub.country}</AutoTranslate></span></span>
               <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><Users className="h-3.5 w-3.5 text-primary shrink-0" /> <span className="truncate">{totalHubMembers} Aligned Saints</span></span>
               {hub.isLive && (
                 <span className="flex items-center gap-2 bg-red-600/20 text-red-500 px-4 py-2 rounded-full animate-pulse border border-red-500/20">
@@ -294,7 +299,7 @@ export default function HubSectorDashboard() {
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Neighborhood Coordinates</p>
               </div>
               <div className="bg-slate-50 p-8 rounded-3xl border border-slate-100 italic text-base text-slate-600 leading-relaxed font-medium break-words shadow-inner">
-                "{hub.offlineMeeting || "Coordinates will be dispatched upon membership sync."}"
+                "<AutoTranslate>{hub.offlineMeeting || "Coordinates will be dispatched upon membership sync."}</AutoTranslate>"
               </div>
             </Card>
 
@@ -341,11 +346,11 @@ export default function HubSectorDashboard() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
                         <h4 className="text-2xl font-black uppercase italic leading-none truncate">Saint {member.fullName}</h4>
-                        {member.isVerified && <div className="h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center shadow-sm shrink-0"><CheckCircle2 className="h-3 w-3 text-white" /></div>}
+                        {member.isVerified && <div className="h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center shadow-sm shrink-0"><CheckCircle2 className="h-3.5 w-3.5 text-white" /></div>}
                       </div>
                       <div className="flex flex-wrap items-center gap-3 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
                         <span className="bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100">{member.roleId || 'SAINT'}</span>
-                        <span className="bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100">{member.tribe || 'ALL TRIBES'}</span>
+                        <span className="bg-slate-50 px-4 py-1.5 rounded-full border border-slate-100"><AutoTranslate>{member.tribe || 'ALL TRIBES'}</AutoTranslate></span>
                       </div>
                     </div>
                   </div>
@@ -356,7 +361,7 @@ export default function HubSectorDashboard() {
                         <Sparkles className="h-4 w-4 shrink-0 text-accent" /> Specialization
                       </div>
                       <p className="text-sm text-slate-500 leading-relaxed font-medium italic line-clamp-3">
-                        "{member.occupation || "Kingdom Saint"}"
+                        "<AutoTranslate>{member.occupation || "Kingdom Saint"}</AutoTranslate>"
                       </p>
                     </div>
                     <div className="space-y-3 min-w-0">
@@ -364,7 +369,7 @@ export default function HubSectorDashboard() {
                         <MapPin className="h-4 w-4 shrink-0 text-accent" /> Territorial Link
                       </div>
                       <p className="text-sm text-slate-500 font-bold uppercase truncate">
-                        {member.city}, {member.countryOfResidence}
+                        <AutoTranslate>{member.city}</AutoTranslate>, <AutoTranslate>{member.countryOfResidence}</AutoTranslate>
                       </p>
                     </div>
                   </div>

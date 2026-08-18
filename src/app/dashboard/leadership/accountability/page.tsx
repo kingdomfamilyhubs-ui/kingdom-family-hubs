@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -26,11 +27,14 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { AutoTranslate } from "@/components/auto-translate";
+import { useTranslation } from "@/context/LanguageContext";
 
 export default function AccountabilitySector() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [isReporting, setIsReporting] = useState(false);
   const [report, setReport] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -92,7 +96,7 @@ export default function AccountabilitySector() {
           <ShieldCheck className="h-4 w-4" />
           Mantle Oversight
         </div>
-        <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">Accountability</h2>
+        <h2 className="text-5xl md:text-7xl font-black italic uppercase leading-none text-slate-900">{t('accountability')}</h2>
         <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">
           Maintaining the integrity of the grid. Peer-to-peer tracking and strategic mastery reporting for all mandate holders.
         </p>
@@ -161,7 +165,7 @@ export default function AccountabilitySector() {
                     </div>
                   </div>
                   <div className="mt-6 p-6 rounded-2xl bg-slate-50 italic text-sm text-slate-600 leading-relaxed border border-slate-100">
-                    "{log.content}"
+                    "<AutoTranslate>{log.content}</AutoTranslate>"
                   </div>
                 </Card>
               ))

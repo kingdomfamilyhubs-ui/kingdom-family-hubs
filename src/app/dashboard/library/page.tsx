@@ -33,6 +33,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
+import { AutoTranslate } from "@/components/auto-translate";
+import { useTranslation } from "@/context/LanguageContext";
 
 const TYPES = ["ALL", "PDF", "ARTICLE", "REFERENCE"];
 
@@ -51,6 +53,7 @@ export default function GlobalLibrary() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeType, setActiveType] = useState("ALL");
   const [selectedItem, setSelectedItem] = useState<any>(null);
@@ -114,7 +117,7 @@ export default function GlobalLibrary() {
               <Library className="h-3.5 w-3.5" />
               The Vault
             </div>
-            <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Institutional Library</h2>
+            <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">{t('global_library')}</h2>
             <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
               "A global repository of free intelligence, doctrinal texts, and strategic references for all hub citizens."
             </p>
@@ -179,8 +182,12 @@ export default function GlobalLibrary() {
               </div>
               <CardContent className="p-8 flex-1 flex flex-col justify-between space-y-6">
                 <div className="space-y-3">
-                  <h4 className="text-xl font-black uppercase italic leading-none group-hover:text-primary transition-colors line-clamp-1">{item.title}</h4>
-                  <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-3">"{item.description}"</p>
+                  <h4 className="text-xl font-black uppercase italic leading-none group-hover:text-primary transition-colors line-clamp-1">
+                    <AutoTranslate>{item.title}</AutoTranslate>
+                  </h4>
+                  <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-3">
+                    "<AutoTranslate>{item.description}</AutoTranslate>"
+                  </p>
                 </div>
                 
                 <div className="pt-6 border-t border-slate-50 space-y-4">
@@ -222,7 +229,9 @@ export default function GlobalLibrary() {
                   </Badge>
                 )}
               </div>
-              <DialogTitle className="text-3xl md:text-5xl font-black uppercase italic leading-none">{selectedItem?.title}</DialogTitle>
+              <DialogTitle className="text-3xl md:text-5xl font-black uppercase italic leading-none">
+                <AutoTranslate>{selectedItem?.title}</AutoTranslate>
+              </DialogTitle>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-2">Published By GIFGC Command • 2026</p>
             </div>
           </div>
@@ -231,11 +240,11 @@ export default function GlobalLibrary() {
             <div className="max-w-3xl mx-auto space-y-12">
               <div className="prose prose-slate max-w-none">
                 <p className="text-lg md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-primary/10 pl-8 whitespace-pre-wrap break-words">
-                  {selectedItem?.description}
+                  <AutoTranslate>{selectedItem?.description}</AutoTranslate>
                 </p>
                 {selectedItem?.content && (
                    <div className="mt-8 text-slate-600 leading-loose text-base">
-                     {selectedItem.content}
+                     <AutoTranslate>{selectedItem.content}</AutoTranslate>
                    </div>
                 )}
               </div>
