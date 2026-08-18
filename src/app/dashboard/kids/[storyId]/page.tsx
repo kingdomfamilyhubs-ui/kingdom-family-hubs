@@ -30,6 +30,7 @@ import { doc, setDoc, serverTimestamp, increment } from "firebase/firestore";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePersistentSignal } from "@/lib/persistent-signal";
+import { AutoTranslate } from "@/components/auto-translate";
 
 export default function StoryTheater() {
   const { storyId } = useParams();
@@ -135,7 +136,7 @@ export default function StoryTheater() {
 
         <div className="space-y-4">
           <h2 className="text-4xl md:text-7xl font-black uppercase italic text-slate-900 leading-none">Protocol <br /> Mastered!</h2>
-          <p className="text-slate-500 text-lg font-medium italic">"You've completed the {story.title} curriculum adventure!"</p>
+          <p className="text-slate-500 text-lg font-medium italic">"You've completed the <AutoTranslate>{story.title}</AutoTranslate> curriculum adventure!"</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -146,7 +147,9 @@ export default function StoryTheater() {
                 <BookOpen className="h-6 w-6" />
                 <span className="text-xs font-black uppercase tracking-widest">Memory Verse Reward</span>
               </div>
-              <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-tight">"{story.memoryVerse}"</h3>
+              <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-tight">
+                "<AutoTranslate>{story.memoryVerse}</AutoTranslate>"
+              </h3>
               <Badge className="bg-white/20 text-white border-none font-black text-[10px] uppercase px-4 py-1.5 rounded-full">{story.reference}</Badge>
             </div>
             <Button variant="ghost" size="icon" className="absolute top-4 right-4 h-12 w-12 rounded-2xl text-white hover:bg-white/10" onClick={playVerseAudio} disabled={loadingAudio}>
@@ -161,7 +164,9 @@ export default function StoryTheater() {
                 <ShieldCheck className="h-6 w-6" />
                 <span className="text-xs font-black uppercase tracking-widest">Mastery Application</span>
               </div>
-              <p className="text-lg md:text-xl font-medium leading-relaxed italic">"{story.lifeApplication}"</p>
+              <div className="text-lg md:text-xl font-medium leading-relaxed italic">
+                "<AutoTranslate>{story.lifeApplication}</AutoTranslate>"
+              </div>
             </div>
           </Card>
         </div>
@@ -186,7 +191,9 @@ export default function StoryTheater() {
             <ChevronLeft className="h-6 w-6 text-slate-400" />
           </Button>
           <div className="space-y-0.5">
-            <h3 className="text-lg font-black uppercase italic leading-none">{story.title}</h3>
+            <h3 className="text-lg font-black uppercase italic leading-none">
+              <AutoTranslate>{story.title}</AutoTranslate>
+            </h3>
             <div className="flex items-center gap-2">
               <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                 <div className={cn("h-full transition-all duration-500", story.color)} style={{ width: `${progress}%` }} />
@@ -218,9 +225,9 @@ export default function StoryTheater() {
           <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 md:p-10 relative z-10 shrink-0 border border-slate-100">
             <CardContent className="p-0 text-center">
               <AnimatePresence mode="wait">
-                <motion.p key={step} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-xl md:text-3xl font-bold text-slate-800 leading-relaxed italic">
-                  "{currentPart.text}"
-                </motion.p>
+                <motion.div key={step} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-xl md:text-3xl font-bold text-slate-800 leading-relaxed italic">
+                  "<AutoTranslate>{currentPart.text}</AutoTranslate>"
+                </motion.div>
               </AnimatePresence>
             </CardContent>
           </Card>
@@ -236,7 +243,9 @@ export default function StoryTheater() {
                 </div>
                 <div className="p-8 rounded-[2.5rem] bg-primary text-white shadow-xl relative overflow-hidden border-l-8 border-accent">
                    <Zap className="absolute top-1/2 right-4 -translate-y-1/2 h-24 w-24 opacity-10" />
-                   <p className="text-xl font-bold italic leading-relaxed relative z-10">"{story.lessonObjective}"</p>
+                   <div className="text-xl font-bold italic leading-relaxed relative z-10">
+                    "<AutoTranslate>{story.lessonObjective}</AutoTranslate>"
+                   </div>
                 </div>
               </section>
 
@@ -249,7 +258,9 @@ export default function StoryTheater() {
                   {story.studyNotes.map((note, idx) => (
                     <div key={idx} className="flex gap-6 items-start p-6 rounded-3xl bg-white border border-slate-100 shadow-sm group hover:border-primary/20 transition-all">
                       <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-primary font-black text-xs shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">{idx + 1}</div>
-                      <p className="text-base font-medium text-slate-700 italic leading-relaxed">{note}</p>
+                      <div className="text-base font-medium text-slate-700 italic leading-relaxed">
+                        <AutoTranslate>{note}</AutoTranslate>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -277,7 +288,9 @@ export default function StoryTheater() {
                   {story.reflectionQuestions.map((q, idx) => (
                     <Card key={idx} className="rounded-3xl border-none bg-white p-6 shadow-md flex gap-5 items-center group border border-slate-100">
                       <div className="h-10 w-10 rounded-2xl bg-primary/5 flex items-center justify-center text-primary shrink-0"><Lightbulb className="h-5 w-5" /></div>
-                      <p className="text-sm font-black italic text-slate-900 leading-tight">"{q}"</p>
+                      <div className="text-sm font-black italic text-slate-900 leading-tight">
+                        "<AutoTranslate>{q}</AutoTranslate>"
+                      </div>
                     </Card>
                   ))}
                 </div>
@@ -291,9 +304,9 @@ export default function StoryTheater() {
                 <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 md:p-12 shadow-2xl relative overflow-hidden">
                   <div className="absolute top-0 right-0 p-8 opacity-5"><Zap className="h-48 w-48 text-accent" /></div>
                   <div className="relative z-10 space-y-6">
-                    <p className="text-xl md:text-2xl font-medium leading-relaxed italic border-l-4 border-accent pl-8">
-                      {story.lifeApplication}
-                    </p>
+                    <div className="text-xl md:text-2xl font-medium leading-relaxed italic border-l-4 border-accent pl-8">
+                      <AutoTranslate>{story.lifeApplication}</AutoTranslate>
+                    </div>
                     <div className="pt-8 border-t border-white/5 flex items-center justify-between">
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Assignment Verified</span>
                       <ShieldCheck className="h-6 w-6 text-primary" />

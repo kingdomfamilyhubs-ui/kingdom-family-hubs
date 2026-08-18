@@ -15,6 +15,20 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+/**
+ * Generates a stable hash for caching purposes.
+ */
+function generateCacheId(text: string) {
+  let hash = 0;
+  const str = text.substring(0, 200).toLowerCase();
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32bit integer
+  }
+  return Math.abs(hash).toString(16) + text.length.toString();
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>('en');
   const firestore = useFirestore();
@@ -48,13 +62,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   /**
    * Translates dynamic content using AI with grid-wide caching.
+   * Optimized for large text blocks and spiritual terminology.
    */
   const translateDynamic = async (text: string): Promise<string> => {
     if (language === 'en' || !text || text.trim() === '') return text;
 
     try {
       // 1. Check Grid Cache
-      const cacheId = btoa(text.substring(0, 100).toLowerCase()).replace(/[/+=]/g, '');
+      const cacheId = generateCacheId(text);
       const cacheRef = doc(firestore, "translations_cache", cacheId);
       const cacheSnap = await getDoc(cacheRef);
 

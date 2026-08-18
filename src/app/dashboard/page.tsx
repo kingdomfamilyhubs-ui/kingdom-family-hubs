@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -57,6 +56,7 @@ import { useResponsive } from "@/hooks/use-responsive";
 import { useTranslation } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 import { AFFIRMATIONS } from "@/lib/affirmations";
+import { AutoTranslate } from "@/components/auto-translate";
 
 function DevotionalWidget() {
   const router = useRouter();
@@ -101,8 +101,12 @@ function DevotionalWidget() {
              </div>
              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-accent">{t('daily_devotional')}</span>
           </div>
-          <h3 className="text-xl md:text-3xl font-black uppercase italic leading-none text-slate-900 truncate">{currentDev.title}</h3>
-          <p className="text-xs text-slate-500 italic line-clamp-2">"{currentDev.message}"</p>
+          <h3 className="text-xl md:text-3xl font-black uppercase italic leading-none text-slate-900 truncate">
+            <AutoTranslate>{currentDev.title}</AutoTranslate>
+          </h3>
+          <p className="text-xs text-slate-500 italic line-clamp-2">
+            "<AutoTranslate>{currentDev.message}</AutoTranslate>"
+          </p>
         </div>
         <Button className="h-12 px-8 bg-[#0b0e14] text-white font-black uppercase text-[10px] rounded-2xl shrink-0 hover:bg-black transition-all shadow-xl w-full md:w-auto">
           {t('read_more')} <ArrowRight className="ml-2 h-4 w-4 text-primary" />
@@ -139,7 +143,7 @@ function AffirmationWidget() {
             <span className="text-[10px] font-black uppercase tracking-[0.4em] text-accent">{t('prophetic_decrees')}</span>
           </div>
           <h3 className="text-xl md:text-3xl font-black uppercase italic leading-tight truncate max-w-full drop-shadow-lg">
-            {affirmation.text}
+            <AutoTranslate>{affirmation.text}</AutoTranslate>
           </h3>
           <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{affirmation.reference}</p>
         </div>
@@ -179,7 +183,9 @@ function GlobalBroadcastPreview() {
           </div>
           <div className="space-y-1.5 min-w-0 flex-1">
             <Badge className="bg-white text-red-600 border-none text-[8px] font-black uppercase tracking-[0.3em] px-3 py-1 mb-2">Live Service</Badge>
-            <h4 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate">{liveSession.title}</h4>
+            <h4 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate">
+              <AutoTranslate>{liveSession.title}</AutoTranslate>
+            </h4>
             <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest flex items-center gap-2">
               <Users className="h-3.5 w-3.5" /> {liveSession.viewerCount || 0} Members online
             </p>
@@ -340,7 +346,7 @@ export default function Dashboard() {
               <div className="space-y-6 relative z-10">
                 <div className="space-y-3">
                   <p className="text-sm font-black uppercase italic truncate text-slate-800 leading-none">
-                    {activeProgress?.[0]?.courseTitle || (language === 'ny' ? 'Palibe Maphunziro' : "No Active Course")}
+                    {activeProgress?.[0]?.courseTitle ? <AutoTranslate>{activeProgress[0].courseTitle}</AutoTranslate> : (language === 'ny' ? 'Palibe Maphunziro' : "No Active Course")}
                   </p>
                   <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
                     <div className={cn("h-full bg-accent transition-all duration-1000", activeProgress?.[0] ? "w-[40%]" : "w-0")} />
@@ -395,7 +401,9 @@ export default function Dashboard() {
               ) : events.map(event => (
                 <div key={event.id} className="p-5 rounded-2xl bg-white/5 border border-white/5 hover:border-accent/40 transition-all cursor-pointer group" onClick={() => router.push('/dashboard/leadership/calendar')}>
                   <span className="text-[8px] font-black text-accent uppercase block mb-2 tracking-[0.3em]">{new Date(event.date).toLocaleDateString('en-GB', { weekday: 'long' })}</span>
-                  <p className="text-xs font-black uppercase italic truncate text-white group-hover:text-accent transition-colors leading-none">{event.title}</p>
+                  <p className="text-xs font-black uppercase italic truncate text-white group-hover:text-accent transition-colors leading-none">
+                    <AutoTranslate>{event.title}</AutoTranslate>
+                  </p>
                 </div>
               ))}
             </div>

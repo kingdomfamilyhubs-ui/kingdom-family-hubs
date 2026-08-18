@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -36,6 +35,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
+import { AutoTranslate } from "@/components/auto-translate";
 
 /**
  * Spiritual Warfare Command Console - Elite Grade
@@ -98,7 +98,9 @@ export default function WarfareSectorTraining() {
               <Target className="h-4 w-4" />
               {sector.force} Sector Command
             </div>
-            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">{sector.title}</h2>
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">
+              <AutoTranslate>{sector.title}</AutoTranslate>
+            </h2>
           </div>
         </div>
         
@@ -135,9 +137,9 @@ export default function WarfareSectorTraining() {
                   <span className="text-[10px] font-black uppercase tracking-[0.4em] text-emerald-500">Live Mission Link</span>
                </div>
                <h3 className="text-4xl font-black uppercase italic leading-none mt-4 text-white">Target Objective</h3>
-               <p className="text-slate-400 text-lg md:text-2xl font-medium italic mt-4 leading-relaxed border-l-4 border-primary pl-8">
-                 "{sector.objective}"
-               </p>
+               <div className="text-slate-400 text-lg md:text-2xl font-medium italic mt-4 leading-relaxed border-l-4 border-primary pl-8">
+                 "<AutoTranslate>{sector.objective}</AutoTranslate>"
+               </div>
              </CardHeader>
 
              <CardContent className="p-10 pt-0 mt-auto relative z-10">
@@ -148,7 +150,9 @@ export default function WarfareSectorTraining() {
                   </div>
                   <div className="space-y-4">
                      <span className="text-[9px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2"><Target className="h-3 w-3 text-amber-500" /> Coordinate</span>
-                     <p className="text-sm font-bold text-white uppercase leading-tight truncate">{sector.target.split(' (')[0]}</p>
+                     <div className="text-sm font-bold text-white uppercase leading-tight truncate">
+                        <AutoTranslate>{sector.target}</AutoTranslate>
+                     </div>
                   </div>
                   <div className="flex flex-col justify-end">
                      <Button 
@@ -186,11 +190,15 @@ export default function WarfareSectorTraining() {
                           <div className="flex items-center gap-4">
                              <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center text-white font-black text-[10px]", sector.color)}>0{idx + 1}</div>
                              <div className="flex flex-col">
-                                <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none">{brief.title}</h4>
+                                <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none">
+                                  <AutoTranslate>{brief.title}</AutoTranslate>
+                                </h4>
                                 <span className={cn("text-[8px] font-black uppercase tracking-widest mt-1.5", brief.level === 'TOP_SECRET' ? 'text-red-500' : 'text-slate-400')}>CLASSIFICATION: {brief.level}</span>
                              </div>
                           </div>
-                          <p className="text-base text-slate-600 font-medium leading-relaxed italic border-l-4 border-slate-100 pl-8">"{brief.content}"</p>
+                          <div className="text-base text-slate-600 font-medium leading-relaxed italic border-l-4 border-slate-100 pl-8">
+                            "<AutoTranslate>{brief.content}</AutoTranslate>"
+                          </div>
                        </div>
                        <div className="w-full md:w-48 flex flex-col justify-center gap-2">
                           <Button variant="outline" className="w-full h-10 rounded-xl text-[9px] font-black uppercase border-2">Review Briefing</Button>
@@ -211,15 +219,21 @@ export default function WarfareSectorTraining() {
                       <div className="flex justify-between items-start">
                          <div className="space-y-1">
                             <Badge className={cn("text-white border-none font-black text-[8px] uppercase px-3 py-1 rounded-full", sector.color)}>{weapon.type}</Badge>
-                            <h4 className="text-2xl font-black uppercase italic leading-none">{weapon.name}</h4>
+                            <h4 className="text-2xl font-black uppercase italic leading-none">
+                              <AutoTranslate>{weapon.name}</AutoTranslate>
+                            </h4>
                          </div>
                          <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-primary"><Swords className="h-6 w-6" /></div>
                       </div>
                       <div className="bg-white/5 p-4 rounded-2xl border border-white/5">
                          <span className="text-[7px] font-black text-slate-500 uppercase tracking-[0.4em] block mb-1.5">Activation Command</span>
-                         <p className="text-xs font-black text-primary italic leading-none truncate">{weapon.scripture}</p>
+                         <div className="text-xs font-black text-primary italic leading-none truncate">
+                            <AutoTranslate>{weapon.scripture}</AutoTranslate>
+                         </div>
                       </div>
-                      <p className="text-sm text-slate-400 font-medium italic leading-relaxed">"{weapon.description}"</p>
+                      <div className="text-sm text-slate-400 font-medium italic leading-relaxed">
+                        "<AutoTranslate>{weapon.description}</AutoTranslate>"
+                      </div>
                     </div>
                     <Button 
                       className="w-full h-12 bg-white text-black font-black uppercase text-[10px] rounded-2xl shadow-2xl relative z-10"
@@ -240,8 +254,12 @@ export default function WarfareSectorTraining() {
                           <gear.icon className="h-10 w-10" />
                        </div>
                        <div className="space-y-1 flex-1 min-w-0">
-                          <h5 className="text-xl font-black uppercase italic text-slate-900 truncate">{gear.name}</h5>
-                          <p className="text-xs text-slate-500 font-medium italic leading-tight">"{gear.purpose}"</p>
+                          <h5 className="text-xl font-black uppercase italic text-slate-900 truncate">
+                            <AutoTranslate>{gear.name}</AutoTranslate>
+                          </h5>
+                          <div className="text-xs text-slate-500 font-medium italic leading-tight">
+                            "<AutoTranslate>{gear.purpose}</AutoTranslate>"
+                          </div>
                           <Badge variant="outline" className="text-[8px] font-black uppercase border-slate-100 text-slate-400 mt-2">Status: Operational</Badge>
                        </div>
                     </Card>
