@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -15,7 +16,7 @@ import {
   Phone, 
   Video, 
   MoreVertical, 
-  Image as ImageIcon,
+  ImageIcon,
   Paperclip,
   Loader2,
   Lock,
@@ -58,11 +59,8 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { usePersistentSignal } from "@/lib/persistent-signal";
+import { AutoTranslate } from "@/components/auto-translate";
 
-/**
- * Tactical Waveform Visualization
- * Replicates the provided green-frequency aesthetic.
- */
 function VoiceWaveform() {
   const bars = [4, 6, 8, 12, 16, 24, 20, 16, 12, 8, 6, 4];
   return (
@@ -134,11 +132,9 @@ export default function DirectMessageRoom() {
   const [typingStatus, setTypingStatus] = useState<any>(null);
   const [isUploading, setIsUploading] = useState(false);
   
-  // EDIT / DELETE STATE
   const [editingMessage, setEditingMessage] = useState<any>(null);
   const [editValue, setEditValue] = useState("");
   
-  // VOICE NOTE STATE
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const mediaRecorder = useRef<MediaRecorder | null>(null);
@@ -172,7 +168,6 @@ export default function DirectMessageRoom() {
   );
   const { data: friendPresence } = useDoc(presenceRef);
 
-  // AUTOMATIC READ-STATUS SYNC
   useEffect(() => {
     if (user && firestore && chatId) {
       markConversationRead(firestore, chatId as string, user.uid);
@@ -433,7 +428,7 @@ export default function DirectMessageRoom() {
               return (
                 <div key={msg.id} className="flex justify-center">
                   <Badge className="bg-slate-100 text-slate-400 border-none font-bold uppercase text-[8px] py-1 px-3 rounded-full">
-                    {msg.text} • {formatMsgTime(msg.createdAt)}
+                    <AutoTranslate>{msg.text}</AutoTranslate> • {formatMsgTime(msg.createdAt)}
                   </Badge>
                 </div>
               );
@@ -484,11 +479,15 @@ export default function DirectMessageRoom() {
                       <div className="space-y-2">
                         <MessageMedia mediaId={msg.mediaId} type={msg.type === 'VIDEO' ? 'VIDEO' : 'IMAGE'} />
                         {msg.text && msg.text !== "Image Signal" && msg.text !== "Video Signal" && (
-                          <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>
+                          <p className="text-sm font-medium leading-relaxed break-words">
+                            <AutoTranslate>{msg.text}</AutoTranslate>
+                          </p>
                         )}
                       </div>
                     ) : (
-                      <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>
+                      <p className="text-sm font-medium leading-relaxed break-words">
+                        <AutoTranslate>{msg.text}</AutoTranslate>
+                      </p>
                     )}
                     
                     <div className={cn("flex items-center gap-1.5 mt-2 opacity-40", isMe ? 'justify-end' : 'justify-start')}>
@@ -570,7 +569,6 @@ export default function DirectMessageRoom() {
         )}
       </footer>
 
-      {/* EDIT DIALOG */}
       <Dialog open={!!editingMessage} onOpenChange={(v) => !v && setEditingMessage(null)}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-8 max-w-lg">
           <DialogHeader>

@@ -60,6 +60,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const formatDate = (date: any) => {
   if (!date) return "Just now";
@@ -166,7 +167,6 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
         createdAt: serverTimestamp()
       });
 
-      // Notify Author
       if (authorId && authorId !== user.uid) {
         sendNotification(firestore, authorId, {
           title: "New Reflection",
@@ -196,7 +196,9 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
                 <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
                 <span className="text-[8px] text-slate-400">{formatDate(c.createdAt)}</span>
               </div>
-              <p className="text-xs text-slate-600 font-medium italic">"{c.text}"</p>
+              <p className="text-xs text-slate-600 font-medium italic">
+                <AutoTranslate>{c.text}</AutoTranslate>
+              </p>
             </div>
           ))}
         </div>
@@ -479,8 +481,12 @@ export default function PrayerWall() {
                     <h3 className={cn(
                       "text-xl md:text-3xl font-black italic uppercase leading-tight group-hover:text-primary transition-colors truncate max-w-full",
                       isVictory ? "text-emerald-400" : "text-white"
-                    )}>{req.title}</h3>
-                    <p className="text-slate-400 font-medium leading-relaxed italic text-sm md:text-base whitespace-pre-wrap break-words">"{req.content}"</p>
+                    )}>
+                      <AutoTranslate>{req.title}</AutoTranslate>
+                    </h3>
+                    <p className="text-slate-400 font-medium leading-relaxed italic text-sm md:text-base whitespace-pre-wrap break-words">
+                      "<AutoTranslate>{req.content}</AutoTranslate>"
+                    </p>
                     <div className="flex items-center gap-3 pt-6 border-t border-white/5 min-w-0">
                       <Avatar className="h-10 w-10 ring-2 ring-white/5 shrink-0">
                         <AvatarFallback className="text-xs font-black bg-white/5">{req.author?.[0]}</AvatarFallback>
@@ -580,14 +586,13 @@ export default function PrayerWall() {
         </DialogContent>
       </Dialog>
 
-      {/* VICTORY REFLECTION TERMINAL */}
       <Dialog open={!!selectedVictory} onOpenChange={(v) => !v && setSelectedVictory(null)}>
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-2xl h-[80vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 bg-emerald-600 text-white shrink-0 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-6 opacity-20"><Star className="h-32 w-32" /></div>
             <div className="relative z-10 space-y-2">
               <Badge className="bg-white/20 text-white border-none font-black text-[9px] uppercase tracking-widest px-3 py-1">Victory Report</Badge>
-              <DialogTitle className="text-2xl font-black uppercase italic leading-none">{selectedVictory?.title}</DialogTitle>
+              <DialogTitle className="text-2xl font-black uppercase italic leading-none"><AutoTranslate>{selectedVictory?.title}</AutoTranslate></DialogTitle>
               <p className="text-emerald-100 text-[9px] font-bold uppercase tracking-widest">Shared by {selectedVictory?.author}</p>
             </div>
           </div>
@@ -596,7 +601,7 @@ export default function PrayerWall() {
               <div className="space-y-8">
                 <div className="prose prose-slate max-w-none">
                   <p className="text-slate-600 font-medium italic leading-relaxed border-l-4 border-emerald-500/20 pl-6 text-sm">
-                    "{selectedVictory?.content}"
+                    "<AutoTranslate>{selectedVictory?.content}</AutoTranslate>"
                   </p>
                 </div>
                 <div className="pt-8 border-t border-slate-100">

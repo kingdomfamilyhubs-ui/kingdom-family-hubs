@@ -18,7 +18,7 @@ import {
   Play, 
   FileText, 
   Download, 
-  MessageSquare, 
+  MessageCircle, 
   Send,
   Compass,
   ArrowRight,
@@ -43,6 +43,7 @@ import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, where, orderBy, addDoc, serverTimestamp, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 
@@ -243,8 +244,8 @@ export default function MeetingFormats() {
                     <span className="text-4xl">{style.emoji}</span>
                   </div>
                   <div className="space-y-2">
-                    <h3 className="text-2xl font-black uppercase italic leading-none">{style.title}</h3>
-                    <p className="text-sm opacity-60 font-medium italic">"{style.description}"</p>
+                    <h3 className="text-2xl font-black uppercase italic leading-none"><AutoTranslate>{style.title}</AutoTranslate></h3>
+                    <p className="text-sm opacity-60 font-medium italic">"<AutoTranslate>{style.description}</AutoTranslate>"</p>
                   </div>
                   <Button variant="ghost" className="p-0 text-primary font-black uppercase text-[10px] tracking-widest group-hover:text-white transition-colors">
                     Access Curriculum <ArrowRight className="ml-2 h-3 w-3" />
@@ -260,7 +261,7 @@ export default function MeetingFormats() {
                     <Badge className="bg-white/20 text-white border-none font-black text-[10px] uppercase tracking-widest px-4 py-1">Protocol {style.emoji}</Badge>
                     <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-70">Instructional Intelligence</span>
                   </div>
-                  <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic leading-none">{style.title}</DialogTitle>
+                  <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic leading-none"><AutoTranslate>{style.title}</AutoTranslate></DialogTitle>
                 </div>
               </div>
 
@@ -308,7 +309,7 @@ export default function MeetingFormats() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                           <div className="space-y-4">
                             <span className="text-[10px] font-black text-primary uppercase tracking-widest">Format Purpose</span>
-                            <p className="text-lg font-medium text-slate-600 leading-relaxed italic border-l-4 border-primary/20 pl-6">"{style.purpose}"</p>
+                            <p className="text-lg font-medium text-slate-600 leading-relaxed italic border-l-4 border-primary/20 pl-6">"<AutoTranslate>{style.purpose}</AutoTranslate>"</p>
                           </div>
                           <div className="space-y-4">
                             <span className="text-[10px] font-black text-primary uppercase tracking-widest">Procedural Guides</span>
@@ -316,7 +317,7 @@ export default function MeetingFormats() {
                               {style.guides.map((guide: string, gIdx: number) => (
                                 <div key={gIdx} className="flex gap-4 items-start group">
                                   <div className="h-6 w-6 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-black text-[10px] shrink-0">{gIdx + 1}</div>
-                                  <p className="text-sm font-bold text-slate-700 leading-tight">{guide}</p>
+                                  <p className="text-sm font-bold text-slate-700 leading-tight"><AutoTranslate>{guide}</AutoTranslate></p>
                                 </div>
                               ))}
                             </div>
@@ -342,14 +343,14 @@ export default function MeetingFormats() {
                                 <div className="p-6 border-b border-white flex justify-between items-center bg-white/50">
                                   <div className="flex items-center gap-4">
                                     <div className="h-10 w-10 rounded-xl bg-primary text-white flex items-center justify-center font-black text-sm">{lIdx + 1}</div>
-                                    <h5 className="font-black uppercase italic text-sm">{lesson.title}</h5>
+                                    <h5 className="font-black uppercase italic text-sm"><AutoTranslate>{lesson.title}</AutoTranslate></h5>
                                   </div>
                                   <div className="flex items-center gap-2 text-[8px] font-black text-slate-400 uppercase">
                                     <Clock className="h-3 w-3" /> 15 MIN PROTOCOL
                                   </div>
                                 </div>
                                 <CardContent className="p-8">
-                                  <p className="text-sm text-slate-600 leading-loose italic whitespace-pre-wrap">"{lesson.content}"</p>
+                                  <p className="text-sm text-slate-600 leading-loose italic whitespace-pre-wrap">"<AutoTranslate>{lesson.content}</AutoTranslate>"</p>
                                 </CardContent>
                               </Card>
                             ))}
@@ -375,7 +376,7 @@ export default function MeetingFormats() {
                                     <span className="text-[8px] font-black text-slate-900 uppercase">{msg.userName}</span>
                                     <span className="text-[7px] text-slate-400">{msg.createdAt?.toDate?.()?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                   </div>
-                                  <p className="text-xs font-medium text-slate-600">{msg.text}</p>
+                                  <p className="text-xs font-medium text-slate-600"><AutoTranslate>{msg.text}</AutoTranslate></p>
                                 </div>
                               ))}
                             </div>
@@ -412,7 +413,7 @@ export default function MeetingFormats() {
                                     <FileText className="h-6 w-6" />
                                   </div>
                                   <div className="min-w-0">
-                                    <p className="text-sm font-black uppercase italic truncate">{item.title}</p>
+                                    <p className="text-sm font-black uppercase italic truncate"><AutoTranslate>{item.title}</AutoTranslate></p>
                                     <span className="text-[8px] font-bold text-slate-400 uppercase">{item.type} COORDINATE</span>
                                   </div>
                                 </div>

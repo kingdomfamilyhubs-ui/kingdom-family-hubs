@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -21,7 +22,7 @@ import {
   Edit3,
   Trash2,
   MoreVertical,
-  Image as ImageIcon,
+  ImageIcon,
   Paperclip,
   Download
 } from "lucide-react";
@@ -44,10 +45,8 @@ import { cn } from "@/lib/utils";
 import { setTyping, listenTyping, setUserOnline } from "@/lib/presence";
 import { storeMedia, getMediaUrl, useResolvedMedia } from "@/lib/media-vault";
 import { usePersistentSignal } from "@/lib/persistent-signal";
+import { AutoTranslate } from "@/components/auto-translate";
 
-/**
- * Tactical Waveform Visualization
- */
 function VoiceWaveform() {
   const bars = [4, 6, 8, 12, 16, 24, 20, 16, 12, 8, 6, 4];
   return (
@@ -123,7 +122,6 @@ export default function CommunityChatroom() {
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
   const [isUploading, setIsUploading] = useState(false);
   
-  // EDIT / DELETE STATE
   const [editingMessage, setEditingMessage] = useState<any>(null);
   const [editValue, setEditValue] = useState("");
   
@@ -379,7 +377,7 @@ export default function CommunityChatroom() {
               <div className="space-y-8 pt-6">
                 <div className="space-y-2">
                   <span className="text-[10px] font-black uppercase text-slate-500">Mission Details</span>
-                  <p className="text-base font-medium italic text-slate-300 leading-relaxed">"{community?.description || 'No detailed intelligence established.'}"</p>
+                  <p className="text-base font-medium italic text-slate-300 leading-relaxed">"<AutoTranslate>{community?.description}</AutoTranslate>"</p>
                 </div>
               </div>
             </DialogContent>
@@ -426,7 +424,7 @@ export default function CommunityChatroom() {
                     </div>
                   )}
 
-                  {msg.type === "TEXT" && <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>}
+                  {msg.type === "TEXT" && <p className="text-sm font-medium leading-relaxed break-words"><AutoTranslate>{msg.text}</AutoTranslate></p>}
                   
                   {msg.type === "VOICE" && (
                     <div className="flex flex-col gap-2 min-w-[200px] cursor-pointer" onClick={() => playVoiceNote(msg.mediaId)}>
@@ -449,7 +447,7 @@ export default function CommunityChatroom() {
                     <div className="space-y-2">
                       <MessageMedia mediaId={msg.mediaId} type={msg.type === 'VIDEO' ? 'VIDEO' : 'IMAGE'} />
                       {msg.text && msg.text !== "Image Signal" && msg.text !== "Video Signal" && (
-                        <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>
+                        <p className="text-sm font-medium leading-relaxed break-words"><AutoTranslate>{msg.text}</AutoTranslate></p>
                       )}
                     </div>
                   ) : null}
@@ -459,11 +457,11 @@ export default function CommunityChatroom() {
                       <div className="flex items-center gap-2 text-primary font-black uppercase italic text-xs">
                         <BarChart2 className="h-4 w-4" /> Tactical Inquiry
                       </div>
-                      <h4 className="font-bold text-sm leading-tight break-words">{msg.poll.question}</h4>
+                      <h4 className="font-bold text-sm leading-tight break-words"><AutoTranslate>{msg.poll.question}</AutoTranslate></h4>
                       <div className="space-y-2">
                         {msg.poll.options.map((opt: any, oIdx: number) => (
                           <Button key={oIdx} variant="outline" className="w-full justify-between h-10 rounded-xl bg-slate-50/50 border-slate-100 text-[10px] font-bold">
-                            <span className="truncate pr-2">{opt.text}</span>
+                            <span className="truncate pr-2"><AutoTranslate>{opt.text}</AutoTranslate></span>
                             <span className="opacity-40 shrink-0">{opt.votes?.length || 0} Votes</span>
                           </Button>
                         ))}
