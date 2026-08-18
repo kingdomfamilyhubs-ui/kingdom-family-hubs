@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -64,6 +63,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useResponsive } from "@/hooks/use-responsive";
+import { useTranslation } from "@/context/LanguageContext";
+import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 
 const CATEGORIES = [
@@ -110,17 +111,11 @@ const formatMsgTime = (date: any) => {
   }
 };
 
-const calculateReadingTime = (content: string) => {
-  const wordsPerMinute = 200;
-  const words = content?.split(/\s+/).length || 0;
-  const minutes = Math.ceil(words / wordsPerMinute);
-  return `${minutes} min read`;
-};
-
 function PostComments({ postId, authorId }: { postId?: string, authorId?: string }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [newComment, setNewMessage] = useState("");
   
   const commentsQuery = useMemoFirebase(() => {
@@ -164,7 +159,7 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
           {(!comments || comments.length === 0) ? (
             <div className="text-center py-10 opacity-30">
               <MessageCircle className="h-8 w-8 mx-auto mb-2" />
-              <p className="text-[10px] font-black uppercase text-slate-400">No reflections shared yet</p>
+              <p className="text-[10px] font-black uppercase text-slate-400">{t('reflections')} - Empty</p>
             </div>
           ) : comments.map((c) => (
             <div key={c.id} className="bg-white/5 p-4 rounded-xl border border-white/5">
@@ -172,14 +167,16 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
                 <span className="text-[9px] font-black uppercase text-accent">{c.userName}</span>
                 <span className="text-[8px] text-slate-500">{formatMsgTime(c.createdAt)}</span>
               </div>
-              <p className="text-xs text-slate-300 font-medium italic leading-relaxed">"{c.text}"</p>
+              <p className="text-xs text-slate-300 font-medium italic leading-relaxed">
+                <AutoTranslate>"{c.text}"</AutoTranslate>
+              </p>
             </div>
           ))}
         </div>
       </ScrollArea>
       <form onSubmit={handlePostComment} className="relative mt-2 shrink-0">
         <Input 
-          placeholder="Write a reflection..." 
+          placeholder={t('comment')} 
           className="h-12 rounded-xl bg-white/5 border-white/10 text-white text-xs pr-12" 
           value={newComment}
           onChange={e => setNewMessage(e.target.value)}
@@ -234,6 +231,7 @@ export default function CommunityFeed() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const router = useRouter();
   const { isMobile } = useResponsive();
   const mediaInputRef = useRef<HTMLInputElement>(null);
@@ -358,13 +356,13 @@ export default function CommunityFeed() {
       <header className="flex flex-col gap-6 px-2">
         <div className="flex items-center justify-between">
           <Button variant="ghost" onClick={() => router.push('/dashboard')} className="rounded-full h-10 px-6 text-[10px] font-black uppercase bg-slate-50">
-            <ChevronLeft className="h-4 w-4 mr-2" /> Back
+            <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
           </Button>
           <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px]">
-            <Sparkles className="h-4 w-4" /> Community Updates
+            <Sparkles className="h-4 w-4" /> {t('home_feed')}
           </div>
         </div>
-        <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-2xl" : "text-4xl")}>Community Feed</h2>
+        <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-2xl" : "text-4xl")}>{t('home_feed')}</h2>
       </header>
 
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2">
@@ -394,7 +392,7 @@ export default function CommunityFeed() {
                   />
                 )}
                 <Textarea 
-                  placeholder="Share what's on your heart..." 
+                  placeholder={t('share')} 
                   className="resize-none min-h-[160px] bg-white/5 border-none text-white rounded-2xl p-6"
                   value={newPostContent}
                   onChange={(e) => setNewPostContent(e.target.value)}
@@ -411,7 +409,7 @@ export default function CommunityFeed() {
 
               <div className="flex justify-end pt-8 border-t border-white/10">
                 <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-14 rounded-full font-black uppercase text-[10px]">
-                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Share Update"}
+                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : t('publish')}
                 </Button>
               </div>
             </div>
@@ -449,8 +447,10 @@ export default function CommunityFeed() {
               </CardHeader>
 
               <CardContent className="px-8 md:px-16 py-8 relative">
-                {post.title && <h3 className="text-xl font-black uppercase italic mb-4">{post.title}</h3>}
-                <p className="text-sm md:text-base text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-6 break-words">"{post.content}"</p>
+                {post.title && <h3 className="text-xl font-black uppercase italic mb-4"><AutoTranslate>{post.title}</AutoTranslate></h3>}
+                <p className="text-sm md:text-base text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-6 break-words">
+                  <AutoTranslate>"{post.content}"</AutoTranslate>
+                </p>
                 {post.mediaId && <MessageMedia mediaId={post.mediaId} type={post.mediaType} />}
               </CardContent>
 
@@ -459,7 +459,7 @@ export default function CommunityFeed() {
                   <Heart className={cn("h-4 w-4 mr-2", isLiked && "fill-current")} /> {post.likes?.length || 0}
                 </Button>
                 <Button variant="ghost" className="flex-1 rounded-full h-11 font-black text-[10px] uppercase bg-white/5" onClick={() => setSelectedPostForComments(post)}>
-                  <MessageCircle className="h-4 w-4 mr-2" /> Comments
+                  <MessageCircle className="h-4 w-4 mr-2" /> {t('reflections')}
                 </Button>
               </CardFooter>
             </Card>
@@ -472,14 +472,14 @@ export default function CommunityFeed() {
           <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Edit Post</DialogTitle></DialogHeader>
           <div className="space-y-8 pt-6">
             <Textarea className="bg-white/5 border-white/10 min-h-[200px] rounded-[2rem] text-white" value={editContent} onChange={e => setEditContent(e.target.value)} />
-            <Button onClick={handleUpdatePost} className="w-full h-16 bg-white text-black font-black uppercase rounded-full">Authorize Correction</Button>
+            <Button onClick={handleUpdatePost} className="w-full h-16 bg-white text-black font-black uppercase rounded-full">{t('save')}</Button>
           </div>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!selectedPostForComments} onOpenChange={(v) => !v && setSelectedPostForComments(null)}>
         <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white p-10 max-w-2xl h-[85vh] flex flex-col">
-          <DialogHeader className="text-center"><DialogTitle className="text-2xl font-black uppercase italic">Reflections</DialogTitle></DialogHeader>
+          <DialogHeader className="text-center"><DialogTitle className="text-2xl font-black uppercase italic">{t('reflections')}</DialogTitle></DialogHeader>
           <ScrollArea className="flex-1 pr-4 mb-8"><div className="space-y-10"><PostComments postId={selectedPostForComments?.id} authorId={selectedPostForComments?.userId} /></div></ScrollArea>
         </DialogContent>
       </Dialog>

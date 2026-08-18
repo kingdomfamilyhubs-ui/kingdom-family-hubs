@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -36,6 +35,8 @@ import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
 import { useResolvedMedia } from "@/lib/media-vault";
+import { useTranslation } from "@/context/LanguageContext";
+import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -66,6 +67,7 @@ export default function CourseOverview() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [enrolling, setEnrolling] = useState(false);
   const [isEnrollDialogOpen, setIsEnrollDialogOpen] = useState(false);
   const [hasCommitted, setHasCommitted] = useState(false);
@@ -171,11 +173,11 @@ export default function CourseOverview() {
 
   if (progress?.status === "BLOCKED") {
     return (
-      <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in">
+      <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in text-center">
         <div className="h-24 w-24 rounded-[2rem] bg-red-600/10 border border-red-600/20 flex items-center justify-center">
           <ShieldAlert className="h-12 w-12 text-red-600" />
         </div>
-        <div className="text-center space-y-4 max-w-md">
+        <div className="space-y-4 max-w-md mx-auto">
           <h2 className="text-3xl font-black uppercase italic text-red-600 leading-none">Protocol Access Blocked</h2>
           <p className="text-slate-500 font-medium italic">"Your access coordinate for this Bible Institute module has been rescinded."</p>
         </div>
@@ -232,7 +234,7 @@ export default function CourseOverview() {
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
       <header className="flex items-center justify-between">
         <Button variant="ghost" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push(`/dashboard/academy`)}>
-          <ChevronLeft className="h-4 w-4 mr-2" /> Back
+          <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
         </Button>
         <div className="flex gap-2">
           {isPartner && (
@@ -241,7 +243,7 @@ export default function CourseOverview() {
             </Badge>
           )}
           <Badge className="bg-primary text-white uppercase font-black px-4 py-1.5 rounded-full text-[10px] tracking-widest">
-            Course Overview
+            {t('academy')}
           </Badge>
         </div>
       </header>
@@ -280,8 +282,12 @@ export default function CourseOverview() {
               )}
             </div>
           </div>
-          <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">{course.title}</h1>
-          <p className="text-slate-400 text-sm md:text-base font-medium max-w-2xl leading-relaxed">{course.description}</p>
+          <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">
+            <AutoTranslate>{course.title}</AutoTranslate>
+          </h1>
+          <p className="text-slate-400 text-sm md:text-base font-medium max-w-2xl leading-relaxed">
+            <AutoTranslate>{course.description}</AutoTranslate>
+          </p>
           
           {isEnrolled ? (
             <div className="space-y-6">
@@ -343,7 +349,9 @@ export default function CourseOverview() {
                             {isNextUnlocked ? "Resume Protocol" : "Daily Limit Met"}
                           </h4>
                           <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-                            {isNextUnlocked ? `Continue from: ${nextLesson.title}` : `Daily authorization (6/6) exhausted. Return tomorrow.`}
+                            {isNextUnlocked ? (
+                                <AutoTranslate>{`Continue from: ${nextLesson.title}`}</AutoTranslate>
+                            ) : `Daily authorization (6/6) exhausted. Return tomorrow.`}
                           </p>
                         </div>
                       </div>
@@ -352,7 +360,7 @@ export default function CourseOverview() {
                         disabled={!isNextUnlocked}
                         onClick={() => router.push(`/dashboard/academy/${courseId}/lesson/${nextLesson.id}`)}
                       >
-                        {isNextUnlocked ? "Continue Briefing" : "Return Tomorrow"}
+                        {isNextUnlocked ? t('continue') : "Return Tomorrow"}
                       </Button>
                     </Card>
                   )}
@@ -363,7 +371,7 @@ export default function CourseOverview() {
             <Dialog open={isEnrollDialogOpen} onOpenChange={setIsEnrollDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="h-16 px-12 bg-primary text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl group">
-                  Enroll in Protocol
+                  {t('join_now')}
                   <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Button>
               </DialogTrigger>
@@ -489,7 +497,9 @@ export default function CourseOverview() {
                       <Layers className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-black uppercase italic text-slate-900 leading-none">{section.title}</h3>
+                      <h3 className="text-lg font-black uppercase italic text-slate-900 leading-none">
+                        <AutoTranslate>{section.title}</AutoTranslate>
+                      </h3>
                       <p className="text-[9px] font-bold text-slate-400 uppercase mt-1.5">{sectionLessons.length} Protocol Briefings</p>
                     </div>
                   </div>
@@ -542,7 +552,9 @@ export default function CourseOverview() {
                                 {isCompleted ? <CheckCircle2 className="h-5 w-5" /> : !isUnlocked ? <Lock className="h-4 w-4" /> : lessonIdx + 1}
                               </div>
                               <div className="min-w-0">
-                                <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">{lesson.title}</h4>
+                                <h4 className="text-sm font-black uppercase italic leading-none truncate max-w-[200px] md:max-w-none">
+                                    <AutoTranslate>{lesson.title}</AutoTranslate>
+                                </h4>
                                 <p className="text-slate-500 text-[8px] font-bold uppercase mt-1">
                                   {isUnlocked ? `${lesson.duration || "15 mins"} • ${lesson.hasQuiz ? "Quiz Protocol" : "Intel Brief"}` : 
                                    !isPaid ? "Access Coordinate Missing" : allPrevDone ? "Daily limit reached (6/6)" : "Protocol Signal Encrypted"}

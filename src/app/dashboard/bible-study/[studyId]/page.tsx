@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -46,6 +45,8 @@ import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { useTranslation } from "@/context/LanguageContext";
+import { AutoTranslate } from "@/components/auto-translate";
 import { 
   Select, 
   SelectContent, 
@@ -140,7 +141,9 @@ function ArticleComments({ studyId, articleId, authorId, articleTitle }: { study
                 <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
                 <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
               </div>
-              <p className="text-xs text-slate-600 font-medium italic">"{c.text}"</p>
+              <p className="text-xs text-slate-600 font-medium italic">
+                <AutoTranslate>"{c.text}"</AutoTranslate>
+              </p>
             </div>
           ))}
         </div>
@@ -166,6 +169,7 @@ export default function BibleStudyPortal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   
   const [activeTab, setActiveTab] = useState("discussion");
   const [newMessage, setNewMessage] = useState("");
@@ -339,7 +343,7 @@ export default function BibleStudyPortal() {
     <div className="max-w-full space-y-8 animate-fade-in pb-20">
       <header className="flex items-center justify-between px-2">
         <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push('/dashboard/bible-study')}>
-          <ChevronLeft className="h-4 w-4 mr-2" /> Back
+          <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
         </Button>
         <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">
           Bible Study Portal
@@ -355,7 +359,9 @@ export default function BibleStudyPortal() {
             <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
               <ShieldCheck className="h-4 w-4" /> Study Portal Active
             </div>
-            <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none">{study.title}</h1>
+            <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none">
+                <AutoTranslate>{study.title}</AutoTranslate>
+            </h1>
             <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
               <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><User className="h-3.5 w-3.5 text-primary shrink-0" /> Leader: {study.leaderName}</span>
               <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><Clock className="h-3.5 w-3.5 text-primary shrink-0" /> {study.day} @ {study.time}</span>
@@ -386,7 +392,9 @@ export default function BibleStudyPortal() {
                     <div key={msg.id} className={cn("flex flex-col max-w-[80%]", isMe ? "ml-auto items-end" : "items-start")}>
                       {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
                       <div className={cn("p-4 rounded-2xl shadow-sm", isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-slate-50 text-slate-900 rounded-tl-none border border-slate-100")}>
-                        <p className="text-sm font-medium">{msg.text}</p>
+                        <p className="text-sm font-medium">
+                            <AutoTranslate>{msg.text}</AutoTranslate>
+                        </p>
                         <span className="text-[7px] font-black uppercase opacity-30 mt-2 block">{formatMsgTime(msg.createdAt)}</span>
                       </div>
                     </div>
@@ -423,7 +431,7 @@ export default function BibleStudyPortal() {
                         <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                        <SelectContent className="bg-[#0b0e14] text-white">
                           <SelectItem value="Scripture" className="uppercase font-bold text-[10px]">Scripture</SelectItem>
                           <SelectItem value="Leadership" className="uppercase font-bold text-[10px]">Leadership</SelectItem>
                           <SelectItem value="Finance" className="uppercase font-bold text-[10px]">Finance</SelectItem>
@@ -473,7 +481,7 @@ export default function BibleStudyPortal() {
                     <div className="p-6 space-y-4 flex-1 flex flex-col">
                       <div className="flex justify-between items-start gap-4">
                         <h4 className="text-xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter truncate">
-                          {article.title}
+                            <AutoTranslate>{article.title}</AutoTranslate>
                         </h4>
                         {isAdmin && (
                           <DropdownMenu>
@@ -493,7 +501,9 @@ export default function BibleStudyPortal() {
                         <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-accent" /> {calculateReadingTime(article.content)}</span>
                       </div>
 
-                      <p className="text-xs text-slate-500 italic line-clamp-2 mt-2">"{article.content?.substring(0, 100)}..."</p>
+                      <p className="text-xs text-slate-500 italic line-clamp-2 mt-2">
+                        <AutoTranslate>"{article.content?.substring(0, 100)}..."</AutoTranslate>
+                      </p>
                       
                       <div className="mt-auto pt-6 flex flex-col gap-3">
                         <Button 
@@ -507,7 +517,7 @@ export default function BibleStudyPortal() {
                             <Heart className={cn("h-3 w-3", isLiked && "fill-current")} /> {article.likes?.length || 0}
                           </Button>
                           <Button variant="ghost" size="sm" className="flex-1 h-9 rounded-xl font-black text-[9px] uppercase gap-2 bg-slate-50 text-slate-400" onClick={() => setSelectedArticle(article)}>
-                            <MessageCircle className="h-3 w-3" /> Reflections
+                            <MessageCircle className="h-3 w-3" /> {t('reflections')}
                           </Button>
                         </div>
                       </div>
@@ -556,7 +566,9 @@ export default function BibleStudyPortal() {
                 <Card key={poll.id} className="rounded-[2rem] border-none shadow-lg bg-[#0b0e14] text-white p-8 space-y-6">
                   <div className="space-y-1">
                     <Badge className="bg-accent/20 text-accent border-none text-[7px] font-black uppercase">Study Poll</Badge>
-                    <h4 className="text-lg font-black uppercase italic leading-tight">{poll.question}</h4>
+                    <h4 className="text-lg font-black uppercase italic leading-tight">
+                        <AutoTranslate>{poll.question}</AutoTranslate>
+                    </h4>
                   </div>
                   <div className="space-y-3">
                     {poll.options.map((opt: any, idx: number) => {
@@ -572,7 +584,7 @@ export default function BibleStudyPortal() {
                             variant="ghost" 
                             className={cn("w-full h-12 justify-between rounded-xl border border-white/5 font-bold text-[10px] hover:bg-white/10", hasVoted && "bg-accent/30 border-accent")}
                           >
-                            <span>{opt.text}</span>
+                            <span><AutoTranslate>{opt.text}</AutoTranslate></span>
                             <span className="opacity-50">{votes} votes</span>
                           </Button>
                           <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
@@ -621,14 +633,18 @@ export default function BibleStudyPortal() {
                     </div>
                     {item.answer && <Badge className="bg-emerald-100 text-emerald-600 border-none text-[7px] font-black px-2">ANSWERED</Badge>}
                   </div>
-                  <p className="text-sm font-bold text-slate-900 leading-relaxed italic">Q: {item.question}</p>
+                  <p className="text-sm font-bold text-slate-900 leading-relaxed italic">
+                    Q: <AutoTranslate>{item.question}</AutoTranslate>
+                  </p>
                   
                   {item.answer && (
                     <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2">
                       <div className="flex items-center gap-2 text-primary font-black uppercase text-[8px]">
                         <CheckCircle2 className="h-3 w-3" /> Official Answer:
                       </div>
-                      <p className="text-xs text-slate-600 italic leading-relaxed">"{item.answer}"</p>
+                      <p className="text-xs text-slate-600 italic leading-relaxed">
+                        <AutoTranslate>"{item.answer}"</AutoTranslate>
+                      </p>
                     </div>
                   )}
 
@@ -718,7 +734,7 @@ export default function BibleStudyPortal() {
                 <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Growing In Faith Global Church</span>
               </div>
               <DialogTitle className="text-3xl md:text-6xl font-headline font-black uppercase italic leading-[0.9] tracking-tighter">
-                {selectedArticle?.title}
+                <AutoTranslate>{selectedArticle?.title}</AutoTranslate>
               </DialogTitle>
               <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
                 <span className="flex items-center gap-2"><User className="h-4 w-4 text-accent" /> {selectedArticle?.author}</span>
@@ -734,7 +750,7 @@ export default function BibleStudyPortal() {
                 <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
                   <div className="max-w-4xl mx-auto">
                     <p className="text-xl md:text-3xl lg:text-4xl text-slate-900 font-bold leading-relaxed italic border-l-8 border-accent/20 pl-8 md:pl-12 whitespace-pre-wrap break-words">
-                      {selectedArticle?.content}
+                      <AutoTranslate>{selectedArticle?.content}</AutoTranslate>
                     </p>
                   </div>
                 </ScrollArea>
@@ -744,7 +760,7 @@ export default function BibleStudyPortal() {
               <div className="lg:col-span-4 h-full flex flex-col bg-slate-50/50 overflow-hidden min-h-0">
                 <div className="p-8 border-b border-slate-100 bg-white/50 shrink-0">
                   <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
-                    <MessageCircle className="h-6 w-6 text-accent" /> Reflections
+                    <MessageCircle className="h-6 w-6 text-accent" /> {t('reflections')}
                   </h4>
                 </div>
                 <div className="flex-1 p-6 md:p-8 overflow-hidden min-h-0">

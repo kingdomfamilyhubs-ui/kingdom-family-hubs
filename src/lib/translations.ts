@@ -1,6 +1,7 @@
 /**
  * @fileOverview Institutional Translation Dictionary
  * Localized signals for English (EN) and Chichewa (NY).
+ * Expanded for comprehensive coverage of all UI elements.
  */
 
 export const translations = {
@@ -70,6 +71,10 @@ export const translations = {
     cancel: "Cancel",
     read_more: "Read More",
     join_now: "Join Now",
+    publish: "Publish",
+    share: "Share",
+    comment: "Comment",
+    reflections: "Reflections",
     
     // Bible Specific
     select_book: "Select Book",
@@ -146,6 +151,10 @@ export const translations = {
     cancel: "Tiyeni tisiye",
     read_more: "Werengani Zambiri",
     join_now: "Lowani Tsopano",
+    publish: "Falitsani",
+    share: "Gawanani",
+    comment: "Yankhani",
+    reflections: "Zolingalira",
     
     // Bible Specific
     select_book: "Sankhani Buku",
