@@ -1,3 +1,8 @@
+/**
+ * @fileOverview Church Mandate Page
+ * Authoritative vision and foundational structure.
+ * Fully synchronized with the AI Translation Protocol.
+ */
 
 "use client";
 
@@ -8,7 +13,6 @@ import {
   Shield, 
   Target, 
   Zap, 
-  Flame, 
   Globe, 
   Users, 
   Rocket, 
@@ -16,21 +20,15 @@ import {
   ChevronRight,
   ShieldCheck,
   Star,
-  Quote,
-  Verified,
-  UserCheck,
-  Loader2,
+  CheckCircle2,
   Settings,
   Home,
   BookOpen,
   Sword,
   Sparkles,
-  Calendar,
-  CheckCircle2,
-  Activity,
   ArrowRight,
-  Clock,
-  LayoutGrid,
+  UserCheck,
+  Loader2,
   User
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -40,6 +38,8 @@ import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { SmartAvatar } from "@/components/smart-avatar";
+import { AutoTranslate } from "@/components/auto-translate";
+import { useTranslation } from "@/context/LanguageContext";
 
 const DEFAULT_FOUNDERS = [
   {
@@ -85,6 +85,7 @@ export default function ChurchMandatePage() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
+  const { t } = useTranslation();
 
   const leadersQuery = useMemoFirebase(() => 
     query(collection(firestore, "profiles"), where("roleId", "in", ["High Command", "Coordinator", "Secretary", "Treasurer"])),
@@ -134,11 +135,11 @@ export default function ChurchMandatePage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2 min-w-0 flex-1">
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 break-words">
-              Our Vision
+              <AutoTranslate>{t('our_vision')}</AutoTranslate>
             </h2>
             <div className="flex items-center gap-3 flex-wrap">
               <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full">
-                Church Vision
+                <AutoTranslate>Church Vision</AutoTranslate>
               </Badge>
               <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Official Handbook • 2026</span>
             </div>
@@ -150,7 +151,7 @@ export default function ChurchMandatePage() {
               className="rounded-xl h-11 px-6 border-2 font-black uppercase text-[9px] gap-2 hover:bg-primary hover:text-white transition-all"
             >
               <Settings className="h-4 w-4" />
-              Manage Members
+              <AutoTranslate>Manage Members</AutoTranslate>
             </Button>
           )}
         </div>
@@ -163,14 +164,16 @@ export default function ChurchMandatePage() {
           </div>
           <div className="relative z-10 space-y-8">
             <div className="space-y-4">
-              <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">The Mandate</Badge>
+              <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest">
+                <AutoTranslate>The Mandate</AutoTranslate>
+              </Badge>
               <h3 className="text-2xl md:text-5xl font-black uppercase italic leading-[0.85] tracking-tighter break-words">
-                Transforming <br /> <span className="text-accent">non extinct</span> <br /> into existence
+                <AutoTranslate>Transforming</AutoTranslate> <br /> <span className="text-accent"><AutoTranslate>non extinct</AutoTranslate></span> <br /> <AutoTranslate>into existence</AutoTranslate>
               </h3>
             </div>
-            <p className="text-white/70 text-sm md:text-lg font-medium italic leading-relaxed max-w-2xl break-words">
-              "We are dedicated to showing the reality of God's Kingdom in places of need, helping people find hope and purpose again."
-            </p>
+            <div className="text-white/70 text-sm md:text-lg font-medium italic leading-relaxed max-w-2xl break-words">
+              <AutoTranslate>"We are dedicated to showing the reality of God's Kingdom in places of need, helping people find hope and purpose again."</AutoTranslate>
+            </div>
           </div>
         </Card>
       </section>
@@ -178,7 +181,7 @@ export default function ChurchMandatePage() {
       <section className="px-2 space-y-10">
         <div className="flex items-center gap-3 px-2">
           <Sparkles className="h-6 w-6 text-primary" />
-          <h3 className="text-xl font-black uppercase italic text-slate-900">Core Values</h3>
+          <h3 className="text-xl font-black uppercase italic text-slate-900"><AutoTranslate>Core Values</AutoTranslate></h3>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {CORE_VALUES.map((val) => (
@@ -188,8 +191,8 @@ export default function ChurchMandatePage() {
                   <val.icon className="h-6 w-6" />
                 </div>
                 <div>
-                  <h4 className="text-lg font-black uppercase italic leading-none mb-2">{val.title}</h4>
-                  <p className="text-xs text-slate-500 italic">"{val.desc}"</p>
+                  <h4 className="text-lg font-black uppercase italic leading-none mb-2"><AutoTranslate>{val.title}</AutoTranslate></h4>
+                  <p className="text-xs text-slate-500 italic">"<AutoTranslate>{val.desc}</AutoTranslate>"</p>
                 </div>
               </div>
             </Card>
@@ -200,11 +203,11 @@ export default function ChurchMandatePage() {
       <section className="px-2 space-y-10">
         <div className="flex items-center gap-3 px-2">
           <LayoutGrid className="h-6 w-6 text-primary" />
-          <h3 className="text-xl font-black uppercase italic text-slate-900">Program Schedule</h3>
+          <h3 className="text-xl font-black uppercase italic text-slate-900"><AutoTranslate>Program Schedule</AutoTranslate></h3>
         </div>
 
         <Tabs defaultValue="daily" className="w-full">
-          <TabsList className="bg-slate-100 p-1.5 rounded-[2rem] h-16 w-full max-w-md mx-auto flex mb-10">
+          <TabsList className="bg-slate-100 p-1.5 rounded-[2rem] h-16 w-full max-w-md mx-auto flex mb-10 shadow-inner">
             <TabsTrigger value="daily" className="flex-1 rounded-[1.5rem] font-black uppercase italic text-[10px]">Daily Sync</TabsTrigger>
             <TabsTrigger value="weekly" className="flex-1 rounded-[1.5rem] font-black uppercase italic text-[10px]">Weekly Gathering</TabsTrigger>
           </TabsList>
@@ -222,8 +225,8 @@ export default function ChurchMandatePage() {
                         <span className="text-[10px] font-black uppercase text-accent tracking-widest">{prog.time}</span>
                         <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-slate-400">{prog.type}</Badge>
                       </div>
-                      <h4 className="text-xl font-black uppercase italic leading-none">{prog.title}</h4>
-                      <p className="text-xs text-slate-500 italic truncate">"{prog.description}"</p>
+                      <h4 className="text-xl font-black uppercase italic leading-none"><AutoTranslate>{prog.title}</AutoTranslate></h4>
+                      <div className="text-xs text-slate-500 italic truncate">"<AutoTranslate>{prog.description}</AutoTranslate>"</div>
                     </div>
                   </div>
                 </Card>
@@ -243,11 +246,11 @@ export default function ChurchMandatePage() {
                       <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest">{prog.day}</Badge>
                     </div>
                     <div className="space-y-1">
-                      <h4 className="text-lg font-black uppercase italic leading-tight">{prog.title}</h4>
+                      <h4 className="text-lg font-black uppercase italic leading-tight"><AutoTranslate>{prog.title}</AutoTranslate></h4>
                       <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Focus: {prog.focus}</p>
                     </div>
                     <Button variant="ghost" className="p-0 h-auto text-primary font-black uppercase text-[8px] tracking-[0.3em] group-hover:translate-x-2 transition-transform">
-                      VIEW BRIEFING <ArrowRight className="h-3 w-3 ml-2" />
+                      <AutoTranslate>VIEW BRIEFING</AutoTranslate> <ArrowRight className="h-3 w-3 ml-2" />
                     </Button>
                   </div>
                 </Card>
@@ -260,7 +263,7 @@ export default function ChurchMandatePage() {
       <section className="px-2 space-y-10">
         <div className="flex items-center gap-3 px-2">
           <Crown className="h-6 w-6 text-primary" />
-          <h3 className="text-xl font-black uppercase italic text-slate-900">Our Founders</h3>
+          <h3 className="text-xl font-black uppercase italic text-slate-900"><AutoTranslate>Our Founders</AutoTranslate></h3>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -289,46 +292,15 @@ export default function ChurchMandatePage() {
                 </div>
                 
                 <div className="space-y-6 relative">
-                  <p className="text-sm md:text-base font-medium text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-8">
-                    "{founder.bio}"
-                  </p>
+                  <div className="text-sm md:text-base font-medium text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-8">
+                    <AutoTranslate>{`"${founder.bio}"`}</AutoTranslate>
+                  </div>
                 </div>
               </CardContent>
             </Card>
           ))}
         </div>
       </section>
-
-      {executiveLeadership.length > 0 && (
-        <section className="px-2 space-y-8 animate-in slide-in-from-bottom-4 duration-700">
-          <div className="flex items-center gap-3 px-2">
-            <UserCheck className="h-6 w-6 text-primary" />
-            <h3 className="text-xl font-black uppercase italic text-slate-900">Leadership Team</h3>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {executiveLeadership.map((leader) => (
-              <Card key={leader.id} className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 group hover:shadow-2xl transition-all">
-                <div className="flex items-center gap-6">
-                  <SmartAvatar src={leader.photoURL} fallback={leader.fullName[0]} className="h-16 w-16 rounded-2xl ring-4 ring-slate-50 group-hover:ring-primary/20 transition-all" />
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Badge variant="ghost" className="bg-primary/5 text-primary border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">{leader.roleId}</Badge>
-                      {leader.isVerified && (
-                        <div className="h-3.5 w-3.5 bg-blue-500 rounded-full flex items-center justify-center shrink-0">
-                          <CheckCircle2 className="h-2.5 w-2.5 text-white" />
-                        </div>
-                      )}
-                    </div>
-                    <h4 className="text-lg font-black uppercase italic text-slate-900 truncate leading-none">{leader.fullName}</h4>
-                    <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{leader.tribe} Group</p>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </section>
-      )}
 
       <footer className="text-center space-y-6 pt-10">
         <div className="inline-flex items-center gap-4 px-8 py-3 bg-slate-100 rounded-full border border-slate-200 max-w-full overflow-hidden">

@@ -1,3 +1,7 @@
+/**
+ * @fileOverview Spirit Life Bible Terminal
+ * Optimized with Native Chichewa Support and AI Fallback.
+ */
 
 "use client";
 
@@ -10,22 +14,18 @@ import {
   ChevronLeft, 
   ChevronRight, 
   Loader2, 
-  Bookmark,
   Copy,
   Book,
   Zap,
   Shield,
-  ArrowRight,
   Maximize2,
   Minimize2,
   Search,
-  X,
-  Navigation
+  X
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BIBLE_BOOKS, TRANSLATIONS, type BibleBook } from "@/lib/bible-data";
 import { LOCAL_BIBLE_DATA } from "@/lib/bible-local";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -39,7 +39,7 @@ const SIGNAL_CACHE = new Map<string, any[]>();
 export default function SpiritLifeBible() {
   const router = useRouter();
   const { toast } = useToast();
-  const { t } = useTranslation();
+  const { t, language: globalLanguage } = useTranslation();
   const [selectedBook, setSelectedBook] = useState<BibleBook>(BIBLE_BOOKS[0]);
   const [selectedChapter, setSelectedChapter] = useState(1);
   const [selectedTranslation, setSelectedTranslation] = useState("slt");
@@ -64,8 +64,14 @@ export default function SpiritLifeBible() {
 
     setLoading(true);
     try {
-      if (translation === 'slt' && LOCAL_BIBLE_DATA[book] && LOCAL_BIBLE_DATA[book][chapter]) {
-        const localVerses = LOCAL_BIBLE_DATA[book][chapter];
+      // 1. Check Local Data with Native Chichewa Support
+      const localBook = LOCAL_BIBLE_DATA[book];
+      if (localBook && localBook[chapter]) {
+        const localVerses = localBook[chapter].map(v => ({
+          ...v,
+          // If translation is Chichewa or global language is Chichewa, prefer native 'ny' text if available
+          text: (translation === 'ny' || globalLanguage === 'ny') && v.ny ? v.ny : v.text
+        }));
         setVerses(localVerses);
         SIGNAL_CACHE.set(cacheKey, localVerses);
         topRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -73,6 +79,7 @@ export default function SpiritLifeBible() {
         return;
       }
 
+      // 2. Fetch from Grid Proxy (English WEB as base for AI translation to Chichewa)
       const result = await fetchVersesAction(book, chapter, translation);
       
       if (result.success && result.data) {
@@ -129,7 +136,7 @@ export default function SpiritLifeBible() {
     if (viewMode === "READ") {
       fetchVerses(selectedBook.name, selectedChapter, selectedTranslation);
     }
-  }, [selectedBook, selectedChapter, selectedTranslation, viewMode]);
+  }, [selectedBook, selectedChapter, selectedTranslation, viewMode, globalLanguage]);
 
   const handleNextChapter = () => {
     if (selectedChapter < selectedBook.chapters) {
@@ -170,7 +177,7 @@ export default function SpiritLifeBible() {
                 <AutoTranslate>{t('spirit_life_bible')}</AutoTranslate>
               </h2>
               <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl italic">
-                <AutoTranslate>"Direct translation from Hebrew and Greek sources. Access the full 66-book canon in high-fidelity modern English."</AutoTranslate>
+                <AutoTranslate>"Direct translation from Hebrew and Greek sources. Access the full 66-book canon in high-fidelity modern English and Chichewa."</AutoTranslate>
               </p>
             </div>
           </div>
@@ -243,7 +250,7 @@ export default function SpiritLifeBible() {
       <div className="relative px-2">
         <div ref={topRef} />
         {loading ? (
-          <div className="py-40 flex flex-col items-center justify-center gap-6"><Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" /><p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.4em]">Processing Signal...</p></div>
+          <div className="py-40 flex flex-col items-center justify-center gap-6"><Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" /><p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.4em]">{t('syncing_grid')}</p></div>
         ) : viewMode === "SEARCH" ? (
           <div className="space-y-12 max-w-4xl mx-auto">
              <div className="text-center space-y-4">
@@ -258,7 +265,7 @@ export default function SpiritLifeBible() {
                           <Badge className="bg-primary/5 text-primary border-none font-black text-[9px] uppercase italic">{res.book_name} {res.chapter}:{res.verse}</Badge>
                           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => { navigator.clipboard.writeText(`${res.text} (${res.book_name} ${res.chapter}:${res.verse})`); toast({ title: "Signal Captured" }); }}><Copy className="h-3.5 w-3.5" /></Button>
                        </div>
-                       <div className="text-base md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6"><AutoTranslate>{res.text}</AutoTranslate></div>
+                       <div className="text-base md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6"><AutoTranslate targetLang={selectedTranslation === 'ny' ? 'ny' : undefined}>{res.text}</AutoTranslate></div>
                     </div>
                  </div>
                )) : <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100"><p className="text-[10px] font-black uppercase text-slate-400">No verses found.</p></div>}

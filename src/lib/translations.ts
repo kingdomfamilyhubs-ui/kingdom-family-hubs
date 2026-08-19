@@ -1,8 +1,7 @@
-
 /**
  * @fileOverview Institutional Translation Dictionary
  * Localized signals for English (EN) and Chichewa (NY).
- * Expanded for comprehensive coverage of all UI elements.
+ * Expanded for comprehensive coverage of all UI elements and dashboard spheres.
  */
 
 export const translations = {
@@ -77,6 +76,12 @@ export const translations = {
     comment: "Comment",
     reflections: "Reflections",
     
+    // Dashboard Specific
+    spiritual_life: "Spiritual Life",
+    local_hubs_groups: "Local Hubs & Groups",
+    training_resources: "Training & Resources",
+    syncing_grid: "Syncing Grid...",
+    
     // Bible Specific
     select_book: "Select Book",
     chapter: "Chapter",
@@ -89,7 +94,7 @@ export const translations = {
   ny: {
     // Navigation
     dashboard: "Bolodi",
-    home_feed: "Chakudya Chakunyumba",
+    home_feed: "Zochitika Zaposachedwa",
     our_vision: "Masomphenya Athu",
     community_guidelines: "Malamulo",
     operations_manual: "Bukhu la Ntchito",
@@ -128,7 +133,7 @@ export const translations = {
     mentorship: "Ulangizi",
     accountability: "Kuyankha Mlandu",
     
-    logistics_grid: "Logistics & Grid",
+    logistics_grid: "Zochitika & Grid",
     calendar: "Kalendala",
     programs: "Mapulogalamu",
     stewardship: "Ustiwadi",
@@ -140,7 +145,7 @@ export const translations = {
     
     // UI Actions
     login: "Lowani",
-    signup: "Lowani m'gulu",
+    signup: "Lembetsani",
     logout: "Tulukani",
     search: "Fufuzani",
     welcome: "Takulandirani",
@@ -156,6 +161,12 @@ export const translations = {
     share: "Gawanani",
     comment: "Yankhani",
     reflections: "Zolingalira",
+    
+    // Dashboard Specific
+    spiritual_life: "Moyo wa Mizimu",
+    local_hubs_groups: "Malo a Local & Magulu",
+    training_resources: "Maphunziro & Zida",
+    syncing_grid: "Ikulumikiza Grid...",
     
     // Bible Specific
     select_book: "Sankhani Buku",
