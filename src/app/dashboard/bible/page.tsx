@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/context/LanguageContext";
+import { fetchVersesAction, searchVersesAction } from "@/app/actions/bible";
 
 // Institutional In-Memory Cache for rapid signal synchronization
 const SIGNAL_CACHE = new Map<string, any[]>();
@@ -38,8 +39,7 @@ const SIGNAL_CACHE = new Map<string, any[]>();
 /**
  * Spirit Life Bible Terminal
  * Optimized for professional study and prophetic alignment.
- * The SLT (v) uses a modern, literal translation methodology from Hebrew and Greek sources.
- * Includes high-fidelity keyword search for territorial intelligence gathering.
+ * UPDATED: Uses Server Actions to bypass client-side 'Failed to fetch' errors.
  */
 export default function SpiritLifeBible() {
   const router = useRouter();
@@ -71,7 +71,7 @@ export default function SpiritLifeBible() {
 
     setLoading(true);
     try {
-      // 2. INSTITUTIONAL PRIORITY: Check local SLT (v) repository for direct translation text
+      // 2. INSTITUTIONAL PRIORITY: Check local SLT (v) repository
       if (translation === 'slt' && LOCAL_BIBLE_DATA[book] && LOCAL_BIBLE_DATA[book][chapter]) {
         const localVerses = LOCAL_BIBLE_DATA[book][chapter];
         setVerses(localVerses);
@@ -81,25 +81,23 @@ export default function SpiritLifeBible() {
         return;
       }
 
-      // 3. GLOBAL SYNC: Use external API for the rest of the canon
-      // For Chichewa (ny), we'll try to find an API source or use WEB as fallback for now
-      const apiTranslation = translation === 'slt' ? 'web' : translation;
-      const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
-      const response = await fetch(`https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`);
+      // 3. SERVER SIGNAL: Dispatch to Server Action to bypass client-side CORS/Fetch errors
+      const result = await fetchVersesAction(book, chapter, translation);
       
-      if (!response.ok) throw new Error("Connection interrupted");
-      
-      const data = await response.json();
-      if (data.verses && data.verses.length > 0) {
-        setVerses(data.verses);
-        SIGNAL_CACHE.set(cacheKey, data.verses);
+      if (result.success && result.data) {
+        setVerses(result.data);
+        SIGNAL_CACHE.set(cacheKey, result.data);
         topRef.current?.scrollIntoView({ behavior: "smooth" });
       } else {
-        throw new Error("No data received");
+        throw new Error(result.error || "Signal transmission failed.");
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error("[BIBLE_SYNC_ERR]", e);
-      toast({ variant: "destructive", title: "Bible Sync Error", description: "Failed to load verses. Fallback signal lost." });
+      toast({ 
+        variant: "destructive", 
+        title: "Bible Sync Error", 
+        description: e.message || "Failed to load verses. Fallback signal lost." 
+      });
     } finally {
       setLoading(false);
     }
@@ -114,25 +112,24 @@ export default function SpiritLifeBible() {
     setIsSearching(true);
     
     try {
-      const response = await fetch(`https://api.biblesupersearch.com/search?text=${encodeURIComponent(searchQuery)}&translation=web`);
-      if (!response.ok) throw new Error("Search signal lost");
-      const data = await response.json();
+      // Dispatch via Server Action to bypass client-side restrictions
+      const result = await searchVersesAction(searchQuery);
       
-      if (data.results && Array.isArray(data.results)) {
-        const formatted = data.results.map((r: any) => ({
-          book_name: r.book_name,
-          chapter: r.chapter,
-          verse: r.verse,
-          text: r.text
-        }));
-        setSearchResults(formatted);
+      if (result.success && result.data) {
+        setSearchResults(result.data);
+        if (result.data.length === 0) {
+          toast({ title: "Signal Clear", description: "No verses found matching those coordinates." });
+        }
         topRef.current?.scrollIntoView({ behavior: "smooth" });
       } else {
-        setSearchResults([]);
-        toast({ title: "Signal Clear", description: "No verses found matching those coordinates." });
+        throw new Error(result.error || "Search signal failure.");
       }
     } catch (e) {
-      toast({ variant: "destructive", title: "Search Failure", description: "The grid was unable to process the search signal." });
+      toast({ 
+        variant: "destructive", 
+        title: "Search Failure", 
+        description: "The grid was unable to process the search signal." 
+      });
     } finally {
       setLoading(false);
       setIsSearching(false);
