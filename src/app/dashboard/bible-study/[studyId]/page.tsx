@@ -634,7 +634,7 @@ export default function BibleStudyPortal() {
                     </div>
                     {item.answer && <Badge className="bg-emerald-100 text-emerald-600 border-none text-[7px] font-black px-2">ANSWERED</Badge>}
                   </div>
-                  <div className="text-sm font-bold text-slate-900 leading-relaxed italic">
+                  <div className="text-sm font-bold text-slate-900 leading-relaxed italic border-l-2 border-accent/20 pl-4">
                     Q: <AutoTranslate>{item.question}</AutoTranslate>
                   </div>
                   
@@ -719,7 +719,6 @@ export default function BibleStudyPortal() {
         </TabsContent>
       </Tabs>
 
-      {/* ARTICLE READING TERMINAL */}
       <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-7xl h-[95vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
@@ -746,7 +745,6 @@ export default function BibleStudyPortal() {
           
           <div className="flex-1 overflow-hidden min-h-0">
             <div className="grid grid-cols-1 lg:grid-cols-12 h-full min-h-0">
-              {/* Left Column: Article Content */}
               <div className="lg:col-span-8 border-r border-slate-100 h-full flex flex-col min-h-0">
                 <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
                   <div className="max-w-4xl mx-auto">
@@ -757,7 +755,6 @@ export default function BibleStudyPortal() {
                 </ScrollArea>
               </div>
 
-              {/* Right Column: Reflections (Notes) */}
               <div className="lg:col-span-4 h-full flex flex-col bg-slate-50/50 overflow-hidden min-h-0">
                 <div className="p-8 border-b border-slate-100 bg-white/50 shrink-0">
                   <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">

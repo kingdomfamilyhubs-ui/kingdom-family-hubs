@@ -8,7 +8,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {googleAI} from '@genkit-ai/google-genai';
 
 const TranslateTextInputSchema = z.object({
   text: z.string().describe('The English text to translate.'),
@@ -20,7 +19,7 @@ const TranslateTextOutputSchema = z.object({
 
 const translatePrompt = ai.definePrompt({
   name: 'translatePrompt',
-  model: googleAI.model('gemini-2.5-flash'),
+  model: 'googleai/gemini-2.5-flash',
   input: {schema: TranslateTextInputSchema},
   output: {schema: TranslateTextOutputSchema},
   prompt: `You are an expert spiritual and linguistic translator for Growing In Faith Global Church.
@@ -41,13 +40,18 @@ export const translateText = ai.defineFlow(
     outputSchema: TranslateTextOutputSchema,
   },
   async input => {
-    // PROTECTIVE SIGNAL: Ensure the input text is not empty
     if (!input.text || input.text.trim() === '') {
       return { translatedText: "" };
     }
     
-    const {output} = await translatePrompt(input);
-    if (!output) throw new Error('AI failed to translate text.');
-    return output;
+    try {
+      const {output} = await translatePrompt(input);
+      if (!output) throw new Error('AI failed to translate text.');
+      return output;
+    } catch (e: any) {
+      console.error("[TRANSLATION_FLOW_ERROR]", e);
+      // Fallback to original text on failure to keep the grid operational
+      return { translatedText: input.text };
+    }
   }
 );
