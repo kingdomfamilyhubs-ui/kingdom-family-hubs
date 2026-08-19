@@ -1,10 +1,10 @@
-
 'use server';
 
 /**
  * @fileOverview Institutional Bible Dispatch Gateway
  * Handles server-side synchronization with global scripture APIs.
  * Bypasses client-side CORS and network interference.
+ * UPDATED: Normalizes Chichewa (ny) to high-fidelity English for AI processing.
  */
 
 export async function fetchVersesAction(book: string, chapter: number, translation: string) {
@@ -12,7 +12,8 @@ export async function fetchVersesAction(book: string, chapter: number, translati
   
   try {
     // API coordinate normalization
-    const apiTranslation = translation === 'slt' ? 'web' : translation;
+    // If slt or ny is requested, we fetch 'web' (World English Bible) as the source signal.
+    const apiTranslation = (translation === 'slt' || translation === 'ny') ? 'web' : translation;
     const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
     const url = `https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`;
     

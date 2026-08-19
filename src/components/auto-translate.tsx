@@ -7,20 +7,28 @@ import { Skeleton } from '@/components/ui/skeleton';
 interface AutoTranslateProps {
   children: string | undefined | null;
   className?: string;
+  targetLang?: 'en' | 'ny';
 }
 
 /**
  * Institutional Auto-Translation Wrapper.
  * Automatically translates content based on the active language signal.
+ * targetLang prop allows forcing a specific linguistic coordinate.
  */
-export function AutoTranslate({ children, className }: AutoTranslateProps) {
-  const { language, translateDynamic } = useTranslation();
+export function AutoTranslate({ children, className, targetLang }: AutoTranslateProps) {
+  const { language: contextLanguage, translateDynamic } = useTranslation();
+  const language = targetLang || contextLanguage;
   const [translated, setTranslated] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!children) return;
+    if (!children) {
+      setTranslated(null);
+      setLoading(false);
+      return;
+    }
 
+    // If English is requested, return original signal instantly
     if (language === 'en') {
       setTranslated(children);
       setLoading(false);
@@ -42,7 +50,10 @@ export function AutoTranslate({ children, className }: AutoTranslateProps) {
   }, [children, language, translateDynamic]);
 
   if (!children) return null;
-  if (loading) return <Skeleton className="h-4 w-full opacity-20" />;
+  
+  if (loading) {
+    return <Skeleton className="h-4 w-full opacity-20" />;
+  }
 
   return <span className={className}>{translated || children}</span>;
 }
