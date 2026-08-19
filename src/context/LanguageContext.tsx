@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
@@ -17,16 +18,27 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 /**
  * Generates a stable hash for caching purposes.
+ * Improved to handle massive articles and special characters.
  */
 function generateCacheId(text: string) {
   let hash = 0;
-  const str = text.substring(0, 200).toLowerCase();
+  // Use a larger sample for the hash prefix for better collision avoidance
+  const str = text.substring(0, 500).toLowerCase();
   for (let i = 0; i < str.length; i++) {
     const char = str.charCodeAt(i);
     hash = ((hash << 5) - hash) + char;
     hash = hash & hash; // Convert to 32bit integer
   }
-  return Math.abs(hash).toString(16) + text.length.toString();
+  
+  // Append length and a simple end-of-string hash for better uniqueness on long articles
+  const endSample = text.length > 500 ? text.substring(text.length - 100) : "";
+  let endHash = 0;
+  for (let i = 0; i < endSample.length; i++) {
+    endHash = ((endHash << 5) - endHash) + endSample.charCodeAt(i);
+    endHash = endHash & endHash;
+  }
+  
+  return `tr_${Math.abs(hash).toString(16)}_${text.length}_${Math.abs(endHash).toString(16)}`;
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -82,11 +94,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       const translated = result.translatedText;
 
       // 3. Archive for Grid Efficiency
-      await setDoc(cacheRef, {
+      setDoc(cacheRef, {
         en: text,
         ny: translated,
         createdAt: new Date().toISOString()
-      });
+      }).catch(err => console.warn("[TRANSLATION_ARCHIVE_FAIL]", err));
 
       return translated;
     } catch (e) {

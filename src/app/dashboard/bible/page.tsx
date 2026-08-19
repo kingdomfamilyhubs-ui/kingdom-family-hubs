@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -443,7 +444,7 @@ export default function SpiritLifeBible() {
               </p>
             </div>
             <Button 
-              className="h-16 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase text-xs shadow-2xl transition-all"
+              className="h-16 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase text-xs shadow-xl transition-all"
               onClick={() => router.push('/dashboard/academy')}
             >
               <AutoTranslate>{t('academy')}</AutoTranslate>

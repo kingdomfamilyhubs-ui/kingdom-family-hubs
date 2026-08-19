@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -12,8 +13,8 @@ export async function fetchVersesAction(book: string, chapter: number, translati
   
   try {
     // API coordinate normalization
-    // If slt or ny is requested, we fetch 'web' (World English Bible) as the source signal.
-    const apiTranslation = (translation === 'slt' || translation === 'ny') ? 'web' : translation;
+    // If ny is requested, we fetch 'web' (World English Bible) as the source signal for dynamic AI translation.
+    const apiTranslation = (translation === 'ny' || translation === 'slt') ? 'web' : translation;
     const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
     const url = `https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`;
     
