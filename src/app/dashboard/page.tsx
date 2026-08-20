@@ -39,7 +39,9 @@ import {
   Heart,
   Flame,
   UserPlus,
-  ShieldCheck
+  ShieldCheck,
+  MapPin,
+  Headphones
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
