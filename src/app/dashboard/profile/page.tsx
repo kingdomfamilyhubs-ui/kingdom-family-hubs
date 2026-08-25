@@ -6,12 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { 
-  LogOut, ShieldCheck, Shield, Camera, Edit3, Bird, Crown, Anchor, Globe, QrCode, Zap, Loader2, User, MapPin, Sparkles, CheckCircle2, Star, BookOpen, Flame, Home, Check, X, Phone, Calendar, UserCheck, Verified, Handshake, FileText, Scale
+  LogOut, ShieldCheck, Shield, Camera, Edit3, Bird, Crown, Anchor, Globe, QrCode, Zap, Loader2, User, MapPin, Sparkles, CheckCircle2, Star, BookOpen, Flame, Home, Check, X, Phone, Calendar, UserCheck, Verified, Handshake, FileText, Scale, ImageIcon
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { signOut } from "firebase/auth";
-import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
+import { doc, serverTimestamp } from "firebase/firestore";
+import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -23,10 +24,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
-import { storeMedia } from "@/lib/media-vault";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { SmartAvatar } from "@/components/smart-avatar";
+import { AutoTranslate } from "@/components/auto-translate";
 
-const TITLES = ["Saint"];
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
 const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
 const INTEREST_AREAS = [
@@ -45,6 +46,20 @@ const SKILLS_AREAS = [
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
+function ProfileHeader({ src }: { src?: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <div className="w-full h-full relative">
+      {resolved ? (
+        <img src={resolved} className="w-full h-full object-cover" alt="Header" />
+      ) : (
+        <div className="w-full h-full bg-[#0b0e14] sidebar-grid-pattern opacity-40" />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent opacity-60" />
+    </div>
+  );
+}
+
 export default function ProfilePage() {
   const { user } = useUser();
   const auth = useAuth();
@@ -52,10 +67,10 @@ export default function ProfilePage() {
   const router = useRouter();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const headerInputRef = useRef<HTMLInputElement>(null);
   
-  const [isUploading, setIsUploading] = useState(false);
+  const [isUploading, setIsUploading] = useState<"AVATAR" | "HEADER" | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
   const [editForm, setEditForm] = useState<any>({});
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
@@ -67,51 +82,49 @@ export default function ProfilePage() {
 
   const handleLogout = async () => { await signOut(auth); router.push("/"); };
 
-  const handleUpdateProfile = async (e: React.FormEvent) => {
+  const handleUpdateProfile = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !profileRef) return;
     
-    setIsUpdating(true);
-    try {
-      // SANITIZE PAYLOAD: Remove system-managed coordinates that interfere with update logic
-      const { id, createdAt, updatedAt, ...sanitizedData } = editForm;
-      
-      await updateDoc(profileRef, { 
-        ...sanitizedData, 
-        title: "Saint", 
-        updatedAt: serverTimestamp() 
-      });
-      
-      setIsEditing(false);
-      toast({ title: "Dossier Synchronized", description: "Your citizen record has been updated." });
-    } catch (e: any) {
-      console.error("[SYNC_ERROR]", e);
-      toast({ variant: "destructive", title: "Sync Failure", description: "Grid refused the update signal." });
-    } finally {
-      setIsUpdating(false);
-    }
+    // SANITIZE PAYLOAD: Remove system-managed coordinates that interfere with update logic
+    const { id, createdAt, updatedAt, ...sanitizedData } = editForm;
+    
+    updateDocumentNonBlocking(profileRef, { 
+      ...sanitizedData, 
+      title: "Saint", 
+      updatedAt: serverTimestamp() 
+    });
+    
+    setIsEditing(false);
+    toast({ title: "Dossier Synchronized", description: "Your citizen record has been updated." });
   };
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>, type: "AVATAR" | "HEADER") => {
     const file = event.target.files?.[0];
     if (!file || !user || !profileRef) return;
 
-    setIsUploading(true);
+    setIsUploading(type);
     try {
-      const signalId = `identity_${user.uid}_${Date.now()}`;
-      // Direct binary dispatch to the cloud grid
+      const prefix = type === "AVATAR" ? "identity" : "header";
+      const signalId = `${prefix}_${user.uid}_${Date.now()}`;
+      
       await storeMedia(signalId, file);
-      await updateDoc(profileRef, { 
-        photoURL: signalId, 
+      
+      const field = type === "AVATAR" ? "photoURL" : "headerURL";
+      updateDocumentNonBlocking(profileRef, { 
+        [field]: signalId, 
         updatedAt: serverTimestamp() 
       });
-      toast({ title: "Visual Signal Updated", description: "Identity photo has been synchronized." });
+
+      // Optimistic update for the edit form if open
+      if (isEditing) setEditForm(prev => ({ ...prev, [field]: signalId }));
+
+      toast({ title: "Visual Signal Updated", description: "Institutional assets synchronized." });
     } catch (e: any) { 
-      console.error("[PHOTO_ERROR]", e);
       toast({ variant: "destructive", title: "Capture Failed", description: "Binary transmission interrupted." }); 
     } finally { 
-      setIsUploading(false); 
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      setIsUploading(null); 
+      if (event.target) event.target.value = "";
     }
   };
 
@@ -123,27 +136,35 @@ export default function ProfilePage() {
     <div className="max-w-full space-y-12 animate-fade-in pb-24 px-1">
       <header className="flex flex-col md:flex-row items-center justify-between gap-6 px-2">
         <div className="space-y-2 text-center md:text-left">
-          <div className="flex items-center justify-center md:justify-start gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]"><ShieldCheck className="h-4 w-4" /> Citizen Dossier</div>
+          <div className="flex items-center justify-center md:justify-start gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]"><ShieldCheck className="h-4 w-4" /> <AutoTranslate>Citizen Dossier</AutoTranslate></div>
           <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900">Saint {profile?.fullName || "Citizen"}</h2>
         </div>
         <div className="flex gap-3">
-          <Button onClick={() => setIsEditing(true)} className="h-11 px-8 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-lg hover:brightness-110 transition-all"><Edit3 className="h-4 w-4 mr-2" /> Edit Record</Button>
-          <Button onClick={handleLogout} variant="ghost" className="h-11 px-6 rounded-xl bg-red-50 text-red-600 font-black uppercase text-[10px]"><LogOut className="h-4 w-4 mr-2" /> End Session</Button>
+          <Button onClick={() => setIsEditing(true)} className="h-11 px-8 rounded-xl bg-primary text-white font-black uppercase text-[10px] shadow-lg hover:brightness-110 transition-all"><Edit3 className="h-4 w-4 mr-2" /> <AutoTranslate>Edit Record</AutoTranslate></Button>
+          <Button onClick={handleLogout} variant="ghost" className="h-11 px-6 rounded-xl bg-red-50 text-red-600 font-black uppercase text-[10px]"><LogOut className="h-4 w-4 mr-2" /> <AutoTranslate>End Session</AutoTranslate></Button>
         </div>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
         <div className="lg:col-span-4 space-y-8">
-           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative border-t-4 border-accent p-10 flex flex-col items-center text-center">
-             <div className="absolute top-0 right-0 p-8 opacity-5"><Crown className="h-48 w-48 text-accent" /></div>
-             <div className="relative z-10 space-y-8 w-full">
-               <div className="relative group cursor-pointer" onClick={() => !isUploading && fileInputRef.current?.click()}>
-                 <SmartAvatar src={profile?.photoURL} fallback={profile?.fullName?.[0]} className="h-40 w-40 rounded-[2.5rem] border-4 border-white/10 ring-4 ring-primary/20 shadow-2xl" />
-                 <div className="absolute inset-0 bg-black/60 rounded-[2.5rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                   {isUploading ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
-                 </div>
-                 <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative border-t-4 border-accent flex flex-col">
+             <div className="h-32 w-full relative group cursor-pointer" onClick={() => !isUploading && headerInputRef.current?.click()}>
+               <ProfileHeader src={profile?.headerURL} />
+               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                 {isUploading === "HEADER" ? <Loader2 className="h-6 w-6 animate-spin text-white" /> : <ImageIcon className="h-6 w-6 text-white" />}
                </div>
+               <input type="file" ref={headerInputRef} onChange={e => handleFileChange(e, "HEADER")} className="hidden" accept="image/*" />
+             </div>
+             
+             <div className="relative z-10 space-y-8 w-full p-10 pt-0 -mt-12 flex flex-col items-center text-center">
+               <div className="relative group cursor-pointer" onClick={() => !isUploading && fileInputRef.current?.click()}>
+                 <SmartAvatar src={profile?.photoURL} fallback={profile?.fullName?.[0]} className="h-40 w-40 rounded-[2.5rem] border-4 border-[#0b0e14] ring-4 ring-primary/20 shadow-2xl" />
+                 <div className="absolute inset-0 bg-black/60 rounded-[2.5rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                   {isUploading === "AVATAR" ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
+                 </div>
+                 <input type="file" ref={fileInputRef} onChange={e => handleFileChange(e, "AVATAR")} className="hidden" accept="image/*" />
+               </div>
+               
                <div className="space-y-2">
                  <div className="flex items-center justify-center gap-2">
                    <h3 className="text-2xl md:text-3xl font-black uppercase italic leading-none">Saint {profile?.fullName}</h3>
@@ -159,18 +180,18 @@ export default function ProfilePage() {
            </Card>
 
            <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50">
-              <h4 className="text-sm font-black uppercase italic mb-6 flex items-center gap-2"><Star className="h-4 w-4 text-primary" /> Sector Status</h4>
+              <h4 className="text-sm font-black uppercase italic mb-6 flex items-center gap-2"><Star className="h-4 w-4 text-primary" /> <AutoTranslate>Sector Status</AutoTranslate></h4>
               <div className="space-y-4">
                 <div className="flex justify-between items-center py-3 border-b border-slate-50">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Tribe Alignment</span>
-                  <span className="text-[10px] font-black uppercase italic">{profile?.tribe || "ALL TRIBES"}</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase"><AutoTranslate>Tribe Alignment</AutoTranslate></span>
+                  <span className="text-[10px] font-black uppercase italic"><AutoTranslate>{profile?.tribe || "ALL TRIBES"}</AutoTranslate></span>
                 </div>
                 <div className="flex justify-between items-center py-3 border-b border-slate-50">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Hub Sector</span>
-                  <span className="text-[10px] font-black uppercase italic truncate max-w-[120px]">{profile?.hubId || "GLOBAL NETWORK"}</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase"><AutoTranslate>Hub Sector</AutoTranslate></span>
+                  <span className="text-[10px] font-black uppercase italic truncate max-w-[120px]"><AutoTranslate>{profile?.hubId || "GLOBAL NETWORK"}</AutoTranslate></span>
                 </div>
                 <div className="flex justify-between items-center py-3">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Presence Log</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase"><AutoTranslate>Presence Log</AutoTranslate></span>
                   <Badge className="bg-emerald-50 text-emerald-600 border-none text-[8px] font-black">{profile?.attendanceCount || 0} VISITS</Badge>
                 </div>
               </div>
@@ -181,7 +202,7 @@ export default function ProfilePage() {
           <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 md:p-12 border border-slate-50 space-y-12">
             <section className="space-y-8">
               <h4 className="text-xl font-black uppercase italic flex items-center gap-3 border-b border-slate-100 pb-4 text-slate-900">
-                <User className="h-6 w-6 text-primary" /> Section A: Personal Intelligence
+                <User className="h-6 w-6 text-primary" /> <AutoTranslate>Section A: Personal Intelligence</AutoTranslate>
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Title & Full Name</span><p className="text-sm font-bold uppercase italic text-slate-900">Saint {profile?.fullName}</p></div>
@@ -197,7 +218,7 @@ export default function ProfilePage() {
 
             <section className="space-y-8">
               <h4 className="text-xl font-black uppercase italic flex items-center gap-3 border-b border-slate-100 pb-4 text-slate-900">
-                <Home className="h-6 w-6 text-primary" /> Section B: Family Grid
+                <Home className="h-6 w-6 text-primary" /> <AutoTranslate>Section B: Family Grid</AutoTranslate>
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Marital Status</span><p className="text-sm font-bold uppercase italic text-slate-900">{profile?.maritalStatus}</p></div>
@@ -214,7 +235,7 @@ export default function ProfilePage() {
 
             <section className="space-y-8">
               <h4 className="text-xl font-black uppercase italic flex items-center gap-3 border-b border-slate-100 pb-4 text-slate-900">
-                <Flame className="h-6 w-6 text-red-500" /> Section C: Spiritual Stand
+                <Flame className="h-6 w-6 text-red-500" /> <AutoTranslate>Section C: Spiritual Stand</AutoTranslate>
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Salvation Date</span><p className="text-sm font-bold text-emerald-600 italic">{profile?.salvationDate || 'N/A'}</p></div>
@@ -228,7 +249,7 @@ export default function ProfilePage() {
 
             <section className="space-y-8">
                <h4 className="text-xl font-black uppercase italic flex items-center gap-3 border-b border-slate-100 pb-4 text-slate-900">
-                 <Sparkles className="h-6 w-6 text-accent" /> Section D & E: Gifting
+                 <Sparkles className="h-6 w-6 text-accent" /> <AutoTranslate>Section D & E: Gifting</AutoTranslate>
                </h4>
                <div className="grid grid-cols-1 gap-8">
                  <div className="space-y-3">
@@ -246,16 +267,6 @@ export default function ProfilePage() {
                    </div>
                  </div>
                </div>
-            </section>
-
-            <section className="space-y-8">
-              <h4 className="text-xl font-black uppercase italic flex items-center gap-3 border-b border-slate-100 pb-4 text-slate-900">
-                <Shield className="h-6 w-6 text-primary" /> Section F: Emergency Link
-              </h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Guardian Name</span><p className="text-sm font-bold uppercase italic text-slate-900">{profile?.emergencyName}</p></div>
-                <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Relationship & Signal</span><p className="text-sm font-medium text-slate-900">{profile?.emergencyRelationship} • {profile?.emergencyPhone}</p></div>
-              </div>
             </section>
           </Card>
 
@@ -295,7 +306,6 @@ export default function ProfilePage() {
               <section className="space-y-10">
                 <div className="flex items-center gap-4 border-b border-white/10 pb-4"><User className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Personal (Section A)</h5></div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Select value="Saint" disabled><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Saint">Saint</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={editForm.fullName || ""} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Preferred Name</Label><Input value={editForm.preferredName || ""} onChange={e => setEditForm({...editForm, preferredName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label><Select value={editForm.gender} onValueChange={v => setEditForm({...editForm, gender: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
@@ -311,63 +321,10 @@ export default function ProfilePage() {
                 </div>
               </section>
 
-              <section className="space-y-10">
-                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Home className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Family (Section B)</h5></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Marital Status</Label><Select value={editForm.maritalStatus || "SINGLE"} onValueChange={v => setEditForm({...editForm, maritalStatus: v})}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Spouse Name</Label><Input value={editForm.spouseName || ""} onChange={e => setEditForm({...editForm, spouseName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Wedding Anniversary</Label><Input type="date" value={editForm.weddingAnniversary || ""} onChange={e => setEditForm({...editForm, weddingAnniversary: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Children Count</Label><Input type="number" value={editForm.childrenCount || "0"} onChange={e => setEditForm({...editForm, childrenCount: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Children Details</Label><Textarea value={editForm.childrenDetails || ""} onChange={e => setEditForm({...editForm, childrenDetails: e.target.value})} className="bg-white/5 border-white/10" /></div>
-                </div>
-              </section>
-
-              <section className="space-y-10">
-                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Flame className="h-6 w-6 text-red-500" /><h5 className="text-xl font-black uppercase italic">Spiritual (Section C)</h5></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Salvation Date</Label><Input type="date" value={editForm.salvationDate || ""} onChange={e => setEditForm({...editForm, salvationDate: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                   <div className="grid grid-cols-2 gap-4 pt-4">
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10"><Label className="text-[10px] font-black uppercase">Water Baptized?</Label><Switch checked={editForm.waterBaptized} onCheckedChange={v => setEditForm({...editForm, waterBaptized: v})} /></div>
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10"><Label className="text-[10px] font-black uppercase">Holy Spirit?</Label><Switch checked={editForm.spiritBaptized} onCheckedChange={v => setEditForm({...editForm, spiritBaptized: v})} /></div>
-                   </div>
-                   <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Membership Reason</Label><Textarea value={editForm.membershipReason || ""} onChange={e => setEditForm({...editForm, membershipReason: e.target.value})} className="bg-white/5 border-white/10" /></div>
-                </div>
-              </section>
-
-              <section className="space-y-10">
-                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Sparkles className="h-6 w-6 text-accent" /><h5 className="text-xl font-black uppercase italic">Gifting (Section D & E)</h5></div>
-                <div className="space-y-8">
-                   <div className="space-y-4">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Ministry Interests</Label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                         {INTEREST_AREAS.map(area => (
-                           <div key={area} className="flex items-center space-x-3 p-3 rounded-xl bg-white/5 border border-white/10">
-                             <Checkbox id={`interest-${area}`} checked={(editForm.ministryInterests || []).includes(area)} onCheckedChange={(checked) => {
-                               const next = checked ? [...(editForm.ministryInterests || []), area] : (editForm.ministryInterests || []).filter((x: string) => x !== area);
-                               setEditForm({...editForm, ministryInterests: next});
-                             }} />
-                             <Label htmlFor={`interest-${area}`} className="text-[10px] font-bold uppercase cursor-pointer">{area}</Label>
-                           </div>
-                         ))}
-                      </div>
-                   </div>
-                </div>
-              </section>
-
-              <section className="space-y-10">
-                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Shield className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Emergency (Section F)</h5></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Guardian Name</Label><Input value={editForm.emergencyName || ""} onChange={e => setEditForm({...editForm, emergencyName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Relationship</Label><Input value={editForm.emergencyRelationship || ""} onChange={e => setEditForm({...editForm, emergencyRelationship: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Guardian Phone</Label><Input value={editForm.emergencyPhone || ""} onChange={e => setEditForm({...editForm, emergencyPhone: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Guardian Email</Label><Input type="email" value={editForm.emergencyEmail || ""} onChange={e => setEditForm({...editForm, emergencyEmail: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                </div>
-              </section>
-
               <div className="pt-10 border-t border-white/5">
-                <Button type="submit" disabled={isUpdating} className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02] active:scale-95">
-                  {isUpdating ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2" />}
-                  Authorize Record Sync
+                <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02] active:scale-95">
+                  <ShieldCheck className="h-5 w-5 mr-2" />
+                  <AutoTranslate>Authorize Record Sync</AutoTranslate>
                 </Button>
               </div>
             </form>

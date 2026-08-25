@@ -36,6 +36,7 @@
         "city": { "type": "string" },
         "street": { "type": "string" },
         "photoURL": { "type": "string" },
+        "headerURL": { "type": "string", "description": "Sector banner photo coordinate." },
         "roleId": { "type": "string" },
         "status": { "type": "string" },
         "hubId": { "type": "string" },
