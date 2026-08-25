@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,7 @@ import {
   Star
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
@@ -196,9 +196,9 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
                 <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
                 <span className="text-[8px] text-slate-400">{formatDate(c.createdAt)}</span>
               </div>
-              <p className="text-xs text-slate-600 font-medium italic">
+              <div className="text-xs text-slate-600 font-medium italic">
                 <AutoTranslate>{c.text}</AutoTranslate>
-              </p>
+              </div>
             </div>
           ))}
         </div>
@@ -230,6 +230,7 @@ export default function PrayerWall() {
   const [requestToDelete, setRequestToDelete] = useState<string | null>(null);
   const [selectedVictory, setSelectedVictory] = useState<any>(null);
   const [editFormData, setEditFormData] = useState({ title: "", content: "", type: "PRAYER" });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -293,8 +294,9 @@ export default function PrayerWall() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || isSubmitting) return;
 
+    setIsSubmitting(true);
     const authorName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
     
     const newReq = {
@@ -313,24 +315,33 @@ export default function PrayerWall() {
     setIsDialogOpen(false);
     setFormData({ title: "", content: "", type: "PRAYER" });
     toast({ title: "Prayer Shared", description: "Your post has been shared with the community." });
+    setIsSubmitting(false);
   };
 
   const handleUpdate = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingRequest) return;
+    if (!editingRequest || isSubmitting) return;
+    
+    setIsSubmitting(true);
     updateDocumentNonBlocking(doc(firestore, "prayer_requests", editingRequest.id), {
       ...editFormData,
       updatedAt: serverTimestamp()
     });
+    
     setEditingRequest(null);
     toast({ title: "Post Updated" });
+    setIsSubmitting(false);
   };
 
   const handleDelete = () => {
-    if (!requestToDelete) return;
+    if (!requestToDelete || isSubmitting) return;
+    
+    setIsSubmitting(true);
     deleteDocumentNonBlocking(doc(firestore, "prayer_requests", requestToDelete));
+    
     setRequestToDelete(null);
     toast({ title: "Post Removed" });
+    setIsSubmitting(false);
   };
 
   return (
@@ -378,7 +389,10 @@ export default function PrayerWall() {
                   <Label className="font-bold uppercase text-[10px] text-slate-500">Description</Label>
                   <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={formData.content} onChange={(e) => setFormData({...formData, content: e.target.value})} />
                 </div>
-                <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Share with Community</Button>
+                <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                  {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                  Share with Community
+                </Button>
               </form>
             </DialogContent>
           </Dialog>
@@ -476,9 +490,9 @@ export default function PrayerWall() {
                     )}>
                       <AutoTranslate>{req.title}</AutoTranslate>
                     </h3>
-                    <p className="text-slate-400 font-medium leading-relaxed italic text-sm md:text-base whitespace-pre-wrap break-words">
+                    <div className="text-slate-400 font-medium leading-relaxed italic text-sm md:text-base whitespace-pre-wrap break-words">
                       "<AutoTranslate>{req.content}</AutoTranslate>"
-                    </p>
+                    </div>
                     <div className="flex items-center gap-3 pt-6 border-t border-white/5 min-w-0">
                       <Avatar className="h-10 w-10 ring-2 ring-white/5 shrink-0">
                         <AvatarFallback className="text-xs font-black bg-white/5">{req.author?.[0]}</AvatarFallback>
@@ -573,7 +587,10 @@ export default function PrayerWall() {
               <Label className="font-bold uppercase text-[10px] text-slate-500">Description</Label>
               <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={editFormData.content} onChange={(e) => setEditFormData({...editFormData, content: e.target.value})} />
             </div>
-            <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Update Post</Button>
+            <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              Update Post
+            </Button>
           </form>
         </DialogContent>
       </Dialog>
@@ -592,9 +609,9 @@ export default function PrayerWall() {
             <ScrollArea className="flex-1 p-8">
               <div className="space-y-8">
                 <div className="prose prose-slate max-w-none">
-                  <p className="text-slate-600 font-medium italic leading-relaxed border-l-4 border-emerald-500/20 pl-6 text-sm">
+                  <div className="text-slate-600 font-medium italic leading-relaxed border-l-4 border-emerald-500/20 pl-6 text-sm">
                     "<AutoTranslate>{selectedVictory?.content}</AutoTranslate>"
-                  </p>
+                  </div>
                 </div>
                 <div className="pt-8 border-t border-slate-100">
                   <h4 className="text-sm font-black uppercase italic text-slate-900 mb-6 flex items-center gap-2">
@@ -613,7 +630,7 @@ export default function PrayerWall() {
       </Dialog>
 
       <AlertDialog open={!!requestToDelete} onOpenChange={(v) => !v && setRequestToDelete(null)}>
-        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">
           <AlertDialogHeader>
             <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
               <Trash2 className="h-8 w-8 text-red-500" />
@@ -624,8 +641,18 @@ export default function PrayerWall() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex gap-4">
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 font-black uppercase text-[10px]">Delete</AlertDialogAction>
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-[10px] font-black uppercase">Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={(e) => {
+                e.preventDefault();
+                handleDelete();
+              }} 
+              disabled={isSubmitting}
+              className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 text-[10px] font-black uppercase"
+            >
+              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              Delete
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
