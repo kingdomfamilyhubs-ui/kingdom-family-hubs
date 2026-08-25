@@ -1,8 +1,10 @@
+
 "use client";
 
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where } from "firebase/firestore";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -113,86 +115,63 @@ export default function AdminMentorshipManager() {
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
-  const handleCreateProgram = async (e: React.FormEvent) => {
+  const handleCreateProgram = (e: React.FormEvent) => {
     e.preventDefault();
-    try {
-      const programId = doc(collection(firestore, "mentorship_programs")).id;
-      await setDoc(doc(firestore, "mentorship_programs", programId), {
-        ...newProgram,
-        id: programId,
-        mentorId: user.uid,
-        mentorName: user.displayName || "High Command",
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      setIsAddingProgram(false);
-      setNewProgram({ title: "", description: "", office: "APOSTLE", duration: "12 Weeks" });
-      toast({ title: "Mentorship Track Established" });
-    } catch (err: any) {
-      toast({ variant: "destructive", title: "Deployment Error" });
-    }
+    const programId = doc(collection(firestore, "mentorship_programs")).id;
+    setDocumentNonBlocking(doc(firestore, "mentorship_programs", programId), {
+      ...newProgram,
+      id: programId,
+      mentorId: user.uid,
+      mentorName: user.displayName || "High Command",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    setIsAddingProgram(false);
+    setNewProgram({ title: "", description: "", office: "APOSTLE", duration: "12 Weeks" });
+    toast({ title: "Mentorship Track Established" });
   };
 
-  const handleAddResource = async (e: React.FormEvent) => {
+  const handleAddResource = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isManagingResources) return;
-    try {
-      const resId = doc(collection(firestore, "mentorship_programs", isManagingResources.id, "resources")).id;
-      await setDoc(doc(firestore, "mentorship_programs", isManagingResources.id, "resources", resId), {
-        ...resourceForm,
-        id: resId,
-        createdAt: serverTimestamp()
-      });
-      setResourceForm({ title: "", content: "", type: "LESSON", link: "" });
-      toast({ title: "Resource Dispatched" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
-    }
+    const resId = doc(collection(firestore, "mentorship_programs", isManagingResources.id, "resources")).id;
+    setDocumentNonBlocking(doc(firestore, "mentorship_programs", isManagingResources.id, "resources", resId), {
+      ...resourceForm,
+      id: resId,
+      createdAt: serverTimestamp()
+    }, { merge: true });
+    setResourceForm({ title: "", content: "", type: "LESSON", link: "" });
+    toast({ title: "Resource Dispatched" });
   };
 
-  const handleAddGlobalResource = async (e: React.FormEvent) => {
+  const handleAddGlobalResource = (e: React.FormEvent) => {
     e.preventDefault();
-    try {
-      const resId = doc(collection(firestore, "global_library")).id;
-      await setDoc(doc(firestore, "global_library", resId), {
-        ...globalResourceForm,
-        id: resId,
-        createdAt: serverTimestamp()
-      });
-      setGlobalResourceForm({ title: "", content: "", type: "BOOK", link: "" });
-      toast({ title: "Global Resource Dispatched" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
-    }
+    const resId = doc(collection(firestore, "global_library")).id;
+    setDocumentNonBlocking(doc(firestore, "global_library", resId), {
+      ...globalResourceForm,
+      id: resId,
+      createdAt: serverTimestamp()
+    }, { merge: true });
+    setGlobalResourceForm({ title: "", content: "", type: "BOOK", link: "" });
+    toast({ title: "Global Resource Dispatched" });
   };
 
-  const handleUpdateAppStatus = async (appId: string, newStatus: string) => {
-    try {
-      await updateDoc(doc(firestore, "mentorship_applications", appId), {
-        status: newStatus,
-        updatedAt: serverTimestamp(),
-        markedBy: user.uid
-      });
-      toast({ title: `Application ${newStatus.toLowerCase()}` });
-    } catch (err: any) {
-      toast({ variant: "destructive", title: "Protocol Error" });
-    }
+  const handleUpdateAppStatus = (appId: string, newStatus: string) => {
+    updateDocumentNonBlocking(doc(firestore, "mentorship_applications", appId), {
+      status: newStatus,
+      updatedAt: serverTimestamp(),
+      markedBy: user.uid
+    });
+    toast({ title: `Application ${newStatus.toLowerCase()}` });
   };
 
-  const handleProcessSession = async (requestId: string, status: "COMPLETED" | "ARCHIVED") => {
-    setSessionProcessing(requestId);
-    try {
-      await updateDoc(doc(firestore, "mentorship_requests", requestId), {
-        status,
-        updatedAt: serverTimestamp(),
-        processedBy: user.uid
-      });
-      toast({ title: `Session ${status.toLowerCase()}` });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Update Failed" });
-    } finally {
-      setSessionProcessing(null);
-    }
+  const handleProcessSession = (requestId: string, status: "COMPLETED" | "ARCHIVED") => {
+    updateDocumentNonBlocking(doc(firestore, "mentorship_requests", requestId), {
+      status,
+      updatedAt: serverTimestamp(),
+      processedBy: user.uid
+    });
+    toast({ title: `Session ${status.toLowerCase()}` });
   };
 
   return (
@@ -297,7 +276,7 @@ export default function AdminMentorshipManager() {
                         {req.status === 'PENDING' ? (
                           <>
                             <Button size="sm" className="h-9 px-4 rounded-xl bg-primary text-white font-black uppercase text-[10px]" onClick={() => handleProcessSession(req.id, "COMPLETED")}>
-                              {sessionProcessing === req.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3 mr-2" />}
+                              <Check className="h-3 w-3 mr-2" />
                               Complete
                             </Button>
                             <Button size="icon" variant="ghost" className="h-9 w-9 text-slate-400" onClick={() => handleProcessSession(req.id, "ARCHIVED")}>
@@ -376,7 +355,7 @@ export default function AdminMentorshipManager() {
                       <Button variant="ghost" size="icon" className="text-white/40 hover:text-white" onClick={() => setIsManagingResources(track)}>
                         <Settings className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="text-red-500 h-10 w-10 rounded-full" onClick={() => deleteDoc(doc(firestore, "mentorship_programs", track.id))}>
+                      <Button variant="ghost" size="icon" className="text-red-500 h-10 w-10 rounded-full" onClick={() => deleteDocumentNonBlocking(doc(firestore, "mentorship_programs", track.id))}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
@@ -446,7 +425,7 @@ export default function AdminMentorshipManager() {
                       </div>
                       <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">Global Foundation • {formatSignalDate(res.createdAt)}</p>
                     </div>
-                    <Button variant="ghost" size="icon" className="text-red-500 h-8 w-8 hover:bg-red-500/10 rounded-full" onClick={() => deleteDoc(doc(firestore, "global_library", res.id))}>
+                    <Button variant="ghost" size="icon" className="text-red-500 h-8 w-8 hover:bg-red-500/10 rounded-full" onClick={() => deleteDocumentNonBlocking(doc(firestore, "global_library", res.id))}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
@@ -517,7 +496,7 @@ export default function AdminMentorshipManager() {
                     </div>
                     <p className="text-[8px] font-bold text-slate-500 uppercase mt-1">Status: Operational • {formatSignalDate(res.createdAt)}</p>
                   </div>
-                  <Button variant="ghost" size="icon" className="text-red-500 h-8 w-8 hover:bg-red-500/10 rounded-full" onClick={() => deleteDoc(doc(firestore, "mentorship_programs", isManagingResources.id, "resources", res.id))}>
+                  <Button variant="ghost" size="icon" className="text-red-500 h-8 w-8 hover:bg-red-500/10 rounded-full" onClick={() => deleteDocumentNonBlocking(doc(firestore, "mentorship_programs", isManagingResources.id, "resources", res.id))}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

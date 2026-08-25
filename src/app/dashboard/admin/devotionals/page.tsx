@@ -4,6 +4,7 @@
 import React, { useState, useRef } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc } from "firebase/firestore";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,25 +98,18 @@ export default function AdminDevotionalManager() {
   const isAdmin = checkIsAdmin(user?.email);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
-  const handleUpdate = async (e: React.FormEvent) => {
+  const handleUpdate = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    try {
-      const docId = `${formData.date}_${formData.slot}`;
-      await setDoc(doc(firestore, "devotionals", docId), {
-        ...formData,
-        id: docId,
-        updatedAt: serverTimestamp(),
-        updatedBy: user.uid
-      }, { merge: true });
+    const docId = `${formData.date}_${formData.slot}`;
+    setDocumentNonBlocking(doc(firestore, "devotionals", docId), {
+      ...formData,
+      id: docId,
+      updatedAt: serverTimestamp(),
+      updatedBy: user.uid
+    }, { merge: true });
 
-      toast({ title: "Signal Synchronized", description: "Daily devotion has been updated." });
-      if (!editingId) resetForm();
-    } catch (err) {
-      toast({ variant: "destructive", title: "Transmission Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+    toast({ title: "Signal Synchronized", description: "Daily devotion has been updated." });
+    if (!editingId) resetForm();
   };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -168,14 +162,10 @@ export default function AdminDevotionalManager() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = (id: string) => {
     if (!confirm("Confirm termination of this devotion signal? This cannot be undone.")) return;
-    try {
-      await deleteDoc(doc(firestore, "devotionals", id));
-      toast({ title: "Signal Terminated" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Action Failed" });
-    }
+    deleteDocumentNonBlocking(doc(firestore, "devotionals", id));
+    toast({ title: "Signal Terminated" });
   };
 
   return (
@@ -266,8 +256,8 @@ export default function AdminDevotionalManager() {
                   <Textarea value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})} className="min-h-[200px] bg-slate-50 rounded-2xl p-6" required />
                 </div>
 
-                <Button type="submit" disabled={submitting || isUploading} className="w-full h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-xs shadow-2xl px-6 py-2">
-                   {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2 shrink-0" /> : <Save className="h-5 w-5 mr-2 text-primary shrink-0" />}
+                <Button type="submit" disabled={isUploading} className="w-full h-16 bg-[#0b0e14] text-white rounded-full font-black uppercase italic text-xs shadow-2xl px-6 py-2">
+                   <Save className="h-5 w-5 mr-2 text-primary shrink-0" />
                    <span className="truncate">{editingId ? 'Sync Devotion' : 'Dispatch to Grid'}</span>
                 </Button>
               </form>
@@ -301,7 +291,7 @@ export default function AdminDevotionalManager() {
                              <Badge variant="ghost" className="p-0 text-[7px] font-black uppercase text-primary shrink-0">{dev.id.split('_')[1]}</Badge>
                              <span className="text-[7px] font-bold text-slate-400 uppercase tracking-widest truncate">{dev.id.split('_')[0]}</span>
                           </div>
-                          <h4 className="text-sm font-black uppercase italic truncate text-slate-900 leading-none">{dev.title}</h4>
+                          <h4 className="text-sm font-black uppercase italic truncate text-slate-900 leading-none mt-1">{dev.title}</h4>
                           <div className="flex items-center gap-2 mt-2">
                              <User className="h-2.5 w-2.5 text-primary shrink-0" />
                              <p className="text-[8px] text-slate-500 font-bold uppercase truncate">{dev.author || 'High Command'}</p>

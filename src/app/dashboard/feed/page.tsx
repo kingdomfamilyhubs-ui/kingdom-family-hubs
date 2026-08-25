@@ -39,7 +39,6 @@ import {
   query, 
   orderBy, 
   serverTimestamp, 
-  updateDoc,
   arrayUnion,
   arrayRemove
 } from "firebase/firestore";
@@ -92,10 +91,9 @@ const formatDate = (date: any) => {
     const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
     if (isNaN(d.getTime())) return "Just now";
     return d.toLocaleString('en-GB', { 
-      month: 'short', 
       day: 'numeric', 
-      hour: '2-digit', 
-      minute: '2-digit' 
+      month: 'short', 
+      year: 'numeric' 
     });
   } catch (e) {
     return "Recently";
@@ -319,18 +317,14 @@ export default function CommunityFeed() {
     }
   };
 
-  const handleLikePost = async (post: any) => {
+  const handleLikePost = (post: any) => {
     if (!user) return;
     const isLiked = (post.likes || []).includes(user.uid);
     const postRef = doc(firestore, "posts", post.id);
 
-    try {
-      await updateDoc(postRef, {
-        likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
-      });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Interaction failed" });
-    }
+    updateDocumentNonBlocking(postRef, {
+      likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
+    });
   };
 
   const handleUpdatePost = () => {
@@ -409,7 +403,7 @@ export default function CommunityFeed() {
               </div>
 
               <div className="flex justify-end pt-8 border-t border-white/10">
-                <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-14 rounded-full font-black uppercase text-[10px]">
+                <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-14 rounded-full font-black uppercase text-[11px]">
                   {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : t('publish')}
                 </Button>
               </div>

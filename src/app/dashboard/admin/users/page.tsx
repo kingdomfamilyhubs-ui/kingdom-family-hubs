@@ -52,6 +52,7 @@ import {
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc, addDoc } from "firebase/firestore";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { SmartAvatar } from "@/components/smart-avatar";
@@ -186,11 +187,9 @@ export default function MemberRegistry() {
   const [followupNote, setFollowupNote] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
-  // CRITICAL: Remove server-side orderBy to ensure all documents (even incomplete ones) are visible in the registry.
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
   const { data: rawProfiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
-  // Client-side sorting for robustness
   const profiles = (rawProfiles || []).sort((a, b) => (a.fullName || "").localeCompare(b.fullName || ""));
 
   const filteredUsers = (profiles || []).filter(p => 
@@ -198,116 +197,86 @@ export default function MemberRegistry() {
     (p.email || "").toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleUpdateDossier = async (e: React.FormEvent) => {
+  const handleUpdateDossier = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editForm.id || !firestore) return;
-    setIsUpdating(true);
-    try {
-      const { id, createdAt, updatedAt, ...sanitizedData } = editForm;
-      await updateDoc(doc(firestore, "profiles", id), {
-        ...sanitizedData,
-        title: "Saint", 
-        updatedAt: serverTimestamp()
-      });
-      toast({ title: "Record Synchronized", description: "Citizen dossier has been updated." });
-      setIsEditingDossier(false);
-      setIsEnrolling(false);
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Sync Failed" });
-    } finally {
-      setIsUpdating(false);
-    }
+    
+    const { id, createdAt, updatedAt, ...sanitizedData } = editForm;
+    updateDocumentNonBlocking(doc(firestore, "profiles", id), {
+      ...sanitizedData,
+      title: "Saint", 
+      updatedAt: serverTimestamp()
+    });
+    toast({ title: "Record Synchronized", description: "Citizen dossier has been updated." });
+    setIsEditingDossier(false);
+    setIsEnrolling(false);
   };
 
-  const handleEnrollNewMember = async (e: React.FormEvent) => {
+  const handleEnrollNewMember = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editForm.fullName || !firestore) return;
-    setIsUpdating(true);
-    try {
-      const newId = `MEMBER-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
-      await setDoc(doc(firestore, "profiles", newId), {
-        ...editForm,
-        id: newId,
-        title: "Saint",
-        roleId: editForm.roleId || "Member",
-        status: "Active",
-        hubId: editForm.hubId || "Global Network",
-        attendanceCount: 0,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      toast({ title: "Citizen Enrolled" });
-      setIsEnrolling(false);
-      setEditForm({});
-    } catch (e) {
-      toast({ variant: "destructive", title: "Enrollment Failed" });
-    } finally {
-      setIsUpdating(false);
-    }
+    
+    const newId = `MEMBER-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
+    setDocumentNonBlocking(doc(firestore, "profiles", newId), {
+      ...editForm,
+      id: newId,
+      title: "Saint",
+      roleId: editForm.roleId || "Member",
+      status: "Active",
+      hubId: editForm.hubId || "Global Network",
+      attendanceCount: 0,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    
+    toast({ title: "Citizen Enrolled" });
+    setIsEnrolling(false);
+    setEditForm({});
   };
 
-  const handleLogGiving = async (e: React.FormEvent) => {
+  const handleLogGiving = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedMember || !givingForm.amount || !firestore) return;
-    setIsUpdating(true);
-    try {
-      await addDoc(collection(firestore, "transactions"), {
-        userId: selectedMember.id,
-        userName: selectedMember.fullName,
-        amount: parseFloat(givingForm.amount),
-        type: givingForm.type,
-        note: givingForm.note,
-        status: "VERIFIED",
-        currency: "ZMW",
-        recordedBy: currentUser?.uid,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      toast({ title: "Stewardship Logged" });
-      setIsLoggingGiving(false);
-      setGivingForm({ amount: "", type: "TITHE", note: "" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Logging Failed" });
-    } finally {
-      setIsUpdating(false);
-    }
+    
+    addDocumentNonBlocking(collection(firestore, "transactions"), {
+      userId: selectedMember.id,
+      userName: selectedMember.fullName,
+      amount: parseFloat(givingForm.amount),
+      type: givingForm.type,
+      note: givingForm.note,
+      status: "VERIFIED",
+      currency: "ZMW",
+      recordedBy: currentUser?.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    toast({ title: "Stewardship Logged" });
+    setIsLoggingGiving(false);
+    setGivingForm({ amount: "", type: "TITHE", note: "" });
   };
 
-  const handleLogFollowup = async (e: React.FormEvent) => {
+  const handleLogFollowup = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedMember || !followupNote.trim()) return;
-    setIsUpdating(true);
-    try {
-      await addDoc(collection(firestore, "followup_logs"), {
-        memberId: selectedMember.id,
-        memberName: selectedMember.fullName,
-        note: followupNote,
-        callerId: currentUser?.uid,
-        callerName: currentUser?.displayName || "Admin",
-        createdAt: serverTimestamp()
-      });
-      toast({ title: "Follow-up Archived" });
-      setIsLoggingFollowup(false);
-      setFollowupNote("");
-    } catch (e) {
-      toast({ variant: "destructive", title: "Dispatch Failed" });
-    } finally {
-      setIsUpdating(false);
-    }
+    
+    addDocumentNonBlocking(collection(firestore, "followup_logs"), {
+      memberId: selectedMember.id,
+      memberName: selectedMember.fullName,
+      note: followupNote,
+      callerId: currentUser?.uid,
+      callerName: currentUser?.displayName || "Admin",
+      createdAt: serverTimestamp()
+    });
+    toast({ title: "Follow-up Archived" });
+    setIsLoggingFollowup(false);
+    setFollowupNote("");
   };
 
-  const handleDeleteRecord = async () => {
+  const handleDeleteRecord = () => {
     if (!recordToDelete) return;
-    setIsUpdating(true);
-    try {
-      await deleteDoc(doc(firestore, "profiles", recordToDelete.id));
-      toast({ title: "Signal Terminated" });
-      setRecordToDelete(null);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Termination Failed" });
-    } finally {
-      setIsUpdating(false);
-    }
+    deleteDocumentNonBlocking(doc(firestore, "profiles", recordToDelete.id));
+    toast({ title: "Signal Terminated" });
+    setRecordToDelete(null);
   };
 
   if (!currentUser || !checkIsAdmin(currentUser.email)) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Access</div>;
@@ -573,8 +542,7 @@ export default function MemberRegistry() {
               <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Note / Reference</Label>
               <Input value={givingForm.note} onChange={e => setGivingForm({...givingForm, note: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" placeholder="Manual entry by HQ" />
             </div>
-            <Button type="submit" disabled={isUpdating} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-              {isUpdating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2 text-primary" />}
+            <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
               Authorize Stewardship Entry
             </Button>
           </form>
@@ -599,8 +567,7 @@ export default function MemberRegistry() {
                 onChange={e => setFollowupNote(e.target.value)}
               />
             </div>
-            <Button type="submit" disabled={isUpdating} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-              {isUpdating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2 text-primary" />}
+            <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
               Archive Follow-up
             </Button>
           </form>
@@ -679,8 +646,7 @@ export default function MemberRegistry() {
               </section>
 
               <div className="pt-10 border-t border-white/5">
-                <Button type="submit" disabled={isUpdating} className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02]">
-                  {isUpdating ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : isEnrolling ? <UserPlus className="h-5 w-5 mr-2" /> : <Save className="h-5 w-5 mr-2" />}
+                <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02]">
                   {isEnrolling ? "Authorize New Enrollment" : "Authorize Record Overwrite"}
                 </Button>
               </div>
@@ -702,8 +668,7 @@ export default function MemberRegistry() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteRecord} disabled={isUpdating} className="bg-red-600 hover:bg-red-700 text-white rounded-full text-[10px] font-black uppercase">
-               {isUpdating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            <AlertDialogAction onClick={handleDeleteRecord} className="bg-red-600 hover:bg-red-700 text-white rounded-full text-[10px] font-black uppercase">
                Confirm Deletion
             </AlertDialogAction>
           </AlertDialogFooter>

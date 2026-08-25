@@ -1,8 +1,10 @@
+
 "use client";
 
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, deleteDoc, doc, serverTimestamp, setDoc, updateDoc, getDocs } from "firebase/firestore";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,48 +83,43 @@ export default function LiveBroadcastAdmin() {
 
   const handleDispatch = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    try {
-      const id = doc(collection(firestore, "liveSessions")).id;
-      const now = new Date();
-      
-      let expiresAt = null;
-      if (durationMode === "TIMED") {
-        const totalMinutes = (parseInt(hours) * 60) + parseInt(minutes);
-        expiresAt = new Date(now.getTime() + totalMinutes * 60000).toISOString();
-      }
-
-      await setDoc(doc(firestore, "liveSessions", id), {
-        ...form,
-        id,
-        scheduledAt: form.scheduledAt ? new Date(form.scheduledAt).toISOString() : null,
-        expiresAt,
-        isPerpetual: durationMode === "PERPETUAL",
-        likes: [],
-        viewerCount: 0,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-
-      if (form.status === "LIVE") {
-        const profilesSnap = await getDocs(collection(firestore, "profiles"));
-        profilesSnap.forEach(profileDoc => {
-          sendNotification(firestore, profileDoc.id, {
-            title: form.targetNetwork === 'PODCAST' ? "Live Podcast Detected" : form.targetNetwork === 'HEALING' ? "Healing Stream Active" : "Live Signal Detected",
-            message: `A new broadcast has started: ${form.title}. Tune in now.`,
-            type: "ANNOUNCEMENT"
-          });
-        });
-      }
-      
-      toast({ title: "Broadcast Scheduled", description: `Stream has been established for the ${form.targetNetwork} network.` });
-      setIsAdding(false);
-      resetForm();
-    } catch (e) {
-      toast({ variant: "destructive", title: "Action Failed" });
-    } finally {
-      setSubmitting(false);
+    if (!user) return;
+    
+    const id = doc(collection(firestore, "liveSessions")).id;
+    const now = new Date();
+    
+    let expiresAt = null;
+    if (durationMode === "TIMED") {
+      const totalMinutes = (parseInt(hours) * 60) + parseInt(minutes);
+      expiresAt = new Date(now.getTime() + totalMinutes * 60000).toISOString();
     }
+
+    setDocumentNonBlocking(doc(firestore, "liveSessions", id), {
+      ...form,
+      id,
+      scheduledAt: form.scheduledAt ? new Date(form.scheduledAt).toISOString() : null,
+      expiresAt,
+      isPerpetual: durationMode === "PERPETUAL",
+      likes: [],
+      viewerCount: 0,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    if (form.status === "LIVE") {
+      const profilesSnap = await getDocs(collection(firestore, "profiles"));
+      profilesSnap.forEach(profileDoc => {
+        sendNotification(firestore, profileDoc.id, {
+          title: form.targetNetwork === 'PODCAST' ? "Live Podcast Detected" : form.targetNetwork === 'HEALING' ? "Healing Stream Active" : "Live Signal Detected",
+          message: `A new broadcast has started: ${form.title}. Tune in now.`,
+          type: "ANNOUNCEMENT"
+        });
+      });
+    }
+    
+    toast({ title: "Broadcast Scheduled", description: `Stream has been established for the ${form.targetNetwork} network.` });
+    setIsAdding(false);
+    resetForm();
   };
 
   const resetForm = () => {
@@ -132,25 +129,20 @@ export default function LiveBroadcastAdmin() {
     setMinutes("0");
   };
 
-  const handleDelete = async (id: string) => {
-    try {
-      await deleteDoc(doc(firestore, "liveSessions", id));
-      toast({ title: "Broadcast Removed" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Action Failed" });
-    }
+  const handleDelete = (id: string) => {
+    deleteDocumentNonBlocking(doc(firestore, "liveSessions", id));
+    toast({ title: "Broadcast Removed" });
   };
 
-  const handleUpdateStatus = async (id: string, newStatus: string) => {
-    try {
-      await updateDoc(doc(firestore, "liveSessions", id), { 
-        status: newStatus,
-        updatedAt: serverTimestamp() 
-      });
+  const handleUpdateStatus = (id: string, newStatus: string) => {
+    updateDocumentNonBlocking(doc(firestore, "liveSessions", id), { 
+      status: newStatus,
+      updatedAt: serverTimestamp() 
+    });
 
-      if (newStatus === "LIVE") {
-        const sessionToNotify = sessions?.find(s => s.id === id);
-        const profilesSnap = await getDocs(collection(firestore, "profiles"));
+    if (newStatus === "LIVE") {
+      const sessionToNotify = sessions?.find(s => s.id === id);
+      getDocs(collection(firestore, "profiles")).then(profilesSnap => {
         profilesSnap.forEach(profileDoc => {
           sendNotification(firestore, profileDoc.id, {
             title: sessionToNotify?.targetNetwork === 'PODCAST' ? "Live Podcast Started" : sessionToNotify?.targetNetwork === 'HEALING' ? "Healing Stream Active" : "Live Broadcast Started",
@@ -158,12 +150,10 @@ export default function LiveBroadcastAdmin() {
             type: "ANNOUNCEMENT"
           });
         });
-      }
-
-      toast({ title: "Status Updated", description: `Stream is now ${newStatus}.` });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
+      });
     }
+
+    toast({ title: "Status Updated", description: `Stream is now ${newStatus}.` });
   };
 
   return (
@@ -276,8 +266,8 @@ export default function LiveBroadcastAdmin() {
                     <Textarea className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" value={form.description} onChange={e => setForm({...form, description: e.target.value})} />
                   </div>
 
-                  <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                    {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Zap className="h-5 w-5 text-primary mr-2" />}
+                  <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                    <Zap className="h-5 w-5 text-primary mr-2" />
                     Save Broadcast
                   </Button>
                 </form>

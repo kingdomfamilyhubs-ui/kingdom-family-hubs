@@ -37,7 +37,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, where, addDoc } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, doc, addDoc, updateDoc, arrayUnion, arrayRemove, where } from "firebase/firestore";
 import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { sendNotification } from "@/lib/notifications";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -160,7 +160,7 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
     e.preventDefault();
     if (!newComment.trim() || !user || !requestId) return;
     try {
-      await addDoc(collection(firestore, "prayer_requests", requestId, "comments"), {
+      addDocumentNonBlocking(collection(firestore, "prayer_requests", requestId, "comments"), {
         userId: user.uid,
         userName: user.displayName || "Member",
         text: newComment,
@@ -248,55 +248,47 @@ export default function PrayerWall() {
     return req.type === filter;
   });
 
-  const handlePray = async (requestId: string, currentIntercessors: string[], reqUserId: string, reqTitle: string) => {
+  const handlePray = (requestId: string, currentIntercessors: string[], reqUserId: string, reqTitle: string) => {
     if (!user) return;
     const hasPrayed = (currentIntercessors || []).includes(user.uid);
     const requestRef = doc(firestore, "prayer_requests", requestId);
 
-    try {
-      await updateDoc(requestRef, {
-        intercessors: hasPrayed ? arrayRemove(user.uid) : arrayUnion(user.uid)
+    updateDocumentNonBlocking(requestRef, {
+      intercessors: hasPrayed ? arrayRemove(user.uid) : arrayUnion(user.uid)
+    });
+    
+    if (!hasPrayed && reqUserId !== user.uid) {
+      sendNotification(firestore, reqUserId, {
+        title: "Someone is praying for you",
+        message: `${user.displayName || 'A member'} is praying for your request: ${reqTitle}`,
+        type: "SUCCESS"
       });
-      
-      if (!hasPrayed && reqUserId !== user.uid) {
-        sendNotification(firestore, reqUserId, {
-          title: "Someone is praying for you",
-          message: `${user.displayName || 'A member'} is praying for your request: ${reqTitle}`,
-          type: "SUCCESS"
-        });
-      }
-
-      toast({ 
-        title: hasPrayed ? "Prayer Removed" : "Prayer Added", 
-        description: hasPrayed ? "You are no longer marked as praying for this." : "You have joined in prayer for this request." 
-      });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Error updating prayer" });
     }
+
+    toast({ 
+      title: hasPrayed ? "Prayer Removed" : "Prayer Added", 
+      description: hasPrayed ? "You are no longer marked as praying for this." : "You have joined in prayer for this request." 
+    });
   };
 
-  const handleCelebrate = async (req: any) => {
+  const handleCelebrate = (req: any) => {
     if (!user) return;
     const hasCelebrated = (req.likes || []).includes(user.uid);
     const requestRef = doc(firestore, "prayer_requests", req.id);
 
-    try {
-      await updateDoc(requestRef, {
-        likes: hasCelebrated ? arrayRemove(user.uid) : arrayUnion(user.uid)
+    updateDocumentNonBlocking(requestRef, {
+      likes: hasCelebrated ? arrayRemove(user.uid) : arrayUnion(user.uid)
+    });
+
+    if (!hasCelebrated && req.userId !== user.uid) {
+      sendNotification(firestore, req.userId, {
+        title: "Victory Celebrated",
+        message: `${user.displayName || 'A member'} celebrated your victory: ${req.title}`,
+        type: "SUCCESS"
       });
-
-      if (!hasCelebrated && req.userId !== user.uid) {
-        sendNotification(firestore, req.userId, {
-          title: "Victory Celebrated",
-          message: `${user.displayName || 'A member'} celebrated your victory: ${req.title}`,
-          type: "SUCCESS"
-        });
-      }
-
-      toast({ title: hasCelebrated ? "Celebration Removed" : "Victory Celebrated!" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Error updating victory" });
     }
+
+    toast({ title: hasCelebrated ? "Celebration Removed" : "Victory Celebrated!" });
   };
 
   const handleSubmit = (e: React.FormEvent) => {

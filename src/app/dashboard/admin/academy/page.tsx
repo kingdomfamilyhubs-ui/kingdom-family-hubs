@@ -3,7 +3,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc, where, getDocs, getDoc } from "firebase/firestore";
+import { collection, doc, serverTimestamp, query, orderBy, where, getDocs, getDoc } from "firebase/firestore";
+import { setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -170,7 +171,6 @@ export default function AdminAcademyManager() {
   const [isEditingCourse, setIsEditingCourse] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isFinalizingGrading, setIsFinalizingGrading] = useState<string | null>(null);
-  const [isUpdating, setIsUpdating] = useState(false);
   
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
@@ -258,73 +258,52 @@ export default function AdminAcademyManager() {
     }
   };
 
-  const handleCreateCourse = async (e: React.FormEvent) => {
+  const handleCreateCourse = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsUpdating(true);
-    try {
-      const courseId = selectedCourse ? selectedCourse.id : doc(collection(firestore, "courses")).id;
-      const courseData = {
-        ...newCourse,
-        id: courseId,
-        creatorId: user.uid,
-        createdAt: selectedCourse ? selectedCourse.createdAt : serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        thumbnailUrl: newCourse.thumbnailUrl || (selectedCourse ? selectedCourse.thumbnailUrl : `https://picsum.photos/seed/${courseId}/1200/800`)
-      };
-      await setDoc(doc(firestore, "courses", courseId), courseData, { merge: true });
-      setIsAddingCourse(false);
-      setIsEditingCourse(false);
-      setSelectedCourse(null);
-      setNewCourse({ title: "", description: "", level: "FOUNDATIONAL", mentorId: "", mentorName: "Unassigned", thumbnailUrl: "", price: 0 });
-      toast({ title: selectedCourse ? "Course Updated" : "Course Created" });
-    } catch (err: any) {
-      toast({ variant: "destructive", title: "Creation Error" });
-    } finally {
-      setIsUpdating(false);
-    }
+    const courseId = selectedCourse ? selectedCourse.id : doc(collection(firestore, "courses")).id;
+    const courseData = {
+      ...newCourse,
+      id: courseId,
+      creatorId: user.uid,
+      createdAt: selectedCourse ? selectedCourse.createdAt : serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      thumbnailUrl: newCourse.thumbnailUrl || (selectedCourse ? selectedCourse.thumbnailUrl : `https://picsum.photos/seed/${courseId}/1200/800`)
+    };
+    setDocumentNonBlocking(doc(firestore, "courses", courseId), courseData, { merge: true });
+    setIsAddingCourse(false);
+    setIsEditingCourse(false);
+    setSelectedCourse(null);
+    setNewCourse({ title: "", description: "", level: "FOUNDATIONAL", mentorId: "", mentorName: "Unassigned", thumbnailUrl: "", price: 0 });
+    toast({ title: selectedCourse ? "Course Updated" : "Course Created" });
   };
 
-  const handleSaveSection = async (e: React.FormEvent) => {
+  const handleSaveSection = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCourse) return;
-    setIsUpdating(true);
-    try {
-      const actualSectionId = doc(collection(firestore, "courses", selectedCourse.id, "sections")).id;
-      await setDoc(doc(firestore, "courses", selectedCourse.id, "sections", actualSectionId), {
-        ...sectionForm,
-        id: actualSectionId,
-        createdAt: serverTimestamp()
-      });
-      setSectionForm({ title: "", order: 1 });
-      toast({ title: "Section Created" });
-    } catch (err: any) {
-      toast({ variant: "destructive", title: "Save Failed" });
-    } finally {
-      setIsUpdating(false);
-    }
+    const actualSectionId = doc(collection(firestore, "courses", selectedCourse.id, "sections")).id;
+    setDocumentNonBlocking(doc(firestore, "courses", selectedCourse.id, "sections", actualSectionId), {
+      ...sectionForm,
+      id: actualSectionId,
+      createdAt: serverTimestamp()
+    }, { merge: true });
+    setSectionForm({ title: "", order: 1 });
+    toast({ title: "Section Created" });
   };
 
-  const handleSaveLesson = async (e: React.FormEvent) => {
+  const handleSaveLesson = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCourse) return;
-    setIsUpdating(true);
-    try {
-      const lessonId = selectedLesson ? selectedLesson.id : doc(collection(firestore, "courses", selectedCourse.id, "lessons")).id;
-      const lessonRef = doc(firestore, "courses", selectedCourse.id, "lessons", lessonId);
-      await setDoc(lessonRef, {
-        ...lessonForm,
-        id: lessonId,
-        hasQuiz: lessonForm.quizQuestions.length > 0,
-        updatedAt: serverTimestamp(),
-        createdAt: selectedLesson ? selectedLesson.createdAt : serverTimestamp()
-      }, { merge: true });
-      setIsEditingLesson(false);
-      toast({ title: "Lesson Saved" });
-    } catch (err: any) {
-      toast({ variant: "destructive", title: "Save Failed" });
-    } finally {
-      setIsUpdating(false);
-    }
+    const lessonId = selectedLesson ? selectedLesson.id : doc(collection(firestore, "courses", selectedCourse.id, "lessons")).id;
+    const lessonRef = doc(firestore, "courses", selectedCourse.id, "lessons", lessonId);
+    updateDocumentNonBlocking(lessonRef, {
+      ...lessonForm,
+      id: lessonId,
+      hasQuiz: lessonForm.quizQuestions.length > 0,
+      updatedAt: serverTimestamp(),
+      createdAt: selectedLesson ? selectedLesson.createdAt : serverTimestamp()
+    });
+    setIsEditingLesson(false);
+    toast({ title: "Lesson Saved" });
   };
 
   const loadStudents = async (courseId: string) => {
@@ -353,14 +332,18 @@ export default function AdminAcademyManager() {
     finally { setStudentsLoading(false); }
   };
 
-  const finalizeGrading = async (sub: any) => {
+  const finalizeGrading = (sub: any) => {
     setIsFinalizingGrading(sub.id);
-    try {
-      const finalScore = sub.quizResults.filter((r: any) => r.isCorrect).length;
-      await updateDoc(doc(firestore, "submissions", sub.id), { quizResults: sub.quizResults, score: finalScore, status: "VERIFIED", updatedAt: serverTimestamp(), verifiedBy: user.uid });
-      toast({ title: "Grading Verified", description: `Score: ${finalScore}/${sub.total}` });
-    } catch (e) { toast({ variant: "destructive", title: "Verification Failed" }); } 
-    finally { setIsFinalizingGrading(null); }
+    const finalScore = sub.quizResults.filter((r: any) => r.isCorrect).length;
+    updateDocumentNonBlocking(doc(firestore, "submissions", sub.id), { 
+      quizResults: sub.quizResults, 
+      score: finalScore, 
+      status: "VERIFIED", 
+      updatedAt: serverTimestamp(), 
+      verifiedBy: user.uid 
+    });
+    toast({ title: "Grading Verified", description: `Score: ${finalScore}/${sub.total}` });
+    setIsFinalizingGrading(null);
   };
 
   return (
@@ -395,8 +378,8 @@ export default function AdminAcademyManager() {
                     <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Price (ZMW)</Label><Input type="number" step="0.01" value={newCourse.price} onChange={e => setNewCourse({...newCourse, price: parseFloat(e.target.value)})} className="bg-white/5 border-white/10 h-12 text-white" /></div>
                   </div>
                   <div className="space-y-2"><Label className="text-[10px] font-black text-slate-500 uppercase">Description</Label><Textarea required value={newCourse.description} onChange={e => setNewCourse({...newCourse, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] text-white" /></div>
-                  <Button type="submit" disabled={isUpdating || isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                    {isUpdating ? <Loader2 className="h-4 w-4 animate-spin mr-2 shrink-0" /> : null} <span className="truncate">{isEditingCourse ? 'Update Course' : 'Create Course'}</span>
+                  <Button type="submit" disabled={isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                    <span className="truncate">{isEditingCourse ? 'Update Course' : 'Create Course'}</span>
                   </Button>
                 </form>
               </DialogContent>
@@ -413,7 +396,7 @@ export default function AdminAcademyManager() {
                       </div>
                       <div className="flex gap-1 shrink-0">
                         <Button variant="ghost" size="icon" className="text-white/40 hover:text-white h-8 w-8 rounded-full" onClick={() => { setSelectedCourse(course); setNewCourse({ ...course }); setIsEditingCourse(true); }}><Edit3 className="h-3.5 w-3.5" /></Button>
-                        <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-500/10 h-8 w-8 rounded-full" onClick={() => deleteDoc(doc(firestore, "courses", course.id))}><Trash2 className="h-3.5 w-3.5" /></Button>
+                        <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-500/10 h-8 w-8 rounded-full" onClick={() => deleteDocumentNonBlocking(doc(firestore, "courses", course.id))}><Trash2 className="h-3.5 w-3.5" /></Button>
                       </div>
                     </div>
                     <CardTitle className="text-xl font-black uppercase italic leading-tight truncate w-full">{course.title}</CardTitle>
