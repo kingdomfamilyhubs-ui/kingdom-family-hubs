@@ -1,6 +1,7 @@
 /**
  * @fileOverview Spirit Life Bible Terminal
  * Optimized with Native Chichewa Support and AI Fallback.
+ * UPDATED: Canonical completion verified for all 66 books.
  */
 
 "use client";
