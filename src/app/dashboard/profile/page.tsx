@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
@@ -86,7 +85,6 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!user || !profileRef) return;
     
-    // SANITIZE PAYLOAD: Remove system-managed coordinates that interfere with update logic
     const { id, createdAt, updatedAt, ...sanitizedData } = editForm;
     
     updateDocumentNonBlocking(profileRef, { 
@@ -108,6 +106,7 @@ export default function ProfilePage() {
       const prefix = type === "AVATAR" ? "identity" : "header";
       const signalId = `${prefix}_${user.uid}_${Date.now()}`;
       
+      console.log(`[IDENTITY] Capturing ${type} signal: ${signalId}`);
       await storeMedia(signalId, file);
       
       const field = type === "AVATAR" ? "photoURL" : "headerURL";
@@ -116,12 +115,16 @@ export default function ProfilePage() {
         updatedAt: serverTimestamp() 
       });
 
-      // Optimistic update for the edit form if open
       if (isEditing) setEditForm(prev => ({ ...prev, [field]: signalId }));
 
-      toast({ title: "Visual Signal Updated", description: "Institutional assets synchronized." });
+      toast({ title: "Signal Synchronized", description: "Institutional asset successfully linked to your dossier." });
     } catch (e: any) { 
-      toast({ variant: "destructive", title: "Capture Failed", description: "Binary transmission interrupted." }); 
+      console.error("[IDENTITY_SYNC_ERROR]", e);
+      toast({ 
+        variant: "destructive", 
+        title: "Capture Failed", 
+        description: "The hardware signal was interrupted. Ensure you have a stable connection and try again." 
+      }); 
     } finally { 
       setIsUploading(null); 
       if (event.target) event.target.value = "";
