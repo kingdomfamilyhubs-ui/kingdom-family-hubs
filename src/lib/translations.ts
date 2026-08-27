@@ -89,7 +89,17 @@ export const translations = {
     search_keywords: "Search keywords...",
     scan_canon: "Scan Canon",
     prev_chapter: "Prev Chapter",
-    next_chapter: "Next Chapter"
+    next_chapter: "Next Chapter",
+
+    // Kids Section
+    kids_hq: "Kids Ministry HQ",
+    adventure_map: "Adventure Map",
+    royal_kids_tv: "Royal Kids TV",
+    watch_now: "Watch Kids TV Now",
+    daily_quest: "Daily Quest",
+    hero_training: "Hero Training",
+    memorized: "I Memorized It!",
+    quest_mastered: "Quest Mastered!"
   },
   ny: {
     // Navigation
@@ -175,7 +185,17 @@ export const translations = {
     search_keywords: "Fufuzani mawu...",
     scan_canon: "Sakani m'Baibulo",
     prev_chapter: "Mutu Wakale",
-    next_chapter: "Mutu Wotsatira"
+    next_chapter: "Mutu Wotsatira",
+
+    // Kids Section
+    kids_hq: "Likulu la Utumiki wa Ana",
+    adventure_map: "Mapu a Maulendo",
+    royal_kids_tv: "TV ya Ana Achifumu",
+    watch_now: "Onerani TV ya Ana Tsopano",
+    daily_quest: "Ntchito ya Tsiku",
+    hero_training: "Maphunziro a Ngwazi",
+    memorized: "Ndaloweza!",
+    quest_mastered: "Ntchito Yamalizidwa!"
   }
 };
 

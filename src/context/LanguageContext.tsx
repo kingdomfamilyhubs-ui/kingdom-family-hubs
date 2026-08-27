@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
@@ -11,7 +10,7 @@ interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
-  translateDynamic: (text: string) => Promise<string>;
+  translateDynamic: (text: string, style?: 'GENERAL' | 'CHILDREN') => Promise<string>;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -20,12 +19,12 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
  * Generates a stable hash for caching purposes.
  * Improved to handle massive articles and special characters.
  */
-function generateCacheId(text: string) {
+function generateCacheId(text: string, style: string = 'GENERAL') {
   let hash = 0;
   // Use a larger sample for the hash prefix for better collision avoidance
-  const str = text.substring(0, 500).toLowerCase();
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
+  const combined = `${style}_${text.substring(0, 500).toLowerCase()}`;
+  for (let i = 0; i < combined.length; i++) {
+    const char = combined.charCodeAt(i);
     hash = ((hash << 5) - hash) + char;
     hash = hash & hash; // Convert to 32bit integer
   }
@@ -76,12 +75,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
    * Translates dynamic content using AI with grid-wide caching.
    * Optimized for large text blocks and spiritual terminology.
    */
-  const translateDynamic = async (text: string): Promise<string> => {
+  const translateDynamic = async (text: string, style: 'GENERAL' | 'CHILDREN' = 'GENERAL'): Promise<string> => {
     if (language === 'en' || !text || text.trim() === '') return text;
 
     try {
       // 1. Check Grid Cache
-      const cacheId = generateCacheId(text);
+      const cacheId = generateCacheId(text, style);
       const cacheRef = doc(firestore, "translations_cache", cacheId);
       const cacheSnap = await getDoc(cacheRef);
 
@@ -90,13 +89,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       }
 
       // 2. Dispatch AI Signal
-      const result = await translateText({ text });
+      const result = await translateText({ text, audience: style });
       const translated = result.translatedText;
 
       // 3. Archive for Grid Efficiency
       setDoc(cacheRef, {
         en: text,
         ny: translated,
+        style,
         createdAt: new Date().toISOString()
       }).catch(err => console.warn("[TRANSLATION_ARCHIVE_FAIL]", err));
 

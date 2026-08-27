@@ -8,6 +8,7 @@ interface AutoTranslateProps {
   children: string | undefined | null;
   className?: string;
   targetLang?: 'en' | 'ny';
+  style?: 'GENERAL' | 'CHILDREN';
 }
 
 /**
@@ -15,7 +16,7 @@ interface AutoTranslateProps {
  * Automatically translates content based on the active language signal.
  * targetLang prop allows forcing a specific linguistic coordinate.
  */
-export function AutoTranslate({ children, className, targetLang }: AutoTranslateProps) {
+export function AutoTranslate({ children, className, targetLang, style = 'GENERAL' }: AutoTranslateProps) {
   const { language: contextLanguage, translateDynamic } = useTranslation();
   const language = targetLang || contextLanguage;
   const [translated, setTranslated] = useState<string | null>(null);
@@ -38,7 +39,7 @@ export function AutoTranslate({ children, className, targetLang }: AutoTranslate
     let isMounted = true;
     const fetchTranslation = async () => {
       setLoading(true);
-      const result = await translateDynamic(children);
+      const result = await translateDynamic(children, style);
       if (isMounted) {
         setTranslated(result);
         setLoading(false);
@@ -47,7 +48,7 @@ export function AutoTranslate({ children, className, targetLang }: AutoTranslate
 
     fetchTranslation();
     return () => { isMounted = false; };
-  }, [children, language, translateDynamic]);
+  }, [children, language, translateDynamic, style]);
 
   if (!children) return null;
   

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -34,12 +33,15 @@ import { generateStoryAudio } from "@/ai/flows/generate-audio-flow";
 import { useUser, useFirestore } from "@/firebase";
 import { doc, setDoc, serverTimestamp, increment } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/context/LanguageContext";
+import { AutoTranslate } from "@/components/auto-translate";
 
 export default function KidsAdventureMap() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [loadingAudio, setLoadingAudio] = useState(false);
   const [memorized, setMemorized] = useState(false);
 
@@ -79,7 +81,7 @@ export default function KidsAdventureMap() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-12 animate-fade-in pb-32 relative">
+    <div className="max-w-full space-y-12 animate-fade-in pb-32 relative">
       {/* MISSION PATH SVG - BACKGROUND LAYER */}
       <div className="absolute inset-0 pointer-events-none z-0 hidden lg:block overflow-visible" style={{ top: '300px' }}>
         <svg width="100%" height="800" viewBox="0 0 1000 800" fill="none" className="opacity-10">
@@ -94,19 +96,21 @@ export default function KidsAdventureMap() {
         </svg>
       </div>
 
-      <header className="text-center space-y-4 px-4 relative z-10">
+      <header className="text-center space-y-4 px-2 relative z-10">
         <motion.div 
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           className="inline-flex items-center gap-3 bg-primary/10 text-primary px-6 py-2 rounded-full border-2 border-primary/20"
         >
           <Sparkles className="h-5 w-5 text-yellow-500 animate-pulse" />
-          <span className="text-xs font-black uppercase tracking-[0.3em]">Kids Ministry HQ</span>
+          <span className="text-[10px] font-black uppercase tracking-[0.3em]">{t('kids_hq')}</span>
         </motion.div>
-        <h1 className="text-5xl md:text-8xl font-black italic uppercase text-slate-900 leading-none tracking-tighter">
-          Adventure <span className="text-primary">Map</span>
+        <h1 className="text-4xl md:text-8xl font-black italic uppercase text-slate-900 leading-none tracking-tighter">
+          <AutoTranslate>{t('adventure_map')}</AutoTranslate>
         </h1>
-        <p className="text-slate-500 text-lg md:text-xl font-medium italic">"Explore the Bible and become a Kingdom Hero!"</p>
+        <p className="text-slate-500 text-sm md:text-xl font-medium italic">
+          <AutoTranslate>"Explore the Bible and become a Kingdom Hero!"</AutoTranslate>
+        </p>
       </header>
 
       {/* ROYAL KIDS TV BROADCAST SECTOR */}
@@ -123,21 +127,21 @@ export default function KidsAdventureMap() {
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-3">
-                    <Badge className="bg-red-600 text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full animate-pulse">LIVE BROADCAST</Badge>
-                    <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Signal Active</span>
+                    <Badge className="bg-red-600 text-white border-none px-4 py-1.5 font-black text-[8px] uppercase tracking-widest rounded-full animate-pulse">LIVE</Badge>
+                    <span className="text-[9px] font-black uppercase text-slate-500 tracking-[0.2em]">Signal Active</span>
                   </div>
-                  <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-none">Royal Kids TV</h2>
+                  <h2 className="text-3xl md:text-6xl font-black uppercase italic leading-none">{t('royal_kids_tv')}</h2>
                 </div>
               </div>
-              <p className="text-slate-400 text-lg md:text-xl font-medium italic leading-relaxed max-w-xl">
-                "24/7 Kingdom adventures, cartoons, and spiritual briefings. The sound of the next generation."
+              <p className="text-slate-400 text-base md:text-xl font-medium italic leading-relaxed max-w-xl">
+                <AutoTranslate>"24/7 Kingdom adventures, cartoons, and spiritual briefings. The sound of the next generation."</AutoTranslate>
               </p>
               <Button 
                 onClick={() => router.push('/dashboard/kids/tv')}
-                className="h-16 px-12 bg-white text-black hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 group/btn"
+                className="h-16 px-12 bg-white text-black hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 group/btn w-full sm:w-auto"
               >
                 <Wifi className="h-5 w-5 mr-3 text-primary group-hover/btn:text-white" />
-                Watch Kids TV Now
+                {t('watch_now')}
               </Button>
             </div>
             <div className="hidden lg:block w-[400px] h-[300px] rounded-[2.5rem] overflow-hidden border-8 border-white/5 shadow-2xl bg-black relative">
@@ -158,7 +162,7 @@ export default function KidsAdventureMap() {
       <section className="px-2 relative z-10">
         <div className="flex items-center gap-3 mb-10 px-4">
           <Gamepad2 className="h-6 w-6 text-primary" />
-          <h3 className="text-2xl font-black uppercase italic text-slate-900">Adventure Missions</h3>
+          <h3 className="text-2xl font-black uppercase italic text-slate-900"><AutoTranslate>Adventure Missions</AutoTranslate></h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
           {BIBLE_STORIES.map((story, idx) => (
@@ -193,18 +197,18 @@ export default function KidsAdventureMap() {
                   </div>
                   
                   <div className="space-y-2">
-                    <h3 className="text-3xl font-black uppercase italic leading-none">{story.title}</h3>
-                    <p className="text-[10px] font-black uppercase tracking-widest opacity-80">{story.subtitle}</p>
+                    <h3 className="text-3xl font-black uppercase italic leading-none"><AutoTranslate>{story.title}</AutoTranslate></h3>
+                    <p className="text-[10px] font-black uppercase tracking-widest opacity-80"><AutoTranslate>{story.subtitle}</AutoTranslate></p>
                   </div>
                   
                   <p className="text-sm font-medium leading-relaxed italic opacity-90">
-                    "{story.summary}"
+                    "<AutoTranslate>{story.summary}</AutoTranslate>"
                   </p>
                 </div>
 
                 <div className="p-10 pt-0 relative z-10">
                   <Button className="w-full h-16 bg-white text-slate-900 hover:bg-slate-100 rounded-2xl font-black uppercase italic text-xs shadow-xl flex items-center justify-center gap-3 group">
-                    <Play className="h-5 w-5 fill-current transition-transform group-hover:scale-125" /> Start Adventure
+                    <Play className="h-5 w-5 fill-current transition-transform group-hover:scale-125" /> <AutoTranslate>Start Adventure</AutoTranslate>
                   </Button>
                 </div>
               </Card>
@@ -221,9 +225,9 @@ export default function KidsAdventureMap() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
             <div className="space-y-8">
               <div className="space-y-4">
-                <Badge className="bg-yellow-500 text-black border-none px-6 py-2 font-black text-[10px] uppercase tracking-widest rounded-full">Daily Quest</Badge>
-                <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-none">Hero Training</h2>
-                <p className="text-slate-400 text-lg italic font-medium">"Power up your heart with today's Memory Verse!"</p>
+                <Badge className="bg-yellow-500 text-black border-none px-6 py-2 font-black text-[10px] uppercase tracking-widest rounded-full">{t('daily_quest')}</Badge>
+                <h2 className="text-4xl md:text-6xl font-black uppercase italic leading-none">{t('hero_training')}</h2>
+                <p className="text-slate-400 text-lg italic font-medium"><AutoTranslate>"Power up your heart with today's Memory Verse!"</AutoTranslate></p>
               </div>
 
               <div className="bg-white/5 border-2 border-dashed border-white/10 p-10 rounded-[3rem] text-center space-y-6 relative group">
@@ -241,7 +245,7 @@ export default function KidsAdventureMap() {
                   whileInView={{ opacity: 1 }}
                   className="text-2xl md:text-4xl font-black uppercase italic text-yellow-500 leading-tight"
                 >
-                  "Children, obey your parents in the Lord, for this is right."
+                  <AutoTranslate>"Children, obey your parents in the Lord, for this is right."</AutoTranslate>
                 </motion.p>
                 <div className="flex items-center justify-center gap-3">
                    <Badge variant="outline" className="text-xs font-black border-white/20 text-slate-400">Ephesians 6:1</Badge>
@@ -251,14 +255,14 @@ export default function KidsAdventureMap() {
               {memorized ? (
                 <div className="w-full h-16 bg-emerald-500/20 border-2 border-emerald-500/30 rounded-2xl flex items-center justify-center gap-3">
                   <CheckCircle2 className="h-6 w-6 text-emerald-500" />
-                  <span className="text-emerald-500 font-black uppercase italic text-xs">Quest Mastered!</span>
+                  <span className="text-emerald-500 font-black uppercase italic text-xs">{t('quest_mastered')}</span>
                 </div>
               ) : (
                 <Button 
                   onClick={handleMemorized}
                   className="w-full h-16 bg-primary text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl hover:scale-105 transition-all group"
                 >
-                  <ShieldCheck className="h-5 w-5 mr-3 transition-transform group-hover:scale-125" /> I Memorized It!
+                  <ShieldCheck className="h-5 w-5 mr-3 transition-transform group-hover:scale-125" /> {t('memorized')}
                 </Button>
               )}
             </div>
@@ -289,7 +293,7 @@ export default function KidsAdventureMap() {
       <footer className="text-center py-10 space-y-4">
         <div className="inline-flex items-center gap-3 px-8 py-3 bg-slate-100 rounded-full border border-slate-200">
           <Gamepad2 className="h-5 w-5 text-primary" />
-          <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">More Adventures Coming Soon</span>
+          <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500"><AutoTranslate>More Adventures Coming Soon</AutoTranslate></span>
         </div>
       </footer>
 

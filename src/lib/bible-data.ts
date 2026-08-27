@@ -84,6 +84,7 @@ export const BIBLE_BOOKS: BibleBook[] = [
 export const TRANSLATIONS = [
   { id: "slt", label: "Spirit Life Translation (SLT - Direct Translation)" },
   { id: "ny", label: "Chichewa (Buku Lopatulika)" },
+  { id: "kids-ny", label: "Children's Bible (Simplified Chichewa)" },
   { id: "kjv", label: "King James (KJV)" },
   { id: "web", label: "World English (WEB - Literal)" },
   { id: "asv", label: "American Standard (ASV)" },

@@ -81,7 +81,9 @@ export default function SpiritLifeBible() {
       }
 
       // 2. Fetch from Grid Proxy (English WEB as base for AI translation to Chichewa)
-      const result = await fetchVersesAction(book, chapter, translation);
+      // Normalizing translation: if it's kids-ny or ny, we fetch 'web' as the base.
+      const apiTranslation = (translation === 'ny' || translation === 'kids-ny' || translation === 'slt') ? 'web' : translation;
+      const result = await fetchVersesAction(book, chapter, apiTranslation);
       
       if (result.success && result.data) {
         setVerses(result.data);
@@ -266,7 +268,7 @@ export default function SpiritLifeBible() {
                           <Badge className="bg-primary/5 text-primary border-none font-black text-[9px] uppercase italic">{res.book_name} {res.chapter}:{res.verse}</Badge>
                           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => { navigator.clipboard.writeText(`${res.text} (${res.book_name} ${res.chapter}:${res.verse})`); toast({ title: "Signal Captured" }); }}><Copy className="h-3.5 w-3.5" /></Button>
                        </div>
-                       <div className="text-base md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6"><AutoTranslate targetLang={selectedTranslation === 'ny' ? 'ny' : undefined}>{res.text}</AutoTranslate></div>
+                       <div className="text-base md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6"><AutoTranslate targetLang={selectedTranslation === 'ny' || selectedTranslation === 'kids-ny' ? 'ny' : undefined} style={selectedTranslation === 'kids-ny' ? 'CHILDREN' : 'GENERAL'}>{res.text}</AutoTranslate></div>
                     </div>
                  </div>
                )) : <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100"><p className="text-[10px] font-black uppercase text-slate-400">No verses found.</p></div>}
@@ -284,7 +286,7 @@ export default function SpiritLifeBible() {
                   <div className="flex gap-6 md:gap-10">
                     <span className="text-xs md:sm font-black text-primary/20 group-hover:text-primary transition-colors shrink-0 pt-1">{v.verse}</span>
                     <div className="text-base md:text-lg text-slate-700 font-medium leading-relaxed italic hover:text-black transition-colors">
-                      <AutoTranslate targetLang={selectedTranslation === 'ny' ? 'ny' : undefined}>{v.text}</AutoTranslate>
+                      <AutoTranslate targetLang={selectedTranslation === 'ny' || selectedTranslation === 'kids-ny' ? 'ny' : undefined} style={selectedTranslation === 'kids-ny' ? 'CHILDREN' : 'GENERAL'}>{v.text}</AutoTranslate>
                     </div>
                   </div>
                 </div>

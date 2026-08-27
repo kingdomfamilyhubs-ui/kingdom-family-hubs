@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview AI Text Translation Agent.
@@ -11,6 +10,7 @@ import {z} from 'genkit';
 
 const TranslateTextInputSchema = z.object({
   text: z.string().describe('The English text to translate.'),
+  audience: z.enum(['GENERAL', 'CHILDREN']).optional().default('GENERAL').describe('The target audience for the translation.'),
 });
 
 const TranslateTextOutputSchema = z.object({
@@ -25,9 +25,13 @@ const translatePrompt = ai.definePrompt({
   prompt: `You are an expert spiritual and linguistic translator for Growing In Faith Global Church.
 Your task is to translate the following text from English to Chichewa (Nyanja).
 
-Maintain the spiritual authority, tone, and specific terminology of the church.
-If the text is an article title, keep it impactful.
-If the text is long, ensure the flow is natural for a native Chichewa speaker.
+Target Audience: {{{audience}}}
+
+Linguistic Rules:
+1. Maintain the spiritual authority, tone, and specific terminology of the church.
+2. If the audience is CHILDREN, simplify complex biblical concepts and use language appropriate for a 6-10 year old child in Chichewa.
+3. If the text is an article title, keep it impactful.
+4. If the text is long, ensure the flow is natural for a native Chichewa speaker.
 
 Text to translate:
 {{{text}}}`,
