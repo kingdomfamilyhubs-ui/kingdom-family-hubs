@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Institutional Translation Dictionary
  * Localized signals for English (EN) and Chichewa (NY).
@@ -15,6 +16,27 @@ export const translations = {
     my_progress: "My Progress",
     faq_protocol: "FAQ Protocol",
     
+    // Dashboard Specific Grid Labels
+    "PRAYERS": "PRAYERS",
+    "BIBLE STUDY": "BIBLE STUDY",
+    "COURSES": "COURSES",
+    "LIVE STREAMS": "LIVE STREAMS",
+    "FAMILY HUBS": "FAMILY HUBS",
+    "MENTORSHIP": "MENTORSHIP",
+    "BIBLE TRANSLATIONS": "BIBLE TRANSLATIONS",
+    "HEALING STREAMS": "HEALING STREAMS",
+    "CHATTING": "CHATTING",
+    "VIDEO CALLS": "VIDEO CALLS",
+    "AUDIO CALLS": "AUDIO CALLS",
+    "VOICE NOTES": "VOICE NOTES",
+    "PODCASTS": "PODCASTS",
+    "CONFERENCE CALLS": "CONFERENCE CALLS",
+    "DIGITAL STORE": "DIGITAL STORE",
+    "LIBRARY": "LIBRARY",
+    "KIDS MINISTRY & RESOURCES": "KIDS MINISTRY & RESOURCES",
+    "DEVOTIONS": "DEVOTIONS",
+    "DAILY PROPHETIC AFFIRMATIONS": "DAILY PROPHETIC AFFIRMATIONS",
+
     // Sectors
     prophetic_frequency: "Prophetic Frequency",
     briefing_room: "Briefing Room",
@@ -110,6 +132,27 @@ export const translations = {
     operations_manual: "Bukhu la Ntchito",
     my_progress: "Kupita Patsogolo Kwanga",
     faq_protocol: "Mafunso Omwe Amakonda Kufunsidwa",
+
+    // Dashboard Specific Grid Labels
+    "PRAYERS": "MAPEMPHERO",
+    "BIBLE STUDY": "PHUNZIRO LA BAIBULO",
+    "COURSES": "MAPHUNZIRO",
+    "LIVE STREAMS": "MITSINJE YA MOYO",
+    "FAMILY HUBS": "MALO A LOCAL",
+    "MENTORSHIP": "ULANGIZI",
+    "BIBLE TRANSLATIONS": "MATANTHAUZO A BAIBULO",
+    "HEALING STREAMS": "MITSINJE YA MACHIRITSO",
+    "CHATTING": "KULANKHULANA",
+    "VIDEO CALLS": "MAUYANKHO A VIDIYO",
+    "AUDIO CALLS": "MAUYANKHO A MAWU",
+    "VOICE NOTES": "MAWU OJambulidwa",
+    "PODCASTS": "MAPULOGALAMU A MNENERI",
+    "CONFERENCE CALLS": "MISONKHANO YA GULU",
+    "DIGITAL STORE": "SITOLO YA PAKOMPYUTA",
+    "LIBRARY": "LAYIBULARE",
+    "KIDS MINISTRY & RESOURCES": "UTUMIKI WA ANA",
+    "DEVOTIONS": "KUPEMBEDZA",
+    "DAILY PROPHETIC AFFIRMATIONS": "ZILENGEZO ZA MNENERI TSAIKU NDI TSIKU",
     
     // Sectors
     prophetic_frequency: "Mphamvu ya Mneneri",
