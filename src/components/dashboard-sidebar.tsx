@@ -81,7 +81,8 @@ const ADMIN_EMAILS = [
 ];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
-const checkIsAdmin = (email?: string | null, phone?: string | null) => {
+const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: string) => {
+  if (roleId === "High Command" || roleId === "Admin") return true;
   if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
   if (phone) {
     const cleaned = phone.replace(/\D/g, "");
@@ -191,6 +192,7 @@ export function DashboardSidebar() {
         { name: "daily_devotional", href: "/dashboard/admin/devotionals", icon: Zap },
         { name: "visitor_portal", href: "/dashboard/admin/visitors", icon: ShieldAlert },
         { name: "academy", href: "/dashboard/admin/academy", icon: Settings },
+        { name: "warfare_training", href: "/dashboard/admin/warfare", icon: Swords },
         { name: "prophetic_pods", href: "/dashboard/admin/podcasts", icon: Mic },
         { name: "mentorship", href: "/dashboard/admin/mentorship", icon: Crown },
         { name: "global_library", href: "/dashboard/admin/vault", icon: Library },

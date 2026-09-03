@@ -24,13 +24,18 @@ import {
   AlertCircle,
   Wifi,
   Loader2,
-  ArrowRight
+  ArrowRight,
+  Megaphone,
+  History,
+  FileText
 } from "lucide-react";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, limit } from "firebase/firestore";
+import { collection, query, where, limit, orderBy } from "firebase/firestore";
 import { cn } from "@/lib/utils";
 import { WARFARE_DATA } from "@/lib/warfare-content";
 import { motion } from "framer-motion";
+import { AutoTranslate } from "@/components/auto-translate";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 /**
  * Tactical Signal Detection Banner
@@ -75,7 +80,7 @@ function LiveWarfareAlerter() {
                 <span className="text-[10px] font-black uppercase text-red-500 tracking-[0.4em]">Signal Detected</span>
               </div>
               <h4 className="text-xl md:text-2xl font-black uppercase italic text-slate-900 leading-none truncate w-full">
-                {session.title}
+                <AutoTranslate>{session.title}</AutoTranslate>
               </h4>
               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Authorized Command Briefing in Progress</p>
             </div>
@@ -99,6 +104,18 @@ function LiveWarfareAlerter() {
  */
 export default function WarfareTrainingHub() {
   const router = useRouter();
+  const firestore = useFirestore();
+
+  const globalBriefingsQuery = useMemoFirebase(() => 
+    query(
+      collection(firestore, "warfare_briefings"), 
+      where("sectorId", "==", "GLOBAL"),
+      orderBy("createdAt", "desc"),
+      limit(5)
+    ),
+    [firestore]
+  );
+  const { data: globalBriefings } = useCollection(globalBriefingsQuery);
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
@@ -127,7 +144,6 @@ export default function WarfareTrainingHub() {
             <div className="hidden lg:flex flex-col items-center justify-center p-8 bg-[#0b0e14] rounded-[3rem] shadow-2xl relative overflow-hidden group border border-white/5 w-64 h-64">
                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(30,108,49,0.1)_0%,transparent_70%)]" />
                <div className="relative w-full h-full flex items-center justify-center">
-                  {/* Simulated Radar Pulse */}
                   <div className="absolute inset-0 border-2 border-primary/20 rounded-full animate-ping" />
                   <div className="absolute inset-4 border border-primary/10 rounded-full" />
                   <div className="absolute inset-10 border border-primary/5 rounded-full" />
@@ -146,12 +162,10 @@ export default function WarfareTrainingHub() {
         </div>
       </header>
 
-      {/* High-Fidelity Signal Alert positioned strategically */}
       <div className="px-2 flex justify-center">
         <LiveWarfareAlerter />
       </div>
 
-      {/* FORCE READINESS TELEMETRY */}
       <section className="px-2">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 relative overflow-hidden group">
@@ -202,6 +216,38 @@ export default function WarfareTrainingHub() {
         </div>
       </section>
 
+      {/* COMMAND INTELLIGENCE FEED */}
+      {globalBriefings && globalBriefings.length > 0 && (
+        <section className="px-2 space-y-8">
+           <div className="flex items-center gap-3 px-4">
+             <Megaphone className="h-6 w-6 text-red-500 animate-pulse" />
+             <h3 className="text-xl font-black uppercase italic text-slate-900">Command Intelligence</h3>
+           </div>
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {globalBriefings.map((brief) => (
+                <Card key={brief.id} className="rounded-[3rem] border-none bg-white shadow-xl overflow-hidden group border-t-4 border-primary">
+                  <CardContent className="p-8 space-y-4">
+                    <div className="flex justify-between items-start">
+                      <Badge className="bg-primary text-white font-black text-[8px] uppercase tracking-widest">GLOBAL BRIEFING</Badge>
+                      <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{brief.createdAt?.toDate?.()?.toLocaleDateString()}</span>
+                    </div>
+                    <h5 className="text-xl font-black uppercase italic text-slate-900 truncate">
+                      <AutoTranslate>{brief.title}</AutoTranslate>
+                    </h5>
+                    <p className="text-sm text-slate-500 leading-relaxed font-medium italic line-clamp-3">
+                      "<AutoTranslate>{brief.content}</AutoTranslate>"
+                    </p>
+                    <div className="pt-4 border-t border-slate-50 flex items-center justify-between">
+                       <span className="text-[8px] font-black uppercase text-slate-400">Classification: {brief.classification}</span>
+                       <Button variant="ghost" className="p-0 h-auto text-primary font-black uppercase text-[9px]">Open Detail <ChevronRight className="h-3 w-3 ml-1" /></Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+           </div>
+        </section>
+      )}
+
       {/* SECTOR MOBILIZATION GRID */}
       <section className="px-2 space-y-8">
         <div className="flex items-center justify-between px-2">
@@ -226,7 +272,6 @@ export default function WarfareTrainingHub() {
                 className="rounded-[4rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden flex flex-col group h-full relative cursor-pointer border-t-2 border-white/5"
                 onClick={() => router.push(`/dashboard/warfare/${force.id}`)}
               >
-                {/* GLASSMORPHISM GRADIENT */}
                 <div className={cn("absolute inset-0 opacity-10 group-hover:opacity-20 transition-opacity", force.color)} />
                 <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
@@ -242,18 +287,20 @@ export default function WarfareTrainingHub() {
                        </div>
                     </div>
                   </div>
-                  <CardTitle className="text-3xl font-black uppercase italic leading-none group-hover:text-primary transition-colors tracking-tighter">{force.title}</CardTitle>
+                  <CardTitle className="text-3xl font-black uppercase italic leading-none group-hover:text-primary transition-colors tracking-tighter">
+                    <AutoTranslate>{force.title}</AutoTranslate>
+                  </CardTitle>
                 </CardHeader>
 
                 <CardContent className="px-10 flex-1 space-y-8 relative z-10">
-                  <p className="text-sm text-slate-400 font-medium italic leading-relaxed">
-                    "{force.description}"
+                  <p className="text-sm text-slate-400 font-medium italic leading-relaxed line-clamp-2">
+                    "<AutoTranslate>{force.description}</AutoTranslate>"
                   </p>
                   
                   <div className="grid grid-cols-2 gap-4 pt-6 border-t border-white/5">
                     <div className="space-y-1">
                        <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest">Primary Objective</span>
-                       <p className="text-[9px] font-bold text-white uppercase truncate">{force.target.split(' (')[0]}</p>
+                       <p className="text-[9px] font-bold text-white uppercase truncate"><AutoTranslate>{force.target.split(' (')[0]}</AutoTranslate></p>
                     </div>
                     <div className="space-y-1 text-right">
                        <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest">Force Index</span>
@@ -274,7 +321,6 @@ export default function WarfareTrainingHub() {
         </div>
       </section>
 
-      {/* COMMANDER'S MANDATE SECTION */}
       <Card className="rounded-[4rem] border-none bg-primary text-white p-12 md:p-24 overflow-hidden relative mx-2 shadow-2xl group border-l-8 border-accent">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
           <Shield className="h-[600px] w-[600px] text-accent" />
@@ -288,8 +334,8 @@ export default function WarfareTrainingHub() {
                  <span className="text-[10px] font-black uppercase tracking-[0.4em]">Global Command Protocol</span>
               </div>
               <h3 className="text-4xl md:text-7xl font-black uppercase italic leading-[0.9] tracking-tighter">The Unshakeable <br /> Armor</h3>
-              <p className="text-white/60 text-lg md:text-xl font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8">
-                "We wrestle not against flesh and blood, but against principalities, powers, and spiritual wickedness in high places. This training ground is your furnace of preparation."
+              <p className="text-white/70 text-lg md:text-xl font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8">
+                <AutoTranslate>"We wrestle not against flesh and blood, but against principalities, powers, and spiritual wickedness in high places. This training ground is your furnace of preparation."</AutoTranslate>
               </p>
             </div>
             
@@ -326,6 +372,9 @@ export default function WarfareTrainingHub() {
       </Card>
 
       <style jsx global>{`
+        @keyframes dash {
+          to { stroke-dashoffset: -1000; }
+        }
         @keyframes spin-slow {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }

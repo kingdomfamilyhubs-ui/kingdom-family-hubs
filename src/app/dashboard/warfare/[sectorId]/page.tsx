@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -27,7 +28,9 @@ import {
   ShieldAlert,
   BarChart2,
   Lock,
-  Wifi
+  Wifi,
+  Quote,
+  Megaphone
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -35,6 +38,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where, orderBy, doc, serverTimestamp } from "firebase/firestore";
 import { AutoTranslate } from "@/components/auto-translate";
 
 /**
@@ -44,6 +49,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 export default function WarfareSectorTraining() {
   const { sectorId } = useParams();
   const router = useRouter();
+  const firestore = useFirestore();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("intelligence");
   const [isAligning, setIsAligning] = useState(false);
@@ -51,7 +57,17 @@ export default function WarfareSectorTraining() {
 
   const sector = WARFARE_DATA[sectorId as string];
 
-  // Tactical State Logic: Pull side effects out of the interval callback
+  // Fetch dynamic briefings for this sector
+  const briefingsQuery = useMemoFirebase(() => 
+    query(
+      collection(firestore, "warfare_briefings"), 
+      where("sectorId", "==", sectorId),
+      orderBy("createdAt", "desc")
+    ),
+    [firestore, sectorId]
+  );
+  const { data: dynamicBriefings, isLoading: briefingsLoading } = useCollection(briefingsQuery);
+
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isAligning) {
@@ -67,16 +83,15 @@ export default function WarfareSectorTraining() {
     };
   }, [isAligning]);
 
-  // Command Synchronization: Handle completion side effects here
   useEffect(() => {
     if (syncProgress === 100 && isAligning) {
       setIsAligning(false);
       toast({ 
         title: "Mantle Synchronized", 
-        description: `Verification ID: ${Math.random().toString(36).substring(7).toUpperCase()} generated. Welcome, Soldier.` 
+        description: `Verification generated. Sector: ${sectorId?.toString().toUpperCase()}.` 
       });
     }
-  }, [syncProgress, isAligning, toast]);
+  }, [syncProgress, isAligning, toast, sectorId]);
 
   if (!sector) return <div className="p-20 text-center uppercase font-black">Sector Coordinate Lost</div>;
 
@@ -87,7 +102,6 @@ export default function WarfareSectorTraining() {
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
-      {/* SECTOR TACTICAL HEADER */}
       <header className="flex flex-col md:flex-row items-center justify-between px-2 gap-6 relative z-10">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" className="rounded-full h-12 w-12 bg-white/5 border border-white/10" onClick={() => router.push('/dashboard/warfare')}>
@@ -119,10 +133,8 @@ export default function WarfareSectorTraining() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2 relative z-10">
-        {/* MAIN CONSOLE AREA */}
         <div className="lg:col-span-8 space-y-10">
           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative min-h-[400px] flex flex-col group border-t-2 border-white/5">
-             {/* SECTOR SPECIFIC BACKGROUND PATTERN */}
              <div className="absolute inset-0 opacity-5 pointer-events-none">
                 <svg viewBox="0 0 100 100" className="w-full h-full stroke-primary" strokeWidth="0.5">
                    {sector.force === 'AIR' && [...Array(10)].map((_, i) => <circle key={i} cx="50" cy="50" r={i * 10} fill="none" />)}
@@ -134,21 +146,21 @@ export default function WarfareSectorTraining() {
              <CardHeader className="p-10 pb-4 relative z-10">
                <div className="flex items-center gap-3">
                   <Wifi className="h-4 w-4 text-emerald-500 animate-pulse" />
-                  <span className="text-[10px] font-black uppercase tracking-[0.4em] text-emerald-500">Live Mission Link</span>
+                  <span className="text-[10px] font-black uppercase tracking-[0.4em] text-emerald-500">Mission Active</span>
                </div>
-               <h3 className="text-4xl font-black uppercase italic leading-none mt-4 text-white">Target Objective</h3>
-               <div className="text-slate-400 text-lg md:text-2xl font-medium italic mt-4 leading-relaxed border-l-4 border-primary pl-8">
+               <h3 className="text-3xl md:text-4xl font-black uppercase italic leading-none mt-4 text-white">Target Objective</h3>
+               <div className="text-slate-400 text-base md:text-2xl font-medium italic mt-4 leading-relaxed border-l-4 border-primary pl-8">
                  "<AutoTranslate>{sector.objective}</AutoTranslate>"
                </div>
              </CardHeader>
 
              <CardContent className="p-10 pt-0 mt-auto relative z-10">
                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10 border-t border-white/5">
-                  <div className="space-y-4">
-                     <span className="text-[9px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2"><Flame className="h-3 w-3 text-red-500" /> Primary Force</span>
-                     <p className="text-xl font-black italic text-white uppercase">{sector.force} UNIT</p>
+                  <div className="space-y-2">
+                     <span className="text-[9px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2"><Flame className="h-3 w-3 text-red-500" /> Force Unit</span>
+                     <p className="text-xl font-black italic text-white uppercase">{sector.force}</p>
                   </div>
-                  <div className="space-y-4">
+                  <div className="space-y-2">
                      <span className="text-[9px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-2"><Target className="h-3 w-3 text-amber-500" /> Coordinate</span>
                      <div className="text-sm font-bold text-white uppercase leading-tight truncate">
                         <AutoTranslate>{sector.target}</AutoTranslate>
@@ -182,7 +194,40 @@ export default function WarfareSectorTraining() {
             </TabsList>
 
             <TabsContent value="intelligence" className="animate-fade-in space-y-6">
+              {/* Dynamic Briefings from Firestore */}
+              {dynamicBriefings && dynamicBriefings.length > 0 && (
+                <div className="space-y-6 mb-10">
+                  <div className="flex items-center gap-3 px-4">
+                    <Megaphone className="h-5 w-5 text-red-500 animate-pulse" />
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-red-500">Live Command Dispatches</h4>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4">
+                    {dynamicBriefings.map((brief) => (
+                      <Card key={brief.id} className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group border-l-8 border-red-600">
+                        <CardContent className="p-8 space-y-4">
+                          <div className="flex justify-between items-start">
+                            <Badge className="bg-red-600 text-white font-black text-[8px] uppercase">{brief.classification}</Badge>
+                            <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{brief.createdAt?.toDate?.()?.toLocaleDateString()}</span>
+                          </div>
+                          <h5 className="text-xl font-black uppercase italic text-slate-900"><AutoTranslate>{brief.title}</AutoTranslate></h5>
+                          <div className="text-sm text-slate-600 leading-relaxed font-medium italic border-l-2 border-slate-100 pl-6">
+                            <AutoTranslate>{brief.content}</AutoTranslate>
+                          </div>
+                          <div className="pt-4 flex items-center gap-2 text-[8px] font-black text-slate-400 uppercase">
+                            <ShieldCheck className="h-3 w-3 text-emerald-500" /> Signal Verified By {brief.author}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-6">
+                <div className="flex items-center gap-3 px-4">
+                  <ShieldCheck className="h-5 w-5 text-primary" />
+                  <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">Foundational Briefings</h4>
+                </div>
                 {sector.briefings.map((brief, idx) => (
                   <Card key={idx} className="rounded-[2.5rem] border-none shadow-sm bg-white overflow-hidden group hover:shadow-xl transition-all border border-slate-50">
                     <div className="p-8 md:p-10 flex flex-col md:flex-row gap-10">
@@ -287,7 +332,6 @@ export default function WarfareSectorTraining() {
           </Tabs>
         </div>
 
-        {/* SIDEBAR TELEMETRY AREA */}
         <div className="lg:col-span-4 space-y-8">
           <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-10 border border-slate-50">
             <div className="space-y-1">
@@ -342,17 +386,6 @@ export default function WarfareSectorTraining() {
              <Button variant="outline" className="w-full h-12 rounded-xl border-white/10 text-white font-black uppercase text-[9px] hover:bg-white/5">
                 Confirm Instructions
              </Button>
-          </Card>
-
-          <Card className="rounded-[3rem] border-none bg-slate-50 p-10 flex flex-col items-center justify-center text-center gap-6 border border-slate-200">
-             <div className="h-16 w-16 rounded-[1.8rem] bg-white border border-slate-200 flex items-center justify-center shadow-sm">
-                <BarChart2 className="h-8 w-8 text-primary" />
-             </div>
-             <div className="space-y-1">
-                <h5 className="text-sm font-black uppercase italic text-slate-900">Battle Readiness</h5>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Growth vitality impact</p>
-             </div>
-             <div className="text-4xl font-black text-primary italic">A+</div>
           </Card>
         </div>
       </div>
