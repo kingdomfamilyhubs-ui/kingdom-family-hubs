@@ -30,12 +30,13 @@ import {
   UserCheck,
   Loader2,
   User,
-  Flame
+  Flame,
+  LayoutGrid
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { useUser, useDoc, useFirestore, useCollection } from "@/firebase";
 import { collection, query, where, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { SmartAvatar } from "@/components/smart-avatar";
