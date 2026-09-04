@@ -29,7 +29,8 @@ import {
   ArrowRight,
   UserCheck,
   Loader2,
-  User
+  User,
+  Flame
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -272,7 +273,7 @@ export default function ChurchMandatePage() {
           ) : foundersToDisplay.map((founder, idx) => (
             <Card key={founder.name} className="rounded-[3.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden group border-t-4 border-accent relative h-full">
               <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
-                <Verified className="h-48 w-48 text-accent" />
+                <ShieldCheck className="h-48 w-48 text-accent" />
               </div>
               <CardContent className="p-8 md:p-12 space-y-8 relative z-10">
                 <div className="flex flex-col items-center gap-8 text-center sm:text-left">
