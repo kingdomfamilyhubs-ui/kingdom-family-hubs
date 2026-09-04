@@ -29,7 +29,9 @@ import {
   Search,
   Globe,
   ChevronRight,
-  ShieldAlert
+  ShieldAlert,
+  BookOpen,
+  Megaphone
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -44,6 +46,7 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -68,6 +71,7 @@ export default function WarfareAdminTerminal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
   
   const [isEditing, setIsEditing] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
@@ -110,13 +114,13 @@ export default function WarfareAdminTerminal() {
     setDocumentNonBlocking(doc(firestore, "warfare_briefings", id), payload, { merge: true });
     
     toast({ 
-      title: editingItem ? "Intel Payload Synced" : "Intel Payload Dispatched", 
-      description: `Signal active for ${form.sectorId} sector.` 
+      title: editingItem ? "Article Updated" : "Teaching Dispatched", 
+      description: `The new signal is active for ${form.sectorId} sector.` 
     });
     
     setIsEditing(false);
     setEditingItem(null);
-    setForm({ title: "", content: "", sectorId: "GLOBAL", classification: "RESTRICTED", author: "High Command" });
+    setForm({ title: "", content: "", sectorId: "GLOBAL", classification: "RESTRICTED", author: profile?.fullName || "High Command" });
     setLoading(false);
   };
 
@@ -133,7 +137,6 @@ export default function WarfareAdminTerminal() {
   };
 
   const handleDelete = (id: string) => {
-    if (!confirm("Terminate this intelligence signal permanently?")) return;
     deleteDocumentNonBlocking(doc(firestore, "warfare_briefings", id));
     toast({ title: "Signal Terminated" });
   };
@@ -146,14 +149,20 @@ export default function WarfareAdminTerminal() {
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-2">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
-          <ShieldAlert className="h-5 w-5" />
-          Warfare Command Hub
+        <div className="flex items-center justify-between">
+          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50" onClick={() => router.push('/dashboard/warfare')}>
+            <ChevronLeft className="h-4 w-4 mr-2" /> Back to Grounds
+          </Button>
+          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
+            <ShieldAlert className="h-5 w-5" />
+            Warfare Command Hub
+          </div>
         </div>
+        
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-1">
-            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Manage Briefings</h2>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Tactical intelligence oversight terminal</p>
+            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Manage Teachings</h2>
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Post articles and training materials</p>
           </div>
           
           <Dialog open={isEditing} onOpenChange={(v) => { if(!v) { setIsEditing(false); setEditingItem(null); } }}>
@@ -161,7 +170,7 @@ export default function WarfareAdminTerminal() {
               <Button 
                 onClick={() => {
                   setEditingItem(null);
-                  setForm({ title: "", content: "", sectorId: "GLOBAL", classification: "RESTRICTED", author: "High Command" });
+                  setForm({ title: "", content: "", sectorId: "GLOBAL", classification: "RESTRICTED", author: profile?.fullName || "High Command" });
                   setIsEditing(true);
                 }} 
                 className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl"
@@ -172,15 +181,15 @@ export default function WarfareAdminTerminal() {
             <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-black uppercase italic text-primary">
-                  {editingItem ? 'Sync Intel Payload' : 'New Intel Payload'}
+                  {editingItem ? 'Sync Article' : 'New Teaching'}
                 </DialogTitle>
                 <DialogDescription className="text-slate-500">
-                  {editingItem ? 'Correcting and re-dispatching sector coordinates.' : 'Establishing new tactical coordinates for the grid.'}
+                  Dispatch spiritual intelligence or training protocols to the grid.
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleDispatch} className="space-y-6 pt-6">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Target Unit</Label>
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Target Sector</Label>
                   <Select value={form.sectorId} onValueChange={(v) => setForm({...form, sectorId: v})}>
                     <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] font-black uppercase">
                       <SelectValue />
@@ -206,18 +215,18 @@ export default function WarfareAdminTerminal() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Briefing Title</Label>
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Article Title</Label>
                   <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={e => setForm({...form, title: e.target.value})} />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Tactical Intelligence</Label>
-                  <Textarea required className="bg-white/5 border-white/10 min-h-[150px] rounded-xl text-white text-xs p-4" value={form.content} onChange={e => setForm({...form, content: e.target.value})} />
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Article Content / Teaching</Label>
+                  <Textarea required className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white text-xs p-4 leading-relaxed" value={form.content} onChange={e => setForm({...form, content: e.target.value})} />
                 </div>
 
                 <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
-                  {editingItem ? 'Sync and Re-dispatch' : 'Dispatch to Grid'}
+                  {editingItem ? 'Authorize Correction' : 'Dispatch to Grid'}
                 </Button>
               </form>
             </DialogContent>
@@ -227,7 +236,7 @@ export default function WarfareAdminTerminal() {
         <div className="relative group pt-4">
           <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
           <Input 
-            placeholder="Scan dispatched payloads (Subject, Unit)..." 
+            placeholder="Scan dispatched articles..." 
             className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm pl-12 text-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -272,10 +281,10 @@ export default function WarfareAdminTerminal() {
                     </div>
                   </div>
                   <div className="flex gap-2 shrink-0">
-                    <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary rounded-xl" onClick={() => startEdit(b)}>
+                    <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary rounded-xl h-10 w-10" onClick={() => startEdit(b)}>
                       <Edit3 className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="text-slate-300 hover:text-red-500 rounded-xl" onClick={() => handleDelete(b.id)}>
+                    <Button variant="ghost" size="icon" className="text-slate-300 hover:text-red-500 rounded-xl h-10 w-10" onClick={() => handleDelete(b.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>

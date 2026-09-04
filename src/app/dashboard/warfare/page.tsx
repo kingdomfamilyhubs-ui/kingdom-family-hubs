@@ -30,7 +30,8 @@ import {
   FileText,
   Lock,
   Globe,
-  Settings
+  Settings,
+  Edit3
 } from "lucide-react";
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { collection, query, where, limit, orderBy, doc } from "firebase/firestore";
@@ -154,8 +155,8 @@ export default function WarfareTrainingHub() {
                 onClick={() => router.push('/dashboard/admin/warfare')}
                 className="h-14 px-8 bg-[#0b0e14] text-white hover:bg-black rounded-2xl font-black uppercase text-[10px] shadow-2xl flex items-center gap-3 transition-all"
               >
-                <Settings className="h-4 w-4 text-primary" />
-                Admin Command
+                <Edit3 className="h-4 w-4 text-primary" />
+                Dispatch Article
               </Button>
             )}
             {/* ADVANCED RADAR WIDGET */}
