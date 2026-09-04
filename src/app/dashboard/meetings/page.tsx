@@ -1,9 +1,10 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar as CalendarIcon, Clock, Users, Video, Radio, MonitorPlay, ChevronRight, Loader2 } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Users, Video, Radio, MonitorPlay, ChevronRight, Loader2, Shield } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
@@ -115,7 +116,7 @@ export default function MeetingsPage() {
               </p>
             </div>
             <Button 
-              className="h-16 px-12 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase text-xs shadow-2xl transition-all"
+              className="h-16 px-12 bg-white text-primary font-black uppercase text-xs shadow-2xl transition-all"
             >
               Enter Global Briefing <ChevronRight className="ml-2 h-4 w-4" />
             </Button>
