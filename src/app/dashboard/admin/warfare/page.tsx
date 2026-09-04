@@ -29,6 +29,7 @@ import {
   Search,
   Globe,
   ChevronRight,
+  ChevronLeft,
   ShieldAlert,
   BookOpen,
   Megaphone
@@ -47,6 +48,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
