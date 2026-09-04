@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, serverTimestamp, query, orderBy, where, deleteDoc } from "firebase/firestore";
-import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,10 +27,12 @@ import {
   Activity,
   History,
   Search,
-  Globe
+  Globe,
+  ChevronRight,
+  ShieldAlert
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -67,7 +69,8 @@ export default function WarfareAdminTerminal() {
   const firestore = useFirestore();
   const { toast } = useToast();
   
-  const [isAdding, setIsAdding] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingItem, setEditingItem] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   
@@ -95,24 +98,42 @@ export default function WarfareAdminTerminal() {
     e.preventDefault();
     setLoading(true);
     
-    const id = doc(collection(firestore, "warfare_briefings")).id;
+    const id = editingItem ? editingItem.id : doc(collection(firestore, "warfare_briefings")).id;
     const payload = {
       ...form,
       id,
-      createdAt: serverTimestamp(),
+      createdAt: editingItem ? editingItem.createdAt : serverTimestamp(),
       updatedAt: serverTimestamp(),
       authorId: user.uid
     };
 
     setDocumentNonBlocking(doc(firestore, "warfare_briefings", id), payload, { merge: true });
     
-    toast({ title: "Intel Payload Dispatched", description: `Signal active for ${form.sectorId} sector.` });
-    setIsAdding(false);
+    toast({ 
+      title: editingItem ? "Intel Payload Synced" : "Intel Payload Dispatched", 
+      description: `Signal active for ${form.sectorId} sector.` 
+    });
+    
+    setIsEditing(false);
+    setEditingItem(null);
     setForm({ title: "", content: "", sectorId: "GLOBAL", classification: "RESTRICTED", author: "High Command" });
     setLoading(false);
   };
 
+  const startEdit = (brief: any) => {
+    setEditingItem(brief);
+    setForm({
+      title: brief.title,
+      content: brief.content,
+      sectorId: brief.sectorId || "GLOBAL",
+      classification: brief.classification || "RESTRICTED",
+      author: brief.author || "High Command"
+    });
+    setIsEditing(true);
+  };
+
   const handleDelete = (id: string) => {
+    if (!confirm("Terminate this intelligence signal permanently?")) return;
     deleteDocumentNonBlocking(doc(firestore, "warfare_briefings", id));
     toast({ title: "Signal Terminated" });
   };
@@ -123,33 +144,45 @@ export default function WarfareAdminTerminal() {
   );
 
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-2">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
-          <Swords className="h-5 w-5" />
+          <ShieldAlert className="h-5 w-5" />
           Warfare Command Hub
         </div>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-1">
-            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Dispatch Briefings</h2>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Manage tactical teachings and mission intel</p>
+            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Manage Briefings</h2>
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Tactical intelligence oversight terminal</p>
           </div>
           
-          <Dialog open={isAdding} onOpenChange={setIsAdding}>
+          <Dialog open={isEditing} onOpenChange={(v) => { if(!v) { setIsEditing(false); setEditingItem(null); } }}>
             <DialogTrigger asChild>
-              <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
+              <Button 
+                onClick={() => {
+                  setEditingItem(null);
+                  setForm({ title: "", content: "", sectorId: "GLOBAL", classification: "RESTRICTED", author: "High Command" });
+                  setIsEditing(true);
+                }} 
+                className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl"
+              >
                 <Plus className="h-4 w-4 mr-2 text-primary" /> New Intel Dispatch
               </Button>
             </DialogTrigger>
             <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic text-primary">New Intel Payload</DialogTitle>
+                <DialogTitle className="text-3xl font-black uppercase italic text-primary">
+                  {editingItem ? 'Sync Intel Payload' : 'New Intel Payload'}
+                </DialogTitle>
+                <DialogDescription className="text-slate-500">
+                  {editingItem ? 'Correcting and re-dispatching sector coordinates.' : 'Establishing new tactical coordinates for the grid.'}
+                </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleDispatch} className="space-y-6 pt-6">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Target Unit</Label>
                   <Select value={form.sectorId} onValueChange={(v) => setForm({...form, sectorId: v})}>
-                    <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] font-black">
+                    <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] font-black uppercase">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
@@ -161,7 +194,7 @@ export default function WarfareAdminTerminal() {
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500">Classification</Label>
                   <Select value={form.classification} onValueChange={(v: any) => setForm({...form, classification: v})}>
-                    <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] font-black">
+                    <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] font-black uppercase">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
@@ -184,7 +217,7 @@ export default function WarfareAdminTerminal() {
 
                 <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
-                  Dispatch to Grid
+                  {editingItem ? 'Sync and Re-dispatch' : 'Dispatch to Grid'}
                 </Button>
               </form>
             </DialogContent>
@@ -192,10 +225,10 @@ export default function WarfareAdminTerminal() {
         </div>
 
         <div className="relative group pt-4">
-          <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
           <Input 
-            placeholder="Scan dispatched payloads..." 
-            className="h-12 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm pl-12 text-sm"
+            placeholder="Scan dispatched payloads (Subject, Unit)..." 
+            className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm pl-12 text-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -206,36 +239,46 @@ export default function WarfareAdminTerminal() {
         {isLoading ? (
           <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
         ) : filteredBriefings.length === 0 ? (
-          <Card className="rounded-[3rem] border-none bg-slate-50 p-20 text-center space-y-4 border-2 border-dashed border-slate-200">
+          <Card className="rounded-[3rem] border-none bg-slate-50 p-20 text-center space-y-4 border-2 border-dashed border-slate-100">
             <Activity className="h-12 w-12 mx-auto text-slate-200" />
-            <p className="text-[10px] font-black uppercase text-slate-400">Awaiting Signal Dispatch</p>
+            <p className="text-[10px] font-black uppercase text-slate-400">Registry Clear</p>
           </Card>
         ) : (
           <div className="space-y-4">
             {filteredBriefings.map((b) => (
-              <Card key={b.id} className="rounded-[2rem] border-none shadow-md bg-white p-6 hover:shadow-xl transition-all border border-slate-50 group">
+              <Card key={b.id} className="rounded-[2.5rem] border-none shadow-md bg-white p-6 hover:shadow-xl transition-all border border-slate-50 group">
                 <div className="flex items-center justify-between gap-6">
                   <div className="flex items-center gap-5 min-w-0 flex-1">
-                    <div className="h-12 w-12 rounded-xl bg-[#0b0e14] text-primary flex items-center justify-center shrink-0 shadow-lg">
-                      {b.sectorId === 'GLOBAL' ? <Globe className="h-6 w-6" /> : <Swords className="h-6 w-6" />}
+                    <div className={cn(
+                      "h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 shadow-lg text-white",
+                      b.sectorId === 'GLOBAL' ? 'bg-[#0b0e14]' : 'bg-primary'
+                    )}>
+                      {b.sectorId === 'GLOBAL' ? <Globe className="h-7 w-7" /> : <Swords className="h-7 w-7" />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-3 mb-1">
-                        <h4 className="text-sm font-black uppercase italic text-slate-900 truncate">{b.title}</h4>
+                        <h4 className="text-sm md:text-base font-black uppercase italic text-slate-900 truncate">{b.title}</h4>
                         <Badge variant="outline" className={cn("text-[7px] font-black uppercase shrink-0", b.classification === 'TOP_SECRET' ? 'text-red-500 border-red-100' : 'text-slate-400 border-slate-100')}>
                           {b.classification}
                         </Badge>
                       </div>
                       <div className="flex items-center gap-2 text-[8px] font-bold text-slate-400 uppercase tracking-widest">
-                        <span className="text-primary">{b.sectorId} SECTOR</span>
+                        <span className="text-primary">{b.sectorId.toUpperCase()} SECTOR</span>
                         <span>•</span>
                         <span>BY {b.author}</span>
+                        <span>•</span>
+                        <span>{b.createdAt?.toDate?.()?.toLocaleDateString()}</span>
                       </div>
                     </div>
                   </div>
-                  <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-50 rounded-xl" onClick={() => handleDelete(b.id)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <div className="flex gap-2 shrink-0">
+                    <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary rounded-xl" onClick={() => startEdit(b)}>
+                      <Edit3 className="h-4 w-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="text-slate-300 hover:text-red-500 rounded-xl" onClick={() => handleDelete(b.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
               </Card>
             ))}

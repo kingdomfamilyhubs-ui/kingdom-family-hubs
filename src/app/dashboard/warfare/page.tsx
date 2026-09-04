@@ -27,10 +27,13 @@ import {
   ArrowRight,
   Megaphone,
   History,
-  FileText
+  FileText,
+  Lock,
+  Globe,
+  Settings
 } from "lucide-react";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, limit, orderBy } from "firebase/firestore";
+import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
+import { collection, query, where, limit, orderBy, doc } from "firebase/firestore";
 import { cn } from "@/lib/utils";
 import { WARFARE_DATA } from "@/lib/warfare-content";
 import { motion } from "framer-motion";
@@ -39,7 +42,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 /**
  * Tactical Signal Detection Banner
- * Replaces the basic button with a high-fidelity command alert.
  */
 function LiveWarfareAlerter() {
   const firestore = useFirestore();
@@ -100,11 +102,17 @@ function LiveWarfareAlerter() {
 
 /**
  * Spiritual Warfare Command Hub - Elite Grade
- * High-fidelity tactical interface with advanced telemetry and sector mobilization.
  */
 export default function WarfareTrainingHub() {
   const router = useRouter();
   const firestore = useFirestore();
+  const { user } = useUser();
+
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
 
   const globalBriefingsQuery = useMemoFirebase(() => 
     query(
@@ -117,9 +125,10 @@ export default function WarfareTrainingHub() {
   );
   const { data: globalBriefings } = useCollection(globalBriefingsQuery);
 
+  const isAdmin = ["High Command", "Coordinator", "Admin"].includes(profile?.roleId || "");
+
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
-      {/* ELITE TACTICAL HEADER */}
       <header className="space-y-8 px-2 relative">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="space-y-3">
@@ -140,6 +149,15 @@ export default function WarfareTrainingHub() {
           </div>
 
           <div className="flex flex-col items-center gap-4">
+            {isAdmin && (
+              <Button 
+                onClick={() => router.push('/dashboard/admin/warfare')}
+                className="h-14 px-8 bg-[#0b0e14] text-white hover:bg-black rounded-2xl font-black uppercase text-[10px] shadow-2xl flex items-center gap-3 transition-all"
+              >
+                <Settings className="h-4 w-4 text-primary" />
+                Admin Command
+              </Button>
+            )}
             {/* ADVANCED RADAR WIDGET */}
             <div className="hidden lg:flex flex-col items-center justify-center p-8 bg-[#0b0e14] rounded-[3rem] shadow-2xl relative overflow-hidden group border border-white/5 w-64 h-64">
                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(30,108,49,0.1)_0%,transparent_70%)]" />
@@ -148,7 +166,7 @@ export default function WarfareTrainingHub() {
                   <div className="absolute inset-4 border border-primary/10 rounded-full" />
                   <div className="absolute inset-10 border border-primary/5 rounded-full" />
                   <svg viewBox="0 0 100 100" className="w-full h-full absolute rotate-0 animate-spin-slow opacity-20">
-                     <line x1="50" y1="50" x2="50" y2="0" stroke="hsl(var(--primary))" strokeWidth="1" />
+                     <line x1="50" x2="50" y2="0" stroke="hsl(var(--primary))" strokeWidth="1" />
                      <path d="M50 0 A50 50 0 0 1 100 50" fill="hsl(var(--primary))" opacity="0.2" />
                   </svg>
                   <div className="relative z-10 flex flex-col items-center gap-2">
@@ -168,7 +186,7 @@ export default function WarfareTrainingHub() {
 
       <section className="px-2">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 relative overflow-hidden group">
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 relative overflow-hidden group border border-slate-50">
             <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><TrendingUp className="h-20 w-20 text-blue-500" /></div>
             <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-600">
@@ -183,7 +201,7 @@ export default function WarfareTrainingHub() {
                <div className="h-full bg-blue-500 w-[92%] shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
             </div>
           </Card>
-          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 relative overflow-hidden group">
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 relative overflow-hidden group border border-slate-50">
             <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><Activity className="h-20 w-20 text-amber-500" /></div>
             <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-600">
@@ -198,7 +216,7 @@ export default function WarfareTrainingHub() {
                <div className="h-full bg-amber-500 w-[98%] shadow-[0_0_10px_rgba(245,158,11,0.5)]" />
             </div>
           </Card>
-          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 relative overflow-hidden group">
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 relative overflow-hidden group border border-slate-50">
             <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><ShieldCheck className="h-20 w-20 text-cyan-600" /></div>
             <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-2xl bg-cyan-500/10 flex items-center justify-center text-cyan-600">

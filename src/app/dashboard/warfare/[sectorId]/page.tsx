@@ -30,7 +30,8 @@ import {
   Lock,
   Wifi,
   Quote,
-  Megaphone
+  Megaphone,
+  Edit3
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -38,7 +39,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
 import { collection, query, where, orderBy, doc, serverTimestamp } from "firebase/firestore";
 import { AutoTranslate } from "@/components/auto-translate";
 
@@ -50,12 +51,19 @@ export default function WarfareSectorTraining() {
   const { sectorId } = useParams();
   const router = useRouter();
   const firestore = useFirestore();
+  const { user } = useUser();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("intelligence");
   const [isAligning, setIsAligning] = useState(false);
   const [syncProgress, setSyncProgress] = useState(0);
 
   const sector = WARFARE_DATA[sectorId as string];
+
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
 
   // Fetch dynamic briefings for this sector
   const briefingsQuery = useMemoFirebase(() => 
@@ -99,6 +107,8 @@ export default function WarfareSectorTraining() {
     setSyncProgress(0);
     setIsAligning(true);
   };
+
+  const isAdmin = ["High Command", "Coordinator", "Admin"].includes(profile?.roleId || "");
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
@@ -203,13 +213,22 @@ export default function WarfareSectorTraining() {
                   </div>
                   <div className="grid grid-cols-1 gap-4">
                     {dynamicBriefings.map((brief) => (
-                      <Card key={brief.id} className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group border-l-8 border-red-600">
+                      <Card key={brief.id} className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group border-l-8 border-red-600 relative">
+                        {isAdmin && (
+                          <Button 
+                            onClick={() => router.push(`/dashboard/admin/warfare`)}
+                            className="absolute top-6 right-6 h-9 w-9 bg-slate-100 rounded-full hover:bg-primary hover:text-white"
+                            size="icon"
+                          >
+                            <Edit3 className="h-4 w-4" />
+                          </Button>
+                        )}
                         <CardContent className="p-8 space-y-4">
                           <div className="flex justify-between items-start">
                             <Badge className="bg-red-600 text-white font-black text-[8px] uppercase">{brief.classification}</Badge>
                             <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{brief.createdAt?.toDate?.()?.toLocaleDateString()}</span>
                           </div>
-                          <h5 className="text-xl font-black uppercase italic text-slate-900"><AutoTranslate>{brief.title}</AutoTranslate></h5>
+                          <h5 className="text-xl font-black uppercase italic text-slate-900 pr-10"><AutoTranslate>{brief.title}</AutoTranslate></h5>
                           <div className="text-sm text-slate-600 leading-relaxed font-medium italic border-l-2 border-slate-100 pl-6">
                             <AutoTranslate>{brief.content}</AutoTranslate>
                           </div>
