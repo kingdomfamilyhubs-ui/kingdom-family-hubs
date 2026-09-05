@@ -1,8 +1,8 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { ChevronLeft, Swords, Loader2, Menu, ChevronDown, Book, ShieldAlert, Zap, Download, Radio, ChevronRight } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { ChevronLeft, Swords, Loader2, Menu, ChevronDown, Book, ShieldAlert, Zap, Download, Radio, ChevronRight, Maximize } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
@@ -15,14 +15,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import SpiritLifeBible from "@/app/dashboard/bible/page";
 import { format } from "date-fns";
+import { useToast } from "@/hooks/use-toast";
 
 export default function WarfareLiveTerminal() {
   const router = useRouter();
   const firestore = useFirestore();
   const { user } = useUser();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("schedule");
   const [notes, setNotes] = useState("");
   const [isJoined, setIsJoined] = useState(false);
+  const videoContainerRef = useRef<HTMLDivElement>(null);
 
   const trainingQuery = useMemoFirebase(() => 
     query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(20)),
@@ -49,6 +52,17 @@ export default function WarfareLiveTerminal() {
       }
     };
   }, [activeSession?.id, activeSession?.status, user, firestore, isJoined]);
+
+  const toggleFullScreen = () => {
+    if (!videoContainerRef.current) return;
+    if (!document.fullscreenElement) {
+      videoContainerRef.current.requestFullscreen().catch((err) => {
+        toast({ variant: "destructive", title: "Full Screen Blocked", description: "Your browser refused the theater signal." });
+      });
+    } else {
+      document.exitFullscreen();
+    }
+  };
 
   const downloadNotes = () => {
     if (!notes.trim()) return;
@@ -82,12 +96,15 @@ export default function WarfareLiveTerminal() {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <Button onClick={toggleFullScreen} variant="ghost" size="icon" className="h-8 w-8 text-white/40 hover:text-white hover:bg-white/5 hidden md:flex">
+              <Maximize className="h-4 w-4" />
+            </Button>
             <Badge className="bg-red-600 text-white border-none text-[8px] font-black uppercase animate-pulse">Engaged</Badge>
             <Menu className="h-5 w-5 text-white/60" />
           </div>
         </div>
 
-        <div className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
+        <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
           <div className="w-full h-full max-h-full aspect-video shadow-2xl">
             <iframe
               src={getEmbedUrl(signalUrl)}
