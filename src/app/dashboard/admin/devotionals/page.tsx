@@ -3,8 +3,8 @@
 
 import React, { useState, useRef } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc } from "firebase/firestore";
-import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, doc, serverTimestamp, query, orderBy } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,8 +24,10 @@ import {
   Trash2,
   Search,
   Edit3,
-  User
+  User,
+  ChevronLeft
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { 
@@ -37,6 +39,7 @@ import {
 } from "@/components/ui/select";
 import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -64,10 +67,10 @@ function DevotionalThumb({ src }: { src?: string }) {
 export default function AdminDevotionalManager() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const router = useRouter();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   
-  const [submitting, setSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -110,6 +113,7 @@ export default function AdminDevotionalManager() {
 
     toast({ title: "Signal Synchronized", description: "Daily devotion has been updated." });
     if (!editingId) resetForm();
+    else setEditingId(null);
   };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -148,13 +152,13 @@ export default function AdminDevotionalManager() {
     setEditingId(dev.id);
     const [date, slot] = dev.id.split('_');
     setFormData({
-      date,
-      slot,
-      title: dev.title,
-      subtitle: dev.subtitle,
-      verse: dev.verse,
-      reference: dev.reference,
-      message: dev.message,
+      date: date || new Date().toISOString().split('T')[0],
+      slot: slot || "morning",
+      title: dev.title || "",
+      subtitle: dev.subtitle || "",
+      verse: dev.verse || "",
+      reference: dev.reference || "",
+      message: dev.message || "",
       focus: dev.focus || "Identity",
       author: dev.author || "High Command",
       imageUrl: dev.imageUrl || ""
@@ -171,9 +175,14 @@ export default function AdminDevotionalManager() {
   return (
     <div className="max-w-6xl mx-auto space-y-10 animate-fade-in pb-24 px-1">
       <header className="space-y-4 px-2">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
-          <Zap className="h-5 w-5 text-accent" />
-          Devotion Command
+        <div className="flex items-center justify-between">
+          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50" onClick={() => router.push('/dashboard/devotional')}>
+            <ChevronLeft className="h-4 w-4 mr-2" /> Back to Devotions
+          </Button>
+          <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
+            <Zap className="h-5 w-5 text-accent" />
+            Devotion Command
+          </div>
         </div>
         <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Manage Daily Devotions</h2>
         <p className="text-muted-foreground text-sm font-medium italic">"Schedule and synchronize devotions across the global grid."</p>
@@ -280,6 +289,8 @@ export default function AdminDevotionalManager() {
               <div className="space-y-4">
                 {isLoading ? (
                   <div className="py-20 text-center opacity-20"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>
+                ) : filteredDevs.length === 0 ? (
+                  <div className="py-20 text-center bg-slate-50 rounded-3xl border-2 border-dashed border-slate-100"><p className="text-[10px] font-black uppercase text-slate-400 italic">No devotions archived.</p></div>
                 ) : filteredDevs.map(dev => (
                   <Card key={dev.id} className="rounded-3xl bg-white border-none shadow-md overflow-hidden group hover:shadow-xl transition-all">
                     <div className="flex items-center p-4 gap-4">
@@ -288,10 +299,12 @@ export default function AdminDevotionalManager() {
                        </div>
                        <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                             <Badge variant="ghost" className="p-0 text-[7px] font-black uppercase text-primary shrink-0">{dev.id.split('_')[1]}</Badge>
+                             <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-primary shrink-0">{dev.id.split('_')[1]}</Badge>
                              <span className="text-[7px] font-bold text-slate-400 uppercase tracking-widest truncate">{dev.id.split('_')[0]}</span>
                           </div>
-                          <h4 className="text-sm font-black uppercase italic truncate text-slate-900 leading-none mt-1">{dev.title}</h4>
+                          <h4 className="text-sm font-black uppercase italic truncate text-slate-900 leading-none mt-1">
+                            <AutoTranslate>{dev.title}</AutoTranslate>
+                          </h4>
                           <div className="flex items-center gap-2 mt-2">
                              <User className="h-2.5 w-2.5 text-primary shrink-0" />
                              <p className="text-[8px] text-slate-500 font-bold uppercase truncate">{dev.author || 'High Command'}</p>

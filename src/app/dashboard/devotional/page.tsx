@@ -23,7 +23,8 @@ import {
   Clock,
   Shield,
   ChevronRight,
-  User
+  User,
+  Settings
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
@@ -33,6 +34,17 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
+import { AutoTranslate } from "@/components/auto-translate";
+import { useTranslation } from "@/context/LanguageContext";
+
+const ADMIN_EMAILS = [
+  "kingdomfamilyhubs@gmail.com", 
+  "josephtryson@gmail.com", 
+  "growinginfaithglobalchurch@gmail.com",
+  "norahtryson0@gmail.com"
+];
+
+const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
 function DevotionalCover({ src, id }: { src?: string, id: string }) {
   const resolved = useResolvedMedia(src);
@@ -56,6 +68,7 @@ export default function DailyDevotionalTerminal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
   
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedDev, setSelectedDev] = useState<any>(null);
@@ -119,14 +132,26 @@ export default function DailyDevotionalTerminal() {
 
   if (isLoading) return <div className="p-40 text-center"><Loader2 className="animate-spin h-10 w-10 mx-auto text-primary opacity-20" /></div>;
 
+  const isAdmin = checkIsAdmin(user?.email) || profile?.roleId === "High Command" || profile?.roleId === "Admin";
+
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-2">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 w-full sm:w-auto" onClick={() => router.push('/dashboard')}>
-            <ChevronLeft className="h-4 w-4 mr-2" /> Back
+            <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
           </Button>
           <div className="flex items-center gap-4 w-full sm:w-auto">
+            {isAdmin && (
+              <Button 
+                onClick={() => router.push('/dashboard/admin/devotionals')}
+                variant="outline"
+                className="h-10 px-6 rounded-xl border-2 font-black uppercase text-[9px] gap-2 hover:bg-primary hover:text-white transition-all shrink-0"
+              >
+                <Settings className="h-3.5 w-3.5" />
+                Manage Devotions
+              </Button>
+            )}
             <Input 
               type="date" 
               value={selectedDate} 
