@@ -19,6 +19,10 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 
+/**
+ * Healing Stream Terminal
+ * Optimized layout for continuous divine transmission.
+ */
 export default function HealingStreamTerminal() {
   const router = useRouter();
   const firestore = useFirestore();
@@ -45,7 +49,7 @@ export default function HealingStreamTerminal() {
     if (!videoContainerRef.current) return;
     if (!document.fullscreenElement) {
       videoContainerRef.current.requestFullscreen().catch((err) => {
-        toast({ variant: "destructive", title: "Full Screen Blocked", description: "Your browser refused the theater signal." });
+        toast({ variant: "destructive", title: "Full Screen Blocked", description: "Browser prevented theater synchronization." });
       });
     } else {
       document.exitFullscreen();
@@ -64,39 +68,39 @@ export default function HealingStreamTerminal() {
     toast({ title: "Healing Testimony Exported" });
   };
 
-  if (isLoading) return <div className="fixed inset-0 flex items-center justify-center bg-[#051a14]"><Loader2 className="h-12 w-12 animate-spin text-emerald-500" /></div>;
+  if (isLoading) return <div className="h-full flex items-center justify-center py-40"><Loader2 className="h-12 w-12 animate-spin text-emerald-500 opacity-20" /></div>;
 
   const signalUrl = activeSession ? activeSession.externalUrl : "https://royallifetelevision.online.church/";
 
   return (
-    <div className="fixed inset-0 top-16 md:top-20 z-40 flex flex-col lg:flex-row bg-white animate-fade-in overflow-hidden">
+    <div className="flex flex-col lg:flex-row bg-white -m-6 md:-m-12 lg:-m-16 h-[calc(100vh-64px)] md:h-[calc(94vh-80px)] animate-fade-in overflow-hidden relative z-10">
       {/* PRIMARY BROADCAST SECTOR */}
-      <div className="flex-1 flex flex-col bg-[#051a14] text-white overflow-hidden relative">
-        <div className="h-16 flex items-center justify-between px-6 border-b border-emerald-900/30 shrink-0 bg-black/20">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard')} className="h-10 w-10 text-white/40 hover:text-white hover:bg-white/5 rounded-full">
+      <div className="flex-1 flex flex-col bg-[#051a14] text-white overflow-hidden relative border-r border-emerald-900/30">
+        <div className="h-14 md:h-16 flex items-center justify-between px-4 md:px-6 border-b border-emerald-900/30 shrink-0 bg-black/20">
+          <div className="flex items-center gap-3 md:gap-4">
+            <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard')} className="h-9 w-9 text-white/40 hover:text-white hover:bg-white/5 rounded-full">
               <ChevronLeft className="h-5 w-5" />
             </Button>
             <div className="flex items-center gap-3">
-              <div className="bg-emerald-500/10 p-2 rounded-xl border border-emerald-500/20">
-                <Heart className="h-5 w-5 text-emerald-500" />
+              <div className="bg-emerald-500/10 p-1.5 md:p-2 rounded-xl border border-emerald-500/20">
+                <Heart className="h-4 w-4 md:h-5 md:w-5 text-emerald-500" />
               </div>
-              <div className="flex flex-col">
-                <h2 className="text-base font-black uppercase italic tracking-tight text-emerald-500 leading-none">Healing Stream</h2>
-                <span className="text-[8px] font-black uppercase text-emerald-500/40 tracking-[0.2em] mt-1">Divine Transmission</span>
+              <div className="flex flex-col leading-none">
+                <h2 className="text-xs md:text-sm font-black uppercase italic tracking-tight text-emerald-500 leading-none">Healing Stream</h2>
+                <span className="text-[7px] md:text-[8px] font-black uppercase text-emerald-500/40 tracking-[0.2em] mt-1">Divine Transmission</span>
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Button onClick={toggleFullScreen} variant="ghost" size="icon" className="h-10 w-10 text-white/40 hover:text-white hover:bg-white/5 rounded-full hidden md:flex">
+          <div className="flex items-center gap-2 md:gap-3">
+            <Button onClick={toggleFullScreen} variant="ghost" size="icon" className="h-9 w-9 text-white/40 hover:text-white hover:bg-white/5 rounded-full hidden sm:flex">
               <Maximize className="h-4 w-4" />
             </Button>
-            <Badge className="bg-emerald-600 text-white border-none text-[8px] font-black uppercase animate-pulse px-4 py-1 rounded-full shadow-lg shadow-emerald-600/20">Active Healing</Badge>
+            <Badge className="bg-emerald-600 text-white border-none text-[7px] md:text-[8px] font-black uppercase animate-pulse px-3 py-1 rounded-full shadow-lg shadow-emerald-600/20">Active Healing</Badge>
           </div>
         </div>
 
         <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden group">
-          <div className="w-full h-full max-h-full aspect-video shadow-2xl relative z-10">
+          <div className="w-full h-full relative z-10">
             <iframe
               src={getEmbedUrl(signalUrl)}
               className="w-full h-full border-none"
@@ -108,18 +112,18 @@ export default function HealingStreamTerminal() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(16,185,129,0.05)_0%,transparent_70%)] pointer-events-none" />
 
           {!activeSession && (
-             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-12 space-y-4 bg-black/80 z-20 pointer-events-none">
-                <Radio className="h-16 w-16 text-white/10 animate-pulse" />
-                <p className="text-[10px] font-black uppercase tracking-[0.6em] text-emerald-500/40 italic">Healing Signal Syncing • Praying...</p>
+             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 space-y-4 bg-black/80 z-20 pointer-events-none backdrop-blur-[2px]">
+                <Radio className="h-14 w-14 text-white/10 animate-pulse" />
+                <p className="text-[8px] md:text-[10px] font-black uppercase tracking-[0.6em] text-emerald-500/40 italic">Healing Signal Syncing • Praying...</p>
              </div>
           )}
         </div>
       </div>
 
       {/* INTERACTION SIDEBAR */}
-      <div className="w-full lg:w-[420px] xl:w-[480px] flex flex-col bg-white border-l border-slate-100 shrink-0 h-1/2 lg:h-auto overflow-hidden shadow-2xl z-20">
+      <div className="w-full lg:w-[380px] xl:w-[440px] flex flex-col bg-white shrink-0 h-1/2 lg:h-auto overflow-hidden shadow-2xl relative z-30">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
-          <TabsList className="h-16 bg-slate-50 w-full rounded-none p-1 flex border-b border-slate-100 shrink-0">
+          <TabsList className="h-14 md:h-16 bg-slate-50 w-full rounded-none p-1 flex border-b border-slate-100 shrink-0">
             {[
               { id: "schedule", label: "Schedule", icon: Calendar },
               { id: "notes", label: "Notes", icon: FileText },
@@ -128,72 +132,66 @@ export default function HealingStreamTerminal() {
               <TabsTrigger 
                 key={tab.id} 
                 value={tab.id} 
-                className="flex-1 rounded-xl h-full data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-emerald-600 text-[10px] font-black uppercase text-slate-400 transition-all gap-2"
+                className="flex-1 rounded-xl h-full data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-emerald-600 text-[9px] font-black uppercase text-slate-400 transition-all gap-2"
               >
                 <tab.icon className="h-3.5 w-3.5" />
-                {tab.label}
+                <span className="hidden sm:inline">{tab.label}</span>
               </TabsTrigger>
             ))}
           </TabsList>
 
-          <div className="flex-1 overflow-hidden relative">
+          <div className="flex-1 overflow-hidden">
             <ScrollArea className="h-full">
-              <div className="p-6 md:p-8">
+              <div className="p-4 md:p-6 lg:p-8">
                 <TabsContent value="schedule" className="m-0 animate-fade-in space-y-8">
                   <div className="space-y-6">
                     <div className="flex items-center justify-between px-2">
-                       <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Healing Roster</h4>
+                       <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400">Healing Roster</h4>
                        <ChevronDown className="h-4 w-4 text-slate-400" />
                     </div>
                     <div className="space-y-4">
                       {allRawSessions?.filter(s => s.targetNetwork === 'HEALING').map((s) => (
-                        <Card key={s.id} className="rounded-3xl border border-emerald-100 p-6 flex flex-col gap-5 bg-white shadow-sm hover:border-emerald-600 transition-all group">
+                        <Card key={s.id} className="rounded-2xl border border-emerald-100 p-5 flex flex-col gap-4 bg-white shadow-sm hover:border-emerald-600 transition-all group">
                            <div className="flex flex-col gap-1.5">
-                             <span className="text-[8px] font-black text-emerald-600 uppercase tracking-[0.2em] opacity-40">DIVINE BRIEFING</span>
-                             <h5 className="text-base font-black uppercase italic text-slate-900 leading-none group-hover:text-emerald-600 transition-colors"><AutoTranslate>{s.title}</AutoTranslate></h5>
+                             <span className="text-[7px] font-black text-emerald-600 uppercase tracking-[0.2em] opacity-40">DIVINE BRIEFING</span>
+                             <h5 className="text-xs md:text-sm font-black uppercase italic text-slate-900 leading-none group-hover:text-emerald-600 transition-colors"><AutoTranslate>{s.title}</AutoTranslate></h5>
                            </div>
-                           <div className="bg-emerald-50 p-4 rounded-2xl flex items-center justify-between group-hover:bg-emerald-100 transition-colors">
-                             <span className="text-xs font-black italic text-emerald-700">{s.status === 'LIVE' ? 'ENGAGED' : 'READY'}</span>
-                             <div className={cn("h-8 w-8 rounded-lg flex items-center justify-center shadow-inner", s.status === 'LIVE' ? 'bg-emerald-500 text-white animate-pulse' : 'bg-white text-slate-300')}>
-                               <Zap className="h-4 w-4 fill-current" />
+                           <div className="bg-emerald-50 p-3 rounded-xl flex items-center justify-between group-hover:bg-emerald-100 transition-colors">
+                             <span className="text-[10px] font-black italic text-emerald-700">{s.status === 'LIVE' ? 'ENGAGED' : 'READY'}</span>
+                             <div className={cn("h-7 w-7 rounded-lg flex items-center justify-center shadow-inner", s.status === 'LIVE' ? 'bg-emerald-500 text-white animate-pulse' : 'bg-white text-slate-300')}>
+                               <Zap className="h-3.5 w-3.5 fill-current" />
                              </div>
                            </div>
                         </Card>
                       ))}
-                      {(!allRawSessions || allRawSessions.filter(s => s.targetNetwork === 'HEALING').length === 0) && (
-                        <div className="text-center py-20 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100">
-                          <Radio className="h-8 w-8 mx-auto text-slate-200 mb-2" />
-                          <p className="text-[10px] font-black uppercase text-slate-400">Healing Continuous</p>
-                        </div>
-                      )}
                     </div>
                   </div>
                 </TabsContent>
 
-                <TabsContent value="notes" className="m-0 animate-fade-in space-y-8">
+                <TabsContent value="notes" className="m-0 animate-fade-in space-y-6 md:space-y-8">
                    <div className="flex items-center justify-between px-2">
-                      <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Testimony Intel</h4>
-                      <Button variant="ghost" onClick={downloadNotes} disabled={!notes.trim()} className="h-10 px-4 text-[9px] font-black uppercase tracking-widest gap-2 bg-slate-100 rounded-2xl hover:bg-emerald-600 hover:text-white transition-all">
-                         <Download className="h-3.5 w-3.5" /> Export Intel
+                      <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400">Testimony Intel</h4>
+                      <Button variant="ghost" onClick={downloadNotes} disabled={!notes.trim()} className="h-9 px-3 text-[8px] font-black uppercase tracking-widest gap-2 bg-slate-100 rounded-xl hover:bg-emerald-600 hover:text-white transition-all">
+                         <Download className="h-3.5 w-3.5" /> Export
                       </Button>
                    </div>
-                   <div className="bg-slate-50 p-3 rounded-[2.5rem] border border-slate-100 shadow-inner">
+                   <div className="bg-slate-50 p-2 rounded-[2rem] border border-slate-100 shadow-inner">
                      <Textarea 
                        placeholder="Capture your healing testimony..." 
-                       className="min-h-[450px] border-none shadow-none focus-visible:ring-0 p-8 text-base leading-relaxed italic text-slate-700 bg-transparent scrollbar-hide"
+                       className="min-h-[300px] md:min-h-[450px] border-none shadow-none focus-visible:ring-0 p-6 md:p-8 text-sm md:text-base leading-relaxed italic text-slate-700 bg-transparent scrollbar-hide"
                        value={notes}
                        onChange={e => setNotes(e.target.value)}
                      />
                    </div>
-                   <Button className="w-full h-14 bg-emerald-600 text-white rounded-2xl font-black uppercase text-[10px] shadow-2xl hover:bg-emerald-700 transition-all">
+                   <Button className="w-full h-12 md:h-14 bg-emerald-600 text-white rounded-2xl font-black uppercase text-[9px] md:text-[10px] shadow-xl hover:bg-emerald-700 transition-all">
                      Archive Divine Intel
                    </Button>
                 </TabsContent>
 
-                <TabsContent value="bible" className="m-0 animate-fade-in -mx-6 md:-mx-8">
-                   <div className="h-[calc(100vh-250px)] overflow-hidden">
-                      <SpiritLifeBible />
-                   </div>
+                <TabsContent value="bible" className="m-0 animate-fade-in -mx-4 md:-mx-8">
+                  <div className="h-[calc(100vh-220px)] md:h-[calc(100vh-280px)] overflow-hidden">
+                     <SpiritLifeBible />
+                  </div>
                 </TabsContent>
               </div>
             </ScrollArea>
