@@ -15,6 +15,7 @@ import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 import { setUserOnline } from "@/lib/presence";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { motion, AnimatePresence } from "framer-motion";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -28,6 +29,7 @@ const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(e
 /**
  * Institutional Dashboard Layout
  * Synchronizes presence and layout states across the grid.
+ * Upgraded with High-Fidelity Page Transitions.
  */
 export default function DashboardLayout({
   children,
@@ -79,7 +81,7 @@ export default function DashboardLayout({
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#020617]">
         <div className="flex flex-col items-center gap-4">
-          <div className="bg-primary p-4 rounded-3xl animate-pulse shadow-2xl">
+          <div className="bg-primary p-4 rounded-3xl animate-pulse shadow-2xl signal-pulse">
             <Users className="h-10 w-10 text-white" />
           </div>
           <span className="text-primary font-black uppercase tracking-[0.5em] text-[10px]">Syncing Grid...</span>
@@ -97,7 +99,7 @@ export default function DashboardLayout({
           <DashboardSidebar />
 
           <SidebarInset className={cn(
-            "flex flex-col w-full bg-white md:rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.12)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[92vh] md:my-auto transition-all duration-500 ring-1 ring-slate-900/5 mx-auto",
+            "flex flex-col w-full bg-white md:rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[92vh] md:my-auto transition-all duration-700 ring-1 ring-slate-900/5 mx-auto",
             isMobile ? "max-w-full" : isTablet ? "max-w-3xl" : "max-w-7xl"
           )}>
             <IncomingCallOverlay />
@@ -105,15 +107,23 @@ export default function DashboardLayout({
             <AppHeader />
 
             <main className="flex-1 overflow-y-auto bg-white pb-32 scrollbar-hide">
-              <div className="p-8 md:p-12 max-w-full animate-fade-in">
-                {children}
-              </div>
+              <AnimatePresence mode="wait">
+                <motion.div 
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -10 }}
+                  transition={{ duration: 0.4, ease: "easeOut" }}
+                  className="p-8 md:p-12 max-w-full"
+                >
+                  {children}
+                </motion.div>
+              </AnimatePresence>
             </main>
 
             <GlobalSignalPlayer />
 
             {(isMobile || isTablet) && (
-              <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-white">
+              <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-white shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
                 <BottomNav />
               </div>
             )}
