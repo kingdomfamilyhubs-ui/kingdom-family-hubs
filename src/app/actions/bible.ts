@@ -5,6 +5,7 @@
  * Handles server-side synchronization with global scripture APIs.
  * Bypasses client-side CORS and network interference.
  * UPDATED: Normalizes Chichewa (ny) to high-fidelity English for AI processing.
+ * REFINED: Hardened error handling to ensure canonical completion.
  */
 
 export async function fetchVersesAction(book: string, chapter: number, translation: string) {
@@ -13,7 +14,7 @@ export async function fetchVersesAction(book: string, chapter: number, translati
   try {
     // API coordinate normalization
     // If ny is requested, we fetch 'web' (World English Bible) as the source signal for dynamic AI translation.
-    const apiTranslation = (translation === 'ny' || translation === 'slt') ? 'web' : translation;
+    const apiTranslation = (translation === 'ny' || translation === 'slt' || translation === 'kids-ny') ? 'web' : translation;
     const encodedBook = encodeURIComponent(book).replace(/%20/g, '+');
     const url = `https://bible-api.com/${encodedBook}+${chapter}?translation=${apiTranslation}`;
     
@@ -22,6 +23,7 @@ export async function fetchVersesAction(book: string, chapter: number, translati
     });
 
     if (!response.ok) {
+      console.error(`[BIBLE_GATEWAY_ERR] Grid refused signal: ${response.status} ${response.statusText}`);
       return { success: false, error: `Grid refused signal: ${response.statusText}` };
     }
 
@@ -31,9 +33,16 @@ export async function fetchVersesAction(book: string, chapter: number, translati
       return { success: false, error: "Zero verses detected at these coordinates." };
     }
 
+    // Ensure every verse has its canonical ID attached
+    const enriched = data.verses.map((v: any) => ({
+      ...v,
+      book_id: book,
+      chapter: chapter
+    }));
+
     return { 
       success: true, 
-      data: data.verses 
+      data: enriched 
     };
   } catch (e: any) {
     console.error("[BIBLE_GATEWAY_CRITICAL] Transmission failed:", e);
@@ -57,6 +66,7 @@ export async function searchVersesAction(query: string) {
     // Normalize format for the institutional UI
     if (data.results && Array.isArray(data.results)) {
       const formatted = data.results.map((r: any) => ({
+        book_id: r.book_name, // Map for unique key generation
         book_name: r.book_name,
         chapter: r.chapter,
         verse: r.verse,

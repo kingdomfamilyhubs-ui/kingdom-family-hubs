@@ -22,7 +22,8 @@ import {
   Maximize2,
   Minimize2,
   Search,
-  X
+  X,
+  RotateCcw
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BIBLE_BOOKS, TRANSLATIONS, type BibleBook } from "@/lib/bible-data";
@@ -55,10 +56,10 @@ export default function SpiritLifeBible() {
 
   const topRef = useRef<HTMLDivElement>(null);
 
-  const fetchVerses = async (book: string, chapter: number, translation: string) => {
+  const fetchVerses = async (book: string, chapter: number, translation: string, force: boolean = false) => {
     const cacheKey = `${book}_${chapter}_${translation}`;
     
-    if (SIGNAL_CACHE.has(cacheKey)) {
+    if (SIGNAL_CACHE.has(cacheKey) && !force) {
       setVerses(SIGNAL_CACHE.get(cacheKey)!);
       return;
     }
@@ -70,6 +71,8 @@ export default function SpiritLifeBible() {
       if (localBook && localBook[chapter]) {
         const localVerses = localBook[chapter].map(v => ({
           ...v,
+          book_id: book,
+          chapter: chapter,
           // If translation is Chichewa or global language is Chichewa, prefer native 'ny' text if available
           text: (translation === 'ny' || globalLanguage === 'ny') && v.ny ? v.ny : v.text
         }));
@@ -81,7 +84,6 @@ export default function SpiritLifeBible() {
       }
 
       // 2. Fetch from Grid Proxy (English WEB as base for AI translation to Chichewa)
-      // Normalizing translation: if it's kids-ny or ny, we fetch 'web' as the base.
       const apiTranslation = (translation === 'ny' || translation === 'kids-ny' || translation === 'slt') ? 'web' : translation;
       const result = await fetchVersesAction(book, chapter, apiTranslation);
       
@@ -135,6 +137,11 @@ export default function SpiritLifeBible() {
     fetchVerses(selectedBook.name, selectedChapter, selectedTranslation);
   };
 
+  const handleResync = () => {
+    toast({ title: "Resyncing Signal", description: "Requesting fresh canonical dispatch from the grid." });
+    fetchVerses(selectedBook.name, selectedChapter, selectedTranslation, true);
+  };
+
   useEffect(() => {
     if (viewMode === "READ") {
       fetchVerses(selectedBook.name, selectedChapter, selectedTranslation);
@@ -183,6 +190,9 @@ export default function SpiritLifeBible() {
                 <AutoTranslate>"Direct translation from Hebrew and Greek sources. Access the full 66-book canon in high-fidelity modern English and Chichewa."</AutoTranslate>
               </p>
             </div>
+            <Button variant="ghost" onClick={handleResync} className="h-10 px-4 text-[9px] font-black uppercase gap-2 bg-slate-50 border border-slate-100 rounded-xl">
+              <RotateCcw className="h-3 w-3" /> Resync Signal
+            </Button>
           </div>
         </header>
       )}
@@ -262,7 +272,7 @@ export default function SpiritLifeBible() {
              </div>
              <div className="space-y-10 pb-20">
                {searchResults.length > 0 ? searchResults.map((res, i) => (
-                 <div key={i} className="group relative bg-slate-50/50 p-6 rounded-[2rem] border border-slate-100 hover:bg-white hover:shadow-xl transition-all">
+                 <div key={`${res.book_id}_${res.chapter}_${res.verse}_${i}`} className="group relative bg-slate-50/50 p-6 rounded-[2rem] border border-slate-100 hover:bg-white hover:shadow-xl transition-all">
                     <div className="flex flex-col gap-4">
                        <div className="flex items-center justify-between">
                           <Badge className="bg-primary/5 text-primary border-none font-black text-[9px] uppercase italic">{res.book_name} {res.chapter}:{res.verse}</Badge>
@@ -281,8 +291,8 @@ export default function SpiritLifeBible() {
                <Badge variant="outline" className="border-slate-200 text-primary font-black uppercase text-[8px] tracking-widest px-4 py-1">{TRANSLATIONS.find(t => t.id === selectedTranslation)?.label}</Badge>
             </div>
             <div className="space-y-8 pb-20">
-              {verses.length > 0 ? verses.map((v) => (
-                <div key={v.verse} className="group relative">
+              {verses.length > 0 ? verses.map((v, i) => (
+                <div key={`${v.book_id}_${v.chapter}_${v.verse}_${i}`} className="group relative">
                   <div className="flex gap-6 md:gap-10">
                     <span className="text-xs md:sm font-black text-primary/20 group-hover:text-primary transition-colors shrink-0 pt-1">{v.verse}</span>
                     <div className="text-base md:text-lg text-slate-700 font-medium leading-relaxed italic hover:text-black transition-colors">
