@@ -117,21 +117,21 @@ export const listenLiveMessages = (firestore: Firestore, sessionId: string, call
 
 /**
  * Parses external video signals for embed compatibility.
- * Enhanced with Stealth Parameters to hide external branding and UI.
- * Forces high-fidelity autoplay and hides controls for institutional standards.
+ * Enhanced with Sovereign Stealth Parameters to hide YouTube UI/Branding.
  */
 export const getEmbedUrl = (url: string) => {
   if (!url) return "";
   
   // YouTube Stealth Protocol
   // controls=0: Hide play/seek bar
-  // modestbranding=1: Hide YouTube logo in bar (minimal logo in corner may remain per YouTube API)
-  // rel=0: No related videos at end
-  // iv_load_policy=3: Hide video annotations
+  // modestbranding=1: Hide YouTube logo
+  // rel=0: No related videos
+  // iv_load_policy=3: Hide annotations
+  // fs=0: Hide full screen (we use our own)
   const ytRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=|shorts\/|live\/)|youtu\.be\/|m\.youtube\.com\/watch\?v=)([^"&?\/\s]{11})/;
   const ytMatch = url.match(ytRegex);
   if (ytMatch && ytMatch[1]) {
-    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&iv_load_policy=3&showinfo=0&enablejsapi=1&disablekb=1`;
+    return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&iv_load_policy=3&showinfo=0&fs=0&enablejsapi=1&disablekb=1`;
   }
 
   // Vimeo Stealth Protocol

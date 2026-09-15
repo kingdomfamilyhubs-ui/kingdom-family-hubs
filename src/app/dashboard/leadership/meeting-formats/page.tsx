@@ -44,6 +44,7 @@ import { collection, query, where, orderBy, addDoc, serverTimestamp, doc } from 
 import { useMemoFirebase } from "@/firebase/provider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AutoTranslate } from "@/components/auto-translate";
+import { getEmbedUrl } from "@/lib/live";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 
@@ -295,8 +296,9 @@ export default function MeetingFormats() {
                             )}
                           </div>
                           {activeVideo ? (
-                            <div className="aspect-video rounded-[2rem] bg-black overflow-hidden shadow-2xl border-4 border-slate-900">
-                              <iframe src={activeVideo.url.replace("watch?v=", "embed/")} className="w-full h-full border-none" allowFullScreen />
+                            <div className="aspect-video rounded-[2rem] bg-black overflow-hidden shadow-2xl border-4 border-slate-900 relative">
+                              <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
+                              <iframe src={getEmbedUrl(activeVideo.url)} className="w-full h-full border-none pointer-events-none" allowFullScreen />
                             </div>
                           ) : (
                             <div className="aspect-video rounded-[2rem] bg-[#0b0e14] flex flex-col items-center justify-center gap-4 text-slate-500 shadow-2xl border-4 border-slate-900">

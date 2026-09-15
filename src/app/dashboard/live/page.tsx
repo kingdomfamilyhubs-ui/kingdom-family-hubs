@@ -128,9 +128,11 @@ export default function GlobalLiveHub() {
         <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
           {activeSession ? (
             <div className="w-full h-full relative z-10">
+              {/* SOVEREIGN STEALTH SHIELD: Blocks external UI interaction */}
+              <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
               <iframe
                 src={getEmbedUrl(activeSession.externalUrl)}
-                className="w-full h-full border-none"
+                className="w-full h-full border-none pointer-events-none"
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
               />
