@@ -7,7 +7,7 @@ import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
 import { AppHeader } from "@/components/app-header";
 import { useUser, useFirestore } from "@/firebase";
-import { Users } from "lucide-react";
+import { Users, ShieldCheck } from "lucide-react";
 import { IncomingCallOverlay } from "@/components/incoming-call-overlay";
 import { PersistentSignalProvider } from "@/lib/persistent-signal";
 import { GlobalSignalPlayer } from "@/components/global-signal-player";
@@ -29,7 +29,7 @@ const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(e
 /**
  * Institutional Dashboard Layout
  * Synchronizes presence and layout states across the grid.
- * Upgraded with High-Fidelity Page Transitions.
+ * Portrait of Kingdom Governance and Order.
  */
 export default function DashboardLayout({
   children,
@@ -47,10 +47,8 @@ export default function DashboardLayout({
     }
     
     if (user && firestore) {
-      // INITIAL SIGNAL ACTIVATION
       setUserOnline(firestore, user.uid);
       
-      // AUTO-VERIFY OFFICIAL ACCOUNTS
       if (checkIsAdmin(user.email)) {
         updateDoc(doc(firestore, "profiles", user.uid), {
           isVerified: true,
@@ -58,10 +56,8 @@ export default function DashboardLayout({
         }).catch(() => {});
       }
 
-      // AUTOMATIC SIGNAL HEARTBEAT
       const heartbeat = setInterval(() => setUserOnline(firestore, user.uid), 60000);
       
-      // VISIBILITY SYNC: Instant activation on re-entry
       const handleVisibilityChange = () => {
         if (document.visibilityState === 'visible') {
           setUserOnline(firestore, user.uid);
@@ -79,12 +75,24 @@ export default function DashboardLayout({
 
   if (isUserLoading || !isHydrated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#020617]">
-        <div className="flex flex-col items-center gap-4">
-          <div className="bg-primary p-4 rounded-3xl animate-pulse shadow-2xl signal-pulse">
-            <Users className="h-10 w-10 text-white" />
+      <div className="min-h-screen flex items-center justify-center bg-[#020617] overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.05)_0%,transparent_70%)] animate-pulse" />
+        <div className="flex flex-col items-center gap-6 relative z-10">
+          <div className="bg-primary p-6 rounded-[2.5rem] shadow-[0_0_50px_rgba(250,204,21,0.2)] border border-accent/20 relative group">
+            <div className="absolute inset-0 bg-accent/20 rounded-[2.5rem] animate-ping opacity-20" />
+            <Users className="h-12 w-12 text-white relative z-10" />
           </div>
-          <span className="text-primary font-black uppercase tracking-[0.5em] text-[10px]">Syncing Grid...</span>
+          <div className="space-y-2 text-center">
+            <span className="text-primary font-black uppercase tracking-[0.6em] text-[10px] block">Synchronizing Grid</span>
+            <div className="h-0.5 w-32 bg-white/5 rounded-full overflow-hidden">
+              <motion.div 
+                initial={{ x: "-100%" }}
+                animate={{ x: "100%" }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                className="h-full bg-accent"
+              />
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -95,25 +103,31 @@ export default function DashboardLayout({
   return (
     <PersistentSignalProvider>
       <SidebarProvider>
-        <div className="flex min-h-screen w-full bg-slate-100 justify-center overflow-x-hidden bg-gradient-to-br from-slate-200 via-white to-slate-100 md:p-6 lg:p-10">
+        <div className="flex min-h-screen w-full bg-[#f8fafc] justify-center overflow-x-hidden md:p-6 lg:p-8 relative">
+          {/* HOLINESS AURA BACKGROUND */}
+          <div className="fixed inset-0 pointer-events-none z-0">
+             <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-accent/5 rounded-full blur-[120px] aura-glow" />
+             <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-[120px] aura-glow" />
+          </div>
+
           <DashboardSidebar />
 
           <SidebarInset className={cn(
-            "flex flex-col w-full bg-white md:rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.15)] relative overflow-hidden border border-slate-200/60 h-screen md:h-[92vh] md:my-auto transition-all duration-700 ring-1 ring-slate-900/5 mx-auto",
-            isMobile ? "max-w-full" : isTablet ? "max-w-3xl" : "max-w-7xl"
+            "flex flex-col w-full bg-white md:rounded-[3.5rem] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.1)] relative overflow-hidden border border-slate-200/50 h-screen md:h-[94vh] md:my-auto transition-all duration-1000 ease-in-out mx-auto z-10",
+            isMobile ? "max-w-full" : isTablet ? "max-w-3xl" : "max-w-[1400px]"
           )}>
             <IncomingCallOverlay />
             
             <AppHeader />
 
-            <main className="flex-1 overflow-y-auto bg-white pb-32 scrollbar-hide">
+            <main className="flex-1 overflow-y-auto bg-white/50 backdrop-blur-sm pb-32 scrollbar-hide">
               <AnimatePresence mode="wait">
                 <motion.div 
-                  initial={{ opacity: 0, x: 10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  transition={{ duration: 0.4, ease: "easeOut" }}
-                  className="p-8 md:p-12 max-w-full"
+                  initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -20, filter: "blur(10px)" }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  className="p-6 md:p-12 lg:p-16 max-w-full"
                 >
                   {children}
                 </motion.div>
@@ -123,7 +137,7 @@ export default function DashboardLayout({
             <GlobalSignalPlayer />
 
             {(isMobile || isTablet) && (
-              <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-white shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
+              <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-white/80 backdrop-blur-xl border-t border-slate-100">
                 <BottomNav />
               </div>
             )}
