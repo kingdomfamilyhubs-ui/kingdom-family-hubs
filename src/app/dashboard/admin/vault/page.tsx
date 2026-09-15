@@ -4,6 +4,7 @@
 import React, { useState, useRef } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, updateDoc } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,15 +26,9 @@ const ADMIN_EMAILS = [
   "growinginfaithglobalchurch@gmail.com",
   "norahtryson0@gmail.com"
 ];
-const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
-const checkIsAdmin = (email?: string | null, phone?: string | null) => {
-  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
-  if (phone) {
-    const cleaned = phone.replace(/\D/g, "");
-    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
-  }
-  return false;
+const checkIsAdmin = (email?: string | null) => {
+  return email && ADMIN_EMAILS.includes(email.toLowerCase());
 };
 
 function VaultItemImage({ src, itemId }: { src?: string, itemId: string }) {
@@ -47,7 +42,6 @@ export default function VaultAdminManager() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("store");
   const [isEditing, setIsEditing] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   
   const [storeForm, setStoreForm] = useState({ title: "", description: "", price: "", type: "BOOK", imageUrl: "", downloadUrl: "" });
@@ -62,7 +56,7 @@ export default function VaultAdminManager() {
   const libraryQuery = useMemoFirebase(() => query(collection(firestore, "library"), orderBy("createdAt", "desc")), [firestore]);
   const { data: libraryItems } = useCollection(libraryQuery);
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
+  const isAdmin = checkIsAdmin(user?.email);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: "imageUrl" | "downloadUrl") => {
@@ -88,41 +82,35 @@ export default function VaultAdminManager() {
     }
   };
 
-  const handleSaveStoreItem = async (e: React.FormEvent) => {
+  const handleSaveStoreItem = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    try {
-      const id = editingItem ? editingItem.id : doc(collection(firestore, "store")).id;
-      await setDoc(doc(firestore, "store", id), {
-        ...storeForm,
-        id,
-        price: parseFloat(storeForm.price),
-        createdAt: editingItem ? editingItem.createdAt : serverTimestamp(),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      toast({ title: editingItem ? "Coordinates Synchronized" : "Mantle Dispatched" });
-      setIsEditing(false);
-      setEditingItem(null);
-      setStoreForm({ title: "", description: "", price: "", type: "BOOK", imageUrl: "", downloadUrl: "" });
-    } catch (e) { toast({ variant: "destructive", title: "Dispatch Failure" }); } finally { setLoading(false); }
+    const id = editingItem ? editingItem.id : doc(collection(firestore, "store")).id;
+    setDocumentNonBlocking(doc(firestore, "store", id), {
+      ...storeForm,
+      id,
+      price: parseFloat(storeForm.price),
+      createdAt: editingItem ? editingItem.createdAt : serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    toast({ title: editingItem ? "Coordinates Synchronized" : "Mantle Dispatched" });
+    setIsEditing(false);
+    setEditingItem(null);
+    setStoreForm({ title: "", description: "", price: "", type: "BOOK", imageUrl: "", downloadUrl: "" });
   };
 
-  const handleSaveLibraryItem = async (e: React.FormEvent) => {
+  const handleSaveLibraryItem = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    try {
-      const id = editingItem ? editingItem.id : doc(collection(firestore, "library")).id;
-      await setDoc(doc(firestore, "library", id), {
-        ...libraryForm,
-        id,
-        createdAt: editingItem ? editingItem.createdAt : serverTimestamp(),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      toast({ title: editingItem ? "Reference Corrected" : "Text Established" });
-      setIsEditing(false);
-      setEditingItem(null);
-      setLibraryForm({ title: "", description: "", type: "PDF", imageUrl: "", downloadUrl: "" });
-    } catch (e) { toast({ variant: "destructive", title: "Establishment Failure" }); } finally { setLoading(false); }
+    const id = editingItem ? editingItem.id : doc(collection(firestore, "library")).id;
+    setDocumentNonBlocking(doc(firestore, "library", id), {
+      ...libraryForm,
+      id,
+      createdAt: editingItem ? editingItem.createdAt : serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    toast({ title: editingItem ? "Reference Corrected" : "Text Established" });
+    setIsEditing(false);
+    setEditingItem(null);
+    setLibraryForm({ title: "", description: "", type: "PDF", imageUrl: "", downloadUrl: "" });
   };
 
   const openEdit = (item: any, source: "store" | "library") => {
@@ -132,11 +120,9 @@ export default function VaultAdminManager() {
     setIsEditing(true);
   };
 
-  const handleDelete = async (id: string, source: "store" | "library") => {
-    try {
-      await deleteDoc(doc(firestore, source, id));
-      toast({ title: "Signal Terminated" });
-    } catch (e) { toast({ variant: "destructive", title: "Termination Failed" }); }
+  const handleDelete = (id: string, source: "store" | "library") => {
+    deleteDocumentNonBlocking(doc(firestore, source, id));
+    toast({ title: "Signal Terminated" });
   };
 
   return (
@@ -204,8 +190,8 @@ export default function VaultAdminManager() {
                   <input type="file" ref={fileInputRef} className="hidden" onChange={(e) => handleFileUpload(e, uploadingField === 'imageUrl' ? 'imageUrl' : 'downloadUrl')} />
 
                   <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Item Intelligence (Description)</Label><Textarea required value={storeForm.description} onChange={e => setStoreForm({...storeForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" /></div>
-                  <Button type="submit" disabled={loading || !!uploadingField} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                    {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />} {editingItem ? 'Sync Item' : 'Dispatch to Grid'}
+                  <Button type="submit" disabled={!!uploadingField} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                    <Zap className="h-4 w-4 mr-2 text-primary" /> {editingItem ? 'Sync Item' : 'Dispatch to Grid'}
                   </Button>
                 </form>
               </DialogContent>
@@ -263,8 +249,8 @@ export default function VaultAdminManager() {
                   </div>
 
                   <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Public Brief</Label><Textarea required value={libraryForm.description} onChange={e => setLibraryForm({...libraryForm, description: e.target.value})} className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white text-xs p-4" /></div>
-                  <Button type="submit" disabled={loading || !!uploadingField} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                    {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Library className="h-4 w-4 mr-2" />} {editingItem ? 'Correct Text' : 'Establish Reference'}
+                  <Button type="submit" disabled={!!uploadingField} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                    <Library className="h-4 w-4 mr-2" /> {editingItem ? 'Correct Text' : 'Establish Reference'}
                   </Button>
                 </form>
               </DialogContent>

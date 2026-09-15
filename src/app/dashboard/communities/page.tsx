@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -30,6 +31,7 @@ import {
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, setDoc, arrayUnion, updateDoc, deleteDoc } from "firebase/firestore";
+import { setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
@@ -121,74 +123,53 @@ export default function CommunitiesDiscovery() {
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || 
                   profile?.roleId === "High Command" || profile?.roleId === "Coordinator";
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !form.name.trim()) return;
 
-    setSubmitting(true);
-    try {
-      const groupId = doc(collection(firestore, "communities")).id;
-      const groupData = {
-        id: groupId,
-        name: form.name,
-        description: form.description,
-        type: form.type,
-        creatorId: user.uid,
-        memberIds: [user.uid],
-        lastMessage: "Community established.",
-        lastMessageAt: serverTimestamp(),
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      };
+    const groupId = doc(collection(firestore, "communities")).id;
+    const groupData = {
+      id: groupId,
+      name: form.name,
+      description: form.description,
+      type: form.type,
+      creatorId: user.uid,
+      memberIds: [user.uid],
+      lastMessage: "Community established.",
+      lastMessageAt: serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    };
 
-      await setDoc(doc(firestore, "communities", groupId), groupData);
-      
-      toast({ title: "Community Established", description: `${form.name} signal is now active.` });
-      setIsCreating(false);
-      resetForm();
-      router.push(`/dashboard/communities/${groupId}`);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Establishment Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+    setDocumentNonBlocking(doc(firestore, "communities", groupId), groupData, { merge: true });
+    
+    toast({ title: "Community Established", description: `${form.name} signal is now active.` });
+    setIsCreating(false);
+    resetForm();
+    router.push(`/dashboard/communities/${groupId}`);
   };
 
-  const handleUpdate = async (e: React.FormEvent) => {
+  const handleUpdate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCommunity) return;
 
-    setSubmitting(true);
-    try {
-      await updateDoc(doc(firestore, "communities", selectedCommunity.id), {
-        name: form.name,
-        description: form.description,
-        type: form.type,
-        updatedAt: serverTimestamp()
-      });
-      
-      toast({ title: "Signal Synchronized", description: "Community dossier updated." });
-      setIsEditing(false);
-      resetForm();
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+    updateDocumentNonBlocking(doc(firestore, "communities", selectedCommunity.id), {
+      name: form.name,
+      description: form.description,
+      type: form.type,
+      updatedAt: serverTimestamp()
+    });
+    
+    toast({ title: "Signal Synchronized", description: "Community dossier updated." });
+    setIsEditing(false);
+    resetForm();
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!communityToDelete) return;
-    setSubmitting(true);
-    try {
-      await deleteDoc(doc(firestore, "communities", communityToDelete.id));
-      toast({ title: "Signal Terminated", description: "Community removed from the grid." });
-      setCommunityToDelete(null);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Termination Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+    deleteDocumentNonBlocking(doc(firestore, "communities", communityToDelete.id));
+    toast({ title: "Signal Terminated", description: "Community removed from the grid." });
+    setCommunityToDelete(null);
   };
 
   const resetForm = () => {
@@ -206,17 +187,13 @@ export default function CommunitiesDiscovery() {
     setIsEditing(true);
   };
 
-  const handleJoin = async (community: any) => {
+  const handleJoin = (community: any) => {
     if (!user) return;
-    try {
-      await updateDoc(doc(firestore, "communities", community.id), {
-        memberIds: arrayUnion(user.uid)
-      });
-      toast({ title: "Signal Joined", description: `You are now part of ${community.name}.` });
-      router.push(`/dashboard/communities/${community.id}`);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Join Failed" });
-    }
+    updateDocumentNonBlocking(doc(firestore, "communities", community.id), {
+      memberIds: arrayUnion(user.uid)
+    });
+    toast({ title: "Signal Joined", description: `You are now part of ${community.name}.` });
+    router.push(`/dashboard/communities/${community.id}`);
   };
 
   const filteredCommunities = (communities || []).filter(c => 
@@ -273,9 +250,8 @@ export default function CommunitiesDiscovery() {
                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Mission Description</Label>
                   <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[100px] text-sm" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} placeholder="Describe the purpose of this sector..." />
                 </div>
-                <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                  {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Network className="h-4 w-4 mr-2" />}
-                  Finalize Coordinate
+                <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                  <Network className="h-4 w-4 mr-2" /> Finalize Coordinate
                 </Button>
               </form>
             </DialogContent>
@@ -401,9 +377,8 @@ export default function CommunitiesDiscovery() {
               <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Mission Description</Label>
               <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[100px] text-sm" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} placeholder="Describe the purpose of this sector..." />
             </div>
-            <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Network className="h-4 w-4 mr-2" />}
-              Sync Signal
+            <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+              <Network className="h-4 w-4 mr-2" /> Sync Signal
             </Button>
           </form>
         </DialogContent>
@@ -417,7 +392,7 @@ export default function CommunitiesDiscovery() {
               <Trash2 className="h-8 w-8 text-red-500" />
             </div>
             <AlertDialogTitle className="text-2xl md:text-3xl font-black uppercase italic text-center">Terminate Signal?</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-400 text-sm md:text-base font-medium italic pt-4 text-center leading-relaxed">
+            <AlertDialogDescription className="text-slate-400 text-center pt-4 italic">
               "This action will permanently remove <strong>{communityToDelete?.name}</strong> from the global grid. All messages and tactical reports within this sector will be lost."
             </AlertDialogDescription>
           </AlertDialogHeader>

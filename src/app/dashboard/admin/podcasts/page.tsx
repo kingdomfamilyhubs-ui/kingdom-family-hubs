@@ -4,6 +4,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, doc, setDoc, deleteDoc, serverTimestamp, addDoc, getDocs } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -113,24 +114,21 @@ export default function PodcastStudioAdmin() {
   );
   const { data: currentEpisodes } = useCollection(episodesQuery);
 
-  const handleSaveSeries = async (e: React.FormEvent) => {
+  const handleSaveSeries = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    try {
-      const id = editingItem ? editingItem.id : doc(collection(firestore, "podcasts")).id;
-      await setDoc(doc(firestore, "podcasts", id), {
-        ...seriesForm,
-        id,
-        episodeCount: editingItem ? (editingItem.episodeCount || 0) : 0,
-        createdAt: editingItem ? editingItem.createdAt : serverTimestamp(),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      
-      toast({ title: editingItem ? "Coordinates Updated" : "Series Established" });
-      setIsEditing(false);
-      setEditingItem(null);
-      setSeriesForm({ title: "", description: "", author: "High Command", thumbnailUrl: "", category: "Prophetic" });
-    } catch (e) { toast({ variant: "destructive", title: "Sync Failed" }); } finally { setLoading(false); }
+    const id = editingItem ? editingItem.id : doc(collection(firestore, "podcasts")).id;
+    setDocumentNonBlocking(doc(firestore, "podcasts", id), {
+      ...seriesForm,
+      id,
+      episodeCount: editingItem ? (editingItem.episodeCount || 0) : 0,
+      createdAt: editingItem ? editingItem.createdAt : serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    
+    toast({ title: editingItem ? "Coordinates Updated" : "Series Established" });
+    setIsEditing(false);
+    setEditingItem(null);
+    setSeriesForm({ title: "", description: "", author: "High Command", thumbnailUrl: "", category: "Prophetic" });
   };
 
   const handleEditSeries = (series: any, e: React.MouseEvent) => {
@@ -146,39 +144,31 @@ export default function PodcastStudioAdmin() {
     setIsEditing(true);
   };
 
-  const handleDeleteSeries = async (id: string, e: React.MouseEvent) => {
+  const handleDeleteSeries = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     if (!confirm("Confirm termination of this series and all associated signals?")) return;
-    
-    try {
-      await deleteDoc(doc(firestore, "podcasts", id));
-      if (selectedSeries?.id === id) setSelectedSeries(null);
-      toast({ title: "Series Terminated" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Termination Failed" });
-    }
+    deleteDocumentNonBlocking(doc(firestore, "podcasts", id));
+    if (selectedSeries?.id === id) setSelectedSeries(null);
+    toast({ title: "Series Terminated" });
   };
 
-  const handleSaveEpisode = async (e: React.FormEvent) => {
+  const handleSaveEpisode = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedSeries) return;
-    setLoading(true);
-    try {
-      const id = doc(collection(firestore, "podcasts", selectedSeries.id, "episodes")).id;
-      await setDoc(doc(firestore, "podcasts", selectedSeries.id, "episodes", id), {
-        ...episodeForm,
-        id,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
+    const id = doc(collection(firestore, "podcasts", selectedSeries.id, "episodes")).id;
+    setDocumentNonBlocking(doc(firestore, "podcasts", selectedSeries.id, "episodes", id), {
+      ...episodeForm,
+      id,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
 
-      await setDoc(doc(firestore, "podcasts", selectedSeries.id), {
-        episodeCount: (currentEpisodes?.length || 0) + 1
-      }, { merge: true });
+    updateDocumentNonBlocking(doc(firestore, "podcasts", selectedSeries.id), {
+      episodeCount: (currentEpisodes?.length || 0) + 1
+    });
 
-      toast({ title: "Episode Dispatched" });
-      setEpisodeForm({ title: "", description: "", audioUrl: "", duration: "15:00", order: (currentEpisodes?.length || 0) + 2 });
-    } catch (e) { toast({ variant: "destructive", title: "Sync Failed" }); } finally { setLoading(false); }
+    toast({ title: "Episode Dispatched" });
+    setEpisodeForm({ title: "", description: "", audioUrl: "", duration: "15:00", order: (currentEpisodes?.length || 0) + 2 });
   };
 
   const handleThumbnailUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -192,7 +182,6 @@ export default function PodcastStudioAdmin() {
       setSeriesForm(prev => ({ ...prev, thumbnailUrl: signalId }));
       toast({ title: "Visual Signal Captured" });
     } catch (err: any) { 
-      console.error("[PODCAST_THUMB_ERR]", err);
       toast({ variant: "destructive", title: "Visual Capture Failed", description: err.message || "Signal lost." }); 
     } finally { 
       setIsUploadingThumb(false); 
@@ -207,21 +196,13 @@ export default function PodcastStudioAdmin() {
     const inputRef = e.target;
     try {
       const signalId = `pod_audio_${Date.now()}`;
-      // CRITICAL: Handled via Cloudflare R2 Server Gateway
       await storeMedia(signalId, file);
       setEpisodeForm(prev => ({ ...prev, audioUrl: signalId }));
       toast({ title: "Acoustic Signal Linked" });
     } catch (err: any) { 
-      console.error("[PODCAST_AUDIO_ERR]", err);
-      // HARDENED FEEDBACK: Capture exact server/network reason
-      const reason = err.message?.includes("unexpected response") 
-        ? "Infrastructure synchronization timeout. Try a smaller file or a faster connection."
-        : (err.message || "The browser aborted the large binary transmission.");
-        
       toast({ 
         variant: "destructive", 
-        title: "Audio Capture Failed", 
-        description: reason 
+        title: "Audio Capture Failed"
       }); 
     } finally { 
       setIsUploadingAudio(false); 
@@ -296,8 +277,8 @@ export default function PodcastStudioAdmin() {
                        </div>
                     </div>
                     <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Instructional Brief</Label><Textarea required value={seriesForm.description} onChange={e => setSeriesForm(prev => ({...prev, description: e.target.value}))} className="bg-white/5 border-white/10 min-h-[100px] rounded-xl text-white text-xs p-4" /></div>
-                    <Button type="submit" disabled={loading || isUploadingThumb} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                      {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null} {editingItem ? 'Sync Coordinates' : 'Deploy Series'}
+                    <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                      {editingItem ? 'Sync Coordinates' : 'Deploy Series'}
                     </Button>
                  </form>
                </DialogContent>
@@ -405,8 +386,8 @@ export default function PodcastStudioAdmin() {
                           <Label className="text-[9px] font-black uppercase text-slate-500">Intelligence Description</Label>
                           <Textarea required value={episodeForm.description} onChange={e => setEpisodeForm(prev => ({...prev, description: e.target.value}))} className="bg-white/5 border-white/10 text-white text-xs min-h-[80px] p-4 rounded-xl" />
                        </div>
-                       <Button type="submit" disabled={loading || isUploadingAudio} className="w-full md:col-span-2 h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                          {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2 text-primary" />} Establish Episode
+                       <Button type="submit" disabled={isUploadingAudio} className="w-full md:col-span-2 h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                          <ShieldCheck className="h-4 w-4 mr-2 text-primary" /> Establish Episode
                        </Button>
                     </form>
                  </div>
@@ -424,7 +405,7 @@ export default function PodcastStudioAdmin() {
                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Order {ep.order} • {ep.duration}</p>
                             </div>
                          </div>
-                         <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-50 rounded-xl" onClick={() => deleteDoc(doc(firestore, "podcasts", selectedSeries.id, "episodes", ep.id))}><Trash2 className="h-4 w-4" /></Button>
+                         <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-50 rounded-xl" onClick={() => deleteDocumentNonBlocking(doc(firestore, "podcasts", selectedSeries.id, "episodes", ep.id))}><Trash2 className="h-4 w-4" /></Button>
                       </Card>
                     ))}
                  </div>

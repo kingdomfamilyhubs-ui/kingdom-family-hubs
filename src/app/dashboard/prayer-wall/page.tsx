@@ -156,29 +156,26 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
   
   const { data: comments } = useCollection(commentsQuery);
 
-  const handlePostComment = async (e: React.FormEvent) => {
+  const handlePostComment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newComment.trim() || !user || !requestId) return;
-    try {
-      addDocumentNonBlocking(collection(firestore, "prayer_requests", requestId, "comments"), {
-        userId: user.uid,
-        userName: user.displayName || "Member",
-        text: newComment,
-        createdAt: serverTimestamp()
+    
+    addDocumentNonBlocking(collection(firestore, "prayer_requests", requestId, "comments"), {
+      userId: user.uid,
+      userName: user.displayName || "Member",
+      text: newComment,
+      createdAt: serverTimestamp()
+    });
+
+    if (authorId && authorId !== user.uid) {
+      sendNotification(firestore, authorId, {
+        title: "New Reflection",
+        message: `${user.displayName || 'A member'} replied to your post.`,
+        type: "MESSAGE"
       });
-
-      if (authorId && authorId !== user.uid) {
-        sendNotification(firestore, authorId, {
-          title: "New Reflection",
-          message: `${user.displayName || 'A member'} replied to your post.`,
-          type: "MESSAGE"
-        });
-      }
-
-      setNewMessage("");
-    } catch (e) {
-      toast({ variant: "destructive", title: "Failed to post comment" });
     }
+
+    setNewMessage("");
   };
 
   return (
@@ -210,7 +207,7 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
           value={newComment}
           onChange={e => setNewMessage(e.target.value)}
         />
-        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1 top-1 h-9 w-9 rounded-lg bg-primary">
+        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary">
           <Send className="h-4 w-4" />
         </Button>
       </form>
@@ -230,7 +227,6 @@ export default function PrayerWall() {
   const [requestToDelete, setRequestToDelete] = useState<string | null>(null);
   const [selectedVictory, setSelectedVictory] = useState<any>(null);
   const [editFormData, setEditFormData] = useState({ title: "", content: "", type: "PRAYER" });
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -294,9 +290,8 @@ export default function PrayerWall() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || isSubmitting) return;
+    if (!user) return;
 
-    setIsSubmitting(true);
     const authorName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
     
     const newReq = {
@@ -315,14 +310,12 @@ export default function PrayerWall() {
     setIsDialogOpen(false);
     setFormData({ title: "", content: "", type: "PRAYER" });
     toast({ title: "Prayer Shared", description: "Your post has been shared with the community." });
-    setIsSubmitting(false);
   };
 
   const handleUpdate = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingRequest || isSubmitting) return;
+    if (!editingRequest) return;
     
-    setIsSubmitting(true);
     updateDocumentNonBlocking(doc(firestore, "prayer_requests", editingRequest.id), {
       ...editFormData,
       updatedAt: serverTimestamp()
@@ -330,18 +323,13 @@ export default function PrayerWall() {
     
     setEditingRequest(null);
     toast({ title: "Post Updated" });
-    setIsSubmitting(false);
   };
 
   const handleDelete = () => {
-    if (!requestToDelete || isSubmitting) return;
-    
-    setIsSubmitting(true);
+    if (!requestToDelete) return;
     deleteDocumentNonBlocking(doc(firestore, "prayer_requests", requestToDelete));
-    
     setRequestToDelete(null);
     toast({ title: "Post Removed" });
-    setIsSubmitting(false);
   };
 
   return (
@@ -367,7 +355,7 @@ export default function PrayerWall() {
             <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 overflow-y-auto max-h-[90vh] w-[95vw]">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-black uppercase italic">Share Prayer</DialogTitle>
-                <DialogDescription className="text-slate-500 font-medium pt-2">
+                <DialogDescription className="text-slate-400 font-medium pt-2">
                   Post a prayer request or a testimony of victory.
                 </DialogDescription>
               </DialogHeader>
@@ -389,8 +377,7 @@ export default function PrayerWall() {
                   <Label className="font-bold uppercase text-[10px] text-slate-500">Description</Label>
                   <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={formData.content} onChange={(e) => setFormData({...formData, content: e.target.value})} />
                 </div>
-                <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                  {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                   Share with Community
                 </Button>
               </form>
@@ -587,8 +574,7 @@ export default function PrayerWall() {
               <Label className="font-bold uppercase text-[10px] text-slate-500">Description</Label>
               <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={editFormData.content} onChange={(e) => setEditFormData({...editFormData, content: e.target.value})} />
             </div>
-            <Button type="submit" disabled={isSubmitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
               Update Post
             </Button>
           </form>
@@ -647,10 +633,8 @@ export default function PrayerWall() {
                 e.preventDefault();
                 handleDelete();
               }} 
-              disabled={isSubmitting}
               className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 text-[10px] font-black uppercase"
             >
-              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>

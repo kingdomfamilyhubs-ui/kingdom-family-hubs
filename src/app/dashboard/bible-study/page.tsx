@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -26,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -92,61 +94,47 @@ export default function BibleStudyHub() {
 
   const isAdmin = ["High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
 
-  const handleSaveStudy = async (e: React.FormEvent) => {
+  const handleSaveStudy = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !isAdmin) return;
 
-    setSubmitting(true);
-    try {
-      const studyId = selectedStudy ? selectedStudy.id : doc(collection(firestore, "bible_studies")).id;
-      const studyRef = doc(firestore, "bible_studies", studyId);
-      
-      await setDoc(studyRef, {
-        ...form,
-        id: studyId,
-        memberIds: selectedStudy ? selectedStudy.memberIds : [user.uid],
-        createdAt: selectedStudy ? selectedStudy.createdAt : serverTimestamp(),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+    const studyId = selectedStudy ? selectedStudy.id : doc(collection(firestore, "bible_studies")).id;
+    const studyRef = doc(firestore, "bible_studies", studyId);
+    
+    setDocumentNonBlocking(studyRef, {
+      ...form,
+      id: studyId,
+      memberIds: selectedStudy ? selectedStudy.memberIds : [user.uid],
+      createdAt: selectedStudy ? selectedStudy.createdAt : serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
 
-      toast({ title: selectedStudy ? "Study Updated" : "Bible Study Added" });
-      setIsEditing(false);
-      setSelectedStudy(null);
-      resetForm();
-    } catch (e) {
-      toast({ variant: "destructive", title: "Operation Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+    toast({ title: selectedStudy ? "Study Updated" : "Bible Study Added" });
+    setIsEditing(false);
+    setSelectedStudy(null);
+    resetForm();
   };
 
-  const handleDeleteStudy = async () => {
+  const handleDeleteStudy = () => {
     if (!studyToDelete) return;
-    try {
-      await deleteDoc(doc(firestore, "bible_studies", studyToDelete));
-      toast({ title: "Study Removed" });
-      setStudyToDelete(null);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Deletion Failed" });
-    }
+    deleteDocumentNonBlocking(doc(firestore, "bible_studies", studyToDelete));
+    toast({ title: "Study Removed" });
+    setStudyToDelete(null);
   };
 
-  const handleJoinLeave = async (study: any) => {
+  const handleJoinLeave = (study: any) => {
     if (!user) return;
     const isMember = study.memberIds?.includes(user.uid);
     const studyRef = doc(firestore, "bible_studies", study.id);
 
-    try {
-      await updateDoc(studyRef, {
-        memberIds: isMember ? arrayRemove(user.uid) : arrayUnion(user.uid)
-      });
-      toast({ 
-        title: isMember ? "Left Study Group" : "Joined Bible Study",
-        description: isMember ? "You have been removed from this group." : `You are now a member of ${study.title}.`
-      });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Update Failed" });
-    }
+    updateDocumentNonBlocking(studyRef, {
+      memberIds: isMember ? arrayRemove(user.uid) : arrayUnion(user.uid)
+    });
+    
+    toast({ 
+      title: isMember ? "Left Study Group" : "Joined Bible Study",
+      description: isMember ? "You have been removed from this group." : `You are now a member of ${study.title}.`
+    });
   };
 
   const resetForm = () => {
@@ -237,8 +225,8 @@ export default function BibleStudyHub() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">Description</Label>
                       <Textarea className="bg-white/5 border-white/10 rounded-xl text-white text-xs min-h-[100px]" value={form.description} onChange={e => setForm({...form, description: e.target.value})} />
                     </div>
-                    <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                      {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2 text-accent" />}
+                    <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                      <ShieldCheck className="h-4 w-4 mr-2 text-accent" />
                       Finalize Group
                     </Button>
                   </form>

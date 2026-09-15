@@ -29,15 +29,14 @@ import {
   Check, 
   Banknote, 
   BookOpen,
-  Activity
+  Activity,
+  ChevronLeft
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { sendNotification } from "@/lib/notifications";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Select, 
   SelectContent, 
@@ -46,7 +45,6 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
-import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -54,41 +52,11 @@ const ADMIN_EMAILS = [
   "growinginfaithglobalchurch@gmail.com",
   "norahtryson0@gmail.com"
 ];
-const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
-const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: string) => {
+const checkIsAdmin = (email?: string | null, roleId?: string) => {
   if (roleId === "High Command" || roleId === "Admin") return true;
   if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
-  if (phone) {
-    const cleaned = phone.replace(/\D/g, "");
-    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
-  }
   return false;
-};
-
-type QuestionType = "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "LONG_ANSWER";
-
-interface QuizQuestion {
-  type: QuestionType;
-  question: string;
-  options: string[];
-  correctAnswer: number;
-}
-
-const formatSignalDate = (date: any) => {
-  if (!date) return "N/A";
-  try {
-    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-    if (isNaN(d.getTime())) return "Recently";
-    return d.toLocaleString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      hour: '2-digit', 
-      minute: '2-digit' 
-    });
-  } catch (e) {
-    return "Recently";
-  }
 };
 
 function StudentCountBadge({ courseId, firestore }: { courseId: string, firestore: any }) {
@@ -196,7 +164,7 @@ export default function AdminAcademyManager() {
     videoUrl: "", 
     sectionId: "", 
     hasQuiz: false, 
-    quizQuestions: [] as QuizQuestion[]
+    quizQuestions: [] as any[]
   });
   const [sectionForm, setSectionForm] = useState({ title: "", order: 1 });
 
@@ -238,7 +206,7 @@ export default function AdminAcademyManager() {
     fetchNames();
   }, [pendingSubmissions, firestore]);
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber, profile?.roleId);
+  const isAdmin = checkIsAdmin(user?.email, profile?.roleId);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {

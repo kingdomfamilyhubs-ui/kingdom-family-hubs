@@ -185,7 +185,6 @@ export default function MemberRegistry() {
   const [editForm, setEditForm] = useState<any>({});
   const [givingForm, setGivingForm] = useState({ amount: "", type: "TITHE", note: "" });
   const [followupNote, setFollowupNote] = useState("");
-  const [isUpdating, setIsUpdating] = useState(false);
 
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
   const { data: rawProfiles, isLoading: profilesLoading } = useCollection(profilesQuery);

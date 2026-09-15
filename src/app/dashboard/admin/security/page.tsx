@@ -4,6 +4,7 @@
 import React, { useState } from "react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +39,6 @@ export default function GridSecurityTerminal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
-  const [updatingSector, setUpdatingSector] = useState<string | null>(null);
   
   const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "system"), [firestore]);
   const { data: settings, isLoading } = useDoc(settingsRef);
@@ -47,24 +47,17 @@ export default function GridSecurityTerminal() {
 
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Security Access</div>;
 
-  const toggleLock = async (sector: string, currentStatus: boolean) => {
-    setUpdatingSector(sector);
-    try {
-      await setDoc(settingsRef, {
-        [`${sector}Locked`]: !currentStatus,
-        updatedAt: serverTimestamp(),
-        updatedBy: user.uid
-      }, { merge: true });
+  const toggleLock = (sector: string, currentStatus: boolean) => {
+    setDocumentNonBlocking(settingsRef, {
+      [`${sector}Locked`]: !currentStatus,
+      updatedAt: serverTimestamp(),
+      updatedBy: user.uid
+    }, { merge: true });
 
-      toast({
-        title: !currentStatus ? "Sector Locked" : "Sector Unlocked",
-        description: `The ${sector.toUpperCase()} signal has been ${!currentStatus ? 'terminated' : 'restored'}.`
-      });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Protocol Breach", description: "Failed to update grid security." });
-    } finally {
-      setUpdatingSector(null);
-    }
+    toast({
+      title: !currentStatus ? "Sector Locked" : "Sector Unlocked",
+      description: `The ${sector.toUpperCase()} signal has been ${!currentStatus ? 'terminated' : 'restored'}.`
+    });
   };
 
   const SECTORS = [
@@ -90,7 +83,6 @@ export default function GridSecurityTerminal() {
         ) : (
           SECTORS.map((sector) => {
             const isLocked = settings?.[`${sector.id}Locked`] || false;
-            const isToggling = updatingSector === sector.id;
 
             return (
               <Card key={sector.id} className={cn(
@@ -103,7 +95,7 @@ export default function GridSecurityTerminal() {
                       "h-16 w-16 rounded-[1.8rem] flex items-center justify-center shadow-lg shrink-0 transition-all",
                       isLocked ? "bg-red-600 text-white" : "bg-slate-100 text-slate-400"
                     )}>
-                      {isToggling ? <Loader2 className="h-8 w-8 animate-spin" /> : <sector.icon className="h-8 w-8" />}
+                      <sector.icon className="h-8 w-8" />
                     </div>
                     <div className="space-y-1 min-w-0">
                        <div className="flex items-center gap-3">
@@ -126,7 +118,6 @@ export default function GridSecurityTerminal() {
                       <span className="text-[7px] font-black uppercase text-slate-400">Status</span>
                     </div>
                     <Switch 
-                      disabled={isToggling}
                       checked={isLocked} 
                       onCheckedChange={() => toggleLock(sector.id, isLocked)}
                       className="data-[state=checked]:bg-red-600"
@@ -149,7 +140,7 @@ export default function GridSecurityTerminal() {
              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-red-600">Security Intelligence</span>
           </div>
           <h4 className="text-xl md:text-2xl font-black uppercase italic">Administrative Oversight</h4>
-          <p className="text-slate-400 text-sm md:text-base font-medium italic leading-relaxed max-w-2xl">
+          <p className="text-slate-400 text-sm md:text-base font-medium italic leading-relaxed max-w-2xl mx-auto text-center md:text-left">
             "Locking a sector instantly terminates all citizen signals to that coordinate. Use this protocol during maintenance cycles or institutional resets."
           </p>
           <div className="pt-6 border-t border-white/5">
