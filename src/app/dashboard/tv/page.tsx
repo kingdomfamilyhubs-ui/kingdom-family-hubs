@@ -178,7 +178,7 @@ export default function RoyalLifeTV() {
                    <div className="flex items-center justify-between px-2">
                       <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400">Prophetic Briefing</h4>
                       <Button variant="ghost" onClick={downloadNotes} disabled={!notes.trim()} className="h-9 px-3 text-[8px] font-black uppercase tracking-widest gap-2 bg-slate-100 rounded-xl hover:bg-primary hover:text-white transition-all">
-                         <Download className="h-3 w-3" /> Export
+                         <Download className="h-3.5 w-3.5" /> Export
                       </Button>
                    </div>
                    <div className="bg-slate-50 p-2 rounded-[2rem] border border-slate-100 shadow-inner">
