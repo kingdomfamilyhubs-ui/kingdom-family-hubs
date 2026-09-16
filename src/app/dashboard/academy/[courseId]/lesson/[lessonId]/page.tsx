@@ -4,7 +4,8 @@
 import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useUser, useCollection } from "@/firebase";
-import { doc, updateDoc, arrayUnion, setDoc, serverTimestamp, collection, query } from "firebase/firestore";
+import { doc, arrayUnion, setDoc, serverTimestamp, collection, query } from "firebase/firestore";
+import { updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -62,7 +63,7 @@ export default function LessonPlayer() {
   }, [firestore, user, lessonId]);
   const { data: submission } = useDoc(submissionRef);
 
-  if (isLoading || progressLoading) return <div className="p-20 text-center uppercase font-black">Loading Lesson...</div>;
+  if (isLoading || progressLoading) return <div className="p-20 text-center uppercase font-black tracking-[0.2em] opacity-20">Loading Protocol...</div>;
   if (!lesson) return <div className="p-20 text-center uppercase font-black">Lesson Not Found</div>;
 
   if (!progress) {
@@ -159,7 +160,7 @@ export default function LessonPlayer() {
     );
   }
 
-  const handleCompleteLesson = async () => {
+  const handleCompleteLesson = () => {
     if (!user || !progressRef) return;
     
     const isNewCompletion = !progress?.completedLessons?.includes(lessonId);
@@ -170,7 +171,6 @@ export default function LessonPlayer() {
       ? [...(progress?.completedLessons || []), lessonId]
       : progress?.completedLessons || [];
 
-    // Check if this action completes the whole course
     const allLessonIds = (allLessons || []).map(l => l.id);
     const isNowCompleted = allLessonIds.length > 0 && allLessonIds.every(id => nextCompletedLessons.includes(id));
     
@@ -189,30 +189,27 @@ export default function LessonPlayer() {
       updatePayload.dailyCount = newDailyCount;
     }
     
-    try {
-      await updateDoc(progressRef, updatePayload);
-      
-      if (isNowCompleted && !progress.isCompleted) {
-        toast({ title: "Course Completed!", description: "You have finished the entire course." });
-        sendNotification(firestore, user.uid, {
-          title: "Course Completed",
-          message: `Congratulations! You have completed: ${progress.courseTitle || 'this course'}.`,
-          type: "SUCCESS"
-        });
-      } else {
-        toast({ 
-          title: "Lesson Finished", 
-          description: isNewCompletion ? `Progress updated (${updatePayload.dailyCount}/6 for today).` : "Progress recorded." 
-        });
-      }
-      
-      router.push(`/dashboard/academy/${courseId}`);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
+    // DISPATCH NON-BLOCKING SIGNAL
+    updateDocumentNonBlocking(progressRef, updatePayload);
+    
+    if (isNowCompleted && !progress.isCompleted) {
+      toast({ title: "Course Completed!", description: "You have finished the entire course." });
+      sendNotification(firestore, user.uid, {
+        title: "Course Completed",
+        message: `Congratulations! You have completed: ${progress.courseTitle || 'this course'}.`,
+        type: "SUCCESS"
+      });
+    } else {
+      toast({ 
+        title: "Lesson Finished", 
+        description: isNewCompletion ? `Progress updated (${updatePayload.dailyCount}/6 for today).` : "Progress recorded." 
+      });
     }
+    
+    router.push(`/dashboard/academy/${courseId}`);
   };
 
-  const handleSubmitQuiz = async () => {
+  const handleSubmitQuiz = () => {
     if (!user || !lesson.quizQuestions) return;
     setSubmitting(true);
     
@@ -230,7 +227,7 @@ export default function LessonPlayer() {
         questionIdx: idx,
         question: q.question,
         type: q.type || "MULTIPLE_CHOICE",
-        chosenAnswer: finalAnswerDisplay,
+        chosenAnswer: finalAnswerDisplay || "No answer provided",
         isCorrect: isCorrect
       };
     });
@@ -238,33 +235,28 @@ export default function LessonPlayer() {
     const score = quizResults.filter((r: any) => r.type === "MULTIPLE_CHOICE" ? r.isCorrect : true).length;
     const total = lesson.quizQuestions.length;
 
-    try {
-      const subId = `${user.uid}_${lessonId}`;
-      await setDoc(doc(firestore, "submissions", subId), {
-        id: subId,
-        userId: user.uid,
-        courseId,
-        lessonId,
-        lessonTitle: lesson.title,
-        quizResults,
-        score,
-        total,
-        status: "PENDING",
-        createdAt: serverTimestamp()
-      });
-      toast({ title: "Quiz Submitted", description: "Your answers have been sent for review." });
-      handleCompleteLesson();
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Submission Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+    const subId = `${user.uid}_${lessonId}`;
+    setDocumentNonBlocking(doc(firestore, "submissions", subId), {
+      id: subId,
+      userId: user.uid,
+      courseId,
+      lessonId,
+      lessonTitle: lesson.title,
+      quizResults,
+      score,
+      total,
+      status: "PENDING",
+      createdAt: serverTimestamp()
+    }, { merge: true });
+
+    toast({ title: "Quiz Submitted", description: "Your answers have been dispatched for review." });
+    handleCompleteLesson();
   };
 
   const isQuizComplete = lesson.quizQuestions?.every((q: any, idx: number) => {
     const ans = answers[idx];
-    return ans !== undefined && ans !== "";
-  });
+    return ans !== undefined && ans !== "" && ans !== null;
+  }) || !lesson.hasQuiz;
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-12 animate-fade-in pb-20">
@@ -285,34 +277,34 @@ export default function LessonPlayer() {
           <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">{lesson.duration || "15 mins"} Lesson</p>
         </div>
 
-        <Card className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 md:p-12">
+        <Card className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 md:p-12 border border-slate-100">
           <CardContent className="p-0 prose prose-slate max-w-none text-base leading-relaxed font-medium text-slate-700 whitespace-pre-wrap break-words">
             <AutoTranslate>{lesson.content}</AutoTranslate>
           </CardContent>
         </Card>
 
         {lesson.hasQuiz && lesson.quizQuestions?.length > 0 && (
-          <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 overflow-hidden relative">
+          <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 overflow-hidden relative shadow-2xl">
             <div className="absolute top-0 right-0 p-8 opacity-5">
               <HelpCircle className="h-32 w-32" />
             </div>
             <div className="space-y-10 relative z-10">
               <div className="space-y-3">
-                <h3 className="text-2xl font-black uppercase italic">Lesson Quiz</h3>
-                <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Complete the assessment below.</p>
+                <h3 className="text-2xl font-black uppercase italic text-primary">Lesson Assessment</h3>
+                <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Complete the institutional requirements below.</p>
               </div>
 
               {submission ? (
                 <div className="bg-white/5 border border-white/10 p-8 rounded-[2rem] space-y-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase text-slate-500">Status</span>
+                    <span className="text-[10px] font-black uppercase text-slate-500">Signal Status</span>
                     <Badge className={submission.status === "PENDING" ? "bg-yellow-500 text-white" : "bg-emerald-500 text-white"}>
                       {submission.status}
                     </Badge>
                   </div>
                   <div className="text-center space-y-2">
                     <p className="text-4xl font-black italic">{submission.score} / {submission.total}</p>
-                    <p className="text-[10px] font-black uppercase text-primary">Score Recorded</p>
+                    <p className="text-[10px] font-black uppercase text-primary tracking-widest">Mastery Recorded</p>
                   </div>
                 </div>
               ) : (
@@ -320,50 +312,64 @@ export default function LessonPlayer() {
                   {lesson.quizQuestions.map((q: any, qIdx: number) => (
                     <div key={qIdx} className="space-y-6">
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
-                          {q.type === "MULTIPLE_CHOICE" ? <HelpCircle className="h-4 w-4 text-primary" /> : q.type === "SHORT_ANSWER" ? <FileText className="h-4 w-4 text-primary" /> : <MessageCircle className="h-4 w-4 text-primary" />}
+                        <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center shrink-0 shadow-lg bg-primary/20")}>
+                          {q.type === "MULTIPLE_CHOICE" ? <HelpCircle className="h-5 w-5 text-primary" /> : q.type === "SHORT_ANSWER" ? <FileText className="h-5 w-5 text-primary" /> : <MessageCircle className="h-5 w-5 text-primary" />}
                         </div>
-                        <h4 className="text-lg font-bold italic leading-tight break-words"><span className="text-primary mr-2 not-italic">Q{qIdx+1}.</span> <AutoTranslate>{q.question}</AutoTranslate></h4>
+                        <h4 className="text-lg font-bold italic leading-tight break-words">
+                          <span className="text-primary mr-2 not-italic">Q{qIdx+1}.</span> 
+                          <AutoTranslate>{q.question}</AutoTranslate>
+                        </h4>
                       </div>
 
                       {q.type === "MULTIPLE_CHOICE" ? (
-                        <RadioGroup onValueChange={(val) => setAnswers({...answers, [qIdx]: val})} className="grid gap-3">
-                          {q.options.filter((opt: string) => opt && opt.trim() !== "").map((opt: string, oIdx: number) => {
-                            return (
-                              <div key={oIdx} className="flex items-center space-x-3 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
-                                <RadioGroupItem value={oIdx.toString()} id={`q${qIdx}-o${oIdx}`} className="border-white" />
-                                <Label htmlFor={`q${qIdx}-o${oIdx}`} className="text-sm font-medium cursor-pointer flex-1 break-words">
-                                  <AutoTranslate>{opt}</AutoTranslate>
-                                </Label>
-                              </div>
-                            );
-                          })}
+                        <RadioGroup 
+                          value={answers[qIdx]?.toString()}
+                          onValueChange={(val) => setAnswers(prev => ({...prev, [qIdx]: val}))} 
+                          className="grid gap-3"
+                        >
+                          {q.options?.filter((opt: string) => opt && opt.trim() !== "").map((opt: string, oIdx: number) => (
+                            <div key={oIdx} className={cn(
+                              "flex items-center space-x-3 p-5 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-all cursor-pointer group",
+                              answers[qIdx] === oIdx.toString() && "border-primary bg-primary/10"
+                            )}>
+                              <RadioGroupItem value={oIdx.toString()} id={`q${qIdx}-o${oIdx}`} className="border-white data-[state=checked]:bg-primary" />
+                              <Label htmlFor={`q${qIdx}-o${oIdx}`} className="text-sm font-medium cursor-pointer flex-1 break-words">
+                                <AutoTranslate>{opt}</AutoTranslate>
+                              </Label>
+                            </div>
+                          ))}
                         </RadioGroup>
                       ) : q.type === "SHORT_ANSWER" ? (
                         <Input 
-                          className="bg-white/5 border-white/10 h-12 rounded-xl text-white focus:ring-primary"
-                          placeholder="Type your answer..."
+                          className="bg-white/5 border-white/10 h-14 rounded-2xl text-white focus:ring-primary text-sm p-4"
+                          placeholder="Type your tactical response..."
                           value={answers[qIdx] || ""}
-                          onChange={(e) => setAnswers({...answers, [qIdx]: e.target.value})}
+                          onChange={(e) => setAnswers(prev => ({...prev, [qIdx]: e.target.value}))}
                         />
                       ) : (
                         <Textarea 
-                          className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white text-sm p-4 focus:ring-primary"
-                          placeholder="Type your reflection..."
+                          className="bg-white/5 border-white/10 min-h-[150px] rounded-[2rem] text-white text-sm p-8 focus:ring-primary italic"
+                          placeholder="Type your reflection briefing..."
                           value={answers[qIdx] || ""}
-                          onChange={(e) => setAnswers({...answers, [qIdx]: e.target.value})}
+                          onChange={(e) => setAnswers(prev => ({...prev, [qIdx]: e.target.value}))}
                         />
                       )}
                     </div>
                   ))}
-                  <Button 
-                    className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl"
-                    onClick={handleSubmitQuiz}
-                    disabled={submitting || !isQuizComplete}
-                  >
-                    {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
-                    Submit Assessment
-                  </Button>
+                  
+                  <div className="pt-8">
+                    <Button 
+                      className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all hover:scale-[1.01] active:scale-95 disabled:opacity-30"
+                      onClick={handleSubmitQuiz}
+                      disabled={submitting || !isQuizComplete}
+                    >
+                      {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : <Send className="h-5 w-5 mr-3 text-primary" />}
+                      Finalize Assessment
+                    </Button>
+                    {!isQuizComplete && (
+                      <p className="text-[8px] text-center text-slate-500 uppercase tracking-widest mt-4">Awaiting complete intelligence (Check all questions)</p>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -371,8 +377,11 @@ export default function LessonPlayer() {
         )}
 
         {!lesson.hasQuiz && (
-          <Button className="w-full h-16 bg-primary text-white font-black uppercase italic text-lg rounded-full shadow-2xl shadow-primary/30" onClick={handleCompleteLesson}>
-            Finish Lesson
+          <Button 
+            className="w-full h-16 bg-primary text-white font-black uppercase italic text-xs rounded-full shadow-2xl hover:scale-[1.01] active:scale-95 transition-all" 
+            onClick={handleCompleteLesson}
+          >
+            Authorize Lesson Completion <ChevronRight className="ml-2 h-4 w-4" />
           </Button>
         )}
       </div>
