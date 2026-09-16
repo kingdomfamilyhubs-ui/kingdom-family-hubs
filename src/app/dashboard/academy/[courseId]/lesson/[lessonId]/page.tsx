@@ -19,7 +19,9 @@ import {
   ShieldCheck, 
   FileText, 
   MessageCircle, 
-  Send 
+  Send,
+  Eye,
+  EyeOff
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -53,6 +55,7 @@ export default function LessonPlayer() {
   const [submitting, setSubmitting] = useState(false);
   const [enrolling, setEnrolling] = useState(false);
   const [hasCommitted, setHasCommitted] = useState(false);
+  const [isQuizCollapsed, setIsQuizCollapsed] = useState(false);
 
   const lessonRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string, "lessons", lessonId as string), [firestore, courseId, lessonId]);
   const { data: lesson, isLoading } = useDoc(lessonRef);
@@ -296,96 +299,123 @@ export default function LessonPlayer() {
         </Card>
 
         {lesson.hasQuiz && lesson.quizQuestions?.length > 0 && (
-          <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 overflow-hidden relative shadow-2xl">
-            <div className="absolute top-0 right-0 p-8 opacity-5">
-              <HelpCircle className="h-32 w-32" />
-            </div>
-            <div className="space-y-10 relative z-10">
-              <div className="space-y-3">
-                <h3 className="text-2xl font-black uppercase italic text-primary">Lesson Assessment</h3>
-                <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Complete the institutional requirements below.</p>
+          <div className="space-y-6">
+            <div className="flex items-center justify-between px-4">
+              <div className="flex items-center gap-3">
+                <HelpCircle className="h-5 w-5 text-primary" />
+                <h3 className="text-xl font-black uppercase italic text-slate-900">Assessment Terminal</h3>
               </div>
-
-              {submission ? (
-                <div className="bg-white/5 border border-white/10 p-8 rounded-[2rem] space-y-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase text-slate-500">Signal Status</span>
-                    <Badge className={submission.status === "PENDING" ? "bg-yellow-500 text-white" : "bg-emerald-500 text-white"}>
-                      {submission.status}
-                    </Badge>
-                  </div>
-                  <div className="text-center space-y-2">
-                    <p className="text-4xl font-black italic">{submission.score} / {submission.total}</p>
-                    <p className="text-[10px] font-black uppercase text-primary tracking-widest">Mastery Recorded</p>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-12">
-                  {lesson.quizQuestions.map((q: any, qIdx: number) => (
-                    <div key={qIdx} className="space-y-6">
-                      <div className="flex items-center gap-3">
-                        <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center shrink-0 shadow-lg bg-primary/20")}>
-                          {q.type === "MULTIPLE_CHOICE" ? <HelpCircle className="h-5 w-5 text-primary" /> : q.type === "SHORT_ANSWER" ? <FileText className="h-5 w-5 text-primary" /> : <MessageCircle className="h-5 w-5 text-primary" />}
-                        </div>
-                        <h4 className="text-lg font-bold italic leading-tight break-words">
-                          <span className="text-primary mr-2 not-italic">Q{qIdx+1}.</span> 
-                          <AutoTranslate>{q.question}</AutoTranslate>
-                        </h4>
-                      </div>
-
-                      {q.type === "MULTIPLE_CHOICE" ? (
-                        <RadioGroup 
-                          value={answers[qIdx]?.toString()}
-                          onValueChange={(val) => setAnswers(prev => ({...prev, [qIdx]: val}))} 
-                          className="grid gap-3"
-                        >
-                          {q.options?.filter((opt: string) => opt && opt.trim() !== "").map((opt: string, oIdx: number) => (
-                            <div key={oIdx} className={cn(
-                              "flex items-center space-x-3 p-5 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-all cursor-pointer group",
-                              answers[qIdx] === oIdx.toString() && "border-primary bg-primary/10"
-                            )}>
-                              <RadioGroupItem value={oIdx.toString()} id={`q${qIdx}-o${oIdx}`} className="border-white data-[state=checked]:bg-primary" />
-                              <Label htmlFor={`q${qIdx}-o${oIdx}`} className="text-sm font-medium cursor-pointer flex-1 break-words">
-                                <AutoTranslate>{opt}</AutoTranslate>
-                              </Label>
-                            </div>
-                          ))}
-                        </RadioGroup>
-                      ) : q.type === "SHORT_ANSWER" ? (
-                        <Input 
-                          className="bg-white/5 border-white/10 h-14 rounded-2xl text-white focus:ring-primary text-sm p-4"
-                          placeholder="Type your tactical response..."
-                          value={answers[qIdx] || ""}
-                          onChange={(e) => setAnswers(prev => ({...prev, [qIdx]: e.target.value}))}
-                        />
-                      ) : (
-                        <Textarea 
-                          className="bg-white/5 border-white/10 min-h-[150px] rounded-[2rem] text-white text-sm p-8 focus:ring-primary italic"
-                          placeholder="Type your reflection briefing..."
-                          value={answers[qIdx] || ""}
-                          onChange={(e) => setAnswers(prev => ({...prev, [qIdx]: e.target.value}))}
-                        />
-                      )}
-                    </div>
-                  ))}
-                  
-                  <div className="pt-8">
-                    <Button 
-                      className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all hover:scale-[1.01] active:scale-95 disabled:opacity-30"
-                      onClick={handleSubmitQuiz}
-                      disabled={submitting || !isQuizComplete}
-                    >
-                      {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : <Send className="h-5 w-5 mr-3 text-primary" />}
-                      Finalize Assessment
-                    </Button>
-                    {!isQuizComplete && (
-                      <p className="text-[8px] text-center text-slate-500 uppercase tracking-widest mt-4">Awaiting complete intelligence (Check all questions)</p>
-                    )}
-                  </div>
-                </div>
-              )}
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setIsQuizCollapsed(!isQuizCollapsed)}
+                className="rounded-full h-10 px-4 text-[9px] font-black uppercase bg-slate-50 gap-2"
+              >
+                {isQuizCollapsed ? <><Eye className="h-3.5 w-3.5" /> Expand Quiz</> : <><EyeOff className="h-3.5 w-3.5" /> Collapse Quiz</>}
+              </Button>
             </div>
-          </Card>
+
+            {!isQuizCollapsed && (
+              <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 overflow-hidden relative shadow-2xl animate-in slide-in-from-top-4 duration-500">
+                <div className="absolute top-0 right-0 p-8 opacity-5">
+                  <HelpCircle className="h-32 w-32" />
+                </div>
+                <div className="space-y-10 relative z-10">
+                  <div className="space-y-3">
+                    <h3 className="text-2xl font-black uppercase italic text-primary">Lesson Assessment</h3>
+                    <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Complete the institutional requirements below.</p>
+                  </div>
+
+                  {submission ? (
+                    <div className="bg-white/5 border border-white/10 p-8 rounded-[2rem] space-y-6">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-black uppercase text-slate-500">Signal Status</span>
+                        <Badge className={submission.status === "PENDING" ? "bg-yellow-500 text-white" : "bg-emerald-500 text-white"}>
+                          {submission.status}
+                        </Badge>
+                      </div>
+                      <div className="text-center space-y-2">
+                        <p className="text-4xl font-black italic">{submission.score} / {submission.total}</p>
+                        <p className="text-[10px] font-black uppercase text-primary tracking-widest">Mastery Recorded</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-12">
+                      {lesson.quizQuestions.map((q: any, qIdx: number) => (
+                        <div key={qIdx} className="space-y-6">
+                          <div className="flex items-center gap-3">
+                            <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center shrink-0 shadow-lg bg-primary/20")}>
+                              {q.type === "MULTIPLE_CHOICE" ? <HelpCircle className="h-5 w-5 text-primary" /> : q.type === "SHORT_ANSWER" ? <FileText className="h-5 w-5 text-primary" /> : <MessageCircle className="h-5 w-5 text-primary" />}
+                            </div>
+                            <h4 className="text-lg font-bold italic leading-tight break-words">
+                              <span className="text-primary mr-2 not-italic">Q{qIdx+1}.</span> 
+                              <AutoTranslate>{q.question}</AutoTranslate>
+                            </h4>
+                          </div>
+
+                          {q.type === "MULTIPLE_CHOICE" ? (
+                            <RadioGroup 
+                              value={answers[qIdx]?.toString()}
+                              onValueChange={(val) => setAnswers(prev => ({...prev, [qIdx]: val}))} 
+                              className="grid gap-3"
+                            >
+                              {q.options?.filter((opt: string) => opt && opt.trim() !== "").map((opt: string, oIdx: number) => (
+                                <div 
+                                  key={oIdx} 
+                                  className={cn(
+                                    "flex items-center space-x-3 p-5 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-all cursor-pointer group",
+                                    answers[qIdx] === oIdx.toString() && "border-primary bg-primary/10"
+                                  )}
+                                  onClick={() => setAnswers(prev => ({...prev, [qIdx]: oIdx.toString()}))}
+                                >
+                                  <RadioGroupItem 
+                                    value={oIdx.toString()} 
+                                    id={`q${qIdx}-o${oIdx}`} 
+                                    className="border-white data-[state=checked]:bg-primary" 
+                                  />
+                                  <Label htmlFor={`q${qIdx}-o${oIdx}`} className="text-sm font-medium cursor-pointer flex-1 break-words">
+                                    <AutoTranslate>{opt}</AutoTranslate>
+                                  </Label>
+                                </div>
+                              ))}
+                            </RadioGroup>
+                          ) : q.type === "SHORT_ANSWER" ? (
+                            <Input 
+                              className="bg-white/5 border-white/10 h-14 rounded-2xl text-white focus:ring-primary text-sm p-4"
+                              placeholder="Type your tactical response..."
+                              value={answers[qIdx] || ""}
+                              onChange={(e) => setAnswers(prev => ({...prev, [qIdx]: e.target.value}))}
+                            />
+                          ) : (
+                            <Textarea 
+                              className="bg-white/5 border-white/10 min-h-[150px] rounded-[2rem] text-white text-sm p-8 focus:ring-primary italic"
+                              placeholder="Type your reflection briefing..."
+                              value={answers[qIdx] || ""}
+                              onChange={(e) => setAnswers(prev => ({...prev, [qIdx]: e.target.value}))}
+                            />
+                          )}
+                        </div>
+                      ))}
+                      
+                      <div className="pt-8">
+                        <Button 
+                          className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all hover:scale-[1.01] active:scale-95 disabled:opacity-30"
+                          onClick={handleSubmitQuiz}
+                          disabled={submitting || !isQuizComplete}
+                        >
+                          {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : <Send className="h-5 w-5 mr-3 text-primary" />}
+                          Finalize Assessment
+                        </Button>
+                        {!isQuizComplete && (
+                          <p className="text-[8px] text-center text-slate-500 uppercase tracking-widest mt-4">Awaiting complete intelligence (Check all questions)</p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            )}
+          </div>
         )}
 
         {!lesson.hasQuiz && (
