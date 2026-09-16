@@ -26,6 +26,7 @@ import {
 import { useUser } from "@/firebase";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { AutoTranslate } from "@/components/auto-translate";
 
 export default function LandingPage() {
   const { user, isLoading } = useUser();
@@ -82,8 +83,8 @@ export default function LandingPage() {
             </svg>
           </div>
 
-          <div className="max-w-7xl mx-auto space-y-16 relative z-10 py-20">
-            <div className="space-y-10">
+          <div className="max-w-7xl mx-auto space-y-12 md:space-y-16 relative z-10 py-20">
+            <div className="space-y-8 md:space-y-10">
               <motion.div 
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -95,12 +96,12 @@ export default function LandingPage() {
                 </Badge>
               </motion.div>
 
-              <div className="flex flex-col space-y-0 md:-space-y-8">
+              <div className="flex flex-col space-y-1 md:space-y-0">
                 <motion.h1 
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2, duration: 1 }}
-                  className="text-6xl sm:text-8xl md:text-[11rem] font-headline font-black uppercase tracking-tighter text-white leading-none"
+                  className="text-5xl sm:text-7xl md:text-8xl lg:text-[11rem] font-headline font-black uppercase tracking-tighter text-white leading-[0.85]"
                 >
                   Transforming
                 </motion.h1>
@@ -108,37 +109,47 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4, duration: 1 }}
-                  className="text-6xl sm:text-8xl md:text-[11rem] font-headline font-black italic uppercase tracking-tighter text-accent leading-none drop-shadow-[0_0_50px_rgba(250,204,21,0.3)]"
+                  className="text-5xl sm:text-7xl md:text-8xl lg:text-[11rem] font-headline font-black italic uppercase tracking-tighter text-accent leading-[0.85] drop-shadow-[0_0_50px_rgba(250,204,21,0.3)]"
                 >
                   Non Extinct
                 </motion.h1>
-                <motion.h1 
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6, duration: 1 }}
-                  className="text-6xl sm:text-8xl md:text-[11rem] font-headline font-black uppercase tracking-tighter text-slate-700/30 leading-none"
-                >
-                  Into Existence
-                </motion.h1>
+                <div className="flex flex-col md:flex-row md:items-center justify-center md:gap-8">
+                  <motion.h1 
+                    initial={{ opacity: 0, y: 40 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.6, duration: 1 }}
+                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[11rem] font-headline font-black uppercase tracking-tighter text-slate-700/30 leading-[0.85]"
+                  >
+                    Into
+                  </motion.h1>
+                  <motion.h1 
+                    initial={{ opacity: 0, y: 40 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.8, duration: 1 }}
+                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[11rem] font-headline font-black uppercase tracking-tighter text-slate-700/30 leading-[0.85]"
+                  >
+                    Existence
+                  </motion.h1>
+                </div>
               </div>
 
               <motion.p 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 1, duration: 1.2 }}
-                className="text-slate-400 text-sm md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium italic px-6 pt-6"
+                transition={{ delay: 1.2, duration: 1.2 }}
+                className="text-slate-400 text-sm md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium italic px-6 pt-4"
               >
-                "Restoring life and purpose to every community through the manifestation of Kingdom realities."
+                <AutoTranslate>"Restoring life and purpose to every community through the manifestation of Kingdom realities."</AutoTranslate>
               </motion.p>
             </div>
 
             <motion.div 
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.4, duration: 0.8 }}
+              transition={{ delay: 1.6, duration: 0.8 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-8 w-full max-w-lg mx-auto px-6 pt-10"
             >
-              <Button asChild size="lg" className="w-full h-18 md:h-20 bg-white text-primary hover:bg-accent hover:text-white rounded-[2.5rem] font-black uppercase italic text-xs md:text-sm shadow-[0_20px_50px_rgba(255,255,255,0.1)] transition-all hover:scale-105 active:scale-95 group border-none">
+              <Button asChild size="lg" className="w-full h-16 md:h-20 bg-white text-primary hover:bg-accent hover:text-white rounded-[2.5rem] font-black uppercase italic text-xs md:text-sm shadow-[0_20px_50px_rgba(255,255,255,0.1)] transition-all hover:scale-105 active:scale-95 group border-none">
                 <Link href="/login" className="flex items-center justify-center gap-4">
                   Join Our Global Community
                   <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-2 shrink-0" />
