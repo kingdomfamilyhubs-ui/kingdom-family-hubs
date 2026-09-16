@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -9,7 +8,19 @@ import { updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/no
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, Loader2, HelpCircle, ShieldAlert, Lock, Zap, ShieldCheck, FileText, MessageCircle, Send } from "lucide-react";
+import { 
+  ChevronLeft, 
+  ChevronRight, 
+  Loader2, 
+  HelpCircle, 
+  ShieldAlert, 
+  Lock, 
+  Zap, 
+  ShieldCheck, 
+  FileText, 
+  MessageCircle, 
+  Send 
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -28,6 +39,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { sendNotification } from "@/lib/notifications";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
+import { cn } from "@/lib/utils";
 
 export default function LessonPlayer() {
   const { courseId, lessonId } = useParams();
