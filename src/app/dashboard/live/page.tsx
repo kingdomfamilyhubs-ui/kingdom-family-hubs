@@ -36,7 +36,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 
 /**
  * Global Live Hub
- * Optimized for professional grid alignment and impartation visibility.
+ * Optimized for professional 16:9 aspect ratio and impartation visibility.
  */
 export default function GlobalLiveHub() {
   const { user } = useUser();
@@ -127,7 +127,7 @@ export default function GlobalLiveHub() {
 
         <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
           {activeSession ? (
-            <div className="w-full h-full relative z-10">
+            <div className="w-full aspect-video relative z-10 max-h-full">
               {/* SOVEREIGN STEALTH SHIELD: Blocks external UI interaction */}
               <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
               <iframe

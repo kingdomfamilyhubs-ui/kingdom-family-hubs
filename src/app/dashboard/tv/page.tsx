@@ -21,7 +21,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 
 /**
  * Royal Life TV - Satellite Terminal
- * Optimized for professional multi-device viewing within the grid.
+ * Optimized for professional 16:9 aspect ratio and grid alignment.
  */
 export default function RoyalLifeTV() {
   const router = useRouter();
@@ -100,7 +100,7 @@ export default function RoyalLifeTV() {
         </div>
 
         <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
-          <div className="w-full h-full relative z-10">
+          <div className="w-full aspect-video relative z-10 max-h-full">
             {/* SOVEREIGN STEALTH SHIELD: Blocks external UI interaction */}
             <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
             <iframe
@@ -115,7 +115,7 @@ export default function RoyalLifeTV() {
 
           {!activeSession && (
              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 space-y-4 bg-black/60 z-20 pointer-events-none backdrop-blur-[2px]">
-                <Radio className="h-12 w-12 text-white/10 animate-pulse" />
+                <Radio className="h-14 w-14 text-white/10 animate-pulse" />
                 <p className="text-[8px] md:text-[10px] font-black uppercase tracking-[0.6em] text-slate-500 italic">Satellite Signal Continuous • Synchronizing...</p>
              </div>
           )}

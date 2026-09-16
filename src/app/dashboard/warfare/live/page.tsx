@@ -21,7 +21,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 
 /**
  * Warfare Live Terminal
- * Optimized for combat impartation within the dashboard grid.
+ * Optimized for professional 16:9 combat impartation within the dashboard grid.
  */
 export default function WarfareLiveTerminal() {
   const router = useRouter();
@@ -114,7 +114,7 @@ export default function WarfareLiveTerminal() {
         </div>
 
         <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
-          <div className="w-full h-full relative z-10">
+          <div className="w-full aspect-video relative z-10 max-h-full">
             {/* SOVEREIGN STEALTH SHIELD: Blocks external UI interaction */}
             <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
             <iframe
@@ -174,7 +174,7 @@ export default function WarfareLiveTerminal() {
                            </div>
                            <div className="bg-red-50 p-3 rounded-xl flex items-center justify-between group-hover:bg-red-100 transition-colors">
                              <span className="text-[10px] font-black italic text-red-700">{s.status === 'LIVE' ? 'ENGAGED' : 'READY'}</span>
-                             <div className={cn("h-7 w-7 rounded-lg flex items-center justify-center shadow-inner", s.status === 'LIVE' ? 'bg-red-600 text-white animate-pulse' : 'bg-white text-slate-300')}>
+                             <div className={cn("h-7 w-7 rounded-lg flex items-center justify-center shadow-inner", s.status === 'LIVE' ? 'bg-red-500 text-white animate-pulse' : 'bg-white text-slate-300')}>
                                <Zap className="h-3.5 w-3.5 fill-current" />
                              </div>
                            </div>

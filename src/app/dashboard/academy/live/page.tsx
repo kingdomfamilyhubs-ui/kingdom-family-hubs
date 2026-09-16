@@ -21,7 +21,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 
 /**
  * Live Training Terminal
- * Optimized for professional academy viewing within the dashboard shell.
+ * Optimized for professional 16:9 academy viewing within the dashboard shell.
  */
 export default function LiveTrainingTerminal() {
   const router = useRouter();
@@ -100,7 +100,7 @@ export default function LiveTrainingTerminal() {
         </div>
 
         <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
-          <div className="w-full h-full relative z-10">
+          <div className="w-full aspect-video relative z-10 max-h-full">
             {/* SOVEREIGN STEALTH SHIELD: Blocks external UI interaction */}
             <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
             <iframe

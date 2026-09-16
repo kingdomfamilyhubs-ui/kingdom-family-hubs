@@ -21,7 +21,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 
 /**
  * Healing Stream Terminal
- * Optimized layout for continuous divine transmission.
+ * Optimized layout for professional 16:9 divine transmission.
  */
 export default function HealingStreamTerminal() {
   const router = useRouter();
@@ -100,7 +100,7 @@ export default function HealingStreamTerminal() {
         </div>
 
         <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden group">
-          <div className="w-full h-full relative z-10">
+          <div className="w-full aspect-video relative z-10 max-h-full">
             {/* SOVEREIGN STEALTH SHIELD: Blocks external UI interaction */}
             <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
             <iframe
