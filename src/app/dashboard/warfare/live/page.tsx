@@ -205,9 +205,9 @@ export default function WarfareLiveTerminal() {
                 </TabsContent>
 
                 <TabsContent value="bible" className="m-0 animate-fade-in -mx-4 md:-mx-8">
-                  <div className="h-[calc(100vh-220px)] md:h-[calc(100vh-280px)] overflow-hidden">
-                     <SpiritLifeBible />
-                  </div>
+                   <div className="relative">
+                      <SpiritLifeBible />
+                   </div>
                 </TabsContent>
               </div>
             </ScrollArea>
