@@ -1,9 +1,9 @@
-
 "use client";
 
 import React from "react";
 import { Users, MessageSquare, CheckCircle2, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { useUser, useDoc, useFirestore, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
