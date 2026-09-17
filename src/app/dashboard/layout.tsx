@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect } from "react";
@@ -30,6 +31,7 @@ const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(e
  * Institutional Dashboard Layout
  * Synchronizes presence and layout states across the grid.
  * Portrait of Kingdom Governance and Order.
+ * v14.0 Established.
  */
 export default function DashboardLayout({
   children,
@@ -83,7 +85,7 @@ export default function DashboardLayout({
             <Users className="h-12 w-12 text-white relative z-10" />
           </div>
           <div className="space-y-2 text-center">
-            <span className="text-primary font-black uppercase tracking-[0.6em] text-[10px] block">Synchronizing Grid</span>
+            <span className="text-primary font-black uppercase tracking-[0.6em] text-[10px] block">Synchronizing Grid v14.0</span>
             <div className="h-0.5 w-32 bg-white/5 rounded-full overflow-hidden">
               <motion.div 
                 initial={{ x: "-100%" }}

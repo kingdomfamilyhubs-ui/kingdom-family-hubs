@@ -33,6 +33,7 @@ const checkIsAdmin = (email?: string | null) => {
 /**
  * High-Fidelity App Header
  * Centralizes institutional branding and system intelligence.
+ * v14.0 Milestone Integration.
  */
 export function AppHeader() {
   const { user } = useUser();
@@ -66,9 +67,12 @@ export function AppHeader() {
             <Users className="h-3.5 w-3.5 md:h-4 md:w-4 text-white" />
           </div>
           <div className="flex flex-col leading-none">
-            <h1 className="text-sm md:text-xl font-headline font-black italic tracking-tighter text-slate-900 uppercase">
-              Family Hubs
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-sm md:text-xl font-headline font-black italic tracking-tighter text-slate-900 uppercase leading-none">
+                Family Hubs
+              </h1>
+              <Badge variant="outline" className="h-4 border-primary/20 text-primary font-black text-[6px] md:text-[7px] px-1.5 rounded-full shrink-0">v14.0</Badge>
+            </div>
             <p className="text-[7px] md:text-[9px] font-bold text-primary uppercase tracking-[0.2em] md:tracking-[0.3em] mt-0.5 hidden sm:block">
               {language === 'ny' ? 'Lumikizani. Kukula. Atsogolere. Pamodzi.' : 'Connect. Grow. Lead. Together.'}
             </p>
