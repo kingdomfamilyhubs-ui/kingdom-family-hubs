@@ -149,10 +149,10 @@ export default function LandingPage() {
               transition={{ delay: 1.6, duration: 0.8 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-8 w-full max-w-lg mx-auto px-6 pt-10"
             >
-              <Button asChild size="lg" className="w-full h-16 md:h-20 bg-white text-primary hover:bg-accent hover:text-white rounded-[2.5rem] font-black uppercase italic text-xs md:text-sm shadow-[0_20px_50px_rgba(255,255,255,0.1)] transition-all hover:scale-105 active:scale-95 group border-none">
+              <Button asChild size="xl" className="w-full h-16 md:h-20 bg-white text-primary hover:bg-accent hover:text-white rounded-[2.5rem] font-black uppercase italic shadow-[0_20px_50px_rgba(255,255,255,0.1)] transition-all hover:scale-105 active:scale-95 group border-none">
                 <Link href="/login" className="flex items-center justify-center gap-4">
                   Join Our Global Community
-                  <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-2 shrink-0" />
+                  <ArrowRight className="h-7 w-7 transition-transform group-hover:translate-x-2 shrink-0" />
                 </Link>
               </Button>
             </motion.div>
@@ -262,7 +262,7 @@ export default function LandingPage() {
                   </p>
                 </div>
 
-                <Button asChild className="h-20 px-20 bg-white text-primary hover:bg-accent hover:text-white rounded-[2.5rem] font-black uppercase italic text-sm md:text-base shadow-2xl transition-all hover:scale-105 active:scale-95 border-none">
+                <Button asChild size="xl" className="h-20 px-20 bg-white text-primary hover:bg-accent hover:text-white rounded-[2.5rem] font-black uppercase italic shadow-2xl transition-all hover:scale-105 active:scale-95 border-none">
                   <Link href="/login">Get Started Now</Link>
                 </Button>
               </div>
