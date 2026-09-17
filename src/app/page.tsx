@@ -27,9 +27,13 @@ import { useUser } from "@/firebase";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
+import { useTranslation } from "@/context/LanguageContext";
 
 export default function LandingPage() {
   const { user, isLoading } = useUser();
+  const { language } = useTranslation();
+
+  const motto = language === 'ny' ? 'Lumikizani. Kukula. Atsogolere. Pamodzi.' : 'Connect. Grow. Lead. Together.';
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body selection:bg-accent/20 text-slate-900 overflow-x-hidden">
@@ -133,14 +137,21 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <motion.p 
+              <motion.div 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1.2, duration: 1.2 }}
-                className="text-slate-400 text-sm md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium italic px-6 pt-4"
+                className="space-y-4"
               >
-                <AutoTranslate>"Restoring life and purpose to every community through the manifestation of Kingdom realities."</AutoTranslate>
-              </motion.p>
+                <p className="text-slate-400 text-sm md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium italic px-6">
+                  <AutoTranslate>"Restoring life and purpose to every community through the manifestation of Kingdom realities."</AutoTranslate>
+                </p>
+                <div className="flex items-center justify-center gap-3">
+                   <div className="h-px w-8 md:w-12 bg-accent/30" />
+                   <span className="text-accent font-black uppercase tracking-[0.4em] text-[8px] md:text-xs italic">{motto}</span>
+                   <div className="h-px w-8 md:w-12 bg-accent/30" />
+                </div>
+              </motion.div>
             </div>
 
             <motion.div 
@@ -281,7 +292,7 @@ export default function LandingPage() {
               </div>
               <div className="flex flex-col leading-none">
                 <span className="font-headline text-3xl md:text-5xl tracking-tighter text-white uppercase italic">Family Hubs</span>
-                <span className="text-[10px] md:text-xs font-black tracking-[0.5em] uppercase text-accent mt-3">The Global Network</span>
+                <span className="text-[10px] md:text-xs font-black tracking-[0.5em] uppercase text-accent mt-3 italic">{motto}</span>
               </div>
             </div>
             
