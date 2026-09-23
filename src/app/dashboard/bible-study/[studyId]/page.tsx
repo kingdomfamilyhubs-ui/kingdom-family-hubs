@@ -48,6 +48,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Label } from "@/components/ui/label";
 import { useTranslation } from "@/context/LanguageContext";
 import { AutoTranslate } from "@/components/auto-translate";
+import { useResolvedMedia } from "@/lib/media-vault";
 import { 
   Select, 
   SelectContent, 
@@ -87,6 +88,20 @@ function getCategoryPhoto(category: string, id: string) {
   if (c.includes("finance")) return `https://picsum.photos/seed/finance_${id}/800/400`;
   if (c.includes("lifestyle")) return `https://picsum.photos/seed/life_${id}/800/400`;
   return `https://picsum.photos/seed/${id}/800/400`;
+}
+
+function StudyHeaderImage({ src, studyId }: { src?: string, studyId: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <div className="absolute inset-0 z-0">
+      {resolved ? (
+        <img src={resolved} className="w-full h-full object-cover opacity-30" alt="" />
+      ) : (
+        <img src={`https://picsum.photos/seed/study_header_${studyId}/1200/400`} className="w-full h-full object-cover opacity-20" alt="" />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 to-slate-900" />
+    </div>
+  );
 }
 
 function ArticleComments({ studyId, articleId, authorId, articleTitle }: { studyId: string, articleId?: string, authorId?: string, articleTitle?: string }) {
@@ -352,35 +367,34 @@ export default function BibleStudyPortal() {
       </header>
 
       <div className="relative rounded-[2.5rem] overflow-hidden bg-slate-900 text-white p-8 md:p-12 shadow-2xl">
-        <div className="absolute top-0 right-0 p-8 opacity-5">
-          <BookOpen className="h-48 w-48" />
-        </div>
+        <StudyHeaderImage src={study.headerURL} studyId={studyId as string} />
+        
         <div className="relative z-10 space-y-8">
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
               <ShieldCheck className="h-4 w-4" /> Study Portal Active
             </div>
-            <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none">
+            <h1 className="text-3xl md:text-5xl lg:text-7xl font-black italic uppercase leading-none tracking-tighter drop-shadow-2xl">
                 <AutoTranslate>{study.title}</AutoTranslate>
             </h1>
             <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
-              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><User className="h-3.5 w-3.5 text-primary shrink-0" /> Leader: {study.leaderName}</span>
-              <span className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full min-w-0 border border-white/5"><Clock className="h-3.5 w-3.5 text-primary shrink-0" /> {study.day} @ {study.time}</span>
+              <span className="flex items-center gap-2 bg-white/5 backdrop-blur-md px-4 py-2 rounded-full min-w-0 border border-white/10"><User className="h-3.5 w-3.5 text-primary shrink-0" /> Leader: {study.leaderName}</span>
+              <span className="flex items-center gap-2 bg-white/5 backdrop-blur-md px-4 py-2 rounded-full min-w-0 border border-white/10"><Clock className="h-3.5 w-3.5 text-primary shrink-0" /> {study.day} @ {study.time}</span>
             </div>
           </div>
           
-          <Button onClick={handleAttend} className="h-16 rounded-2xl bg-accent text-white font-black uppercase text-xs shadow-xl px-10 hover:brightness-110">
+          <Button onClick={handleAttend} className="h-16 rounded-2xl bg-accent text-white font-black uppercase text-xs shadow-xl px-10 hover:brightness-110 active:scale-95 transition-all">
             <Video className="h-5 w-5 mr-3" /> Attend Live Meeting
           </Button>
         </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8 px-2">
-        <TabsList className="bg-slate-100 p-1.5 rounded-[1.5rem] h-16 w-full flex">
-          <TabsTrigger value="discussion" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2"><MessageCircle className="h-3.5 w-3.5" /> Discussion</TabsTrigger>
-          <TabsTrigger value="articles" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2"><FileText className="h-3.5 w-3.5" /> Articles</TabsTrigger>
-          <TabsTrigger value="polls" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2"><BarChart2 className="h-3.5 w-3.5" /> Polls</TabsTrigger>
-          <TabsTrigger value="qa" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2"><HelpCircle className="h-3.5 w-3.5" /> Q&A</TabsTrigger>
+        <TabsList className="bg-slate-100 p-1.5 rounded-[1.5rem] h-16 w-full flex shadow-inner">
+          <TabsTrigger value="discussion" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all"><MessageCircle className="h-3.5 w-3.5" /> Discussion</TabsTrigger>
+          <TabsTrigger value="articles" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all"><FileText className="h-3.5 w-3.5" /> Articles</TabsTrigger>
+          <TabsTrigger value="polls" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all"><BarChart2 className="h-3.5 w-3.5" /> Polls</TabsTrigger>
+          <TabsTrigger value="qa" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white transition-all"><HelpCircle className="h-3.5 w-3.5" /> Q&A</TabsTrigger>
         </TabsList>
 
         <TabsContent value="discussion" className="animate-fade-in space-y-6">
@@ -405,7 +419,7 @@ export default function BibleStudyPortal() {
             </ScrollArea>
             <form onSubmit={handleSendMessage} className="p-6 border-t border-slate-50 bg-slate-50/50 shrink-0">
               <div className="relative">
-                <Input placeholder="Share an insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
+                <Input placeholder="Share an insight..." className="h-12 bg-white rounded-xl pr-12 shadow-inner border-none ring-1 ring-slate-200" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
                 <Button type="submit" size="icon" disabled={!newMessage.trim()} className="absolute right-1 top-1 h-10 w-10 rounded-lg bg-accent text-white"><Send className="h-4 w-4" /></Button>
               </div>
             </form>
@@ -607,7 +621,7 @@ export default function BibleStudyPortal() {
             <form onSubmit={handlePostQuestion} className="space-y-4 relative z-10">
               <h3 className="text-xl font-black uppercase italic">Ask a Question</h3>
               <Textarea 
-                placeholder="Submit a question for the study leader..." 
+                placeholder="Submit a question for the study group..." 
                 className="bg-white/10 border-none rounded-2xl min-h-[100px] text-white p-4 focus:ring-1 focus:ring-white/20"
                 value={newQuestion}
                 onChange={e => setNewQuestion(e.target.value)}

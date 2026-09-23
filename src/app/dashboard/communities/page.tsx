@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +27,9 @@ import {
   Edit3,
   Trash2,
   MoreVertical,
-  MoreHorizontal
+  MoreHorizontal,
+  Camera,
+  ImageIcon
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, setDoc, arrayUnion, updateDoc, deleteDoc } from "firebase/firestore";
@@ -65,6 +67,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -89,23 +93,31 @@ const COMMUNITY_TYPES = [
   { id: "GLOBAL", label: "Global Network", icon: Globe, color: "bg-slate-900", example: "International Hub" },
 ];
 
+function CommunityCover({ src, communityId }: { src?: string, communityId: string }) {
+  const resolved = useResolvedMedia(src);
+  return <img src={resolved || `https://picsum.photos/seed/comm_${communityId}/800/400`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+}
+
 export default function CommunitiesDiscovery() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const { isMobile } = useResponsive();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const [searchTerm, setSearchTerm] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [selectedCommunity, setSelectedCommunity] = useState<any>(null);
   const [communityToDelete, setCommunityToDelete] = useState<any>(null);
-  const [submitting, setSubmitting] = useState(false);
   
   const [form, setForm] = useState({
     name: "",
     description: "",
     type: "GLOBAL",
+    headerURL: ""
   });
 
   const profileRef = useMemoFirebase(() => 
@@ -123,6 +135,22 @@ export default function CommunitiesDiscovery() {
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || 
                   profile?.roleId === "High Command" || profile?.roleId === "Coordinator";
 
+  const handleHeaderUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const signalId = `comm_header_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setForm(prev => ({ ...prev, headerURL: signalId }));
+      toast({ title: "Banner Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !form.name.trim()) return;
@@ -133,6 +161,7 @@ export default function CommunitiesDiscovery() {
       name: form.name,
       description: form.description,
       type: form.type,
+      headerURL: form.headerURL,
       creatorId: user.uid,
       memberIds: [user.uid],
       lastMessage: "Community established.",
@@ -157,6 +186,7 @@ export default function CommunitiesDiscovery() {
       name: form.name,
       description: form.description,
       type: form.type,
+      headerURL: form.headerURL,
       updatedAt: serverTimestamp()
     });
     
@@ -173,7 +203,7 @@ export default function CommunitiesDiscovery() {
   };
 
   const resetForm = () => {
-    setForm({ name: "", description: "", type: "GLOBAL" });
+    setForm({ name: "", description: "", type: "GLOBAL", headerURL: "" });
     setSelectedCommunity(null);
   };
 
@@ -182,7 +212,8 @@ export default function CommunitiesDiscovery() {
     setForm({
       name: community.name,
       description: community.description,
-      type: community.type
+      type: community.type,
+      headerURL: community.headerURL || ""
     });
     setIsEditing(true);
   };
@@ -211,7 +242,7 @@ export default function CommunitiesDiscovery() {
               Community Sectors
             </div>
             <h2 className={cn("font-black italic uppercase leading-none text-slate-900 truncate", isMobile ? "text-3xl" : "text-5xl")}>Connect Groups</h2>
-            <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">Categorized neighborhood hubs, ministry teams, and leadership strategy circles.</p>
+            <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">Neighborhood hubs, ministry teams, and leadership strategy circles.</p>
           </div>
           
           <Dialog open={isCreating} onOpenChange={(v) => { setIsCreating(v); if (!v) resetForm(); }}>
@@ -232,7 +263,7 @@ export default function CommunitiesDiscovery() {
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Sector Category</Label>
                   <Select value={form.type} onValueChange={(v) => setForm({...form, type: v})}>
-                    <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                    <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-bold uppercase">
                       <SelectValue placeholder="Select Category" />
                     </SelectTrigger>
                     <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
@@ -242,6 +273,30 @@ export default function CommunitiesDiscovery() {
                     </SelectContent>
                   </Select>
                 </div>
+                
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Banner</Label>
+                  <div 
+                    className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {form.headerURL ? (
+                      <CommunityCover src={form.headerURL} communityId="form" />
+                    ) : (
+                      <>
+                        <ImageIcon className="h-8 w-8 text-slate-600 group-hover:text-primary transition-colors" />
+                        <span className="text-[9px] font-black uppercase text-slate-500">Authorized Image Sync</span>
+                      </>
+                    )}
+                    {isUploading && (
+                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                      </div>
+                    )}
+                  </div>
+                  <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleHeaderUpload} />
+                </div>
+
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Title</Label>
                   <Input required placeholder="e.g. Chipata Fellowship" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} />
@@ -250,8 +305,9 @@ export default function CommunitiesDiscovery() {
                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Mission Description</Label>
                   <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[100px] text-sm" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} placeholder="Describe the purpose of this sector..." />
                 </div>
-                <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                  <Network className="h-4 w-4 mr-2" /> Finalize Coordinate
+                <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                  {isUploading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Network className="h-4 w-4 mr-2" />}
+                  Finalize Coordinate
                 </Button>
               </form>
             </DialogContent>
@@ -287,39 +343,48 @@ export default function CommunitiesDiscovery() {
             const canManage = isAdmin || community.creatorId === user?.uid;
 
             return (
-              <Card key={community.id} className="rounded-[3rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100">
-                <CardHeader className="p-8 pb-4">
-                  <div className="flex justify-between items-start mb-6">
-                    <div className={`h-16 w-16 rounded-[1.8rem] ${typeInfo.color} flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform shrink-0`}>
-                      <typeInfo.icon className="h-8 w-8" />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="ghost" className="text-[8px] font-black uppercase tracking-widest bg-slate-100 text-slate-500 shrink-0 px-3 py-1">{community.type}</Badge>
-                      {canManage && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-slate-100">
-                              <MoreHorizontal className="h-4 w-4 text-slate-400" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48 bg-[#0b0e14] text-white border-white/10 rounded-2xl p-2 shadow-2xl">
-                            <DropdownMenuItem onClick={() => openEdit(community)} className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
-                              <Edit3 className="h-4 w-4 text-primary" /> Manage Signal
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setCommunityToDelete(community)} className="rounded-xl h-10 font-bold text-xs gap-3 text-red-500 focus:bg-red-500/10 cursor-pointer">
-                              <Trash2 className="h-4 w-4" /> Terminate Signal
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      )}
-                    </div>
+              <Card key={community.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100">
+                <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
+                  <CommunityCover src={community.headerURL} communityId={community.id} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                  <div className="absolute top-4 right-4 flex gap-2">
+                    <Badge className={cn("text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full shadow-lg", typeInfo.color)}>
+                      {community.type}
+                    </Badge>
                   </div>
-                  <CardTitle className="text-2xl font-black uppercase italic leading-none group-hover:text-primary transition-colors truncate">{community.name}</CardTitle>
-                  <p className="text-xs text-slate-400 font-medium leading-relaxed italic line-clamp-2 mt-4 min-h-[3rem]">"{community.description || 'Strategic Kingdom community sector coordinate.'}"</p>
-                </CardHeader>
-                <CardContent className="px-8 py-0 flex-1">
-                  <div className="flex items-center gap-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-t border-slate-50 pt-6 pb-6">
-                    <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary shrink-0" /> {community.memberIds?.length || 1} Citizens</span>
+                  {canManage && (
+                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl bg-white/10 backdrop-blur-md text-white border border-white/10">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-48 bg-[#0b0e14] text-white border-white/10 rounded-2xl p-2 shadow-2xl">
+                          <DropdownMenuItem onClick={() => openEdit(community)} className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
+                            <Edit3 className="h-4 w-4 text-primary" /> Manage Signal
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setCommunityToDelete(community)} className="rounded-xl h-10 font-bold text-xs gap-3 text-red-500 focus:bg-red-500/10 cursor-pointer">
+                            <Trash2 className="h-4 w-4" /> Terminate Signal
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  )}
+                  <div className="absolute bottom-4 left-6 right-6">
+                     <h4 className="text-white font-black uppercase italic text-xl leading-none truncate drop-shadow-xl">
+                       <AutoTranslate>{community.name}</AutoTranslate>
+                     </h4>
+                  </div>
+                </div>
+
+                <CardContent className="p-8 space-y-6 flex-1 flex flex-col justify-between">
+                  <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-2">
+                    "<AutoTranslate>{community.description || 'Strategic Kingdom community sector coordinate.'}</AutoTranslate>"
+                  </p>
+                  
+                  <div className="flex items-center gap-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-t border-slate-50 pt-6">
+                    <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary shrink-0" /> {community.memberIds?.length || 1} Aligned</span>
                     {isMember && (
                       <div className="flex items-center gap-1.5 ml-auto bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full border border-emerald-100">
                         <ShieldCheck className="h-3 w-3" />
@@ -328,6 +393,7 @@ export default function CommunitiesDiscovery() {
                     )}
                   </div>
                 </CardContent>
+
                 <CardFooter className="p-8 pt-0">
                   {isMember ? (
                     <Button onClick={() => router.push(`/dashboard/communities/${community.id}`)} className="w-full h-14 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px] hover:bg-black transition-all">
@@ -345,7 +411,6 @@ export default function CommunitiesDiscovery() {
         </div>
       )}
 
-      {/* EDIT DIALOG */}
       <Dialog open={isEditing} onOpenChange={(v) => { setIsEditing(v); if (!v) resetForm(); }}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg overflow-y-auto max-h-[90vh]">
           <DialogHeader>
@@ -353,14 +418,13 @@ export default function CommunitiesDiscovery() {
               <ShieldCheck className="h-4 w-4" /> Sector Management
             </div>
             <DialogTitle className="text-3xl font-black uppercase italic">Update Community Signal</DialogTitle>
-            <DialogDescription className="text-slate-400 font-medium pt-2">Modify the specialized coordinate for this community sector.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleUpdate} className="space-y-6 pt-6">
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Sector Category</Label>
               <Select value={form.type} onValueChange={(v) => setForm({...form, type: v})}>
-                <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
-                  <SelectValue placeholder="Select Category" />
+                <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-bold uppercase">
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
                   {COMMUNITY_TYPES.map(t => (
@@ -370,28 +434,45 @@ export default function CommunitiesDiscovery() {
               </Select>
             </div>
             <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Banner</Label>
+              <div 
+                className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <CommunityCover src={form.headerURL} communityId="form" />
+                {isUploading && (
+                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                  <Camera className="h-8 w-8 text-white" />
+                </div>
+              </div>
+              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleHeaderUpload} />
+            </div>
+            <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Group Title</Label>
-              <Input required placeholder="e.g. Chipata Fellowship" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} />
+              <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} />
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Mission Description</Label>
-              <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[100px] text-sm" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} placeholder="Describe the purpose of this sector..." />
+              <Textarea className="bg-white/5 border-white/10 rounded-xl text-white min-h-[100px] text-sm" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} />
             </div>
-            <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+            <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
               <Network className="h-4 w-4 mr-2" /> Sync Signal
             </Button>
           </form>
         </DialogContent>
       </Dialog>
 
-      {/* DELETE ALERT */}
       <AlertDialog open={!!communityToDelete} onOpenChange={(v) => !v && setCommunityToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">
           <AlertDialogHeader>
             <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
               <Trash2 className="h-8 w-8 text-red-500" />
             </div>
-            <AlertDialogTitle className="text-2xl md:text-3xl font-black uppercase italic text-center">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Signal?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-center pt-4 italic">
               "This action will permanently remove <strong>{communityToDelete?.name}</strong> from the global grid. All messages and tactical reports within this sector will be lost."
             </AlertDialogDescription>

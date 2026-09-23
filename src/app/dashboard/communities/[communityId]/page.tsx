@@ -24,7 +24,8 @@ import {
   MoreVertical,
   ImageIcon,
   Paperclip,
-  Download
+  Download,
+  Users
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { doc, collection, query, orderBy, serverTimestamp, addDoc, updateDoc } from "firebase/firestore";
@@ -62,6 +63,20 @@ function VoiceWaveform() {
           }} 
         />
       ))}
+    </div>
+  );
+}
+
+function CommunityHeaderImage({ src, communityId }: { src?: string, communityId: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <div className="absolute inset-0 z-0">
+      {resolved ? (
+        <img src={resolved} className="w-full h-full object-cover opacity-30" alt="" />
+      ) : (
+        <img src={`https://picsum.photos/seed/comm_header_${communityId}/1200/400`} className="w-full h-full object-cover opacity-20" alt="" />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e14]/60 to-[#0b0e14]" />
     </div>
   );
 }
@@ -334,50 +349,66 @@ export default function CommunityChatroom() {
 
   return (
     <div className="max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col animate-fade-in bg-white shadow-2xl rounded-[3rem] overflow-hidden border border-slate-100">
-      <header className="p-4 md:p-6 bg-[#0b0e14] border-b border-white/10 flex items-center justify-between shrink-0 text-white">
-        <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
+      <header className="p-4 md:p-8 bg-[#0b0e14] border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between shrink-0 text-white relative overflow-hidden">
+        <CommunityHeaderImage src={community?.headerURL} communityId={communityId as string} />
+        
+        <div className="flex items-center gap-3 md:gap-6 min-w-0 flex-1 relative z-10">
           <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full shrink-0 text-white/60 hover:text-white hover:bg-white/5">
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-6 w-6" />
           </Button>
-          <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
+          <div className="flex items-center gap-4 md:gap-6 min-w-0 flex-1">
             <div className="relative shrink-0">
-              <Avatar className="h-10 w-10 md:h-12 md:w-12 ring-2 ring-primary/10">
-                <AvatarFallback className="bg-white/5 text-primary font-bold text-xs">{community?.name?.[0]}</AvatarFallback>
+              <Avatar className="h-12 w-12 md:h-16 md:w-16 rounded-2xl ring-4 ring-white/10 shadow-2xl">
+                <AvatarFallback className="bg-primary text-white font-black text-lg">{community?.name?.[0]}</AvatarFallback>
               </Avatar>
-              <div className="absolute bottom-0 right-0 h-2.5 w-2.5 md:h-3 md:w-3 bg-emerald-500 rounded-full border-2 border-[#0b0e14]" />
+              <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-emerald-500 rounded-full border-2 border-[#0b0e14]" />
             </div>
             <div className="flex flex-col min-w-0 flex-1">
-              <h3 className="text-sm md:text-base font-black uppercase italic tracking-tight text-white leading-none whitespace-nowrap overflow-hidden text-ellipsis">
-                {community?.name}
-              </h3>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-[8px] md:text-[9px] font-bold text-slate-500 uppercase tracking-widest">{community?.memberIds?.length} Aligned Citizens</span>
+              <div className="flex items-center gap-3 flex-wrap">
+                <h3 className="text-xl md:text-3xl font-black uppercase italic tracking-tighter text-white leading-none whitespace-nowrap overflow-hidden text-ellipsis">
+                  {community?.name}
+                </h3>
+                <Badge className="bg-primary/50 backdrop-blur-md text-white border-none text-[8px] font-black uppercase px-2 py-0.5 rounded-full">{community?.type}</Badge>
+              </div>
+              <div className="flex items-center gap-2 mt-2">
+                <Users className="h-3 w-3 text-primary" />
+                <span className="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-widest">{community?.memberIds?.length} Aligned Citizens</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 md:gap-2 shrink-0 ml-4">
-          <Button onClick={() => handleGroupCall('VOICE')} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl text-primary hover:bg-white/5 transition-all active:scale-90">
+        <div className="flex items-center gap-2 shrink-0 md:ml-4 relative z-10 mt-4 md:mt-0">
+          <Button onClick={() => handleGroupCall('VOICE')} variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-primary bg-white/5 hover:bg-white/10 backdrop-blur-md transition-all active:scale-90">
             <Phone className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
-          <Button onClick={() => handleGroupCall('VIDEO')} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl text-primary hover:bg-white/5 transition-all active:scale-90">
+          <Button onClick={() => handleGroupCall('VIDEO')} variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-primary bg-white/5 hover:bg-white/10 backdrop-blur-md transition-all active:scale-90">
             <Video className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl text-white/20 hover:text-white hover:bg-white/5">
+              <Button variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-white/40 hover:text-white bg-white/5 hover:bg-white/10 backdrop-blur-md">
                 <Info className="h-4 w-4 md:h-5 md:w-5" />
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
               <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic">Community Intelligence</DialogTitle>
+                <DialogTitle className="text-3xl font-black uppercase italic">Sector Intelligence</DialogTitle>
               </DialogHeader>
               <div className="space-y-8 pt-6">
-                <div className="space-y-2">
-                  <span className="text-[10px] font-black uppercase text-slate-500">Mission Details</span>
-                  <p className="text-base font-medium italic text-slate-300 leading-relaxed">"<AutoTranslate>{community?.description}</AutoTranslate>"</p>
+                <div className="space-y-3">
+                  <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.3em]">Operational Details</span>
+                  <p className="text-base font-medium italic text-slate-300 leading-relaxed border-l-4 border-primary pl-6">"<AutoTranslate>{community?.description}</AutoTranslate>"</p>
+                </div>
+                <div className="grid grid-cols-2 gap-4 pt-6 border-t border-white/5">
+                   <div className="space-y-1">
+                      <span className="text-[8px] font-black uppercase text-slate-600">Category</span>
+                      <p className="text-xs font-bold uppercase">{community?.type}</p>
+                   </div>
+                   <div className="space-y-1">
+                      <span className="text-[8px] font-black uppercase text-slate-600">Established</span>
+                      <p className="text-xs font-bold uppercase">{community?.createdAt?.toDate()?.toLocaleDateString()}</p>
+                   </div>
                 </div>
               </div>
             </DialogContent>

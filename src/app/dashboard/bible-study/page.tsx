@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { 
   BookOpen, 
   Search, 
@@ -19,7 +19,9 @@ import {
   BookMarked,
   Video,
   ArrowRight,
-  Layout
+  Layout,
+  ImageIcon,
+  Camera
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -58,17 +60,26 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
+import { AutoTranslate } from "@/components/auto-translate";
+
+function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
+  const resolved = useResolvedMedia(src);
+  return <img src={resolved || `https://picsum.photos/seed/study_${studyId}/800/400`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+}
 
 export default function BibleStudyHub() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const [searchTerm, setSearchTerm] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [selectedStudy, setSelectedStudy] = useState<any>(null);
   const [studyToDelete, setStudyToDelete] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
   
   const [form, setForm] = useState({
     title: "",
@@ -77,7 +88,8 @@ export default function BibleStudyHub() {
     day: "Wednesday",
     time: "18:00",
     location: "Online",
-    meetingUrl: ""
+    meetingUrl: "",
+    headerURL: ""
   });
 
   const profileRef = useMemoFirebase(() => 
@@ -93,6 +105,22 @@ export default function BibleStudyHub() {
   const { data: studies, isLoading } = useCollection(studiesQuery);
 
   const isAdmin = ["High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
+
+  const handleHeaderUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const signalId = `study_header_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setForm(prev => ({ ...prev, headerURL: signalId }));
+      toast({ title: "Visual Signal Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleSaveStudy = (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,7 +173,8 @@ export default function BibleStudyHub() {
       day: "Wednesday",
       time: "18:00",
       location: "Online",
-      meetingUrl: ""
+      meetingUrl: "",
+      headerURL: ""
     });
   };
 
@@ -158,7 +187,8 @@ export default function BibleStudyHub() {
       day: study.day,
       time: study.time,
       location: study.location,
-      meetingUrl: study.meetingUrl || ""
+      meetingUrl: study.meetingUrl || "",
+      headerURL: study.headerURL || ""
     });
     setIsEditing(true);
   };
@@ -189,7 +219,7 @@ export default function BibleStudyHub() {
                     <Plus className="h-4 w-4 mr-2 text-accent" /> Add Group
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg overflow-y-auto max-h-[90vh]">
                   <DialogHeader>
                     <DialogTitle className="text-3xl font-black uppercase italic">{selectedStudy ? 'Edit Study Group' : 'New Bible Study'}</DialogTitle>
                     <DialogDescription className="text-slate-400">Set the details for your new study group.</DialogDescription>
@@ -199,6 +229,30 @@ export default function BibleStudyHub() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">Group Title</Label>
                       <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={e => setForm({...form, title: e.target.value})} />
                     </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Banner</Label>
+                      <div 
+                        className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        {form.headerURL ? (
+                          <StudyImage src={form.headerURL} studyId="form" />
+                        ) : (
+                          <>
+                            <ImageIcon className="h-8 w-8 text-slate-600 group-hover:text-primary transition-colors" />
+                            <span className="text-[9px] font-black uppercase text-slate-500">Authorized Image Sync</span>
+                          </>
+                        )}
+                        {isUploading && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                          </div>
+                        )}
+                      </div>
+                      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleHeaderUpload} />
+                    </div>
+
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase text-slate-500">Meeting Day</Label>
@@ -214,10 +268,6 @@ export default function BibleStudyHub() {
                       <Input required className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-xs" value={form.location} onChange={e => setForm({...form, location: e.target.value})} />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Online Link (Optional)</Label>
-                      <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-xs" placeholder="https://..." value={form.meetingUrl} onChange={e => setForm({...form, meetingUrl: e.target.value})} />
-                    </div>
-                    <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Study Leader</Label>
                       <Input required className="bg-white/5 border-white/10 h-11 rounded-xl text-white text-xs" value={form.leaderName} onChange={e => setForm({...form, leaderName: e.target.value})} />
                     </div>
@@ -225,8 +275,8 @@ export default function BibleStudyHub() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">Description</Label>
                       <Textarea className="bg-white/5 border-white/10 rounded-xl text-white text-xs min-h-[100px]" value={form.description} onChange={e => setForm({...form, description: e.target.value})} />
                     </div>
-                    <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                      <ShieldCheck className="h-4 w-4 mr-2 text-accent" />
+                    <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                      {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2 text-accent" />}
                       Finalize Group
                     </Button>
                   </form>
@@ -265,80 +315,74 @@ export default function BibleStudyHub() {
             
             return (
               <Card key={study.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100">
-                <CardHeader className="p-8 pb-4">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary shadow-sm group-hover:scale-110 transition-transform">
-                      <BookMarked className="h-7 w-7" />
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {isOnline ? (
-                        <Badge className="bg-emerald-100 text-emerald-600 border-none text-[7px] font-black uppercase px-2 py-0.5">Online</Badge>
-                      ) : (
-                        <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase px-2 py-0.5">In-Person</Badge>
-                      )}
-                      {isAdmin && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-                              <ChevronDown className="h-4 w-4 text-slate-400" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1">
-                            <DropdownMenuItem onClick={() => openEdit(study)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2">
-                              <Edit3 className="h-3.5 w-3.5" /> Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setStudyToDelete(study.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer focus:bg-red-500/10 py-2">
-                              <Trash2 className="h-3.5 w-3.5" /> Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      )}
-                    </div>
+                <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
+                  <StudyImage src={study.headerURL} studyId={study.id} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                  <div className="absolute top-4 right-4 flex items-center gap-2">
+                    {isOnline ? (
+                      <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">Online</Badge>
+                    ) : (
+                      <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">In-Person</Badge>
+                    )}
+                    {isAdmin && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/10">
+                            <ChevronDown className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                          <DropdownMenuItem onClick={() => openEdit(study)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
+                            <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setStudyToDelete(study.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer focus:bg-red-500/10 py-2 px-3">
+                            <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
                   </div>
-                  <CardTitle className="text-2xl font-black uppercase italic leading-none group-hover:text-primary transition-colors truncate">{study.title}</CardTitle>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2 flex items-center gap-2">
-                    <User className="h-3 w-3 text-primary" />
-                    Leader: {study.leaderName}
-                  </p>
-                </CardHeader>
-                <CardContent className="px-8 py-0 flex-1 space-y-6">
-                  <p className="text-xs text-slate-500 leading-relaxed italic line-clamp-3">"{study.description || 'Join us for an in-depth exploration of scriptural truths.'}"</p>
+                  <div className="absolute bottom-4 left-6 right-6">
+                     <h4 className="text-white font-black uppercase italic text-xl leading-none truncate drop-shadow-xl">
+                       <AutoTranslate>{study.title}</AutoTranslate>
+                     </h4>
+                  </div>
+                </div>
+
+                <CardContent className="px-8 py-6 flex-1 space-y-6">
+                  <p className="text-xs text-slate-500 leading-relaxed italic line-clamp-2">"{study.description || 'Join us for an in-depth exploration of scriptural truths.'}"</p>
                   
                   <div className="space-y-3 border-t border-slate-50 pt-6">
                     <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
+                      <User className="h-4 w-4 text-primary" />
+                      Leader: {study.leaderName}
+                    </div>
+                    <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
                       <Calendar className="h-4 w-4 text-primary" />
-                      {study.day}
-                    </div>
-                    <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
-                      <Clock className="h-4 w-4 text-primary" />
-                      {study.time}
-                    </div>
-                    <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
-                      <MapPin className="h-4 w-4 text-primary" />
-                      {study.location}
+                      {study.day} @ {study.time}
                     </div>
                   </div>
                 </CardContent>
-                <CardFooter className="p-8 pt-6 flex flex-col gap-3">
+                <CardFooter className="p-8 pt-0 flex flex-col gap-3">
                   <div className="flex items-center justify-between w-full mb-2">
                     <div className="flex items-center gap-2 text-[9px] font-black uppercase text-slate-400">
                       <Users className="h-4 w-4 text-primary" />
                       {study.memberIds?.length || 0} Members
                     </div>
-                    {isMember && <Badge className="bg-emerald-50 text-emerald-600 border-none px-3 py-1 font-black text-[7px] uppercase">Member</Badge>}
+                    {isMember && <Badge className="bg-emerald-500/10 text-emerald-600 border-none px-3 py-1 font-black text-[7px] uppercase rounded-full">ALIGNED</Badge>}
                   </div>
                   
                   {isMember ? (
                     <Button 
                       onClick={() => router.push(`/dashboard/bible-study/${study.id}`)} 
-                      className="w-full h-11 bg-accent text-white rounded-xl font-black uppercase text-[10px] shadow-lg hover:brightness-110"
+                      className="w-full h-14 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px] shadow-lg hover:bg-black transition-all"
                     >
-                      <Layout className="h-4 w-4 mr-2" /> Open Study Portal
+                      <Layout className="h-4 w-4 mr-2 text-primary" /> Open Study Portal
                     </Button>
                   ) : (
                     <Button 
                       onClick={() => handleJoinLeave(study)} 
-                      className="w-full h-11 bg-primary text-white hover:bg-accent rounded-xl font-black uppercase text-[10px] shadow-lg transition-all"
+                      className="w-full h-14 bg-primary text-white hover:bg-accent rounded-2xl font-black uppercase text-[10px] shadow-lg transition-all"
                     >
                       Join Bible Study
                     </Button>
@@ -362,8 +406,8 @@ export default function BibleStudyHub() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex flex-col sm:flex-row gap-4">
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-12 flex-1 text-slate-400 font-black uppercase text-[10px]">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteStudy} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-12 flex-1 font-black uppercase text-[10px]">Delete Group</AlertDialogAction>
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-14 flex-1 text-slate-400 font-black uppercase text-[10px] tracking-widest">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteStudy} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-14 flex-1 font-black uppercase text-[10px] tracking-widest shadow-xl shadow-red-600/20">Delete Group</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
