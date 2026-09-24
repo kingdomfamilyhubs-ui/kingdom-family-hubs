@@ -131,14 +131,6 @@ const SKILLS_AREAS = [
   "Media Production", "Business Development", "Healthcare", "Legal Services"
 ];
 
-const SEED_USERS = [
-  { fullName: "Apostle Joseph Tryson", roleId: "High Command", email: "josephtryson@gmail.com", tribe: "Lions", city: "Lusaka", countryOfResidence: "Zambia" },
-  { fullName: "Prophetess Norah Tryson", roleId: "High Command", email: "norahtryson0@gmail.com", tribe: "Eagles", city: "Lusaka", countryOfResidence: "Zambia" },
-  { fullName: "Senior Coordinator John", roleId: "Coordinator", email: "coordinator1@hub.net", tribe: "Lions", city: "Blantyre", countryOfResidence: "Malawi" },
-  { fullName: "Deaconess Sarah", roleId: "Secretary", email: "secretary@hub.net", tribe: "Authorities", city: "Lilongwe", countryOfResidence: "Malawi" },
-  { fullName: "Steward Michael", roleId: "Treasurer", email: "treasury@hub.net", tribe: "Lions", city: "Lusaka", countryOfResidence: "Zambia" }
-];
-
 const formatDate = (date: any) => {
   if (!date) return "Synchronizing...";
   try {
@@ -154,6 +146,10 @@ const formatDate = (date: any) => {
   }
 };
 
+/**
+ * Institutional Giving Log Component
+ * Injected directly into the member dossier.
+ */
 function MemberGiftsList({ userId }: { userId: string }) {
   const firestore = useFirestore();
   const txQuery = useMemoFirebase(() => query(collection(firestore, "transactions"), where("userId", "==", userId), orderBy("createdAt", "desc")), [firestore, userId]);
@@ -196,7 +192,6 @@ export default function MemberRegistry() {
   const [manualPassword, setManualPassword] = useState("");
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [submittingAuth, setSubmittingAuth] = useState(false);
-  const [isSeeding, setIsSeeding] = useState(false);
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
@@ -418,9 +413,10 @@ export default function MemberRegistry() {
           
           <Tabs defaultValue="info" className="flex-1 flex flex-col overflow-hidden">
             <div className="bg-slate-50 p-1 shrink-0 border-b border-slate-100">
-              <TabsList className="bg-transparent w-full h-12 grid grid-cols-3 md:w-fit md:flex">
+              <TabsList className="bg-transparent w-full h-12 grid grid-cols-4 md:w-fit md:flex">
                 <TabsTrigger value="info" className="rounded-lg font-black uppercase text-[9px]">Dossier Info</TabsTrigger>
                 <TabsTrigger value="spiritual" className="rounded-lg font-black uppercase text-[9px]">Spiritual Stand</TabsTrigger>
+                <TabsTrigger value="stewardship" className="rounded-lg font-black uppercase text-[9px]">Stewardship</TabsTrigger>
                 <TabsTrigger value="security" className="rounded-lg font-black uppercase text-[9px]">Security</TabsTrigger>
               </TabsList>
             </div>
@@ -475,6 +471,11 @@ export default function MemberRegistry() {
                       </div>
                     </div>
                  </section>
+              </TabsContent>
+
+              <TabsContent value="stewardship" className="m-0 space-y-8 animate-fade-in">
+                 <h4 className="text-xl font-black uppercase italic flex items-center gap-3 border-b border-slate-100 pb-4 text-slate-900"><Banknote className="h-6 w-6 text-emerald-500" /> Giving Log</h4>
+                 <MemberGiftsList userId={selectedMember?.id} />
               </TabsContent>
 
               <TabsContent value="security" className="m-0 space-y-8 animate-fade-in">
@@ -630,4 +631,3 @@ export default function MemberRegistry() {
     </div>
   );
 }
-
