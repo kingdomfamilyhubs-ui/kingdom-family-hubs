@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useTransition } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -95,6 +96,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { adminUpdateUserPasswordAction, adminCreateCitizenAuthAction } from "@/app/actions/admin-auth";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com", "norahtryson0@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -180,6 +182,7 @@ export default function MemberRegistry() {
   const auth = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const [isPending, startTransition] = useTransition();
   
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMember, setSelectedMember] = useState<any>(null);
@@ -193,6 +196,8 @@ export default function MemberRegistry() {
   const [givingForm, setGivingForm] = useState({ amount: "", type: "TITHE", note: "" });
   const [followupNote, setFollowupNote] = useState("");
   const [isResettingPassword, setIsResettingPassword] = useState(false);
+  const [manualPassword, setManualPassword] = useState("");
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
   const { data: rawProfiles, isLoading: profilesLoading } = useCollection(profilesQuery);
@@ -219,26 +224,62 @@ export default function MemberRegistry() {
     setIsEnrolling(false);
   };
 
-  const handleEnrollNewMember = (e: React.FormEvent) => {
+  const handleEnrollNewMember = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editForm.fullName || !firestore) return;
+    if (!editForm.fullName || !editForm.email || !editForm.password || !firestore) return;
     
-    const newId = `MEMBER-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
-    setDocumentNonBlocking(doc(firestore, "profiles", newId), {
-      ...editForm,
-      id: newId,
-      title: "Saint",
-      roleId: editForm.roleId || "Member",
-      status: "Active",
-      hubId: editForm.hubId || "Global Network",
-      attendanceCount: 0,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    }, { merge: true });
+    setSubmittingAuth(true);
+    try {
+      // 1. Establish Auth Grid Coordinate
+      const authResult = await adminCreateCitizenAuthAction(editForm.email, editForm.password, editForm.fullName);
+      if (!authResult.success) throw new Error(authResult.error);
+
+      // 2. Establish Identity Dossier
+      const newId = authResult.uid || `MEMBER-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
+      
+      const { password, ...sanitizedData } = editForm;
+
+      await setDoc(doc(firestore, "profiles", newId), {
+        ...sanitizedData,
+        id: newId,
+        title: "Saint",
+        roleId: editForm.roleId || "Member",
+        status: "Active",
+        hubId: editForm.hubId || "Global Network",
+        attendanceCount: 0,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      
+      toast({ title: "Citizen Enrolled", description: authResult.simulated ? "Signal established (Simulated Auth)." : "Identity established in grid." });
+      setIsEnrolling(false);
+      setEditForm({});
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Enrollment Failed", description: err.message });
+    } finally {
+      setSubmittingAuth(false);
+    }
+  };
+
+  const [submittingAuth, setSubmittingAuth] = useState(false);
+
+  const handleManualPasswordChange = async () => {
+    if (!selectedMember?.id || !manualPassword.trim()) return;
     
-    toast({ title: "Citizen Enrolled" });
-    setIsEnrolling(false);
-    setEditForm({});
+    setIsUpdatingPassword(true);
+    try {
+      const result = await adminUpdateUserPasswordAction(selectedMember.id, manualPassword);
+      if (result.success) {
+        toast({ title: "Mantle Updated", description: result.simulated ? "Password override simulated successfully." : "Access coordinate updated in grid." });
+        setManualPassword("");
+      } else {
+        throw new Error(result.error);
+      }
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Override Failed", description: e.message });
+    } finally {
+      setIsUpdatingPassword(false);
+    }
   };
 
   const handleLogGiving = (e: React.FormEvent) => {
@@ -520,30 +561,63 @@ export default function MemberRegistry() {
                        </h4>
                        
                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                         {/* MANUAL PASSWORD OVERRIDE */}
+                         <Card className="rounded-[2rem] border-none bg-slate-50 p-8 space-y-6 shadow-sm">
+                            <div className="flex items-center gap-4">
+                               <div className="h-12 w-12 rounded-2xl bg-accent flex items-center justify-center text-white shadow-lg">
+                                 <Zap className="h-6 w-6" />
+                               </div>
+                               <div className="space-y-0.5">
+                                  <h5 className="font-black uppercase italic text-sm">Direct Override</h5>
+                                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">manual password synchronization</p>
+                               </div>
+                            </div>
+                            <div className="space-y-4">
+                               <div className="space-y-2">
+                                  <Label className="text-[9px] font-black uppercase text-slate-500">New Password Coordinate</Label>
+                                  <Input 
+                                    type="password" 
+                                    value={manualPassword} 
+                                    onChange={e => setManualPassword(e.target.value)} 
+                                    className="h-11 bg-white border-slate-200 text-sm"
+                                    placeholder="Enter secure string..."
+                                  />
+                               </div>
+                               <Button 
+                                 onClick={handleManualPasswordChange}
+                                 disabled={isUpdatingPassword || !manualPassword.trim()}
+                                 className="w-full h-12 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[9px] shadow-lg gap-2"
+                               >
+                                 {isUpdatingPassword ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4 text-primary" />}
+                                 Authorize Override
+                               </Button>
+                            </div>
+                         </Card>
+
                          <Card className="rounded-[2rem] border-none bg-slate-50 p-8 space-y-6 shadow-sm">
                            <div className="flex items-center gap-4">
                               <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg">
                                 <Key className="h-6 w-6" />
                               </div>
                               <div className="space-y-0.5">
-                                 <h5 className="font-black uppercase italic text-sm">Credential Reset</h5>
-                                 <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">forgotten password protocol</p>
+                                 <h5 className="font-black uppercase italic text-sm">Recovery Signal</h5>
+                                 <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">self-service reset protocol</p>
                               </div>
                            </div>
                            <p className="text-xs text-slate-500 leading-relaxed italic">
-                             "Dispatch an authoritative recovery signal to the citizen's registered email coordinate. This allows them to securely establish a new password."
+                             "Dispatch an authoritative recovery signal to the citizen's registered email coordinate."
                            </p>
                            <Button 
                              onClick={handleDispatchPasswordReset}
                              disabled={isResettingPassword}
-                             className="w-full h-12 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[9px] shadow-lg"
+                             className="w-full h-12 bg-white text-slate-900 border-2 border-slate-200 rounded-xl font-black uppercase text-[9px] shadow-sm"
                            >
                              {isResettingPassword ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2 text-primary" />}
                              Dispatch Reset Link
                            </Button>
                          </Card>
 
-                         <Card className="rounded-[2rem] border-none bg-red-50 p-8 space-y-6 shadow-sm border border-red-100">
+                         <Card className="rounded-[2rem] border-none bg-red-50 p-8 space-y-6 shadow-sm border border-red-100 md:col-span-2">
                            <div className="flex items-center gap-4">
                               <div className="h-12 w-12 rounded-2xl bg-red-600 flex items-center justify-center text-white shadow-lg">
                                 <Trash2 className="h-6 w-6" />
@@ -554,7 +628,7 @@ export default function MemberRegistry() {
                               </div>
                            </div>
                            <p className="text-xs text-red-600/60 leading-relaxed italic font-medium">
-                             "Instantly remove all citizen coordinates from the institutional grid. This action is irreversible and requires High Command confirmation."
+                             "Instantly remove all citizen coordinates from the institutional grid. This action is irreversible."
                            </p>
                            <Button 
                              variant="destructive"
@@ -564,16 +638,6 @@ export default function MemberRegistry() {
                              Terminate Signal
                            </Button>
                          </Card>
-                       </div>
-
-                       <div className="bg-amber-50 border border-amber-200 p-8 rounded-[2rem] space-y-4">
-                          <div className="flex items-center gap-3 text-amber-600 font-black uppercase italic">
-                             <AlertTriangle className="h-5 w-5" />
-                             Security Briefing
-                          </div>
-                          <p className="text-sm text-amber-800 font-medium italic leading-relaxed">
-                            "Admins are responsible for verifying the identity of a citizen before performing security overrides. Unauthorized credential changes are logged at Global HQ."
-                          </p>
                        </div>
                     </section>
                   </TabsContent>
@@ -656,6 +720,16 @@ export default function MemberRegistry() {
           </DialogHeader>
           <ScrollArea className="flex-1 p-8 md:p-12">
             <form onSubmit={isEnrolling ? handleEnrollNewMember : handleUpdateDossier} className="space-y-16 pb-20">
+              {isEnrolling && (
+                <section className="space-y-10">
+                  <div className="flex items-center gap-4 border-b border-white/10 pb-4"><ShieldCheck className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Access Credentials</h5></div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Email Coordinate</Label><Input type="email" value={editForm.email || ""} onChange={e => setEditForm({...editForm, email: e.target.value})} className="bg-white/5 border-white/10 h-11" required /></div>
+                    <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Initial Password</Label><Input type="password" value={editForm.password || ""} onChange={e => setEditForm({...editForm, password: e.target.value})} className="bg-white/5 border-white/10 h-11" required /></div>
+                  </div>
+                </section>
+              )}
+
               <section className="space-y-10">
                 <div className="flex items-center gap-4 border-b border-white/10 pb-4"><User className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Personal (Section A)</h5></div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -675,48 +749,9 @@ export default function MemberRegistry() {
                 </div>
               </section>
 
-              <section className="space-y-10">
-                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Home className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Family (Section B)</h5></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Marital Status</Label><Select value={editForm.maritalStatus || "SINGLE"} onValueChange={v => setEditForm({...editForm, maritalStatus: v})}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Spouse Name</Label><Input value={editForm.spouseName || ""} onChange={e => setEditForm({...editForm, spouseName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Wedding Anniversary</Label><Input type="date" value={editForm.weddingAnniversary || ""} onChange={e => setEditForm({...editForm, weddingAnniversary: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Children Count</Label><Input type="number" value={editForm.childrenCount || "0"} onChange={e => setEditForm({...editForm, childrenCount: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                </div>
-              </section>
-
-              <section className="space-y-10">
-                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Flame className="h-6 w-6 text-red-500" /><h5 className="text-xl font-black uppercase italic">Spiritual (Section C)</h5></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Salvation Date</Label><Input type="date" value={editForm.salvationDate || ""} onChange={e => setEditForm({...editForm, salvationDate: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                   <div className="grid grid-cols-2 gap-4 pt-4">
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10"><Label className="text-[10px] font-black uppercase">Water Baptized?</Label><Switch checked={editForm.waterBaptized} onCheckedChange={v => setEditForm({...editForm, waterBaptized: v})} /></div>
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10"><Label className="text-[10px] font-black uppercase">Holy Spirit?</Label><Switch checked={editForm.spiritBaptized} onCheckedChange={v => setEditForm({...editForm, spiritBaptized: v})} /></div>
-                   </div>
-                   <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Membership Reason</Label><Textarea value={editForm.membershipReason || ""} onChange={e => setEditForm({...editForm, membershipReason: e.target.value})} className="bg-white/5 border-white/10" /></div>
-                </div>
-              </section>
-
-              <section className="space-y-10">
-                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Sparkles className="h-6 w-6 text-accent" /><h5 className="text-xl font-black uppercase italic">Gifting (Section D & E)</h5></div>
-                <div className="space-y-4">
-                   <Label className="text-[10px] font-black uppercase text-slate-500">Ministry Interests</Label>
-                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {INTEREST_AREAS.map(area => (
-                        <div key={area} className="flex items-center space-x-3 p-3 rounded-xl bg-white/5 border border-white/10">
-                          <Checkbox id={`enroll-interest-${area}`} checked={(editForm.ministryInterests || []).includes(area)} onCheckedChange={(checked) => {
-                            const next = checked ? [...(editForm.ministryInterests || []), area] : (editForm.ministryInterests || []).filter((x: string) => x !== area);
-                            setEditForm({...editForm, ministryInterests: next});
-                          }} />
-                          <Label htmlFor={`enroll-interest-${area}`} className="text-[9px] font-bold uppercase cursor-pointer text-slate-400">{area}</Label>
-                        </div>
-                      ))}
-                   </div>
-                </div>
-              </section>
-
               <div className="pt-10 border-t border-white/5">
-                <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02]">
+                <Button type="submit" disabled={submittingAuth} className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02]">
+                  {submittingAuth ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2" />}
                   {isEnrolling ? "Authorize New Enrollment" : "Authorize Record Overwrite"}
                 </Button>
               </div>
