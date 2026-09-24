@@ -49,7 +49,9 @@ import {
   Flame,
   Globe,
   Activity,
-  Lock
+  Lock,
+  MessageCircle,
+  Database
 } from "lucide-react";
 
 import {
@@ -106,10 +108,7 @@ export function DashboardSidebar() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || 
-                  checkIsAdmin(profile?.email, profile?.phoneNumber) ||
-                  profile?.roleId === "Admin" || 
-                  profile?.roleId === "High Command";
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber, profile?.roleId);
 
   const handleLogout = async () => {
     if (!auth) return;
@@ -189,6 +188,7 @@ export function DashboardSidebar() {
       items: [
         { name: "grid_security", href: "/dashboard/admin/security", icon: Lock },
         { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck },
+        { name: "support_signals", href: "/dashboard/admin/support", icon: MessageCircle },
         { name: "daily_devotional", href: "/dashboard/admin/devotionals", icon: Zap },
         { name: "visitor_portal", href: "/dashboard/admin/visitors", icon: ShieldAlert },
         { name: "academy", href: "/dashboard/admin/academy", icon: Settings },

@@ -5,7 +5,7 @@ import React, { useState, useEffect, useRef, useTransition } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { 
   Search, 
   Trash2, 
@@ -53,10 +53,11 @@ import {
   Key,
   Lock,
   Unlock,
-  AlertTriangle
+  AlertTriangle,
+  Database
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useAuth } from "@/firebase";
-import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc, addDoc } from "firebase/firestore";
+import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc, addDoc, writeBatch } from "firebase/firestore";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
@@ -97,6 +98,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { adminUpdateUserPasswordAction, adminCreateCitizenAuthAction } from "@/app/actions/admin-auth";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com", "norahtryson0@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -112,19 +114,14 @@ const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: str
 };
 
 const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
-
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
-const INTEREST_AREAS = [
-  "Worship & Music Ministry", "Prayer & Intercession Ministry", "Evangelism & Missions", "Children's Ministry",
-  "Youth & Teen Ministry", "Men's Ministry", "Women's Ministry", "Singles Ministry", "Marriage & Family Ministry",
-  "Hospitality Ministry", "Protocol & Guest Relations", "Media & Communications", "Photography & Videography",
-  "Information Technology (IT)", "Administration", "Leadership Development", "Community Outreach", "Royal Life TV",
-  "Growing In Faith Global Bible Institute"
-];
-const SKILLS_AREAS = [
-  "Teaching", "Leadership", "Administration", "Counseling", "Graphic Design", "Information Technology",
-  "Writing & Publishing", "Public Speaking", "Accounting & Finance", "Event Management", "Music",
-  "Media Production", "Business Development", "Healthcare", "Legal Services"
+
+const SEED_USERS = [
+  { fullName: "Apostle Joseph Tryson", roleId: "High Command", email: "josephtryson@gmail.com", tribe: "Lions", city: "Lusaka", countryOfResidence: "Zambia" },
+  { fullName: "Prophetess Norah Tryson", roleId: "High Command", email: "norahtryson0@gmail.com", tribe: "Eagles", city: "Lusaka", countryOfResidence: "Zambia" },
+  { fullName: "Senior Coordinator John", roleId: "Coordinator", email: "coordinator1@hub.net", tribe: "Lions", city: "Blantyre", countryOfResidence: "Malawi" },
+  { fullName: "Deaconess Sarah", roleId: "Secretary", email: "secretary@hub.net", tribe: "Authorities", city: "Lilongwe", countryOfResidence: "Malawi" },
+  { fullName: "Steward Michael", roleId: "Treasurer", email: "treasury@hub.net", tribe: "Lions", city: "Lusaka", countryOfResidence: "Zambia" }
 ];
 
 const formatDate = (date: any) => {
@@ -141,15 +138,6 @@ const formatDate = (date: any) => {
     return "Recently";
   }
 };
-
-const GIVING_TYPES = [
-  { value: "TITHE", label: "TITHE" },
-  { value: "OFFERING", label: "OFFERING" },
-  { value: "SEED", label: "SEED" },
-  { value: "PARTNERSHIP", label: "PARTNERSHIP" },
-  { value: "MEMBERSHIP", label: "MEMBERSHIP FEE" },
-  { value: "VERIFICATION", label: "VERIFICATION" }
-];
 
 function MemberGiftsList({ userId }: { userId: string }) {
   const firestore = useFirestore();
@@ -182,7 +170,6 @@ export default function MemberRegistry() {
   const auth = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
-  const [isPending, startTransition] = useTransition();
   
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMember, setSelectedMember] = useState<any>(null);
@@ -195,9 +182,10 @@ export default function MemberRegistry() {
   const [editForm, setEditForm] = useState<any>({});
   const [givingForm, setGivingForm] = useState({ amount: "", type: "TITHE", note: "" });
   const [followupNote, setFollowupNote] = useState("");
-  const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [manualPassword, setManualPassword] = useState("");
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const [submittingAuth, setSubmittingAuth] = useState(false);
+  const [isSeeding, setIsSeeding] = useState(false);
 
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
   const { data: rawProfiles, isLoading: profilesLoading } = useCollection(profilesQuery);
@@ -216,12 +204,10 @@ export default function MemberRegistry() {
     const { id, createdAt, updatedAt, ...sanitizedData } = editForm;
     updateDocumentNonBlocking(doc(firestore, "profiles", id), {
       ...sanitizedData,
-      title: "Saint", 
       updatedAt: serverTimestamp()
     });
     toast({ title: "Record Synchronized", description: "Citizen dossier has been updated." });
     setIsEditingDossier(false);
-    setIsEnrolling(false);
   };
 
   const handleEnrollNewMember = async (e: React.FormEvent) => {
@@ -230,13 +216,10 @@ export default function MemberRegistry() {
     
     setSubmittingAuth(true);
     try {
-      // 1. Establish Auth Grid Coordinate
       const authResult = await adminCreateCitizenAuthAction(editForm.email, editForm.password, editForm.fullName);
       if (!authResult.success) throw new Error(authResult.error);
 
-      // 2. Establish Identity Dossier
       const newId = authResult.uid || `MEMBER-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
-      
       const { password, ...sanitizedData } = editForm;
 
       await setDoc(doc(firestore, "profiles", newId), {
@@ -251,7 +234,7 @@ export default function MemberRegistry() {
         updatedAt: serverTimestamp()
       });
       
-      toast({ title: "Citizen Enrolled", description: authResult.simulated ? "Signal established (Simulated Auth)." : "Identity established in grid." });
+      toast({ title: "Citizen Enrolled", description: "Identity established in grid." });
       setIsEnrolling(false);
       setEditForm({});
     } catch (err: any) {
@@ -261,16 +244,41 @@ export default function MemberRegistry() {
     }
   };
 
-  const [submittingAuth, setSubmittingAuth] = useState(false);
+  const handleBootstrapGrid = async () => {
+    setIsSeeding(true);
+    try {
+      const batch = writeBatch(firestore);
+      for (const saint of SEED_USERS) {
+        const id = `SEED-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+        const ref = doc(firestore, "profiles", id);
+        batch.set(ref, {
+          ...saint,
+          id,
+          title: "Saint",
+          status: "Active",
+          hubId: "Global Network",
+          attendanceCount: 0,
+          isVerified: true,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+      await batch.commit();
+      toast({ title: "Grid Personnel Bootstrapped", description: "Foundation saints added to registry." });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Bootstrap Failed" });
+    } finally {
+      setIsSeeding(false);
+    }
+  };
 
   const handleManualPasswordChange = async () => {
     if (!selectedMember?.id || !manualPassword.trim()) return;
-    
     setIsUpdatingPassword(true);
     try {
       const result = await adminUpdateUserPasswordAction(selectedMember.id, manualPassword);
       if (result.success) {
-        toast({ title: "Mantle Updated", description: result.simulated ? "Password override simulated successfully." : "Access coordinate updated in grid." });
+        toast({ title: "Mantle Updated", description: "Access coordinate updated in grid." });
         setManualPassword("");
       } else {
         throw new Error(result.error);
@@ -282,44 +290,6 @@ export default function MemberRegistry() {
     }
   };
 
-  const handleLogGiving = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedMember || !givingForm.amount || !firestore) return;
-    
-    addDocumentNonBlocking(collection(firestore, "transactions"), {
-      userId: selectedMember.id,
-      userName: selectedMember.fullName,
-      amount: parseFloat(givingForm.amount),
-      type: givingForm.type,
-      note: givingForm.note,
-      status: "VERIFIED",
-      currency: "ZMW",
-      recordedBy: currentUser?.uid,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-    toast({ title: "Stewardship Logged" });
-    setIsLoggingGiving(false);
-    setGivingForm({ amount: "", type: "TITHE", note: "" });
-  };
-
-  const handleLogFollowup = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedMember || !followupNote.trim()) return;
-    
-    addDocumentNonBlocking(collection(firestore, "followup_logs"), {
-      memberId: selectedMember.id,
-      memberName: selectedMember.fullName,
-      note: followupNote,
-      callerId: currentUser?.uid,
-      callerName: currentUser?.displayName || "Admin",
-      createdAt: serverTimestamp()
-    });
-    toast({ title: "Follow-up Archived" });
-    setIsLoggingFollowup(false);
-    setFollowupNote("");
-  };
-
   const handleDeleteRecord = () => {
     if (!recordToDelete) return;
     deleteDocumentNonBlocking(doc(firestore, "profiles", recordToDelete.id));
@@ -328,24 +298,8 @@ export default function MemberRegistry() {
     setIsViewingDossier(false);
   };
 
-  const handleDispatchPasswordReset = async () => {
-    if (!selectedMember?.email) {
-      toast({ variant: "destructive", title: "Signal Lost", description: "This citizen has no email coordinate recorded." });
-      return;
-    }
-
-    setIsResettingPassword(true);
-    try {
-      await sendPasswordResetEmail(auth, selectedMember.email);
-      toast({ title: "Recovery Signal Dispatched", description: `A password reset link has been sent to ${selectedMember.email}.` });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Transmission Failed", description: e.message });
-    } finally {
-      setIsResettingPassword(false);
-    }
-  };
-
-  if (!currentUser || !checkIsAdmin(currentUser.email)) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Access</div>;
+  const isAdmin = checkIsAdmin(currentUser?.email, currentUser?.phoneNumber, profile?.roleId);
+  if (!currentUser || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Access</div>;
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20 px-1">
@@ -358,21 +312,23 @@ export default function MemberRegistry() {
             </div>
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">CITIZENSHIP COMMAND</h2>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <Button 
-              onClick={() => { setEditForm({ title: "Saint", countryOfResidence: "Zambia", gender: "male", maritalStatus: "SINGLE", ministryInterests: [], skillsGifts: [] }); setIsEnrolling(true); setIsEditingDossier(true); }}
+              variant="outline"
+              onClick={handleBootstrapGrid}
+              disabled={isSeeding}
+              className="h-12 px-6 border-2 rounded-xl font-black uppercase text-[10px] gap-2"
+            >
+              {isSeeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4 text-primary" />}
+              Bootstrap Grid
+            </Button>
+            <Button 
+              onClick={() => { setEditForm({ title: "Saint", countryOfResidence: "Zambia", gender: "male", maritalStatus: "SINGLE" }); setIsEnrolling(true); setIsEditingDossier(true); }}
               className="h-12 px-6 bg-[#0b0e14] text-white hover:bg-black rounded-xl font-black uppercase text-[10px] shadow-xl gap-2"
             >
               <UserPlus className="h-4 w-4 text-primary" />
-              Enroll New Citizen
+              Enroll Citizen
             </Button>
-            <div className="flex items-center gap-3 bg-primary/5 px-6 py-3 rounded-2xl border border-primary/10 shrink-0">
-              <Users className="h-5 w-5 text-primary" />
-              <div className="flex flex-col leading-none">
-                <span className="text-lg font-black text-slate-900">{profiles?.length || 0}</span>
-                <span className="text-[7px] font-black uppercase text-slate-400 tracking-widest">Total Citizens</span>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -413,7 +369,7 @@ export default function MemberRegistry() {
                             className="font-black italic uppercase text-sm text-slate-900 cursor-pointer hover:text-primary transition-colors truncate max-w-[200px]" 
                             onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}
                           >
-                            {p.fullName ? `Saint ${p.fullName}` : `Recruit ${p.id.substring(0, 8)}`}
+                            Saint {p.fullName || `Recruit ${p.id.substring(0, 5)}`}
                           </span>
                           <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">{p.email || 'Awaiting Sync'}</span>
                         </div>
@@ -450,7 +406,6 @@ export default function MemberRegistry() {
         <DialogContent className="rounded-[2.5rem] bg-white text-slate-900 p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           <DialogHeader className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 flex flex-col sm:flex-row items-center gap-8 relative overflow-hidden">
              <div className="absolute top-0 right-0 p-10 opacity-5"><Shield className="h-48 w-48 text-accent" /></div>
-             <DialogTitle className="sr-only">Member Dossier: Saint {selectedMember?.fullName}</DialogTitle>
              <SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-32 w-32 rounded-[2.5rem] border-4 border-white/10 relative z-10 shadow-2xl shrink-0" />
              <div className="relative z-10 space-y-4 text-center sm:text-left min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
@@ -468,14 +423,9 @@ export default function MemberRegistry() {
                 <Button onClick={() => { setEditForm({...selectedMember}); setIsEditingDossier(true); setIsEnrolling(false); setIsViewingDossier(false); }} className="bg-white text-black font-black uppercase text-[10px] h-12 px-8 rounded-xl shadow-xl hover:bg-slate-100">
                   <Edit3 className="h-4 w-4 mr-2" /> Adjust Dossier
                 </Button>
-                <div className="flex gap-2">
-                  <Button onClick={() => setIsLoggingGiving(true)} variant="outline" className="flex-1 h-12 border-white/20 text-white hover:bg-white/10 rounded-xl font-black uppercase text-[10px] gap-2">
-                    <Banknote className="h-4 w-4 text-primary" /> Log Giving
-                  </Button>
-                  <Button onClick={() => setIsLoggingFollowup(true)} variant="outline" className="flex-1 h-12 border-white/20 text-white hover:bg-white/10 rounded-xl font-black uppercase text-[10px] gap-2">
-                    <MessageSquare className="h-4 w-4 text-primary" /> Follow-up
-                  </Button>
-                </div>
+                <Button onClick={() => setIsLoggingGiving(true)} variant="outline" className="h-12 border-white/20 text-white hover:bg-white/10 rounded-xl font-black uppercase text-[10px] gap-2">
+                  <Banknote className="h-4 w-4 text-primary" /> Log Giving
+                </Button>
              </div>
           </DialogHeader>
           
@@ -484,239 +434,82 @@ export default function MemberRegistry() {
               <TabsList className="bg-transparent w-full h-12 grid grid-cols-3 md:w-fit md:flex">
                 <TabsTrigger value="info" className="rounded-lg font-black uppercase text-[9px]">Dossier Info</TabsTrigger>
                 <TabsTrigger value="performance" className="rounded-lg font-black uppercase text-[9px]">Performance</TabsTrigger>
-                <TabsTrigger value="security" className="rounded-lg font-black uppercase text-[9px]">Security & Access</TabsTrigger>
+                <TabsTrigger value="security" className="rounded-lg font-black uppercase text-[9px]">Security</TabsTrigger>
               </TabsList>
             </div>
+            <ScrollArea className="flex-1 p-6 md:p-12">
+              <TabsContent value="info" className="m-0 space-y-12 animate-fade-in">
+                 <section className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div className="space-y-6">
+                      <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><User className="h-6 w-6 text-primary" /> Section A: Personal</h4>
+                      <div className="space-y-5">
+                         <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Profession</span><p className="text-sm font-medium uppercase">{selectedMember?.occupation || 'N/A'}</p></div>
+                         <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Contact Signal</span><p className="text-sm font-bold">{selectedMember?.phoneNumber || selectedMember?.mobileNumber}</p><p className="text-xs text-primary font-bold">{selectedMember?.email}</p></div>
+                      </div>
+                    </div>
+                    <div className="space-y-6">
+                      <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><Flame className="h-6 w-6 text-red-500" /> Section C: Spiritual</h4>
+                      <div className="space-y-5">
+                         <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Salvation Frequency</span><p className="text-sm font-black text-emerald-600 italic">{selectedMember?.salvationDate || 'N/A'}</p></div>
+                         <div className="flex flex-wrap gap-3">
+                            <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase shrink-0", selectedMember?.waterBaptized ? "border-emerald-500 text-emerald-600 bg-emerald-50" : "opacity-30")}>Water: {selectedMember?.waterBaptized ? 'YES' : 'NO'}</Badge>
+                         </div>
+                      </div>
+                    </div>
+                 </section>
+              </TabsContent>
 
-            <div className="flex-1 overflow-hidden">
-              <ScrollArea className="h-full">
-                <div className="p-6 md:p-12">
-                  <TabsContent value="info" className="m-0 space-y-12 animate-fade-in">
-                     <section className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                        <div className="space-y-6">
-                          <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><User className="h-6 w-6 text-primary" /> Section A: Personal</h4>
-                          <div className="space-y-5">
-                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Legal Identity</span><p className="text-sm font-bold uppercase">Saint {selectedMember?.fullName}</p></div>
-                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Passport / ID</span><p className="text-sm font-bold text-primary">{selectedMember?.idNumber || 'N/A'}</p></div>
-                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Profession</span><p className="text-sm font-medium uppercase">{selectedMember?.occupation} @ {selectedMember?.employer || 'N/A'}</p></div>
-                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Contact Signal</span><p className="text-sm font-bold">{selectedMember?.mobileNumber || selectedMember?.phoneNumber}</p><p className="text-xs text-primary font-bold">{selectedMember?.email}</p></div>
-                          </div>
-                        </div>
-                        <div className="space-y-6">
-                          <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><Flame className="h-6 w-6 text-red-500" /> Section C: Spiritual</h4>
-                          <div className="space-y-5">
-                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Salvation Frequency</span><p className="text-sm font-black text-emerald-600 italic">{selectedMember?.salvationDate || 'N/A'}</p></div>
-                             <div className="flex flex-wrap gap-3">
-                                <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase shrink-0", selectedMember?.waterBaptized ? "border-emerald-500 text-emerald-600 bg-emerald-50" : "opacity-30")}>Water: {selectedMember?.waterBaptized ? 'YES' : 'NO'}</Badge>
-                                <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase shrink-0", selectedMember?.spiritBaptized ? "border-amber-500 text-amber-600 bg-amber-50" : "opacity-30")}>Spirit: {selectedMember?.spiritBaptized ? 'YES' : 'NO'}</Badge>
-                             </div>
-                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Membership Reason</span><p className="text-xs text-slate-500 italic leading-relaxed">"{selectedMember?.membershipReason || 'N/A'}"</p></div>
-                          </div>
-                        </div>
-                     </section>
-
-                     <section className="space-y-6">
-                        <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Home className="h-6 w-6 text-primary" /> Section B: Family Grid</h4>
-                        <div className="p-8 bg-white rounded-[3rem] border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-8 shadow-sm">
-                           <div className="space-y-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Marital Status</span><p className="text-sm font-bold uppercase italic text-slate-900">{selectedMember?.maritalStatus}</p></div>
-                           <div className="space-y-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Spouse Name</span><p className="text-sm font-medium text-slate-900">{selectedMember?.spouseName || 'N/A'}</p></div>
-                           <div className="space-y-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Children</span><p className="text-sm font-black text-slate-900">{selectedMember?.childrenCount || 0} Members</p></div>
-                           <div className="space-y-1 md:col-span-2"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Children Details</span><p className="text-xs text-slate-500 italic">{selectedMember?.childrenDetails || 'None listed'}</p></div>
-                        </div>
-                     </section>
-                  </TabsContent>
-
-                  <TabsContent value="performance" className="m-0 space-y-12 animate-fade-in">
-                     <section className="space-y-6">
-                        <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Activity className="h-6 w-6 text-accent" /> Grid Performance</h4>
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                           <div className="p-6 bg-white rounded-[2rem] border border-slate-100 text-center shadow-sm">
-                              <span className="text-[9px] font-black text-slate-400 uppercase block mb-1">Attendance</span>
-                              <p className="text-3xl font-black italic">{selectedMember?.attendanceCount || 0}</p>
-                           </div>
-                           <div className="p-6 bg-white rounded-[2rem] border border-slate-100 text-center shadow-sm">
-                              <span className="text-[9px] font-black text-slate-400 uppercase block mb-1">Devotions</span>
-                              <p className="text-3xl font-black italic">{selectedMember?.completedDevotionsCount || 0}</p>
-                           </div>
-                        </div>
-                     </section>
-
-                     <section className="space-y-6">
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Banknote className="h-6 w-6 text-emerald-500" /> Citizenship Givers</h4>
-                          <Button onClick={() => setIsLoggingGiving(true)} size="sm" className="h-9 px-4 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[8px] gap-2">
-                            <Plus className="h-3 w-3" /> Log Stewardship
-                          </Button>
-                        </div>
-                        <div className="bg-white rounded-[2rem] border border-slate-100 p-6 md:p-8 shadow-sm">
-                          <MemberGiftsList userId={selectedMember?.id} />
-                        </div>
-                     </section>
-                  </TabsContent>
-
-                  <TabsContent value="security" className="m-0 space-y-10 animate-fade-in">
-                    <section className="space-y-8">
-                       <h4 className="text-xl font-black uppercase italic flex items-center gap-3 border-b border-slate-100 pb-4 text-slate-900">
-                         <ShieldAlert className="h-6 w-6 text-red-600" /> Administrative Controls
-                       </h4>
-                       
-                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                         {/* MANUAL PASSWORD OVERRIDE */}
-                         <Card className="rounded-[2rem] border-none bg-slate-50 p-8 space-y-6 shadow-sm">
-                            <div className="flex items-center gap-4">
-                               <div className="h-12 w-12 rounded-2xl bg-accent flex items-center justify-center text-white shadow-lg">
-                                 <Zap className="h-6 w-6" />
-                               </div>
-                               <div className="space-y-0.5">
-                                  <h5 className="font-black uppercase italic text-sm">Direct Override</h5>
-                                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">manual password synchronization</p>
-                               </div>
-                            </div>
-                            <div className="space-y-4">
-                               <div className="space-y-2">
-                                  <Label className="text-[9px] font-black uppercase text-slate-500">New Password Coordinate</Label>
-                                  <Input 
-                                    type="password" 
-                                    value={manualPassword} 
-                                    onChange={e => setManualPassword(e.target.value)} 
-                                    className="h-11 bg-white border-slate-200 text-sm"
-                                    placeholder="Enter secure string..."
-                                  />
-                               </div>
-                               <Button 
-                                 onClick={handleManualPasswordChange}
-                                 disabled={isUpdatingPassword || !manualPassword.trim()}
-                                 className="w-full h-12 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[9px] shadow-lg gap-2"
-                               >
-                                 {isUpdatingPassword ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4 text-primary" />}
-                                 Authorize Override
-                               </Button>
-                            </div>
-                         </Card>
-
-                         <Card className="rounded-[2rem] border-none bg-slate-50 p-8 space-y-6 shadow-sm">
-                           <div className="flex items-center gap-4">
-                              <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg">
-                                <Key className="h-6 w-6" />
-                              </div>
-                              <div className="space-y-0.5">
-                                 <h5 className="font-black uppercase italic text-sm">Recovery Signal</h5>
-                                 <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">self-service reset protocol</p>
-                              </div>
-                           </div>
-                           <p className="text-xs text-slate-500 leading-relaxed italic">
-                             "Dispatch an authoritative recovery signal to the citizen's registered email coordinate."
-                           </p>
-                           <Button 
-                             onClick={handleDispatchPasswordReset}
-                             disabled={isResettingPassword}
-                             className="w-full h-12 bg-white text-slate-900 border-2 border-slate-200 rounded-xl font-black uppercase text-[9px] shadow-sm"
-                           >
-                             {isResettingPassword ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2 text-primary" />}
-                             Dispatch Reset Link
-                           </Button>
-                         </Card>
-
-                         <Card className="rounded-[2rem] border-none bg-red-50 p-8 space-y-6 shadow-sm border border-red-100 md:col-span-2">
-                           <div className="flex items-center gap-4">
-                              <div className="h-12 w-12 rounded-2xl bg-red-600 flex items-center justify-center text-white shadow-lg">
-                                <Trash2 className="h-6 w-6" />
-                              </div>
-                              <div className="space-y-0.5">
-                                 <h5 className="font-black uppercase italic text-sm text-red-600">Terminate Citizen</h5>
-                                 <p className="text-[8px] font-black text-red-400 uppercase tracking-widest">permanent dossier removal</p>
-                              </div>
-                           </div>
-                           <p className="text-xs text-red-600/60 leading-relaxed italic font-medium">
-                             "Instantly remove all citizen coordinates from the institutional grid. This action is irreversible."
-                           </p>
-                           <Button 
-                             variant="destructive"
-                             onClick={() => setRecordToDelete(selectedMember)}
-                             className="w-full h-12 rounded-xl font-black uppercase text-[9px] shadow-lg"
-                           >
-                             Terminate Signal
-                           </Button>
-                         </Card>
+              <TabsContent value="performance" className="m-0 space-y-12 animate-fade-in">
+                 <section className="space-y-6">
+                    <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Activity className="h-6 w-6 text-accent" /> Grid Performance</h4>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                       <div className="p-6 bg-white rounded-[2rem] border border-slate-100 text-center shadow-sm">
+                          <span className="text-[9px] font-black text-slate-400 uppercase block mb-1">Attendance</span>
+                          <p className="text-3xl font-black italic">{selectedMember?.attendanceCount || 0}</p>
                        </div>
-                    </section>
-                  </TabsContent>
-                </div>
-              </ScrollArea>
-            </div>
+                    </div>
+                 </section>
+                 <section className="space-y-6">
+                    <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Banknote className="h-6 w-6 text-emerald-500" /> Stewardship Logs</h4>
+                    <MemberGiftsList userId={selectedMember?.id} />
+                 </section>
+              </TabsContent>
+
+              <TabsContent value="security" className="m-0 space-y-8 animate-fade-in">
+                 <h4 className="text-xl font-black uppercase italic flex items-center gap-3 border-b border-slate-100 pb-4 text-slate-900"><ShieldAlert className="h-6 w-6 text-red-600" /> Administrative Controls</h4>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                   <Card className="rounded-[2rem] border-none bg-slate-50 p-8 space-y-6 shadow-sm">
+                      <div className="flex items-center gap-4">
+                         <div className="h-12 w-12 rounded-2xl bg-accent flex items-center justify-center text-white shadow-lg"><Zap className="h-6 w-6" /></div>
+                         <div className="space-y-0.5"><h5 className="font-black uppercase italic text-sm">Direct Override</h5><p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">manual password sync</p></div>
+                      </div>
+                      <div className="space-y-4">
+                         <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">New Password Coordinate</Label><Input type="password" value={manualPassword} onChange={e => setManualPassword(e.target.value)} className="h-11 bg-white" placeholder="Enter secure string..." /></div>
+                         <Button onClick={handleManualPasswordChange} disabled={isUpdatingPassword || !manualPassword.trim()} className="w-full h-12 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[9px] shadow-lg gap-2">
+                           {isUpdatingPassword ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4 text-primary" />} Authorize Override
+                         </Button>
+                      </div>
+                   </Card>
+                   <Card className="rounded-[2rem] border-none bg-red-50 p-8 space-y-6 shadow-sm border border-red-100">
+                     <div className="flex items-center gap-4">
+                        <div className="h-12 w-12 rounded-2xl bg-red-600 flex items-center justify-center text-white shadow-lg"><Trash2 className="h-6 w-6" /></div>
+                        <div className="space-y-0.5"><h5 className="font-black uppercase italic text-sm text-red-600">Terminate Citizen</h5><p className="text-[8px] font-black text-red-400 uppercase tracking-widest">permanent dossier removal</p></div>
+                     </div>
+                     <p className="text-xs text-red-600/60 leading-relaxed italic font-medium">"Instantly remove all citizen coordinates from the grid. Irreversible."</p>
+                     <Button variant="destructive" onClick={() => setRecordToDelete(selectedMember)} className="w-full h-12 rounded-xl font-black uppercase text-[9px] shadow-lg">Terminate Signal</Button>
+                   </Card>
+                 </div>
+              </TabsContent>
+            </ScrollArea>
           </Tabs>
         </DialogContent>
       </Dialog>
 
-      {/* LOG STEWARDSHIP DIALOG */}
-      <Dialog open={isLoggingGiving} onOpenChange={setIsLoggingGiving}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-3xl font-black uppercase italic">Log Stewardship</DialogTitle>
-            <DialogDescription className="text-slate-400">Record a manual financial contribution for Saint {selectedMember?.fullName}.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleLogGiving} className="space-y-8 pt-6">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Amount (ZMW)</Label>
-              <div className="relative">
-                 <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-primary text-lg">K</span>
-                 <Input type="number" step="0.01" required value={givingForm.amount} onChange={e => setGivingForm({...givingForm, amount: e.target.value})} className="h-16 pl-10 text-2xl font-black rounded-2xl bg-white/5 border-white/10 text-white" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Transaction Type</Label>
-              <Select value={givingForm.type} onValueChange={v => setGivingForm({...givingForm, type: v})}>
-                <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-black"><SelectValue /></SelectTrigger>
-                <SelectContent className="bg-[#0b0e14] text-white border-white/10">
-                   {GIVING_TYPES.map(t => <SelectItem key={t.value} value={t.value} className="font-bold text-[10px] uppercase">{t.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Note / Reference</Label>
-              <Input value={givingForm.note} onChange={e => setGivingForm({...givingForm, note: e.target.value})} className="bg-white/5 border-white/10 h-12 rounded-xl text-white" placeholder="Manual entry by HQ" />
-            </div>
-            <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-              Authorize Stewardship Entry
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* LOG FOLLOW-UP DIALOG */}
-      <Dialog open={isLoggingFollowup} onOpenChange={setIsLoggingFollowup}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-3xl font-black uppercase italic">Dispatch Follow-up</DialogTitle>
-            <DialogDescription className="text-slate-400">Record a pastoral care signal for Saint {selectedMember?.fullName}.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleLogFollowup} className="space-y-6 pt-6">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Follow-up Intelligence</Label>
-              <Textarea 
-                required 
-                placeholder="Log call or visit details..." 
-                className="bg-white/5 border-white/10 rounded-2xl min-h-[150px] text-white text-sm p-6"
-                value={followupNote}
-                onChange={e => setFollowupNote(e.target.value)}
-              />
-            </div>
-            <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-              Archive Follow-up
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* ADMIN ENROLLMENT & DOSSIER EDITOR */}
-      <Dialog open={isEditingDossier} onOpenChange={(v) => { if(!v) setIsEditingDossier(false); }}>
+      {/* ADMIN ENROLLMENT EDITOR */}
+      <Dialog open={isEditingDossier} onOpenChange={setIsEditingDossier}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-5xl h-[92vh] flex flex-col overflow-hidden shadow-2xl">
           <DialogHeader className="p-8 md:p-10 shrink-0 border-b border-white/5 bg-slate-900/50">
-             <div className="flex items-center gap-3 mb-2">
-               {isEnrolling ? <UserPlus className="h-5 w-5 text-primary" /> : <Edit3 className="h-5 w-5 text-primary" />}
-               <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">{isEnrolling ? 'New Citizen Enrollment' : 'Record Override'}</span>
-             </div>
-             <DialogTitle className="text-3xl md:text-4xl font-black uppercase italic truncate">{isEnrolling ? 'Enroll New Recruit' : `Adjust: Saint ${editForm.fullName}`}</DialogTitle>
+             <DialogTitle className="text-3xl md:text-4xl font-black uppercase italic">{isEnrolling ? 'Enroll New Recruit' : `Adjust: Saint ${editForm.fullName}`}</DialogTitle>
           </DialogHeader>
           <ScrollArea className="flex-1 p-8 md:p-12">
             <form onSubmit={isEnrolling ? handleEnrollNewMember : handleUpdateDossier} className="space-y-16 pb-20">
@@ -729,54 +522,31 @@ export default function MemberRegistry() {
                   </div>
                 </section>
               )}
-
               <section className="space-y-10">
-                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><User className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Personal (Section A)</h5></div>
+                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><User className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Dossier Alignment</h5></div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Select value="Saint" disabled><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Saint">Saint</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={editForm.fullName || ""} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11" required /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Preferred Name</Label><Input value={editForm.preferredName || ""} onChange={e => setEditForm({...editForm, preferredName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label><Select value={editForm.gender} onValueChange={v => setEditForm({...editForm, gender: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" value={editForm.dateOfBirth || ""} onChange={e => setEditForm({...editForm, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mantle Role</Label><Select value={editForm.roleId || "Member"} onValueChange={v => setEditForm({...editForm, roleId: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="Member">Member</SelectItem><SelectItem value="Coordinator">Coordinator</SelectItem><SelectItem value="Secretary">Secretary</SelectItem><SelectItem value="Treasurer">Treasurer</SelectItem><SelectItem value="High Command">High Command</SelectItem></SelectContent></Select></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">National ID/Passport</Label><Input value={editForm.idNumber || ""} onChange={e => setEditForm({...editForm, idNumber: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Employer</Label><Input value={editForm.employer || ""} onChange={e => setEditForm({...editForm, employer: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mobile Number</Label><Input value={editForm.mobileNumber || ""} onChange={e => setEditForm({...editForm, mobileNumber: e.target.value})} className="bg-white/5 border-white/10 h-11" placeholder="+260..." /></div>
-                  <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Residential Address</Label><Textarea value={editForm.residentialAddress || ""} onChange={e => setEditForm({...editForm, residentialAddress: e.target.value})} className="bg-white/5 border-white/10" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">City</Label><Input value={editForm.city || ""} onChange={e => setEditForm({...editForm, city: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Country of Residence</Label><Select value={editForm.countryOfResidence || "Zambia"} onValueChange={v => setEditForm({...editForm, countryOfResidence: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white h-60 overflow-y-auto">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Tribe</Label><Select value={editForm.tribe || "All Tribes"} onValueChange={v => setEditForm({...editForm, tribe: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="Eagles">Eagles</SelectItem><SelectItem value="Lions">Lions</SelectItem><SelectItem value="Authorities">Authorities</SelectItem><SelectItem value="All Tribes">All Tribes</SelectItem></SelectContent></Select></div>
                 </div>
               </section>
-
-              <div className="pt-10 border-t border-white/5">
-                <Button type="submit" disabled={submittingAuth} className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02]">
-                  {submittingAuth ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2" />}
-                  {isEnrolling ? "Authorize New Enrollment" : "Authorize Record Overwrite"}
-                </Button>
-              </div>
+              <Button type="submit" disabled={submittingAuth} className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl">
+                {submittingAuth ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2" />} {isEnrolling ? "Authorize Enrollment" : "Authorize Overwrite"}
+              </Button>
             </form>
           </ScrollArea>
         </DialogContent>
       </Dialog>
 
+      {/* DELETE CONFIRMATION */}
       <AlertDialog open={!!recordToDelete} onOpenChange={() => setRecordToDelete(null)}>
-        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
           <AlertDialogHeader>
-            <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
-              <Trash2 className="h-8 w-8 text-red-500" />
-            </div>
-            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center leading-none">Terminate Citizen Record?</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-400 text-center pt-4 italic">
-              "This action will permanently remove <strong>Saint {recordToDelete?.fullName}</strong> from the institutional registry. This coordination is irreversible."
-            </AlertDialogDescription>
+            <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6"><Trash2 className="h-8 w-8 text-red-500" /></div>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Record?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400 text-center pt-4 italic">"This will permanently remove <strong>Saint {recordToDelete?.fullName}</strong> from the grid."</AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteRecord} className="bg-red-600 hover:bg-red-700 text-white rounded-full text-[10px] font-black uppercase">
-               Confirm Deletion
-            </AlertDialogAction>
-          </AlertDialogFooter>
+          <AlertDialogFooter className="pt-8 flex gap-4"><AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1">Cancel</AlertDialogCancel><AlertDialogAction onClick={handleDeleteRecord} className="bg-red-600 rounded-full flex-1">Terminate</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>

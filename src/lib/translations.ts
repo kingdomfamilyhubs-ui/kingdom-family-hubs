@@ -78,6 +78,7 @@ export const translations = {
     high_command: "High Command",
     grid_security: "Grid Security",
     citizenship_registry: "Citizenship Registry",
+    support_signals: "Support Signals",
     
     // UI Actions
     login: "Log In",
@@ -195,6 +196,7 @@ export const translations = {
     high_command: "Lamulo Lalikulu",
     grid_security: "Chitetezo cha Grid",
     citizenship_registry: "Registry ya Nzika",
+    support_signals: "Mauthenga a Thandizo",
     
     // UI Actions
     login: "Lowani",
