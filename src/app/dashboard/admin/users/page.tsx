@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -56,7 +55,7 @@ import {
   AlertTriangle,
   Database
 } from "lucide-react";
-import { useUser, useFirestore, useCollection, useAuth } from "@/firebase";
+import { useUser, useFirestore, useCollection, useAuth, useDoc } from "@/firebase";
 import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc, addDoc, writeBatch } from "firebase/firestore";
 import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
@@ -152,7 +151,7 @@ function MemberGiftsList({ userId }: { userId: string }) {
           <div className="flex items-center gap-3 min-w-0">
              <div className="h-9 w-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0"><Banknote className="h-4 w-4" /></div>
              <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase text-slate-900 truncate">{tx.type.replace('_', ' ')}</p>
+                <p className="text-[10px] font-black uppercase text-slate-900 truncate">{tx.type?.replace('_', ' ')}</p>
                 <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{formatDate(tx.createdAt)}</p>
              </div>
           </div>
@@ -175,11 +174,8 @@ export default function MemberRegistry() {
   const [isEditingDossier, setIsEditingDossier] = useState(false);
   const [isEnrolling, setIsEnrolling] = useState(false);
   const [isLoggingGiving, setIsLoggingGiving] = useState(false);
-  const [isLoggingFollowup, setIsLoggingFollowup] = useState(false);
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
   const [editForm, setEditForm] = useState<any>({});
-  const [givingForm, setGivingForm] = useState({ amount: "", type: "TITHE", note: "" });
-  const [followupNote, setFollowupNote] = useState("");
   const [manualPassword, setManualPassword] = useState("");
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [submittingAuth, setSubmittingAuth] = useState(false);
@@ -191,9 +187,11 @@ export default function MemberRegistry() {
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
   const { data: rawProfiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
-  const profiles = (rawProfiles || []).sort((a, b) => (a.fullName || "").localeCompare(b.fullName || ""));
+  const sortedProfiles = React.useMemo(() => {
+    return (rawProfiles || []).sort((a, b) => (a.fullName || "").localeCompare(b.fullName || ""));
+  }, [rawProfiles]);
 
-  const filteredUsers = (profiles || []).filter(p => 
+  const filteredUsers = sortedProfiles.filter(p => 
     (p.fullName || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
     (p.email || "").toLowerCase().includes(searchTerm.toLowerCase())
   );
