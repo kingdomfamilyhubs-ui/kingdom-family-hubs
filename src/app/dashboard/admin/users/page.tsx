@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useRef, useTransition } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,8 +58,7 @@ import {
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useAuth } from "@/firebase";
 import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc, addDoc, writeBatch } from "firebase/firestore";
-import { sendPasswordResetEmail } from "firebase/auth";
-import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
 import { SmartAvatar } from "@/components/smart-avatar";
@@ -114,7 +113,6 @@ const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: str
 };
 
 const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
-const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
 
 const SEED_USERS = [
   { fullName: "Apostle Joseph Tryson", roleId: "High Command", email: "josephtryson@gmail.com", tribe: "Lions", city: "Lusaka", countryOfResidence: "Zambia" },
@@ -166,7 +164,7 @@ function MemberGiftsList({ userId }: { userId: string }) {
 }
 
 export default function MemberRegistry() {
-  const { user: currentUser } = useUser();
+  const { user } = useUser();
   const auth = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -186,6 +184,9 @@ export default function MemberRegistry() {
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [submittingAuth, setSubmittingAuth] = useState(false);
   const [isSeeding, setIsSeeding] = useState(false);
+
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
 
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
   const { data: rawProfiles, isLoading: profilesLoading } = useCollection(profilesQuery);
@@ -298,8 +299,8 @@ export default function MemberRegistry() {
     setIsViewingDossier(false);
   };
 
-  const isAdmin = checkIsAdmin(currentUser?.email, currentUser?.phoneNumber, profile?.roleId);
-  if (!currentUser || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Access</div>;
+  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber, profile?.roleId);
+  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Access</div>;
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20 px-1">
