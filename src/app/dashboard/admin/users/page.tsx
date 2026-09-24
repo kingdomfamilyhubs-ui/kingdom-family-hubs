@@ -48,10 +48,15 @@ import {
   DollarSign,
   MessageSquare,
   Send,
-  ShieldAlert
+  ShieldAlert,
+  Key,
+  Lock,
+  Unlock,
+  AlertTriangle
 } from "lucide-react";
-import { useUser, useFirestore, useCollection } from "@/firebase";
+import { useUser, useFirestore, useCollection, useAuth } from "@/firebase";
 import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc, addDoc } from "firebase/firestore";
+import { sendPasswordResetEmail } from "firebase/auth";
 import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { useMemoFirebase } from "@/firebase/provider";
@@ -89,6 +94,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com", "norahtryson0@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -171,6 +177,7 @@ function MemberGiftsList({ userId }: { userId: string }) {
 
 export default function MemberRegistry() {
   const { user: currentUser } = useUser();
+  const auth = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
   
@@ -185,6 +192,7 @@ export default function MemberRegistry() {
   const [editForm, setEditForm] = useState<any>({});
   const [givingForm, setGivingForm] = useState({ amount: "", type: "TITHE", note: "" });
   const [followupNote, setFollowupNote] = useState("");
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
 
   const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
   const { data: rawProfiles, isLoading: profilesLoading } = useCollection(profilesQuery);
@@ -276,6 +284,24 @@ export default function MemberRegistry() {
     deleteDocumentNonBlocking(doc(firestore, "profiles", recordToDelete.id));
     toast({ title: "Signal Terminated" });
     setRecordToDelete(null);
+    setIsViewingDossier(false);
+  };
+
+  const handleDispatchPasswordReset = async () => {
+    if (!selectedMember?.email) {
+      toast({ variant: "destructive", title: "Signal Lost", description: "This citizen has no email coordinate recorded." });
+      return;
+    }
+
+    setIsResettingPassword(true);
+    try {
+      await sendPasswordResetEmail(auth, selectedMember.email);
+      toast({ title: "Recovery Signal Dispatched", description: `A password reset link has been sent to ${selectedMember.email}.` });
+    } catch (e: any) {
+      toast({ variant: "destructive", title: "Transmission Failed", description: e.message });
+    } finally {
+      setIsResettingPassword(false);
+    }
   };
 
   if (!currentUser || !checkIsAdmin(currentUser.email)) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Access</div>;
@@ -411,105 +437,150 @@ export default function MemberRegistry() {
                 </div>
              </div>
           </DialogHeader>
-          <ScrollArea className="flex-1 p-6 md:p-12 bg-slate-50/30">
-            <div className="space-y-12 max-w-4xl mx-auto">
-               <section className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                  <div className="space-y-6">
-                    <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><User className="h-6 w-6 text-primary" /> Section A: Personal</h4>
-                    <div className="space-y-5">
-                       <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Legal Identity</span><p className="text-sm font-bold uppercase">Saint {selectedMember?.fullName}</p></div>
-                       <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Passport / ID</span><p className="text-sm font-bold text-primary">{selectedMember?.idNumber || 'N/A'}</p></div>
-                       <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Profession</span><p className="text-sm font-medium uppercase">{selectedMember?.occupation} @ {selectedMember?.employer || 'N/A'}</p></div>
-                       <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Contact Signal</span><p className="text-sm font-bold">{selectedMember?.mobileNumber || selectedMember?.phoneNumber}</p><p className="text-xs text-primary font-bold">{selectedMember?.email}</p></div>
-                    </div>
-                  </div>
-                  <div className="space-y-6">
-                    <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><Flame className="h-6 w-6 text-red-500" /> Section C: Spiritual</h4>
-                    <div className="space-y-5">
-                       <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Salvation Frequency</span><p className="text-sm font-black text-emerald-600 italic">{selectedMember?.salvationDate || 'N/A'}</p></div>
-                       <div className="flex flex-wrap gap-3">
-                          <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase shrink-0", selectedMember?.waterBaptized ? "border-emerald-500 text-emerald-600 bg-emerald-50" : "opacity-30")}>Water: {selectedMember?.waterBaptized ? 'YES' : 'NO'}</Badge>
-                          <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase shrink-0", selectedMember?.spiritBaptized ? "border-amber-500 text-amber-600 bg-amber-50" : "opacity-30")}>Spirit: {selectedMember?.spiritBaptized ? 'YES' : 'NO'}</Badge>
-                       </div>
-                       <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Membership Reason</span><p className="text-xs text-slate-500 italic leading-relaxed">"{selectedMember?.membershipReason || 'N/A'}"</p></div>
-                    </div>
-                  </div>
-               </section>
-
-               <section className="space-y-6">
-                  <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Activity className="h-6 w-6 text-accent" /> Grid Performance</h4>
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                     <div className="p-6 bg-white rounded-[2rem] border border-slate-100 text-center shadow-sm">
-                        <span className="text-[9px] font-black text-slate-400 uppercase block mb-1">Attendance</span>
-                        <p className="text-3xl font-black italic">{selectedMember?.attendanceCount || 0}</p>
-                     </div>
-                     <div className="p-6 bg-white rounded-[2rem] border border-slate-100 text-center shadow-sm">
-                        <span className="text-[9px] font-black text-slate-400 uppercase block mb-1">Devotions</span>
-                        <p className="text-3xl font-black italic">{selectedMember?.completedDevotionsCount || 0}</p>
-                     </div>
-                  </div>
-               </section>
-
-               <section className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Banknote className="h-6 w-6 text-emerald-500" /> Citizenship Givers</h4>
-                    <Button onClick={() => setIsLoggingGiving(true)} size="sm" className="h-9 px-4 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[8px] gap-2">
-                      <Plus className="h-3 w-3" /> Log Stewardship
-                    </Button>
-                  </div>
-                  <div className="bg-white rounded-[2rem] border border-slate-100 p-6 md:p-8 shadow-sm">
-                    <MemberGiftsList userId={selectedMember?.id} />
-                  </div>
-               </section>
-
-               <section className="space-y-6">
-                  <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Home className="h-6 w-6 text-primary" /> Section B: Family Grid</h4>
-                  <div className="p-8 bg-white rounded-[3rem] border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-8 shadow-sm">
-                     <div className="space-y-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Marital Status</span><p className="text-sm font-bold uppercase italic text-slate-900">{selectedMember?.maritalStatus}</p></div>
-                     <div className="space-y-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Spouse Name</span><p className="text-sm font-medium text-slate-900">{selectedMember?.spouseName || 'N/A'}</p></div>
-                     <div className="space-y-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Children</span><p className="text-sm font-black text-slate-900">{selectedMember?.childrenCount || 0} Members</p></div>
-                     <div className="space-y-1 md:col-span-2"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Children Details</span><p className="text-xs text-slate-500 italic">{selectedMember?.childrenDetails || 'None listed'}</p></div>
-                  </div>
-               </section>
-
-               <section className="space-y-8">
-                  <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Sparkles className="h-6 w-6 text-accent" /> Section D & E: Gifting</h4>
-                  <div className="space-y-6">
-                    <div className="space-y-3">
-                       <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Ministry Interests</span>
-                       <div className="flex flex-wrap gap-2">
-                          {selectedMember?.ministryInterests?.map((i: string) => <Badge key={i} className="bg-primary text-white font-black text-[9px] uppercase px-4 py-2 rounded-xl shadow-md shrink-0">{i}</Badge>)}
-                          {(!selectedMember?.ministryInterests || selectedMember.ministryInterests.length === 0) && <p className="text-xs text-slate-400 italic">No interests recorded.</p>}
-                       </div>
-                    </div>
-                    <div className="space-y-3">
-                       <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Expertise & Skills</span>
-                       <div className="flex flex-wrap gap-2">
-                          {selectedMember?.skillsGifts?.map((s: string) => <Badge key={s} className="bg-[#0b0e14] text-accent border border-white/10 font-black text-[9px] uppercase px-4 py-2 rounded-xl shadow-md shrink-0">{s}</Badge>)}
-                          {(!selectedMember?.skillsGifts || selectedMember.skillsGifts.length === 0) && <p className="text-xs text-slate-300 italic">No skills recorded.</p>}
-                       </div>
-                    </div>
-                  </div>
-               </section>
-
-               <section className="space-y-8 p-8 md:p-12 bg-[#0b0e14] text-white rounded-[3rem] relative overflow-hidden border-t-4 border-accent">
-                  <div className="absolute top-0 right-0 p-8 opacity-5"><Verified className="h-32 w-32 text-accent" /></div>
-                  <div className="space-y-6 relative z-10">
-                    <div className="flex items-center gap-3 border-b border-white/5 pb-4">
-                       <CheckCircle2 className="h-6 w-6 text-primary shrink-0" />
-                       <h4 className="text-xl font-black uppercase italic">Section G: Declaration</h4>
-                    </div>
-                    <p className="text-base md:text-lg font-medium text-slate-400 leading-relaxed italic border-l-4 border-accent/20 pl-6 md:pl-8">
-                       "I hereby certify that the information provided in this application is true and accurate. I desire to become a member of Growing In Faith Global Church."
-                    </p>
-                    <div className="flex flex-col gap-2 pt-4">
-                       <span className="text-[8px] font-black uppercase text-slate-600 tracking-widest">Digital Authorized Signature</span>
-                       <p className="text-2xl font-serif italic text-white">{selectedMember?.declarationSignature || selectedMember?.fullName}</p>
-                    </div>
-                  </div>
-               </section>
+          
+          <Tabs defaultValue="info" className="flex-1 flex flex-col overflow-hidden">
+            <div className="bg-slate-50 p-1 shrink-0 border-b border-slate-100">
+              <TabsList className="bg-transparent w-full h-12 grid grid-cols-3 md:w-fit md:flex">
+                <TabsTrigger value="info" className="rounded-lg font-black uppercase text-[9px]">Dossier Info</TabsTrigger>
+                <TabsTrigger value="performance" className="rounded-lg font-black uppercase text-[9px]">Performance</TabsTrigger>
+                <TabsTrigger value="security" className="rounded-lg font-black uppercase text-[9px]">Security & Access</TabsTrigger>
+              </TabsList>
             </div>
-          </ScrollArea>
+
+            <div className="flex-1 overflow-hidden">
+              <ScrollArea className="h-full">
+                <div className="p-6 md:p-12">
+                  <TabsContent value="info" className="m-0 space-y-12 animate-fade-in">
+                     <section className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div className="space-y-6">
+                          <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><User className="h-6 w-6 text-primary" /> Section A: Personal</h4>
+                          <div className="space-y-5">
+                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Legal Identity</span><p className="text-sm font-bold uppercase">Saint {selectedMember?.fullName}</p></div>
+                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Passport / ID</span><p className="text-sm font-bold text-primary">{selectedMember?.idNumber || 'N/A'}</p></div>
+                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Profession</span><p className="text-sm font-medium uppercase">{selectedMember?.occupation} @ {selectedMember?.employer || 'N/A'}</p></div>
+                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Contact Signal</span><p className="text-sm font-bold">{selectedMember?.mobileNumber || selectedMember?.phoneNumber}</p><p className="text-xs text-primary font-bold">{selectedMember?.email}</p></div>
+                          </div>
+                        </div>
+                        <div className="space-y-6">
+                          <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><Flame className="h-6 w-6 text-red-500" /> Section C: Spiritual</h4>
+                          <div className="space-y-5">
+                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Salvation Frequency</span><p className="text-sm font-black text-emerald-600 italic">{selectedMember?.salvationDate || 'N/A'}</p></div>
+                             <div className="flex flex-wrap gap-3">
+                                <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase shrink-0", selectedMember?.waterBaptized ? "border-emerald-500 text-emerald-600 bg-emerald-50" : "opacity-30")}>Water: {selectedMember?.waterBaptized ? 'YES' : 'NO'}</Badge>
+                                <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase shrink-0", selectedMember?.spiritBaptized ? "border-amber-500 text-amber-600 bg-amber-50" : "opacity-30")}>Spirit: {selectedMember?.spiritBaptized ? 'YES' : 'NO'}</Badge>
+                             </div>
+                             <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Membership Reason</span><p className="text-xs text-slate-500 italic leading-relaxed">"{selectedMember?.membershipReason || 'N/A'}"</p></div>
+                          </div>
+                        </div>
+                     </section>
+
+                     <section className="space-y-6">
+                        <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Home className="h-6 w-6 text-primary" /> Section B: Family Grid</h4>
+                        <div className="p-8 bg-white rounded-[3rem] border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-8 shadow-sm">
+                           <div className="space-y-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Marital Status</span><p className="text-sm font-bold uppercase italic text-slate-900">{selectedMember?.maritalStatus}</p></div>
+                           <div className="space-y-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Spouse Name</span><p className="text-sm font-medium text-slate-900">{selectedMember?.spouseName || 'N/A'}</p></div>
+                           <div className="space-y-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Children</span><p className="text-sm font-black text-slate-900">{selectedMember?.childrenCount || 0} Members</p></div>
+                           <div className="space-y-1 md:col-span-2"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Children Details</span><p className="text-xs text-slate-500 italic">{selectedMember?.childrenDetails || 'None listed'}</p></div>
+                        </div>
+                     </section>
+                  </TabsContent>
+
+                  <TabsContent value="performance" className="m-0 space-y-12 animate-fade-in">
+                     <section className="space-y-6">
+                        <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Activity className="h-6 w-6 text-accent" /> Grid Performance</h4>
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                           <div className="p-6 bg-white rounded-[2rem] border border-slate-100 text-center shadow-sm">
+                              <span className="text-[9px] font-black text-slate-400 uppercase block mb-1">Attendance</span>
+                              <p className="text-3xl font-black italic">{selectedMember?.attendanceCount || 0}</p>
+                           </div>
+                           <div className="p-6 bg-white rounded-[2rem] border border-slate-100 text-center shadow-sm">
+                              <span className="text-[9px] font-black text-slate-400 uppercase block mb-1">Devotions</span>
+                              <p className="text-3xl font-black italic">{selectedMember?.completedDevotionsCount || 0}</p>
+                           </div>
+                        </div>
+                     </section>
+
+                     <section className="space-y-6">
+                        <div className="flex items-center justify-between">
+                          <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Banknote className="h-6 w-6 text-emerald-500" /> Citizenship Givers</h4>
+                          <Button onClick={() => setIsLoggingGiving(true)} size="sm" className="h-9 px-4 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[8px] gap-2">
+                            <Plus className="h-3 w-3" /> Log Stewardship
+                          </Button>
+                        </div>
+                        <div className="bg-white rounded-[2rem] border border-slate-100 p-6 md:p-8 shadow-sm">
+                          <MemberGiftsList userId={selectedMember?.id} />
+                        </div>
+                     </section>
+                  </TabsContent>
+
+                  <TabsContent value="security" className="m-0 space-y-10 animate-fade-in">
+                    <section className="space-y-8">
+                       <h4 className="text-xl font-black uppercase italic flex items-center gap-3 border-b border-slate-100 pb-4 text-slate-900">
+                         <ShieldAlert className="h-6 w-6 text-red-600" /> Administrative Controls
+                       </h4>
+                       
+                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                         <Card className="rounded-[2rem] border-none bg-slate-50 p-8 space-y-6 shadow-sm">
+                           <div className="flex items-center gap-4">
+                              <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg">
+                                <Key className="h-6 w-6" />
+                              </div>
+                              <div className="space-y-0.5">
+                                 <h5 className="font-black uppercase italic text-sm">Credential Reset</h5>
+                                 <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">forgotten password protocol</p>
+                              </div>
+                           </div>
+                           <p className="text-xs text-slate-500 leading-relaxed italic">
+                             "Dispatch an authoritative recovery signal to the citizen's registered email coordinate. This allows them to securely establish a new password."
+                           </p>
+                           <Button 
+                             onClick={handleDispatchPasswordReset}
+                             disabled={isResettingPassword}
+                             className="w-full h-12 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[9px] shadow-lg"
+                           >
+                             {isResettingPassword ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2 text-primary" />}
+                             Dispatch Reset Link
+                           </Button>
+                         </Card>
+
+                         <Card className="rounded-[2rem] border-none bg-red-50 p-8 space-y-6 shadow-sm border border-red-100">
+                           <div className="flex items-center gap-4">
+                              <div className="h-12 w-12 rounded-2xl bg-red-600 flex items-center justify-center text-white shadow-lg">
+                                <Trash2 className="h-6 w-6" />
+                              </div>
+                              <div className="space-y-0.5">
+                                 <h5 className="font-black uppercase italic text-sm text-red-600">Terminate Citizen</h5>
+                                 <p className="text-[8px] font-black text-red-400 uppercase tracking-widest">permanent dossier removal</p>
+                              </div>
+                           </div>
+                           <p className="text-xs text-red-600/60 leading-relaxed italic font-medium">
+                             "Instantly remove all citizen coordinates from the institutional grid. This action is irreversible and requires High Command confirmation."
+                           </p>
+                           <Button 
+                             variant="destructive"
+                             onClick={() => setRecordToDelete(selectedMember)}
+                             className="w-full h-12 rounded-xl font-black uppercase text-[9px] shadow-lg"
+                           >
+                             Terminate Signal
+                           </Button>
+                         </Card>
+                       </div>
+
+                       <div className="bg-amber-50 border border-amber-200 p-8 rounded-[2rem] space-y-4">
+                          <div className="flex items-center gap-3 text-amber-600 font-black uppercase italic">
+                             <AlertTriangle className="h-5 w-5" />
+                             Security Briefing
+                          </div>
+                          <p className="text-sm text-amber-800 font-medium italic leading-relaxed">
+                            "Admins are responsible for verifying the identity of a citizen before performing security overrides. Unauthorized credential changes are logged at Global HQ."
+                          </p>
+                       </div>
+                    </section>
+                  </TabsContent>
+                </div>
+              </ScrollArea>
+            </div>
+          </Tabs>
         </DialogContent>
       </Dialog>
 
