@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -53,7 +54,9 @@ import {
   Lock,
   Unlock,
   AlertTriangle,
-  Database
+  Database,
+  ImageIcon,
+  MessageCircle
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useAuth, useDoc } from "@/firebase";
 import { collection, doc, query, orderBy, where, getDocs, updateDoc, serverTimestamp, deleteDoc, getDoc, setDoc, addDoc, writeBatch } from "firebase/firestore";
@@ -97,6 +100,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { adminUpdateUserPasswordAction, adminCreateCitizenAuthAction } from "@/app/actions/admin-auth";
 import { AutoTranslate } from "@/components/auto-translate";
+import { getConversationId } from "@/lib/chat";
+import { useRouter } from "next/navigation";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com", "norahtryson0@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -112,6 +117,19 @@ const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: str
 };
 
 const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
+const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
+const INTEREST_AREAS = [
+  "Worship & Music Ministry", "Prayer & Intercession Ministry", "Evangelism & Missions", "Children's Ministry",
+  "Youth & Teen Ministry", "Men's Ministry", "Women's Ministry", "Singles Ministry", "Marriage & Family Ministry",
+  "Hospitality Ministry", "Protocol & Guest Relations", "Media & Communications", "Photography & Videography",
+  "Information Technology (IT)", "Administration", "Leadership Development", "Community Outreach", "Royal Life TV",
+  "Growing In Faith Global Bible Institute"
+];
+const SKILLS_AREAS = [
+  "Teaching", "Leadership", "Administration", "Counseling", "Graphic Design", "Information Technology",
+  "Writing & Publishing", "Public Speaking", "Accounting & Finance", "Event Management", "Music",
+  "Media Production", "Business Development", "Healthcare", "Legal Services"
+];
 
 const SEED_USERS = [
   { fullName: "Apostle Joseph Tryson", roleId: "High Command", email: "josephtryson@gmail.com", tribe: "Lions", city: "Lusaka", countryOfResidence: "Zambia" },
@@ -164,8 +182,8 @@ function MemberGiftsList({ userId }: { userId: string }) {
 
 export default function MemberRegistry() {
   const { user } = useUser();
-  const auth = useAuth();
   const firestore = useFirestore();
+  const router = useRouter();
   const { toast } = useToast();
   
   const [searchTerm, setSearchTerm] = useState("");
@@ -173,7 +191,6 @@ export default function MemberRegistry() {
   const [isViewingDossier, setIsViewingDossier] = useState(false);
   const [isEditingDossier, setIsEditingDossier] = useState(false);
   const [isEnrolling, setIsEnrolling] = useState(false);
-  const [isLoggingGiving, setIsLoggingGiving] = useState(false);
   const [recordToDelete, setRecordToDelete] = useState<any>(null);
   const [editForm, setEditForm] = useState<any>({});
   const [manualPassword, setManualPassword] = useState("");
@@ -224,7 +241,6 @@ export default function MemberRegistry() {
       await setDoc(doc(firestore, "profiles", newId), {
         ...sanitizedData,
         id: newId,
-        title: "Saint",
         roleId: editForm.roleId || "Member",
         status: "Active",
         hubId: editForm.hubId || "Global Network",
@@ -243,32 +259,10 @@ export default function MemberRegistry() {
     }
   };
 
-  const handleBootstrapGrid = async () => {
-    setIsSeeding(true);
-    try {
-      const batch = writeBatch(firestore);
-      for (const saint of SEED_USERS) {
-        const id = `SEED-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
-        const ref = doc(firestore, "profiles", id);
-        batch.set(ref, {
-          ...saint,
-          id,
-          title: "Saint",
-          status: "Active",
-          hubId: "Global Network",
-          attendanceCount: 0,
-          isVerified: true,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-      }
-      await batch.commit();
-      toast({ title: "Grid Personnel Bootstrapped", description: "Foundation saints added to registry." });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Bootstrap Failed" });
-    } finally {
-      setIsSeeding(false);
-    }
+  const handleMessageMember = (targetId: string) => {
+    if (!user) return;
+    const convoId = getConversationId(user.uid, targetId);
+    router.push(`/dashboard/communications/chat/${convoId}`);
   };
 
   const handleManualPasswordChange = async () => {
@@ -313,16 +307,7 @@ export default function MemberRegistry() {
           </div>
           <div className="flex items-center gap-3 flex-wrap">
             <Button 
-              variant="outline"
-              onClick={handleBootstrapGrid}
-              disabled={isSeeding}
-              className="h-12 px-6 border-2 rounded-xl font-black uppercase text-[10px] gap-2"
-            >
-              {isSeeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4 text-primary" />}
-              Bootstrap Grid
-            </Button>
-            <Button 
-              onClick={() => { setEditForm({ title: "Saint", countryOfResidence: "Zambia", gender: "male", maritalStatus: "SINGLE" }); setIsEnrolling(true); setIsEditingDossier(true); }}
+              onClick={() => { setEditForm({ title: "Saint", countryOfResidence: "Zambia", gender: "male", maritalStatus: "SINGLE", ministryInterests: [], skillsGifts: [] }); setIsEnrolling(true); setIsEditingDossier(true); }}
               className="h-12 px-6 bg-[#0b0e14] text-white hover:bg-black rounded-xl font-black uppercase text-[10px] shadow-xl gap-2"
             >
               <UserPlus className="h-4 w-4 text-primary" />
@@ -384,6 +369,9 @@ export default function MemberRegistry() {
                     </TableCell>
                     <TableCell className="text-right pr-12">
                       <div className="flex items-center justify-end gap-2">
+                        <Button variant="ghost" size="icon" className="rounded-xl hover:bg-primary/10 hover:text-primary" onClick={() => handleMessageMember(p.id)}>
+                          <MessageSquare className="h-5 w-5" />
+                        </Button>
                         <Button variant="ghost" size="icon" className="rounded-xl hover:bg-primary/10 hover:text-primary" onClick={() => { setSelectedMember(p); setIsViewingDossier(true); }}>
                           <FileText className="h-5 w-5" />
                         </Button>
@@ -422,8 +410,8 @@ export default function MemberRegistry() {
                 <Button onClick={() => { setEditForm({...selectedMember}); setIsEditingDossier(true); setIsEnrolling(false); setIsViewingDossier(false); }} className="bg-white text-black font-black uppercase text-[10px] h-12 px-8 rounded-xl shadow-xl hover:bg-slate-100">
                   <Edit3 className="h-4 w-4 mr-2" /> Adjust Dossier
                 </Button>
-                <Button onClick={() => setIsLoggingGiving(true)} variant="outline" className="h-12 border-white/20 text-white hover:bg-white/10 rounded-xl font-black uppercase text-[10px] gap-2">
-                  <Banknote className="h-4 w-4 text-primary" /> Log Giving
+                <Button onClick={() => handleMessageMember(selectedMember.id)} variant="outline" className="h-12 border-white/20 text-white hover:bg-white/10 rounded-xl font-black uppercase text-[10px] gap-2">
+                  <MessageSquare className="h-4 w-4 text-primary" /> Message Member
                 </Button>
              </div>
           </DialogHeader>
@@ -432,7 +420,7 @@ export default function MemberRegistry() {
             <div className="bg-slate-50 p-1 shrink-0 border-b border-slate-100">
               <TabsList className="bg-transparent w-full h-12 grid grid-cols-3 md:w-fit md:flex">
                 <TabsTrigger value="info" className="rounded-lg font-black uppercase text-[9px]">Dossier Info</TabsTrigger>
-                <TabsTrigger value="performance" className="rounded-lg font-black uppercase text-[9px]">Performance</TabsTrigger>
+                <TabsTrigger value="spiritual" className="rounded-lg font-black uppercase text-[9px]">Spiritual Stand</TabsTrigger>
                 <TabsTrigger value="security" className="rounded-lg font-black uppercase text-[9px]">Security</TabsTrigger>
               </TabsList>
             </div>
@@ -443,34 +431,49 @@ export default function MemberRegistry() {
                       <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><User className="h-6 w-6 text-primary" /> Section A: Personal</h4>
                       <div className="space-y-5">
                          <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Profession</span><p className="text-sm font-medium uppercase">{selectedMember?.occupation || 'N/A'}</p></div>
+                         <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Employer</span><p className="text-sm font-medium uppercase">{selectedMember?.employer || 'N/A'}</p></div>
                          <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Contact Signal</span><p className="text-sm font-bold">{selectedMember?.phoneNumber || selectedMember?.mobileNumber}</p><p className="text-xs text-primary font-bold">{selectedMember?.email}</p></div>
+                         <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Address</span><p className="text-sm font-medium">{selectedMember?.residentialAddress || selectedMember?.street}, {selectedMember?.city}</p></div>
                       </div>
                     </div>
+                    <div className="space-y-6">
+                      <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><Home className="h-6 w-6 text-primary" /> Section B: Family</h4>
+                      <div className="space-y-5">
+                         <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Marital Status</span><p className="text-sm font-bold uppercase">{selectedMember?.maritalStatus || 'SINGLE'}</p></div>
+                         {selectedMember?.spouseName && <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Spouse</span><p className="text-sm font-medium">{selectedMember.spouseName}</p></div>}
+                         <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Children</span><p className="text-sm font-black">{selectedMember?.childrenCount || 0} Members</p></div>
+                      </div>
+                    </div>
+                 </section>
+              </TabsContent>
+
+              <TabsContent value="spiritual" className="m-0 space-y-12 animate-fade-in">
+                 <section className="grid grid-cols-1 md:grid-cols-2 gap-10">
                     <div className="space-y-6">
                       <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><Flame className="h-6 w-6 text-red-500" /> Section C: Spiritual</h4>
                       <div className="space-y-5">
                          <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Salvation Frequency</span><p className="text-sm font-black text-emerald-600 italic">{selectedMember?.salvationDate || 'N/A'}</p></div>
                          <div className="flex flex-wrap gap-3">
                             <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase shrink-0", selectedMember?.waterBaptized ? "border-emerald-500 text-emerald-600 bg-emerald-50" : "opacity-30")}>Water: {selectedMember?.waterBaptized ? 'YES' : 'NO'}</Badge>
+                            <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full text-[9px] font-black uppercase shrink-0", selectedMember?.spiritBaptized ? "border-amber-500 text-amber-600 bg-amber-50" : "opacity-30")}>Spirit: {selectedMember?.spiritBaptized ? 'YES' : 'NO'}</Badge>
                          </div>
                       </div>
                     </div>
-                 </section>
-              </TabsContent>
-
-              <TabsContent value="performance" className="m-0 space-y-12 animate-fade-in">
-                 <section className="space-y-6">
-                    <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Activity className="h-6 w-6 text-accent" /> Grid Performance</h4>
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                       <div className="p-6 bg-white rounded-[2rem] border border-slate-100 text-center shadow-sm">
-                          <span className="text-[9px] font-black text-slate-400 uppercase block mb-1">Attendance</span>
-                          <p className="text-3xl font-black italic">{selectedMember?.attendanceCount || 0}</p>
-                       </div>
+                    <div className="space-y-6">
+                      <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-3 flex items-center gap-3 text-slate-900"><Sparkles className="h-6 w-6 text-accent" /> Section D/E: Gifting</h4>
+                      <div className="space-y-5">
+                         <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Ministry Interests</span>
+                           <div className="flex flex-wrap gap-1 mt-2">
+                             {selectedMember?.ministryInterests?.map((i: string) => <Badge key={i} className="bg-primary/5 text-primary text-[7px] border-none">{i}</Badge>)}
+                           </div>
+                         </div>
+                         <div className="flex flex-col gap-1"><span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Skills & Gifts</span>
+                           <div className="flex flex-wrap gap-1 mt-2">
+                             {selectedMember?.skillsGifts?.map((s: string) => <Badge key={s} className="bg-accent/5 text-accent text-[7px] border-none">{s}</Badge>)}
+                           </div>
+                         </div>
+                      </div>
                     </div>
-                 </section>
-                 <section className="space-y-6">
-                    <h4 className="text-xl font-black uppercase italic flex items-center gap-3 text-slate-900"><Banknote className="h-6 w-6 text-emerald-500" /> Stewardship Logs</h4>
-                    <MemberGiftsList userId={selectedMember?.id} />
                  </section>
               </TabsContent>
 
@@ -479,7 +482,7 @@ export default function MemberRegistry() {
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                    <Card className="rounded-[2rem] border-none bg-slate-50 p-8 space-y-6 shadow-sm">
                       <div className="flex items-center gap-4">
-                         <div className="h-12 w-12 rounded-2xl bg-accent flex items-center justify-center text-white shadow-lg"><Zap className="h-6 w-6" /></div>
+                         <div className="h-12 w-12 rounded-2xl bg-accent flex items-center justify-center text-white shadow-lg"><Key className="h-6 w-6" /></div>
                          <div className="space-y-0.5"><h5 className="font-black uppercase italic text-sm">Direct Override</h5><p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">manual password sync</p></div>
                       </div>
                       <div className="space-y-4">
@@ -504,7 +507,7 @@ export default function MemberRegistry() {
         </DialogContent>
       </Dialog>
 
-      {/* ADMIN ENROLLMENT EDITOR */}
+      {/* ADMIN DOSSIER EDITOR & ENROLLMENT */}
       <Dialog open={isEditingDossier} onOpenChange={setIsEditingDossier}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-5xl h-[92vh] flex flex-col overflow-hidden shadow-2xl">
           <DialogHeader className="p-8 md:p-10 shrink-0 border-b border-white/5 bg-slate-900/50">
@@ -521,14 +524,90 @@ export default function MemberRegistry() {
                   </div>
                 </section>
               )}
+              
               <section className="space-y-10">
-                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><User className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Dossier Alignment</h5></div>
+                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><User className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Section A: Personal Intelligence</h5></div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Select value={editForm.title || "Saint"} onValueChange={v => setEditForm({...editForm, title: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="Saint">Saint</SelectItem><SelectItem value="Leader">Leader</SelectItem><SelectItem value="Elder">Elder</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={editForm.fullName || ""} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11" required /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label><Select value={editForm.gender || "male"} onValueChange={v => setEditForm({...editForm, gender: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" value={editForm.dateOfBirth || ""} onChange={e => setEditForm({...editForm, dateOfBirth: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">ID / Passport Number</Label><Input value={editForm.idNumber || ""} onChange={e => setEditForm({...editForm, idNumber: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Employer</Label><Input value={editForm.employer || ""} onChange={e => setEditForm({...editForm, employer: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mobile Number</Label><Input value={editForm.mobileNumber || ""} onChange={e => setEditForm({...editForm, mobileNumber: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mantle Role</Label><Select value={editForm.roleId || "Member"} onValueChange={v => setEditForm({...editForm, roleId: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="Member">Member</SelectItem><SelectItem value="Coordinator">Coordinator</SelectItem><SelectItem value="Secretary">Secretary</SelectItem><SelectItem value="Treasurer">Treasurer</SelectItem><SelectItem value="High Command">High Command</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Tribe</Label><Select value={editForm.tribe || "All Tribes"} onValueChange={v => setEditForm({...editForm, tribe: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="Eagles">Eagles</SelectItem><SelectItem value="Lions">Lions</SelectItem><SelectItem value="Authorities">Authorities</SelectItem><SelectItem value="All Tribes">All Tribes</SelectItem></SelectContent></Select></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Residence Country</Label><Select value={editForm.countryOfResidence || "Zambia"} onValueChange={v => setEditForm({...editForm, countryOfResidence: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white h-60 overflow-y-auto">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Residential Address</Label><Textarea value={editForm.residentialAddress || ""} onChange={e => setEditForm({...editForm, residentialAddress: e.target.value})} className="bg-white/5 border-white/10" /></div>
                 </div>
               </section>
+
+              <section className="space-y-10">
+                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Home className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Section B: Family Grid</h5></div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Marital Status</Label><Select value={editForm.maritalStatus || "SINGLE"} onValueChange={v => setEditForm({...editForm, maritalStatus: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Spouse Name</Label><Input value={editForm.spouseName || ""} onChange={e => setEditForm({...editForm, spouseName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Children Count</Label><Input type="number" min="0" value={editForm.childrenCount || "0"} onChange={e => setEditForm({...editForm, childrenCount: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Children Details</Label><Textarea value={editForm.childrenDetails || ""} onChange={e => setEditForm({...editForm, childrenDetails: e.target.value})} className="bg-white/5 border-white/10" /></div>
+                </div>
+              </section>
+
+              <section className="space-y-10">
+                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Flame className="h-6 w-6 text-red-500" /><h5 className="text-xl font-black uppercase italic">Section C: Spiritual Standing</h5></div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Salvation Date</Label><Input type="date" value={editForm.salvationDate || ""} onChange={e => setEditForm({...editForm, salvationDate: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="flex items-center gap-8">
+                    <div className="flex items-center gap-3"><Checkbox id="e-water" checked={editForm.waterBaptized} onCheckedChange={v => setEditForm({...editForm, waterBaptized: !!v})} className="border-white" /><Label htmlFor="e-water" className="text-[10px] font-black uppercase">Water Baptized</Label></div>
+                    <div className="flex items-center gap-3"><Checkbox id="e-spirit" checked={editForm.spiritBaptized} onCheckedChange={v => setEditForm({...editForm, spiritBaptized: !!v})} className="border-white" /><Label htmlFor="e-spirit" className="text-[10px] font-black uppercase">Holy Spirit</Label></div>
+                  </div>
+                  <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Spiritual Notes / Membership Reason</Label><Textarea value={editForm.membershipReason || ""} onChange={e => setEditForm({...editForm, membershipReason: e.target.value})} className="bg-white/5 border-white/10" /></div>
+                </div>
+              </section>
+
+              <section className="space-y-10">
+                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Sparkles className="h-6 w-6 text-accent" /><h5 className="text-xl font-black uppercase italic">Section D/E: Gifting & Expertise</h5></div>
+                <div className="space-y-8">
+                  <div className="space-y-4">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Ministry Interests</Label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {INTEREST_AREAS.map(area => (
+                        <div key={area} className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                          <Checkbox id={`edit-${area}`} checked={editForm.ministryInterests?.includes(area)} onCheckedChange={checked => {
+                            const next = checked ? [...(editForm.ministryInterests || []), area] : (editForm.ministryInterests || []).filter((x: string) => x !== area);
+                            setEditForm((p: any) => ({...p, ministryInterests: next}));
+                          }} className="border-white" />
+                          <Label htmlFor={`edit-${area}`} className="text-[9px] font-bold uppercase truncate">{area}</Label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Professional Skills</Label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {SKILLS_AREAS.map(skill => (
+                        <div key={skill} className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                          <Checkbox id={`edit-skill-${skill}`} checked={editForm.skillsGifts?.includes(skill)} onCheckedChange={checked => {
+                            const next = checked ? [...(editForm.skillsGifts || []), skill] : (editForm.skillsGifts || []).filter((x: string) => x !== skill);
+                            setEditForm((p: any) => ({...p, skillsGifts: next}));
+                          }} className="border-white" />
+                          <Label htmlFor={`edit-skill-${skill}`} className="text-[9px] font-bold uppercase truncate">{skill}</Label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section className="space-y-10">
+                <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Scale className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Section G: Declaration</h5></div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Digital Signature</Label><Input value={editForm.declarationSignature || ""} onChange={e => setEditForm({...editForm, declarationSignature: e.target.value})} className="bg-white/5 border-white/10 h-11 font-serif italic text-lg" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Authorization Date</Label><Input type="date" value={editForm.declarationDate || ""} onChange={e => setEditForm({...editForm, declarationDate: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="flex items-center gap-3 md:col-span-2"><Checkbox id="e-verified" checked={editForm.isVerified} onCheckedChange={v => setEditForm({...editForm, isVerified: !!v})} className="border-white" /><Label htmlFor="e-verified" className="text-[10px] font-black uppercase">Verified Citizen Status</Label></div>
+                </div>
+              </section>
+
               <Button type="submit" disabled={submittingAuth} className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl">
                 {submittingAuth ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2" />} {isEnrolling ? "Authorize Enrollment" : "Authorize Overwrite"}
               </Button>
@@ -551,3 +630,4 @@ export default function MemberRegistry() {
     </div>
   );
 }
+
