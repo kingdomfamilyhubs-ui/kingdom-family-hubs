@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { ChevronLeft, Loader2, Menu, ChevronDown, GraduationCap, Zap, Download, Radio, ChevronRight, Maximize, Calendar, FileText, BookOpen, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -158,17 +158,7 @@ export default function LiveTrainingTerminal() {
 
           <div className="flex-1 overflow-hidden relative">
             <TabsContent value="chat" className="absolute inset-0 m-0 h-full animate-fade-in border-none p-0">
-               {activeSession ? (
-                 <LiveChat sessionId={activeSession.id} />
-               ) : (
-                 <div className="h-full bg-[#0b0e14] flex flex-col items-center justify-center p-10 text-center gap-6">
-                    <Radio className="h-12 w-12 text-white/5 animate-pulse" />
-                    <div className="space-y-2">
-                       <h4 className="text-white font-black uppercase italic text-sm">Classroom Standby</h4>
-                       <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Connect during a live training to join the discussion.</p>
-                    </div>
-                 </div>
-               )}
+               <LiveChat sessionId={activeSession?.id || "ACADEMY_LIVE_CHANNEL"} />
             </TabsContent>
 
             <ScrollArea className="h-full">
