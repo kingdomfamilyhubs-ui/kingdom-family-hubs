@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -143,64 +144,70 @@ export default function RoyalKidsTV() {
           </TabsList>
 
           <div className="flex-1 overflow-hidden relative">
-            <TabsContent value="chat" className="absolute inset-0 m-0 h-full animate-fade-in border-none p-0">
+            <TabsContent value="chat" className="m-0 h-full animate-fade-in border-none p-0">
                <LiveChat sessionId={activeSession?.id || "ROYAL_KIDS_TV_CHANNEL"} />
             </TabsContent>
 
-            <ScrollArea className="h-full">
-              <div className="p-4 md:p-6 lg:p-8">
-                <TabsContent value="schedule" className="m-0 animate-fade-in space-y-8">
-                  <div className="space-y-6">
-                    <div className="flex items-center justify-between px-2">
-                       <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400">Mission Roster</h4>
-                       <ChevronDown className="h-4 w-4 text-slate-400" />
-                    </div>
-                    <div className="space-y-4">
-                      {allRawSessions?.filter(s => s.targetNetwork === 'KIDS').map((s) => (
-                        <Card key={s.id} className="rounded-2xl border border-slate-100 p-5 flex flex-col gap-4 bg-white shadow-sm hover:border-primary transition-all group">
-                           <div className="flex flex-col gap-1.5">
-                             <span className="text-[7px] font-black text-primary uppercase tracking-[0.2em] opacity-40">HERO MISSION</span>
-                             <h5 className="text-xs md:text-sm font-black uppercase italic text-slate-900 leading-none group-hover:text-primary transition-colors"><AutoTranslate>{s.title}</AutoTranslate></h5>
-                           </div>
-                           <div className="bg-slate-50 p-3 rounded-xl flex items-center justify-between group-hover:bg-primary/5 transition-colors">
-                             <span className="text-[10px] font-black italic">{s.status === 'LIVE' ? 'ACTIVE' : 'READY'}</span>
-                             <div className={cn("h-7 w-7 rounded-lg flex items-center justify-center shadow-inner", s.status === 'LIVE' ? 'bg-primary text-white animate-pulse' : 'bg-white text-slate-300')}>
-                               <Star className="h-3.5 w-3.5 fill-current" />
-                             </div>
-                           </div>
-                        </Card>
-                      ))}
-                    </div>
+            <TabsContent value="schedule" className="m-0 h-full">
+              <ScrollArea className="h-full">
+                <div className="p-4 md:p-6 lg:p-8 space-y-6">
+                  <div className="flex items-center justify-between px-2">
+                     <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400">Mission Roster</h4>
+                     <ChevronDown className="h-4 w-4 text-slate-400" />
                   </div>
-                </TabsContent>
+                  <div className="space-y-4">
+                    {allRawSessions?.filter(s => s.targetNetwork === 'KIDS').map((s) => (
+                      <Card key={s.id} className="rounded-2xl border border-slate-100 p-5 flex flex-col gap-4 bg-white shadow-sm hover:border-primary transition-all group">
+                         <div className="flex flex-col gap-1.5">
+                           <span className="text-[7px] font-black text-primary uppercase tracking-[0.2em] opacity-40">HERO MISSION</span>
+                           <h5 className="text-xs md:text-sm font-black uppercase italic text-slate-900 leading-none group-hover:text-primary transition-colors"><AutoTranslate>{s.title}</AutoTranslate></h5>
+                         </div>
+                         <div className="bg-slate-50 p-3 rounded-xl flex items-center justify-between group-hover:bg-primary/5 transition-colors">
+                           <span className="text-[10px] font-black italic">{s.status === 'LIVE' ? 'ACTIVE' : 'READY'}</span>
+                           <div className={cn("h-7 w-7 rounded-lg flex items-center justify-center shadow-inner", s.status === 'LIVE' ? 'bg-primary text-white animate-pulse' : 'bg-white text-slate-300')}>
+                             <Star className="h-3.5 w-3.5 fill-current" />
+                           </div>
+                         </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              </ScrollArea>
+            </TabsContent>
 
-                <TabsContent value="notes" className="m-0 animate-fade-in space-y-6 md:space-y-8">
-                   <div className="flex items-center justify-between px-2">
-                      <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400">Hero Intel Briefing</h4>
-                      <Button variant="ghost" onClick={downloadNotes} disabled={!notes.trim()} className="h-9 px-3 text-[8px] font-black uppercase tracking-widest gap-2 bg-slate-100 rounded-xl hover:bg-primary hover:text-white transition-all">
-                         <Download className="h-3.5 w-3.5" /> Export
-                      </Button>
-                   </div>
-                   <div className="bg-slate-50 p-2 rounded-[2rem] border border-slate-100 shadow-inner">
-                     <Textarea 
-                       placeholder="Write your hero mission notes here..." 
-                       className="min-h-[300px] md:min-h-[450px] border-none shadow-none focus-visible:ring-0 p-6 md:p-8 text-sm md:text-base leading-relaxed italic text-slate-700 bg-transparent scrollbar-hide"
-                       value={notes}
-                       onChange={e => setNotes(e.target.value)}
-                     />
-                   </div>
-                   <Button className="w-full h-12 md:h-14 bg-accent text-primary rounded-2xl font-black uppercase text-[9px] md:text-[10px] shadow-xl hover:bg-yellow-400 transition-all">
-                     Archive Hero Intel
-                   </Button>
-                </TabsContent>
+            <TabsContent value="notes" className="m-0 h-full">
+              <ScrollArea className="h-full">
+                <div className="p-4 md:p-6 lg:p-8 space-y-6 md:space-y-8">
+                  <div className="flex items-center justify-between px-2">
+                    <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400">Hero Intel Briefing</h4>
+                    <Button variant="ghost" onClick={downloadNotes} disabled={!notes.trim()} className="h-9 px-3 text-[8px] font-black uppercase tracking-widest gap-2 bg-slate-100 rounded-xl hover:bg-primary hover:text-white transition-all">
+                       <Download className="h-3.5 w-3.5" /> Export
+                    </Button>
+                  </div>
+                  <div className="bg-slate-50 p-2 rounded-[2rem] border border-slate-100 shadow-inner">
+                    <Textarea 
+                      placeholder="Write your hero mission notes here..." 
+                      className="min-h-[300px] md:min-h-[450px] border-none shadow-none focus-visible:ring-0 p-6 md:p-8 text-sm md:text-base leading-relaxed italic text-slate-700 bg-transparent scrollbar-hide"
+                      value={notes}
+                      onChange={e => setNotes(e.target.value)}
+                    />
+                  </div>
+                  <Button className="w-full h-12 md:h-14 bg-accent text-primary rounded-2xl font-black uppercase text-[9px] md:text-[10px] shadow-xl hover:bg-yellow-400 transition-all">
+                    Archive Hero Intel
+                  </Button>
+                </div>
+              </ScrollArea>
+            </TabsContent>
 
-                <TabsContent value="bible" className="m-0 animate-fade-in -mx-4 md:-mx-8">
-                   <div className="relative">
-                      <SpiritLifeBible />
-                   </div>
-                </TabsContent>
-              </div>
-            </ScrollArea>
+            <TabsContent value="bible" className="m-0 h-full">
+              <ScrollArea className="h-full">
+                <div className="p-4 md:p-6 lg:p-8">
+                  <div className="relative">
+                    <SpiritLifeBible />
+                  </div>
+                </div>
+              </ScrollArea>
+            </TabsContent>
           </div>
         </Tabs>
       </div>
