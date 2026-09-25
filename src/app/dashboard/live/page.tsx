@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -21,12 +20,13 @@ import {
   Download,
   Maximize,
   FileText,
-  Calendar
+  Calendar,
+  MessageSquare
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { format, isAfter } from "date-fns";
-import { Card, CardContent } from "@/components/ui/card";
+import { format } from "date-fns";
+import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,14 +36,14 @@ import { AutoTranslate } from "@/components/auto-translate";
 
 /**
  * Global Live Hub
- * Optimized for professional 16:9 aspect ratio and impartation visibility.
+ * Optimized for professional 16:9 aspect ratio and engagement visibility.
  */
 export default function GlobalLiveHub() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState("schedule");
+  const [activeTab, setActiveTab] = useState("chat");
   const [notes, setNotes] = useState("");
   const [isJoined, setIsJoined] = useState(false);
   const videoContainerRef = useRef<HTMLDivElement>(null);
@@ -54,8 +54,6 @@ export default function GlobalLiveHub() {
   );
   const { data: allRawSessions, isLoading } = useCollection(sessionsQuery);
 
-  const now = new Date();
-  
   const allSessions = (allRawSessions || [])
     .filter(s => s.targetNetwork === "GLOBAL" || !s.targetNetwork);
 
@@ -102,7 +100,7 @@ export default function GlobalLiveHub() {
     <div className="flex flex-col lg:flex-row bg-white -m-6 md:-m-12 lg:-m-16 h-[calc(100vh-64px)] md:h-[calc(94vh-80px)] animate-fade-in overflow-hidden relative z-10">
       {/* PRIMARY BROADCAST SECTOR */}
       <div className="flex-1 flex flex-col bg-[#0b0e14] text-white overflow-hidden relative border-r border-white/5">
-        <div className="h-14 md:h-16 flex items-center justify-between px-4 md:px-6 border-b border-white/5 shrink-0 bg-black/20">
+        <div className="h-14 md:h-16 flex items-center justify-between px-4 md:px-6 border-b border-white/5 shrink-0 bg-black/40 backdrop-blur-md">
           <div className="flex items-center gap-3 md:gap-4">
             <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard')} className="h-9 w-9 text-white/40 hover:text-white hover:bg-white/5 rounded-full">
               <ChevronLeft className="h-5 w-5" />
@@ -128,7 +126,6 @@ export default function GlobalLiveHub() {
         <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
           {activeSession ? (
             <div className="w-full aspect-video relative z-10 max-h-full">
-              {/* SOVEREIGN STEALTH SHIELD: Blocks external UI interaction */}
               <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
               <iframe
                 src={getEmbedUrl(activeSession.externalUrl)}
@@ -152,6 +149,7 @@ export default function GlobalLiveHub() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
           <TabsList className="h-14 md:h-16 bg-slate-50 w-full rounded-none p-1 flex border-b border-slate-100 shrink-0">
             {[
+              { id: "chat", label: "Chat", icon: MessageSquare },
               { id: "schedule", label: "Schedule", icon: Calendar },
               { id: "notes", label: "Notes", icon: FileText },
               { id: "bible", label: "Bible", icon: BookOpen }
@@ -167,7 +165,21 @@ export default function GlobalLiveHub() {
             ))}
           </TabsList>
 
-          <div className="flex-1 overflow-hidden">
+          <div className="flex-1 overflow-hidden relative">
+            <TabsContent value="chat" className="absolute inset-0 m-0 h-full animate-fade-in border-none p-0">
+               {activeSession ? (
+                 <LiveChat sessionId={activeSession.id} />
+               ) : (
+                 <div className="h-full bg-[#0b0e14] flex flex-col items-center justify-center p-10 text-center gap-6">
+                    <Radio className="h-12 w-12 text-white/5 animate-pulse" />
+                    <div className="space-y-2">
+                       <h4 className="text-white font-black uppercase italic text-sm">Signal Off-line</h4>
+                       <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Connect during a live broadcast to join the discussion.</p>
+                    </div>
+                 </div>
+               )}
+            </TabsContent>
+            
             <ScrollArea className="h-full">
               <div className="p-4 md:p-6 lg:p-8">
                 <TabsContent value="schedule" className="m-0 animate-fade-in space-y-8">

@@ -9,12 +9,15 @@ import { Send, MessageSquare } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { sendLiveMessage, listenLiveMessages } from "@/lib/live";
 import { motion, AnimatePresence } from "framer-motion";
+import { AutoTranslate } from "@/components/auto-translate";
+import { cn } from "@/lib/utils";
 
 interface LiveChatProps {
   sessionId: string;
+  className?: string;
 }
 
-export function LiveChat({ sessionId }: LiveChatProps) {
+export function LiveChat({ sessionId, className }: LiveChatProps) {
   const { user } = useUser();
   const firestore = useFirestore();
   const [text, setText] = useState("");
@@ -53,10 +56,13 @@ export function LiveChat({ sessionId }: LiveChatProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#0b0e14] backdrop-blur-xl border border-white/5 rounded-[2rem] overflow-hidden shadow-2xl">
-      <div className="p-6 border-b border-white/5 flex items-center gap-3 bg-white/[0.02]">
-        <MessageSquare className="h-4 w-4 text-primary" />
-        <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-white">Live Intelligence</h3>
+    <div className={cn("flex flex-col h-full bg-[#0b0e14]/95 backdrop-blur-xl overflow-hidden", className)}>
+      <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02] shrink-0">
+        <div className="flex items-center gap-3">
+          <MessageSquare className="h-4 w-4 text-primary" />
+          <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-white">Live Intelligence</h3>
+        </div>
+        <Badge className="bg-primary/20 text-primary border-none text-[7px] font-black uppercase">ACTIVE SIGNAL</Badge>
       </div>
       
       <ScrollArea className="flex-1 p-6">
@@ -76,19 +82,27 @@ export function LiveChat({ sessionId }: LiveChatProps) {
                 </Avatar>
                 <div className="space-y-1 min-w-0 flex-1">
                   <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{msg.sender}</p>
-                  <p className="text-sm text-slate-200 leading-relaxed italic break-words">"{msg.text}"</p>
+                  <div className="text-sm text-slate-200 leading-relaxed italic break-words">
+                    "<AutoTranslate>{msg.text}</AutoTranslate>"
+                  </div>
                 </div>
               </motion.div>
             ))}
           </AnimatePresence>
+          {messages.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 opacity-20">
+               <MessageSquare className="h-10 w-10 text-white" />
+               <p className="text-[9px] font-black uppercase tracking-widest text-white">Awaiting reflections...</p>
+            </div>
+          )}
           <div ref={scrollRef} />
         </div>
       </ScrollArea>
 
-      <form onSubmit={handleSend} className="p-6 border-t border-white/5 bg-white/[0.01]">
+      <form onSubmit={handleSend} className="p-6 border-t border-white/5 bg-white/[0.01] shrink-0">
         <div className="relative">
           <Input 
-            placeholder="Type your signal..." 
+            placeholder="Dispatch reflection..." 
             className="h-12 bg-white/5 border-white/10 rounded-xl text-white text-xs pr-12 focus-visible:ring-primary shadow-inner"
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -100,4 +114,8 @@ export function LiveChat({ sessionId }: LiveChatProps) {
       </form>
     </div>
   );
+}
+
+function Badge({ children, className }: { children: React.ReactNode, className?: string }) {
+  return <div className={cn("px-2 py-0.5 rounded text-[10px] font-bold", className)}>{children}</div>;
 }

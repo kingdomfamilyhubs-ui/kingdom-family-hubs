@@ -1,15 +1,15 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
-import { ChevronLeft, Loader2, Menu, ChevronDown, GraduationCap, Zap, Download, Radio, ChevronRight, Maximize, Calendar, FileText, BookOpen } from "lucide-react";
+import { ChevronLeft, Loader2, Menu, ChevronDown, GraduationCap, Zap, Download, Radio, ChevronRight, Maximize, Calendar, FileText, BookOpen, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
-import { getEmbedUrl } from "@/lib/live";
+import { getEmbedUrl, joinLiveSession, leaveLiveSession } from "@/lib/live";
+import { LiveChat } from "@/components/live/LiveChat";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,14 +21,16 @@ import { AutoTranslate } from "@/components/auto-translate";
 
 /**
  * Live Training Terminal
- * Optimized for professional 16:9 academy viewing within the dashboard shell.
+ * Optimized for professional 16:9 academy viewing and classroom engagement.
  */
 export default function LiveTrainingTerminal() {
   const router = useRouter();
   const firestore = useFirestore();
+  const { user } = useUser();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState("schedule");
+  const [activeTab, setActiveTab] = useState("chat");
   const [notes, setNotes] = useState("");
+  const [isJoined, setIsJoined] = useState(false);
   const videoContainerRef = useRef<HTMLDivElement>(null);
 
   const trainingQuery = useMemoFirebase(() => 
@@ -44,6 +46,18 @@ export default function LiveTrainingTerminal() {
     s.status === "LIVE" && 
     (s.isPerpetual || !s.expiresAt || new Date(s.expiresAt) > now)
   );
+
+  useEffect(() => {
+    if (activeSession?.status === "LIVE" && user && !isJoined) {
+      joinLiveSession(firestore, activeSession.id, user.uid, user.displayName || "Citizen");
+      setIsJoined(true);
+    }
+    return () => {
+      if (activeSession?.id && user && isJoined) {
+        leaveLiveSession(firestore, activeSession.id, user.uid);
+      }
+    };
+  }, [activeSession?.id, activeSession?.status, user, firestore, isJoined]);
 
   const toggleFullScreen = () => {
     if (!videoContainerRef.current) return;
@@ -101,7 +115,6 @@ export default function LiveTrainingTerminal() {
 
         <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
           <div className="w-full aspect-video relative z-10 max-h-full">
-            {/* SOVEREIGN STEALTH SHIELD: Blocks external UI interaction */}
             <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
             <iframe
               src={getEmbedUrl(signalUrl)}
@@ -127,6 +140,7 @@ export default function LiveTrainingTerminal() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
           <TabsList className="h-14 md:h-16 bg-slate-50 w-full rounded-none p-1 flex border-b border-slate-100 shrink-0">
             {[
+              { id: "chat", label: "Chat", icon: MessageSquare },
               { id: "schedule", label: "Schedule", icon: Calendar },
               { id: "notes", label: "Notes", icon: FileText },
               { id: "bible", label: "Bible", icon: BookOpen }
@@ -142,7 +156,21 @@ export default function LiveTrainingTerminal() {
             ))}
           </TabsList>
 
-          <div className="flex-1 overflow-hidden">
+          <div className="flex-1 overflow-hidden relative">
+            <TabsContent value="chat" className="absolute inset-0 m-0 h-full animate-fade-in border-none p-0">
+               {activeSession ? (
+                 <LiveChat sessionId={activeSession.id} />
+               ) : (
+                 <div className="h-full bg-[#0b0e14] flex flex-col items-center justify-center p-10 text-center gap-6">
+                    <Radio className="h-12 w-12 text-white/5 animate-pulse" />
+                    <div className="space-y-2">
+                       <h4 className="text-white font-black uppercase italic text-sm">Classroom Standby</h4>
+                       <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Connect during a live training to join the discussion.</p>
+                    </div>
+                 </div>
+               )}
+            </TabsContent>
+
             <ScrollArea className="h-full">
               <div className="p-4 md:p-6 lg:p-8">
                 <TabsContent value="schedule" className="m-0 animate-fade-in space-y-8">

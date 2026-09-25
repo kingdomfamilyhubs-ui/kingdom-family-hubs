@@ -1,8 +1,7 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { ChevronLeft, Swords, Loader2, Menu, ChevronDown, Book, ShieldAlert, Zap, Download, Radio, ChevronRight, Maximize, Calendar, FileText, BookOpen } from "lucide-react";
+import { ChevronLeft, Swords, Loader2, Menu, ChevronDown, Book, ShieldAlert, Zap, Download, Radio, ChevronRight, Maximize, Calendar, FileText, BookOpen, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
@@ -10,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { joinLiveSession, leaveLiveSession, getEmbedUrl } from "@/lib/live";
+import { LiveChat } from "@/components/live/LiveChat";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,14 +21,14 @@ import { AutoTranslate } from "@/components/auto-translate";
 
 /**
  * Warfare Live Terminal
- * Optimized for professional 16:9 combat impartation within the dashboard grid.
+ * Optimized for professional 16:9 combat impartation and engagement.
  */
 export default function WarfareLiveTerminal() {
   const router = useRouter();
   const firestore = useFirestore();
   const { user } = useUser();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState("schedule");
+  const [activeTab, setActiveTab] = useState("chat");
   const [notes, setNotes] = useState("");
   const [isJoined, setIsJoined] = useState(false);
   const videoContainerRef = useRef<HTMLDivElement>(null);
@@ -115,7 +115,6 @@ export default function WarfareLiveTerminal() {
 
         <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
           <div className="w-full aspect-video relative z-10 max-h-full">
-            {/* SOVEREIGN STEALTH SHIELD: Blocks external UI interaction */}
             <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
             <iframe
               src={getEmbedUrl(signalUrl)}
@@ -141,6 +140,7 @@ export default function WarfareLiveTerminal() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
           <TabsList className="h-14 md:h-16 bg-slate-50 w-full rounded-none p-1 flex border-b border-slate-100 shrink-0">
             {[
+              { id: "chat", label: "Chat", icon: MessageSquare },
               { id: "schedule", label: "Schedule", icon: Calendar },
               { id: "notes", label: "Notes", icon: FileText },
               { id: "bible", label: "Bible", icon: BookOpen }
@@ -156,7 +156,21 @@ export default function WarfareLiveTerminal() {
             ))}
           </TabsList>
 
-          <div className="flex-1 overflow-hidden">
+          <div className="flex-1 overflow-hidden relative">
+            <TabsContent value="chat" className="absolute inset-0 m-0 h-full animate-fade-in border-none p-0">
+               {activeSession ? (
+                 <LiveChat sessionId={activeSession.id} />
+               ) : (
+                 <div className="h-full bg-red-950 flex flex-col items-center justify-center p-10 text-center gap-6">
+                    <Radio className="h-12 w-12 text-white/5 animate-pulse" />
+                    <div className="space-y-2">
+                       <h4 className="text-white font-black uppercase italic text-sm">Warfare Standby</h4>
+                       <p className="text-[10px] font-bold text-red-900/40 uppercase tracking-widest">Connect during a live broadcast to join the discussion.</p>
+                    </div>
+                 </div>
+               )}
+            </TabsContent>
+
             <ScrollArea className="h-full">
               <div className="p-4 md:p-6 lg:p-8">
                 <TabsContent value="schedule" className="m-0 animate-fade-in space-y-8">
