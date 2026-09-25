@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -39,7 +38,6 @@ import { cn } from "@/lib/utils";
  * Elite Sovereign Dashboard
  * Portrait of Kingdom Mastery: Wisdom, Knowledge, and Understanding.
  * Re-engineered for maximum professional depth and spiritual atmosphere.
- * v14.0 Established.
  */
 export default function Dashboard() {
   const router = useRouter();
@@ -98,7 +96,7 @@ export default function Dashboard() {
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[80%] bg-[radial-gradient(circle_at_50%_20%,rgba(250,204,21,0.08)_0%,transparent_70%)]" />
         <div className="absolute bottom-0 left-0 right-0 h-[40%] bg-gradient-to-t from-[#020617] to-transparent z-10" />
-        <svg width="100%" height="100%" className="opacity-[0.05]">
+        <svg width="100%" height="100%" className="opacity-[0.03]">
           <pattern id="grid-command-v14" width="60" height="60" patternUnits="userSpaceOnUse">
             <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" strokeWidth="0.5" />
             <circle cx="0" cy="0" r="1" fill="white" />
@@ -116,7 +114,7 @@ export default function Dashboard() {
       >
         <div className="inline-flex items-center gap-4 bg-white/5 backdrop-blur-2xl border border-white/10 px-8 py-2.5 rounded-full shadow-2xl signal-pulse group cursor-default">
           <ShieldCheck className="h-4 w-4 text-[#facc15] group-hover:scale-125 transition-transform" />
-          <span className="text-[10px] font-black uppercase tracking-[0.5em] text-white/90">Sovereign Grid v14.0</span>
+          <span className="text-[10px] font-black uppercase tracking-[0.5em] text-white/90">Sovereign Grid</span>
         </div>
         <div className="space-y-4">
           <p className="text-[#facc15] text-[10px] font-black tracking-[0.4em] uppercase opacity-40">Mantle Intelligence Terminal</p>
@@ -189,7 +187,7 @@ export default function Dashboard() {
            <ShieldCheck className="h-5 w-5 text-primary" />
            <div className="h-[1px] w-20 bg-gradient-to-l from-transparent to-white/20" />
         </div>
-        <p className="text-[10px] font-black text-white uppercase tracking-[0.8em]">Growing In Faith Global Church • v14.0 Established</p>
+        <p className="text-[10px] font-black text-white uppercase tracking-[0.8em]">Growing In Faith Global Church</p>
       </footer>
     </div>
   );
