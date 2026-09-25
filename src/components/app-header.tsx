@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Users, MessageSquare, CheckCircle2, Globe } from "lucide-react";
+import { Users, MessageSquare, CheckCircle2, Globe, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { NotificationsPopover } from "@/components/notifications-popover";
@@ -17,6 +17,12 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = [
@@ -57,6 +63,10 @@ export function AppHeader() {
   const isOnline = presence?.status === "online";
   const isVerified = !!profile?.isVerified || checkIsAdmin(user?.email);
 
+  const handleRefresh = () => {
+    window.location.reload();
+  };
+
   return (
     <header className="h-16 md:h-20 w-full flex items-center justify-between px-4 md:px-8 bg-white/80 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
       <div className="flex items-center gap-2 md:gap-4">
@@ -82,6 +92,24 @@ export function AppHeader() {
 
       <div className="flex items-center gap-2 md:gap-6">
         <div className="flex items-center gap-1 md:gap-3">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={handleRefresh}
+                  className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary transition-all"
+                >
+                  <RotateCcw className="h-5 w-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent className="bg-[#0b0e14] text-white border-white/10">
+                <p className="text-[9px] font-black uppercase">Refresh Signal</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary transition-all">
