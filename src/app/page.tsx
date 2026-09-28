@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -107,7 +106,7 @@ export default function LandingPage() {
                     initial={{ opacity: 0, y: 40 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2, duration: 1 }}
-                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[8rem] xl:text-[9rem] font-headline font-black uppercase tracking-tighter text-white leading-[0.9]"
+                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] xl:text-[8.5rem] 2xl:text-[9.5rem] font-headline font-black uppercase tracking-tighter text-white leading-[0.9]"
                   >
                     Transforming
                   </motion.h1>
@@ -115,7 +114,7 @@ export default function LandingPage() {
                     initial={{ opacity: 0, y: 40 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4, duration: 1 }}
-                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[8rem] xl:text-[9rem] font-headline font-black italic uppercase tracking-tighter text-accent leading-[0.9] drop-shadow-[0_0_50px_rgba(250,204,21,0.3)]"
+                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] xl:text-[8.5rem] 2xl:text-[9.5rem] font-headline font-black italic uppercase tracking-tighter text-accent leading-[0.9] drop-shadow-[0_0_50px_rgba(250,204,21,0.3)]"
                   >
                     Non Extinct
                   </motion.h1>
@@ -126,7 +125,7 @@ export default function LandingPage() {
                     initial={{ opacity: 0, y: 40 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.6, duration: 1 }}
-                    className="text-4xl sm:text-6xl md:text-7xl lg:text-[6.5rem] xl:text-[7.5rem] font-headline font-black uppercase tracking-tighter text-slate-700/50 leading-none"
+                    className="text-4xl sm:text-6xl md:text-7xl lg:text-[6rem] xl:text-[7rem] 2xl:text-[8rem] font-headline font-black uppercase tracking-tighter text-slate-700/50 leading-none"
                   >
                     Into
                   </motion.h1>
@@ -134,7 +133,7 @@ export default function LandingPage() {
                     initial={{ opacity: 0, y: 40 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.8, duration: 1 }}
-                    className="text-4xl sm:text-6xl md:text-7xl lg:text-[6.5rem] xl:text-[7.5rem] font-headline font-black uppercase tracking-tighter text-slate-700/50 leading-none"
+                    className="text-4xl sm:text-6xl md:text-7xl lg:text-[6rem] xl:text-[7rem] 2xl:text-[8rem] font-headline font-black uppercase tracking-tighter text-slate-700/50 leading-none"
                   >
                     Existence
                   </motion.h1>

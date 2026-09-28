@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -147,9 +146,6 @@ const formatDate = (date: any) => {
   }
 };
 
-/**
- * Institutional Giving Log Component
- */
 function MemberGiftsList({ userId }: { userId: string }) {
   const firestore = useFirestore();
   const txQuery = useMemoFirebase(() => query(collection(firestore, "transactions"), where("userId", "==", userId), orderBy("createdAt", "desc")), [firestore, userId]);
@@ -254,6 +250,47 @@ export default function MemberRegistry() {
     }
   };
 
+  const handleBootstrapGrid = async () => {
+    setSubmittingAuth(true);
+    try {
+      const foundationalRecruits = [
+        { name: "Apostle Joseph Tryson", email: "kingdomfamilyhubs@gmail.com", role: "High Command", tribe: "Lions", office: "APOSTLE" },
+        { name: "Prophetess Norah Tryson", email: "norahtryson0@gmail.com", role: "High Command", tribe: "Eagles", office: "PROPHET" },
+        { name: "Coordinator Sarah Mwale", email: "sarah@hub.net", role: "Coordinator", tribe: "Authorities", office: "EVANGELIST" },
+        { name: "Deacon John Phiri", email: "john@hub.net", role: "Treasurer", tribe: "Lions", office: "PASTOR" },
+        { name: "Teacher Mary Banda", email: "mary@hub.net", role: "Secretary", tribe: "All Tribes", office: "TEACHER" }
+      ];
+
+      for (const recruit of foundationalRecruits) {
+        const authResult = await adminCreateCitizenAuthAction(recruit.email, "Kingdom123!", recruit.name);
+        const uid = authResult.uid || `BOOT-${Math.random().toString(36).substring(7).toUpperCase()}`;
+        
+        await setDoc(doc(firestore, "profiles", uid), {
+          id: uid,
+          fullName: recruit.name,
+          email: recruit.email,
+          roleId: recruit.role,
+          tribe: recruit.tribe,
+          occupation: recruit.office,
+          status: "Active",
+          hubId: "Global Network",
+          city: "Lusaka",
+          countryOfResidence: "Zambia",
+          isVerified: true,
+          attendanceCount: 12,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      }
+
+      toast({ title: "Grid Seeded", description: "Foundational personnel successfully enrolled." });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Bootstrap Failed" });
+    } finally {
+      setSubmittingAuth(false);
+    }
+  };
+
   const handleMessageMember = (targetId: string) => {
     if (!user) return;
     const convoId = getConversationId(user.uid, targetId);
@@ -301,6 +338,15 @@ export default function MemberRegistry() {
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">CITIZENSHIP COMMAND</h2>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
+            <Button 
+              onClick={handleBootstrapGrid}
+              disabled={submittingAuth}
+              variant="outline"
+              className="h-12 px-6 border-primary text-primary hover:bg-primary hover:text-white rounded-xl font-black uppercase text-[10px] shadow-xl gap-2"
+            >
+              {submittingAuth ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+              Bootstrap Grid
+            </Button>
             <Button 
               onClick={() => { setEditForm({ title: "Saint", countryOfResidence: "Zambia", gender: "male", maritalStatus: "SINGLE", ministryInterests: [], skillsGifts: [] }); setIsEnrolling(true); setIsEditingDossier(true); }}
               className="h-12 px-6 bg-[#0b0e14] text-white hover:bg-black rounded-xl font-black uppercase text-[10px] shadow-xl gap-2"
@@ -383,7 +429,6 @@ export default function MemberRegistry() {
         </div>
       </div>
 
-      {/* DOSSIER VIEWER */}
       <Dialog open={isViewingDossier} onOpenChange={setIsViewingDossier}>
         <DialogContent className="rounded-[2.5rem] bg-white text-slate-900 p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           <DialogHeader className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 flex flex-col sm:flex-row items-center gap-8 relative overflow-hidden">
@@ -397,7 +442,7 @@ export default function MemberRegistry() {
                 <DialogTitle className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter truncate">
                   Saint {selectedMember?.fullName}
                 </DialogTitle>
-                <DialogDescription className="sr-only">Detailed citizen dossier viewing terminal for Saint {selectedMember?.fullName}</DialogDescription>
+                <DialogDescription className="text-slate-500 font-bold uppercase text-[9px] tracking-widest">Citizen Dossier Terminal</DialogDescription>
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-2">
                    <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary shrink-0" /> {selectedMember?.city}, {selectedMember?.countryOfResidence}</span>
                    <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary shrink-0" /> {selectedMember?.tribe || 'All'} Tribe</span>
@@ -516,7 +561,6 @@ export default function MemberRegistry() {
         </DialogContent>
       </Dialog>
 
-      {/* ADMIN DOSSIER EDITOR & ENROLLMENT */}
       <Dialog open={isEditingDossier} onOpenChange={setIsEditingDossier}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-5xl h-[92vh] flex flex-col overflow-hidden shadow-2xl">
           <DialogHeader className="p-8 md:p-10 shrink-0 border-b border-white/5 bg-slate-900/50">
@@ -638,7 +682,6 @@ export default function MemberRegistry() {
         </DialogContent>
       </Dialog>
 
-      {/* DELETE CONFIRMATION */}
       <AlertDialog open={!!recordToDelete} onOpenChange={() => setRecordToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
           <AlertDialogHeader>
