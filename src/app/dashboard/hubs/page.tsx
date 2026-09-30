@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -27,7 +28,8 @@ import {
   Wifi,
   Edit3,
   Trash2,
-  X
+  X,
+  ChevronRight
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
@@ -101,13 +103,6 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
     };
   };
 
-  const calculateSimulatedTravelTime = (hubId: string) => {
-    const seed = hubId.length;
-    const hours = (seed % 12) + 1;
-    const mins = (seed * 7) % 60;
-    return `${hours}h ${mins}m`;
-  };
-
   return (
     <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] overflow-hidden relative shadow-2xl h-[650px] animate-fade-in">
       <div className="absolute inset-0 opacity-20">
@@ -144,7 +139,7 @@ function GlobalHubMap({ hubs }: { hubs: any[] }) {
             >
               <div className="relative flex items-center justify-center cursor-pointer">
                 <div className={`h-6 w-6 bg-primary rounded-full animate-ping absolute ${isSelected ? 'opacity-60 scale-150' : 'opacity-20'}`} />
-                <div className={`h-4 w-4 rounded-full relative z-10 border-2 border-white shadow-[0_0_15px_rgba(30,108,49,0.8)] transition-all ${isSelected ? 'bg-white' : 'bg-primary'} ${hub.isLive ? 'shadow-[0_0_20px_##ef4444]' : ''}`} />
+                <div className={`h-4 w-4 rounded-full relative z-10 border-2 border-white shadow-[0_0_15px_rgba(30,108,49,0.8)] transition-all ${isSelected ? 'bg-white' : 'bg-primary'} ${hub.isLive ? 'shadow-[0_0_20px_#ef4444]' : ''}`} />
               </div>
             </div>
           );
