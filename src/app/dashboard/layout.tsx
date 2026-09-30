@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
@@ -39,6 +40,7 @@ export default function DashboardLayout({
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const pathname = usePathname();
   const { isMobile, isTablet, isHydrated } = useResponsive();
 
   useEffect(() => {
@@ -104,7 +106,6 @@ export default function DashboardLayout({
     <PersistentSignalProvider>
       <SidebarProvider>
         <div className="flex min-h-screen w-full bg-[#f8fafc] justify-center overflow-x-hidden md:p-6 lg:p-8 relative">
-          {/* HOLINESS AURA BACKGROUND */}
           <div className="fixed inset-0 pointer-events-none z-0">
              <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-accent/5 rounded-full blur-[120px] aura-glow" />
              <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-[120px] aura-glow" />
@@ -123,9 +124,10 @@ export default function DashboardLayout({
             <main className="flex-1 overflow-y-auto bg-white/50 backdrop-blur-sm pb-32 scrollbar-hide">
               <AnimatePresence mode="wait">
                 <motion.div 
-                  initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -20, filter: "blur(10px)" }}
+                  key={pathname}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                   className="p-6 md:p-12 lg:p-16 max-w-full"
                 >

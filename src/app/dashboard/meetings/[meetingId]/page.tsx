@@ -164,7 +164,7 @@ function BriefingRoomContent() {
   const otherPersonnel = (participants || []).filter(p => p.id !== user?.uid);
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#020617] flex flex-col animate-fade-in overflow-hidden font-body">
+    <div className="fixed inset-0 z-[200] bg-[#020617] flex flex-col animate-fade-in overflow-hidden font-body">
       <header className="h-16 md:h-20 px-4 md:px-8 flex items-center justify-between border-b border-white/5 bg-[#0f172a]/80 backdrop-blur-2xl shrink-0 gap-4">
         <div className="flex items-center gap-2 md:gap-4 min-w-0">
           <Button 
@@ -176,7 +176,7 @@ function BriefingRoomContent() {
           </Button>
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-sm md:text-xl font-black text-white uppercase italic tracking-tighter truncate max-w-[120px] md:max-w-[400px]">
+              <span className="text-sm md:text-xl font-black text-white uppercase italic tracking-tighter truncate max-w-[180px] md:max-w-[500px]">
                 <AutoTranslate>{sessionTitle}</AutoTranslate>
               </span>
               <Badge className="bg-red-600 text-white animate-pulse border-none text-[6px] md:text-[9px] font-black px-1.5 py-0.5 rounded-full shrink-0">
@@ -199,10 +199,10 @@ function BriefingRoomContent() {
       </header>
 
       <div className="flex-1 flex overflow-hidden p-3 md:p-8 gap-4 md:gap-8 relative">
-        <div className="flex-1 relative">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6 h-full auto-rows-fr">
-            <Card className="relative bg-[#0b0e14] border-none rounded-[1.5rem] md:rounded-[2rem] overflow-hidden shadow-2xl transition-all border-2 border-white/5">
-              <video ref={videoRef} className="w-full h-full object-cover scale-x-[-1]" autoPlay muted playsInline />
+        <div className="flex-1 relative flex flex-col">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6 flex-1 auto-rows-fr h-full">
+            <Card className="relative bg-[#0b0e14] border-none rounded-[1.5rem] md:rounded-[2rem] overflow-hidden shadow-2xl transition-all border-2 border-white/5 flex flex-col h-full">
+              <video ref={videoRef} className="w-full h-full object-cover scale-x-[-1] flex-1" autoPlay muted playsInline />
               {isVideoOff && (
                 <div className="absolute inset-0 bg-[#0b0e14] flex flex-col items-center justify-center gap-4">
                    <Avatar className="h-16 w-16 md:h-24 md:w-24 ring-4 ring-white/5">
@@ -220,7 +220,7 @@ function BriefingRoomContent() {
             </Card>
 
             {otherPersonnel.map((p) => (
-              <Card key={p.id} className="relative bg-[#0b0e14] border-none rounded-[1.5rem] md:rounded-[2rem] overflow-hidden shadow-xl border border-white/5">
+              <Card key={p.id} className="relative bg-[#0b0e14] border-none rounded-[1.5rem] md:rounded-[2rem] overflow-hidden shadow-xl border border-white/5 flex flex-col h-full">
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-4 text-center">
                    <Avatar className="h-20 w-20 md:h-28 md:w-28 ring-4 ring-white/5">
                      <AvatarImage src={p.photo} />
@@ -239,7 +239,7 @@ function BriefingRoomContent() {
             ))}
 
             {[...Array(Math.max(0, 3 - (otherPersonnel.length + 1)))].map((_, i) => (
-              <Card key={`empty-${i}`} className="relative bg-white/5 border-2 border-dashed border-white/5 rounded-[1.5rem] md:rounded-[2rem] flex flex-col items-center justify-center space-y-4 hidden md:flex">
+              <Card key={`empty-${i}`} className="relative bg-white/5 border-2 border-dashed border-white/5 rounded-[1.5rem] md:rounded-[2rem] flex flex-col items-center justify-center space-y-4 hidden md:flex h-full">
                 <Signal className="h-8 w-8 text-white/5" />
                 <p className="text-white/10 text-[8px] font-bold uppercase tracking-[0.2em]">Awaiting Peer Connection...</p>
               </Card>
@@ -248,7 +248,7 @@ function BriefingRoomContent() {
         </div>
 
         {(showChat || showParticipants) && (
-          <Card className="fixed md:relative inset-y-0 right-0 z-[110] w-full md:w-[320px] lg:w-[400px] bg-[#0f172a] border-white/5 rounded-none md:rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-right">
+          <Card className="fixed md:relative inset-y-0 right-0 z-[210] w-full md:w-[320px] lg:w-[400px] bg-[#0f172a] border-white/5 rounded-none md:rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-right">
             <div className="p-6 md:p-8 border-b border-white/5 flex items-center justify-between bg-black/20 shrink-0">
               <h3 className="text-xs md:text-sm font-black uppercase tracking-[0.2em] text-white italic">
                 {showChat ? 'Sector Comms' : 'Personnel'}
@@ -292,7 +292,7 @@ function BriefingRoomContent() {
         )}
       </div>
 
-      <footer className="h-20 md:h-24 bg-[#0f172a]/95 backdrop-blur-3xl border-t border-white/5 flex items-center justify-center px-4 md:px-12 relative z-[120] gap-3 md:gap-8">
+      <footer className="h-20 md:h-24 bg-[#0f172a]/95 backdrop-blur-3xl border-t border-white/5 flex items-center justify-center px-4 md:px-12 relative z-[220] gap-3 md:gap-8">
         <div className="flex items-center gap-1 bg-black/40 p-1 rounded-2xl border border-white/5">
           <Button variant="ghost" size="icon" onClick={toggleMute} className={cn("h-10 w-10 md:h-12 md:w-12 rounded-xl transition-all", isMuted ? 'bg-red-500/20 text-red-500' : 'bg-white/5 text-white hover:bg-white/10')}>
             {isMuted ? <MicOff className="h-4 w-4 md:h-5 md:w-5" /> : <Mic className="h-4 w-4 md:h-5 md:w-5" />}
