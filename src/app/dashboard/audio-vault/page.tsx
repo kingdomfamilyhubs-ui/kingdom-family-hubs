@@ -36,6 +36,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
+import { useToast } from "@/hooks/use-toast";
 
 const CATEGORIES = ["ALL", "PROPHETIC", "WARFARE", "HEALING", "DECLARATION"];
 
@@ -252,9 +253,4 @@ export default function AudioVaultHub() {
       </Card>
     </div>
   );
-}
-
-function useToast() {
-  const { toast } = require("@/hooks/use-toast");
-  return { toast };
 }
