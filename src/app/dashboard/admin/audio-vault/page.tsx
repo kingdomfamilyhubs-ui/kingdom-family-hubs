@@ -25,7 +25,8 @@ import {
   ChevronLeft,
   Search,
   History,
-  Activity
+  Activity,
+  CheckCircle2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
