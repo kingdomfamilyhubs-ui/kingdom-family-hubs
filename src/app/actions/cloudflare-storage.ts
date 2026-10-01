@@ -5,6 +5,7 @@
  * Handles secure communication with the Cloudflare R2 S3 API.
  * AUTHORITATIVE: Uses provided account coordinates from .env.
  * UPDATED: Includes Prototype Resilience Protocol for missing/invalid credentials.
+ * REFINED: Simulation mode now provides type-appropriate placeholders (Audio/Video/Image).
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
@@ -53,9 +54,19 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     if (isMock) {
       console.warn("[R2_GATEWAY] Valid R2 credentials not detected. ENTERING SIMULATION MODE.");
       await new Promise(resolve => setTimeout(resolve, 800)); // Realism delay
+
+      let simulatedUrl = `https://picsum.photos/seed/${id}/800/600`;
+      
+      // TACTICAL TYPE DETECTION: Provide appropriate placeholders for intercessory verification
+      if (contentType.startsWith('audio')) {
+        simulatedUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
+      } else if (contentType.startsWith('video')) {
+        simulatedUrl = "https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4";
+      }
+
       return { 
         success: true, 
-        publicUrl: `https://picsum.photos/seed/${id}/800/600`,
+        publicUrl: simulatedUrl,
         simulated: true 
       };
     }

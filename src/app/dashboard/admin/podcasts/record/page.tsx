@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -139,6 +138,12 @@ export default function PodcastRecordingRoom() {
       setIsRecording(false);
       if (recordingInterval.current) clearInterval(recordingInterval.current);
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+      
+      // TACTICAL: Terminate the tracks immediately to release the microphone light
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+      }
     }
   };
 

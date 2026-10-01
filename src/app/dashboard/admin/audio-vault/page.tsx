@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -123,14 +122,16 @@ export default function AudioVaultAdmin() {
         try {
           const signalId = `audio_rec_${Date.now()}`;
           await storeMedia(signalId, blob);
-          setForm(prev => ({ ...prev, audioUrl: signalId, duration: `${Math.floor(recordingTime / 60)}:${(recordingTime % 60).toString().padStart(2, '0')}` }));
+          setForm(prev => ({ 
+            ...prev, 
+            audioUrl: signalId, 
+            duration: `${Math.floor(recordingTime / 60)}:${(recordingTime % 60).toString().padStart(2, '0')}` 
+          }));
           toast({ title: "Voice Capture Synchronized" });
         } catch (e) {
           toast({ variant: "destructive", title: "Archive Failed" });
         } finally {
           setIsUploading(false);
-          // Terminate the tracks to release hardware
-          stream.getTracks().forEach(track => track.stop());
         }
       };
 
@@ -138,6 +139,7 @@ export default function AudioVaultAdmin() {
       setIsRecording(true);
       setRecordingTime(0);
       recordingInterval.current = setInterval(() => setRecordingTime(prev => prev + 1), 1000);
+      toast({ title: "Recording Signal Active" });
     } catch (e) {
       toast({ variant: "destructive", title: "Hardware Obstruction" });
     }
@@ -148,6 +150,11 @@ export default function AudioVaultAdmin() {
       mediaRecorder.current.stop();
       setIsRecording(false);
       if (recordingInterval.current) clearInterval(recordingInterval.current);
+      
+      // TACTICAL: Terminate the tracks immediately to release the microphone light
+      if (mediaRecorder.current.stream) {
+        mediaRecorder.current.stream.getTracks().forEach(track => track.stop());
+      }
     }
   };
 
