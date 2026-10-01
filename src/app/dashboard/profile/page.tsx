@@ -5,7 +5,38 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { 
-  LogOut, ShieldCheck, Shield, Camera, Edit3, Bird, Crown, Anchor, Globe, QrCode, Zap, Loader2, User, MapPin, Sparkles, CheckCircle2, Star, BookOpen, Flame, Home, Check, X, Phone, Calendar, UserCheck, Verified, Handshake, FileText, Scale, ImageIcon
+  LogOut, 
+  ShieldCheck, 
+  Shield, 
+  Camera, 
+  Edit3, 
+  Bird, 
+  Crown, 
+  Anchor, 
+  Globe, 
+  QrCode, 
+  Zap, 
+  Loader2, 
+  User, 
+  MapPin, 
+  Sparkles, 
+  CheckCircle2, 
+  Star, 
+  BookOpen, 
+  Flame, 
+  Home, 
+  Check, 
+  X, 
+  Phone, 
+  Calendar, 
+  UserCheck, 
+  Verified, 
+  Handshake, 
+  FileText, 
+  Scale, 
+  ImageIcon,
+  Upload,
+  RefreshCw
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
@@ -14,7 +45,7 @@ import { doc, serverTimestamp } from "firebase/firestore";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -45,10 +76,10 @@ const SKILLS_AREAS = [
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
-function ProfileHeader({ src }: { src?: string }) {
+function ProfileHeader({ src, className }: { src?: string, className?: string }) {
   const resolved = useResolvedMedia(src);
   return (
-    <div className="w-full h-full relative">
+    <div className={cn("w-full h-full relative", className)}>
       {resolved ? (
         <img src={resolved} className="w-full h-full object-cover" alt="Header" />
       ) : (
@@ -115,7 +146,7 @@ export default function ProfilePage() {
         updatedAt: serverTimestamp() 
       });
 
-      if (isEditing) setEditForm(prev => ({ ...prev, [field]: signalId }));
+      setEditForm(prev => ({ ...prev, [field]: signalId }));
 
       toast({ title: "Signal Synchronized", description: "Institutional asset successfully linked to your dossier." });
     } catch (e: any) { 
@@ -134,6 +165,7 @@ export default function ProfilePage() {
   if (profileLoading) return <div className="p-40 text-center"><Loader2 className="animate-spin h-10 w-10 mx-auto text-primary opacity-20" /></div>;
 
   const isVerified = profile?.isVerified || checkIsAdmin(user?.email);
+  const displayName = profile?.fullName ? `${profile.title || 'Saint'} ${profile.fullName}` : (user?.displayName || "Member");
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 px-1">
@@ -153,17 +185,25 @@ export default function ProfilePage() {
            <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative border-t-4 border-accent flex flex-col">
              <div className="h-32 w-full relative group cursor-pointer" onClick={() => !isUploading && headerInputRef.current?.click()}>
                <ProfileHeader src={profile?.headerURL} />
-               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                 {isUploading === "HEADER" ? <Loader2 className="h-6 w-6 animate-spin text-white" /> : <ImageIcon className="h-6 w-6 text-white" />}
+               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity z-20">
+                 {isUploading === "HEADER" ? <Loader2 className="h-6 w-6 animate-spin text-white" /> : <div className="flex flex-col items-center gap-2 text-white"><Camera className="h-6 w-6" /><span className="text-[8px] font-black uppercase tracking-widest">Change Banner</span></div>}
                </div>
                <input type="file" ref={headerInputRef} onChange={e => handleFileChange(e, "HEADER")} className="hidden" accept="image/*" />
              </div>
              
              <div className="relative z-10 space-y-8 w-full p-10 pt-0 -mt-12 flex flex-col items-center text-center">
                <div className="relative group cursor-pointer" onClick={() => !isUploading && fileInputRef.current?.click()}>
-                 <SmartAvatar src={profile?.photoURL} fallback={profile?.fullName?.[0]} className="h-40 w-40 rounded-[2.5rem] border-4 border-[#0b0e14] ring-4 ring-primary/20 shadow-2xl" />
-                 <div className="absolute inset-0 bg-black/60 rounded-[2.5rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                   {isUploading === "AVATAR" ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
+                 <div className="relative">
+                    <SmartAvatar src={profile?.photoURL} fallback={profile?.fullName?.[0]} className="h-40 w-40 rounded-[2.5rem] border-4 border-[#0b0e14] ring-4 ring-primary/20 shadow-2xl" />
+                    {isUploading === "AVATAR" && (
+                      <div className="absolute inset-0 bg-black/60 rounded-[2.5rem] flex items-center justify-center z-20">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                      </div>
+                    )}
+                 </div>
+                 <div className="absolute inset-0 bg-black/60 rounded-[2.5rem] opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity z-10">
+                   <Camera className="h-8 w-8 text-white mb-2" />
+                   <span className="text-[8px] font-black uppercase text-white tracking-widest">Update Identity</span>
                  </div>
                  <input type="file" ref={fileInputRef} onChange={e => handleFileChange(e, "AVATAR")} className="hidden" accept="image/*" />
                </div>
@@ -306,6 +346,56 @@ export default function ProfilePage() {
           </DialogHeader>
           <ScrollArea className="flex-1 p-8 md:p-12">
             <form onSubmit={handleUpdateProfile} className="space-y-16 pb-20">
+              {/* IDENTITY MEDIA SECTION */}
+              <section className="space-y-10">
+                <div className="flex items-center gap-4 border-b border-white/10 pb-4">
+                  <ImageIcon className="h-6 w-6 text-primary" />
+                  <h5 className="text-xl font-black uppercase italic">Identity Media</h5>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                  <div className="space-y-4">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Primary Avatar</Label>
+                    <div className="flex items-center gap-6">
+                      <div className="relative">
+                        <SmartAvatar src={editForm.photoURL} fallback={profile?.fullName?.[0]} className="h-32 w-32 rounded-3xl ring-4 ring-white/5" />
+                        {isUploading === "AVATAR" && (
+                          <div className="absolute inset-0 bg-black/60 rounded-3xl flex items-center justify-center z-10">
+                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                          </div>
+                        )}
+                      </div>
+                      <Button 
+                        type="button" 
+                        onClick={() => !isUploading && fileInputRef.current?.click()}
+                        className="h-11 px-6 rounded-xl bg-white/5 border border-white/10 text-white font-black uppercase text-[10px] gap-2 hover:bg-white/10"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" /> Replace Photo
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Sector Banner</Label>
+                    <div className="space-y-4">
+                      <div className="h-24 w-full rounded-2xl overflow-hidden border border-white/10 bg-slate-900 relative">
+                        <ProfileHeader src={editForm.headerURL} />
+                        {isUploading === "HEADER" && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-10">
+                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                          </div>
+                        )}
+                      </div>
+                      <Button 
+                        type="button" 
+                        onClick={() => !isUploading && headerInputRef.current?.click()}
+                        className="h-11 px-6 rounded-xl bg-white/5 border border-white/10 text-white font-black uppercase text-[10px] gap-2 hover:bg-white/10 w-full"
+                      >
+                        <Upload className="h-3.5 w-3.5" /> Upload New Banner
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
               <section className="space-y-10">
                 <div className="flex items-center gap-4 border-b border-white/10 pb-4"><User className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Personal (Section A)</h5></div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
