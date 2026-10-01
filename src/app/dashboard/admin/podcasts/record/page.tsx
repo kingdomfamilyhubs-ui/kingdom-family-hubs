@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -69,19 +70,22 @@ export default function PodcastRecordingRoom() {
   const recordingInterval = useRef<NodeJS.Timeout | null>(null);
   const analyzerRef = useRef<AnalyserNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     return () => {
       if (recordingInterval.current) clearInterval(recordingInterval.current);
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+      if (streamRef.current) streamRef.current.getTracks().forEach(t => t.stop());
     };
   }, []);
 
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
       
-      const audioCtx = new AudioContext();
+      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
       const source = audioCtx.createMediaStreamSource(stream);
       const analyzer = audioCtx.createAnalyser();
       analyzer.fftSize = 128;
@@ -106,12 +110,16 @@ export default function PodcastRecordingRoom() {
       updateWaveform();
 
       mediaRecorder.current = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
+      const chunks: any[] = [];
 
       mediaRecorder.current.ondataavailable = (e) => chunks.push(e.data);
       mediaRecorder.current.onstop = () => {
         const blob = new Blob(chunks, { type: 'audio/webm' });
         setAudioBlob(blob);
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach(track => track.stop());
+          streamRef.current = null;
+        }
       };
 
       mediaRecorder.current.start();
@@ -131,7 +139,6 @@ export default function PodcastRecordingRoom() {
       setIsRecording(false);
       if (recordingInterval.current) clearInterval(recordingInterval.current);
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
-      mediaRecorder.current.stream.getTracks().forEach(t => t.stop());
     }
   };
 

@@ -114,7 +114,7 @@ export default function AudioVaultAdmin() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaRecorder.current = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
+      const chunks: any[] = [];
 
       mediaRecorder.current.ondataavailable = (e) => chunks.push(e.data);
       mediaRecorder.current.onstop = async () => {
@@ -129,6 +129,8 @@ export default function AudioVaultAdmin() {
           toast({ variant: "destructive", title: "Archive Failed" });
         } finally {
           setIsUploading(false);
+          // Terminate the tracks to release hardware
+          stream.getTracks().forEach(track => track.stop());
         }
       };
 
@@ -146,6 +148,14 @@ export default function AudioVaultAdmin() {
       mediaRecorder.current.stop();
       setIsRecording(false);
       if (recordingInterval.current) clearInterval(recordingInterval.current);
+    }
+  };
+
+  const handleToggleRecording = () => {
+    if (isRecording) {
+      stopRecording();
+    } else {
+      startRecording();
     }
   };
 
@@ -216,16 +226,15 @@ export default function AudioVaultAdmin() {
                      </Button>
                      <Button 
                         type="button"
-                        onMouseDown={startRecording}
-                        onMouseUp={stopRecording}
+                        onClick={handleToggleRecording}
                         disabled={isUploading}
                         className={cn(
                           "h-14 rounded-xl border-none font-black uppercase text-[9px]",
                           isRecording ? "bg-red-600 animate-pulse" : "bg-primary text-white"
                         )}
                      >
-                        <Mic2 className="h-4 w-4 mr-2" />
-                        {isRecording ? `Recording ${recordingTime}s` : "Hold to Record"}
+                        {isRecording ? <Square className="h-4 w-4 mr-2 fill-current" /> : <Mic2 className="h-4 w-4 mr-2" />}
+                        {isRecording ? `Stop (${recordingTime}s)` : "Start Recording"}
                      </Button>
                      <input type="file" ref={audioInputRef} className="hidden" accept="audio/*" onChange={handleAudioUpload} />
                   </div>
@@ -275,7 +284,7 @@ export default function AudioVaultAdmin() {
                <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-xl transition-all border border-slate-50 group">
                   <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-5 min-w-0 flex-1">
-                      <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
+                      <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
                         <Volume2 className="h-6 w-6" />
                       </div>
                       <div className="min-w-0 flex-1">
