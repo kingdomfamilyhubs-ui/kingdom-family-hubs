@@ -1,11 +1,10 @@
-
 'use client';
 
 /**
  * @fileOverview Universal Institutional Media Vault
  * Synchronized with the Global Cloudflare R2 Grid.
  * Hardened for 100% reliability with Presigned URL Protocol.
- * Supports: massive audio/video files by bypassing server limits.
+ * REMOVED: Mock/Generated data logic.
  */
 
 import { useState, useEffect } from 'react';
@@ -21,7 +20,7 @@ const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
  * Requests a presigned coordinate and uploads directly to R2.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating sovereign R2 presigned dispatch for media: ${id}`);
+  console.log(`[VAULT] Initiating professional R2 dispatch for: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
@@ -38,7 +37,6 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       binaryData = data;
       contentType = data.type || 'application/octet-stream';
     } else if (typeof data === 'string') {
-      // Base64 string fallback
       const byteCharacters = atob(data);
       const byteNumbers = new Array(byteCharacters.length);
       for (let i = 0; i < byteCharacters.length; i++) {
@@ -54,25 +52,21 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     const coordResult = await getPresignedUrlAction(id, contentType);
     
     if (!coordResult.success || !coordResult.uploadUrl) {
-      throw new Error(coordResult.error || "R2 Grid Connection Refused.");
+      throw new Error(coordResult.error || "R2 Grid Connection Refused. Check environment credentials.");
     }
 
-    // C. DIRECT UPLOAD (BYPASSING SERVER)
-    if (coordResult.simulated) {
-      console.warn("[VAULT] Simulation Mode Active. Skipping hardware PUT.");
-    } else {
-      console.log(`[VAULT] Establishing direct-to-cloud link...`);
-      const uploadResponse = await fetch(coordResult.uploadUrl, {
-        method: 'PUT',
-        body: binaryData,
-        headers: {
-          'Content-Type': contentType,
-        },
-      });
+    // C. DIRECT UPLOAD
+    console.log(`[VAULT] Establishing direct-to-cloud link...`);
+    const uploadResponse = await fetch(coordResult.uploadUrl, {
+      method: 'PUT',
+      body: binaryData,
+      headers: {
+        'Content-Type': contentType,
+      },
+    });
 
-      if (!uploadResponse.ok) {
-        throw new Error(`Cloud Grid rejected transmission: ${uploadResponse.statusText}`);
-      }
+    if (!uploadResponse.ok) {
+      throw new Error(`Cloud Grid rejected transmission: ${uploadResponse.statusText}`);
     }
 
     const cloudUrl = coordResult.publicUrl!;
@@ -84,8 +78,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       url: cloudUrl,
       type: contentType,
       createdAt: serverTimestamp(),
-      provider: "CLOUDFLARE_R2",
-      simulated: !!coordResult.simulated
+      provider: "CLOUDFLARE_R2"
     }, { merge: true });
 
     RESOLUTION_CACHE.set(id, cloudUrl);
