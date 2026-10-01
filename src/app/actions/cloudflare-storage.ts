@@ -1,10 +1,11 @@
+
 'use server';
 
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
  * AUTHORITATIVE: Uses provided account coordinates from .env.
- * UPDATED: Includes Prototype Resilience Protocol for missing/invalid credentials.
+ * UPDATED: Set default bucket to familyhubs-r2-token.
  * REFINED: Simulation mode now provides type-appropriate placeholders (Audio/Video/Image).
  */
 
@@ -45,7 +46,7 @@ function getR2Client() {
  * Converts base64 signal back to binary buffer for the S3 grid.
  */
 export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
-  console.log(`[R2_GATEWAY] Initializing relay for signal: ${id} (${contentType})`);
+  console.log(`[R2_GATEWAY] Initializing relay for signal: ${id} (Bucket: familyhubs-r2-token)`);
   
   try {
     const { client, isMock } = getR2Client();
@@ -71,7 +72,7 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
       };
     }
 
-    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
+    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-r2-token";
     const accountId = process.env.R2_ACCOUNT_ID || "3cee1930f216c404d993568b2e6a6b5c";
     const objectKey = `media/${id}`;
     
@@ -115,7 +116,7 @@ export async function getPresignedUrlAction(id: string, contentType: string) {
     const { client, isMock } = getR2Client();
     if (isMock) return { success: false, error: "Presigned URLs require valid R2 credentials." };
 
-    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
+    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-r2-token";
     const accountId = process.env.R2_ACCOUNT_ID || "3cee1930f216c404d993568b2e6a6b5c";
     const objectKey = `media/${id}`;
     
