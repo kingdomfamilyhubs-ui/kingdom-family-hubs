@@ -3,9 +3,11 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy, limit } from "firebase/firestore";
-import { joinLiveSession, leaveLiveSession, getEmbedUrl } from "@/lib/live";
+import { collection, query, orderBy, limit, doc, getDoc } from "firebase/firestore";
+import { joinLiveSession, leaveLiveSession, getEmbedUrl, sendLiveReaction } from "@/lib/live";
 import { LiveChat } from "@/components/live/LiveChat";
+import { Participants } from "@/components/live/Participants";
+import { Reactions } from "@/components/live/Reactions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { 
@@ -26,7 +28,13 @@ import {
   Activity,
   Mic2,
   ShieldCheck,
-  Crown
+  Crown,
+  Users,
+  Heart,
+  Wifi,
+  Flame,
+  Volume2,
+  Signal
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -43,7 +51,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 /**
  * Global Live Hub
- * Optimized for professional 16:9 aspect ratio and engagement visibility.
+ * Optimized for professional 16:9 grid alignment and engagement visibility.
  * Enhanced with elite "Acoustic mode" for live audio prayers.
  */
 export default function GlobalLiveHub() {
@@ -54,6 +62,7 @@ export default function GlobalLiveHub() {
   const [activeTab, setActiveTab] = useState("chat");
   const [notes, setNotes] = useState("");
   const [isJoined, setIsJoined] = useState(false);
+  const [hasStartedAcoustic, setHasStartedAcoustic] = useState(false);
   const videoContainerRef = useRef<HTMLDivElement>(null);
 
   const sessionsQuery = useMemoFirebase(() => 
@@ -71,6 +80,7 @@ export default function GlobalLiveHub() {
     if (activeSession && user && !isJoined) {
       joinLiveSession(firestore, activeSession.id, user.uid, user.displayName || "Citizen");
       setIsJoined(true);
+      setActiveTab("chat"); // Default to chat for engagement
     }
     return () => {
       if (activeSession?.id && user && isJoined) {
@@ -88,6 +98,11 @@ export default function GlobalLiveHub() {
     } else {
       document.exitFullscreen();
     }
+  };
+
+  const handleHeart = async () => {
+    if (!activeSession) return;
+    await sendLiveReaction(firestore, activeSession.id, "❤️");
   };
 
   const downloadNotes = () => {
@@ -133,7 +148,7 @@ export default function GlobalLiveHub() {
             <Button onClick={toggleFullScreen} variant="ghost" size="icon" className="h-9 w-9 text-white/40 hover:text-white hover:bg-white/5 rounded-full hidden sm:flex">
               <Maximize className="h-4 w-4" />
             </Button>
-            <Badge className="bg-red-600 text-white border-none text-[7px] md:text-[8px] font-black uppercase animate-pulse px-3 py-1 rounded-full shadow-lg">On Air</Badge>
+            {activeSession && <Badge className="bg-red-600 text-white border-none text-[7px] md:text-[8px] font-black uppercase animate-pulse px-3 py-1 rounded-full shadow-lg">On Air</Badge>}
           </div>
         </div>
 
@@ -142,41 +157,86 @@ export default function GlobalLiveHub() {
             isAudioMode ? (
               <div className="w-full h-full flex flex-col items-center justify-center p-10 relative">
                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.05)_0%,transparent_70%)] animate-pulse" />
-                 <div className="relative z-10 flex flex-col items-center gap-12 text-center">
-                    <div className="relative">
-                       <div className="absolute inset-0 bg-primary/20 rounded-full blur-[100px] animate-pulse scale-150" />
-                       <div className="absolute inset-[-20px] border-2 border-primary/20 rounded-full animate-ping opacity-20" />
-                       <div className="absolute inset-[-40px] border border-primary/10 rounded-full animate-ping opacity-10 [animation-delay:0.5s]" />
-                       <Avatar className="h-48 w-48 md:h-64 md:w-64 rounded-[3.5rem] border-4 border-white/5 shadow-2xl relative z-10">
-                          <AvatarFallback className="bg-primary text-6xl font-black italic">{activeSession.hostName?.[0] || 'H'}</AvatarFallback>
-                       </Avatar>
-                    </div>
+                 
+                 <Reactions sessionId={activeSession.id} />
 
-                    <div className="space-y-4">
-                       <Badge variant="outline" className="border-accent/20 text-accent font-black uppercase tracking-[0.4em] text-[10px] px-6 py-2 rounded-full">
-                          Live Audio Session
-                       </Badge>
-                       <h3 className="text-3xl md:text-6xl font-black italic uppercase leading-none tracking-tighter drop-shadow-2xl">
-                          <AutoTranslate>{activeSession.title}</AutoTranslate>
-                       </h3>
-                       <div className="flex items-center justify-center gap-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                          <Crown className="h-4 w-4 text-primary" />
-                          <span>Mantle: {activeSession.hostName}</span>
-                       </div>
-                    </div>
+                 <div className="relative z-10 flex flex-col items-center gap-10 text-center w-full max-w-2xl">
+                    {!hasStartedAcoustic ? (
+                      <motion.div 
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="space-y-8"
+                      >
+                         <div className="h-32 w-32 md:h-48 md:h-48 rounded-[3rem] bg-white/5 border-2 border-dashed border-white/10 flex items-center justify-center mx-auto">
+                            <Volume2 className="h-12 w-12 text-slate-700" />
+                         </div>
+                         <div className="space-y-3">
+                            <h3 className="text-2xl font-black uppercase italic">Acoustic Signal Detected</h3>
+                            <p className="text-sm text-slate-500 font-medium italic">"Click join to synchronize your heart with the prophetic frequency."</p>
+                         </div>
+                         <Button 
+                          onClick={() => setHasStartedAcoustic(true)}
+                          className="h-16 px-12 bg-primary text-white rounded-2xl font-black uppercase italic text-sm shadow-[0_0_40px_rgba(30,108,49,0.3)] animate-bounce"
+                         >
+                           Connect Signal
+                         </Button>
+                      </motion.div>
+                    ) : (
+                      <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex flex-col items-center gap-10 w-full"
+                      >
+                        <div className="relative">
+                           <div className="absolute inset-0 bg-primary/20 rounded-full blur-[100px] animate-pulse scale-150" />
+                           <div className="absolute inset-[-20px] border-2 border-primary/20 rounded-full animate-ping opacity-20" />
+                           <div className="absolute inset-[-40px] border border-primary/10 rounded-full animate-ping opacity-10 [animation-delay:0.5s]" />
+                           <Avatar className="h-48 w-48 md:h-64 md:w-64 rounded-[3.5rem] border-4 border-white/5 shadow-2xl relative z-10">
+                              <AvatarFallback className="bg-primary text-6xl font-black italic">{activeSession.hostName?.[0] || 'H'}</AvatarFallback>
+                           </Avatar>
+                        </div>
 
-                    <div className="flex items-center gap-1.5 h-12">
-                       {[...Array(20)].map((_, i) => (
-                         <motion.div 
-                          key={i}
-                          animate={{ height: [10, 40, 20, 35, 10] }}
-                          transition={{ repeat: Infinity, duration: 0.5 + Math.random(), ease: "easeInOut" }}
-                          className="w-1.5 rounded-full bg-accent/40"
-                         />
-                       ))}
-                    </div>
+                        <div className="space-y-4">
+                           <Badge variant="outline" className="border-accent/20 text-accent font-black uppercase tracking-[0.4em] text-[10px] px-6 py-2 rounded-full">
+                              Live Audio Session
+                           </Badge>
+                           <h3 className="text-3xl md:text-6xl font-black uppercase italic leading-none tracking-tighter drop-shadow-2xl">
+                              <AutoTranslate>{activeSession.title}</AutoTranslate>
+                           </h3>
+                           <div className="flex items-center justify-center gap-6 pt-2">
+                              <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                                <Crown className="h-4 w-4 text-primary" />
+                                <span>Mantle: {activeSession.hostName}</span>
+                              </div>
+                              <div className="flex items-center gap-2 text-[10px] font-bold text-emerald-500 uppercase tracking-widest">
+                                <Users className="h-4 w-4" />
+                                <span>{activeSession.viewerCount || 1} Personnel Joined</span>
+                              </div>
+                           </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 h-16">
+                           {[...Array(24)].map((_, i) => (
+                             <motion.div 
+                              key={i}
+                              animate={{ height: [10, 50, 20, 45, 10] }}
+                              transition={{ repeat: Infinity, duration: 0.4 + Math.random() * 0.8, ease: "easeInOut" }}
+                              className="w-1.5 rounded-full bg-accent/30 shadow-[0_0_10px_rgba(212,175,55,0.2)]"
+                             />
+                           ))}
+                        </div>
+
+                        <Button 
+                          onClick={handleHeart}
+                          className="h-16 w-16 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-red-500 shadow-2xl"
+                        >
+                          <Heart className="h-8 w-8 fill-current" />
+                        </Button>
+
+                        <audio autoPlay src={activeSession.externalUrl} className="hidden" />
+                      </motion.div>
+                    )}
                  </div>
-                 <audio autoPlay src={activeSession.externalUrl} className="hidden" />
               </div>
             ) : (
               <div className="w-full aspect-video relative z-10 max-h-full">
@@ -200,11 +260,12 @@ export default function GlobalLiveHub() {
       </div>
 
       {/* INTERACTION SIDEBAR */}
-      <div className="w-full lg:w-[380px] xl:w-[440px] flex flex-col bg-white shrink-0 h-1/2 lg:h-auto overflow-hidden shadow-2xl relative z-30">
+      <div className="w-full lg:w-[380px] xl:w-[440px] flex flex-col bg-white shrink-0 h-[50vh] lg:h-auto overflow-hidden shadow-2xl relative z-30">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
           <TabsList className="h-14 md:h-16 bg-slate-50 w-full rounded-none p-1 flex border-b border-slate-100 shrink-0">
             {[
               { id: "chat", label: "Chat", icon: MessageSquare },
+              { id: "personnel", label: "Personnel", icon: Users },
               { id: "schedule", label: "Schedule", icon: Calendar },
               { id: "notes", label: "Notes", icon: FileText },
               { id: "bible", label: "Bible", icon: BookOpen }
@@ -215,7 +276,7 @@ export default function GlobalLiveHub() {
                 className="flex-1 rounded-xl h-full data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-primary text-[9px] font-black uppercase text-slate-400 transition-all gap-2"
               >
                 <tab.icon className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{tab.label}</span>
+                <span className="hidden xl:inline">{tab.label}</span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -223,6 +284,17 @@ export default function GlobalLiveHub() {
           <div className="flex-1 overflow-hidden relative">
             <TabsContent value="chat" className="m-0 h-full animate-fade-in border-none p-0">
                <LiveChat sessionId={activeSession?.id || "GLOBAL_LIVE_HUB_CHANNEL"} />
+            </TabsContent>
+
+            <TabsContent value="personnel" className="m-0 h-full animate-fade-in">
+               {activeSession ? (
+                 <Participants sessionId={activeSession.id} hostId={activeSession.hostId || ""} />
+               ) : (
+                 <div className="h-full flex flex-col items-center justify-center p-10 text-center opacity-20">
+                    <Users className="h-12 w-12 mb-4" />
+                    <p className="text-[10px] font-black uppercase tracking-widest">Personnel Scan Offline</p>
+                 </div>
+               )}
             </TabsContent>
             
             <TabsContent value="schedule" className="m-0 h-full">
@@ -263,7 +335,7 @@ export default function GlobalLiveHub() {
                   </div>
                   <div className="bg-slate-50 p-2 rounded-[2rem] border border-slate-100 shadow-inner">
                     <Textarea 
-                      placeholder="Capture the impartation signal here..." 
+                      placeholder="Capture the word of the Lord..." 
                       className="min-h-[300px] md:min-h-[450px] border-none shadow-none focus-visible:ring-0 p-6 md:p-8 text-sm md:text-base leading-relaxed italic text-slate-700 bg-transparent scrollbar-hide"
                       value={notes}
                       onChange={e => setNotes(e.target.value)}
