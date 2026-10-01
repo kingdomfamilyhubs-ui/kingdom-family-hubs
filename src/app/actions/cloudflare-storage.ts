@@ -3,15 +3,12 @@
 
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
- * Handles the secure generation of presigned upload coordinates and server-side relay.
- * AUTHORITATIVE: Uses sovereign R2 coordinates from .env.
+ * Handles secure communication with the Cloudflare R2 S3 API.
+ * AUTHORITATIVE: Uses provided account coordinates from .env.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-
-// INTERNAL TIMEOUT: Not exported to avoid build conflicts
-const maxDuration = 300; 
 
 let r2Client: S3Client | null = null;
 
@@ -23,7 +20,7 @@ function getR2Client() {
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
 
   if (!endpoint || !accessKeyId || !secretAccessKey) {
-    throw new Error("Grid authorization coordinates missing.");
+    throw new Error("Grid authorization coordinates missing (R2_ENDPOINT, ACCESS_KEY, SECRET_KEY).");
   }
 
   r2Client = new S3Client({
@@ -39,58 +36,18 @@ function getR2Client() {
 }
 
 /**
- * Generates a presigned upload coordinate for direct-to-grid transmission.
- * Bypasses Vercel proxy limits (4.5MB).
- */
-export async function getPresignedUrlAction(id: string, contentType: string) {
-  console.log(`[R2_GATEWAY] Authorizing direct transmission for signal: ${id}`);
-  
-  try {
-    const client = getR2Client();
-    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
-    const objectKey = `media/${id}`;
-    
-    const command = new PutObjectCommand({
-      Bucket: bucket,
-      Key: objectKey,
-      ContentType: contentType,
-    });
-
-    // 1 Hour authorization window
-    const uploadUrl = await getSignedUrl(client, command, { expiresIn: 3600 });
-
-    const publicUrl = process.env.R2_PUBLIC_URL 
-      ? `${process.env.R2_PUBLIC_URL}/media/${id}`
-      : `https://${bucket}.r2.cloudflarestorage.com/media/${id}`;
-
-    return { 
-      success: true, 
-      uploadUrl,
-      publicUrl 
-    };
-  } catch (e: any) {
-    console.error("[R2_GATEWAY_CRITICAL] Authorization failed:", e);
-    return { 
-      success: false, 
-      error: e.message || "Authorization signal lost." 
-    };
-  }
-}
-
-/**
- * Server-Side Relay Action
- * Bypasses browser CORS restrictions by performing the upload from the server.
- * Limited to 300MB per next.config.ts.
+ * Server-Side Relay Action for Direct-to-R2 Transmission.
+ * Converts base64 signal back to binary buffer for the S3 grid.
  */
 export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
-  console.log(`[R2_GATEWAY] Relay dispatch initialized for: ${id}`);
+  console.log(`[R2_GATEWAY] Initializing relay for signal: ${id}`);
   
   try {
     const client = getR2Client();
     const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
     const objectKey = `media/${id}`;
     
-    // Convert base64 to binary buffer for S3 SDK
+    // Convert base64 to binary buffer
     const buffer = Buffer.from(base64Data, 'base64');
     
     const command = new PutObjectCommand({
@@ -104,9 +61,10 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
 
     await client.send(command);
 
+    // If R2_PUBLIC_URL is provided, we use it, otherwise we construct a generic S3 coordinate
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/media/${id}`
-      : `https://${bucket}.r2.cloudflarestorage.com/media/${id}`;
+      : `https://${bucket}.3cee1930f216c404d993568b2e6a6b5c.r2.cloudflarestorage.com/media/${id}`;
 
     return { 
       success: true, 
@@ -116,7 +74,38 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     console.error("[R2_RELAY_CRITICAL] Dispatch failed:", e);
     return { 
       success: false, 
-      error: e.message || "Relay signal interrupted." 
+      error: e.message || "R2 Relay signal interrupted." 
     };
+  }
+}
+
+/**
+ * Generates a presigned upload coordinate for massive payloads.
+ */
+export async function getPresignedUrlAction(id: string, contentType: string) {
+  try {
+    const client = getR2Client();
+    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
+    const objectKey = `media/${id}`;
+    
+    const command = new PutObjectCommand({
+      Bucket: bucket,
+      Key: objectKey,
+      ContentType: contentType,
+    });
+
+    const uploadUrl = await getSignedUrl(client, command, { expiresIn: 3600 });
+
+    const publicUrl = process.env.R2_PUBLIC_URL 
+      ? `${process.env.R2_PUBLIC_URL}/media/${id}`
+      : `https://${bucket}.3cee1930f216c404d993568b2e6a6b5c.r2.cloudflarestorage.com/media/${id}`;
+
+    return { 
+      success: true, 
+      uploadUrl,
+      publicUrl 
+    };
+  } catch (e: any) {
+    return { success: false, error: e.message };
   }
 }

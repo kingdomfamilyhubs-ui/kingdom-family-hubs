@@ -1,28 +1,44 @@
+
 'use client';
 
 /**
  * @fileOverview Universal Institutional Media Vault
- * Synchronized with the Global Firebase Storage Grid.
- * Hardened for 100% reliability across all browser terminals (AppCreator24, etc).
+ * Synchronized with the Global Cloudflare R2 Grid.
+ * Hardened for 100% reliability across all browser terminals.
  */
 
 import { useState, useEffect } from 'react';
-import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, addDoc, collection } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
+import { uploadFileAction } from '@/app/actions/cloudflare-storage';
 
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
+ * Tactical helper for binary transmission.
+ */
+const blobToBase64 = (blob: Blob): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = (reader.result as string).split(',')[1];
+      resolve(base64String);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+};
+
+/**
  * Universal Store Protocol
- * Dispatches binary assets to the global Firebase grid.
+ * Dispatches binary assets to the Cloudflare R2 grid via secure relay.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating sovereign dispatch: ${id}`);
+  console.log(`[VAULT] Initiating sovereign R2 dispatch: ${id}`);
   
   try {
-    const { storage, firestore } = initializeFirebase();
+    const { firestore } = initializeFirebase();
     
     // A. PREPARE BINARY PAYLOAD
     let binaryData: Blob | File;
@@ -34,19 +50,22 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       contentType = binaryData.type;
     } else if (data instanceof Blob) {
       binaryData = data;
-      // Tactical content-type inference
       contentType = data.type || 'application/octet-stream';
     } else {
       binaryData = new Blob([data], { type: 'application/octet-stream' });
     }
 
-    // B. TRANSMISSION TO FIREBASE GRID
-    const storageRef = ref(storage, `media/${id}`);
-    const metadata = { contentType };
+    // B. TRANSMISSION TO CLOUDFLARE R2 GRID
+    console.log(`[VAULT] Converting to base64 signal for relay...`);
+    const base64Data = await blobToBase64(binaryData);
     
-    console.log(`[VAULT] Transmitting binary to storage grid...`);
-    const snapshot = await uploadBytes(storageRef, binaryData, metadata);
-    const cloudUrl = await getDownloadURL(snapshot.ref);
+    const r2Result = await uploadFileAction(id, contentType, base64Data);
+    
+    if (!r2Result.success || !r2Result.publicUrl) {
+      throw new Error(r2Result.error || "R2 Grid Connection Refused");
+    }
+
+    const cloudUrl = r2Result.publicUrl;
 
     // C. REGISTER IN INTERNAL REGISTRY
     const mediaRef = doc(firestore, "media_signals", id);
@@ -54,21 +73,14 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       id,
       url: cloudUrl,
       createdAt: serverTimestamp(),
-      provider: "FIREBASE_NATIVE"
+      provider: "CLOUDFLARE_R2"
     }, { merge: true });
 
-    // Backwards compatibility with standard files collection
-    await addDoc(collection(firestore, "files"), {
-      name: id,
-      url: cloudUrl,
-      createdAt: Date.now()
-    });
-
     RESOLUTION_CACHE.set(id, cloudUrl);
-    console.log(`[VAULT] Signal archived: ${cloudUrl}`);
+    console.log(`[VAULT] Signal archived in R2: ${cloudUrl}`);
     return cloudUrl;
   } catch (e: any) {
-    console.error("[VAULT_CRITICAL] Dispatch interrupted:", e);
+    console.error("[VAULT_CRITICAL] R2 Dispatch interrupted:", e);
     throw e;
   }
 }
@@ -78,7 +90,6 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
  */
 export async function getMediaUrl(id: string): Promise<string | null> {
   if (!id) return null;
-  // If it's already a full coordinate, return it
   if (id.startsWith('http') || id.startsWith('data:')) return id;
   if (RESOLUTION_CACHE.has(id)) return RESOLUTION_CACHE.get(id)!;
   if (ACTIVE_RESOLUTIONS.has(id)) return ACTIVE_RESOLUTIONS.get(id)!;
@@ -97,7 +108,7 @@ export async function getMediaUrl(id: string): Promise<string | null> {
         }
       }
     } catch (e) {
-      console.warn(`[VAULT] Resolution failed for: ${id}`);
+      console.warn(`[VAULT] R2 Resolution failed for: ${id}`);
     } finally {
       ACTIVE_RESOLUTIONS.delete(id);
     }
