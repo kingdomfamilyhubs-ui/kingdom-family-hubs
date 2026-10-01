@@ -31,7 +31,8 @@ import {
   Heart,
   Signal,
   Wifi,
-  ExternalLink
+  ExternalLink,
+  Mic2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -70,7 +71,7 @@ export default function LiveBroadcastAdmin() {
     status: "SCHEDULED" as "SCHEDULED" | "LIVE",
     scheduledAt: "",
     hostName: "Leadership HQ",
-    targetNetwork: "GLOBAL" as "GLOBAL" | "KIDS" | "ROYAL_TV" | "TRAINING" | "PODCAST" | "HEALING"
+    targetNetwork: "GLOBAL" as "GLOBAL" | "KIDS" | "ROYAL_TV" | "TRAINING" | "PODCAST" | "HEALING" | "AUDIO_IMPARTATION"
   });
 
   const sessionsQuery = useMemoFirebase(() => 
@@ -110,7 +111,7 @@ export default function LiveBroadcastAdmin() {
       const profilesSnap = await getDocs(collection(firestore, "profiles"));
       profilesSnap.forEach(profileDoc => {
         sendNotification(firestore, profileDoc.id, {
-          title: form.targetNetwork === 'PODCAST' ? "Live Podcast Detected" : form.targetNetwork === 'HEALING' ? "Healing Stream Active" : "Live Signal Detected",
+          title: form.targetNetwork === 'AUDIO_IMPARTATION' ? "Live Audio Prayer" : form.targetNetwork === 'HEALING' ? "Healing Stream Active" : "Live Signal Detected",
           message: `A new broadcast has started: ${form.title}. Tune in now.`,
           type: "ANNOUNCEMENT"
         });
@@ -145,7 +146,7 @@ export default function LiveBroadcastAdmin() {
       getDocs(collection(firestore, "profiles")).then(profilesSnap => {
         profilesSnap.forEach(profileDoc => {
           sendNotification(firestore, profileDoc.id, {
-            title: sessionToNotify?.targetNetwork === 'PODCAST' ? "Live Podcast Started" : sessionToNotify?.targetNetwork === 'HEALING' ? "Healing Stream Active" : "Live Broadcast Started",
+            title: sessionToNotify?.targetNetwork === 'AUDIO_IMPARTATION' ? "Live Audio Started" : sessionToNotify?.targetNetwork === 'HEALING' ? "Healing Stream Active" : "Live Broadcast Started",
             message: `Live Broadcast: ${sessionToNotify?.title || 'Global Feed'}. Join the stream now.`,
             type: "ANNOUNCEMENT"
           });
@@ -178,7 +179,7 @@ export default function LiveBroadcastAdmin() {
             </Button>
             <Dialog open={isAdding} onOpenChange={(v) => { setIsAdding(v); if(!v) resetForm(); }}>
               <DialogTrigger asChild>
-                <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
+                <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-xl">
                   <Plus className="h-4 w-4 mr-2 text-primary" /> Schedule New Broadcast
                 </Button>
               </DialogTrigger>
@@ -202,6 +203,7 @@ export default function LiveBroadcastAdmin() {
                           <SelectItem value="TRAINING" className="text-[10px] font-black uppercase">WARFARE TRAINING</SelectItem>
                           <SelectItem value="PODCAST" className="text-[10px] font-black uppercase">LIVE PODCAST</SelectItem>
                           <SelectItem value="HEALING" className="text-[10px] font-black uppercase">HEALING STREAM</SelectItem>
+                          <SelectItem value="AUDIO_IMPARTATION" className="text-[10px] font-black uppercase">LIVE AUDIO PRAYER</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -238,8 +240,8 @@ export default function LiveBroadcastAdmin() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">External Video URL</Label>
-                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.externalUrl} onChange={e => setForm({...form, externalUrl: e.target.value})} placeholder="YouTube or Vimeo link" />
+                    <Label className="text-[10px] font-black uppercase text-slate-500">External Video/Audio URL</Label>
+                    <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.externalUrl} onChange={e => setForm({...form, externalUrl: e.target.value})} placeholder="YouTube or Radio link" />
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
@@ -302,9 +304,10 @@ export default function LiveBroadcastAdmin() {
                         s.targetNetwork === 'TRAINING' ? 'text-red-500 border-red-500/20 bg-red-500/5' :
                         s.targetNetwork === 'PODCAST' ? 'text-amber-500 border-amber-500/20 bg-amber-500/5' :
                         s.targetNetwork === 'HEALING' ? 'text-emerald-500 border-emerald-500/20 bg-emerald-500/5' :
+                        s.targetNetwork === 'AUDIO_IMPARTATION' ? 'text-indigo-500 border-indigo-500/20 bg-indigo-500/5' :
                         'text-slate-400'
                       )}>
-                        {s.targetNetwork === 'KIDS' ? 'KIDS TV' : s.targetNetwork === 'ROYAL_TV' ? 'ROYAL LIFE TV' : s.targetNetwork === 'TRAINING' ? 'WARFARE' : s.targetNetwork === 'PODCAST' ? 'LIVE PODCAST' : s.targetNetwork === 'HEALING' ? 'HEALING STREAM' : 'GLOBAL HUB'}
+                        {s.targetNetwork?.replace('_', ' ') || 'GLOBAL HUB'}
                       </Badge>
                       {s.isPerpetual && (
                         <Badge className="bg-amber-500/10 text-amber-500 border-none text-[7px] font-black uppercase flex items-center gap-1">
@@ -327,12 +330,6 @@ export default function LiveBroadcastAdmin() {
                       <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
                         <Calendar className="h-3.5 w-3.5 text-primary" />
                         Date: {format(new Date(s.scheduledAt), "PPP p")}
-                      </div>
-                    )}
-                    {s.expiresAt && !s.isPerpetual && (
-                      <div className="flex items-center gap-3 text-[9px] font-black uppercase text-red-500/60">
-                        <Clock className="h-3.5 w-3.5" />
-                        Expires: {format(new Date(s.expiresAt), "PPP p")}
                       </div>
                     )}
                   </div>

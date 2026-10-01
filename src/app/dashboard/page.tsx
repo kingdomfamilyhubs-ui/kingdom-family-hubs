@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -26,7 +27,8 @@ import {
   ShieldCheck,
   Crown,
   Compass,
-  Briefcase
+  Briefcase,
+  Volume2
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useTranslation } from "@/context/LanguageContext";
@@ -47,6 +49,7 @@ export default function Dashboard() {
     { label: "PRAYERS", href: "/dashboard/interactive-prayers", icon: Flame, trait: "Fear of God" },
     { label: "BIBLE STUDY", href: "/dashboard/bible-study", icon: BookOpen, trait: "Knowledge" },
     { label: "COURSES", href: "/dashboard/academy", icon: GraduationCap, trait: "Understanding" },
+    { label: "ACOUSTIC VAULT", href: "/dashboard/audio-vault", icon: Volume2, trait: "Prophetic" },
     { label: "LIVE STREAMS", href: "/dashboard/live", icon: Radio, trait: "Counsel" },
     { label: "FAMILY HUBS", href: "/dashboard/hubs", icon: Users, trait: "Kingdom" },
     { label: "MENTORSHIP", href: "/dashboard/mentorship", icon: UserCheck, trait: "Mighty" },

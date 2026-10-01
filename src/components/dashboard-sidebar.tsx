@@ -45,13 +45,15 @@ import {
   Zap,
   Headphones,
   Mic,
+  Mic2,
   Heart,
   Flame,
   Globe,
   Activity,
   Lock,
   MessageCircle,
-  Database
+  Database,
+  Volume2
 } from "lucide-react";
 
 import {
@@ -134,6 +136,7 @@ export function DashboardSidebar() {
       title: "prophetic_frequency",
       items: [
         { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay },
+        { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2 },
         { name: "healing_stream", href: "/dashboard/healing", icon: Heart },
         { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap },
         { name: "spirit_life_bible", href: "/dashboard/bible", icon: Book },
@@ -189,6 +192,7 @@ export function DashboardSidebar() {
         { name: "grid_security", href: "/dashboard/admin/security", icon: Lock },
         { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck },
         { name: "support_signals", href: "/dashboard/admin/support", icon: MessageCircle },
+        { name: "acoustic_vault", href: "/dashboard/admin/audio-vault", icon: Mic2 },
         { name: "daily_devotional", href: "/dashboard/admin/devotionals", icon: Zap },
         { name: "visitor_portal", href: "/dashboard/admin/visitors", icon: ShieldAlert },
         { name: "academy", href: "/dashboard/admin/academy", icon: Settings },

@@ -22,7 +22,11 @@ import {
   Maximize,
   FileText,
   Calendar,
-  MessageSquare
+  MessageSquare,
+  Activity,
+  Mic2,
+  ShieldCheck,
+  Crown
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -31,13 +35,16 @@ import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import SpiritLifeBible from "@/app/dashboard/bible/page";
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
+import { motion, AnimatePresence } from "framer-motion";
 
 /**
  * Global Live Hub
  * Optimized for professional 16:9 aspect ratio and engagement visibility.
+ * Enhanced with elite "Acoustic mode" for live audio prayers.
  */
 export default function GlobalLiveHub() {
   const { user } = useUser();
@@ -56,7 +63,7 @@ export default function GlobalLiveHub() {
   const { data: allRawSessions, isLoading } = useCollection(sessionsQuery);
 
   const allSessions = (allRawSessions || [])
-    .filter(s => s.targetNetwork === "GLOBAL" || !s.targetNetwork);
+    .filter(s => s.targetNetwork === "GLOBAL" || s.targetNetwork === "AUDIO_IMPARTATION" || !s.targetNetwork);
 
   const activeSession = allSessions.find(s => s.status === "LIVE");
 
@@ -97,22 +104,28 @@ export default function GlobalLiveHub() {
 
   if (isLoading) return <div className="h-full flex items-center justify-center py-40"><Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" /></div>;
 
+  const isAudioMode = activeSession?.targetNetwork === "AUDIO_IMPARTATION";
+
   return (
     <div className="flex flex-col lg:flex-row bg-white -m-6 md:-m-12 lg:-m-16 h-[calc(100vh-64px)] md:h-[calc(94vh-80px)] animate-fade-in overflow-hidden relative z-10">
       {/* PRIMARY BROADCAST SECTOR */}
       <div className="flex-1 flex flex-col bg-[#0b0e14] text-white overflow-hidden relative border-r border-white/5">
-        <div className="h-14 md:h-16 flex items-center justify-between px-4 md:px-6 border-b border-white/5 shrink-0 bg-black/40 backdrop-blur-md">
+        <div className="h-14 md:h-16 flex items-center justify-between px-4 md:px-6 border-b border-white/5 shrink-0 bg-black/40 backdrop-blur-md z-30">
           <div className="flex items-center gap-3 md:gap-4">
             <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard')} className="h-9 w-9 text-white/40 hover:text-white hover:bg-white/5 rounded-full">
               <ChevronLeft className="h-5 w-5" />
             </Button>
             <div className="flex items-center gap-3">
               <div className="bg-primary/10 p-1.5 md:p-2 rounded-xl border border-primary/20">
-                <Radio className="h-4 w-4 md:h-5 md:w-5 text-primary animate-pulse" />
+                {isAudioMode ? <Mic2 className="h-4 w-4 md:h-5 md:w-5 text-accent animate-pulse" /> : <Radio className="h-4 w-4 md:h-5 md:w-5 text-primary animate-pulse" />}
               </div>
               <div className="flex flex-col leading-none">
-                <h2 className="text-xs md:text-sm font-black uppercase italic tracking-tight text-primary leading-none">Live Hub</h2>
-                <span className="text-[7px] md:text-[8px] font-black uppercase text-white/40 tracking-[0.2em] mt-1">Impartation Signal</span>
+                <h2 className="text-xs md:text-sm font-black uppercase italic tracking-tight text-primary leading-none">
+                  {isAudioMode ? 'Acoustic Hub' : 'Live Hub'}
+                </h2>
+                <span className="text-[7px] md:text-[8px] font-black uppercase text-white/40 tracking-[0.2em] mt-1">
+                  {isAudioMode ? 'Audio Impartation' : 'Visual Signal'}
+                </span>
               </div>
             </div>
           </div>
@@ -126,15 +139,56 @@ export default function GlobalLiveHub() {
 
         <div ref={videoContainerRef} className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
           {activeSession ? (
-            <div className="w-full aspect-video relative z-10 max-h-full">
-              <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
-              <iframe
-                src={getEmbedUrl(activeSession.externalUrl)}
-                className="w-full h-full border-none pointer-events-none"
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
+            isAudioMode ? (
+              <div className="w-full h-full flex flex-col items-center justify-center p-10 relative">
+                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.05)_0%,transparent_70%)] animate-pulse" />
+                 <div className="relative z-10 flex flex-col items-center gap-12 text-center">
+                    <div className="relative">
+                       <div className="absolute inset-0 bg-primary/20 rounded-full blur-[100px] animate-pulse scale-150" />
+                       <div className="absolute inset-[-20px] border-2 border-primary/20 rounded-full animate-ping opacity-20" />
+                       <div className="absolute inset-[-40px] border border-primary/10 rounded-full animate-ping opacity-10 [animation-delay:0.5s]" />
+                       <Avatar className="h-48 w-48 md:h-64 md:w-64 rounded-[3.5rem] border-4 border-white/5 shadow-2xl relative z-10">
+                          <AvatarFallback className="bg-primary text-6xl font-black italic">{activeSession.hostName?.[0] || 'H'}</AvatarFallback>
+                       </Avatar>
+                    </div>
+
+                    <div className="space-y-4">
+                       <Badge variant="outline" className="border-accent/20 text-accent font-black uppercase tracking-[0.4em] text-[10px] px-6 py-2 rounded-full">
+                          Live Audio Session
+                       </Badge>
+                       <h3 className="text-3xl md:text-6xl font-black italic uppercase leading-none tracking-tighter drop-shadow-2xl">
+                          <AutoTranslate>{activeSession.title}</AutoTranslate>
+                       </h3>
+                       <div className="flex items-center justify-center gap-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                          <Crown className="h-4 w-4 text-primary" />
+                          <span>Mantle: {activeSession.hostName}</span>
+                       </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 h-12">
+                       {[...Array(20)].map((_, i) => (
+                         <motion.div 
+                          key={i}
+                          animate={{ height: [10, 40, 20, 35, 10] }}
+                          transition={{ repeat: Infinity, duration: 0.5 + Math.random(), ease: "easeInOut" }}
+                          className="w-1.5 rounded-full bg-accent/40"
+                         />
+                       ))}
+                    </div>
+                 </div>
+                 <audio autoPlay src={activeSession.externalUrl} className="hidden" />
+              </div>
+            ) : (
+              <div className="w-full aspect-video relative z-10 max-h-full">
+                <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
+                <iframe
+                  src={getEmbedUrl(activeSession.externalUrl)}
+                  className="w-full h-full border-none pointer-events-none"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            )
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 space-y-4 bg-black/80 z-20 pointer-events-none backdrop-blur-[2px]">
               <Radio className="h-14 w-14 text-white/10 animate-pulse" />
