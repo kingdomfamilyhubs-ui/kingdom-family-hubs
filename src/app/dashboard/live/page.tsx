@@ -1,9 +1,8 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy, limit, doc, getDoc } from "firebase/firestore";
+import { collection, query, orderBy, limit } from "firebase/firestore";
 import { joinLiveSession, leaveLiveSession, getEmbedUrl, sendLiveReaction } from "@/lib/live";
 import { LiveChat } from "@/components/live/LiveChat";
 import { Participants } from "@/components/live/Participants";
@@ -34,7 +33,8 @@ import {
   Wifi,
   Flame,
   Volume2,
-  Signal
+  Signal,
+  X
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -48,6 +48,7 @@ import SpiritLifeBible from "@/app/dashboard/bible/page";
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
 import { motion, AnimatePresence } from "framer-motion";
+import { usePersistentSignal } from "@/lib/persistent-signal";
 
 /**
  * Global Live Hub
@@ -64,6 +65,8 @@ export default function GlobalLiveHub() {
   const [isJoined, setIsJoined] = useState(false);
   const [hasStartedAcoustic, setHasStartedAcoustic] = useState(false);
   const videoContainerRef = useRef<HTMLDivElement>(null);
+
+  const { playSignal, activeSignal, isPlaying } = usePersistentSignal();
 
   const sessionsQuery = useMemoFirebase(() => 
     query(collection(firestore, "liveSessions"), orderBy("createdAt", "desc"), limit(20)),
@@ -105,6 +108,19 @@ export default function GlobalLiveHub() {
     await sendLiveReaction(firestore, activeSession.id, "❤️");
   };
 
+  const handleConnectAcoustic = () => {
+    if (!activeSession) return;
+    setHasStartedAcoustic(true);
+    playSignal({
+      id: activeSession.id,
+      url: activeSession.externalUrl,
+      title: activeSession.title,
+      author: activeSession.hostName || "Leadership HQ",
+      type: 'AUDIO',
+      targetNetwork: 'GLOBAL'
+    });
+  };
+
   const downloadNotes = () => {
     if (!notes.trim()) return;
     const element = document.createElement("a");
@@ -120,6 +136,7 @@ export default function GlobalLiveHub() {
   if (isLoading) return <div className="h-full flex items-center justify-center py-40"><Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" /></div>;
 
   const isAudioMode = activeSession?.targetNetwork === "AUDIO_IMPARTATION";
+  const isAcousticPlaying = activeSession && activeSignal?.id === activeSession.id && isPlaying;
 
   return (
     <div className="flex flex-col lg:flex-row bg-white -m-6 md:-m-12 lg:-m-16 h-[calc(100vh-64px)] md:h-[calc(94vh-80px)] animate-fade-in overflow-hidden relative z-10">
@@ -172,10 +189,10 @@ export default function GlobalLiveHub() {
                          </div>
                          <div className="space-y-3">
                             <h3 className="text-2xl font-black uppercase italic">Acoustic Signal Detected</h3>
-                            <p className="text-sm text-slate-500 font-medium italic">"Click join to synchronize your heart with the prophetic frequency."</p>
+                            <p className="text-sm text-slate-500 font-medium italic">"Join the prophetic frequency to hear the impartation."</p>
                          </div>
                          <Button 
-                          onClick={() => setHasStartedAcoustic(true)}
+                          onClick={handleConnectAcoustic}
                           className="h-16 px-12 bg-primary text-white rounded-2xl font-black uppercase italic text-sm shadow-[0_0_40px_rgba(30,108,49,0.3)] animate-bounce"
                          >
                            Connect Signal
@@ -219,7 +236,7 @@ export default function GlobalLiveHub() {
                            {[...Array(24)].map((_, i) => (
                              <motion.div 
                               key={i}
-                              animate={{ height: [10, 50, 20, 45, 10] }}
+                              animate={{ height: isAcousticPlaying ? [10, 50, 20, 45, 10] : 10 }}
                               transition={{ repeat: Infinity, duration: 0.4 + Math.random() * 0.8, ease: "easeInOut" }}
                               className="w-1.5 rounded-full bg-accent/30 shadow-[0_0_10px_rgba(212,175,55,0.2)]"
                              />
@@ -232,8 +249,6 @@ export default function GlobalLiveHub() {
                         >
                           <Heart className="h-8 w-8 fill-current" />
                         </Button>
-
-                        <audio autoPlay src={activeSession.externalUrl} className="hidden" />
                       </motion.div>
                     )}
                  </div>

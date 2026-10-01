@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -100,7 +99,7 @@ function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VID
   return (
     <div className="rounded-xl overflow-hidden mt-2 border border-white/5 shadow-md max-w-sm relative group">
       {type === 'VIDEO' ? (
-        <video src={url} controls className="w-full max-h-60 object-cover" />
+        <video src={url} controls className="w-full max-h-60 object-cover" crossOrigin="anonymous" />
       ) : (
         <img src={url} className="w-full max-h-60 object-cover" alt="Chat media" />
       )}
@@ -437,7 +436,7 @@ export default function DirectMessageRoom() {
             return (
               <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-3 duration-500 group`}>
                 <div className={`max-w-[85%] md:max-w-[70%] space-y-2 flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                  <div className={`p-4 md:p-5 rounded-[1.8rem] shadow-sm relative ${isMe ? 'bg-slate-900 text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-bl-none border border-slate-100'}`}>
+                  <div className={`p-4 md:p-5 rounded-[1.8rem] shadow-sm relative ${isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-white text-slate-900 rounded-bl-none border border-slate-100"}`}>
                     {isMe && (
                       <div className="absolute -left-10 top-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <DropdownMenu>

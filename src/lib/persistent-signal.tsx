@@ -3,7 +3,7 @@
 /**
  * @fileOverview Sovereign Persistent Signal Context
  * Manages global acoustic dispatches and real-time frequency analysis.
- * Hardened for 100% reliability across all browser terminals (AppCreator24, etc).
+ * Hardened for 100% reliability across all browser terminals.
  */
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef } from 'react';
@@ -112,7 +112,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       audio.currentTime = 0;
       
       // CORS SECURITY PROTOCOL
-      // Must be anonymous for Cloudflare R2 Range Requests
+      // Must be anonymous for Cloudflare R2 and SoundHelix Range Requests
       audio.crossOrigin = "anonymous"; 
       audio.src = signal.url;
       
@@ -135,7 +135,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
           console.warn("[SIGNAL_CONNECT] Hardware handshake interrupted:", e);
           setIsPlaying(false);
         }
-      }, 50);
+      }, 100);
       
     } catch (e) {
       console.error("[SIGNAL_CONNECT] Failed to connect with player:", e);

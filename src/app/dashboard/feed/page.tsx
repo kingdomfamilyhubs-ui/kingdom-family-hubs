@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -208,7 +207,7 @@ function MessageMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VID
   return (
     <div className="rounded-2xl overflow-hidden mt-4 border border-white/5 shadow-xl relative group">
       {type === 'VIDEO' ? (
-        <video src={url} controls className="w-full h-full object-cover" />
+        <video src={url} controls className="w-full h-full object-cover" crossOrigin="anonymous" />
       ) : (
         <img src={url} className="w-full h-full object-cover" alt="Post media" />
       )}
