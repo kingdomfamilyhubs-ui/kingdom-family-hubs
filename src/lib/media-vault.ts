@@ -5,6 +5,7 @@
  * @fileOverview Universal Institutional Media Vault
  * Synchronized with the Global Cloudflare R2 Grid.
  * Hardened for 100% reliability across all browser terminals.
+ * Supports: profile pictures, photos, PDFs, course materials, audio, podcasts, videos.
  */
 
 import { useState, useEffect } from 'react';
@@ -32,10 +33,10 @@ const blobToBase64 = (blob: Blob): Promise<string> => {
 
 /**
  * Universal Store Protocol
- * Dispatches binary assets to the Cloudflare R2 grid via secure relay.
+ * Dispatches ALL binary assets to the Cloudflare R2 grid via secure server-side relay.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating sovereign R2 dispatch: ${id}`);
+  console.log(`[VAULT] Initiating sovereign R2 dispatch for media signal: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
@@ -51,27 +52,32 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     } else if (data instanceof Blob) {
       binaryData = data;
       contentType = data.type || 'application/octet-stream';
+    } else if (typeof data === 'string') {
+      // Handle base64 strings without data prefix if necessary
+      binaryData = new Blob([data], { type: 'application/octet-stream' });
     } else {
       binaryData = new Blob([data], { type: 'application/octet-stream' });
     }
 
-    // B. TRANSMISSION TO CLOUDFLARE R2 GRID
-    console.log(`[VAULT] Converting to base64 signal for relay...`);
+    // B. TRANSMISSION TO CLOUDFLARE R2 GRID VIA SECURE RELAY
+    console.log(`[VAULT] Converting to base64 signal for R2 relay...`);
     const base64Data = await blobToBase64(binaryData);
     
     const r2Result = await uploadFileAction(id, contentType, base64Data);
     
     if (!r2Result.success || !r2Result.publicUrl) {
-      throw new Error(r2Result.error || "R2 Grid Connection Refused");
+      throw new Error(r2Result.error || "R2 Grid Connection Refused. Ensure R2_ACCESS_KEY_ID is set.");
     }
 
     const cloudUrl = r2Result.publicUrl;
 
-    // C. REGISTER IN INTERNAL REGISTRY
+    // C. REGISTER IN INTERNAL GRID REGISTRY
+    // This allows any terminal to resolve the signal instantly via its ID.
     const mediaRef = doc(firestore, "media_signals", id);
     await setDoc(mediaRef, {
       id,
       url: cloudUrl,
+      type: contentType,
       createdAt: serverTimestamp(),
       provider: "CLOUDFLARE_R2"
     }, { merge: true });
