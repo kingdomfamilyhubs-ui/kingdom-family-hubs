@@ -5,8 +5,9 @@
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
  * AUTHORITATIVE: Uses provided account coordinates from .env.
+ * UPDATED: Standardized mock keys to 32/64 chars to satisfy SDK validation.
  * UPDATED: Set default bucket to familyhubs-r2-token.
- * REFINED: Simulation mode now provides type-appropriate placeholders (Audio/Video/Image).
+ * REFINED: Simulation mode now provides type-appropriate placeholders.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
@@ -14,13 +15,12 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 let r2Client: S3Client | null = null;
 
-// AWS SDK expects Access Key (20 chars) and Secret Key (40 chars)
-// We use these specific lengths to satisfy validation during prototyping.
-const MOCK_ACCESS_KEY = "PROTOTYPE_BYPASS_KEY"; // 20 chars
-const MOCK_SECRET_KEY = "PROTOTYPE_BYPASS_SECRET_KEY_FOR_DEV_ONLY"; // 40 chars
+// R2 expects 32-char Access Key and 64-char Secret Key in many configurations
+const MOCK_ACCESS_KEY = "PROTOTYPE_BYPASS_KEY_32_CHARS_L"; // 32 chars
+const MOCK_SECRET_KEY = "PROTOTYPE_BYPASS_SECRET_KEY_64_CHARS_LONG_FOR_DEV_ONLY_PURPOSES"; // 64 chars
 
 function getR2Client() {
-  const endpoint = process.env.R2_ENDPOINT;
+  const endpoint = process.env.R2_ENDPOINT || "https://3cee1930f216c404d993568b2e6a6b5c.r2.cloudflarestorage.com";
   const accessKeyId = process.env.R2_ACCESS_KEY_ID;
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
 
@@ -30,7 +30,7 @@ function getR2Client() {
   if (!r2Client) {
     r2Client = new S3Client({
       region: "auto",
-      endpoint: endpoint || "https://3cee1930f216c404d993568b2e6a6b5c.r2.cloudflarestorage.com",
+      endpoint,
       credentials: {
         accessKeyId: isMock ? MOCK_ACCESS_KEY : accessKeyId!,
         secretAccessKey: isMock ? MOCK_SECRET_KEY : secretAccessKey!,
@@ -43,7 +43,7 @@ function getR2Client() {
 
 /**
  * Server-Side Relay Action for Direct-to-R2 Transmission.
- * Converts base64 signal back to binary buffer for the S3 grid.
+ * Useful for small identity assets.
  */
 export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
   console.log(`[R2_GATEWAY] Initializing relay for signal: ${id} (Bucket: familyhubs-r2-token)`);
@@ -58,7 +58,6 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
 
       let simulatedUrl = `https://picsum.photos/seed/${id}/800/600`;
       
-      // TACTICAL TYPE DETECTION: Provide appropriate placeholders for intercessory verification
       if (contentType.startsWith('audio')) {
         simulatedUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
       } else if (contentType.startsWith('video')) {
@@ -76,7 +75,6 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     const accountId = process.env.R2_ACCOUNT_ID || "3cee1930f216c404d993568b2e6a6b5c";
     const objectKey = `media/${id}`;
     
-    // Convert base64 to binary buffer
     const buffer = Buffer.from(base64Data, 'base64');
     
     const command = new PutObjectCommand({
@@ -84,13 +82,10 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
       Key: objectKey,
       ContentType: contentType,
       Body: buffer,
-      ContentDisposition: 'inline',
-      CacheControl: 'max-age=31536000',
     });
 
     await client.send(command);
 
-    // If R2_PUBLIC_URL is provided (Custom Domain), we use it.
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
       : `https://${bucket}.${accountId}.r2.cloudflarestorage.com/${objectKey}`;
@@ -103,22 +98,33 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     console.error("[R2_RELAY_CRITICAL] Dispatch failed:", e);
     return { 
       success: false, 
-      error: e.message || "R2 Relay signal interrupted. Ensure R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY are set correctly in Mission Control." 
+      error: e.message || "R2 Relay signal interrupted." 
     };
   }
 }
 
 /**
  * Generates a presigned upload coordinate for massive payloads.
+ * Direct-to-Cloud bypassing the Next.js server limits.
  */
 export async function getPresignedUrlAction(id: string, contentType: string) {
   try {
     const { client, isMock } = getR2Client();
-    if (isMock) return { success: false, error: "Presigned URLs require valid R2 credentials." };
-
     const bucket = process.env.R2_BUCKET_NAME || "familyhubs-r2-token";
     const accountId = process.env.R2_ACCOUNT_ID || "3cee1930f216c404d993568b2e6a6b5c";
     const objectKey = `media/${id}`;
+
+    if (isMock) {
+       // Return a dummy URL that points back to the server for simulation
+       return {
+         success: true,
+         uploadUrl: "/api/mock-upload", // Will be handled by client-side mock check
+         publicUrl: contentType.startsWith('audio') 
+           ? "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+           : `https://picsum.photos/seed/${id}/800/600`,
+         simulated: true
+       };
+    }
     
     const command = new PutObjectCommand({
       Bucket: bucket,

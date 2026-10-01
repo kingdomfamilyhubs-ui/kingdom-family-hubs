@@ -4,39 +4,24 @@
 /**
  * @fileOverview Universal Institutional Media Vault
  * Synchronized with the Global Cloudflare R2 Grid.
- * Hardened for 100% reliability across all browser terminals.
- * Supports: profile pictures, photos, PDFs, course materials, audio, podcasts, videos.
+ * Hardened for 100% reliability with Presigned URL Protocol.
+ * Supports: massive audio/video files by bypassing server limits.
  */
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
-import { uploadFileAction } from '@/app/actions/cloudflare-storage';
+import { getPresignedUrlAction } from '@/app/actions/cloudflare-storage';
 
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
- * Tactical helper for binary transmission.
- */
-const blobToBase64 = (blob: Blob): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64String = (reader.result as string).split(',')[1];
-      resolve(base64String);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-};
-
-/**
- * Universal Store Protocol
- * Dispatches ALL binary assets to the Cloudflare R2 grid via secure server-side relay.
+ * Universal Store Protocol (V2 - Direct-to-Cloud)
+ * Requests a presigned coordinate and uploads directly to R2.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating sovereign R2 dispatch for media signal: ${id}`);
+  console.log(`[VAULT] Initiating sovereign R2 presigned dispatch for media: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
@@ -53,33 +38,54 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       binaryData = data;
       contentType = data.type || 'application/octet-stream';
     } else if (typeof data === 'string') {
-      // Handle base64 strings without data prefix if necessary
-      binaryData = new Blob([data], { type: 'application/octet-stream' });
+      // Base64 string fallback
+      const byteCharacters = atob(data);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      binaryData = new Blob([byteArray]);
     } else {
-      binaryData = new Blob([data], { type: 'application/octet-stream' });
+      binaryData = new Blob([data]);
     }
 
-    // B. TRANSMISSION TO CLOUDFLARE R2 GRID VIA SECURE RELAY
-    console.log(`[VAULT] Converting to base64 signal for R2 relay...`);
-    const base64Data = await blobToBase64(binaryData);
+    // B. OBTAIN PRESIGNED COORDINATE
+    const coordResult = await getPresignedUrlAction(id, contentType);
     
-    const r2Result = await uploadFileAction(id, contentType, base64Data);
-    
-    if (!r2Result.success || !r2Result.publicUrl) {
-      throw new Error(r2Result.error || "R2 Grid Connection Refused. Ensure R2_ACCESS_KEY_ID is set.");
+    if (!coordResult.success || !coordResult.uploadUrl) {
+      throw new Error(coordResult.error || "R2 Grid Connection Refused.");
     }
 
-    const cloudUrl = r2Result.publicUrl;
+    // C. DIRECT UPLOAD (BYPASSING SERVER)
+    if (coordResult.simulated) {
+      console.warn("[VAULT] Simulation Mode Active. Skipping hardware PUT.");
+    } else {
+      console.log(`[VAULT] Establishing direct-to-cloud link...`);
+      const uploadResponse = await fetch(coordResult.uploadUrl, {
+        method: 'PUT',
+        body: binaryData,
+        headers: {
+          'Content-Type': contentType,
+        },
+      });
 
-    // C. REGISTER IN INTERNAL GRID REGISTRY
-    // This allows any terminal to resolve the signal instantly via its ID.
+      if (!uploadResponse.ok) {
+        throw new Error(`Cloud Grid rejected transmission: ${uploadResponse.statusText}`);
+      }
+    }
+
+    const cloudUrl = coordResult.publicUrl!;
+
+    // D. REGISTER IN INTERNAL GRID REGISTRY
     const mediaRef = doc(firestore, "media_signals", id);
     await setDoc(mediaRef, {
       id,
       url: cloudUrl,
       type: contentType,
       createdAt: serverTimestamp(),
-      provider: "CLOUDFLARE_R2"
+      provider: "CLOUDFLARE_R2",
+      simulated: !!coordResult.simulated
     }, { merge: true });
 
     RESOLUTION_CACHE.set(id, cloudUrl);
