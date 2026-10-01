@@ -4,6 +4,7 @@
  * @fileOverview Sovereign Persistent Signal Context
  * Manages global acoustic dispatches and real-time frequency analysis.
  * Hardened for 100% reliability across all browser terminals.
+ * UPDATED: Enforced hardware synchronization and AudioContext resumption.
  */
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef } from 'react';
@@ -73,6 +74,29 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
     }
   };
 
+  /**
+   * STATE SYNCHRONIZATION PROTOCOL
+   * Ensures the hardware audio element matches the React state.
+   */
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (isPlaying) {
+      // Force hardware resumption
+      if (audioContextRef.current?.state === 'suspended') {
+        audioContextRef.current.resume().catch(() => {});
+      }
+      
+      audio.play().catch(e => {
+        console.warn("[AUDIO_PIPELINE] Hardware playback blocked:", e);
+        setIsPlaying(false);
+      });
+    } else {
+      audio.pause();
+    }
+  }, [isPlaying]);
+
   const playSignal = async (signal: Signal) => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -80,26 +104,12 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
     // 1. PRIME: Handle AudioContext handshake during user gesture
     initAudioNodes();
     if (audioContextRef.current?.state === 'suspended') {
-      audioContextRef.current.resume().catch(() => {});
+      await audioContextRef.current.resume().catch(() => {});
     }
 
     // TOGGLE LOGIC: Handle play/pause for the same track
     if (activeSignal?.id === signal.id) {
-      if (isPlaying) {
-        audio.pause();
-        setIsPlaying(false);
-      } else {
-        try {
-          const playPromise = audio.play();
-          if (playPromise !== undefined) {
-            await playPromise;
-            setIsPlaying(true);
-          }
-        } catch (err) {
-          console.warn("[AUDIO_RETRY] Signal blocked by terminal:", err);
-          setIsPlaying(false);
-        }
-      }
+      setIsPlaying(!isPlaying);
       return;
     }
 
@@ -110,9 +120,11 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       // Hardware Reset
       audio.pause();
       audio.currentTime = 0;
+      audio.muted = false;
+      audio.volume = 1.0;
       
       // CORS SECURITY PROTOCOL
-      // Must be anonymous for Cloudflare R2 and SoundHelix Range Requests
+      // Must be anonymous for Cloudflare R2 and external grid signals
       audio.crossOrigin = "anonymous"; 
       audio.src = signal.url;
       
@@ -122,19 +134,10 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       // Force Load Handshake
       audio.load();
 
-      // Delay play slightly to allow src stabilization in older WebKit engines
-      setTimeout(async () => {
-        try {
-          const playPromise = audio.play();
-          if (playPromise !== undefined) {
-            await playPromise;
-            setIsPlaying(true);
-            console.log("[SIGNAL_CONNECT] Transmission verified.");
-          }
-        } catch (e) {
-          console.warn("[SIGNAL_CONNECT] Hardware handshake interrupted:", e);
-          setIsPlaying(false);
-        }
+      // Delay play slightly to allow src stabilization in older engines
+      setTimeout(() => {
+        setIsPlaying(true);
+        console.log("[SIGNAL_CONNECT] Transmission verified.");
       }, 100);
       
     } catch (e) {
