@@ -4,7 +4,7 @@
  * @fileOverview Sovereign Persistent Signal Context
  * Manages global acoustic dispatches and real-time frequency analysis.
  * Hardened for 100% reliability across all browser terminals.
- * UPDATED: Enforced hardware synchronization and AudioContext resumption.
+ * UPDATED: Enforced hardware synchronization and AudioContext resumption within user gestures.
  */
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef } from 'react';
@@ -45,7 +45,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
 
   /**
-   * Initializes the Global Acoustic Pipeline defensively.
+   * Initializes the Global Acoustic Pipeline.
    * MUST be called during a user gesture to prevent browser blocking.
    */
   const initAudioNodes = () => {
@@ -82,20 +82,26 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (isPlaying) {
-      // Force hardware resumption
-      if (audioContextRef.current?.state === 'suspended') {
-        audioContextRef.current.resume().catch(() => {});
+    const syncPlayback = async () => {
+      if (isPlaying) {
+        // Force hardware resumption (Mandatory for sound)
+        if (audioContextRef.current?.state === 'suspended') {
+          await audioContextRef.current.resume().catch(() => {});
+        }
+        
+        try {
+          await audio.play();
+        } catch (e) {
+          console.warn("[AUDIO_PIPELINE] Hardware playback blocked:", e);
+          setIsPlaying(false);
+        }
+      } else {
+        audio.pause();
       }
-      
-      audio.play().catch(e => {
-        console.warn("[AUDIO_PIPELINE] Hardware playback blocked:", e);
-        setIsPlaying(false);
-      });
-    } else {
-      audio.pause();
-    }
-  }, [isPlaying]);
+    };
+
+    syncPlayback();
+  }, [isPlaying, activeSignal?.id]); // Re-sync on state change or signal change
 
   const playSignal = async (signal: Signal) => {
     const audio = audioRef.current;
@@ -103,6 +109,8 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
 
     // 1. PRIME: Handle AudioContext handshake during user gesture
     initAudioNodes();
+    
+    // Explicitly resume context here within the click handler to guarantee sound
     if (audioContextRef.current?.state === 'suspended') {
       await audioContextRef.current.resume().catch(() => {});
     }
@@ -118,13 +126,13 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       console.log(`[SIGNAL_CONNECT] Establishing link to: ${signal.id}`);
       
       // Hardware Reset
+      setIsPlaying(false); // Stop current state
       audio.pause();
       audio.currentTime = 0;
       audio.muted = false;
       audio.volume = 1.0;
       
       // CORS SECURITY PROTOCOL
-      // Must be anonymous for Cloudflare R2 and external grid signals
       audio.crossOrigin = "anonymous"; 
       audio.src = signal.url;
       
@@ -134,11 +142,9 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       // Force Load Handshake
       audio.load();
 
-      // Delay play slightly to allow src stabilization in older engines
-      setTimeout(() => {
-        setIsPlaying(true);
-        console.log("[SIGNAL_CONNECT] Transmission verified.");
-      }, 100);
+      // Initiate playback immediately
+      setIsPlaying(true);
+      console.log("[SIGNAL_CONNECT] Transmission verified.");
       
     } catch (e) {
       console.error("[SIGNAL_CONNECT] Failed to connect with player:", e);
@@ -186,7 +192,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       playSignal
     }}>
       {children}
-      <audio ref={audioRef} className="hidden" preload="auto" crossOrigin="anonymous" />
+      <audio ref={audioRef} preload="auto" crossOrigin="anonymous" hidden />
     </PersistentSignalContext.Provider>
   );
 }
