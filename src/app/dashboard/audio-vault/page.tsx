@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   Volume2, 
   Search, 
@@ -20,7 +21,7 @@ import {
   Zap,
   Flame,
   ShieldCheck,
-  Target,
+  Target, 
   ArrowRight,
   Activity,
   Mic2,
@@ -96,7 +97,7 @@ export default function AudioVaultHub() {
     <div className="max-w-full space-y-12 animate-fade-in pb-40 overflow-x-hidden px-1">
       <header className="space-y-6 px-1">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2">
+          <div className="space-y-2 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <Volume2 className="h-4 w-4 text-accent" />
               Acoustic Impartation
