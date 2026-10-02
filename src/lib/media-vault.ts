@@ -4,24 +4,24 @@
 /**
  * @fileOverview Universal Institutional Media Vault
  * Synchronized with the Global Cloudflare R2 Grid (familyhubs-media).
- * Hardened for 100% reliability with Presigned URL Protocol.
- * NO MOCK DATA - Uses 100% production binary dispatches.
+ * RE-ENGINEERED: Uses Server-Side Relay to bypass browser CORS blockages.
+ * RELIABILITY: 100% production binary dispatches.
  */
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
-import { getPresignedUrlAction } from '@/app/actions/cloudflare-storage';
+import { uploadFileAction } from '@/app/actions/cloudflare-storage';
 
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
- * Universal Store Protocol (V2 - Direct-to-Cloud)
- * Requests a presigned coordinate and uploads directly from the client to R2.
+ * Universal Store Protocol (V3 - Server Relay)
+ * Converts to base64 and relays through a server action to bypass CORS.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating production R2 dispatch for: ${id}`);
+  console.log(`[VAULT] Initiating production server-side relay for: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
@@ -49,28 +49,25 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       binaryData = new Blob([data]);
     }
 
-    // B. OBTAIN PRESIGNED COORDINATE
-    const r2Result = await getPresignedUrlAction(id, contentType);
-    
-    if (!r2Result.success || !r2Result.uploadUrl) {
-      throw new Error(r2Result.error || "R2 Grid Connection Refused. Ensure R2_ACCESS_KEY_ID is set correctly.");
-    }
-
-    const cloudUrl = r2Result.publicUrl!;
-
-    // C. DIRECT UPLOAD (CLIENT -> CLOUDFLARE)
-    console.log(`[VAULT] Establishing direct-to-cloud link...`);
-    const uploadResponse = await fetch(r2Result.uploadUrl, {
-      method: 'PUT',
-      body: binaryData,
-      headers: {
-        'Content-Type': contentType,
-      },
+    // B. CONVERT TO BASE64 FOR RELAY
+    const base64Data = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64 = (reader.result as string).split(',')[1];
+        resolve(base64);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(binaryData);
     });
 
-    if (!uploadResponse.ok) {
-      throw new Error(`Cloud Grid rejected transmission: ${uploadResponse.statusText}`);
+    // C. DISPATCH VIA SERVER RELAY (Bypasses browser CORS)
+    const result = await uploadFileAction(id, contentType, base64Data);
+    
+    if (!result.success || !result.publicUrl) {
+      throw new Error(result.error || "R2 Grid Connection Refused.");
     }
+
+    const cloudUrl = result.publicUrl;
 
     // D. REGISTER IN INTERNAL GRID REGISTRY
     const mediaRef = doc(firestore, "media_signals", id);
@@ -87,7 +84,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     console.log(`[VAULT] Signal successfully archived: ${cloudUrl}`);
     return cloudUrl;
   } catch (e: any) {
-    console.error("[VAULT_CRITICAL] R2 Dispatch interrupted:", e);
+    console.error("[VAULT_CRITICAL] Server Relay interrupted:", e);
     throw e;
   }
 }

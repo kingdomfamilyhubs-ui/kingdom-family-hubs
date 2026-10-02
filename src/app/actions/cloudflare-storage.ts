@@ -4,12 +4,10 @@
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
- * AUTHORITATIVE: Pointed to familyhubs-media bucket.
- * NO SIMULATION: Professional-grade binary path only.
+ * RELAY PROTOCOL: Relays binary data from server to R2 to bypass client CORS issues.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 function getR2Client() {
   // Use provided coordinates from environment
@@ -19,6 +17,11 @@ function getR2Client() {
 
   if (!accessKeyId || !secretAccessKey) {
     throw new Error("STORAGE_AUTH_MISSING: R2_ACCESS_KEY_ID or R2_SECRET_ACCESS_KEY not established in environment.");
+  }
+
+  // Tactical check: Ensure the secret isn't just a URL (common configuration error)
+  if (secretAccessKey.startsWith('http')) {
+    throw new Error("STORAGE_AUTH_INVALID: R2_SECRET_ACCESS_KEY appears to be a URL. Use the random string from Cloudflare R2 API Tokens.");
   }
 
   return new S3Client({
@@ -32,44 +35,8 @@ function getR2Client() {
 }
 
 /**
- * Generates a presigned upload coordinate for massive payloads.
- * Direct-to-Cloud bypassing the Next.js server limits.
- */
-export async function getPresignedUrlAction(id: string, contentType: string) {
-  console.log(`[R2_GATEWAY] Generating production presigned link for: ${id}`);
-  
-  try {
-    const client = getR2Client();
-    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
-    const objectKey = `media/${id}`;
-    
-    const command = new PutObjectCommand({
-      Bucket: bucket,
-      Key: objectKey,
-      ContentType: contentType,
-    });
-
-    // 1 Hour TTL for the presigned coordinate
-    const uploadUrl = await getSignedUrl(client, command, { expiresIn: 3600 });
-
-    // Build the public resolution URL using the authoritative R2 public domain
-    const publicUrl = process.env.R2_PUBLIC_URL 
-      ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
-      : `https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/${objectKey}`;
-
-    return { 
-      success: true, 
-      uploadUrl,
-      publicUrl 
-    };
-  } catch (e: any) {
-    console.error("[R2_PRESIGNED_ERR] Production link generation failed:", e);
-    return { success: false, error: e.message || "R2 Grid initialization failure." };
-  }
-}
-
-/**
- * Server-Side Relay Action for small identity assets.
+ * Server-Side Relay Action for binary assets.
+ * Relays through the server to bypass browser CORS policies.
  */
 export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
   console.log(`[R2_GATEWAY] Initializing production relay for signal: ${id}`);
@@ -90,6 +57,7 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
 
     await client.send(command);
 
+    // Build the public resolution URL using the authoritative R2 public domain
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
       : `https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/${objectKey}`;
@@ -102,7 +70,15 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     console.error("[R2_RELAY_CRITICAL] Production dispatch failed:", e);
     return { 
       success: false, 
-      error: e.message || "R2 Relay signal interrupted." 
+      error: e.message || "R2 Relay signal interrupted. Verify your R2 API Token credentials." 
     };
   }
+}
+
+/**
+ * Deprecated: Presigned URL method causes CORS issues unless the user manually configures R2 CORS.
+ * Replaced by uploadFileAction relay.
+ */
+export async function getPresignedUrlAction(id: string, contentType: string) {
+  return { success: false, error: "Relay Protocol active. Use uploadFileAction." };
 }
