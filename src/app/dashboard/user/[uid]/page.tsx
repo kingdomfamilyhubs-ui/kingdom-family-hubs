@@ -17,7 +17,6 @@ import {
   where, 
   orderBy, 
   limit, 
-  getDoc,
   Timestamp 
 } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,7 +40,12 @@ import {
   Mic,
   BookOpen,
   X,
-  FileText
+  FileText,
+  LayoutGrid,
+  ChevronLeft,
+  ChevronRight,
+  Globe,
+  Briefcase
 } from "lucide-react";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -58,11 +62,11 @@ function ProfileCover({ src }: { src?: string }) {
   return (
     <div className="absolute inset-0 bg-[#0b0e14]">
       {resolved ? (
-        <img src={resolved} className="w-full h-full object-cover opacity-60" alt="Cover" />
+        <img src={resolved} className="w-full h-full object-cover opacity-80" alt="Cover" />
       ) : (
         <div className="w-full h-full sidebar-grid-pattern opacity-10" />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#f8fafc] via-transparent to-transparent opacity-80" />
+      <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent opacity-40" />
     </div>
   );
 }
@@ -105,7 +109,7 @@ export default function UserProfileHub() {
     try {
       await toggleFollow(firestore, currentUser.uid, uid as string, isFollowing);
       setIsFollowing(!isFollowing);
-      toast({ title: isFollowing ? "Unfollowed" : "Aligned", description: isFollowing ? "Signal terminated." : "Connected to citizen feed." });
+      toast({ title: isFollowing ? "Signal Rescinded" : "Mantle Aligned", description: isFollowing ? "Alignment terminated." : "Connected to citizen feed." });
     } catch (e) {
       toast({ variant: "destructive", title: "Protocol Error" });
     } finally {
@@ -114,161 +118,200 @@ export default function UserProfileHub() {
   };
 
   const handleShare = () => {
-    const url = window.location.href;
+    const url = `${window.location.origin}/dashboard/user/${uid}`;
     navigator.clipboard.writeText(url);
     toast({ title: "Coordinate Copied", description: "Profile link synchronized to clipboard." });
   };
 
-  if (userLoading) return <div className="h-full flex items-center justify-center py-40"><Loader2 className="animate-spin text-primary opacity-20" /></div>;
-  if (!targetUser) return <div className="p-20 text-center uppercase font-black">Citizen Dossier Not Found</div>;
+  if (userLoading) return (
+    <div className="h-full flex flex-col items-center justify-center py-40 gap-4">
+      <Loader2 className="animate-spin h-10 w-10 text-primary opacity-20" />
+      <span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-400">Syncing Identity...</span>
+    </div>
+  );
+  
+  if (!targetUser) return <div className="p-20 text-center uppercase font-black text-slate-400">User Profile Not Found</div>;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-12 animate-fade-in pb-24">
-      {/* HEADER SECTOR */}
-      <section className="relative h-[300px] md:h-[450px] rounded-[3.5rem] overflow-hidden shadow-2xl border-4 border-white">
+    <div className="max-w-4xl mx-auto animate-fade-in bg-white pb-32">
+      {/* HEADER SECTOR - Reference matched */}
+      <section className="relative h-[250px] md:h-[350px] overflow-hidden group">
         <ProfileCover src={targetUser.coverPhotoUrl} />
         
         {isMe && (
-          <Button variant="ghost" size="icon" className="absolute top-10 right-10 z-30 bg-black/20 hover:bg-black/40 text-white rounded-2xl h-12 w-12 backdrop-blur-md">
+          <Button variant="ghost" size="icon" className="absolute bottom-4 right-4 z-30 bg-white/20 hover:bg-white/40 text-white rounded-full h-10 w-10 backdrop-blur-md border border-white/20">
             <Camera className="h-5 w-5" />
           </Button>
         )}
 
-        <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 flex flex-col md:flex-row items-end justify-between gap-8 z-20">
-          <div className="flex flex-col md:flex-row items-center md:items-end gap-6 md:gap-10 text-center md:text-left w-full md:w-auto">
-            <div className="relative group shrink-0">
-               <SmartAvatar src={targetUser.profilePhotoUrl} fallback={targetUser.displayName?.[0]} className="h-32 w-32 md:h-48 md:w-48 rounded-[3rem] border-8 border-white shadow-2xl ring-4 ring-primary/5" />
+        <div className="absolute -bottom-16 left-6 md:left-10 z-30">
+          <div className="relative inline-block">
+            <div className="relative group">
+               <SmartAvatar src={targetUser.profilePhotoUrl} fallback={targetUser.displayName?.[0]} className="h-32 w-32 md:h-44 md:w-44 rounded-full border-[6px] border-white shadow-xl ring-1 ring-black/5" />
                {isMe && (
-                 <div className="absolute inset-0 bg-black/40 rounded-[3rem] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all cursor-pointer">
-                    <Camera className="h-10 w-10 text-white" />
+                 <div className="absolute bottom-2 right-2 h-9 w-9 bg-slate-100 rounded-full border-2 border-white flex items-center justify-center shadow-lg cursor-pointer hover:bg-white transition-colors">
+                    <Camera className="h-4 w-4 text-slate-900" />
                  </div>
                )}
             </div>
-            <div className="space-y-3 pb-2 min-w-0 flex-1">
-              <div className="flex items-center justify-center md:justify-start gap-3">
-                <h1 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter text-slate-900 truncate max-w-md">
-                  {targetUser.displayName}
-                </h1>
-                {targetUser.isVerified && <ShieldCheck className="h-6 w-6 md:h-8 md:w-8 text-blue-500 shrink-0" />}
+            
+            {/* Share Note Bubble (Per reference) */}
+            {isMe && (
+              <div className="absolute -top-6 -left-2 bg-white rounded-2xl p-3 shadow-2xl border border-slate-100 animate-bounce [animation-duration:3s]">
+                <p className="text-[9px] font-black uppercase tracking-tight text-slate-900">Share a note...</p>
+                <div className="absolute bottom-[-6px] left-4 w-3 h-3 bg-white rotate-45 border-r border-b border-slate-100" />
               </div>
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
-                 <Badge className="bg-[#0b0e14] text-accent border-none font-black text-[9px] uppercase tracking-widest px-4 py-1 rounded-full">@{targetUser.username}</Badge>
-                 <Badge variant="outline" className="border-slate-200 text-slate-400 font-bold uppercase text-[9px] px-4 py-1 rounded-full">{targetUser.category || "Citizen"}</Badge>
-              </div>
-              <div className="flex items-center justify-center md:justify-start gap-6 pt-2">
-                 <div className="flex items-center gap-2"><span className="text-lg font-black text-slate-900">{targetUser.followersCount || 0}</span><span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Followers</span></div>
-                 <div className="flex items-center gap-2"><span className="text-lg font-black text-slate-900">{targetUser.followingCount || 0}</span><span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Following</span></div>
-              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* IDENTITY INFO SECTOR */}
+      <section className="pt-20 px-6 md:px-10 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-1">
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter">
+                {targetUser.displayName}
+              </h1>
+              {targetUser.isVerified && <div className="h-6 w-6 bg-blue-500 rounded-full flex items-center justify-center shadow-sm"><ShieldCheck className="h-4 w-4 text-white" /></div>}
+            </div>
+            <div className="flex items-center gap-2">
+              <p className="text-lg font-black text-slate-900">{(targetUser.followersCount || 0).toLocaleString()} <span className="font-medium text-slate-400 lowercase">followers</span></p>
+              <span className="text-slate-300">•</span>
+              <p className="text-lg font-black text-slate-900">{(targetUser.followingCount || 0).toLocaleString()} <span className="font-medium text-slate-400 lowercase">following</span></p>
             </div>
           </div>
 
-          <div className="flex gap-3 w-full md:w-auto">
+          <div className="flex items-center gap-2 w-full md:w-auto">
             {isMe ? (
               <>
-                <Button onClick={() => router.push('/dashboard/profile')} className="flex-1 h-14 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px] shadow-xl px-10"><Edit3 className="h-4 w-4 mr-2 text-primary" /> Edit Dossier</Button>
-                <Button onClick={handleShare} variant="outline" className="h-14 w-14 rounded-2xl border-2 flex items-center justify-center"><Share2 className="h-5 w-5" /></Button>
+                <Button onClick={() => router.push('/dashboard/profile')} className="flex-1 h-12 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-lg px-8">
+                  <LayoutGrid className="h-4 w-4 mr-2" /> Dashboard
+                </Button>
+                <Button variant="outline" className="flex-1 h-12 bg-slate-100 border-none rounded-xl font-black uppercase text-[10px] gap-2 px-8">
+                  <Plus className="h-4 w-4" /> Add to Story
+                </Button>
+                <Button variant="outline" className="h-12 w-12 rounded-xl border-none bg-slate-100 flex items-center justify-center">
+                  <MoreHorizontal className="h-5 w-5" />
+                </Button>
               </>
             ) : (
               <>
                 <Button 
                   onClick={handleFollow} 
                   disabled={isSyncing}
-                  className={cn("flex-1 h-14 rounded-2xl font-black uppercase text-[10px] shadow-xl px-10 transition-all", isFollowing ? "bg-slate-100 text-slate-900" : "bg-primary text-white")}
+                  className={cn("flex-1 h-12 rounded-xl font-black uppercase text-[10px] shadow-lg px-10 transition-all", isFollowing ? "bg-slate-100 text-slate-900" : "bg-primary text-white")}
                 >
                   {isSyncing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : isFollowing ? <ShieldCheck className="h-4 w-4 mr-2" /> : <UserPlus className="h-4 w-4 mr-2" />}
                   {isFollowing ? "Following" : "Follow"}
                 </Button>
-                <Button onClick={() => router.push(`/dashboard/communications`)} variant="outline" className="h-14 px-8 rounded-2xl border-2 font-black uppercase text-[10px] gap-2"><MessageSquare className="h-4 w-4" /> Message</Button>
+                <Button onClick={() => router.push(`/dashboard/communications`)} variant="outline" className="flex-1 h-12 px-8 rounded-xl border-none bg-slate-100 font-black uppercase text-[10px] gap-2"><MessageSquare className="h-4 w-4" /> Message</Button>
               </>
             )}
           </div>
         </div>
+
+        <div className="space-y-1">
+          <p className="text-base text-slate-700 font-medium leading-relaxed whitespace-pre-wrap">
+            <AutoTranslate>{targetUser.bio || "The Bondservant of Christ. Transforming non extinct into existence."}</AutoTranslate>
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-4 pt-6 border-t border-slate-100">
+           <h3 className="text-lg font-black uppercase italic text-slate-900">Details</h3>
+           <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                 <div className="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><User className="h-5 w-5" /></div>
+                 <p className="text-sm font-medium"><span className="font-black text-slate-900">Profile</span> · <AutoTranslate>{targetUser.category || "Christian Church"}</AutoTranslate></p>
+              </div>
+              {targetUser.website && (
+                <div className="flex items-center gap-4">
+                   <div className="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><LinkIcon className="h-5 w-5" /></div>
+                   <a href={targetUser.website} target="_blank" className="text-sm font-bold text-primary hover:underline truncate">{targetUser.website.replace('https://', '')}</a>
+                </div>
+              )}
+              {targetUser.location && (
+                <div className="flex items-center gap-4">
+                   <div className="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><MapPin className="h-5 w-5" /></div>
+                   <p className="text-sm font-medium"><AutoTranslate>{targetUser.location}</AutoTranslate></p>
+                </div>
+              )}
+           </div>
+           {isMe && (
+             <Button variant="outline" onClick={() => router.push('/dashboard/profile')} className="w-full h-11 bg-primary/5 border-none text-primary font-black uppercase text-[10px] rounded-xl mt-2">
+               Edit public details
+             </Button>
+           )}
+        </div>
       </section>
 
-      {/* CONTENT SECTOR */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 px-2">
-        {/* SIDEBAR INTEL */}
-        <div className="lg:col-span-4 space-y-10">
-          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-8 border border-slate-100">
-            <div className="space-y-4">
-              <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
-                 <Shield className="h-5 w-5 text-primary" /> About
-              </h3>
-              <p className="text-sm font-medium italic text-slate-500 leading-relaxed border-l-4 border-primary/20 pl-6">
-                 "<AutoTranslate>{targetUser.bio}</AutoTranslate>"
-              </p>
-            </div>
-            
-            <div className="space-y-6 pt-6 border-t border-slate-50">
-               {[
-                 { icon: MapPin, label: "Location", value: targetUser.location },
-                 { icon: LinkIcon, label: "Website", value: targetUser.website, isLink: true },
-                 { icon: Calendar, label: "Joined", value: formatDate(targetUser.createdAt) },
-                 { icon: Users, label: "Tribe", value: targetUser.tribe || "Global" }
-               ].map((info) => (
-                 <div key={info.label} className="flex items-center gap-4">
-                    <info.icon className="h-4 w-4 text-slate-300" />
-                    <div className="flex flex-col">
-                       <span className="text-[8px] font-black uppercase text-slate-400 tracking-widest">{info.label}</span>
-                       <span className="text-xs font-bold text-slate-900 truncate max-w-[200px]">{info.value || "TBA"}</span>
-                    </div>
-                 </div>
-               ))}
-            </div>
-          </Card>
-        </div>
+      {/* TABS SECTOR */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full pt-10">
+        <TabsList className="bg-white border-y border-slate-100 p-0 rounded-none h-14 w-full flex items-center px-4 overflow-x-auto scrollbar-hide sticky top-16 md:top-20 z-40">
+           {[
+             { id: "posts", label: "Posts" },
+             { id: "about", label: "About" },
+             { id: "reels", label: "Reels" },
+             { id: "photos", label: "Photos" }
+           ].map((tab) => (
+             <TabsTrigger key={tab.id} value={tab.id} className="h-full px-6 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent text-sm font-black uppercase text-slate-400 data-[state=active]:text-primary transition-all">
+               {tab.label}
+             </TabsTrigger>
+           ))}
+        </TabsList>
 
-        {/* FEED SECTOR */}
-        <div className="lg:col-span-8 space-y-10">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="bg-slate-100 p-1 rounded-[1.8rem] h-16 w-full flex overflow-x-auto scrollbar-hide mb-8 shadow-inner">
-               {[
-                 { id: "posts", label: "Posts", icon: FileText },
-                 { id: "photos", label: "Photos", icon: ImageIcon },
-                 { id: "videos", label: "Videos", icon: Video },
-                 { id: "audio", label: "Audio", icon: Mic },
-                 { id: "courses", label: "Courses", icon: BookOpen }
-               ].map((tab) => (
-                 <TabsTrigger key={tab.id} value={tab.id} className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2 data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white">
-                   <tab.icon className="h-3.5 w-3.5" />
-                   <span className="hidden sm:inline">{tab.label}</span>
-                 </TabsTrigger>
-               ))}
-            </TabsList>
-
-            <TabsContent value="posts" className="animate-fade-in space-y-6">
-               {(!posts || posts.length === 0) ? (
-                 <div className="py-20 text-center bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
-                    <p className="text-[10px] font-black uppercase text-slate-400">Signal Quiet • No Posts Detected</p>
-                 </div>
-               ) : posts.map((post) => (
-                 <Card key={post.id} className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
-                    <CardContent className="p-8 space-y-6">
-                       <p className="text-base text-slate-700 leading-relaxed font-medium italic border-l-4 border-primary/20 pl-8">
-                         "<AutoTranslate>{post.content}</AutoTranslate>"
-                       </p>
-                       <div className="flex items-center gap-4 text-[9px] font-black text-slate-400 uppercase tracking-widest pt-4 border-t border-slate-50">
-                          <span className="flex items-center gap-1.5"><Calendar className="h-3 w-3" /> {formatDate(post.createdAt)}</span>
-                          <span className="flex items-center gap-1.5"><MessageSquare className="h-3 w-3" /> {post.commentsCount || 0} Reflections</span>
-                       </div>
-                    </CardContent>
-                 </Card>
-               ))}
-            </TabsContent>
-
-            <TabsContent value="photos" className="animate-fade-in">
-               <div className="grid grid-cols-3 md:grid-cols-4 gap-3">
-                  {[...Array(6)].map((_, i) => (
-                    <div key={i} className="aspect-square rounded-3xl bg-slate-100 overflow-hidden relative group">
-                       <img src={`https://picsum.photos/seed/${uid}${i}/400/400`} className="w-full h-full object-cover opacity-80 group-hover:scale-110 transition-transform duration-700" alt="" />
-                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                  ))}
+        <div className="p-6 md:p-8 bg-slate-50/50 min-h-[500px]">
+          <TabsContent value="posts" className="m-0 space-y-6">
+             {(!posts || posts.length === 0) ? (
+               <div className="py-24 text-center">
+                  <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm"><FileText className="h-8 w-8 text-slate-200" /></div>
+                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No signals dispatched yet.</p>
                </div>
-            </TabsContent>
-          </Tabs>
+             ) : posts.map((post) => (
+               <Card key={post.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100">
+                  <CardContent className="p-6 md:p-8 space-y-6">
+                    <div className="flex items-center gap-4">
+                       <SmartAvatar src={targetUser.profilePhotoUrl} fallback={targetUser.displayName?.[0]} className="h-10 w-10" />
+                       <div className="flex flex-col">
+                          <span className="text-sm font-black uppercase italic">{targetUser.displayName}</span>
+                          <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{formatDate(post.createdAt)}</span>
+                       </div>
+                    </div>
+                    <p className="text-base text-slate-700 leading-relaxed font-medium italic border-l-4 border-primary/10 pl-6">
+                      <AutoTranslate>{post.content}</AutoTranslate>
+                    </p>
+                  </CardContent>
+               </Card>
+             ))}
+          </TabsContent>
+
+          <TabsContent value="photos" className="m-0">
+             <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-4">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="aspect-square rounded-2xl bg-slate-200 overflow-hidden relative group cursor-pointer shadow-sm">
+                     <img src={`https://picsum.photos/seed/${uid}${i}/400/400`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="" />
+                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                ))}
+             </div>
+          </TabsContent>
+
+          <TabsContent value="about" className="m-0">
+             <Card className="rounded-[2.5rem] border-none bg-white p-8 md:p-12 shadow-sm border border-slate-100 space-y-12">
+                <div className="space-y-6">
+                   <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-4 flex items-center gap-3"><Globe className="h-6 w-6 text-primary" /> Citizenship Intel</h4>
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Joined Grid</span><p className="text-sm font-bold">{formatDate(targetUser.createdAt)}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Identity Handle</span><p className="text-sm font-black text-primary">@{targetUser.username}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Account Class</span><p className="text-sm font-bold uppercase">{targetUser.accountType || 'PERSONAL'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Sector Sector</span><p className="text-sm font-bold uppercase">{targetUser.category || 'Member'}</p></div>
+                   </div>
+                </div>
+             </Card>
+          </TabsContent>
         </div>
-      </div>
+      </Tabs>
     </div>
   );
 }

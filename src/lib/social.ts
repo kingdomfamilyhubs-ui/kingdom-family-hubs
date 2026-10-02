@@ -2,24 +2,26 @@
 import { 
   Firestore, 
   doc, 
-  setDoc, 
   updateDoc, 
-  deleteDoc, 
-  getDoc, 
   collection, 
   query, 
   where, 
   getDocs, 
   serverTimestamp, 
   increment,
-  writeBatch
+  writeBatch,
+  getDoc
 } from "firebase/firestore";
 
 /**
- * @fileOverview Social Synchronization Logic
- * Handles follow relationships, post creation, and counter integrity.
+ * @fileOverview Sovereign Social Relationship Engine
+ * Manages follows, post creation, and counter synchronization.
  */
 
+/**
+ * Toggles a social alignment between two citizens.
+ * Uses atomic increments to ensure 100% counter integrity.
+ */
 export const toggleFollow = async (firestore: Firestore, currentUserId: string, targetUserId: string, isFollowing: boolean) => {
   if (currentUserId === targetUserId) return;
 
@@ -32,13 +34,13 @@ export const toggleFollow = async (firestore: Firestore, currentUserId: string, 
   const targetUserRef = doc(firestore, "users", targetUserId);
 
   if (isFollowing) {
-    // UNFOLLOW
+    // TERMINATE ALIGNMENT (Unfollow)
     batch.delete(followingRef);
     batch.delete(followerRef);
     batch.update(currentUserRef, { followingCount: increment(-1) });
     batch.update(targetUserRef, { followersCount: increment(-1) });
   } else {
-    // FOLLOW
+    // ESTABLISH ALIGNMENT (Follow)
     batch.set(followingRef, { createdAt: serverTimestamp() });
     batch.set(followerRef, { createdAt: serverTimestamp() });
     batch.update(currentUserRef, { followingCount: increment(1) });
@@ -48,6 +50,9 @@ export const toggleFollow = async (firestore: Firestore, currentUserId: string, 
   await batch.commit();
 };
 
+/**
+ * Verifies if a unique handle coordinate is available in the grid.
+ */
 export const checkUsernameUnique = async (firestore: Firestore, username: string, excludeUid?: string) => {
   const q = query(collection(firestore, "users"), where("username", "==", username.toLowerCase()));
   const snap = await getDocs(q);
@@ -56,6 +61,9 @@ export const checkUsernameUnique = async (firestore: Firestore, username: string
   return false;
 };
 
+/**
+ * Archives a post signal in the global content repository.
+ */
 export const createPost = async (firestore: Firestore, postData: any) => {
   const postRef = doc(collection(firestore, "posts"));
   const postId = postRef.id;

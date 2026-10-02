@@ -7,8 +7,6 @@ import {
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
   updateProfile,
-  RecaptchaVerifier,
-  signInWithPhoneNumber,
   ConfirmationResult
 } from "firebase/auth";
 import { useAuth, useFirestore, useUser } from "@/firebase";
@@ -18,17 +16,12 @@ import { Input } from "@/components/ui/input";
 import { Card, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Shield, Loader2, Camera, Globe, CheckCircle2, Handshake, Zap, User, Star } from "lucide-react";
+import { Users, Loader2, Camera, CheckCircle2, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import { storeMedia } from "@/lib/media-vault";
-import { cn } from "@/lib/utils";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Badge } from "@/components/ui/badge";
 
 type SignupStep = "AUTH" | "ROLE" | "INFO" | "PHOTO" | "COMPLETE";
 
@@ -44,9 +37,6 @@ export default function LoginPage() {
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [otp, setOtp] = useState("");
-  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
@@ -119,7 +109,7 @@ export default function LoginPage() {
         displayName: formData.fullName,
         username: formData.username.toLowerCase() || `user_${userId.substring(0, 5)}`,
         email: email || auth.currentUser.email || "",
-        phoneNumber: phoneNumber || auth.currentUser.phoneNumber || "",
+        phoneNumber: auth.currentUser.phoneNumber || "",
         profilePhotoUrl: photoId,
         coverPhotoUrl: "",
         bio: formData.bio,
@@ -143,7 +133,7 @@ export default function LoginPage() {
 
       await setDoc(doc(firestore, "users", userId), userData);
       
-      // Also sync legacy profiles collection for backward compatibility
+      // Legacy sync
       await setDoc(doc(firestore, "profiles", userId), {
         id: userId,
         fullName: formData.fullName,
@@ -216,11 +206,11 @@ export default function LoginPage() {
                   <Select value={formData.category} onValueChange={v => setFormData({...formData, category: v})}>
                     <SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-slate-900 text-white">
-                      <SelectItem value="Member">Christian / Member</SelectItem>
-                      <SelectItem value="Pastor">Pastor / Leader</SelectItem>
-                      <SelectItem value="Teacher">Instructional Teacher</SelectItem>
-                      <SelectItem value="Artist">Creative Artist</SelectItem>
-                      <SelectItem value="Ministry">Organization / Ministry</SelectItem>
+                      <SelectItem value="Christian">Christian</SelectItem>
+                      <SelectItem value="Pastor">Pastor</SelectItem>
+                      <SelectItem value="Teacher">Teacher</SelectItem>
+                      <SelectItem value="Artist">Artist</SelectItem>
+                      <SelectItem value="Ministry">Ministry</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
