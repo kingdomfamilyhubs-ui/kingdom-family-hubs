@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { 
   BookOpen, 
@@ -30,7 +30,8 @@ import {
   ExternalLink,
   Download,
   Shield,
-  X
+  X,
+  Camera
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Label } from "@/components/ui/label";
 import { useTranslation } from "@/context/LanguageContext";
 import { AutoTranslate } from "@/components/auto-translate";
-import { useResolvedMedia } from "@/lib/media-vault";
+import { useResolvedMedia, storeMedia } from "@/lib/media-vault";
 import { 
   Select, 
   SelectContent, 
@@ -81,15 +82,6 @@ const calculateReadingTime = (content: string) => {
   return `${minutes} min read`;
 };
 
-function getCategoryPhoto(category: string, id: string) {
-  const c = category?.toLowerCase() || "general";
-  if (c.includes("scripture") || c.includes("doctrine")) return `https://picsum.photos/seed/bible_${id}/800/400`;
-  if (c.includes("leadership")) return `https://picsum.photos/seed/lead_${id}/800/400`;
-  if (c.includes("finance")) return `https://picsum.photos/seed/finance_${id}/800/400`;
-  if (c.includes("lifestyle")) return `https://picsum.photos/seed/life_${id}/800/400`;
-  return `https://picsum.photos/seed/${id}/800/400`;
-}
-
 function StudyHeaderImage({ src, studyId }: { src?: string, studyId: string }) {
   const resolved = useResolvedMedia(src);
   return (
@@ -102,6 +94,23 @@ function StudyHeaderImage({ src, studyId }: { src?: string, studyId: string }) {
       <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 to-slate-900" />
     </div>
   );
+}
+
+function ArticleHeaderImage({ src, category, id }: { src?: string, category?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  if (resolved) return <img src={resolved} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+  
+  const fallback = getCategoryPhoto(category || "Scripture", id);
+  return <img src={fallback} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+}
+
+function getCategoryPhoto(category: string, id: string) {
+  const c = category?.toLowerCase() || "general";
+  if (c.includes("scripture") || c.includes("doctrine")) return `https://picsum.photos/seed/bible_${id}/800/400`;
+  if (c.includes("leadership")) return `https://picsum.photos/seed/lead_${id}/800/400`;
+  if (c.includes("finance")) return `https://picsum.photos/seed/finance_${id}/800/400`;
+  if (c.includes("lifestyle")) return `https://picsum.photos/seed/life_${id}/800/400`;
+  return `https://picsum.photos/seed/${id}/800/400`;
 }
 
 function ArticleComments({ studyId, articleId, authorId, articleTitle }: { studyId: string, articleId?: string, authorId?: string, articleTitle?: string }) {
@@ -186,16 +195,18 @@ export default function BibleStudyPortal() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [activeTab, setActiveTab] = useState("discussion");
   const [newMessage, setNewMessage] = useState("");
   const [newQuestion, setNewQuestion] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   
   const [isAddingArticle, setIsAddingArticle] = useState(false);
   const [editingArticle, setEditingArticle] = useState<any>(null);
   const [selectedArticle, setSelectedArticle] = useState<any>(null);
-  const [articleForm, setArticleForm] = useState({ title: "", content: "", category: "Scripture" });
+  const [articleForm, setArticleForm] = useState({ title: "", content: "", category: "Scripture", imageUrl: "" });
   
   const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
@@ -222,6 +233,22 @@ export default function BibleStudyPortal() {
   const { data: qaItems } = useCollection(qaQuery);
 
   const isAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "") || profile?.fullName === study?.leaderName;
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const signalId = `study_art_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setArticleForm(prev => ({ ...prev, imageUrl: signalId }));
+      toast({ title: "Visual Signal Synchronized" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -279,7 +306,7 @@ export default function BibleStudyPortal() {
       }
       setIsAddingArticle(false);
       setEditingArticle(null);
-      setArticleForm({ title: "", content: "", category: "Scripture" });
+      setArticleForm({ title: "", content: "", category: "Scripture", imageUrl: "" });
     } catch (e) { toast({ variant: "destructive", title: "Operation failed" }); }
     finally { setSubmitting(false); }
   };
@@ -430,40 +457,66 @@ export default function BibleStudyPortal() {
           <div className="flex justify-between items-center px-2">
             <h3 className="text-xl font-black uppercase italic">Study Articles</h3>
             {isAdmin && (
-              <Dialog open={isAddingArticle || !!editingArticle} onOpenChange={(v) => { if(!v) { setIsAddingArticle(false); setEditingArticle(null); setArticleForm({ title: "", content: "", category: "Scripture" }); } else { setIsAddingArticle(true); } }}>
+              <Dialog open={isAddingArticle || !!editingArticle} onOpenChange={(v) => { if(!v) { setIsAddingArticle(false); setEditingArticle(null); setArticleForm({ title: "", content: "", category: "Scripture", imageUrl: "" }); } else { setIsAddingArticle(true); } }}>
                 <DialogTrigger asChild>
                   <Button size="sm" className="h-10 bg-accent text-white font-black uppercase text-[9px] rounded-xl shadow-lg">Add Article</Button>
                 </DialogTrigger>
-                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl overflow-y-auto max-h-[90vh]">
                   <DialogHeader>
                     <DialogTitle className="text-2xl font-black uppercase italic">{editingArticle ? 'Edit Article' : 'New Article'}</DialogTitle>
                     <DialogDescription className="text-slate-400">Publish educational content for the study group.</DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
-                      <Select value={articleForm.category} onValueChange={(v) => setArticleForm({...articleForm, category: v})}>
-                        <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0b0e14] text-white">
-                          <SelectItem value="Scripture" className="uppercase font-bold text-[10px]">Scripture</SelectItem>
-                          <SelectItem value="Leadership" className="uppercase font-bold text-[10px]">Leadership</SelectItem>
-                          <SelectItem value="Finance" className="uppercase font-bold text-[10px]">Finance</SelectItem>
-                          <SelectItem value="Lifestyle" className="uppercase font-bold text-[10px]">Lifestyle</SelectItem>
-                        </SelectContent>
-                      </Select>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
+                        <Select value={articleForm.category} onValueChange={(v) => setArticleForm({...articleForm, category: v})}>
+                          <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent className="bg-[#0b0e14] text-white">
+                            <SelectItem value="Scripture" className="uppercase font-bold text-[10px]">Scripture</SelectItem>
+                            <SelectItem value="Leadership" className="uppercase font-bold text-[10px]">Leadership</SelectItem>
+                            <SelectItem value="Finance" className="uppercase font-bold text-[10px]">Finance</SelectItem>
+                            <SelectItem value="Lifestyle" className="uppercase font-bold text-[10px]">Lifestyle</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500">Title</Label>
+                        <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} />
+                      </div>
                     </div>
+
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Title</Label>
-                      <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} />
+                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Article Cover</Label>
+                      <div 
+                        className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        {articleForm.imageUrl ? (
+                          <ArticleHeaderImage src={articleForm.imageUrl} id="form" />
+                        ) : (
+                          <>
+                            <ImageIcon className="h-8 w-8 text-slate-600 group-hover:text-primary transition-colors" />
+                            <span className="text-[9px] font-black uppercase text-slate-500">Upload Banner</span>
+                          </>
+                        )}
+                        {isUploading && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                          </div>
+                        )}
+                      </div>
+                      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handlePhotoUpload} />
                     </div>
+
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
                       <Textarea required className="bg-white/5 border-white/10 min-h-[300px] text-white text-sm leading-relaxed p-6" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} />
                     </div>
-                    <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
-                      {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                    <Button type="submit" disabled={submitting || isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+                      {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
                       {editingArticle ? 'Update Publication' : 'Publish to Group'}
                     </Button>
                   </form>
@@ -483,12 +536,8 @@ export default function BibleStudyPortal() {
                 const isLiked = user && (article.likes || []).includes(user.uid);
                 return (
                   <Card key={article.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden border border-slate-100 group transition-all hover:shadow-xl flex flex-col h-full">
-                    <div className="aspect-video relative overflow-hidden bg-slate-100">
-                      <img 
-                        src={getCategoryPhoto(article.category, article.id)} 
-                        alt={article.title} 
-                        className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700" 
-                      />
+                    <div className="aspect-video relative overflow-hidden bg-slate-100 shrink-0">
+                      <ArticleHeaderImage src={article.imageUrl} category={article.category} id={article.id} />
                       <div className="absolute top-4 right-4">
                         <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category || 'Scripture'}</Badge>
                       </div>
@@ -504,7 +553,7 @@ export default function BibleStudyPortal() {
                               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-slate-100"><MoreVertical className="h-4 w-4 text-slate-400" /></Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-32 rounded-xl">
-                              <DropdownMenuItem onClick={() => { setEditingArticle(article); setArticleForm({ title: article.title, content: article.content, category: article.category || "Scripture" }); }} className="text-[10px] font-black uppercase py-2">Edit</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => { setEditingArticle(article); setArticleForm({ title: article.title, content: article.content, category: article.category || "Scripture", imageUrl: article.imageUrl || "" }); }} className="text-[10px] font-black uppercase py-2">Edit</DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleDeleteArticle(article.id)} className="text-[10px] font-black uppercase text-red-500 py-2">Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -737,7 +786,7 @@ export default function BibleStudyPortal() {
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-7xl h-[95vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
             <div className="absolute inset-0 z-0">
-               <img src={getCategoryPhoto(selectedArticle?.category, selectedArticle?.id)} className="w-full h-full object-cover opacity-20" alt="" />
+               <ArticleHeaderImage src={selectedArticle?.imageUrl} category={selectedArticle?.category} id={selectedArticle?.id || 'reading'} />
                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
             </div>
             <div className="relative z-10 space-y-4">

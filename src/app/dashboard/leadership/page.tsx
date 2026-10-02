@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { 
   Users, 
@@ -44,7 +44,9 @@ import {
   MoreVertical,
   Zap,
   PlayCircle,
-  Quote
+  Quote,
+  Camera,
+  ImageIcon
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -69,13 +71,14 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { useUser, useAuth, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, addDoc, updateDoc, where, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 
 const PRINCIPLES = [
   { id: 1, title: "Recruit", description: "Mobilizing new members into the church network.", icon: Users, color: "bg-blue-500" },
@@ -92,6 +95,14 @@ const STRUCTURE = [
 ];
 
 const CATEGORIES = ["Governance", "Strategy", "Vision", "Doctrine", "Operational", "Culture"];
+
+function ArticleHeaderImage({ src, category, id }: { src?: string, category?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  if (resolved) return <img src={resolved} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+  
+  const fallback = getCategoryPhoto(category || "Vision", id);
+  return <img src={fallback} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+}
 
 function getCategoryPhoto(category: string, id: string) {
   const c = category?.toLowerCase() || "general";
@@ -185,15 +196,18 @@ export default function LeadershipHub() {
   const firestore = useFirestore();
   const { user } = useUser();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const [activeTab, setActiveTab] = useState("overview");
   const [newMessage, setNewMessage] = useState("");
   const [newQuestion, setNewQuestion] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   
   const [isAddingArticle, setIsAddingArticle] = useState(false);
   const [editingArticle, setEditingArticle] = useState<any>(null);
   const [selectedArticle, setSelectedArticle] = useState<any>(null);
-  const [articleForm, setArticleForm] = useState({ title: "", content: "", category: "Strategy" });
+  const [articleForm, setArticleForm] = useState({ title: "", content: "", category: "Strategy", imageUrl: "" });
   
   const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
@@ -220,6 +234,22 @@ export default function LeadershipHub() {
   const { data: liveBriefings } = useCollection(liveHubsQuery);
 
   const isAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const signalId = `art_cover_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setArticleForm(prev => ({ ...prev, imageUrl: signalId }));
+      toast({ title: "Visual Signal Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -268,7 +298,7 @@ export default function LeadershipHub() {
       }
       setIsAddingArticle(false);
       setEditingArticle(null);
-      setArticleForm({ title: "", content: "", category: "Strategy" });
+      setArticleForm({ title: "", content: "", category: "Strategy", imageUrl: "" });
     } catch (e) { toast({ variant: "destructive", title: "Operation failed" }); }
     finally { setSubmitting(false); }
   };
@@ -319,7 +349,7 @@ export default function LeadershipHub() {
     try {
       await updateDoc(pollRef, { options: newOptions });
       toast({ title: "Vote Recorded" });
-    } catch (e) { toast({ variant: "destructive", title: "Vote Failed" }); }
+    } catch (e) { toast({ variant: "destructive", title: "Vote Error" }); }
   };
 
   return (
@@ -399,15 +429,26 @@ export default function LeadershipHub() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="articles" className="animate-fade-in">
+          <TabsContent value="articles" className="animate-fade-in space-y-8">
+             <div className="flex justify-between items-center px-2">
+                <h3 className="text-xl font-black uppercase italic">Strategic Briefings</h3>
+                {isAdmin && (
+                  <Button onClick={() => { setEditingArticle(null); setArticleForm({ title: "", content: "", category: "Strategy", imageUrl: "" }); setIsAddingArticle(true); }} className="h-10 px-6 rounded-xl bg-accent text-white font-black uppercase text-[10px] shadow-lg">New Briefing</Button>
+                )}
+             </div>
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {articles?.map((article) => (
                   <Card key={article.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden border border-slate-100 group transition-all hover:shadow-xl flex flex-col h-full">
-                    <CardHeader className="p-6">
-                       <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full mb-4 w-fit">{article.category}</Badge>
+                    <div className="aspect-video relative overflow-hidden bg-slate-100 shrink-0">
+                      <ArticleHeaderImage src={article.imageUrl} category={article.category} id={article.id} />
+                      <div className="absolute top-4 right-4">
+                        <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category}</Badge>
+                      </div>
+                    </div>
+                    <CardHeader className="p-6 pb-2">
                        <h4 className="text-xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter truncate"><AutoTranslate>{article.title}</AutoTranslate></h4>
                     </CardHeader>
-                    <CardContent className="px-6 flex-1"><div className="text-xs text-slate-500 italic line-clamp-3">"<AutoTranslate>{article.content}</AutoTranslate>"</div></CardContent>
+                    <CardContent className="px-6 flex-1 pt-2"><div className="text-xs text-slate-500 italic line-clamp-3">"<AutoTranslate>{article.content}</AutoTranslate>"</div></CardContent>
                     <CardFooter className="p-6 pt-0"><Button onClick={() => setSelectedArticle(article)} className="w-full h-11 bg-primary text-white rounded-xl font-black uppercase text-[10px]">Read Briefing</Button></CardFooter>
                   </Card>
                 ))}
@@ -568,7 +609,7 @@ export default function LeadershipHub() {
         <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-7xl h-[95vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
             <div className="absolute inset-0 z-0">
-               <img src={getCategoryPhoto(selectedArticle?.category || 'Vision', selectedArticle?.id || 'default')} className="w-full h-full object-cover opacity-20" alt="" />
+               <ArticleHeaderImage src={selectedArticle?.imageUrl} category={selectedArticle?.category} id={selectedArticle?.id || 'reading'} />
                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
             </div>
             <div className="relative z-10 space-y-4">
@@ -611,6 +652,83 @@ export default function LeadershipHub() {
                 </div>
               </div>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl overflow-y-auto max-h-[90vh]">
+          <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">New Strategic Briefing</DialogTitle></DialogHeader>
+          <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
+                  <Select onValueChange={(v) => setArticleForm({...articleForm, category: v})} value={articleForm.category}>
+                    <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#0b0e14] text-white">
+                      {CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Title</Label>
+                  <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} />
+                </div>
+             </div>
+
+             <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Cover</Label>
+               <div 
+                 className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
+                 onClick={() => fileInputRef.current?.click()}
+               >
+                 {articleForm.imageUrl ? (
+                   <ArticleHeaderImage src={articleForm.imageUrl} id="form" />
+                 ) : (
+                   <>
+                     <ImageIcon className="h-8 w-8 text-slate-600 group-hover:text-primary transition-colors" />
+                     <span className="text-[9px] font-black uppercase text-slate-500">Dispatch Photo Cover</span>
+                   </>
+                 )}
+                 {isUploading && (
+                   <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                     <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                   </div>
+                 )}
+               </div>
+               <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handlePhotoUpload} />
+             </div>
+
+             <div className="space-y-2">
+               <Label className="text-[10px] font-black uppercase text-slate-500">Content / Intelligence</Label>
+               <Textarea required className="bg-white/5 border-white/10 min-h-[250px] rounded-xl text-white" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} />
+             </div>
+             <Button type="submit" disabled={submitting || isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+               {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+               Publish Briefing
+             </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!answeringItem} onOpenChange={(v) => !v && setAnsweringItem(null)}>
+        <DialogContent className="rounded-[2rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+          <DialogHeader><DialogTitle className="text-xl font-black uppercase italic">Mantle Response</DialogTitle></DialogHeader>
+          <div className="space-y-6 pt-4">
+            <div className="text-xs text-slate-400 italic">"Q: <AutoTranslate>{answeringItem?.question}</AutoTranslate>"</div>
+            <Textarea required placeholder="Official response..." className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 h-40" value={answerText} onChange={e => setAnswerText(e.target.value)} />
+            <Button onClick={async () => {
+              setSubmitting(true);
+              try {
+                await updateDoc(doc(firestore, "leadership_qa", answeringItem.id), { answer: answerText, status: "ANSWERED", answeredAt: serverTimestamp(), answeredBy: user?.uid });
+                toast({ title: "Response Synchronized" });
+                setAnsweringItem(null);
+                setAnswerText("");
+              } catch (e) { toast({ variant: "destructive", title: "Sync Failed" }); }
+              finally { setSubmitting(false); }
+            }} disabled={submitting || !answerText.trim()} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Dispatch Answer</Button>
           </div>
         </DialogContent>
       </Dialog>
