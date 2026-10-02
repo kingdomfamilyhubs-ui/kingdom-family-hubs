@@ -28,7 +28,9 @@ import {
   Download,
   CheckCircle2,
   X,
-  Quote
+  Quote,
+  UserPlus,
+  ShieldCheck
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -76,6 +78,7 @@ import { useResponsive } from "@/hooks/use-responsive";
 import { useTranslation } from "@/context/LanguageContext";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
+import { toggleFollow } from "@/lib/social";
 
 const CATEGORIES = [
   { id: "GLOBAL", label: "GLOBAL HUB", color: "text-accent" },
@@ -271,6 +274,13 @@ export default function CommunityFeed() {
   );
   const { data: posts, isLoading: postsLoading } = useCollection(postsQuery);
 
+  const followingQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "users", user.uid, "following")) : null,
+    [firestore, user]
+  );
+  const { data: followingList } = useCollection(followingQuery);
+  const followingIds = new Set((followingList || []).map(f => f.id));
+
   const isUserAdmin = ["Admin", "High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "") || checkIsAdmin(user?.email);
 
   const handleMediaAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -336,6 +346,16 @@ export default function CommunityFeed() {
     updateDocumentNonBlocking(postRef, {
       likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
     });
+  };
+
+  const handleToggleFollow = async (targetId: string, isFollowing: boolean) => {
+    if (!user) return;
+    try {
+      await toggleFollow(firestore, user.uid, targetId, isFollowing);
+      toast({ title: isFollowing ? "Signal Rescinded" : "Mantle Aligned" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Protocol Error" });
+    }
   };
 
   const startEdit = (post: any) => {
@@ -439,17 +459,31 @@ export default function CommunityFeed() {
           const isLiked = user && (post.likes || []).includes(user.uid);
           const catInfo = CATEGORIES.find(c => c.id === (post.category || "GLOBAL"));
           const canManage = isUserAdmin || post.userId === user?.uid;
+          const isFollowing = followingIds.has(post.userId);
+          const isAuthorMe = post.userId === user?.uid;
           
           return (
             <Card key={post.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden border border-white/5">
               <CardHeader className="flex flex-row items-center gap-6 p-6 md:p-8 pb-4">
-                <SmartAvatar src={post.avatar} fallback={post.author?.[0]} className="h-14 w-14 ring-4 ring-white/5" />
+                <div className="cursor-pointer" onClick={() => router.push(`/dashboard/user/${post.userId}`)}>
+                  <SmartAvatar src={post.avatar} fallback={post.author?.[0]} className="h-14 w-14 ring-4 ring-white/5" />
+                </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-4">
-                    <div className="flex flex-col">
-                      <div className="flex items-center gap-2">
-                        <span className="font-black text-base uppercase italic text-white truncate">{post.author}</span>
-                        {post.isVerified && <div className="h-4 w-4 bg-blue-500 rounded-full flex items-center justify-center"><CheckCircle2 className="h-2.5 w-2.5 text-white" /></div>}
+                    <div className="flex flex-col min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-black text-base uppercase italic text-white truncate max-w-[150px] cursor-pointer" onClick={() => router.push(`/dashboard/user/${post.userId}`)}>{post.author}</span>
+                        {post.isVerified && <div className="h-4 w-4 bg-blue-500 rounded-full flex items-center justify-center shrink-0"><CheckCircle2 className="h-2.5 w-2.5 text-white" /></div>}
+                        {!isAuthorMe && !isFollowing && (
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-6 rounded-full text-[7px] font-black uppercase text-primary hover:bg-primary/5 px-2 border border-primary/20 shrink-0 ml-1"
+                            onClick={() => handleToggleFollow(post.userId, false)}
+                          >
+                            Follow
+                          </Button>
+                        )}
                       </div>
                       <div className="flex items-center gap-3 text-slate-400 font-black text-[9px] uppercase">
                         <Tag className={cn("h-3 w-3", catInfo?.color)} /> <span>{catInfo?.label}</span>

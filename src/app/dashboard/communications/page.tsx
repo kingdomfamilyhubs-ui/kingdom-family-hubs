@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -8,19 +9,18 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Search, 
   UserPlus, 
   MessageSquare, 
   Check, 
   Loader2,
-  MoreVertical,
   MoreHorizontal,
   Signal,
   Trash2,
   AlertCircle,
-  XCircle
+  XCircle,
+  ShieldCheck
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { 
@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { getConversationId } from "@/lib/chat";
+import { toggleFollow } from "@/lib/social";
 
 export default function SignalHub() {
   const { user } = useUser();
@@ -94,6 +95,13 @@ export default function SignalHub() {
   
   const { data: allProfiles } = useCollection(profilesQuery);
 
+  const followingQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "users", user.uid, "following")) : null,
+    [firestore, user]
+  );
+  const { data: followingList } = useCollection(followingQuery);
+  const followingIds = new Set((followingList || []).map(f => f.id));
+
   // Tactical in-memory sorting to ensure zero blockage from index requirements.
   const conversations = (rawConversations || []).sort((a, b) => {
     const getTime = (obj: any) => {
@@ -126,6 +134,16 @@ export default function SignalHub() {
       toast({ title: "Signal Dispatched", description: "Link request sent." });
     } catch (e: any) {
       toast({ variant: "destructive", title: "Protocol Error", description: e.message });
+    }
+  };
+
+  const handleToggleFollow = async (targetId: string, isFollowing: boolean) => {
+    if (!user) return;
+    try {
+      await toggleFollow(firestore, user.uid, targetId, isFollowing);
+      toast({ title: isFollowing ? "Signal Rescinded" : "Mantle Aligned" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Protocol Error" });
     }
   };
 
@@ -336,14 +354,27 @@ export default function SignalHub() {
                     <p className="text-primary font-bold uppercase text-[8px] tracking-[0.2em] mt-2">{profile.tribe || 'All'} Tribe • Sector {profile.city || "Global"}</p>
                   </div>
                 </div>
-                <div className="p-6">
-                  <Button 
-                    onClick={() => handleSendRequest(profile.id)}
-                    className="w-full h-12 bg-white text-black font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-primary hover:text-white transition-all"
-                  >
-                    <UserPlus className="h-4 w-4 mr-2" />
-                    Align Signal
-                  </Button>
+                <div className="p-6 space-y-3">
+                  <div className="flex gap-2">
+                    <Button 
+                      onClick={() => handleToggleFollow(profile.id, followingIds.has(profile.id))}
+                      className={cn(
+                        "flex-1 h-12 rounded-xl font-black uppercase text-[9px] shadow-xl transition-all",
+                        followingIds.has(profile.id) ? "bg-slate-100 text-slate-900" : "bg-primary text-white"
+                      )}
+                    >
+                      {followingIds.has(profile.id) ? <ShieldCheck className="h-4 w-4 mr-2" /> : <UserPlus className="h-4 w-4 mr-2" />}
+                      {followingIds.has(profile.id) ? "Following" : "Follow"}
+                    </Button>
+                    <Button 
+                      onClick={() => handleSendRequest(profile.id)}
+                      variant="outline"
+                      className="flex-1 h-12 bg-white text-black font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-primary hover:text-white transition-all"
+                    >
+                      <Signal className="h-4 w-4 mr-2" />
+                      Connect
+                    </Button>
+                  </div>
                 </div>
               </Card>
             ))}
