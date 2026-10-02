@@ -20,7 +20,9 @@ import {
   ArrowRight,
   Layout,
   ImageIcon,
-  Camera
+  Camera,
+  Globe,
+  Home
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
