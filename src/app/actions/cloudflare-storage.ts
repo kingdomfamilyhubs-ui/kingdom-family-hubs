@@ -5,6 +5,7 @@
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
  * RELAY PROTOCOL: Relays binary data from server to R2 to bypass client CORS issues.
+ * HARDENED: Specific error telemetry for Authorization failures.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
@@ -17,6 +18,11 @@ function getR2Client() {
 
   if (!accessKeyId || !secretAccessKey) {
     throw new Error("STORAGE_AUTH_MISSING: R2_ACCESS_KEY_ID or R2_SECRET_ACCESS_KEY not established in environment.");
+  }
+
+  // TACTICAL CHECK: Ensure Secret Key is not a URL (Common Coordinate Error)
+  if (secretAccessKey.startsWith('http') || accessKeyId.length < 20) {
+    throw new Error("R2_AUTH_MISCONFIGURED: Your Access Keys appear to be invalid. You MUST use the 'Access Key ID' and 'Secret Access Key' generated via Cloudflare Dashboard > R2 > Manage R2 API Tokens. (Do NOT use your Account ID or the Endpoint URL for these fields).");
   }
 
   return new S3Client({
@@ -67,9 +73,16 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     // Check for specific authentication errors to give better guidance
     let errorMessage = e.message || "R2 Relay signal interrupted.";
     
-    // AWS/S3 Error names often used by Cloudflare R2
-    if (e.name === 'SignatureDoesNotMatch' || e.name === 'InvalidAccessKeyId' || e.name === 'InvalidSecretKey') {
-      errorMessage = "R2_AUTH_FAILED: The coordinates provided are invalid. Ensure you are using the 'Access Key ID' and 'Secret Access Key' generated via Cloudflare Dashboard > R2 > Manage R2 API Tokens. (Do NOT use your Account ID or Endpoint URL for these two specific fields).";
+    // AWS/S3 Error names or status codes indicating auth failure
+    if (
+      e.name === 'SignatureDoesNotMatch' || 
+      e.name === 'InvalidAccessKeyId' || 
+      e.name === 'InvalidSecretKey' ||
+      e.message?.includes('Unauthorized') ||
+      e.$metadata?.httpStatusCode === 403 ||
+      e.$metadata?.httpStatusCode === 401
+    ) {
+      errorMessage = "R2_AUTH_FAILED: Cloudflare grid rejected your credentials. You must use the specific 'Access Key ID' and 'Secret Access Key' from the R2 API Token section (not the Account ID). Please verify your environment variables.";
     }
 
     return { 
@@ -77,12 +90,4 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
       error: errorMessage
     };
   }
-}
-
-/**
- * Deprecated: Presigned URL method causes CORS issues unless the user manually configures R2 CORS.
- * Replaced by uploadFileAction relay.
- */
-export async function getPresignedUrlAction(id: string, contentType: string) {
-  return { success: false, error: "Relay Protocol active. Use uploadFileAction." };
 }
