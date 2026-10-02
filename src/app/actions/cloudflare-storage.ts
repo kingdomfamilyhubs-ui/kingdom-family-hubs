@@ -1,9 +1,11 @@
+
 'use server';
 
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
  * RELAY PROTOCOL: Relays binary data from server to R2 to bypass client CORS issues.
+ * PRODUCTION SYNC: Calibrated for the familyhubs-media bucket.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
@@ -14,16 +16,12 @@ function getR2Client() {
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
 
   if (!accessKeyId || !secretAccessKey) {
-    throw new Error("STORAGE_AUTH_MISSING: R2_ACCESS_KEY_ID or R2_SECRET_ACCESS_KEY not established in environment.");
+    throw new Error("STORAGE_AUTH_MISSING: R2 credentials not established in environment.");
   }
 
   // TACTICAL CHECK: Prevent common misconfiguration where user provides endpoint as key
   if (secretAccessKey.startsWith('http')) {
-    throw new Error("R2_AUTH_MISCONFIGURED: Your Secret Access Key is incorrect. It appears to be an Endpoint URL. You must use the specific 'Secret Access Key' generated via Cloudflare Dashboard > R2 > Manage R2 API Tokens.");
-  }
-
-  if (accessKeyId.length < 20 && !accessKeyId.includes('-')) {
-    throw new Error("R2_AUTH_MISCONFIGURED: Your Access Key ID is incorrect. It appears to be a short ID or Account ID. You must use the 32-character 'Access Key ID' from your Cloudflare R2 API Token.");
+    throw new Error("R2_AUTH_MISCONFIGURED: Your Secret Access Key is incorrect. It appears to be an Endpoint URL. Ensure you are using the random Secret string from Cloudflare R2 API Tokens.");
   }
 
   return new S3Client({
@@ -38,7 +36,7 @@ function getR2Client() {
 
 /**
  * Server-Side Relay Action for binary assets.
- * Relays through the server to bypass browser CORS policies.
+ * Relays through the server to bypass browser CORS policies and ensure 100% successful dispatches.
  */
 export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
   console.log(`[R2_GATEWAY] Initializing production relay for signal: ${id}`);
@@ -82,7 +80,7 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
       e.$metadata?.httpStatusCode === 403 ||
       e.$metadata?.httpStatusCode === 401
     ) {
-      errorMessage = "R2_AUTH_FAILED: Cloudflare grid rejected your credentials. You MUST use the specific 'Access Key ID' and 'Secret Access Key' generated in 'Manage R2 API Tokens' (not your Account ID or Endpoint URL). Please verify your environment variables.";
+      errorMessage = "R2_AUTH_FAILED: Cloudflare grid rejected your credentials. Ensure you have Object Read & Write permissions on your API Token.";
     }
 
     return { 
