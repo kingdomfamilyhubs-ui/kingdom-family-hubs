@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -51,7 +50,8 @@ import {
   Briefcase,
   Zap,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  Plus
 } from "lucide-react";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -139,11 +139,18 @@ export default function UserProfileHub() {
         username: `user_${currentUser.uid.substring(0, 5)}`,
         email: currentUser.email || "",
         profilePhotoUrl: currentUser.photoURL || "",
+        coverPhotoUrl: "",
+        bio: "",
+        accountType: "PERSONAL",
+        category: "Member",
+        location: "Global Hub",
+        website: "",
         followersCount: 0,
         followingCount: 0,
         postsCount: 0,
         isVerified: false,
         isOnline: true,
+        lastSeen: serverTimestamp(),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
         privacy: {
