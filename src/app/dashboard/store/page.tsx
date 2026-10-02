@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -47,9 +46,10 @@ const CATEGORIES = ["ALL", "BOOK", "AUDIO", "VIDEO", "MANTLE"];
 
 function StoreItemImage({ src, alt, itemId }: { src?: string, alt: string, itemId: string }) {
   const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><ShoppingBag className="h-12 w-12 text-white/5" /></div>;
   return (
     <img 
-      src={resolved || `https://picsum.photos/seed/${itemId}/600/800`} 
+      src={resolved || src} 
       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
       alt={alt} 
     />

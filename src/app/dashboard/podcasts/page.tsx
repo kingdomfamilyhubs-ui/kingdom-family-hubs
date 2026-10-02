@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -34,9 +33,10 @@ import { cn } from "@/lib/utils";
 
 function PodcastCoverImage({ src, id }: { src?: string, id: string }) {
   const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><Headphones className="h-12 w-12 text-white/5" /></div>;
   return (
     <img 
-      src={resolved || `https://picsum.photos/seed/pod_${id}/800/600`} 
+      src={resolved || src} 
       className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700" 
       alt="Podcast Cover" 
     />
@@ -77,7 +77,9 @@ function LivePodcastAlerter() {
             </div>
             <div className="space-y-1.5 min-w-0 flex-1">
               <span className="text-[10px] font-black uppercase text-amber-600 tracking-[0.4em]">Live Broadcast</span>
-              <h4 className="text-xl md:text-2xl font-black uppercase italic text-slate-900 leading-none truncate w-full">{session.title}</h4>
+              <h4 className="text-xl md:text-2xl font-black uppercase italic text-slate-900 leading-none truncate w-full">
+                <AutoTranslate>{session.title}</AutoTranslate>
+              </h4>
               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Authorized Acoustic Impartation in Progress</p>
             </div>
           </div>
@@ -166,12 +168,14 @@ export default function PodcastLibrary() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                 <div className="absolute bottom-6 left-6 right-6">
                    <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full mb-2">{podcast.category || 'General'}</Badge>
-                   <h4 className="text-white font-black uppercase italic text-xl leading-none truncate drop-shadow-xl">{podcast.title}</h4>
+                   <h4 className="text-white font-black uppercase italic text-xl leading-none truncate drop-shadow-xl">
+                      <AutoTranslate>{podcast.title}</AutoTranslate>
+                   </h4>
                 </div>
               </div>
 
               <CardContent className="p-8 flex-1 flex flex-col justify-between space-y-6">
-                <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-2">"{podcast.description}"</p>
+                <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-2">"<AutoTranslate>{podcast.description}</AutoTranslate>"</p>
                 
                 <div className="pt-6 border-t border-slate-50 space-y-4">
                   <div className="flex items-center justify-between text-[8px] font-black uppercase text-slate-400 tracking-widest">

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -25,7 +24,8 @@ const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(e
 
 function MediaImage({ src, alt, className }: { src?: string, alt: string, className?: string }) {
   const resolved = useResolvedMedia(src);
-  return <img src={resolved || `https://picsum.photos/seed/module/1200/800`} alt={alt} className={className} />;
+  if (!resolved && !src) return <div className={cn("bg-slate-900 flex items-center justify-center", className)}><BookOpen className="h-10 w-10 text-white/10" /></div>;
+  return <img src={resolved || src} alt={alt} className={className} />;
 }
 
 function CourseModulePreview({ courseId, firestore }: { courseId: string, firestore: any }) {

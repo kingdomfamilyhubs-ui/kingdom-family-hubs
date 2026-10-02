@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -48,9 +47,10 @@ const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(e
 
 function DevotionalCover({ src, id }: { src?: string, id: string }) {
   const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><Zap className="h-10 w-10 text-white/5" /></div>;
   return (
     <img 
-      src={resolved || `https://picsum.photos/seed/dev_${id}/800/400`} 
+      src={resolved || src} 
       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
       alt="Devotion Cover" 
     />
@@ -162,7 +162,7 @@ export default function DailyDevotionalTerminal() {
           </div>
         </div>
         <div className="space-y-2 text-center sm:text-left">
-          <div className="flex items-center justify-center sm:justify-start gap-2 text-accent font-black uppercase tracking-[0.3em] text-[10px]">
+          <div className="flex items-center gap-2 text-accent font-black uppercase tracking-[0.3em] text-[10px] justify-center sm:justify-start">
             <Sparkles className="h-4 w-4" />
             Prophetic Synchronization
           </div>
@@ -273,7 +273,7 @@ export default function DailyDevotionalTerminal() {
                     Strategic Intelligence
                   </h4>
                   <p className="text-lg text-slate-600 font-medium leading-relaxed italic border-l-4 border-slate-100 pl-4 md:pl-8 whitespace-pre-wrap break-words">
-                    {selectedDev?.message}
+                    <AutoTranslate>{selectedDev?.message}</AutoTranslate>
                   </p>
                 </div>
               </div>

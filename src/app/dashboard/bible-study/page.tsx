@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -65,7 +64,8 @@ import { AutoTranslate } from "@/components/auto-translate";
 
 function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
   const resolved = useResolvedMedia(src);
-  return <img src={resolved || `https://picsum.photos/seed/study_${studyId}/800/400`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><BookMarked className="h-10 w-10 text-white/5" /></div>;
+  return <img src={resolved || src} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
 }
 
 export default function BibleStudyHub() {
@@ -411,6 +411,26 @@ export default function BibleStudyHub() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Card className="rounded-[3rem] border-none bg-white shadow-xl p-12 overflow-hidden relative mx-1 border border-slate-50">
+        <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+          <Globe className="h-40 w-40 text-primary" />
+        </div>
+        <div className="max-w-2xl space-y-8 relative z-10">
+          <div className="space-y-4">
+            <h3 className="text-3xl font-black uppercase italic text-slate-900 leading-none">Propose a Hub</h3>
+            <p className="text-slate-500 text-base font-medium italic leading-relaxed">
+              "Establish a new coordinate in the Global Hub Network. High Command will vet your proposal and dispatch alignment instructions."
+            </p>
+          </div>
+          <Button 
+            className="h-14 px-10 bg-primary text-white rounded-2xl font-black uppercase text-[10px] shadow-2xl"
+            onClick={() => router.push('/support')}
+          >
+            Dispatch Proposal
+          </Button>
+        </div>
+      </Card>
     </div>
   );
 }
