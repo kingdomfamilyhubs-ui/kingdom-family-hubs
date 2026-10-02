@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -18,10 +19,11 @@ import {
   limit, 
   Timestamp,
   serverTimestamp,
-  setDoc
+  setDoc,
+  writeBatch
 } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -53,17 +55,45 @@ import {
   AlertCircle,
   Plus,
   User,
-  Activity
+  Activity,
+  AtSign,
+  Home,
+  Flame,
+  Sparkles,
+  Scale,
+  Save,
+  CheckCircle2
 } from "lucide-react";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { toggleFollow } from "@/lib/social";
+import { toggleFollow, checkUsernameUnique } from "@/lib/social";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useResolvedMedia, storeMedia } from "@/lib/media-vault";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+
+const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
+const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
+const INTEREST_AREAS = [
+  "Worship & Music Ministry", "Prayer & Intercession Ministry", "Evangelism & Missions", "Children's Ministry",
+  "Youth & Teen Ministry", "Men's Ministry", "Women's Ministry", "Singles Ministry", "Marriage & Family Ministry",
+  "Hospitality Ministry", "Protocol & Guest Relations", "Media & Communications", "Photography & Videography",
+  "Information Technology (IT)", "Administration", "Leadership Development", "Community Outreach", "Royal Life TV",
+  "Growing In Faith Global Bible Institute"
+];
+const SKILLS_AREAS = [
+  "Teaching", "Leadership", "Administration", "Counseling", "Graphic Design", "Information Technology",
+  "Writing & Publishing", "Public Speaking", "Accounting & Finance", "Event Management", "Music",
+  "Media Production", "Business Development", "Healthcare", "Legal Services"
+];
 
 function ProfileCover({ src, className }: { src?: string, className?: string }) {
   const resolved = useResolvedMedia(src);
@@ -72,7 +102,7 @@ function ProfileCover({ src, className }: { src?: string, className?: string }) 
       {resolved ? (
         <img src={resolved} className="w-full h-full object-cover opacity-80" alt="Cover" />
       ) : (
-        <div className="w-full h-full sidebar-grid-pattern opacity-10" />
+        <div className="w-full h-full bg-[#0b0e14] sidebar-grid-pattern opacity-10" />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent opacity-40" />
     </div>
@@ -92,6 +122,8 @@ export default function UserProfileHub() {
   const [activeTab, setActiveTab] = useState("posts");
   const [isSyncing, setIsSyncing] = useState(false);
   const [isUploading, setIsUploading] = useState<"AVATAR" | "HEADER" | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState<any>({});
 
   const isMe = currentUser?.uid === uid;
 
@@ -99,6 +131,7 @@ export default function UserProfileHub() {
   const { data: targetUser, isLoading: userLoading } = useDoc(userRef);
 
   const legacyProfileRef = useMemoFirebase(() => doc(firestore, "profiles", uid as string), [firestore, uid]);
+  const { data: legacyProfile } = useDoc(legacyProfileRef);
 
   const postsQuery = useMemoFirebase(() => 
     query(collection(firestore, "posts"), where("userId", "==", uid), orderBy("createdAt", "desc"), limit(20)),
@@ -116,6 +149,21 @@ export default function UserProfileHub() {
     setIsFollowing(!!followDoc);
   }, [followDoc]);
 
+  // Load all data into edit form when dialog opens
+  useEffect(() => {
+    if (isEditing && targetUser) {
+      setEditForm({
+        ...legacyProfile,
+        ...targetUser,
+        fullName: legacyProfile?.fullName || targetUser.displayName || "",
+        bio: targetUser.bio || legacyProfile?.membershipReason || "",
+        location: targetUser.location || `${legacyProfile?.city || ""}, ${legacyProfile?.countryOfResidence || ""}`,
+        ministryInterests: legacyProfile?.ministryInterests || [],
+        skillsGifts: legacyProfile?.skillsGifts || []
+      });
+    }
+  }, [isEditing, targetUser, legacyProfile]);
+
   const handleFollow = async () => {
     if (!currentUser || isSyncing) return;
     setIsSyncing(true);
@@ -125,6 +173,58 @@ export default function UserProfileHub() {
       toast({ title: isFollowing ? "Signal Rescinded" : "Mantle Aligned", description: isFollowing ? "Alignment terminated." : "Connected to citizen feed." });
     } catch (e) {
       toast({ variant: "destructive", title: "Protocol Error" });
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  const handleUpdateDossier = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentUser || !isMe || !userRef || !legacyProfileRef) return;
+
+    setIsSyncing(true);
+    try {
+      // 1. Validate Username
+      if (editForm.username !== targetUser?.username) {
+        const isUnique = await checkUsernameUnique(firestore, editForm.username, currentUser.uid);
+        if (!isUnique) {
+          toast({ variant: "destructive", title: "Handle Taken", description: "This username coordinate is already assigned." });
+          setIsSyncing(false);
+          return;
+        }
+      }
+
+      const timestamp = serverTimestamp();
+      const batch = writeBatch(firestore);
+
+      // 2. Prepare Social Sync (Users collection)
+      const userData = {
+        displayName: editForm.fullName || editForm.displayName,
+        username: editForm.username.toLowerCase(),
+        bio: editForm.bio,
+        category: editForm.category || "Member",
+        location: editForm.location,
+        website: editForm.website,
+        updatedAt: timestamp
+      };
+
+      // 3. Prepare Institutional Sync (Profiles collection)
+      const profileData = {
+        ...editForm,
+        fullName: editForm.fullName || editForm.displayName,
+        updatedAt: timestamp
+      };
+
+      // Atomic Dispatch
+      batch.set(userRef, userData, { merge: true });
+      batch.set(legacyProfileRef, profileData, { merge: true });
+
+      await batch.commit();
+
+      toast({ title: "Grid Synchronized", description: "Identity coordinates successfully updated." });
+      setIsEditing(false);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Sync Failed" });
     } finally {
       setIsSyncing(false);
     }
@@ -177,32 +277,20 @@ export default function UserProfileHub() {
       const prefix = type === "AVATAR" ? "identity" : "header";
       const signalId = `${prefix}_${currentUser.uid}_${Date.now()}`;
       
-      console.log(`[IDENTITY] Capturing ${type} signal: ${signalId}`);
       await storeMedia(signalId, file);
       
-      const profileField = type === "AVATAR" ? "photoURL" : "headerURL";
       const userField = type === "AVATAR" ? "profilePhotoUrl" : "coverPhotoUrl";
+      const profileField = type === "AVATAR" ? "photoURL" : "headerURL";
       const timestamp = serverTimestamp();
 
-      // DUAL-WRITE SIGNAL with merge: true to ensure document creation
-      setDocumentNonBlocking(userRef, {
-        [userField]: signalId,
-        updatedAt: timestamp
-      }, { merge: true });
-
-      setDocumentNonBlocking(legacyProfileRef, { 
-        [profileField]: signalId, 
-        updatedAt: timestamp 
-      }, { merge: true });
+      const batch = writeBatch(firestore);
+      batch.set(userRef, { [userField]: signalId, updatedAt: timestamp }, { merge: true });
+      batch.set(legacyProfileRef, { [profileField]: signalId, updatedAt: timestamp }, { merge: true });
+      await batch.commit();
 
       toast({ title: "Signal Synchronized", description: "Identity coordinate successfully archived." });
     } catch (e: any) { 
-      console.error("[IDENTITY_SYNC_ERROR]", e);
-      toast({ 
-        variant: "destructive", 
-        title: "Capture Failed", 
-        description: "Grid access denied or signal interrupted." 
-      }); 
+      toast({ variant: "destructive", title: "Capture Failed" }); 
     } finally { 
       setIsUploading(null); 
       if (event.target) event.target.value = "";
@@ -266,13 +354,6 @@ export default function UserProfileHub() {
                )}
             </div>
             <input type="file" ref={avatarInputRef} onChange={e => handleFileChange(e, "AVATAR")} className="hidden" accept="image/*" />
-            
-            {isMe && (
-              <div className="absolute -top-6 -left-2 bg-white rounded-2xl p-3 shadow-2xl border border-slate-100 animate-bounce [animation-duration:3s]">
-                <p className="text-[9px] font-black uppercase tracking-tight text-slate-900">Share a note...</p>
-                <div className="absolute bottom-[-6px] left-4 w-3 h-3 bg-white rotate-45 border-r border-b border-slate-100" />
-              </div>
-            )}
           </div>
         </div>
       </section>
@@ -297,11 +378,91 @@ export default function UserProfileHub() {
           <div className="flex items-center gap-2 w-full md:w-auto">
             {isMe ? (
               <>
-                <Button onClick={() => router.push('/dashboard/profile')} className="flex-1 h-12 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-lg px-8">
-                  <LayoutGrid className="h-4 w-4 mr-2" /> Dashboard
-                </Button>
+                <Dialog open={isEditing} onOpenChange={setIsEditing}>
+                  <DialogTrigger asChild>
+                    <Button className="flex-1 h-12 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-lg px-8">
+                      <Edit3 className="h-4 w-4 mr-2" /> Edit Profile
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-5xl h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+                    <DialogHeader className="p-8 md:p-10 shrink-0 border-b border-white/5 bg-slate-900/50">
+                      <div className="flex items-center gap-3 mb-2"><AtSign className="h-5 w-5 text-primary" /><span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">Mantle Intelligence Sync</span></div>
+                      <DialogTitle className="text-3xl md:text-4xl font-black uppercase italic">Edit Citizen Dossier</DialogTitle>
+                    </DialogHeader>
+                    <ScrollArea className="flex-1 p-8 md:p-12">
+                      <form onSubmit={handleUpdateDossier} className="space-y-16 pb-20">
+                        {/* SOCIAL SECTION */}
+                        <section className="space-y-10">
+                          <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Globe className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Social Metadata</h5></div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Display Name</Label><Input value={editForm.displayName || ""} onChange={e => setEditForm({...editForm, displayName: e.target.value})} className="bg-white/5 border-white/10 h-11" required /></div>
+                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Handle (@username)</Label><Input value={editForm.username || ""} onChange={e => setEditForm({...editForm, username: e.target.value.toLowerCase().replace(/\s+/g, '')})} className="bg-white/5 border-white/10 h-11" required /></div>
+                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mantle Category</Label>
+                              <Select value={editForm.category} onValueChange={v => setEditForm({...editForm, category: v})}>
+                                <SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger>
+                                <SelectContent className="bg-slate-900 text-white">
+                                  <SelectItem value="Member">Christian Member</SelectItem>
+                                  <SelectItem value="Pastor">Pastor</SelectItem>
+                                  <SelectItem value="Teacher">Teacher</SelectItem>
+                                  <SelectItem value="Artist">Artist / Musician</SelectItem>
+                                  <SelectItem value="Ministry">Church / Ministry</SelectItem>
+                                  <SelectItem value="Business">Kingdom Business</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Location Coordinate</Label><Input value={editForm.location || ""} onChange={e => setEditForm({...editForm, location: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                            <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Website / Link</Label><Input value={editForm.website || ""} onChange={e => setEditForm({...editForm, website: e.target.value})} className="bg-white/5 border-white/10 h-11" placeholder="https://..." /></div>
+                            <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Biography Brief</Label><Textarea value={editForm.bio || ""} onChange={e => setEditForm({...editForm, bio: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px]" /></div>
+                          </div>
+                        </section>
+
+                        {/* DOSSIER SECTION (Institutional) */}
+                        <section className="space-y-10">
+                          <div className="flex items-center gap-4 border-b border-white/10 pb-4"><User className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Dossier Intelligence (Section A)</h5></div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Legal Full Name</Label><Input value={editForm.fullName || ""} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Phone Signal</Label><Input value={editForm.phoneNumber || ""} onChange={e => setEditForm({...editForm, phoneNumber: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Town / City</Label><Input value={editForm.city || ""} onChange={e => setEditForm({...editForm, city: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Country of Residence</Label>
+                              <Select value={editForm.countryOfResidence || "Zambia"} onValueChange={v => setEditForm({...editForm, countryOfResidence: v})}>
+                                <SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger>
+                                <SelectContent className="bg-slate-900 text-white max-h-60 overflow-y-auto">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Marital Status</Label>
+                              <Select value={editForm.maritalStatus || "SINGLE"} onValueChange={v => setEditForm({...editForm, maritalStatus: v})}>
+                                <SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger>
+                                <SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Profession / Occupation</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                          </div>
+                        </section>
+
+                        {/* SPIRITUAL SECTION */}
+                        <section className="space-y-10">
+                          <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Flame className="h-6 w-6 text-red-500" /><h5 className="text-xl font-black uppercase italic">Spiritual Stand (Section C)</h5></div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Salvation Date</Label><Input type="date" value={editForm.salvationDate || ""} onChange={e => setEditForm({...editForm, salvationDate: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                            <div className="flex items-center gap-10">
+                               <div className="flex items-center gap-2"><Checkbox id="f-water" checked={editForm.waterBaptized} onCheckedChange={v => setEditForm({...editForm, waterBaptized: !!v})} className="border-white" /><Label htmlFor="f-water" className="text-[10px] font-black uppercase">Water Baptized</Label></div>
+                               <div className="flex items-center gap-2"><Checkbox id="f-spirit" checked={editForm.spiritBaptized} onCheckedChange={v => setEditForm({...editForm, spiritBaptized: !!v})} className="border-white" /><Label htmlFor="f-spirit" className="text-[10px] font-black uppercase">Spirit Baptized</Label></div>
+                            </div>
+                          </div>
+                        </section>
+
+                        <div className="pt-10 border-t border-white/5">
+                          <Button type="submit" disabled={isSyncing} className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all hover:scale-[1.02] active:scale-95">
+                            {isSyncing ? <Loader2 className="animate-spin h-5 w-5 mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-primary" />}
+                            Authorize Signal Sync
+                          </Button>
+                        </div>
+                      </form>
+                    </ScrollArea>
+                  </DialogContent>
+                </Dialog>
                 <Button variant="outline" className="flex-1 h-12 bg-slate-100 border-none rounded-xl font-black uppercase text-[10px] gap-2 px-8">
-                  <Plus className="h-4 w-4" /> Add to Story
+                  <Share2 className="h-4 w-4" /> Share
                 </Button>
                 <Button variant="outline" className="h-12 w-12 rounded-xl border-none bg-slate-100 flex items-center justify-center">
                   <MoreHorizontal className="h-5 w-5" />
@@ -362,8 +523,8 @@ export default function UserProfileHub() {
            {[
              { id: "posts", label: "Posts" },
              { id: "about", label: "About" },
-             { id: "reels", label: "Reels" },
-             { id: "photos", label: "Photos" }
+             { id: "photos", label: "Photos" },
+             { id: "videos", label: "Videos" }
            ].map((tab) => (
              <TabsTrigger key={tab.id} value={tab.id} className="h-full px-6 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent text-sm font-black uppercase text-slate-400 data-[state=active]:text-primary transition-all">
                {tab.label}
@@ -396,17 +557,6 @@ export default function UserProfileHub() {
              ))}
           </TabsContent>
 
-          <TabsContent value="photos" className="m-0">
-             <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-4">
-                {[...Array(6)].map((_, i) => (
-                  <div key={i} className="aspect-square rounded-2xl bg-slate-200 overflow-hidden relative group cursor-pointer shadow-sm">
-                     <img src={`https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/media/vault_${uid}${i}`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="" />
-                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-10 transition-opacity" />
-                  </div>
-                ))}
-             </div>
-          </TabsContent>
-
           <TabsContent value="about" className="m-0">
              <Card className="rounded-[2.5rem] border-none bg-white p-8 md:p-12 shadow-sm border border-slate-100 space-y-12">
                 <div className="space-y-6">
@@ -414,11 +564,30 @@ export default function UserProfileHub() {
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Joined Grid</span><p className="text-sm font-bold">{formatDate(targetUser.createdAt)}</p></div>
                       <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Identity Handle</span><p className="text-sm font-black text-primary">@{targetUser.username}</p></div>
-                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Account Class</span><p className="text-sm font-bold uppercase">{targetUser.accountType || 'PERSONAL'}</p></div>
-                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Sector Category</span><p className="text-sm font-bold uppercase">{targetUser.category || 'Member'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Account Class</span><p className="text-sm font-bold uppercase">{targetUser.category || 'Member'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Sector Coordinate</span><p className="text-sm font-bold uppercase">{targetUser.location || 'Global Hub'}</p></div>
                    </div>
                 </div>
+                {legacyProfile && (
+                  <div className="space-y-6 pt-6 border-t border-slate-50">
+                    <h4 className="text-xl font-black uppercase italic border-b border-slate-100 pb-4 flex items-center gap-3"><ShieldCheck className="h-6 w-6 text-primary" /> Dossier Details</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                       <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Profession</span><p className="text-sm font-medium">{legacyProfile.occupation || 'N/A'}</p></div>
+                       <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Tribe Alignment</span><p className="text-sm font-bold uppercase">{legacyProfile.tribe || 'ALL TRIBES'}</p></div>
+                    </div>
+                  </div>
+                )}
              </Card>
+          </TabsContent>
+
+          <TabsContent value="photos" className="m-0">
+             <div className="grid grid-cols-3 md:grid-cols-4 gap-2 md:gap-4">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="aspect-square rounded-2xl bg-slate-100 overflow-hidden border border-slate-200">
+                     <img src={`https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/media/vault_${uid}_${i}`} className="w-full h-full object-cover opacity-20" alt="" />
+                  </div>
+                ))}
+             </div>
           </TabsContent>
         </div>
       </Tabs>
