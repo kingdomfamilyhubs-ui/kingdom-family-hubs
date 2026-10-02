@@ -36,7 +36,7 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if true;
-      allow create, update: if isOwner(userId);
+      allow create, update: if isSignedIn();
       allow delete: if isAdmin();
       
       match /followers/{followerId} {

@@ -1,4 +1,3 @@
-
 import { 
   Firestore, 
   doc, 
@@ -10,7 +9,8 @@ import {
   serverTimestamp, 
   increment,
   writeBatch,
-  getDoc
+  getDoc,
+  setDoc
 } from "firebase/firestore";
 
 /**
@@ -21,6 +21,7 @@ import {
 /**
  * Toggles a social alignment between two citizens.
  * Uses atomic increments to ensure 100% counter integrity.
+ * Hardened with setDoc(merge) to ensure stat document existence.
  */
 export const toggleFollow = async (firestore: Firestore, currentUserId: string, targetUserId: string, isFollowing: boolean) => {
   if (currentUserId === targetUserId) return;
@@ -37,14 +38,14 @@ export const toggleFollow = async (firestore: Firestore, currentUserId: string, 
     // TERMINATE ALIGNMENT (Unfollow)
     batch.delete(followingRef);
     batch.delete(followerRef);
-    batch.update(currentUserRef, { followingCount: increment(-1) });
-    batch.update(targetUserRef, { followersCount: increment(-1) });
+    batch.set(currentUserRef, { followingCount: increment(-1) }, { merge: true });
+    batch.set(targetUserRef, { followersCount: increment(-1) }, { merge: true });
   } else {
     // ESTABLISH ALIGNMENT (Follow)
     batch.set(followingRef, { createdAt: serverTimestamp() });
     batch.set(followerRef, { createdAt: serverTimestamp() });
-    batch.update(currentUserRef, { followingCount: increment(1) });
-    batch.update(targetUserRef, { followersCount: increment(1) });
+    batch.set(currentUserRef, { followingCount: increment(1) }, { merge: true });
+    batch.set(targetUserRef, { followersCount: increment(1) }, { merge: true });
   }
 
   await batch.commit();
