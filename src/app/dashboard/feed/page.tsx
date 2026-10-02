@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -245,6 +246,7 @@ export default function CommunityFeed() {
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
   const [editingPost, setEditingPost] = useState<any>(null);
   const [editContent, setEditContent] = useState("");
+  const [editTitle, setEditTitle] = useState("");
   const [selectedPostForComments, setSelectedPostForComments] = useState<any>(null);
 
   const profileRef = useMemoFirebase(() => 
@@ -326,9 +328,16 @@ export default function CommunityFeed() {
     });
   };
 
+  const startEdit = (post: any) => {
+    setEditingPost(post);
+    setEditContent(post.content);
+    setEditTitle(post.title || "");
+  };
+
   const handleUpdatePost = () => {
     if (!editingPost || !editContent.trim()) return;
     updateDocumentNonBlocking(doc(firestore, "posts", editingPost.id), {
+      title: editTitle,
       content: editContent,
       updatedAt: serverTimestamp()
     });
@@ -419,6 +428,7 @@ export default function CommunityFeed() {
         ) : (posts || []).map((post) => {
           const isLiked = user && (post.likes || []).includes(user.uid);
           const catInfo = CATEGORIES.find(c => c.id === (post.category || "GLOBAL"));
+          const canManage = isUserAdmin || post.userId === user?.uid;
           
           return (
             <Card key={post.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden border border-white/5">
@@ -436,6 +446,23 @@ export default function CommunityFeed() {
                         <Clock className="h-3 w-3" /> <span>{formatDate(post.createdAt)}</span>
                       </div>
                     </div>
+                    {canManage && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5">
+                            <MoreHorizontal className="h-5 w-5 text-slate-500" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                          <DropdownMenuItem onClick={() => startEdit(post)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
+                            <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Update
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer focus:bg-red-500/10 py-2 px-3">
+                            <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
                   </div>
                 </div>
               </CardHeader>
@@ -463,10 +490,19 @@ export default function CommunityFeed() {
 
       <Dialog open={!!editingPost} onOpenChange={(v) => !v && setEditingPost(null)}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-12 max-w-2xl">
-          <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Edit Post</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Edit Update</DialogTitle></DialogHeader>
           <div className="space-y-8 pt-6">
-            <Textarea className="bg-white/5 border-white/10 min-h-[200px] rounded-[2rem] text-white" value={editContent} onChange={e => setEditContent(e.target.value)} />
-            <Button onClick={handleUpdatePost} className="w-full h-16 bg-white text-black font-black uppercase rounded-full">{t('save')}</Button>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500">Title (Optional)</Label>
+              <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={editTitle} onChange={e => setEditTitle(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
+              <Textarea className="bg-white/5 border-white/10 min-h-[200px] rounded-[2rem] text-white" value={editContent} onChange={e => setEditContent(e.target.value)} />
+            </div>
+            <Button onClick={handleUpdatePost} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+              Sync Changes
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -477,6 +513,21 @@ export default function CommunityFeed() {
           <ScrollArea className="flex-1 pr-4 mb-8"><div className="space-y-10"><PostComments postId={selectedPostForComments?.id} authorId={selectedPostForComments?.userId} /></div></ScrollArea>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!postToDelete} onOpenChange={(v) => !v && setPostToDelete(null)}>
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center text-red-500">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400 text-center pt-4">
+              "This action will permanently remove this update from the global grid. This cannot be undone."
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="pt-8 flex gap-4">
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 font-black uppercase text-[10px]">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

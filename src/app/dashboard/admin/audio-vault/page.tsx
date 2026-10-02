@@ -1,9 +1,10 @@
+
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, serverTimestamp, setDoc, deleteDoc } from "firebase/firestore";
-import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, query, orderBy, doc, serverTimestamp, setDoc, deleteDoc, updateDoc } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +26,9 @@ import {
   Search,
   History,
   Activity,
-  CheckCircle2
+  CheckCircle2,
+  Edit3,
+  X
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -45,7 +48,8 @@ export default function AudioVaultAdmin() {
   const router = useRouter();
   const audioInputRef = useRef<HTMLInputElement>(null);
   
-  const [isAdding, setIsAdding] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingItem, setEditingItem] = useState<any>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
@@ -76,21 +80,39 @@ export default function AudioVaultAdmin() {
       return;
     }
 
-    const id = doc(collection(firestore, "audio_vault")).id;
-    setDocumentNonBlocking(doc(firestore, "audio_vault", id), {
-      ...form,
-      id,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    }, { merge: true });
+    const id = editingItem ? editingItem.id : doc(collection(firestore, "audio_vault")).id;
+    try {
+      await setDoc(doc(firestore, "audio_vault", id), {
+        ...form,
+        id,
+        updatedAt: serverTimestamp(),
+        createdAt: editingItem ? editingItem.createdAt : serverTimestamp()
+      }, { merge: true });
 
-    toast({ title: "Acoustic Signal Archived" });
-    setIsAdding(false);
-    resetForm();
+      toast({ title: editingItem ? "Signal Adjusted" : "Signal Archived" });
+      setIsEditing(false);
+      resetForm();
+    } catch (err) {
+      toast({ variant: "destructive", title: "Archive Failed" });
+    }
   };
 
   const resetForm = () => {
     setForm({ title: "", author: "High Command", category: "PROPHETIC", audioUrl: "", duration: "0:00", description: "" });
+    setEditingItem(null);
+  };
+
+  const startEdit = (item: any) => {
+    setEditingItem(item);
+    setForm({
+      title: item.title,
+      author: item.author || "High Command",
+      category: item.category || "PROPHETIC",
+      audioUrl: item.audioUrl,
+      duration: item.duration || "0:00",
+      description: item.description || ""
+    });
+    setIsEditing(true);
   };
 
   const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -139,7 +161,6 @@ export default function AudioVaultAdmin() {
       setIsRecording(true);
       setRecordingTime(0);
       recordingInterval.current = setInterval(() => setRecordingTime(prev => prev + 1), 1000);
-      toast({ title: "Recording Signal Active" });
     } catch (e) {
       toast({ variant: "destructive", title: "Hardware Obstruction" });
     }
@@ -150,20 +171,13 @@ export default function AudioVaultAdmin() {
       mediaRecorder.current.stop();
       setIsRecording(false);
       if (recordingInterval.current) clearInterval(recordingInterval.current);
-      
-      // TACTICAL: Terminate the tracks immediately to release the microphone light
-      if (mediaRecorder.current.stream) {
-        mediaRecorder.current.stream.getTracks().forEach(track => track.stop());
-      }
     }
   };
 
-  const handleToggleRecording = () => {
-    if (isRecording) {
-      stopRecording();
-    } else {
-      startRecording();
-    }
+  const handleDelete = (id: string) => {
+    if (!confirm("Confirm termination of this acoustic coordinate?")) return;
+    deleteDocumentNonBlocking(doc(firestore, "audio_vault", id));
+    toast({ title: "Signal Terminated" });
   };
 
   const filteredItems = (audioItems || []).filter(item => 
@@ -178,22 +192,20 @@ export default function AudioVaultAdmin() {
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
               <Mic2 className="h-5 w-5 text-accent" />
-              Acoustic Dispatch
+              Vault Command
             </div>
-            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Audio Vault Admin</h2>
-            <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Manage prophetic audio signals and declarations</p>
+            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Audio Admin</h2>
           </div>
           
-          <Dialog open={isAdding} onOpenChange={setIsAdding}>
+          <Dialog open={isEditing} onOpenChange={(v) => { setIsEditing(v); if(!v) resetForm(); }}>
             <DialogTrigger asChild>
-              <Button className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
-                <Plus className="h-4 w-4 mr-2 text-primary" /> Dispatch New Audio
+              <Button onClick={() => { resetForm(); setIsEditing(true); }} className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
+                <Plus className="h-4 w-4 mr-2 text-primary" /> Dispatch New Signal
               </Button>
             </DialogTrigger>
             <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic">Audio Dispatch</DialogTitle>
-                <DialogDescription className="text-slate-400">Establish a new acoustic coordinate in the global grid.</DialogDescription>
+                <DialogTitle className="text-3xl font-black uppercase italic">{editingItem ? 'Adjust Signal' : 'Audio Dispatch'}</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSave} className="space-y-6 pt-6">
                 <div className="space-y-2">
@@ -205,10 +217,8 @@ export default function AudioVaultAdmin() {
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
                     <Select value={form.category} onValueChange={v => setForm({...form, category: v})}>
-                      <SelectTrigger className="bg-white/5 border-white/10 text-white text-[10px] uppercase font-bold">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                      <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] uppercase font-bold"><SelectValue /></SelectTrigger>
+                      <SelectContent className="bg-[#0b0e14] text-white">
                         {CATEGORIES.map(c => <SelectItem key={c} value={c} className="text-[10px] font-black uppercase">{c}</SelectItem>)}
                       </SelectContent>
                     </Select>
@@ -219,47 +229,26 @@ export default function AudioVaultAdmin() {
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Audio Signal Source</Label>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Acoustic Signal Source</Label>
                   <div className="grid grid-cols-2 gap-3">
-                     <Button 
-                        type="button"
-                        onClick={() => audioInputRef.current?.click()}
-                        disabled={isUploading || isRecording}
-                        className="h-14 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 text-[9px] font-black uppercase"
-                     >
-                       {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />}
-                       Upload MP3
+                     <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={isUploading || isRecording} className="h-14 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
+                       {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />} Upload MP3
                      </Button>
-                     <Button 
-                        type="button"
-                        onClick={handleToggleRecording}
-                        disabled={isUploading}
-                        className={cn(
-                          "h-14 rounded-xl border-none font-black uppercase text-[9px]",
-                          isRecording ? "bg-red-600 animate-pulse" : "bg-primary text-white"
-                        )}
-                     >
-                        {isRecording ? <Square className="h-4 w-4 mr-2 fill-current" /> : <Mic2 className="h-4 w-4 mr-2" />}
-                        {isRecording ? `Stop (${recordingTime}s)` : "Start Recording"}
+                     <Button type="button" onClick={() => isRecording ? stopRecording() : startRecording()} disabled={isUploading} className={cn("h-14 rounded-xl font-black uppercase text-[9px]", isRecording ? "bg-red-600 animate-pulse" : "bg-primary text-white")}>
+                        {isRecording ? <Square className="h-4 w-4 mr-2 fill-current" /> : <Mic2 className="h-4 w-4 mr-2" />} {isRecording ? `Stop (${recordingTime}s)` : "Capture Voice"}
                      </Button>
                      <input type="file" ref={audioInputRef} className="hidden" accept="audio/*" onChange={handleAudioUpload} />
                   </div>
-                  {form.audioUrl && (
-                    <div className="bg-emerald-500/10 border border-emerald-500/20 p-3 rounded-xl flex items-center justify-center gap-2">
-                       <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                       <span className="text-[9px] font-black text-emerald-500 uppercase">Signal Captured</span>
-                    </div>
-                  )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Acoustic Description</Label>
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Description</Label>
                   <Textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[100px] text-xs" />
                 </div>
 
                 <Button type="submit" disabled={isUploading || !form.audioUrl} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                   Dispatch to Vault
+                   <ShieldCheck className="h-5 w-5 text-primary mr-2" /> {editingItem ? 'Authorize Adjustment' : 'Archive Intelligence'}
                 </Button>
               </form>
             </DialogContent>
@@ -268,54 +257,31 @@ export default function AudioVaultAdmin() {
 
         <div className="relative group pt-4">
           <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input 
-            placeholder="Scan vault coordinates..." 
-            className="h-12 bg-white border-slate-100 rounded-xl pl-12 text-xs"
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-          />
+          <Input placeholder="Scan acoustic roster..." className="h-12 bg-white border-slate-100 rounded-xl pl-12 text-xs" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-6 px-1">
-        {isLoading ? (
-          <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
-        ) : filteredItems.length === 0 ? (
-          <Card className="rounded-[3rem] border-none bg-white p-20 text-center space-y-4 border-2 border-dashed border-slate-100">
-            <Volume2 className="h-12 w-12 mx-auto text-slate-200" />
-            <p className="text-[10px] font-black uppercase text-slate-400">Vault Roster Empty</p>
-          </Card>
-        ) : (
-          <div className="space-y-3">
-             {filteredItems.map(item => (
-               <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-xl transition-all border border-slate-50 group">
-                  <div className="flex items-center justify-between gap-6">
-                    <div className="flex items-center gap-5 min-w-0 flex-1">
-                      <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
-                        <Volume2 className="h-6 w-6" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-3 mb-1">
-                          <h4 className="text-base font-black uppercase italic text-slate-900 truncate">{item.title}</h4>
-                          <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase">{item.category}</Badge>
-                        </div>
-                        <div className="flex items-center gap-3 text-[8px] font-bold text-slate-400 uppercase tracking-widest">
-                           <span className="flex items-center gap-1"><Activity className="h-2.5 w-2.5" /> {item.duration}</span>
-                           <span>•</span>
-                           <span className="flex items-center gap-1"><Zap className="h-2.5 w-2.5" /> VERIFIED SIGNAL</span>
-                        </div>
-                      </div>
+      <div className="space-y-3 px-1">
+        {isLoading ? <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div> : filteredItems.map(item => (
+           <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-xl transition-all border border-slate-50 group">
+              <div className="flex items-center justify-between gap-6">
+                <div className="flex items-center gap-5 flex-1 min-w-0">
+                  <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner"><Volume2 className="h-6 w-6" /></div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="text-base font-black uppercase italic text-slate-900 truncate">{item.title}</h4>
+                      <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase">{item.category}</Badge>
                     </div>
-                    <div className="flex gap-2">
-                       <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-50 rounded-xl" onClick={() => deleteDocumentNonBlocking(doc(firestore, "audio_vault", item.id))}>
-                         <Trash2 className="h-4 w-4" />
-                       </Button>
-                    </div>
+                    <div className="flex items-center gap-3 text-[8px] font-bold text-slate-400 uppercase tracking-widest"><span className="flex items-center gap-1"><Activity className="h-2.5 w-2.5" /> {item.duration}</span><span>•</span><span className="flex items-center gap-1"><Zap className="h-2.5 w-2.5 text-primary" /> RECORDED SIGNAL</span></div>
                   </div>
-               </Card>
-             ))}
-          </div>
-        )}
+                </div>
+                <div className="flex gap-2">
+                   <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary rounded-xl" onClick={() => startEdit(item)}><Edit3 className="h-4 w-4" /></Button>
+                   <Button variant="ghost" size="icon" className="text-slate-300 hover:text-red-500 rounded-xl" onClick={() => handleDelete(item.id)}><Trash2 className="h-4 w-4" /></Button>
+                </div>
+              </div>
+           </Card>
+         ))}
       </div>
     </div>
   );
