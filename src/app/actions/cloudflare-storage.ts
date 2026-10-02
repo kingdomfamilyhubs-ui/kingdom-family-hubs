@@ -19,11 +19,6 @@ function getR2Client() {
     throw new Error("STORAGE_AUTH_MISSING: R2_ACCESS_KEY_ID or R2_SECRET_ACCESS_KEY not established in environment.");
   }
 
-  // Tactical check: Ensure the secret isn't just a URL (common configuration error)
-  if (secretAccessKey.startsWith('http')) {
-    throw new Error("STORAGE_AUTH_INVALID: R2_SECRET_ACCESS_KEY appears to be a URL. Use the random string from Cloudflare R2 API Tokens.");
-  }
-
   return new S3Client({
     region: "auto",
     endpoint,
@@ -68,9 +63,18 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     };
   } catch (e: any) {
     console.error("[R2_RELAY_CRITICAL] Production dispatch failed:", e);
+    
+    // Check for specific authentication errors to give better guidance
+    let errorMessage = e.message || "R2 Relay signal interrupted.";
+    
+    // AWS/S3 Error names often used by Cloudflare R2
+    if (e.name === 'SignatureDoesNotMatch' || e.name === 'InvalidAccessKeyId' || e.name === 'InvalidSecretKey') {
+      errorMessage = "R2_AUTH_FAILED: The coordinates provided are invalid. Ensure you are using the 'Access Key ID' and 'Secret Access Key' generated via Cloudflare Dashboard > R2 > Manage R2 API Tokens. (Do NOT use your Account ID or Endpoint URL for these two specific fields).";
+    }
+
     return { 
       success: false, 
-      error: e.message || "R2 Relay signal interrupted. Verify your R2 API Token credentials." 
+      error: errorMessage
     };
   }
 }
