@@ -288,7 +288,7 @@ export default function AdminDevotionalManager() {
            <ScrollArea className="h-[800px] pr-4">
               <div className="space-y-4">
                 {isLoading ? (
-                  <div className="py-20 text-center opacity-20"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>
+                  <div className="py-20 text-center opacity-20"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></div>
                 ) : filteredDevs.length === 0 ? (
                   <div className="py-20 text-center bg-slate-50 rounded-3xl border-2 border-dashed border-slate-100"><p className="text-[10px] font-black uppercase text-slate-400 italic">No devotions archived.</p></div>
                 ) : filteredDevs.map(dev => (

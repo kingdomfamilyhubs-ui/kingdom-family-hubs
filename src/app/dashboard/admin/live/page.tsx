@@ -34,7 +34,8 @@ import {
   ExternalLink,
   Mic2,
   Edit3,
-  X
+  X,
+  ShieldCheck
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -44,6 +45,7 @@ import { format } from "date-fns";
 import { sendNotification } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -282,7 +284,9 @@ export default function LiveBroadcastAdmin() {
               </div>
               
               <div className="space-y-2">
-                <h3 className="text-xl font-black uppercase italic leading-none text-slate-900 truncate">{s.title}</h3>
+                <h3 className="text-xl font-black uppercase italic leading-none text-slate-900 truncate">
+                  <AutoTranslate>{s.title}</AutoTranslate>
+                </h3>
                 <p className="text-xs text-slate-500 line-clamp-1 italic">"{s.description || 'Institutional broadcast coordinate.'}"</p>
               </div>
 

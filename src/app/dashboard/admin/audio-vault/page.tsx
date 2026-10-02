@@ -38,6 +38,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { storeMedia } from "@/lib/media-vault";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const CATEGORIES = ["PROPHETIC", "WARFARE", "HEALING", "DECLARATION", "INSTRUCTIONAL"];
 
@@ -269,7 +270,9 @@ export default function AudioVaultAdmin() {
                   <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner"><Volume2 className="h-6 w-6" /></div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <h4 className="text-base font-black uppercase italic text-slate-900 truncate">{item.title}</h4>
+                      <h4 className="text-base font-black uppercase italic text-slate-900 truncate">
+                        <AutoTranslate>{item.title}</AutoTranslate>
+                      </h4>
                       <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase">{item.category}</Badge>
                     </div>
                     <div className="flex items-center gap-3 text-[8px] font-bold text-slate-400 uppercase tracking-widest"><span className="flex items-center gap-1"><Activity className="h-2.5 w-2.5" /> {item.duration}</span><span>•</span><span className="flex items-center gap-1"><Zap className="h-2.5 w-2.5 text-primary" /> RECORDED SIGNAL</span></div>

@@ -79,6 +79,15 @@ export const translations = {
     grid_security: "Grid Security",
     citizenship_registry: "Citizenship Registry",
     support_signals: "Support Signals",
+    academy_admin: "Academy Management",
+    warfare_training_admin: "Warfare Training",
+    mentorship_admin: "Mentorship tracks",
+    audio_vault_admin: "Audio Command",
+    podcast_admin: "Podcast Studio",
+    devotional_admin: "Devotional Admin",
+    global_library_admin: "Vault Terminal",
+    live_streams_admin: "Stream Management",
+    broadcasting_admin: "Broadcast Studio",
     
     // UI Actions
     login: "Log In",
@@ -197,6 +206,15 @@ export const translations = {
     grid_security: "Chitetezo cha Grid",
     citizenship_registry: "Registry ya Nzika",
     support_signals: "Mauthenga a Thandizo",
+    academy_admin: "Kuyang'anira Sukulu",
+    warfare_training_admin: "Maphunziro a Nkhondo",
+    mentorship_admin: "Njira za Ulangizi",
+    audio_vault_admin: "Malamulo a Mawu",
+    podcast_admin: "Studio ya Podcast",
+    devotional_admin: "Kuyang'anira Kupembedza",
+    global_library_admin: "Malo a Vault",
+    live_streams_admin: "Kuyang'anira Mitsinje",
+    broadcasting_admin: "Studio ya Kuulutsa",
     
     // UI Actions
     login: "Lowani",

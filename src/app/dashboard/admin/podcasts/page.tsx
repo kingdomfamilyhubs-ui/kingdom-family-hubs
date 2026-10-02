@@ -53,6 +53,7 @@ import {
 import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const CATEGORIES = ["Prophetic", "Doctrinal", "Leadership", "Family", "Warfare", "Kids"];
 
@@ -182,7 +183,7 @@ export default function PodcastStudioAdmin() {
       setSeriesForm(prev => ({ ...prev, thumbnailUrl: signalId }));
       toast({ title: "Visual Signal Captured" });
     } catch (err: any) { 
-      toast({ variant: "destructive", title: "Visual Capture Failed", description: err.message || "Signal lost." }); 
+      toast({ variant: "destructive", title: "Visual Capture Failed" }); 
     } finally { 
       setIsUploadingThumb(false); 
       if (inputRef) inputRef.value = "";
@@ -200,10 +201,7 @@ export default function PodcastStudioAdmin() {
       setEpisodeForm(prev => ({ ...prev, audioUrl: signalId }));
       toast({ title: "Acoustic Signal Linked" });
     } catch (err: any) { 
-      toast({ 
-        variant: "destructive", 
-        title: "Audio Capture Failed"
-      }); 
+      toast({ variant: "destructive", title: "Audio Capture Failed" }); 
     } finally { 
       setIsUploadingAudio(false); 
       if (inputRef) inputRef.value = "";
@@ -300,7 +298,7 @@ export default function PodcastStudioAdmin() {
                   )}
                   onClick={() => setSelectedSeries(series)}
                 >
-                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 z-20">
+                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-10 transition-opacity flex gap-1 z-20">
                     <Button 
                       variant="ghost" 
                       size="icon" 
@@ -325,7 +323,9 @@ export default function PodcastStudioAdmin() {
                      </div>
                      <div className="min-w-0 flex-1">
                         <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black uppercase text-primary tracking-widest">{series.category}</Badge>
-                        <h4 className="text-sm font-black uppercase italic truncate text-slate-900 leading-none mt-1">{series.title}</h4>
+                        <h4 className="text-sm font-black uppercase italic truncate text-slate-900 leading-none mt-1">
+                          <AutoTranslate>{series.title}</AutoTranslate>
+                        </h4>
                         <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-2">{series.episodeCount || 0} Briefings • {series.author}</p>
                      </div>
                      <ChevronRight className="h-4 w-4 text-slate-200" />
@@ -342,7 +342,7 @@ export default function PodcastStudioAdmin() {
                  <div className="absolute top-0 right-0 p-8 opacity-5"><Zap className="h-48 w-48 text-accent" /></div>
                  <div className="relative z-10 space-y-8">
                     <div className="space-y-2">
-                       <h3 className="text-3xl font-black uppercase italic leading-none">{selectedSeries.title}</h3>
+                       <h3 className="text-3xl font-black uppercase italic leading-none"><AutoTranslate>{selectedSeries.title}</AutoTranslate></h3>
                        <p className="text-[10px] font-bold text-accent uppercase tracking-[0.4em]">EPISODE DISPATCH CENTER</p>
                     </div>
                     
@@ -401,7 +401,9 @@ export default function PodcastStudioAdmin() {
                          <div className="flex items-center gap-5">
                             <div className="h-10 w-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-primary group-hover:text-white transition-all"><PlayCircle className="h-5 w-5" /></div>
                             <div>
-                               <h5 className="text-sm font-black uppercase italic text-slate-900">{ep.title}</h5>
+                               <h5 className="text-sm font-black uppercase italic text-slate-900">
+                                 <AutoTranslate>{ep.title}</AutoTranslate>
+                               </h5>
                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Order {ep.order} • {ep.duration}</p>
                             </div>
                          </div>
