@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -17,10 +16,9 @@ import {
   where, 
   orderBy, 
   limit, 
-  Timestamp,
   serverTimestamp,
-  setDoc,
-  writeBatch
+  writeBatch,
+  setDoc
 } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -38,7 +36,7 @@ import {
   MoreHorizontal,
   Loader2,
   Camera,
-  Image as ImageIcon,
+  ImageIcon,
   Video,
   Mic,
   BookOpen,
@@ -157,8 +155,11 @@ export default function UserProfileHub() {
         ...legacyProfile,
         ...targetUser,
         fullName: legacyProfile?.fullName || targetUser.displayName || "",
+        username: targetUser.username || "",
         bio: targetUser.bio || legacyProfile?.membershipReason || "",
+        category: targetUser.category || legacyProfile?.roleId || "Member",
         location: targetUser.location || `${legacyProfile?.city || ""}, ${legacyProfile?.countryOfResidence || ""}`,
+        website: targetUser.website || "",
         ministryInterests: legacyProfile?.ministryInterests || [],
         skillsGifts: legacyProfile?.skillsGifts || []
       });
@@ -185,7 +186,7 @@ export default function UserProfileHub() {
 
     setIsSyncing(true);
     try {
-      if (editForm.username !== targetUser?.username) {
+      if (editForm.username && editForm.username !== targetUser?.username) {
         const isUnique = await checkUsernameUnique(firestore, editForm.username, currentUser.uid);
         if (!isUnique) {
           toast({ variant: "destructive", title: "Handle Taken" });
@@ -199,11 +200,11 @@ export default function UserProfileHub() {
 
       batch.set(userRef, {
         displayName: editForm.fullName || editForm.displayName,
-        username: editForm.username.toLowerCase(),
-        bio: editForm.bio,
+        username: (editForm.username || "").toLowerCase(),
+        bio: editForm.bio || "",
         category: editForm.category || "Member",
-        location: editForm.location,
-        website: editForm.website,
+        location: editForm.location || "",
+        website: editForm.website || "",
         updatedAt: timestamp
       }, { merge: true });
 
@@ -218,6 +219,35 @@ export default function UserProfileHub() {
       setIsEditing(false);
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Failed" });
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  const handleInitializeIdentity = async () => {
+    if (!currentUser || !isMe) return;
+    setIsSyncing(true);
+    try {
+      const timestamp = serverTimestamp();
+      const userData = {
+        uid: currentUser.uid,
+        displayName: currentUser.displayName || "Kingdom Member",
+        username: `user_${currentUser.uid.substring(0, 5)}`,
+        email: currentUser.email || "",
+        profilePhotoUrl: currentUser.photoURL || "",
+        coverPhotoUrl: "",
+        followersCount: 0,
+        followingCount: 0,
+        postsCount: 0,
+        isVerified: false,
+        isOnline: true,
+        createdAt: timestamp,
+        updatedAt: timestamp
+      };
+      await setDoc(userRef, userData, { merge: true });
+      toast({ title: "Identity Established" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Protocol Error" });
     } finally {
       setIsSyncing(false);
     }
@@ -243,7 +273,7 @@ export default function UserProfileHub() {
       batch.set(legacyProfileRef, { [profileField]: signalId, updatedAt: timestamp }, { merge: true });
       await batch.commit();
 
-      toast({ title: "Identity Archived" });
+      toast({ title: "Identity Captured" });
     } catch (e: any) { 
       toast({ variant: "destructive", title: "Capture Failed" }); 
     } finally { 
@@ -255,6 +285,28 @@ export default function UserProfileHub() {
     <div className="h-full flex flex-col items-center justify-center py-40 gap-4">
       <Loader2 className="animate-spin h-10 w-10 text-primary opacity-20" />
       <span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-400">Syncing Identity...</span>
+    </div>
+  );
+
+  if (!targetUser) return (
+    <div className="flex flex-col items-center justify-center py-40 gap-6 text-center px-6">
+       <div className="h-24 w-24 rounded-[2.5rem] bg-slate-50 flex items-center justify-center border-2 border-dashed border-slate-200">
+         <ShieldAlert className="h-10 w-10 text-slate-200" />
+       </div>
+       <div className="space-y-2">
+         <h3 className="text-2xl font-black uppercase italic text-slate-900">Identity Not Found</h3>
+         <p className="text-slate-400 text-sm italic max-w-xs mx-auto">"This coordinate does not exist in the citizenship registry or is still synchronizing."</p>
+       </div>
+       {isMe ? (
+         <Button onClick={handleInitializeIdentity} disabled={isSyncing} className="h-14 bg-primary text-white font-black uppercase rounded-2xl px-10 shadow-xl">
+           {isSyncing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+           Initialize My Identity
+         </Button>
+       ) : (
+         <Button onClick={() => router.push('/dashboard')} variant="ghost" className="uppercase text-[10px] font-black tracking-widest">
+           <ChevronLeft className="h-4 w-4 mr-2" /> Return to Terminal
+         </Button>
+       )}
     </div>
   );
   
@@ -334,8 +386,22 @@ export default function UserProfileHub() {
                             <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Bio</Label><Textarea value={editForm.bio || ""} onChange={e => setEditForm({...editForm, bio: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px]" /></div>
                           </div>
                         </section>
+
+                        <section className="space-y-10">
+                          <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Home className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Family & Personal</h5></div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Marital Status</Label>
+                               <Select value={editForm.maritalStatus || "SINGLE"} onValueChange={v => setEditForm({...editForm, maritalStatus: v})}>
+                                 <SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger>
+                                 <SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                               </Select>
+                             </div>
+                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                          </div>
+                        </section>
+
                         <Button type="submit" disabled={isSyncing} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                          {isSyncing ? <Loader2 className="animate-spin h-5 w-5" /> : <Save className="h-5 w-5 mr-2" />} Authorize Sync
+                          {isSyncing ? <Loader2 className="animate-spin h-5 w-5 mr-2" /> : <Save className="h-5 w-5 mr-2" />} Authorize Sync
                         </Button>
                       </form>
                     </ScrollArea>
@@ -411,3 +477,4 @@ export default function UserProfileHub() {
     </div>
   );
 }
+
