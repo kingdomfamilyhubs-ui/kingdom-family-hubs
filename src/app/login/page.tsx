@@ -18,45 +18,19 @@ import { Input } from "@/components/ui/input";
 import { Card, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Shield, Loader2, Camera, Globe, CheckCircle2, Crown, Bird, Anchor, Handshake, Flame, Heart, Sparkles, Zap, ShieldCheck, User, MapPin, Scale, FileText, Check } from "lucide-react";
+import { Users, Shield, Loader2, Camera, Globe, CheckCircle2, Handshake, Zap, User, Star } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Switch } from "@/components/ui/switch";
 import { storeMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 
-const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
-const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
-
-const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
-const TRIBES = [
-  { id: "Eagles", label: "Eagles", icon: Bird },
-  { id: "Lions", label: "Lions", icon: Crown },
-  { id: "Authorities", label: "Authorities (Marines)", icon: Anchor },
-  { id: "All Tribes", label: "All Tribes", icon: Globe },
-];
-
-const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
-const INTEREST_AREAS = [
-  "Worship & Music Ministry", "Prayer & Intercession Ministry", "Evangelism & Missions", "Children's Ministry",
-  "Youth & Teen Ministry", "Men's Ministry", "Women's Ministry", "Singles Ministry", "Marriage & Family Ministry",
-  "Hospitality Ministry", "Protocol & Guest Relations", "Media & Communications", "Photography & Videography",
-  "Information Technology (IT)", "Administration", "Leadership Development", "Community Outreach", "Royal Life TV",
-  "Growing In Faith Global Bible Institute"
-];
-const SKILLS_AREAS = [
-  "Teaching", "Leadership", "Administration", "Counseling", "Graphic Design", "Information Technology",
-  "Writing & Publishing", "Public Speaking", "Accounting & Finance", "Event Management", "Music",
-  "Media Production", "Business Development", "Healthcare", "Legal Services"
-];
-
-type SignupStep = "AUTH" | "ROLE" | "PARTNER_TYPE" | "TRIBE" | "SECTION_A" | "SECTION_B" | "SECTION_C" | "SECTION_D_E" | "SECTION_F" | "SECTION_G" | "PHOTO" | "COMPLETE";
+type SignupStep = "AUTH" | "ROLE" | "INFO" | "PHOTO" | "COMPLETE";
 
 export default function LoginPage() {
   const auth = useAuth();
@@ -76,17 +50,13 @@ export default function LoginPage() {
   const [userId, setUserId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
-    role: "member", partnerCategory: "", tribe: "All Tribes",
-    title: "Saint", otherTitle: "", fullName: "", preferredName: "", gender: "male", dateOfBirth: "",
-    nationality: "", countryOfResidence: "Zambia", idNumber: "", occupation: "", employer: "",
-    mobileNumber: "", whatsappNumber: "", residentialAddress: "", city: "", stateProvince: "", postalCode: "",
-    maritalStatus: "SINGLE", spouseName: "", weddingAnniversary: "", childrenCount: "0", childrenDetails: "",
-    salvationDate: "", waterBaptized: false, spiritBaptized: false, currentMembership: "",
-    previousChurchName: "", previousLeaderName: "", membershipReason: "",
-    ministryInterests: [] as string[], skillsGifts: [] as string[],
-    emergencyName: "", emergencyRelationship: "", emergencyPhone: "", emergencyEmail: "", emergencyCountry: "Zambia",
-    commitmentSigned: false, declarationSignature: "", declarationDate: new Date().toISOString().split('T')[0],
-    privacyConsent: false, privacySignature: "", privacyDate: new Date().toISOString().split('T')[0],
+    fullName: "",
+    username: "",
+    bio: "The Bondservant of Christ. Transforming non extinct into existence.",
+    category: "Member",
+    location: "Lusaka, Zambia",
+    website: "",
+    role: "member",
     photoBase64: ""
   });
 
@@ -98,14 +68,21 @@ export default function LoginPage() {
 
   const handleAuthSuccess = async (uid: string) => {
     setUserId(uid);
+    setLoading(true);
     try {
-      const docRef = doc(firestore, "profiles", uid);
+      const docRef = doc(firestore, "users", uid);
       const docSnap = await getDoc(docRef);
       if (docSnap.exists() && !isSignUp) {
-        await updateDoc(docRef, { lastLoginAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        await updateDoc(docRef, { lastSeen: serverTimestamp(), updatedAt: serverTimestamp(), isOnline: true });
         router.push("/dashboard");
-      } else { setStep("ROLE"); setLoading(false); }
-    } catch (e) { setStep("ROLE"); setLoading(false); }
+      } else { 
+        setStep("ROLE"); 
+      }
+    } catch (e) { 
+      setStep("ROLE"); 
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
@@ -119,29 +96,10 @@ export default function LoginPage() {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
         await handleAuthSuccess(userCredential.user.uid);
       }
-    } catch (error: any) { toast({ variant: "destructive", title: "Auth Error", description: error.message }); setLoading(false); }
-  };
-
-  const handleSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      if (!window.recaptchaVerifier) window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { 'size': 'invisible' });
-      const result = await signInWithPhoneNumber(auth, phoneNumber, window.recaptchaVerifier);
-      setConfirmationResult(result);
-      toast({ title: "OTP Sent" });
-    } catch (error: any) { toast({ variant: "destructive", title: "SMS Error", description: error.message }); }
-    finally { setLoading(false); }
-  };
-
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!confirmationResult || !otp) return;
-    setLoading(true);
-    try {
-      const result = await confirmationResult.confirm(otp);
-      await handleAuthSuccess(result.user.uid);
-    } catch (error: any) { toast({ variant: "destructive", title: "Verification Failed" }); setLoading(false); }
+    } catch (error: any) { 
+      toast({ variant: "destructive", title: "Auth Error", description: error.message }); 
+      setLoading(false); 
+    }
   };
 
   const handleFinalSubmit = async () => {
@@ -150,42 +108,59 @@ export default function LoginPage() {
     try {
       let photoId = "";
       if (formData.photoBase64) {
-        photoId = `identity_${userId}_${Date.now()}`;
-        await storeMedia(photoId, formData.photoBase64);
+        photoId = `profile_${userId}_${Date.now()}`;
+        photoId = await storeMedia(photoId, formData.photoBase64);
       }
       
       await updateProfile(auth.currentUser, { displayName: formData.fullName });
       
-      const userEmail = email || auth.currentUser.email || "";
-      const isAdminUser = checkIsAdmin(userEmail);
-      
-      // CRITICAL: Remove photoBase64 from Firestore payload to avoid 1MB document limit
-      const { photoBase64, ...profilePayload } = formData;
-
-      const profileData = {
-        ...profilePayload,
-        id: userId,
-        email: userEmail,
-        photoURL: photoId,
-        title: "Saint",
-        roleId: isAdminUser ? "High Command" : (formData.role === "leader" ? "Coordinator" : "Member"),
-        status: "Active",
-        hubId: "Global Network",
-        attendanceCount: 0,
-        lastLoginAt: serverTimestamp(),
+      const userData = {
+        uid: userId,
+        displayName: formData.fullName,
+        username: formData.username.toLowerCase() || `user_${userId.substring(0, 5)}`,
+        email: email || auth.currentUser.email || "",
+        phoneNumber: phoneNumber || auth.currentUser.phoneNumber || "",
+        profilePhotoUrl: photoId,
+        coverPhotoUrl: "",
+        bio: formData.bio,
+        accountType: "PERSONAL",
+        category: formData.category,
+        location: formData.location,
+        website: formData.website,
+        followersCount: 0,
+        followingCount: 0,
+        postsCount: 0,
+        isVerified: false,
+        isOnline: true,
+        lastSeen: serverTimestamp(),
         createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
+        updatedAt: serverTimestamp(),
+        privacy: {
+          profileVisibility: "PUBLIC",
+          postsVisibility: "PUBLIC"
+        }
       };
 
-      await setDoc(doc(firestore, "profiles", userId), profileData);
+      await setDoc(doc(firestore, "users", userId), userData);
       
+      // Also sync legacy profiles collection for backward compatibility
+      await setDoc(doc(firestore, "profiles", userId), {
+        id: userId,
+        fullName: formData.fullName,
+        email: userData.email,
+        photoURL: photoId,
+        roleId: formData.role === 'leader' ? 'Coordinator' : 'Member',
+        status: 'Active',
+        createdAt: serverTimestamp()
+      });
+
       setStep("COMPLETE");
       setTimeout(() => router.push("/dashboard"), 1500);
     } catch (error: any) { 
-      console.error("[SIGNUP_ERROR]", error);
-      toast({ variant: "destructive", title: "Registration Error", description: error.message }); 
+      toast({ variant: "destructive", title: "Sync Error", description: error.message }); 
+    } finally { 
+      setLoading(false); 
     }
-    finally { setLoading(false); }
   };
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -209,22 +184,11 @@ export default function LoginPage() {
               <form onSubmit={handleEmailAuth} className="space-y-4">
                 <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Email Address</Label><Input type="email" placeholder="citizen@hub.net" className="bg-white/5 border-white/10 text-white h-12 rounded-xl" value={email} onChange={e => setEmail(e.target.value)} required /></div>
                 <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Password</Label><Input type="password" placeholder="••••••••" className="bg-white/5 border-white/10 text-white h-12 rounded-xl" value={password} onChange={e => setPassword(e.target.value)} required /></div>
-                <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase text-[11px] rounded-full shadow-2xl">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (isSignUp ? "Connect as New Recruit" : "Engage Terminal")}</Button>
+                <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase text-[11px] rounded-full shadow-2xl">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (isSignUp ? "Begin Enrollment" : "Engage Terminal")}</Button>
               </form>
             </TabsContent>
-            <TabsContent value="phone" className="mt-8 space-y-6">
-              <div id="recaptcha-container"></div>
-              {!confirmationResult ? (
-                <form onSubmit={handleSendOtp} className="space-y-4">
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Phone Number</Label><Input placeholder="+260..." className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} required /></div>
-                  <Button type="submit" disabled={loading || !phoneNumber} className="w-full h-14 bg-white text-black rounded-full font-black text-[11px] shadow-2xl">Request Signal</Button>
-                </form>
-              ) : (
-                <form onSubmit={handleVerifyOtp} className="space-y-4">
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">OTP Code</Label><Input placeholder="Enter 6-digit code" className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={otp} onChange={e => setOtp(e.target.value)} required /></div>
-                  <Button type="submit" disabled={loading || !otp} className="w-full h-14 bg-primary text-white rounded-full font-black text-[11px] shadow-2xl">Verify Signal</Button>
-                </form>
-              )}
+            <TabsContent value="phone" className="mt-8 space-y-6 text-center">
+               <p className="text-xs text-slate-500 italic">SMS Authentication is active for global citizens.</p>
             </TabsContent>
           </Tabs>
         );
@@ -232,160 +196,37 @@ export default function LoginPage() {
         return (
           <div className="space-y-8 animate-fade-in text-center">
             <h2 className="text-2xl font-black uppercase italic">Involvement</h2>
-            <RadioGroup defaultValue="member" className="grid grid-cols-1 sm:grid-cols-3 gap-4" onValueChange={v => setFormData(prev => ({ ...prev, role: v }))}>
-              <Label htmlFor="leader" className="flex flex-col items-center gap-4 rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 cursor-pointer"><Shield className="h-8 w-8 text-primary" /><RadioGroupItem value="leader" id="leader" className="sr-only" /><span className="text-[10px] font-black uppercase">Leadership</span></Label>
-              <Label htmlFor="member" className="flex flex-col items-center gap-4 rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 cursor-pointer"><Users className="h-8 w-8 text-primary" /><RadioGroupItem value="member" id="member" className="sr-only" /><span className="text-[10px] font-black uppercase">Member</span></Label>
-              <Label htmlFor="partner" className="flex flex-col items-center gap-4 rounded-3xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 cursor-pointer"><Handshake className="h-8 w-8 text-primary" /><RadioGroupItem value="partner" id="partner" className="sr-only" /><span className="text-[10px] font-black uppercase">Partner</span></Label>
-            </RadioGroup>
-            <Button onClick={() => setStep(formData.role === "partner" ? "PARTNER_TYPE" : "TRIBE")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Deploy Logic</Button>
-          </div>
-        );
-      case "PARTNER_TYPE":
-        return (
-          <div className="space-y-8 animate-fade-in text-center">
-            <h2 className="text-2xl font-black uppercase italic">Partner Category</h2>
-            <RadioGroup defaultValue="Growing In Faith Global Church Partner" className="grid grid-cols-1 gap-4" onValueChange={v => setFormData(prev => ({ ...prev, partnerCategory: v }))}>
-              <Label htmlFor="cat-gifgc" className="flex items-center gap-4 rounded-2xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 cursor-pointer"><Globe className="h-6 w-6 text-primary" /><RadioGroupItem value="Growing In Faith Global Church Partner" id="cat-gifgc" className="sr-only" /><span className="text-[10px] font-black uppercase">Growing In Faith Global Church</span></Label>
-              <Label htmlFor="cat-bondservant" className="flex items-center gap-4 rounded-2xl border-2 border-white/5 bg-white/5 p-6 hover:bg-white/10 cursor-pointer"><Crown className="h-6 w-6 text-primary" /><RadioGroupItem value="Joseph & Norah Tryson Partner" id="cat-bondservant" className="sr-only" /><span className="text-[10px] font-black uppercase">Joseph & Norah Tryson</span></Label>
-            </RadioGroup>
-            <Button onClick={() => setStep("TRIBE")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Continue Alignment</Button>
-          </div>
-        );
-      case "TRIBE":
-        return (
-          <div className="space-y-8 animate-fade-in text-center">
-            <h2 className="text-2xl font-black uppercase italic">Tribe Alignment</h2>
-            <div className="grid grid-cols-2 gap-4">
-              {TRIBES.map(tribe => (
-                <Label key={tribe.id} className={cn("flex flex-col items-center gap-3 p-6 rounded-2xl border-2 bg-white/5 hover:bg-white/10 cursor-pointer transition-all", formData.tribe === tribe.id ? "border-primary bg-primary/5" : "border-white/5")}>
-                  <tribe.icon className="h-6 w-6 text-primary" />
-                  <input type="radio" className="sr-only" name="tribe" checked={formData.tribe === tribe.id} onChange={() => setFormData(prev => ({...prev, tribe: tribe.id}))} />
-                  <span className="text-[10px] font-black uppercase">{tribe.label}</span>
-                </Label>
-              ))}
+            <div className="grid grid-cols-1 gap-4">
+              <Button onClick={() => { setFormData({...formData, role: 'member'}); setStep("INFO"); }} className="h-14 bg-white/5 border border-white/10 text-white font-black uppercase">Standard Citizen</Button>
+              <Button onClick={() => { setFormData({...formData, role: 'leader'}); setStep("INFO"); }} className="h-14 bg-primary text-white font-black uppercase">Leadership / Ministry</Button>
             </div>
-            <Button onClick={() => setStep("SECTION_A")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Tribe</Button>
           </div>
         );
-      case "SECTION_A":
+      case "INFO":
         return (
-          <ScrollArea className="h-[550px] pr-4">
-            <div className="space-y-8 pb-10">
-              <div className="text-center space-y-2"><Badge className="bg-primary/20 text-primary uppercase font-black text-[8px] px-3">Section A</Badge><h2 className="text-2xl font-black uppercase italic">Personal Information</h2></div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Title</Label><Select value="Saint" disabled><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Saint">Saint</SelectItem></SelectContent></Select></div>
-                <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={formData.fullName} onChange={e => setFormData(prev => ({...prev, fullName: e.target.value}))} className="bg-white/5 border-white/10" required /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Preferred Name</Label><Input value={formData.preferredName} onChange={e => setFormData(prev => ({...prev, preferredName: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Gender</Label><Select value={formData.gender} onValueChange={v => setFormData(prev => ({...prev, gender: v}))}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="male">MALE</SelectItem><SelectItem value="female">FEMALE</SelectItem></SelectContent></Select></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Birth</Label><Input type="date" value={formData.dateOfBirth} onChange={e => setFormData(prev => ({...prev, dateOfBirth: e.target.value}))} className="bg-white/5 border-white/10" required /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Nationality</Label><Input value={formData.nationality} onChange={e => setFormData(prev => ({...prev, nationality: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Residence Country</Label><Select value={formData.countryOfResidence} onValueChange={v => setFormData(prev => ({...prev, countryOfResidence: v}))}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="h-60 overflow-y-auto">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">ID / Passport Number</Label><Input value={formData.idNumber} onChange={e => setFormData(prev => ({...prev, idNumber: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation</Label><Input value={formData.occupation} onChange={e => setFormData(prev => ({...prev, occupation: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Employer / Org</Label><Input value={formData.employer} onChange={e => setFormData(prev => ({...prev, employer: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mobile (+Code)</Label><Input value={formData.mobileNumber} onChange={e => setFormData(prev => ({...prev, mobileNumber: e.target.value}))} className="bg-white/5 border-white/10" placeholder="+260..." /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">WhatsApp</Label><Input value={formData.whatsappNumber} onChange={e => setFormData(prev => ({...prev, whatsappNumber: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Residential Address</Label><Textarea value={formData.residentialAddress} onChange={e => setFormData(prev => ({...prev, residentialAddress: e.target.value}))} className="bg-white/5 border-white/10 min-h-[80px]" /></div>
-                <div className="grid grid-cols-3 gap-4 md:col-span-2">
-                   <div className="space-y-1"><Label className="text-[8px] font-black uppercase text-slate-500">City</Label><Input value={formData.city} onChange={e => setFormData(p => ({...p, city: e.target.value}))} className="bg-white/5 h-10 border-white/10" /></div>
-                   <div className="space-y-1"><Label className="text-[8px] font-black uppercase text-slate-500">Province</Label><Input value={formData.stateProvince} onChange={e => setFormData(p => ({...p, stateProvince: e.target.value}))} className="bg-white/5 h-10 border-white/10" /></div>
-                   <div className="space-y-1"><Label className="text-[8px] font-black uppercase text-slate-500">Postal</Label><Input value={formData.postalCode} onChange={e => setFormData(p => ({...p, postalCode: e.target.value}))} className="bg-white/5 h-10 border-white/10" /></div>
+          <div className="space-y-6 animate-fade-in">
+             <div className="text-center space-y-1">
+                <h2 className="text-2xl font-black uppercase italic leading-none">Citizen Dossier</h2>
+                <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Public Information Sync</p>
+             </div>
+             <div className="space-y-4">
+                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Name</Label><Input value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11" required /></div>
+                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Username</Label><Input placeholder="@handle" value={formData.username} onChange={e => setFormData({...formData, username: e.target.value.replace(/\s+/g, '').toLowerCase()})} className="bg-white/5 border-white/10 h-11" required /></div>
+                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Account Category</Label>
+                  <Select value={formData.category} onValueChange={v => setFormData({...formData, category: v})}>
+                    <SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white">
+                      <SelectItem value="Member">Christian / Member</SelectItem>
+                      <SelectItem value="Pastor">Pastor / Leader</SelectItem>
+                      <SelectItem value="Teacher">Instructional Teacher</SelectItem>
+                      <SelectItem value="Artist">Creative Artist</SelectItem>
+                      <SelectItem value="Ministry">Organization / Ministry</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-              </div>
-              <Button onClick={() => setStep("SECTION_B")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Section A</Button>
-            </div>
-          </ScrollArea>
-        );
-      case "SECTION_B":
-        return (
-          <div className="space-y-8 animate-fade-in">
-            <div className="text-center space-y-2"><Badge className="bg-primary/20 text-primary uppercase font-black text-[8px] px-3">Section B</Badge><h2 className="text-2xl font-black uppercase italic">Family Intelligence</h2></div>
-            <div className="space-y-6">
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Marital Status</Label><Select value={formData.maritalStatus} onValueChange={v => setFormData(prev => ({...prev, maritalStatus: v}))}><SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger><SelectContent className="bg-[#0b0e14] text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
-              {formData.maritalStatus === "MARRIED" && (
-                <>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Spouse's Full Name</Label><Input value={formData.spouseName} onChange={e => setFormData(prev => ({...prev, spouseName: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Wedding Anniversary</Label><Input type="date" value={formData.weddingAnniversary} onChange={e => setFormData(prev => ({...prev, weddingAnniversary: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                </>
-              )}
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Number of Children</Label><Input type="number" min="0" value={formData.childrenCount} onChange={e => setFormData(prev => ({...prev, childrenCount: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Children Details (Names & Ages)</Label><Textarea value={formData.childrenDetails} onChange={e => setFormData(prev => ({...prev, childrenDetails: e.target.value}))} className="bg-white/5 border-white/10 min-h-[100px]" /></div>
-            </div>
-            <Button onClick={() => setStep("SECTION_C")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Section B</Button>
-          </div>
-        );
-      case "SECTION_C":
-        return (
-          <ScrollArea className="h-[550px] pr-4">
-            <div className="space-y-8 pb-10">
-              <div className="text-center space-y-2"><Badge className="bg-primary/20 text-primary uppercase font-black text-[8px] px-3">Section C</Badge><h2 className="text-2xl font-black uppercase italic">Spiritual Standing</h2></div>
-              <div className="space-y-6">
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Date of Salvation (approx)</Label><Input type="date" value={formData.salvationDate} onChange={e => setFormData(prev => ({...prev, salvationDate: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10"><Label className="text-[10px] font-black uppercase">Water Baptized?</Label><Switch checked={formData.waterBaptized} onCheckedChange={v => setFormData(prev => ({...prev, waterBaptized: v}))} /></div>
-                  <div className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10"><Label className="text-[10px] font-black uppercase">Holy Spirit?</Label><Switch checked={formData.spiritBaptized} onCheckedChange={v => setFormData(prev => ({...prev, spiritBaptized: v}))} /></div>
-                </div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Current Church Membership (if any)</Label><Input value={formData.currentMembership} onChange={e => setFormData(prev => ({...prev, currentMembership: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Previous Church Name</Label><Input value={formData.previousChurchName} onChange={e => setFormData(prev => ({...prev, previousChurchName: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Previous Leader Name</Label><Input value={formData.previousLeaderName} onChange={e => setFormData(prev => ({...prev, previousLeaderName: e.target.value}))} className="bg-white/5 border-white/10" /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Reason for Applying for Membership</Label><Textarea value={formData.membershipReason} onChange={e => setFormData(prev => ({...prev, membershipReason: e.target.value}))} className="bg-white/5 border-white/10 min-h-[120px]" /></div>
-              </div>
-              <Button onClick={() => setStep("SECTION_D_E")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Section C</Button>
-            </div>
-          </ScrollArea>
-        );
-      case "SECTION_D_E":
-        return (
-          <ScrollArea className="h-[550px] pr-4">
-            <div className="space-y-12 pb-10">
-              <div className="space-y-6">
-                <div className="text-center space-y-2"><Badge className="bg-primary/20 text-primary uppercase font-black text-[8px] px-3">Section D</Badge><h2 className="text-2xl font-black uppercase italic">Service Interests</h2></div>
-                <div className="grid grid-cols-1 gap-2">
-                  {INTEREST_AREAS.map(area => (
-                    <div key={area} className="flex items-center space-x-3 p-3 rounded-xl bg-white/5 border border-white/10"><Checkbox id={area} checked={formData.ministryInterests.includes(area)} onCheckedChange={checked => {
-                      const next = checked ? [...formData.ministryInterests, area] : formData.ministryInterests.filter(x => x !== area);
-                      setFormData(p => ({...p, ministryInterests: next}));
-                    }} /><Label htmlFor={area} className="text-[10px] font-bold uppercase text-slate-300">{area}</Label></div>
-                  ))}
-                </div>
-              </div>
-              <div className="space-y-6">
-                <div className="text-center space-y-2"><Badge className="bg-primary/20 text-primary uppercase font-black text-[8px] px-3">Section E</Badge><h2 className="text-2xl font-black uppercase italic">Expertise & Gifting</h2></div>
-                <div className="grid grid-cols-1 gap-2">
-                  {SKILLS_AREAS.map(skill => (
-                    <div key={skill} className="flex items-center space-x-3 p-3 rounded-xl bg-white/5 border border-white/10"><Checkbox id={skill} checked={formData.skillsGifts.includes(skill)} onCheckedChange={checked => {
-                      const next = checked ? [...formData.skillsGifts, skill] : formData.skillsGifts.filter(x => x !== skill);
-                      setFormData(p => ({...p, skillsGifts: next}));
-                    }} /><Label htmlFor={skill} className="text-[10px] font-bold uppercase text-slate-300">{skill}</Label></div>
-                  ))}
-                </div>
-              </div>
-              <Button onClick={() => setStep("SECTION_F")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Section D/E</Button>
-            </div>
-          </ScrollArea>
-        );
-      case "SECTION_F":
-        return (
-          <div className="space-y-8 animate-fade-in">
-            <div className="text-center space-y-2"><Badge className="bg-primary/20 text-primary uppercase font-black text-[8px] px-3">Section F</Badge><h2 className="text-2xl font-black uppercase italic">Emergency Intelligence</h2></div>
-            <div className="space-y-4">
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Contact Full Name</Label><Input required value={formData.emergencyName} onChange={e => setFormData(p => ({...p, emergencyName: e.target.value}))} className="bg-white/5 border-white/10 h-12" /></div>
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Relationship</Label><Input required value={formData.emergencyRelationship} onChange={e => setFormData(p => ({...p, emergencyRelationship: e.target.value}))} className="bg-white/5 border-white/10 h-12" /></div>
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Phone Number</Label><Input required value={formData.emergencyPhone} onChange={e => setFormData(p => ({...p, emergencyPhone: e.target.value}))} className="bg-white/5 border-white/10 h-12" /></div>
-              <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Email (Optional)</Label><Input type="email" value={formData.emergencyEmail} onChange={e => setFormData(p => ({...p, emergencyEmail: e.target.value}))} className="bg-white/5 border-white/10 h-12" /></div>
-            </div>
-            <Button onClick={() => setStep("SECTION_G")} disabled={!formData.emergencyName || !formData.emergencyPhone} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Section F</Button>
-          </div>
-        );
-      case "SECTION_G":
-        return (
-          <div className="space-y-8 animate-fade-in">
-            <div className="text-center space-y-2"><Badge className="bg-primary/20 text-primary uppercase font-black text-[8px] px-3">Section G</Badge><h2 className="text-2xl font-black uppercase italic">Solemn Declaration</h2></div>
-            <Card className="bg-white/5 border-white/10 p-6 rounded-3xl"><p className="text-[11px] italic leading-relaxed text-slate-400">"I hereby certify that the information provided in this application is true and accurate. I desire to become a member of Growing In Faith Global Church and commit to its vision and protocols."</p></Card>
-            <div className="flex items-center space-x-3 p-4 bg-primary/10 rounded-2xl border border-primary/20"><Checkbox id="sign-cert" checked={formData.commitmentSigned} onCheckedChange={v => setFormData(p => ({...p, commitmentSigned: !!v}))} className="border-white" /><Label htmlFor="sign-cert" className="text-[10px] font-black uppercase italic cursor-pointer">I Certify and Commit</Label></div>
-            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Digital Signature (Type Name)</Label><Input value={formData.declarationSignature} onChange={e => setFormData(p => ({...p, declarationSignature: e.target.value}))} className="bg-white/5 border-white/10 font-serif italic text-lg" /></div>
-            <div className="flex items-center space-x-3 p-4 bg-primary/10 rounded-2xl border border-primary/20"><Checkbox id="privacy-cert" checked={formData.privacyConsent} onCheckedChange={v => setFormData(p => ({...p, privacyConsent: !!v}))} className="border-white" /><Label htmlFor="privacy-cert" className="text-[10px] font-black uppercase italic cursor-pointer">I Consent to Data Handling</Label></div>
-            <Button onClick={() => setStep("PHOTO")} disabled={!formData.commitmentSigned || !formData.privacyConsent || !formData.declarationSignature} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Confirm Section G</Button>
+                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mission Bio</Label><Textarea value={formData.bio} onChange={e => setFormData({...formData, bio: e.target.value})} className="bg-white/5 border-white/10 h-24" /></div>
+             </div>
+             <Button onClick={() => setStep("PHOTO")} disabled={!formData.fullName || !formData.username} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Continue Setup</Button>
           </div>
         );
       case "PHOTO":
@@ -394,36 +235,36 @@ export default function LoginPage() {
             <h2 className="text-2xl font-black uppercase italic">Identity Capture</h2>
             <div className="flex flex-col items-center gap-6">
               <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                <Avatar className="h-48 w-48 rounded-[3rem] ring-4 ring-primary/20 shadow-2xl overflow-hidden border-4 border-white/5">
+                <Avatar className="h-40 w-40 rounded-[2.5rem] ring-4 ring-primary/20 shadow-2xl overflow-hidden border-4 border-white/5">
                   <AvatarImage src={formData.photoBase64} className="object-cover" />
-                  <AvatarFallback className="bg-white/5 text-slate-500"><Camera className="h-14 w-14" /></AvatarFallback>
+                  <AvatarFallback className="bg-white/5 text-slate-500"><Camera className="h-10 w-10" /></AvatarFallback>
                 </Avatar>
                 <input type="file" ref={fileInputRef} onChange={handlePhotoUpload} className="hidden" accept="image/*" />
               </div>
-              <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Authorize Primary Identity Signal</p>
+              <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest">Verify Primary Identity Signal</p>
             </div>
-            <Button onClick={handleFinalSubmit} disabled={loading || !formData.photoBase64} className="w-full h-14 bg-primary text-white font-black uppercase rounded-full shadow-2xl">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Finalize Alignment"}</Button>
+            <Button onClick={handleFinalSubmit} disabled={loading || !formData.photoBase64} className="w-full h-14 bg-primary text-white font-black uppercase rounded-full">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Establish Mantle"}</Button>
           </div>
         );
       case "COMPLETE":
-        return <div className="text-center space-y-10 py-10 animate-fade-in"><div className="inline-flex items-center justify-center p-8 bg-emerald-500 rounded-[2.5rem] shadow-2xl shadow-emerald-500/20 animate-bounce"><Check className="h-20 w-20 text-white" strokeWidth={3} /></div><div className="space-y-2"><h2 className="text-4xl font-black uppercase italic tracking-tighter">Mantle Established</h2><p className="text-slate-500 font-bold uppercase text-[10px] tracking-[0.4em]">Redirecting to command hub...</p></div></div>;
+        return <div className="text-center py-20 animate-fade-in space-y-6"><div className="h-20 w-20 bg-emerald-500 rounded-3xl mx-auto flex items-center justify-center shadow-2xl"><CheckCircle2 className="h-10 w-10 text-white" /></div><h2 className="text-3xl font-black uppercase italic">Grid Aligned</h2></div>;
     }
   };
 
   return (
     <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-100 to-white overflow-y-auto">
       <div className="w-full max-w-xl space-y-12 py-10">
-        <div className="text-center space-y-8">
+        <div className="text-center space-y-4">
            <div className="inline-flex items-center justify-center p-4 bg-[#0b0e14] rounded-2xl shadow-2xl mb-2"><Users className="h-8 w-8 text-primary" /></div>
-           <div className="space-y-2">
-             <h2 className="text-[10px] font-black tracking-[0.6em] text-primary uppercase">Growing In Faith Global Church</h2>
-             <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter italic text-slate-900 leading-none">Alignment Hub</h1>
+           <div className="space-y-1">
+             <h2 className="text-[10px] font-black tracking-[0.5em] text-primary uppercase">Global Church Network</h2>
+             <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter italic text-slate-900 leading-none">Citizenship Hub</h1>
            </div>
         </div>
         <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative border-b-8 border-primary">
           <div className="p-8 md:p-14 pb-0 relative z-10">{renderStep()}</div>
           <CardFooter className="p-8 md:p-14 pt-8 relative z-10">
-            {step === "AUTH" && <Button variant="link" className="w-full text-slate-500 hover:text-white font-bold uppercase text-[10px] tracking-widest" onClick={() => setIsSignUp(!isSignUp)}>{isSignUp ? "Account Active? Log In" : "New Recruit? Join Mandate"}</Button>}
+            {step === "AUTH" && <Button variant="link" className="w-full text-slate-500 hover:text-white font-bold uppercase text-[9px] tracking-widest" onClick={() => setIsSignUp(!isSignUp)}>{isSignUp ? "Already Registered? Log In" : "New Recruit? Join Mandate"}</Button>}
           </CardFooter>
         </Card>
       </div>

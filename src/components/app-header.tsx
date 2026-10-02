@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -39,7 +40,6 @@ const checkIsAdmin = (email?: string | null) => {
 /**
  * High-Fidelity App Header
  * Centralizes institutional branding and system intelligence.
- * Optimized for professional clarity.
  */
 export function AppHeader() {
   const { user } = useUser();
@@ -47,20 +47,14 @@ export function AppHeader() {
   const router = useRouter();
   const { t, language, setLanguage } = useTranslation();
 
-  const profileRef = useMemoFirebase(() =>
-    user ? doc(firestore, "profiles", user.uid) : null,
+  const userRef = useMemoFirebase(() =>
+    user ? doc(firestore, "users", user.uid) : null,
     [firestore, user]
   );
-  const { data: profile } = useDoc(profileRef);
+  const { data: profile } = useDoc(userRef);
 
-  const presenceRef = useMemoFirebase(() => 
-    user ? doc(firestore, "presence", user.uid) : null,
-    [firestore, user]
-  );
-  const { data: presence } = useDoc(presenceRef);
-
-  const displayName = profile?.fullName ? `${profile.title || 'Saint'} ${profile.fullName}` : (user?.displayName || "Member");
-  const isOnline = presence?.status === "online";
+  const displayName = profile?.displayName || user?.displayName || "Member";
+  const isOnline = !!profile?.isOnline;
   const isVerified = !!profile?.isVerified || checkIsAdmin(user?.email);
 
   const handleRefresh = () => {
@@ -82,7 +76,7 @@ export function AppHeader() {
                 Family Hubs
               </h1>
             </div>
-            <p className="text-[7px] md:text-[9px] font-bold text-primary uppercase tracking-[0.2em] md:tracking-[0.3em] mt-0.5 hidden sm:block">
+            <p className="text-[7px] md:text-[9px] font-bold text-primary uppercase tracking-[0.3em] mt-0.5 hidden sm:block">
               {language === 'ny' ? 'Lumikizani. Kukula. Atsogolere. Pamodzi.' : 'Connect. Grow. Lead. Together.'}
             </p>
           </div>
@@ -109,18 +103,6 @@ export function AppHeader() {
             </Tooltip>
           </TooltipProvider>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary transition-all">
-                <Globe className="h-5 w-5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1">
-              <DropdownMenuItem onClick={() => setLanguage('en')} className={cn("text-[10px] font-black uppercase py-2 cursor-pointer", language === 'en' && "bg-primary/20")}>English</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setLanguage('ny')} className={cn("text-[10px] font-black uppercase py-2 cursor-pointer", language === 'ny' && "bg-primary/20")}>Chichewa</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
           <Button 
             variant="ghost" 
             size="icon" 
@@ -134,7 +116,7 @@ export function AppHeader() {
           
           <div 
             className="flex items-center gap-3 pl-2 md:pl-4 border-l border-slate-100 cursor-pointer group"
-            onClick={() => router.push('/dashboard/profile')}
+            onClick={() => user && router.push(`/dashboard/user/${user.uid}`)}
           >
             <div className="flex flex-col items-end text-right hidden md:flex">
               <div className="flex items-center gap-1.5">
@@ -153,11 +135,11 @@ export function AppHeader() {
                   isOnline ? "bg-emerald-500 animate-pulse" : "bg-slate-300"
                 )} />
                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">
-                  {isOnline ? (language === 'ny' ? "Wotsogolera" : "Online") : (language === 'ny' ? "Kunja" : "Offline")}
+                  {isOnline ? "Online" : "Offline"}
                 </span>
               </div>
             </div>
-            <SmartAvatar src={profile?.photoURL} fallback={displayName[0]?.toUpperCase()} className="h-8 w-8 md:h-10 md:w-10 ring-2 ring-white shadow-sm transition-all" />
+            <SmartAvatar src={profile?.profilePhotoUrl} fallback={displayName[0]?.toUpperCase()} className="h-8 w-8 md:h-10 md:w-10 ring-2 ring-white shadow-sm transition-all" />
           </div>
         </div>
       </div>

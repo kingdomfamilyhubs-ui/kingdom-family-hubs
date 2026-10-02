@@ -7,26 +7,42 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // USER REGISTRY RULES
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null && request.auth.uid == userId;
+      
+      // Follower Sub-collections
+      match /followers/{followerId} {
+        allow read: if true;
+        allow write: if request.auth != null;
+      }
+      match /following/{followingId} {
+        allow read: if true;
+        allow write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // SOCIAL CONTENT RULES
+    match /posts/{postId} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.authorId == request.auth.uid;
+      allow update: if request.auth != null && (resource.data.authorId == request.auth.uid || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'commentsCount', 'sharesCount']));
+      allow delete: if request.auth != null && resource.data.authorId == request.auth.uid;
+      
+      match /comments/{commentId} {
+        allow read: if true;
+        allow write: if request.auth != null;
+      }
+    }
+
     // INSTITUTIONAL COLLECTIONS
     match /profiles/{userId} { allow read, write: if true; }
     match /media_signals/{signalId} { allow read, write: if true; }
-    match /files/{fileId} { allow read, write: if true; }
-    match /followup_logs/{id} { allow read, write: if true; }
-    match /visitor_applications/{id} { allow read, write: if true; }
     match /hubs/{hubId} { allow read, write: if true; }
-    match /transactions/{txId} { allow read, write: if true; }
-    match /expenditures/{id} { allow read, write: if true; }
     match /conversations/{convoId} { allow read, write: if true; }
-    match /posts/{postId} { allow read, write: if true; }
     match /prayer_requests/{reqId} { allow read, write: if true; }
     match /friend_requests/{reqId} { allow read, write: if true; }
-    match /courses/{courseId} { allow read, write: if true; }
-    match /mentorship_programs/{id} { allow read, write: if true; }
-    match /mentorship_applications/{id} { allow read, write: if true; }
-    match /church_programs/{id} { allow read, write: if true; }
-    match /program_alignments/{id} { allow read, write: if true; }
-    match /calendar_events/{id} { allow read, write: if true; }
-    match /accountability_logs/{id} { allow read, write: if true; }
-    match /global_attendance/{id} { allow read, write: if true; }
   }
 }

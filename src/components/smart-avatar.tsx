@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -19,7 +20,7 @@ export function SmartAvatar({ src, fallback, className }: SmartAvatarProps) {
 
   return (
     <Avatar className={className}>
-      <AvatarImage src={resolvedUrl} className="object-cover" />
+      <AvatarImage src={resolvedUrl || src} className="object-cover" />
       <AvatarFallback className="bg-primary text-white font-black">
         {fallback || '?'}
       </AvatarFallback>

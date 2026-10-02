@@ -53,7 +53,8 @@ import {
   Lock,
   MessageCircle,
   Database,
-  Volume2
+  Volume2,
+  User
 } from "lucide-react";
 
 import {
@@ -83,15 +84,10 @@ const ADMIN_EMAILS = [
   "growinginfaithglobalchurch@gmail.com",
   "norahtryson0@gmail.com"
 ];
-const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
 const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: string) => {
   if (roleId === "High Command" || roleId === "Admin") return true;
   if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
-  if (phone) {
-    const cleaned = phone.replace(/\D/g, "");
-    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
-  }
   return false;
 };
 
@@ -104,13 +100,13 @@ export function DashboardSidebar() {
   const { setOpenMobile } = useSidebar();
   const { t } = useTranslation();
 
-  const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+  const userRef = useMemoFirebase(() => 
+    user ? doc(firestore, "users", user.uid) : null,
     [firestore, user]
   );
-  const { data: profile } = useDoc(profileRef);
+  const { data: profile } = useDoc(userRef);
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber, profile?.roleId);
+  const isAdmin = checkIsAdmin(user?.email, null, profile?.roleId);
 
   const handleLogout = async () => {
     if (!auth) return;
@@ -124,12 +120,12 @@ export function DashboardSidebar() {
       title: "the_mandate",
       items: [
         { name: "home_feed", href: "/dashboard/feed", icon: Home },
+        { name: "profile", href: user ? `/dashboard/user/${user.uid}` : "#", icon: User },
         { name: "dashboard", href: "/dashboard", icon: LayoutDashboard },
         { name: "our_vision", href: "/dashboard/mandate", icon: Target },
         { name: "community_guidelines", href: "/dashboard/guidelines", icon: ShieldCheck },
         { name: "operations_manual", href: "/dashboard/manual", icon: BookMarked },
         { name: "my_progress", href: "/dashboard/growth", icon: TrendingUp },
-        { name: "faq_protocol", href: "/dashboard/faq", icon: HelpCircle },
       ],
     },
     {
@@ -143,8 +139,6 @@ export function DashboardSidebar() {
         { name: "prophetic_decrees", href: "/dashboard/affirmations", icon: Sparkles },
         { name: "interactive_prayers", href: "/dashboard/interactive-prayers", icon: Flame },
         { name: "prayer_wall", href: "/dashboard/prayer-wall", icon: Shield },
-        { name: "live_streams", href: "/dashboard/live", icon: Radio },
-        { name: "royal_life_tv", href: "/dashboard/tv", icon: Tv },
       ],
     },
     {
@@ -168,46 +162,22 @@ export function DashboardSidebar() {
       ],
     },
     {
-      title: "apostolic_oversight",
-      items: [
-        { name: "leadership_hub", href: "/dashboard/leadership", icon: ShieldCheck },
-        { name: "warfare_training", href: "/dashboard/warfare", icon: Swords },
-        { name: "mentorship", href: "/dashboard/mentorship", icon: Crown },
-        { name: "accountability", href: "/dashboard/leadership/accountability", icon: Activity },
-      ],
-    },
-    {
-      title: "logistics_grid",
-      items: [
-        { name: "calendar", href: "/dashboard/leadership/calendar", icon: Calendar },
-        { name: "programs", href: "/dashboard/leadership/programs", icon: LayoutGrid },
-        { name: "stewardship", href: "/dashboard/giving", icon: Wallet },
-        { name: "treasury", href: "/dashboard/treasury", icon: PieChart },
-      ],
-    },
-    {
       title: "high_command",
       role: "admin",
       items: [
         { name: "grid_security", href: "/dashboard/admin/security", icon: Lock },
         { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck },
         { name: "support_signals", href: "/dashboard/admin/support", icon: MessageCircle },
-        { name: "acoustic_vault", href: "/dashboard/admin/audio-vault", icon: Mic2 },
-        { name: "daily_devotional", href: "/dashboard/admin/devotionals", icon: Zap },
-        { name: "visitor_portal", href: "/dashboard/admin/visitors", icon: ShieldAlert },
         { name: "academy", href: "/dashboard/admin/academy", icon: Settings },
         { name: "warfare_training", href: "/dashboard/admin/warfare", icon: Swords },
-        { name: "prophetic_pods", href: "/dashboard/admin/podcasts", icon: Mic },
         { name: "mentorship", href: "/dashboard/admin/mentorship", icon: Crown },
         { name: "global_library", href: "/dashboard/admin/vault", icon: Library },
         { name: "live_streams", href: "/dashboard/admin/live", icon: Radio },
-        { name: "royal_life_tv", href: "/dashboard/admin/broadcasting", icon: Tv },
-        { name: "leadership_hub", href: "/dashboard/admin/leadership", icon: MonitorPlay },
       ],
     },
   ];
 
-  const displayName = profile?.fullName ? `${profile.title || 'Saint'} ${profile.fullName}` : (user?.displayName || "Member");
+  const displayName = profile?.displayName || user?.displayName || "Member";
 
   return (
     <Sidebar className="border-r border-white/5 bg-sidebar text-sidebar-foreground sidebar-grid-pattern">
@@ -220,7 +190,7 @@ export function DashboardSidebar() {
             <h1 className="text-lg font-headline text-white uppercase leading-none italic font-black">
               Family Hubs
             </h1>
-            <span className="text-[6px] font-bold text-accent uppercase tracking-[0.2em] mt-1 whitespace-nowrap">{t('global_library').split(' ')[0]} Network</span>
+            <span className="text-[6px] font-bold text-accent uppercase tracking-widest mt-1">Sovereign Grid</span>
           </div>
         </Link>
       </SidebarHeader>
@@ -273,15 +243,15 @@ export function DashboardSidebar() {
 
       <SidebarFooter className="border-t border-white/5 p-5 bg-black/20">
         <div className="flex items-center gap-3">
-          <div className="relative cursor-pointer group" onClick={() => router.push('/dashboard/profile')}>
-            <SmartAvatar src={profile?.photoURL} fallback={displayName[0]?.toUpperCase()} className="h-9 w-9 rounded-xl ring-1 ring-white/10 group-hover:ring-accent transition-all" />
+          <div className="relative cursor-pointer group" onClick={() => router.push(`/dashboard/user/${user?.uid}`)}>
+            <SmartAvatar src={profile?.profilePhotoUrl} fallback={displayName[0]?.toUpperCase()} className="h-9 w-9 rounded-xl ring-1 ring-white/10 group-hover:ring-accent transition-all" />
             <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-sidebar-background" />
           </div>
           <div className="flex flex-col min-w-0 flex-1">
             <span className="text-xs font-black text-white uppercase italic tracking-tight leading-none truncate">
               {displayName}
             </span>
-            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.roleId === "High Command" ? "Admin" : (profile?.roleId || "Member")}</span>
+            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.category || "Citizen"}</span>
           </div>
           <button 
             onClick={handleLogout} 
