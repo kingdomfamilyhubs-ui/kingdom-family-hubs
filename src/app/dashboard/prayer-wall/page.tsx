@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,10 @@ import {
   MessageCircle,
   Send,
   X,
-  Star
+  Star,
+  ImageIcon,
+  Camera,
+  Download
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -61,6 +64,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 
 const formatDate = (date: any) => {
   if (!date) return "Just now";
@@ -77,6 +81,39 @@ const formatDate = (date: any) => {
     return "Recently";
   }
 };
+
+function PrayerMedia({ mediaId }: { mediaId?: string }) {
+  const url = useResolvedMedia(mediaId);
+  const { toast } = useToast();
+
+  if (!mediaId || !url) return null;
+
+  const handleDownload = () => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Prayer_Evidence_${mediaId}.jpg`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({ title: "Signal Captured" });
+  };
+
+  return (
+    <div className="rounded-2xl overflow-hidden mt-6 border border-white/5 shadow-xl relative group">
+      <img src={url} className="w-full h-full object-cover max-h-[400px]" alt="Prayer Evidence" />
+      <div className="absolute top-4 right-4 z-20">
+        <Button 
+          size="icon" 
+          variant="secondary" 
+          onClick={handleDownload}
+          className="h-10 w-10 rounded-xl bg-black/60 backdrop-blur-md text-white border-white/10 hover:bg-black/80"
+        >
+          <Download className="h-5 w-5" />
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 function DailyPrayerMeeting({ tribe }: { tribe?: string }) {
   const router = useRouter();
@@ -219,9 +256,13 @@ export default function PrayerWall() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const mediaInputRef = useRef<HTMLInputElement>(null);
+  
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [filter, setFilter] = useState("ALL");
   const [formData, setFormData] = useState({ title: "", content: "", type: "PRAYER" });
+  const [attachedMedia, setAttachedMedia] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   
   const [editingRequest, setEditingRequest] = useState<any>(null);
   const [requestToDelete, setRequestToDelete] = useState<string | null>(null);
@@ -244,6 +285,11 @@ export default function PrayerWall() {
     if (filter === "ALL") return true;
     return req.type === filter;
   });
+
+  const handleMediaAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setAttachedMedia(file);
+  };
 
   const handlePray = (requestId: string, currentIntercessors: string[], reqUserId: string, reqTitle: string) => {
     if (!user) return;
@@ -288,28 +334,44 @@ export default function PrayerWall() {
     toast({ title: hasCelebrated ? "Celebration Removed" : "Victory Celebrated!" });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
 
-    const authorName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
+    setIsUploading(true);
+    let mediaId = "";
     
-    const newReq = {
-      userId: user.uid,
-      type: formData.type,
-      title: formData.title,
-      content: formData.content,
-      author: authorName,
-      intercessors: [],
-      likes: [],
-      createdAt: serverTimestamp()
-    };
+    try {
+      if (attachedMedia) {
+        mediaId = `prayer_${user.uid}_${Date.now()}`;
+        await storeMedia(mediaId, attachedMedia);
+      }
 
-    addDocumentNonBlocking(collection(firestore, "prayer_requests"), newReq);
-    
-    setIsDialogOpen(false);
-    setFormData({ title: "", content: "", type: "PRAYER" });
-    toast({ title: "Prayer Shared", description: "Your post has been shared with the community." });
+      const authorName = profile?.fullName || user?.displayName || user?.email?.split('@')[0] || "Member";
+      
+      const newReq = {
+        userId: user.uid,
+        type: formData.type,
+        title: formData.title,
+        content: formData.content,
+        author: authorName,
+        intercessors: [],
+        likes: [],
+        mediaId,
+        createdAt: serverTimestamp()
+      };
+
+      addDocumentNonBlocking(collection(firestore, "prayer_requests"), newReq);
+      
+      setIsDialogOpen(false);
+      setFormData({ title: "", content: "", type: "PRAYER" });
+      setAttachedMedia(null);
+      toast({ title: "Prayer Shared", description: "Your post has been shared with the community." });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Dispatch Failed" });
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   const handleUpdate = (e: React.FormEvent) => {
@@ -373,12 +435,34 @@ export default function PrayerWall() {
                   <Label className="font-bold uppercase text-[10px] text-slate-500">Subject</Label>
                   <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" required value={formData.title} onChange={(e) => setFormData({...formData, title: e.target.value})} />
                 </div>
+                
                 <div className="space-y-2">
-                  <Label className="font-bold uppercase text-[10px] text-slate-500">Description</Label>
+                   <Label className="font-bold uppercase text-[10px] text-slate-500 tracking-widest">Visual Evidence (Optional)</Label>
+                   <div 
+                    onClick={() => mediaInputRef.current?.click()}
+                    className="h-32 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-white/10 transition-all relative overflow-hidden"
+                   >
+                     {attachedMedia ? (
+                       <div className="flex flex-col items-center gap-2">
+                          <CheckCircle2 className="h-6 w-6 text-primary" />
+                          <span className="text-[10px] font-black uppercase text-white truncate px-4 max-w-[200px]">{attachedMedia.name}</span>
+                       </div>
+                     ) : (
+                       <>
+                        <Camera className="h-8 w-8 text-slate-600" />
+                        <span className="text-[9px] font-black uppercase text-slate-500">Attach Visual Evidence</span>
+                       </>
+                     )}
+                   </div>
+                   <input ref={mediaInputRef} type="file" className="hidden" accept="image/*" onChange={handleMediaAttach} />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="font-bold uppercase text-[10px] text-slate-500">Intelligence Details</Label>
                   <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={formData.content} onChange={(e) => setFormData({...formData, content: e.target.value})} />
                 </div>
-                <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                  Share with Community
+                <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                  {isUploading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Dispatch to Grid"}
                 </Button>
               </form>
             </DialogContent>
@@ -480,6 +564,9 @@ export default function PrayerWall() {
                     <div className="text-slate-400 font-medium leading-relaxed italic text-sm md:text-base whitespace-pre-wrap break-words">
                       "<AutoTranslate>{req.content}</AutoTranslate>"
                     </div>
+                    
+                    <PrayerMedia mediaId={req.mediaId} />
+
                     <div className="flex items-center gap-3 pt-6 border-t border-white/5 min-w-0">
                       <Avatar className="h-10 w-10 ring-2 ring-white/5 shrink-0">
                         <AvatarFallback className="text-xs font-black bg-white/5">{req.author?.[0]}</AvatarFallback>
@@ -598,6 +685,7 @@ export default function PrayerWall() {
                   <div className="text-slate-600 font-medium italic leading-relaxed border-l-4 border-emerald-500/20 pl-6 text-sm">
                     "<AutoTranslate>{selectedVictory?.content}</AutoTranslate>"
                   </div>
+                  {selectedVictory?.mediaId && <PrayerMedia mediaId={selectedVictory.mediaId} />}
                 </div>
                 <div className="pt-8 border-t border-slate-100">
                   <h4 className="text-sm font-black uppercase italic text-slate-900 mb-6 flex items-center gap-2">
@@ -621,7 +709,7 @@ export default function PrayerWall() {
             <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
               <Trash2 className="h-8 w-8 text-red-500" />
             </div>
-            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Delete Post?</AlertDialogTitle>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Post?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-center pt-4">
               "This action will permanently remove this prayer request or victory from the wall."
             </AlertDialogDescription>
