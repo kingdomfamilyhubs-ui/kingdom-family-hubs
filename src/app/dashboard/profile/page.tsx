@@ -42,7 +42,7 @@ import { Badge } from "@/components/ui/badge";
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { doc, serverTimestamp } from "firebase/firestore";
-import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -121,19 +121,19 @@ export default function ProfilePage() {
     const { id, createdAt, updatedAt, ...sanitizedData } = editForm;
     const timestamp = serverTimestamp();
     
-    // DUAL-WRITE PROTOCOL: Maintain legacy profiles and modern users dossiers
-    updateDocumentNonBlocking(profileRef, { 
+    // DUAL-WRITE PROTOCOL: Use set with merge to ensure document creation
+    setDocumentNonBlocking(profileRef, { 
       ...sanitizedData, 
       title: "Saint", 
       updatedAt: timestamp 
-    });
+    }, { merge: true });
 
-    updateDocumentNonBlocking(userDocRef, {
+    setDocumentNonBlocking(userDocRef, {
       displayName: editForm.fullName,
       bio: editForm.membershipReason || editForm.reasonForJoining,
       location: `${editForm.city}, ${editForm.countryOfResidence}`,
       updatedAt: timestamp
-    });
+    }, { merge: true });
     
     setIsEditing(false);
     toast({ title: "Dossier Synchronized", description: "Your citizen record has been updated across the grid." });
@@ -155,16 +155,16 @@ export default function ProfilePage() {
       const userField = type === "AVATAR" ? "profilePhotoUrl" : "coverPhotoUrl";
       const timestamp = serverTimestamp();
 
-      // DUAL-WRITE SIGNAL
-      updateDocumentNonBlocking(profileRef, { 
+      // DUAL-WRITE SIGNAL with merge: true to avoid permissions issues
+      setDocumentNonBlocking(profileRef, { 
         [profileField]: signalId, 
         updatedAt: timestamp 
-      });
+      }, { merge: true });
 
-      updateDocumentNonBlocking(userDocRef, {
+      setDocumentNonBlocking(userDocRef, {
         [userField]: signalId,
         updatedAt: timestamp
-      });
+      }, { merge: true });
 
       setEditForm(prev => ({ ...prev, [profileField]: signalId }));
 

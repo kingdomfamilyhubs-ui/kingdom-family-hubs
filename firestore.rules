@@ -97,7 +97,7 @@ service cloud.firestore {
       allow delete: if isInvolvedInConvo(resource.data) || isAdmin();
       
       match /messages/{msgId} {
-        allow read: if isSignedIn(); // Broaden for performance, specific logic in app
+        allow read: if isSignedIn();
         allow write: if isSignedIn();
       }
     }

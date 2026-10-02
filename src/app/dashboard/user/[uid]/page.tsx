@@ -1,7 +1,6 @@
-
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { 
   useUser, 
@@ -17,8 +16,10 @@ import {
   where, 
   orderBy, 
   limit, 
-  Timestamp 
+  Timestamp,
+  serverTimestamp
 } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -45,7 +46,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Globe,
-  Briefcase
+  Briefcase,
+  Zap,
+  RefreshCw
 } from "lucide-react";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -55,12 +58,12 @@ import { toggleFollow } from "@/lib/social";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { useResolvedMedia } from "@/lib/media-vault";
+import { useResolvedMedia, storeMedia } from "@/lib/media-vault";
 
-function ProfileCover({ src }: { src?: string }) {
+function ProfileCover({ src, className }: { src?: string, className?: string }) {
   const resolved = useResolvedMedia(src);
   return (
-    <div className="absolute inset-0 bg-[#0b0e14]">
+    <div className={cn("absolute inset-0 bg-[#0b0e14]", className)}>
       {resolved ? (
         <img src={resolved} className="w-full h-full object-cover opacity-80" alt="Cover" />
       ) : (
@@ -77,15 +80,20 @@ export default function UserProfileHub() {
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
   
   const [isFollowing, setIsFollowing] = useState(false);
   const [activeTab, setActiveTab] = useState("posts");
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isUploading, setIsUploading] = useState<"AVATAR" | "HEADER" | null>(null);
 
   const isMe = currentUser?.uid === uid;
 
   const userRef = useMemoFirebase(() => doc(firestore, "users", uid as string), [firestore, uid]);
   const { data: targetUser, isLoading: userLoading } = useDoc(userRef);
+
+  const legacyProfileRef = useMemoFirebase(() => doc(firestore, "profiles", uid as string), [firestore, uid]);
 
   const postsQuery = useMemoFirebase(() => 
     query(collection(firestore, "posts"), where("authorId", "==", uid), orderBy("createdAt", "desc"), limit(20)),
@@ -117,6 +125,47 @@ export default function UserProfileHub() {
     }
   };
 
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>, type: "AVATAR" | "HEADER") => {
+    const file = event.target.files?.[0];
+    if (!file || !currentUser || !isMe || !userRef || !legacyProfileRef) return;
+
+    setIsUploading(type);
+    try {
+      const prefix = type === "AVATAR" ? "identity" : "header";
+      const signalId = `${prefix}_${currentUser.uid}_${Date.now()}`;
+      
+      console.log(`[IDENTITY] Capturing ${type} signal: ${signalId}`);
+      const cloudUrl = await storeMedia(signalId, file);
+      
+      const profileField = type === "AVATAR" ? "photoURL" : "headerURL";
+      const userField = type === "AVATAR" ? "profilePhotoUrl" : "coverPhotoUrl";
+      const timestamp = serverTimestamp();
+
+      // DUAL-WRITE SIGNAL with merge: true to avoid permissions issues
+      setDocumentNonBlocking(userRef, {
+        [userField]: signalId,
+        updatedAt: timestamp
+      }, { merge: true });
+
+      setDocumentNonBlocking(legacyProfileRef, { 
+        [profileField]: signalId, 
+        updatedAt: timestamp 
+      }, { merge: true });
+
+      toast({ title: "Signal Synchronized", description: "Identity coordinate successfully archived." });
+    } catch (e: any) { 
+      console.error("[IDENTITY_SYNC_ERROR]", e);
+      toast({ 
+        variant: "destructive", 
+        title: "Capture Failed", 
+        description: "Grid access denied or signal interrupted." 
+      }); 
+    } finally { 
+      setIsUploading(null); 
+      if (event.target) event.target.value = "";
+    }
+  };
+
   const handleShare = () => {
     const url = `${window.location.origin}/dashboard/user/${uid}`;
     navigator.clipboard.writeText(url);
@@ -134,28 +183,37 @@ export default function UserProfileHub() {
 
   return (
     <div className="max-w-4xl mx-auto animate-fade-in bg-white pb-32">
-      {/* HEADER SECTOR - Reference matched */}
+      {/* HEADER SECTOR */}
       <section className="relative h-[250px] md:h-[350px] overflow-hidden group">
         <ProfileCover src={targetUser.coverPhotoUrl} />
         
         {isMe && (
-          <Button variant="ghost" size="icon" className="absolute bottom-4 right-4 z-30 bg-white/20 hover:bg-white/40 text-white rounded-full h-10 w-10 backdrop-blur-md border border-white/20">
-            <Camera className="h-5 w-5" />
+          <Button 
+            onClick={() => !isUploading && coverInputRef.current?.click()}
+            variant="ghost" 
+            size="icon" 
+            className="absolute bottom-4 right-4 z-30 bg-white/20 hover:bg-white/40 text-white rounded-full h-10 w-10 backdrop-blur-md border border-white/20"
+          >
+            {isUploading === "HEADER" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Camera className="h-5 w-5" />}
           </Button>
         )}
+        <input type="file" ref={coverInputRef} onChange={e => handleFileChange(e, "HEADER")} className="hidden" accept="image/*" />
 
         <div className="absolute -bottom-16 left-6 md:left-10 z-30">
           <div className="relative inline-block">
             <div className="relative group">
                <SmartAvatar src={targetUser.profilePhotoUrl} fallback={targetUser.displayName?.[0]} className="h-32 w-32 md:h-44 md:w-44 rounded-full border-[6px] border-white shadow-xl ring-1 ring-black/5" />
                {isMe && (
-                 <div className="absolute bottom-2 right-2 h-9 w-9 bg-slate-100 rounded-full border-2 border-white flex items-center justify-center shadow-lg cursor-pointer hover:bg-white transition-colors">
-                    <Camera className="h-4 w-4 text-slate-900" />
+                 <div 
+                  onClick={() => !isUploading && avatarInputRef.current?.click()}
+                  className="absolute bottom-2 right-2 h-9 w-9 bg-slate-100 rounded-full border-2 border-white flex items-center justify-center shadow-lg cursor-pointer hover:bg-white transition-colors z-40"
+                 >
+                    {isUploading === "AVATAR" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4 text-slate-900" />}
                  </div>
                )}
             </div>
+            <input type="file" ref={avatarInputRef} onChange={e => handleFileChange(e, "AVATAR")} className="hidden" accept="image/*" />
             
-            {/* Share Note Bubble (Per reference) */}
             {isMe && (
               <div className="absolute -top-6 -left-2 bg-white rounded-2xl p-3 shadow-2xl border border-slate-100 animate-bounce [animation-duration:3s]">
                 <p className="text-[9px] font-black uppercase tracking-tight text-slate-900">Share a note...</p>
@@ -238,11 +296,6 @@ export default function UserProfileHub() {
                 </div>
               )}
            </div>
-           {isMe && (
-             <Button variant="outline" onClick={() => router.push('/dashboard/profile')} className="w-full h-11 bg-primary/5 border-none text-primary font-black uppercase text-[10px] rounded-xl mt-2">
-               Edit public details
-             </Button>
-           )}
         </div>
       </section>
 
@@ -290,7 +343,7 @@ export default function UserProfileHub() {
              <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-4">
                 {[...Array(6)].map((_, i) => (
                   <div key={i} className="aspect-square rounded-2xl bg-slate-200 overflow-hidden relative group cursor-pointer shadow-sm">
-                     <img src={`https://picsum.photos/seed/${uid}${i}/400/400`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="" />
+                     <img src={`https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/media/vault_${uid}${i}`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="" />
                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
                 ))}
@@ -305,7 +358,7 @@ export default function UserProfileHub() {
                       <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Joined Grid</span><p className="text-sm font-bold">{formatDate(targetUser.createdAt)}</p></div>
                       <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Identity Handle</span><p className="text-sm font-black text-primary">@{targetUser.username}</p></div>
                       <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Account Class</span><p className="text-sm font-bold uppercase">{targetUser.accountType || 'PERSONAL'}</p></div>
-                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Sector Sector</span><p className="text-sm font-bold uppercase">{targetUser.category || 'Member'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Sector Category</span><p className="text-sm font-bold uppercase">{targetUser.category || 'Member'}</p></div>
                    </div>
                 </div>
              </Card>
