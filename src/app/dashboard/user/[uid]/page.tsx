@@ -51,7 +51,9 @@ import {
   Zap,
   RefreshCw,
   AlertCircle,
-  Plus
+  Plus,
+  User,
+  Activity
 } from "lucide-react";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
