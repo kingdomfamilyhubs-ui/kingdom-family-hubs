@@ -1,10 +1,11 @@
+
 'use server';
 
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
- * AUTHORITATIVE: Uses provided account coordinates for familyhubs-r2-token.
- * REMOVED: All simulation/mock data logic for professional deployment.
+ * AUTHORITATIVE: Uses provided account coordinates for familyhubs-media.
+ * HARDENED: Presigned URL Protocol for high-capacity binary dispatches.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
@@ -16,6 +17,7 @@ function getR2Client() {
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
 
   if (!accessKeyId || !secretAccessKey) {
+    // TACTICAL ALERT: Ensure environment variables are established in deployment
     throw new Error("STORAGE_AUTH_MISSING: R2_ACCESS_KEY_ID or R2_SECRET_ACCESS_KEY not established in environment.");
   }
 
@@ -34,12 +36,11 @@ function getR2Client() {
  * Useful for small identity assets or background syncs.
  */
 export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
-  console.log(`[R2_GATEWAY] Initializing relay for signal: ${id} (Bucket: familyhubs-r2-token)`);
+  console.log(`[R2_GATEWAY] Initializing relay for signal: ${id} (Bucket: familyhubs-media)`);
   
   try {
     const client = getR2Client();
-    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-r2-token";
-    const accountId = process.env.R2_ACCOUNT_ID || "3cee1930f216c404d993568b2e6a6b5c";
+    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
     const objectKey = `media/${id}`;
     
     const buffer = Buffer.from(base64Data, 'base64');
@@ -55,7 +56,7 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
 
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
-      : `https://${bucket}.${accountId}.r2.cloudflarestorage.com/${objectKey}`;
+      : `https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/${objectKey}`;
 
     return { 
       success: true, 
@@ -75,10 +76,11 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
  * Direct-to-Cloud bypassing the Next.js server limits.
  */
 export async function getPresignedUrlAction(id: string, contentType: string) {
+  console.log(`[R2_GATEWAY] Generating presigned link for: ${id}`);
+  
   try {
     const client = getR2Client();
-    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-r2-token";
-    const accountId = process.env.R2_ACCOUNT_ID || "3cee1930f216c404d993568b2e6a6b5c";
+    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
     const objectKey = `media/${id}`;
     
     const command = new PutObjectCommand({
@@ -87,11 +89,12 @@ export async function getPresignedUrlAction(id: string, contentType: string) {
       ContentType: contentType,
     });
 
+    // 1 Hour TTL for the presigned coordinate
     const uploadUrl = await getSignedUrl(client, command, { expiresIn: 3600 });
 
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
-      : `https://${bucket}.${accountId}.r2.cloudflarestorage.com/${objectKey}`;
+      : `https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/${objectKey}`;
 
     return { 
       success: true, 

@@ -1,10 +1,11 @@
+
 'use client';
 
 /**
  * @fileOverview Universal Institutional Media Vault
- * Synchronized with the Global Cloudflare R2 Grid.
+ * Synchronized with the Global Cloudflare R2 Grid (familyhubs-media).
  * Hardened for 100% reliability with Presigned URL Protocol.
- * REMOVED: Mock/Generated data logic.
+ * NO MOCK DATA - Uses 100% production binary dispatches.
  */
 
 import { useState, useEffect } from 'react';
@@ -17,10 +18,10 @@ const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
  * Universal Store Protocol (V2 - Direct-to-Cloud)
- * Requests a presigned coordinate and uploads directly to R2.
+ * Requests a presigned coordinate and uploads directly from the client to R2.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating professional R2 dispatch for: ${id}`);
+  console.log(`[VAULT] Initiating production R2 dispatch for: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
@@ -52,10 +53,10 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     const coordResult = await getPresignedUrlAction(id, contentType);
     
     if (!coordResult.success || !coordResult.uploadUrl) {
-      throw new Error(coordResult.error || "R2 Grid Connection Refused. Check environment credentials.");
+      throw new Error(coordResult.error || "R2 Grid Connection Refused. Ensure production keys are active.");
     }
 
-    // C. DIRECT UPLOAD
+    // C. DIRECT UPLOAD (CLIENT -> CLOUDFLARE)
     console.log(`[VAULT] Establishing direct-to-cloud link...`);
     const uploadResponse = await fetch(coordResult.uploadUrl, {
       method: 'PUT',
@@ -78,11 +79,12 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       url: cloudUrl,
       type: contentType,
       createdAt: serverTimestamp(),
-      provider: "CLOUDFLARE_R2"
+      provider: "CLOUDFLARE_R2",
+      bucket: "familyhubs-media"
     }, { merge: true });
 
     RESOLUTION_CACHE.set(id, cloudUrl);
-    console.log(`[VAULT] Signal archived in R2: ${cloudUrl}`);
+    console.log(`[VAULT] Signal successfully archived: ${cloudUrl}`);
     return cloudUrl;
   } catch (e: any) {
     console.error("[VAULT_CRITICAL] R2 Dispatch interrupted:", e);
