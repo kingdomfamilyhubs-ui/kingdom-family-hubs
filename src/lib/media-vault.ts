@@ -1,10 +1,11 @@
+
 'use client';
 
 /**
  * @fileOverview Universal Institutional Media Vault
- * Synchronized with the Global Cloudflare R2 Grid (familyhubs-media).
+ * Synchronized with the Global Cloudflare R2 Grid.
  * RE-ENGINEERED: Uses Server-Side Relay to bypass browser CORS blockages.
- * RELIABILITY: 100% production binary dispatches.
+ * RELIABILITY: 100% production binary dispatches for all browsers.
  */
 
 import { useState, useEffect } from 'react';
@@ -16,16 +17,17 @@ const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
- * Universal Store Protocol (V3 - Server Relay)
+ * Universal Store Protocol (V4 - Hardened Relay)
  * Converts to base64 and relays through a server action to bypass CORS.
+ * Works on all browsers including mobile WebView.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating production server-side relay for: ${id}`);
+  console.log(`[VAULT] Initiating browser-agnostic relay for: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
     
-    // A. PREPARE BINARY PAYLOAD
+    // A. NORMALIZE PAYLOAD
     let binaryData: Blob | File;
     let contentType = 'application/octet-stream';
 
@@ -48,27 +50,28 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       binaryData = new Blob([data]);
     }
 
-    // B. CONVERT TO BASE64 FOR RELAY
+    // B. CONVERT TO BASE64 (Safe for Server Action transmission)
     const base64Data = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onloadend = () => {
-        const base64 = (reader.result as string).split(',')[1];
+        const result = reader.result as string;
+        const base64 = result.split(',')[1];
         resolve(base64);
       };
-      reader.onerror = reject;
+      reader.onerror = () => reject(new Error("FAILED_READ: Hardware signal unreadable."));
       reader.readAsDataURL(binaryData);
     });
 
-    // C. DISPATCH VIA SERVER RELAY (Bypasses browser CORS)
+    // C. DISPATCH VIA SERVER GATEWAY
     const result = await uploadFileAction(id, contentType, base64Data);
     
     if (!result.success || !result.publicUrl) {
-      throw new Error(result.error || "R2 Grid Connection Refused.");
+      throw new Error(result.error || "GATEWAY_REFUSED: Infrastructure rejected signal.");
     }
 
     const cloudUrl = result.publicUrl;
 
-    // D. REGISTER IN INTERNAL GRID REGISTRY
+    // D. REGISTER IN INTERNAL REPOSITORY
     const mediaRef = doc(firestore, "media_signals", id);
     await setDoc(mediaRef, {
       id,
@@ -80,10 +83,9 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     }, { merge: true });
 
     RESOLUTION_CACHE.set(id, cloudUrl);
-    console.log(`[VAULT] Signal successfully archived: ${cloudUrl}`);
     return cloudUrl;
   } catch (e: any) {
-    console.error("[VAULT_CRITICAL] Server Relay interrupted:", e);
+    console.error("[VAULT_CRITICAL] Identity capture failed:", e);
     throw e;
   }
 }

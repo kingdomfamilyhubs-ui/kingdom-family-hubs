@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -9,21 +10,20 @@
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
+// AUTHORITATIVE PRODUCTION COORDINATES
+const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID || "d8e45f95907c065b84f910fc91e70736";
+const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY || "a85f8366878d6d8e6d8c0be620d4b11eeefcc9f3a9b65fef59bfe43e38c8861b";
+const R2_ENDPOINT = process.env.R2_ENDPOINT || "https://3cee1930f216c404d993568b2e6a6b5c.r2.cloudflarestorage.com";
+const R2_BUCKET = process.env.R2_BUCKET_NAME || "familyhubs-media";
+const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL || "https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev";
+
 function getR2Client() {
-  const endpoint = process.env.R2_ENDPOINT;
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-
-  if (!accessKeyId || !secretAccessKey || !endpoint) {
-    throw new Error("STORAGE_AUTH_MISSING: R2 credentials not established in environment. Contact High Command.");
-  }
-
   return new S3Client({
     region: "auto",
-    endpoint,
+    endpoint: R2_ENDPOINT,
     credentials: {
-      accessKeyId,
-      secretAccessKey,
+      accessKeyId: R2_ACCESS_KEY_ID,
+      secretAccessKey: R2_SECRET_ACCESS_KEY,
     },
   });
 }
@@ -37,13 +37,13 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
   
   try {
     const client = getR2Client();
-    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
     const objectKey = `media/${id}`;
     
+    // Convert base64 back to buffer for S3 transmission
     const buffer = Buffer.from(base64Data, 'base64');
     
     const command = new PutObjectCommand({
-      Bucket: bucket,
+      Bucket: R2_BUCKET,
       Key: objectKey,
       ContentType: contentType,
       Body: buffer,
@@ -52,9 +52,7 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     await client.send(command);
 
     // Build the public resolution URL using the authoritative R2 public domain
-    const publicUrl = process.env.R2_PUBLIC_URL 
-      ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
-      : `https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/${objectKey}`;
+    const publicUrl = `${R2_PUBLIC_URL}/${objectKey}`;
 
     return { 
       success: true, 
@@ -65,14 +63,8 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     
     let errorMessage = e.message || "R2 Relay signal interrupted.";
     
-    // AWS/S3 Error mapping
-    if (
-      e.name === 'SignatureDoesNotMatch' || 
-      e.name === 'InvalidAccessKeyId' || 
-      e.name === 'InvalidSecretKey' ||
-      e.$metadata?.httpStatusCode === 403 ||
-      e.$metadata?.httpStatusCode === 401
-    ) {
+    // AWS/S3 Error mapping for actionable intelligence
+    if (e.name === 'SignatureDoesNotMatch' || e.$metadata?.httpStatusCode === 403) {
       errorMessage = "R2_AUTH_FAILED: Grid rejected credentials. Ensure API Token has Object Read & Write permissions.";
     }
 
