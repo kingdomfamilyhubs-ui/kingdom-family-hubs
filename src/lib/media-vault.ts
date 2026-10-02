@@ -50,15 +50,17 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     }
 
     // B. OBTAIN PRESIGNED COORDINATE
-    const coordResult = await getPresignedUrlAction(id, contentType);
+    const r2Result = await getPresignedUrlAction(id, contentType);
     
-    if (!coordResult.success || !coordResult.uploadUrl) {
-      throw new Error(coordResult.error || "R2 Grid Connection Refused. Ensure production keys are active.");
+    if (!r2Result.success || !r2Result.uploadUrl) {
+      throw new Error(r2Result.error || "R2 Grid Connection Refused. Ensure R2_ACCESS_KEY_ID is set correctly.");
     }
+
+    const cloudUrl = r2Result.publicUrl!;
 
     // C. DIRECT UPLOAD (CLIENT -> CLOUDFLARE)
     console.log(`[VAULT] Establishing direct-to-cloud link...`);
-    const uploadResponse = await fetch(coordResult.uploadUrl, {
+    const uploadResponse = await fetch(r2Result.uploadUrl, {
       method: 'PUT',
       body: binaryData,
       headers: {
@@ -69,8 +71,6 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     if (!uploadResponse.ok) {
       throw new Error(`Cloud Grid rejected transmission: ${uploadResponse.statusText}`);
     }
-
-    const cloudUrl = coordResult.publicUrl!;
 
     // D. REGISTER IN INTERNAL GRID REGISTRY
     const mediaRef = doc(firestore, "media_signals", id);

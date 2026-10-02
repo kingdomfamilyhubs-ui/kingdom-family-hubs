@@ -4,20 +4,20 @@
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
- * AUTHORITATIVE: Uses verified account coordinates for familyhubs-media.
- * HARDENED: Presigned URL Protocol for high-capacity binary dispatches.
+ * AUTHORITATIVE: Pointed to familyhubs-media bucket.
+ * NO SIMULATION: Professional-grade binary path only.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 function getR2Client() {
+  // Use provided coordinates from environment
   const endpoint = process.env.R2_ENDPOINT || "https://3cee1930f216c404d993568b2e6a6b5c.r2.cloudflarestorage.com";
   const accessKeyId = process.env.R2_ACCESS_KEY_ID;
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
 
   if (!accessKeyId || !secretAccessKey) {
-    // TACTICAL ALERT: Access keys are mandatory for production grid connectivity.
     throw new Error("STORAGE_AUTH_MISSING: R2_ACCESS_KEY_ID or R2_SECRET_ACCESS_KEY not established in environment.");
   }
 
@@ -52,7 +52,7 @@ export async function getPresignedUrlAction(id: string, contentType: string) {
     // 1 Hour TTL for the presigned coordinate
     const uploadUrl = await getSignedUrl(client, command, { expiresIn: 3600 });
 
-    // Build the public resolution URL using the custom R2 public domain
+    // Build the public resolution URL using the authoritative R2 public domain
     const publicUrl = process.env.R2_PUBLIC_URL 
       ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
       : `https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/${objectKey}`;
