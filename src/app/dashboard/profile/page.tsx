@@ -155,7 +155,7 @@ export default function ProfilePage() {
       const userField = type === "AVATAR" ? "profilePhotoUrl" : "coverPhotoUrl";
       const timestamp = serverTimestamp();
 
-      // DUAL-WRITE SIGNAL with merge: true to avoid permissions issues
+      // DUAL-WRITE SIGNAL with merge: true to ensure document creation
       setDocumentNonBlocking(profileRef, { 
         [profileField]: signalId, 
         updatedAt: timestamp 
@@ -444,6 +444,10 @@ export default function ProfilePage() {
           </ScrollArea>
         </DialogContent>
       </Dialog>
+
+      {/* HIDDEN INPUTS FOR DIRECT PROFILE INTERACTION */}
+      <input type="file" ref={fileInputRef} onChange={e => handleFileChange(e, "AVATAR")} className="hidden" accept="image/*" />
+      <input type="file" ref={headerInputRef} onChange={e => handleFileChange(e, "HEADER")} className="hidden" accept="image/*" />
     </div>
   );
 }

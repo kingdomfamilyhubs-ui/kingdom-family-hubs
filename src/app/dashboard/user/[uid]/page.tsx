@@ -348,6 +348,10 @@ export default function UserProfileHub() {
                    <p className="text-sm font-medium"><AutoTranslate>{targetUser.location}</AutoTranslate></p>
                 </div>
               )}
+              <div className="flex items-center gap-4">
+                 <div className="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><Activity className="h-5 w-5" /></div>
+                 <p className="text-sm font-medium uppercase font-black tracking-widest text-slate-400">Joined Grid: {formatDate(targetUser.createdAt)}</p>
+              </div>
            </div>
         </div>
       </section>
@@ -397,7 +401,7 @@ export default function UserProfileHub() {
                 {[...Array(6)].map((_, i) => (
                   <div key={i} className="aspect-square rounded-2xl bg-slate-200 overflow-hidden relative group cursor-pointer shadow-sm">
                      <img src={`https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/media/vault_${uid}${i}`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="" />
-                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-10 transition-opacity" />
                   </div>
                 ))}
              </div>
