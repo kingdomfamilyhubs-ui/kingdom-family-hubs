@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -17,7 +18,8 @@ import {
   orderBy, 
   limit, 
   Timestamp,
-  serverTimestamp
+  serverTimestamp,
+  setDoc
 } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent } from "@/components/ui/card";
@@ -48,7 +50,8 @@ import {
   Globe,
   Briefcase,
   Zap,
-  RefreshCw
+  RefreshCw,
+  AlertCircle
 } from "lucide-react";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -96,7 +99,7 @@ export default function UserProfileHub() {
   const legacyProfileRef = useMemoFirebase(() => doc(firestore, "profiles", uid as string), [firestore, uid]);
 
   const postsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "posts"), where("authorId", "==", uid), orderBy("createdAt", "desc"), limit(20)),
+    query(collection(firestore, "posts"), where("userId", "==", uid), orderBy("createdAt", "desc"), limit(20)),
     [firestore, uid]
   );
   const { data: posts } = useCollection(postsQuery);
@@ -125,6 +128,37 @@ export default function UserProfileHub() {
     }
   };
 
+  const handleInitializeIdentity = async () => {
+    if (!currentUser || !isMe || !firestore) return;
+    setIsSyncing(true);
+    try {
+      const uRef = doc(firestore, "users", currentUser.uid);
+      await setDoc(uRef, {
+        uid: currentUser.uid,
+        displayName: currentUser.displayName || "Kingdom Member",
+        username: `user_${currentUser.uid.substring(0, 5)}`,
+        email: currentUser.email || "",
+        profilePhotoUrl: currentUser.photoURL || "",
+        followersCount: 0,
+        followingCount: 0,
+        postsCount: 0,
+        isVerified: false,
+        isOnline: true,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        privacy: {
+          profileVisibility: "PUBLIC",
+          postsVisibility: "PUBLIC"
+        }
+      }, { merge: true });
+      toast({ title: "Identity Synchronized" });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Initialization Failed" });
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>, type: "AVATAR" | "HEADER") => {
     const file = event.target.files?.[0];
     if (!file || !currentUser || !isMe || !userRef || !legacyProfileRef) return;
@@ -135,13 +169,13 @@ export default function UserProfileHub() {
       const signalId = `${prefix}_${currentUser.uid}_${Date.now()}`;
       
       console.log(`[IDENTITY] Capturing ${type} signal: ${signalId}`);
-      const cloudUrl = await storeMedia(signalId, file);
+      await storeMedia(signalId, file);
       
       const profileField = type === "AVATAR" ? "photoURL" : "headerURL";
       const userField = type === "AVATAR" ? "profilePhotoUrl" : "coverPhotoUrl";
       const timestamp = serverTimestamp();
 
-      // DUAL-WRITE SIGNAL with merge: true to avoid permissions issues
+      // DUAL-WRITE SIGNAL with merge: true to ensure document creation
       setDocumentNonBlocking(userRef, {
         [userField]: signalId,
         updatedAt: timestamp
@@ -166,12 +200,6 @@ export default function UserProfileHub() {
     }
   };
 
-  const handleShare = () => {
-    const url = `${window.location.origin}/dashboard/user/${uid}`;
-    navigator.clipboard.writeText(url);
-    toast({ title: "Coordinate Copied", description: "Profile link synchronized to clipboard." });
-  };
-
   if (userLoading) return (
     <div className="h-full flex flex-col items-center justify-center py-40 gap-4">
       <Loader2 className="animate-spin h-10 w-10 text-primary opacity-20" />
@@ -179,7 +207,23 @@ export default function UserProfileHub() {
     </div>
   );
   
-  if (!targetUser) return <div className="p-20 text-center uppercase font-black text-slate-400">User Profile Not Found</div>;
+  if (!targetUser) return (
+    <div className="p-20 flex flex-col items-center justify-center gap-8 text-center animate-fade-in">
+      <div className="h-24 w-24 rounded-[2rem] bg-slate-50 border-2 border-dashed border-slate-200 flex items-center justify-center">
+        <AlertCircle className="h-10 w-10 text-slate-300" />
+      </div>
+      <div className="space-y-2">
+        <h3 className="text-2xl font-black uppercase italic text-slate-900">User Profile Not Found</h3>
+        <p className="text-sm text-slate-500 italic max-w-xs mx-auto">"This identity coordinate has not yet been synchronized with the global grid."</p>
+      </div>
+      {isMe && (
+        <Button onClick={handleInitializeIdentity} disabled={isSyncing} className="h-14 px-10 bg-primary text-white rounded-2xl font-black uppercase text-xs shadow-xl">
+          {isSyncing ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+          Initialize Identity Now
+        </Button>
+      )}
+    </div>
+  );
 
   return (
     <div className="max-w-4xl mx-auto animate-fade-in bg-white pb-32">
@@ -281,7 +325,7 @@ export default function UserProfileHub() {
            <div className="space-y-4">
               <div className="flex items-center gap-4">
                  <div className="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><User className="h-5 w-5" /></div>
-                 <p className="text-sm font-medium"><span className="font-black text-slate-900">Profile</span> · <AutoTranslate>{targetUser.category || "Christian Church"}</AutoTranslate></p>
+                 <p className="text-sm font-medium"><span className="font-black text-slate-900">Profile</span> · <AutoTranslate>{targetUser.category || "Christian Member"}</AutoTranslate></p>
               </div>
               {targetUser.website && (
                 <div className="flex items-center gap-4">

@@ -15,7 +15,7 @@ import { GlobalSignalPlayer } from "@/components/global-signal-player";
 import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 import { setUserOnline } from "@/lib/presence";
-import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { doc, updateDoc, serverTimestamp, getDoc, setDoc } from "firebase/firestore";
 import { motion, AnimatePresence } from "framer-motion";
 
 const ADMIN_EMAILS = [
@@ -49,6 +49,34 @@ export default function DashboardLayout({
     }
     
     if (user && firestore) {
+      // IDENTITY AUTO-SYNCHRONIZATION PROTOCOL
+      // Ensures every authenticated user has a corresponding Firestore dossier.
+      const uRef = doc(firestore, "users", user.uid);
+      getDoc(uRef).then((snap) => {
+        if (!snap.exists()) {
+          console.log("[IDENTITY] Profile signal missing. Initializing default dossier...");
+          setDoc(uRef, {
+            uid: user.uid,
+            displayName: user.displayName || "Kingdom Member",
+            username: `user_${user.uid.substring(0, 5)}`,
+            email: user.email || "",
+            profilePhotoUrl: user.photoURL || "",
+            coverPhotoUrl: "",
+            followersCount: 0,
+            followingCount: 0,
+            postsCount: 0,
+            isVerified: checkIsAdmin(user.email),
+            isOnline: true,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+            privacy: {
+              profileVisibility: "PUBLIC",
+              postsVisibility: "PUBLIC"
+            }
+          }, { merge: true });
+        }
+      });
+
       setUserOnline(firestore, user.uid);
       
       if (checkIsAdmin(user.email)) {
