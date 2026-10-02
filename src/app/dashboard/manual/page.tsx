@@ -25,7 +25,9 @@ import {
   Mic,
   Activity,
   UserCheck,
-  Scale
+  Scale,
+  Key,
+  Database
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -41,7 +43,6 @@ import { cn } from "@/lib/utils";
 /**
  * Operations Manual
  * The authoritative handbook for GIFGC Members and Leaders.
- * Written in professional UK/US English for institutional clarity.
  */
 export default function OperationsManual() {
   const router = useRouter();
@@ -146,40 +147,49 @@ export default function OperationsManual() {
             </Card>
           </AccordionItem>
 
-          {/* CHAPTER 2: SPIRITUAL DISCIPLINE */}
-          <AccordionItem value="discipline" className="border-none">
+          {/* CHAPTER 6: CLOUD INFRASTRUCTURE (R2) */}
+          <AccordionItem value="infrastructure" className="border-none">
             <Card className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden border border-slate-50 group">
               <AccordionTrigger className="px-8 py-8 hover:no-underline text-left group">
                 <div className="flex items-center gap-6">
-                  <div className="h-14 w-14 rounded-2xl bg-accent flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform shrink-0">
-                    <Zap className="h-7 w-7" />
+                  <div className="h-14 w-14 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform shrink-0">
+                    <Database className="h-7 w-7" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">02. Spiritual Discipline</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Daily Synchronization Protocols</p>
+                    <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">06. Cloud Storage (R2)</h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Configuring the Media Vault</p>
                   </div>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="px-8 pb-10 pt-0">
                 <div className="pl-20 space-y-10 max-w-3xl">
-                  <div className="grid gap-8">
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-3">
-                        <Zap className="h-4 w-4 text-accent" />
-                        <h4 className="text-sm font-black uppercase italic">Daily Devotional</h4>
-                      </div>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        Members are expected to synchronize their hearts three times daily: Morning, Afternoon, and Evening. This maintains our collective spiritual focus.
-                      </p>
+                  <div className="space-y-6">
+                    <h4 className="text-sm font-black uppercase italic text-indigo-600 border-l-4 border-indigo-600 pl-4">R2 API Token Deployment</h4>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      To enable high-fidelity media uploads (Photos, Audio, Video), you must establish a secure link with Cloudflare R2 using an **API Token**.
+                    </p>
+                    <div className="space-y-4 bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                       <h5 className="text-[10px] font-black uppercase text-indigo-900">Step-by-Step Authorization:</h5>
+                       <ul className="space-y-4">
+                         {[
+                           "Go to Cloudflare Dashboard > R2 > Manage R2 API Tokens.",
+                           "Select 'Create API Token' and choose 'Object Read & Write' permission.",
+                           "Specify access to the 'familyhubs-media' bucket.",
+                           "Copy the generated 'Access Key ID' and 'Secret Access Key'.",
+                           "Paste these values into the application's environment variables (R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY)."
+                         ].map((step, i) => (
+                           <li key={i} className="flex gap-3 text-xs text-slate-600 italic">
+                             <div className="h-5 w-5 rounded-full bg-white flex items-center justify-center text-[10px] font-black border border-indigo-100 shrink-0">{i+1}</div>
+                             <span className={cn(i === 3 && "font-black text-indigo-600")}>{step}</span>
+                           </li>
+                         ))}
+                       </ul>
                     </div>
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-3">
-                        <BookOpen className="h-4 w-4 text-primary" />
-                        <h4 className="text-sm font-black uppercase italic">Bible Mastery</h4>
-                      </div>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        The Spirit Life Bible is our primary study tool, providing high-fidelity translations and sector-specific study guides.
-                      </p>
+                    <div className="p-4 rounded-xl bg-amber-50 border border-amber-100 flex gap-3">
+                       <Shield className="h-5 w-5 text-amber-600 shrink-0" />
+                       <p className="text-[10px] text-amber-700 font-medium">
+                         <strong>CRITICAL:</strong> Do NOT use your Account ID or Endpoint URL as the Access Keys. These will result in an 'Unauthorized' signal rejection.
+                       </p>
                     </div>
                   </div>
                 </div>
