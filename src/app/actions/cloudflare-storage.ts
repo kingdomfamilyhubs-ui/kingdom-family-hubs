@@ -4,7 +4,7 @@
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
- * AUTHORITATIVE: Uses provided account coordinates for familyhubs-media.
+ * AUTHORITATIVE: Uses verified account coordinates for familyhubs-media.
  * HARDENED: Presigned URL Protocol for high-capacity binary dispatches.
  */
 
@@ -17,7 +17,7 @@ function getR2Client() {
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
 
   if (!accessKeyId || !secretAccessKey) {
-    // TACTICAL ALERT: Ensure environment variables are established in deployment
+    // TACTICAL ALERT: Access keys are mandatory for production grid connectivity.
     throw new Error("STORAGE_AUTH_MISSING: R2_ACCESS_KEY_ID or R2_SECRET_ACCESS_KEY not established in environment.");
   }
 
@@ -32,11 +32,47 @@ function getR2Client() {
 }
 
 /**
- * Server-Side Relay Action for Direct-to-R2 Transmission.
- * Useful for small identity assets or background syncs.
+ * Generates a presigned upload coordinate for massive payloads.
+ * Direct-to-Cloud bypassing the Next.js server limits.
+ */
+export async function getPresignedUrlAction(id: string, contentType: string) {
+  console.log(`[R2_GATEWAY] Generating production presigned link for: ${id}`);
+  
+  try {
+    const client = getR2Client();
+    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
+    const objectKey = `media/${id}`;
+    
+    const command = new PutObjectCommand({
+      Bucket: bucket,
+      Key: objectKey,
+      ContentType: contentType,
+    });
+
+    // 1 Hour TTL for the presigned coordinate
+    const uploadUrl = await getSignedUrl(client, command, { expiresIn: 3600 });
+
+    // Build the public resolution URL using the custom R2 public domain
+    const publicUrl = process.env.R2_PUBLIC_URL 
+      ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
+      : `https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/${objectKey}`;
+
+    return { 
+      success: true, 
+      uploadUrl,
+      publicUrl 
+    };
+  } catch (e: any) {
+    console.error("[R2_PRESIGNED_ERR] Production link generation failed:", e);
+    return { success: false, error: e.message || "R2 Grid initialization failure." };
+  }
+}
+
+/**
+ * Server-Side Relay Action for small identity assets.
  */
 export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
-  console.log(`[R2_GATEWAY] Initializing relay for signal: ${id} (Bucket: familyhubs-media)`);
+  console.log(`[R2_GATEWAY] Initializing production relay for signal: ${id}`);
   
   try {
     const client = getR2Client();
@@ -63,46 +99,10 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
       publicUrl 
     };
   } catch (e: any) {
-    console.error("[R2_RELAY_CRITICAL] Dispatch failed:", e);
+    console.error("[R2_RELAY_CRITICAL] Production dispatch failed:", e);
     return { 
       success: false, 
       error: e.message || "R2 Relay signal interrupted." 
     };
-  }
-}
-
-/**
- * Generates a presigned upload coordinate for massive payloads.
- * Direct-to-Cloud bypassing the Next.js server limits.
- */
-export async function getPresignedUrlAction(id: string, contentType: string) {
-  console.log(`[R2_GATEWAY] Generating presigned link for: ${id}`);
-  
-  try {
-    const client = getR2Client();
-    const bucket = process.env.R2_BUCKET_NAME || "familyhubs-media";
-    const objectKey = `media/${id}`;
-    
-    const command = new PutObjectCommand({
-      Bucket: bucket,
-      Key: objectKey,
-      ContentType: contentType,
-    });
-
-    // 1 Hour TTL for the presigned coordinate
-    const uploadUrl = await getSignedUrl(client, command, { expiresIn: 3600 });
-
-    const publicUrl = process.env.R2_PUBLIC_URL 
-      ? `${process.env.R2_PUBLIC_URL}/${objectKey}`
-      : `https://pub-dadacedb73f34c978c4ea0c3729c2556.r2.dev/${objectKey}`;
-
-    return { 
-      success: true, 
-      uploadUrl,
-      publicUrl 
-    };
-  } catch (e: any) {
-    console.error("[R2_PRESIGNED_ERR]", e);
-    return { success: false, error: e.message };
   }
 }
