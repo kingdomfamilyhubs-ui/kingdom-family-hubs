@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -12,16 +11,11 @@ import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 function getR2Client() {
   const endpoint = process.env.R2_ENDPOINT || "https://3cee1930f216c404d993568b2e6a6b5c.r2.cloudflarestorage.com";
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID || "d8e45f95907c065b84f910fc91e70736";
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY || "a85f8366878d6d8e6d8c0be620d4b11eeefcc9f3a9b65fef59bfe43e38c8861b";
 
   if (!accessKeyId || !secretAccessKey) {
     throw new Error("STORAGE_AUTH_MISSING: R2 credentials not established in environment.");
-  }
-
-  // TACTICAL CHECK: Prevent common misconfiguration where user provides endpoint as key
-  if (secretAccessKey.startsWith('http')) {
-    throw new Error("R2_AUTH_MISCONFIGURED: Your Secret Access Key is incorrect. It appears to be an Endpoint URL. Ensure you are using the random Secret string from Cloudflare R2 API Tokens.");
   }
 
   return new S3Client({
@@ -80,7 +74,7 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
       e.$metadata?.httpStatusCode === 403 ||
       e.$metadata?.httpStatusCode === 401
     ) {
-      errorMessage = "R2_AUTH_FAILED: Cloudflare grid rejected your credentials. Ensure you have Object Read & Write permissions on your API Token.";
+      errorMessage = "R2_AUTH_FAILED: Cloudflare grid rejected your credentials. Ensure your API Token has Object Read & Write permissions.";
     }
 
     return { 
