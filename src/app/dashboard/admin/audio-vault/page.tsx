@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -129,6 +128,7 @@ export default function AudioVaultAdmin() {
       toast({ variant: "destructive", title: "Transmission Failure" });
     } finally {
       setIsUploading(false);
+      if (e.target) e.target.value = "";
     }
   };
 
@@ -138,9 +138,16 @@ export default function AudioVaultAdmin() {
       mediaRecorder.current = new MediaRecorder(stream);
       const chunks: any[] = [];
 
-      mediaRecorder.current.ondataavailable = (e) => chunks.push(e.data);
+      mediaRecorder.current.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+      
       mediaRecorder.current.onstop = async () => {
         const blob = new Blob(chunks, { type: 'audio/webm' });
+        
+        // Clean up tracks
+        stream.getTracks().forEach(t => t.stop());
+        
         setIsUploading(true);
         try {
           const signalId = `audio_rec_${Date.now()}`;
@@ -158,7 +165,7 @@ export default function AudioVaultAdmin() {
         }
       };
 
-      mediaRecorder.current.start();
+      mediaRecorder.current.start(200);
       setIsRecording(true);
       setRecordingTime(0);
       recordingInterval.current = setInterval(() => setRecordingTime(prev => prev + 1), 1000);
@@ -236,11 +243,17 @@ export default function AudioVaultAdmin() {
                      <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={isUploading || isRecording} className="h-14 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
                        {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />} Upload MP3
                      </Button>
-                     <Button type="button" onClick={() => isRecording ? stopRecording() : startRecording()} disabled={isUploading} className={cn("h-14 rounded-xl font-black uppercase text-[9px]", isRecording ? "bg-red-600 animate-pulse" : "bg-primary text-white")}>
-                        {isRecording ? <Square className="h-4 w-4 mr-2 fill-current" /> : <Mic2 className="h-4 w-4 mr-2" />} {isRecording ? `Stop (${recordingTime}s)` : "Capture Voice"}
+                     <Button type="button" onClick={() => isRecording ? stopRecording() : startRecording()} disabled={isUploading} className={cn("h-14 rounded-xl font-black uppercase text-[9px] transition-all", isRecording ? "bg-red-600 animate-pulse" : "bg-primary text-white")}>
+                        {isRecording ? <Square className="h-4 w-4 mr-2 fill-current" /> : <Mic2 className="h-4 w-4 mr-2" />} {isRecording ? `STOP (${recordingTime}s)` : "Capture Voice"}
                      </Button>
                      <input type="file" ref={audioInputRef} className="hidden" accept="audio/*" onChange={handleAudioUpload} />
                   </div>
+                  {isUploading && (
+                    <div className="flex items-center gap-2 mt-2 px-2">
+                      <div className="h-1 w-1 bg-emerald-500 rounded-full animate-ping" />
+                      <span className="text-[7px] font-black uppercase text-slate-500 tracking-[0.3em]">Grid Synchronization in Progress...</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2">

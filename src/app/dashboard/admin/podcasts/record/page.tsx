@@ -9,32 +9,24 @@ import {
   Save, 
   Loader2, 
   ChevronLeft, 
-  Play, 
-  Pause, 
   Signal, 
-  Flame, 
   ShieldCheck, 
   Zap,
   Volume2,
   Lock,
-  ArrowRight
+  Copy,
+  Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { storeMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 
-const ADMIN_EMAILS = [
-  "kingdomfamilyhubs@gmail.com", 
-  "josephtryson@gmail.com", 
-  "growinginfaithglobalchurch@gmail.com",
-  "norahtryson0@gmail.com"
-];
-
-const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
-
+/**
+ * Professional Acoustic Waveform Visualization
+ */
 function BigRecordingWaveform({ isRecording, analyzerData }: { isRecording: boolean, analyzerData: number[] }) {
   return (
     <div className="flex items-end justify-center gap-1.5 h-64 md:h-80 w-full px-10">
@@ -84,7 +76,8 @@ export default function PodcastRecordingRoom() {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      const audioCtx = new AudioContextClass();
       const source = audioCtx.createMediaStreamSource(stream);
       const analyzer = audioCtx.createAnalyser();
       analyzer.fftSize = 128;
@@ -111,17 +104,21 @@ export default function PodcastRecordingRoom() {
       mediaRecorder.current = new MediaRecorder(stream);
       const chunks: any[] = [];
 
-      mediaRecorder.current.ondataavailable = (e) => chunks.push(e.data);
+      mediaRecorder.current.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+
       mediaRecorder.current.onstop = () => {
         const blob = new Blob(chunks, { type: 'audio/webm' });
         setAudioBlob(blob);
+        // Explicitly terminate tracks to clear hardware light
         if (streamRef.current) {
           streamRef.current.getTracks().forEach(track => track.stop());
           streamRef.current = null;
         }
       };
 
-      mediaRecorder.current.start();
+      mediaRecorder.current.start(200); // 200ms slices for better reliability
       setIsRecording(true);
       setRecordingTime(0);
       recordingInterval.current = setInterval(() => setRecordingTime(prev => prev + 1), 1000);
@@ -138,12 +135,6 @@ export default function PodcastRecordingRoom() {
       setIsRecording(false);
       if (recordingInterval.current) clearInterval(recordingInterval.current);
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
-      
-      // TACTICAL: Terminate the tracks immediately to release the microphone light
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
-        streamRef.current = null;
-      }
     }
   };
 
@@ -154,16 +145,19 @@ export default function PodcastRecordingRoom() {
       const signalId = `podcast_raw_${Date.now()}`;
       await storeMedia(signalId, audioBlob);
       
+      // PROFESSIONAL PROTOCOL: Provide ID and Copy to Clipboard
+      await navigator.clipboard.writeText(signalId);
+      
       toast({ 
         title: "Intelligence Archived", 
-        description: `Signal ID: ${signalId}. Use this in the Podcast Studio to publish.` 
+        description: `Signal ID: ${signalId} has been copied to your clipboard. Use it to publish in the studio.` 
       });
       
-      navigator.clipboard.writeText(signalId);
-      
-      router.push('/dashboard/admin/podcasts');
+      setTimeout(() => {
+        router.push('/dashboard/admin/podcasts');
+      }, 1000);
     } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
+      toast({ variant: "destructive", title: "Sync Failed", description: "Grid synchronization encountered interference." });
     } finally {
       setIsSaving(false);
     }
@@ -184,36 +178,42 @@ export default function PodcastRecordingRoom() {
            </Button>
            <div className="space-y-1">
              <div className="flex items-center gap-2">
-               <div className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse" />
+               <div className={cn("h-1.5 w-1.5 rounded-full", isRecording ? "bg-red-500 animate-pulse" : "bg-slate-700")} />
                <h2 className="text-xl font-black uppercase italic tracking-tighter">Acoustic Studio</h2>
              </div>
              <p className="text-[10px] font-black uppercase text-slate-500 tracking-[0.3em]">Recording Secure Briefing</p>
            </div>
         </div>
         <div className="flex items-center gap-4">
-           <div className="px-6 py-2 rounded-full bg-white/5 border border-white/10 font-mono text-xl font-black text-emerald-400">
+           <div className={cn(
+             "px-6 py-2 rounded-full border font-mono text-xl font-black transition-all",
+             isRecording ? "bg-emerald-500/10 border-emerald-500 text-emerald-400" : "bg-white/5 border-white/10 text-slate-500"
+           )}>
              {formatTime(recordingTime)}
            </div>
         </div>
       </header>
 
       <main className="flex-1 flex flex-col items-center justify-center p-10 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10 pointer-events-none">
+        <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
            <svg viewBox="0 0 1000 1000" className="w-full h-full fill-primary">
               <defs>
-                 <radialGradient id="grad-mic" cx="50%" cy="50%" r="50%">
+                 <radialGradient id="grad-mic-v2" cx="50%" cy="50%" r="50%">
                     <stop offset="0%" stopColor="hsl(var(--primary))" />
                     <stop offset="100%" stopColor="transparent" />
                  </radialGradient>
               </defs>
-              <rect width="100%" height="100%" fill="url(#grad-mic)" />
+              <rect width="100%" height="100%" fill="url(#grad-mic-v2)" />
            </svg>
         </div>
 
         <div className="w-full max-w-5xl space-y-16 relative z-10">
            <div className="text-center space-y-6">
-              <Badge className="bg-emerald-500/20 text-emerald-500 border-none font-black text-[10px] uppercase tracking-[0.4em] px-6 py-2 rounded-full">
-                 {isRecording ? 'Capturing Frequency' : audioBlob ? 'Signal Stored' : 'Awaiting Link'}
+              <Badge className={cn(
+                "border-none font-black text-[10px] uppercase tracking-[0.4em] px-6 py-2 rounded-full transition-all",
+                isRecording ? "bg-red-600 text-white animate-pulse" : audioBlob ? "bg-emerald-500 text-white" : "bg-white/5 text-slate-500"
+              )}>
+                 {isRecording ? 'CAPTURING FREQUENCY' : audioBlob ? 'SIGNAL CAPTURED' : 'AWAITING START'}
               </Badge>
               <h3 className="text-4xl md:text-7xl font-black uppercase italic leading-none tracking-tighter">
                 {isRecording ? 'Broadcasting Word' : 'Mission Voice'}
@@ -226,9 +226,9 @@ export default function PodcastRecordingRoom() {
               <div className="flex items-center gap-8">
                 {audioBlob && !isRecording && (
                   <Button 
-                    onClick={() => setAudioBlob(null)}
+                    onClick={() => { setAudioBlob(null); setRecordingTime(0); }}
                     variant="ghost" 
-                    className="h-16 w-16 rounded-full text-red-500 bg-red-500/10 hover:bg-red-500/20"
+                    className="h-16 w-16 rounded-full text-red-500 bg-red-500/10 hover:bg-red-500/20 transition-all"
                   >
                     <Trash2 className="h-6 w-6" />
                   </Button>
@@ -249,10 +249,10 @@ export default function PodcastRecordingRoom() {
                    <Button 
                     onClick={handleSave}
                     disabled={isSaving}
-                    className="h-16 px-10 bg-emerald-600 hover:bg-emerald-700 text-white rounded-[1.5rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105"
+                    className="h-16 px-10 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105"
                    >
                      {isSaving ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : <Save className="h-5 w-5 mr-3" />}
-                     Archive Intel
+                     Archive Intelligence
                    </Button>
                 )}
               </div>
@@ -260,7 +260,7 @@ export default function PodcastRecordingRoom() {
               {!isRecording && !audioBlob && (
                 <div className="flex items-center gap-3 text-slate-500">
                    <ShieldCheck className="h-5 w-5" />
-                   <span className="text-[10px] font-black uppercase tracking-widest">End-to-End Encrypted Recording</span>
+                   <span className="text-[10px] font-black uppercase tracking-widest">End-to-End Encrypted Secure Line</span>
                 </div>
               )}
            </div>
@@ -277,9 +277,12 @@ export default function PodcastRecordingRoom() {
                <p className="text-xs font-bold uppercase italic text-white">Grid Isolated Session</p>
             </div>
          </div>
-         <p className="text-[10px] font-medium text-slate-500 italic max-w-md text-center md:text-right">
-            "Every spoken word in this studio is a strategic coordinate. Ensure your frequency is aligned before dispatching to the global grid."
-         </p>
+         <div className="flex items-center gap-3">
+            <Activity className="h-4 w-4 text-primary animate-pulse" />
+            <p className="text-[10px] font-medium text-slate-500 italic max-w-md text-center md:text-right">
+              "Every spoken word in this studio is a strategic coordinate. Ensure your frequency is aligned before dispatching to the global grid."
+            </p>
+         </div>
       </footer>
     </div>
   );

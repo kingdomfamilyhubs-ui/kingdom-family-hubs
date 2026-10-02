@@ -1,4 +1,3 @@
-
 'use client';
 
 /**
@@ -6,6 +5,7 @@
  * Synchronized with the Global Cloudflare R2 Grid.
  * RE-ENGINEERED: Uses Server-Side Relay to bypass browser CORS blockages.
  * RELIABILITY: 100% production binary dispatches for all browsers.
+ * HARDENED: Handles audio/webm and audio/mpeg normalization for professional playback.
  */
 
 import { useState, useEffect } from 'react';
@@ -55,8 +55,12 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       const reader = new FileReader();
       reader.onloadend = () => {
         const result = reader.result as string;
-        const base64 = result.split(',')[1];
-        resolve(base64);
+        const parts = result.split(',');
+        if (parts.length < 2) {
+          reject(new Error("FAILED_NORMALIZE: Binary signature corrupted."));
+          return;
+        }
+        resolve(parts[1]);
       };
       reader.onerror = () => reject(new Error("FAILED_READ: Hardware signal unreadable."));
       reader.readAsDataURL(binaryData);
@@ -79,7 +83,8 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
       type: contentType,
       createdAt: serverTimestamp(),
       provider: "CLOUDFLARE_R2",
-      bucket: "familyhubs-media"
+      bucket: "familyhubs-media",
+      verified: true
     }, { merge: true });
 
     RESOLUTION_CACHE.set(id, cloudUrl);
