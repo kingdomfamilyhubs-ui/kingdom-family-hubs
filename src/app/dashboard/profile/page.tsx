@@ -103,7 +103,9 @@ export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState<any>({});
 
+  const userDocRef = useMemoFirebase(() => user ? doc(firestore, "users", user.uid) : null, [firestore, user]);
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  
   const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
 
   useEffect(() => {
@@ -114,23 +116,32 @@ export default function ProfilePage() {
 
   const handleUpdateProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !profileRef) return;
+    if (!user || !profileRef || !userDocRef) return;
     
     const { id, createdAt, updatedAt, ...sanitizedData } = editForm;
+    const timestamp = serverTimestamp();
     
+    // DUAL-WRITE PROTOCOL: Maintain legacy profiles and modern users dossiers
     updateDocumentNonBlocking(profileRef, { 
       ...sanitizedData, 
       title: "Saint", 
-      updatedAt: serverTimestamp() 
+      updatedAt: timestamp 
+    });
+
+    updateDocumentNonBlocking(userDocRef, {
+      displayName: editForm.fullName,
+      bio: editForm.membershipReason || editForm.reasonForJoining,
+      location: `${editForm.city}, ${editForm.countryOfResidence}`,
+      updatedAt: timestamp
     });
     
     setIsEditing(false);
-    toast({ title: "Dossier Synchronized", description: "Your citizen record has been updated." });
+    toast({ title: "Dossier Synchronized", description: "Your citizen record has been updated across the grid." });
   };
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>, type: "AVATAR" | "HEADER") => {
     const file = event.target.files?.[0];
-    if (!file || !user || !profileRef) return;
+    if (!file || !user || !profileRef || !userDocRef) return;
 
     setIsUploading(type);
     try {
@@ -140,13 +151,22 @@ export default function ProfilePage() {
       console.log(`[IDENTITY] Capturing ${type} signal: ${signalId}`);
       await storeMedia(signalId, file);
       
-      const field = type === "AVATAR" ? "photoURL" : "headerURL";
+      const profileField = type === "AVATAR" ? "photoURL" : "headerURL";
+      const userField = type === "AVATAR" ? "profilePhotoUrl" : "coverPhotoUrl";
+      const timestamp = serverTimestamp();
+
+      // DUAL-WRITE SIGNAL
       updateDocumentNonBlocking(profileRef, { 
-        [field]: signalId, 
-        updatedAt: serverTimestamp() 
+        [profileField]: signalId, 
+        updatedAt: timestamp 
       });
 
-      setEditForm(prev => ({ ...prev, [field]: signalId }));
+      updateDocumentNonBlocking(userDocRef, {
+        [userField]: signalId,
+        updatedAt: timestamp
+      });
+
+      setEditForm(prev => ({ ...prev, [profileField]: signalId }));
 
       toast({ title: "Signal Synchronized", description: "Institutional asset successfully linked to your dossier." });
     } catch (e: any) { 
@@ -154,7 +174,7 @@ export default function ProfilePage() {
       toast({ 
         variant: "destructive", 
         title: "Capture Failed", 
-        description: "The hardware signal was interrupted. Ensure you have a stable connection and try again." 
+        description: "Grid access denied or signal interrupted." 
       }); 
     } finally { 
       setIsUploading(null); 
