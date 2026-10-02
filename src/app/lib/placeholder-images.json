@@ -2,6 +2,12 @@
 {
   "placeholderImages": [
     {
+      "id": "hero-banner",
+      "description": "Professional 16:9 church landing banner representing a vibrant worship atmosphere.",
+      "imageUrl": "https://picsum.photos/seed/hubhero/1600/900",
+      "imageHint": "church worship"
+    },
+    {
       "id": "leadership-vision",
       "description": "A high-altitude view of a sunrise over mountains, representing strategic leadership and vision.",
       "imageUrl": "https://picsum.photos/seed/leadership77/1200/800",

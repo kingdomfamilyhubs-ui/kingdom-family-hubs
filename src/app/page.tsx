@@ -1,7 +1,9 @@
+
 "use client";
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,11 +30,13 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function LandingPage() {
   const { user, isLoading } = useUser();
   const { language } = useTranslation();
 
+  const heroImage = PlaceHolderImages.find(img => img.id === "hero-banner");
   const motto = language === 'ny' ? 'Lumikizani. Kukula. Atsogolere. Pamodzi.' : 'Connect. Grow. Lead. Together.';
 
   return (
@@ -73,7 +77,39 @@ export default function LandingPage() {
       </nav>
 
       <main className="flex-1 pt-16 md:pt-24">
-        <section className="relative min-h-[95vh] flex flex-col items-center justify-center px-6 text-center overflow-hidden bg-[#020617]">
+        {/* 16:9 HERO BANNER SIGNAL */}
+        <section className="w-full bg-[#020617] px-6 py-6 md:py-10">
+          <div className="max-w-7xl mx-auto">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8 }}
+              className="relative aspect-video w-full rounded-[2.5rem] md:rounded-[4rem] overflow-hidden shadow-2xl border-4 border-white/5"
+            >
+              {heroImage && (
+                <Image 
+                  src={heroImage.imageUrl} 
+                  alt="Kingdom Hub Banner"
+                  fill
+                  className="object-cover opacity-60 transition-transform duration-1000 hover:scale-105"
+                  priority
+                  data-ai-hint={heroImage.imageHint}
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent opacity-80" />
+              <div className="absolute bottom-10 left-10 md:bottom-20 md:left-20 z-10 space-y-4">
+                <Badge className="bg-accent text-white border-none px-6 py-2 font-black text-[10px] uppercase tracking-[0.4em] rounded-full shadow-xl">
+                  Global Mandate active
+                </Badge>
+                <h2 className="text-3xl md:text-6xl font-headline font-black text-white uppercase italic leading-none tracking-tighter">
+                  Welcome to <br /> the network
+                </h2>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        <section className="relative min-h-[85vh] flex flex-col items-center justify-center px-6 text-center overflow-hidden bg-[#020617]">
           {/* HOLINESS AURA LAYERS */}
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.12)_0%,transparent_60%)] aura-glow" />
@@ -87,7 +123,7 @@ export default function LandingPage() {
             </svg>
           </div>
 
-          <div className="max-w-7xl mx-auto space-y-12 md:space-y-20 relative z-10 py-20">
+          <div className="max-w-7xl mx-auto space-y-12 md:space-y-20 relative z-10 py-10">
             <div className="space-y-10 md:space-y-12">
               <motion.div 
                 initial={{ opacity: 0, scale: 0.8 }}
