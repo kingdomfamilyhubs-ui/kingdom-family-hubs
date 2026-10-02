@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { usePersistentSignal } from "@/lib/persistent-signal";
 import { cn } from "@/lib/utils";
 import { useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
+import { AutoTranslate } from "@/components/auto-translate";
 
 function PodcastBannerImage({ src, id }: { src?: string, id: string }) {
   const resolved = useResolvedMedia(src);
@@ -162,7 +163,6 @@ export default function PodcastTerminal() {
       return;
     }
 
-    // If already playing this ID, playSignal handles the toggle instantly
     if (activeSignal?.id === ep.id) {
       playSignal(activeSignal);
       return;
@@ -211,10 +211,10 @@ export default function PodcastTerminal() {
             </div>
             <CardContent className="p-8 space-y-6 relative z-10">
               <div className="space-y-2">
-                <h2 className="text-3xl font-black uppercase italic leading-none">{podcast.title}</h2>
+                <h2 className="text-3xl font-black uppercase italic leading-none"><AutoTranslate>{podcast.title}</AutoTranslate></h2>
                 <p className="text-[10px] font-bold text-accent uppercase tracking-[0.3em]">{podcast.author}</p>
               </div>
-              <p className="text-sm text-slate-400 italic leading-relaxed">"{podcast.description}"</p>
+              <p className="text-sm text-slate-400 italic leading-relaxed">"<AutoTranslate>{podcast.description}</AutoTranslate>"</p>
             </CardContent>
           </Card>
         </div>
@@ -235,7 +235,7 @@ export default function PodcastTerminal() {
                  <div className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[8px]">
                    <Activity className="h-3 w-3 animate-pulse" /> Signal Visualizer Active
                  </div>
-                 <h4 className="text-white text-xl font-black uppercase italic leading-none truncate">{activeSignal.title}</h4>
+                 <h4 className="text-white text-xl font-black uppercase italic leading-none truncate"><AutoTranslate>{activeSignal.title}</AutoTranslate></h4>
                </div>
                <div className="relative z-10">
                  <DynamicAcousticWaveform isPlaying={isPlaying} />
@@ -280,7 +280,7 @@ export default function PodcastTerminal() {
                          </div>
                          <div className="min-w-0 flex-1">
                             <h4 className={cn("text-base font-black uppercase italic leading-none truncate", isActive ? "text-primary" : "text-slate-900")}>
-                              {ep.title}
+                              <AutoTranslate>{ep.title}</AutoTranslate>
                             </h4>
                             <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-2">{ep.duration || '15:00'}</p>
                          </div>
@@ -303,7 +303,7 @@ export default function PodcastTerminal() {
                       <MiniPlayerThumb src={activeSignal.thumbnailUrl} id={activeSignal.id} />
                    </div>
                    <div className="min-w-0">
-                      <h5 className="font-black uppercase italic text-sm truncate">{activeSignal.title}</h5>
+                      <h5 className="font-black uppercase italic text-sm truncate"><AutoTranslate>{activeSignal.title}</AutoTranslate></h5>
                       <p className="text-[10px] font-bold text-accent uppercase tracking-widest truncate">{activeSignal.author}</p>
                    </div>
                 </div>

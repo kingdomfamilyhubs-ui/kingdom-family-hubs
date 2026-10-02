@@ -30,6 +30,7 @@ import { collection, query, orderBy, where, limit } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { AutoTranslate } from "@/components/auto-translate";
 
 function PodcastCoverImage({ src, id }: { src?: string, id: string }) {
   const resolved = useResolvedMedia(src);
@@ -61,7 +62,7 @@ function LivePodcastAlerter() {
     <motion.div 
       initial={{ scale: 0.95, opacity: 0, y: -20 }}
       animate={{ scale: 1, opacity: 1, y: 0 }}
-      className="w-full mb-12"
+      className="w-full max-w-2xl mb-12"
     >
       <Card className="bg-amber-600/5 border-2 border-amber-600/20 rounded-[2.5rem] overflow-hidden backdrop-blur-xl relative group transition-all hover:border-amber-600/40 shadow-xl">
         <div className="absolute inset-0 bg-gradient-to-r from-amber-600/10 via-transparent to-transparent pointer-events-none" />
