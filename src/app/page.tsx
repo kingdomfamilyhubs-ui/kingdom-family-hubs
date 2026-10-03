@@ -101,13 +101,11 @@ export default function LandingPage() {
       </nav>
 
       <main className="flex-1 pt-16 md:pt-24">
-        {/* CINEMATIC EDGE-TO-EDGE HERO BANNER (2.3:1) - NO ROUNDED CORNERS */}
         <section className="w-full bg-[#020617]">
           <HeroBannerSignal settings={landingSettings} />
         </section>
 
         <section className="relative min-h-[85vh] flex flex-col items-center justify-center px-6 text-center overflow-hidden bg-[#020617]">
-          {/* HOLINESS AURA LAYERS */}
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.12)_0%,transparent_60%)] aura-glow" />
             <svg className="w-full h-full opacity-[0.03]" xmlns="http://www.w3.org/2000/svg">
@@ -133,44 +131,31 @@ export default function LandingPage() {
                 </Badge>
               </motion.div>
 
-              <div className="flex flex-col space-y-4 md:space-y-6">
-                <div className="space-y-2">
-                  <motion.h1 
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2, duration: 1 }}
-                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] xl:text-[8.5rem] 2xl:text-[9.5rem] font-headline font-black uppercase tracking-tighter text-white leading-[0.9]"
-                  >
-                    Transforming
-                  </motion.h1>
-                  <motion.h1 
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4, duration: 1 }}
-                    className="text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] xl:text-[8.5rem] 2xl:text-[9.5rem] font-headline font-black italic uppercase tracking-tighter text-accent leading-[0.9] drop-shadow-[0_0_50px_rgba(250,204,21,0.3)]"
-                  >
-                    Non Extinct
-                  </motion.h1>
-                </div>
-                
-                <div className="flex flex-col md:flex-row md:items-center justify-center md:gap-10 pt-4">
-                  <motion.h1 
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6, duration: 1 }}
-                    className="text-4xl sm:text-6xl md:text-7xl lg:text-[6rem] xl:text-[7rem] 2xl:text-[8rem] font-headline font-black uppercase tracking-tighter text-slate-700/50 leading-none"
-                  >
-                    Into
-                  </motion.h1>
-                  <motion.h1 
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.8, duration: 1 }}
-                    className="text-4xl sm:text-6xl md:text-7xl lg:text-[6rem] xl:text-[7rem] 2xl:text-[8rem] font-headline font-black uppercase tracking-tighter text-slate-700/50 leading-none"
-                  >
-                    Existence
-                  </motion.h1>
-                </div>
+              <div className="flex flex-col items-center">
+                <motion.h1 
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2, duration: 1 }}
+                  className="text-5xl sm:text-7xl md:text-8xl lg:text-[8rem] xl:text-[9rem] font-headline font-black uppercase tracking-tighter text-white leading-none"
+                >
+                  Transforming
+                </motion.h1>
+                <motion.h1 
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4, duration: 1 }}
+                  className="text-5xl sm:text-7xl md:text-8xl lg:text-[8rem] xl:text-[10rem] font-headline font-black italic uppercase tracking-tighter text-accent leading-none -mt-2 md:-mt-4 drop-shadow-[0_0_50px_rgba(250,204,21,0.3)]"
+                >
+                  Non Extinct
+                </motion.h1>
+                <motion.h1 
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6, duration: 1 }}
+                  className="text-4xl sm:text-6xl md:text-7xl lg:text-[7rem] xl:text-[8rem] font-headline font-black uppercase tracking-tighter text-white/90 leading-none -mt-1 md:-mt-2"
+                >
+                  Into Existence
+                </motion.h1>
               </div>
 
               <motion.div 
@@ -311,7 +296,7 @@ export default function LandingPage() {
                   </p>
                 </div>
 
-                <Button asChild size="xl" className="h-20 px-20 bg-white text-primary hover:bg-accent hover:text-white rounded-[2.5rem] font-black uppercase italic shadow-2xl transition-all hover:scale-105 active:scale-95 border-none">
+                <Button asChild size="xl" className="h-20 px-20 bg-white text-primary hover:bg-accent hover:text-white rounded-[2.5rem] font-black uppercase italic shadow-[0_20px_60px_rgba(255,255,255,0.1)] transition-all hover:scale-105 active:scale-95 border-none">
                   <Link href="/login">Get Started Now</Link>
                 </Button>
               </div>
