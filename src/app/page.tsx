@@ -77,32 +77,32 @@ export default function LandingPage() {
       </nav>
 
       <main className="flex-1 pt-16 md:pt-24">
-        {/* 16:9 HERO BANNER SIGNAL */}
-        <section className="w-full bg-[#020617] px-6 py-6 md:py-10">
+        {/* CINEMATIC WIDE-FORMAT HERO BANNER (2.3:1) */}
+        <section className="w-full bg-[#020617] px-6 py-6 md:py-12">
           <div className="max-w-7xl mx-auto">
             <motion.div 
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8 }}
-              className="relative aspect-video w-full rounded-[2.5rem] md:rounded-[4rem] overflow-hidden shadow-2xl border-4 border-white/5"
+              className="relative aspect-[2.3/1] w-full rounded-[2.5rem] md:rounded-[4rem] overflow-hidden shadow-2xl border-4 border-white/5"
             >
               {heroImage && (
                 <Image 
                   src={heroImage.imageUrl} 
-                  alt="Kingdom Hub Banner"
+                  alt="Acceleration & Restoration 2026"
                   fill
-                  className="object-cover opacity-60 transition-transform duration-1000 hover:scale-105"
+                  className="object-cover opacity-70 transition-transform duration-1000 hover:scale-105"
                   priority
                   data-ai-hint={heroImage.imageHint}
                 />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent opacity-80" />
-              <div className="absolute bottom-10 left-10 md:bottom-20 md:left-20 z-10 space-y-4">
+              <div className="absolute bottom-8 left-8 md:bottom-16 md:left-16 z-10 space-y-4 max-w-2xl">
                 <Badge className="bg-accent text-white border-none px-6 py-2 font-black text-[10px] uppercase tracking-[0.4em] rounded-full shadow-xl">
-                  Global Mandate active
+                  Mantle Activation 2026
                 </Badge>
-                <h2 className="text-3xl md:text-6xl font-headline font-black text-white uppercase italic leading-none tracking-tighter">
-                  Welcome to <br /> the network
+                <h2 className="text-2xl md:text-5xl lg:text-7xl font-headline font-black text-white uppercase italic leading-[0.9] tracking-tighter">
+                  The Year of <br /> <span className="text-accent">Acceleration</span>
                 </h2>
               </div>
             </motion.div>

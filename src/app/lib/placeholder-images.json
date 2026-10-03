@@ -3,39 +3,27 @@
   "placeholderImages": [
     {
       "id": "hero-banner",
-      "description": "Professional 16:9 church landing banner representing a vibrant worship atmosphere.",
-      "imageUrl": "https://picsum.photos/seed/hubhero/1600/900",
-      "imageHint": "church worship"
+      "description": "Ultra-wide 2.3:1 professional banner representing the 2026 Year of Acceleration and Restoration.",
+      "imageUrl": "https://picsum.photos/seed/acceleration2026/1600/680",
+      "imageHint": "church restoration"
     },
     {
       "id": "leadership-vision",
-      "description": "A high-altitude view of a sunrise over mountains, representing strategic leadership and vision.",
-      "imageUrl": "https://picsum.photos/seed/leadership77/1200/800",
+      "description": "Strategic leadership and global vision context.",
+      "imageUrl": "https://picsum.photos/seed/lead_gifgc/1200/800",
       "imageHint": "leadership vision"
     },
     {
-      "id": "strategic-prayer",
-      "description": "Atmospheric light streaming into a quiet space, representing focused intercession.",
-      "imageUrl": "https://picsum.photos/seed/prayer99/1200/800",
-      "imageHint": "strategic prayer"
+      "id": "spiritual-warfare",
+      "description": "Tactical intercession and spiritual authority imagery.",
+      "imageUrl": "https://picsum.photos/seed/warfare_gifgc/1200/800",
+      "imageHint": "spiritual warfare"
     },
     {
-      "id": "tactical-training",
-      "description": "A professional blueprint or map layout, representing Academy equipment and instruction.",
-      "imageUrl": "https://picsum.photos/seed/training44/1200/800",
-      "imageHint": "tactical blueprint"
-    },
-    {
-      "id": "global-deployment",
-      "description": "A detailed view of a globe with digital coordinates, representing territorial deployment.",
-      "imageUrl": "https://picsum.photos/seed/deploy22/1200/800",
+      "id": "global-network",
+      "description": "Global hub synchronization and community connection.",
+      "imageUrl": "https://picsum.photos/seed/globe_gifgc/1200/800",
       "imageHint": "global mission"
-    },
-    {
-      "id": "community-oversight",
-      "description": "Diverse individuals gathered around a table in a high-tech environment.",
-      "imageUrl": "https://picsum.photos/seed/hub88/1200/800",
-      "imageHint": "community oversight"
     },
     {
       "id": "spiritual-maturity",
