@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
@@ -21,10 +21,14 @@ import {
   Loader2, 
   ShieldCheck,
   Activity,
-  Signal
+  Signal,
+  ImageIcon,
+  Camera,
+  Globe
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -35,13 +39,25 @@ const ADMIN_EMAILS = [
 
 const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
 
+function BannerPreview({ src }: { src?: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!src) return <div className="w-full h-full bg-slate-900 flex items-center justify-center"><ImageIcon className="h-10 w-10 text-white/10" /></div>;
+  return <img src={resolved} className="w-full h-full object-cover" alt="Banner Preview" />;
+}
+
 export default function GridSecurityTerminal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const bannerInputRef = useRef<HTMLInputElement>(null);
   
+  const [isUploading, setIsUploading] = useState(false);
+
   const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "system"), [firestore]);
   const { data: settings, isLoading } = useDoc(settingsRef);
+
+  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(landingSettingsRef);
 
   const isAdmin = checkIsAdmin(user?.email);
 
@@ -60,6 +76,29 @@ export default function GridSecurityTerminal() {
     });
   };
 
+  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    try {
+      const signalId = `landing_hero_${Date.now()}`;
+      await storeMedia(signalId, file);
+      
+      await setDoc(landingSettingsRef, {
+        heroImageUrl: signalId,
+        updatedAt: serverTimestamp(),
+        updatedBy: user.uid
+      }, { merge: true });
+
+      toast({ title: "Landing Banner Updated", description: "The public grid hero signal has been synchronized." });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const SECTORS = [
     { id: "academy", label: "Bible Academy", icon: GraduationCap, color: "text-primary" },
     { id: "treasury", label: "Church Treasury", icon: Wallet, color: "text-accent" },
@@ -73,11 +112,50 @@ export default function GridSecurityTerminal() {
           <ShieldAlert className="h-5 w-5" />
           Grid Security Command
         </div>
-        <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">System Locks</h2>
-        <p className="text-muted-foreground text-sm font-medium italic">"Maintain institutional order by controlling sector accessibility across the global grid."</p>
+        <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">System Oversight</h2>
+        <p className="text-muted-foreground text-sm font-medium italic">"Maintain institutional order by controlling sector accessibility and public branding."</p>
       </header>
 
+      {/* PUBLIC GRID BRANDING SECTOR */}
+      <section className="px-2">
+        <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
+          <CardHeader className="p-8 pb-4 border-b border-slate-50 flex flex-row items-center justify-between">
+            <div className="space-y-1">
+              <h3 className="text-2xl font-black uppercase italic text-slate-900">Public Grid Branding</h3>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Landing Page Customization</p>
+            </div>
+            <Globe className="h-6 w-6 text-primary" />
+          </CardHeader>
+          <CardContent className="p-8 space-y-8">
+            <div className="space-y-4">
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Hero Banner (2.3:1 Aspect Ratio)</Label>
+              <div 
+                className="aspect-[2.3/1] w-full rounded-2xl bg-slate-100 overflow-hidden relative group cursor-pointer border-2 border-dashed border-slate-200"
+                onClick={() => !isUploading && bannerInputRef.current?.click()}
+              >
+                <BannerPreview src={landingSettings?.heroImageUrl} />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2">
+                   {isUploading ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-10 w-10 text-white" />}
+                   <span className="text-[10px] font-black uppercase text-white tracking-widest">Update Landing Banner</span>
+                </div>
+              </div>
+              <input type="file" ref={bannerInputRef} onChange={handleBannerUpload} className="hidden" accept="image/*" />
+            </div>
+            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-4">
+              <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
+              <p className="text-xs text-slate-500 italic leading-relaxed">
+                "Updating the Hero Banner instantly shifts the public coordinate of the grid. Ensure the photo aligns with the current 2026 mandate."
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </section>
+
       <div className="grid grid-cols-1 gap-6 px-2">
+        <div className="flex items-center gap-3 px-4">
+           <div className="h-1 w-8 bg-red-600 rounded-full" />
+           <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Sector Access Control</h3>
+        </div>
         {isLoading ? (
           <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
         ) : (

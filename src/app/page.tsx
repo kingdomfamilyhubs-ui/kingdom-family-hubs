@@ -10,33 +10,57 @@ import { Badge } from "@/components/ui/badge";
 import { 
   ArrowRight, 
   Users, 
-  Shield, 
   Loader2, 
-  Target, 
-  Zap, 
-  Rocket, 
   Globe, 
   Sparkles, 
-  Crown,
-  ChevronRight,
-  ShieldCheck,
+  Target,
+  Zap,
   Flame,
-  Activity,
-  Anchor,
-  BookOpen
+  BookOpen,
+  Rocket,
+  ShieldCheck
 } from "lucide-react";
-import { useUser } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useResolvedMedia } from "@/lib/media-vault";
+
+function HeroBannerSignal({ settings }: { settings: any }) {
+  const defaultHero = PlaceHolderImages.find(img => img.id === "hero-banner");
+  const resolvedUrl = useResolvedMedia(settings?.heroImageUrl);
+  
+  return (
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 1 }}
+      className="relative aspect-[2.3/1] w-full overflow-hidden shadow-2xl bg-black"
+    >
+      <Image 
+        src={resolvedUrl || defaultHero?.imageUrl || "https://picsum.photos/seed/acceleration2026/1600/680"} 
+        alt="Institutional Banner"
+        fill
+        className="object-cover opacity-80"
+        priority
+        data-ai-hint="church restoration"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent opacity-40" />
+    </motion.div>
+  );
+}
 
 export default function LandingPage() {
   const { user, isLoading } = useUser();
   const { language } = useTranslation();
+  const firestore = useFirestore();
 
-  const heroImage = PlaceHolderImages.find(img => img.id === "hero-banner");
+  const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(settingsRef);
+
   const motto = language === 'ny' ? 'Lumikizani. Kukula. Atsogolere. Pamodzi.' : 'Connect. Grow. Lead. Together.';
 
   return (
@@ -53,7 +77,7 @@ export default function LandingPage() {
             </div>
             <div className="flex flex-col leading-none">
               <span className="font-headline text-lg md:text-2xl italic tracking-tighter text-slate-900 uppercase">Family Hubs</span>
-              <span className="text-[7px] md:text-[9px] font-black tracking-widest text-accent uppercase mt-1">Sovereign Network</span>
+              <span className="text-[7px] md:text-[9px] font-black tracking-widest text-accent uppercase mt-1">Sovereign Grid</span>
             </div>
           </motion.div>
           
@@ -77,36 +101,9 @@ export default function LandingPage() {
       </nav>
 
       <main className="flex-1 pt-16 md:pt-24">
-        {/* CINEMATIC WIDE-FORMAT HERO BANNER (2.3:1) */}
-        <section className="w-full bg-[#020617] px-6 py-6 md:py-12">
-          <div className="max-w-7xl mx-auto">
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8 }}
-              className="relative aspect-[2.3/1] w-full rounded-[2.5rem] md:rounded-[4rem] overflow-hidden shadow-2xl border-4 border-white/5"
-            >
-              {heroImage && (
-                <Image 
-                  src={heroImage.imageUrl} 
-                  alt="Acceleration & Restoration 2026"
-                  fill
-                  className="object-cover opacity-70 transition-transform duration-1000 hover:scale-105"
-                  priority
-                  data-ai-hint={heroImage.imageHint}
-                />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent opacity-80" />
-              <div className="absolute bottom-8 left-8 md:bottom-16 md:left-16 z-10 space-y-4 max-w-2xl">
-                <Badge className="bg-accent text-white border-none px-6 py-2 font-black text-[10px] uppercase tracking-[0.4em] rounded-full shadow-xl">
-                  Mantle Activation 2026
-                </Badge>
-                <h2 className="text-2xl md:text-5xl lg:text-7xl font-headline font-black text-white uppercase italic leading-[0.9] tracking-tighter">
-                  The Year of <br /> <span className="text-accent">Acceleration</span>
-                </h2>
-              </div>
-            </motion.div>
-          </div>
+        {/* CINEMATIC EDGE-TO-EDGE HERO BANNER (2.3:1) - NO ROUNDED CORNERS */}
+        <section className="w-full bg-[#020617]">
+          <HeroBannerSignal settings={landingSettings} />
         </section>
 
         <section className="relative min-h-[85vh] flex flex-col items-center justify-center px-6 text-center overflow-hidden bg-[#020617]">
