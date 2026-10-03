@@ -105,7 +105,7 @@ export default function LandingPage() {
           <HeroBannerSignal settings={landingSettings} />
         </section>
 
-        <section className="relative min-h-[85vh] flex flex-col items-center justify-center px-6 text-center overflow-hidden bg-[#020617]">
+        <section className="relative flex flex-col items-center px-6 text-center overflow-hidden bg-[#020617] pt-12 md:pt-20 pb-20">
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.12)_0%,transparent_60%)] aura-glow" />
             <svg className="w-full h-full opacity-[0.03]" xmlns="http://www.w3.org/2000/svg">
@@ -118,7 +118,7 @@ export default function LandingPage() {
             </svg>
           </div>
 
-          <div className="max-w-7xl mx-auto space-y-12 md:space-y-20 relative z-10 py-10">
+          <div className="max-w-7xl mx-auto space-y-12 md:space-y-20 relative z-10">
             <div className="space-y-10 md:space-y-12">
               <motion.div 
                 initial={{ opacity: 0, scale: 0.8 }}
@@ -181,7 +181,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.6, duration: 0.8 }}
-              className="flex flex-col items-center justify-center gap-8 w-full max-w-xl mx-auto px-6 pt-10"
+              className="flex flex-col items-center justify-center gap-8 w-full max-w-xl mx-auto px-6"
             >
               <Button asChild size="xl" className="w-full h-16 md:h-24 bg-white text-primary hover:bg-accent hover:text-white rounded-[2.5rem] font-black uppercase italic shadow-[0_20px_60px_rgba(255,255,255,0.1)] transition-all hover:scale-105 active:scale-95 group border-none">
                 <Link href="/login" className="flex items-center justify-center gap-6 px-4">
