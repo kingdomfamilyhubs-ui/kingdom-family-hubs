@@ -45,7 +45,8 @@ import {
   Clock,
   Tag,
   Edit3,
-  Calendar
+  Calendar,
+  Sparkles
 } from "lucide-react";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
