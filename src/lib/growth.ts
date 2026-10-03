@@ -1,8 +1,7 @@
-
 /**
  * @fileOverview Growth Profile Engine
  * Logic for calculating spiritual maturity scores and growth levels.
- * Updated to include Devotional synchronization.
+ * Updated to include Bible reading tracking.
  */
 
 export type GrowthLevel = "Beginner" | "Growing" | "Committed" | "Leader";
@@ -32,6 +31,7 @@ export function calculateGrowth(data: {
   postsCount: number;
   kidsAdventuresCount: number;
   completedDevotionsCount: number;
+  bibleReadingCount: number;
 }): GrowthMetrics {
   // Spiritual Devotion (Prayer & Intercession)
   const prayerScore = Math.min((data.prayerRequestsCount * 3) + (data.intercessionCount * 2), 15);
@@ -39,8 +39,10 @@ export function calculateGrowth(data: {
   // Daily Synchronization (Devotions)
   const devotionScore = Math.min(data.completedDevotionsCount * 2, 15);
   
-  // Mastery (Study & Academy)
-  const studyScore = Math.min(data.completedCoursesCount * 10, 20);
+  // Mastery (Study & Academy & Bible Reading)
+  // Bible reading adds up to 5 points (0.1 per chapter)
+  const readingContribution = Math.min(data.bibleReadingCount * 0.1, 5);
+  const studyScore = Math.min((data.completedCoursesCount * 10) + readingContribution, 20);
   
   // Stewardship (Giving & Finance)
   const givingScore = data.transactionsCount > 0 ? 20 : 0;

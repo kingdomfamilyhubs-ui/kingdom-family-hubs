@@ -3,7 +3,7 @@
 
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { CheckCircle2, Clock, Zap, Target, BookOpen, Flame } from "lucide-react";
+import { CheckCircle2, Clock, Zap, Target, BookOpen, Flame, Book } from "lucide-react";
 
 interface Activity {
   id: string;
@@ -18,13 +18,15 @@ export function ActivityTimeline({ activities }: { activities: Activity[] }) {
       case "COURSE": return <BookOpen className="h-4 w-4 text-blue-500" />;
       case "PRAYER": return <Flame className="h-4 w-4 text-red-500" />;
       case "GIVING": return <Zap className="h-4 w-4 text-amber-500" />;
+      case "BIBLE": return <Book className="h-4 w-4 text-emerald-500" />;
       default: return <Target className="h-4 w-4 text-primary" />;
     }
   };
 
   const formatDate = (date: any) => {
     if (!date) return "Recently";
-    const d = date?.toDate ? date.toDate() : new Date(date);
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Recently";
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 

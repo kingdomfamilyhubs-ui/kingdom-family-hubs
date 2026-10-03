@@ -1,7 +1,7 @@
 /**
  * @fileOverview Spirit Life Bible Terminal
  * Optimized with Native Chichewa Support and AI Fallback.
- * UPDATED: Canonical completion verified for all 66 books.
+ * UPDATED: Added Bible Reading tracking logic.
  */
 
 "use client";
@@ -23,7 +23,8 @@ import {
   Minimize2,
   Search,
   X,
-  RotateCcw
+  RotateCcw,
+  CheckCircle2
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BIBLE_BOOKS, TRANSLATIONS, type BibleBook } from "@/lib/bible-data";
@@ -35,11 +36,15 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/context/LanguageContext";
 import { fetchVersesAction, searchVersesAction } from "@/app/actions/bible";
 import { AutoTranslate } from "@/components/auto-translate";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc, setDoc, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "firebase/firestore";
 
 const SIGNAL_CACHE = new Map<string, any[]>();
 
 export default function SpiritLifeBible() {
   const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
   const { toast } = useToast();
   const { t, language: globalLanguage } = useTranslation();
   const [selectedBook, setSelectedBook] = useState<BibleBook>(BIBLE_BOOKS[0]);
@@ -48,6 +53,7 @@ export default function SpiritLifeBible() {
   const [verses, setVerses] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [isZenMode, setIsZenMode] = useState(false);
+  const [syncingReading, setSyncingReading] = useState(false);
   
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
@@ -55,6 +61,15 @@ export default function SpiritLifeBible() {
   const [viewMode, setViewMode] = useState<"READ" | "SEARCH">("READ");
 
   const topRef = useRef<HTMLDivElement>(null);
+
+  const progressRef = useMemoFirebase(() => 
+    user ? doc(firestore, "reading_progress", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: progress } = useDoc(progressRef);
+
+  const currentReadingKey = `${selectedBook.name.toLowerCase().substring(0, 3)}_${selectedChapter}`;
+  const isRead = progress?.completedReadings?.includes(currentReadingKey);
 
   const fetchVerses = async (book: string, chapter: number, translation: string, force: boolean = false) => {
     const cacheKey = `${book}_${chapter}_${translation}`;
@@ -66,14 +81,12 @@ export default function SpiritLifeBible() {
 
     setLoading(true);
     try {
-      // 1. Check Local Data with Native Chichewa Support
       const localBook = LOCAL_BIBLE_DATA[book];
       if (localBook && localBook[chapter]) {
         const localVerses = localBook[chapter].map(v => ({
           ...v,
           book_id: book,
           chapter: chapter,
-          // If translation is Chichewa or global language is Chichewa, prefer native 'ny' text if available
           text: (translation === 'ny' || globalLanguage === 'ny') && v.ny ? v.ny : v.text
         }));
         setVerses(localVerses);
@@ -83,7 +96,6 @@ export default function SpiritLifeBible() {
         return;
       }
 
-      // 2. Fetch from Grid Proxy (English WEB as base for AI translation to Chichewa)
       const apiTranslation = (translation === 'ny' || translation === 'kids-ny' || translation === 'slt') ? 'web' : translation;
       const result = await fetchVersesAction(book, chapter, apiTranslation);
       
@@ -103,6 +115,31 @@ export default function SpiritLifeBible() {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleToggleRead = async () => {
+    if (!user || !progressRef) return;
+    setSyncingReading(true);
+    try {
+      if (isRead) {
+        await updateDoc(progressRef, {
+          completedReadings: arrayRemove(currentReadingKey),
+          updatedAt: serverTimestamp()
+        });
+        toast({ title: "Signal Rescinded", description: "Chapter marked as unread." });
+      } else {
+        await setDoc(progressRef, {
+          userId: user.uid,
+          completedReadings: arrayUnion(currentReadingKey),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        toast({ title: "Mastery Recorded", description: "This chapter has been archived in your reading plan." });
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "Sync Failed" });
+    } finally {
+      setSyncingReading(false);
     }
   };
 
@@ -288,7 +325,10 @@ export default function SpiritLifeBible() {
           <div className="space-y-12 max-w-4xl mx-auto">
             <div className="text-center space-y-4">
                <h3 className="text-3xl md:text-5xl font-black italic uppercase text-slate-900 tracking-tighter">{selectedBook.name} {selectedChapter}</h3>
-               <Badge variant="outline" className="border-slate-200 text-primary font-black uppercase text-[8px] tracking-widest px-4 py-1">{TRANSLATIONS.find(t => t.id === selectedTranslation)?.label}</Badge>
+               <div className="flex items-center justify-center gap-3">
+                 <Badge variant="outline" className="border-slate-200 text-primary font-black uppercase text-[8px] tracking-widest px-4 py-1.5 rounded-full">{TRANSLATIONS.find(t => t.id === selectedTranslation)?.label}</Badge>
+                 {isRead && <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] px-3 py-1.5 rounded-full flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3" /> MASTERED</Badge>}
+               </div>
             </div>
             <div className="space-y-8 pb-20">
               {verses.length > 0 ? verses.map((v, i) => (
@@ -302,7 +342,26 @@ export default function SpiritLifeBible() {
                 </div>
               )) : <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100"><p className="text-[10px] font-black uppercase text-slate-400">Verses not found.</p></div>}
             </div>
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-8 py-12 border-t border-slate-100">
+
+            <div className="flex flex-col items-center gap-8 py-12 border-y border-slate-100">
+               <div className="space-y-4 text-center">
+                 <h4 className="text-xl font-black uppercase italic text-slate-900">Chapter Synchronization</h4>
+                 <p className="text-xs text-slate-500 italic max-w-sm mx-auto">"Log this chapter as completed to maintain your yearly reading plan signal and earn growth points."</p>
+                 <Button 
+                   onClick={handleToggleRead} 
+                   disabled={syncingReading}
+                   className={cn(
+                     "h-16 px-12 rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95",
+                     isRead ? "bg-slate-100 text-slate-400" : "bg-[#0b0e14] text-white"
+                   )}
+                 >
+                   {syncingReading ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : isRead ? <CheckCircle2 className="h-5 w-5 mr-3 text-emerald-500" /> : <Zap className="h-5 w-5 mr-3 text-primary" />}
+                   {isRead ? "Sync Established" : "Mark as Mastered"}
+                 </Button>
+               </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-8 py-12">
                <div className="flex items-center gap-3"><Shield className="h-5 w-5 text-emerald-500" /><span className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Verified Canonical Text</span></div>
                <div className="flex gap-4">
                  <Button variant="outline" onClick={handlePrevChapter} className="h-12 px-8 rounded-xl border-2 font-black uppercase text-[10px]"><AutoTranslate>{t('prev_chapter')}</AutoTranslate></Button>

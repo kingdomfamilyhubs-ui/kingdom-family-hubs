@@ -26,7 +26,8 @@ import {
   Award,
   ArrowUpRight,
   Sun,
-  Gamepad2
+  Gamepad2,
+  Book
 } from "lucide-react";
 import { calculateGrowth } from "@/lib/growth";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -73,6 +74,12 @@ export default function GrowthDashboard() {
   );
   const { data: posts } = useCollection(postsQuery);
 
+  const readingProgressRef = useMemoFirebase(() => 
+    user ? doc(firestore, "reading_progress", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: readingProgress } = useDoc(readingProgressRef);
+
   if (profileLoading) return (
     <div className="flex flex-col items-center justify-center py-32 gap-4">
       <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -88,7 +95,8 @@ export default function GrowthDashboard() {
     attendanceCount: (profile as any)?.attendanceCount || 0,
     postsCount: posts?.length || 0,
     kidsAdventuresCount: (profile as any)?.kidsAdventuresCount || 0,
-    completedDevotionsCount: (profile as any)?.completedDevotionsCount || 0
+    completedDevotionsCount: (profile as any)?.completedDevotionsCount || 0,
+    bibleReadingCount: readingProgress?.completedReadings?.length || 0
   });
 
   const recentActivity = [
@@ -96,11 +104,12 @@ export default function GrowthDashboard() {
     ...(transactions || []).map(t => ({ id: t.id, type: "GIVING", title: `${t.type} Logged`, date: t.createdAt })),
     ...(allProgress || []).map(p => ({ id: p.id, type: "COURSE", title: `Alignment: ${p.courseTitle}`, date: p.updatedAt })),
     ...(posts || []).map(p => ({ id: p.id, type: "ENGAGEMENT", title: "Community Signal", date: p.createdAt })),
+    ...(readingProgress?.completedReadings || []).slice(-3).map((r: string) => ({ id: `read_${r}`, type: "BIBLE", title: `Mastered: ${r.replace('_', ' ').toUpperCase()}`, date: readingProgress.updatedAt })),
   ].sort((a, b) => {
     const tA = a.date?.seconds || 0;
     const tB = b.date?.seconds || 0;
     return tB - tA;
-  }).slice(0, 5);
+  }).slice(0, 8);
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
@@ -242,7 +251,7 @@ export default function GrowthDashboard() {
              { title: "Faithful Steward", desc: "First stewardship signal successfully archived.", achieved: (transactions?.length || 0) > 0, icon: Zap },
              { title: "Grid Sentinel", desc: "Maintain a 7-day devotion synchronization.", achieved: (profile?.completedDevotionsCount || 0) >= 7, icon: Flame },
              { title: "Territorial Lead", desc: "Establish a direct link with a Hub Mentor.", achieved: profile?.roleId === "Coordinator", icon: Crown },
-             { title: "Cannon Scholar", desc: "Complete 5 different Bible Academy protocols.", achieved: (allProgress?.length || 0) >= 5, icon: BookOpen }
+             { title: "Word Master", desc: "Master 50 different Bible chapters in the plan.", achieved: (readingProgress?.completedReadings?.length || 0) >= 50, icon: Book }
            ].map((milestone) => (
              <Card key={milestone.title} className={cn(
                "rounded-[2rem] border-none shadow-md p-8 flex items-center gap-6 transition-all",
@@ -256,7 +265,7 @@ export default function GrowthDashboard() {
                 </div>
                 <div className="space-y-1">
                    <h5 className="font-black uppercase italic text-sm">{milestone.title}</h5>
-                   <p className="text-[10px] text-slate-500 font-medium leading-relaxed italic">"{milestone.desc}"</p>
+                   <p className="text-[10px] text-slate-500 font-medium italic leading-relaxed">"{milestone.desc}"</p>
                 </div>
              </Card>
            ))}
