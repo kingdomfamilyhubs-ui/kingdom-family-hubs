@@ -28,17 +28,21 @@ import {
   Crown,
   Compass,
   Briefcase,
-  Volume2
+  Volume2,
+  TrendingUp,
+  Activity
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useTranslation } from "@/context/LanguageContext";
 import { AutoTranslate } from "@/components/auto-translate";
+import { useUser, useDoc, useFirestore, useMemoFirebase, useCollection } from "@/firebase";
+import { doc, query, collection, where } from "firebase/firestore";
+import { calculateGrowth } from "@/lib/growth";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 /**
  * Tactical Grid Item Component
- * Memoized for maximum world-class rendering speed.
  */
 const TacticalGridItem = memo(({ item, onClick }: { item: any, onClick: () => void }) => {
   return (
@@ -80,12 +84,41 @@ TacticalGridItem.displayName = "TacticalGridItem";
 
 /**
  * Elite Sovereign Dashboard
- * Portrait of Kingdom Mastery: Wisdom, Knowledge, and Understanding.
- * Re-engineered for maximum professional depth and world-class speed.
  */
 export default function Dashboard() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  // Growth Telemetry Handshake
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
+
+  const txQuery = useMemoFirebase(() => user ? query(collection(firestore, "transactions"), where("userId", "==", user.uid)) : null, [firestore, user]);
+  const { data: transactions } = useCollection(txQuery);
+
+  const progressQuery = useMemoFirebase(() => user ? query(collection(firestore, "progress"), where("userId", "==", user.uid), where("isCompleted", "==", true)) : null, [firestore, user]);
+  const { data: allProgress } = useCollection(progressQuery);
+
+  const prayerQuery = useMemoFirebase(() => user ? query(collection(firestore, "prayer_requests"), where("userId", "==", user.uid)) : null, [firestore, user]);
+  const { data: prayers } = useCollection(prayerQuery);
+
+  const interQuery = useMemoFirebase(() => user ? query(collection(firestore, "prayer_requests"), where("intercessors", "array-contains", user.uid)) : null, [firestore, user]);
+  const { data: intercessions } = useCollection(interQuery);
+
+  const postsQuery = useMemoFirebase(() => user ? query(collection(firestore, "posts"), where("userId", "==", user.uid)) : null, [firestore, user]);
+  const { data: posts } = useCollection(postsQuery);
+
+  const metrics = calculateGrowth({
+    completedCoursesCount: allProgress?.length || 0,
+    prayerRequestsCount: prayers?.length || 0,
+    intercessionCount: intercessions?.length || 0,
+    transactionsCount: transactions?.length || 0,
+    attendanceCount: (profile as any)?.attendanceCount || 0,
+    postsCount: posts?.length || 0,
+    kidsAdventuresCount: (profile as any)?.kidsAdventuresCount || 0,
+    completedDevotionsCount: (profile as any)?.completedDevotionsCount || 0
+  });
 
   const GRID_ITEMS = [
     { label: "PRAYERS", href: "/dashboard/interactive-prayers", icon: Flame, trait: "Fear of God" },
@@ -115,38 +148,63 @@ export default function Dashboard() {
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[80%] bg-[radial-gradient(circle_at_50%_20%,rgba(250,204,21,0.08)_0%,transparent_70%)]" />
         <div className="absolute bottom-0 left-0 right-0 h-[40%] bg-gradient-to-t from-[#020617] to-transparent z-10" />
-        <svg width="100%" height="100%" className="opacity-[0.03]">
-          <pattern id="grid-command-v14" width="60" height="60" patternUnits="userSpaceOnUse">
-            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" strokeWidth="0.5" />
-            <circle cx="0" cy="0" r="1" fill="white" />
-          </pattern>
-          <rect width="100%" height="100%" fill="url(#grid-command-v14)" />
-        </svg>
       </div>
 
-      {/* COMMAND HEADER: Portrait of Authority */}
+      {/* COMMAND HEADER */}
       <motion.header 
-        initial={{ opacity: 0, y: -40, filter: "blur(10px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ duration: 1, ease: "easeOut" }}
-        className="text-center space-y-6 mb-24 relative z-20 pt-8"
+        initial={{ opacity: 0, y: -40 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-center space-y-6 mb-16 relative z-20 pt-8"
       >
-        <div className="inline-flex items-center gap-4 bg-white/5 backdrop-blur-2xl border border-white/10 px-8 py-2.5 rounded-full shadow-2xl signal-pulse group cursor-default">
-          <ShieldCheck className="h-4 w-4 text-[#facc15] group-hover:scale-125 transition-transform" />
+        <div className="inline-flex items-center gap-4 bg-white/5 backdrop-blur-2xl border border-white/10 px-8 py-2.5 rounded-full shadow-2xl signal-pulse">
+          <ShieldCheck className="h-4 w-4 text-[#facc15]" />
           <span className="text-[10px] font-black uppercase tracking-[0.5em] text-white/90">Sovereign Grid</span>
         </div>
         <div className="space-y-4">
-          <p className="text-[#facc15] text-[10px] font-black tracking-[0.4em] uppercase opacity-40">Mantle Intelligence Terminal</p>
-          <h1 className="text-6xl sm:text-8xl md:text-[10rem] font-headline font-black text-white tracking-tighter leading-none italic uppercase drop-shadow-[0_0_40px_rgba(255,255,255,0.15)]">
+          <h1 className="text-6xl sm:text-8xl md:text-[10rem] font-headline font-black text-white tracking-tighter leading-none italic uppercase">
             Family Hubs
           </h1>
         </div>
-        <p className="text-slate-500 text-sm md:text-xl max-w-xl mx-auto leading-relaxed font-medium italic px-6">
-          <AutoTranslate>"Establishing unshakeable spiritual coordinates through the mandate of Christ Jesus."</AutoTranslate>
-        </p>
       </motion.header>
 
-      {/* TACTICAL GRID: Optimized Roster */}
+      {/* GROWTH QUICK SCAN */}
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="w-full max-w-6xl mb-16 relative z-20"
+      >
+        <Card 
+          className="bg-white/5 backdrop-blur-3xl border border-white/10 rounded-[3rem] p-6 flex flex-col md:flex-row items-center justify-between gap-8 cursor-pointer hover:bg-white/10 transition-all shadow-2xl group"
+          onClick={() => router.push('/dashboard/growth')}
+        >
+           <div className="flex items-center gap-6">
+              <div className="h-16 w-16 rounded-[1.8rem] bg-[#facc15] flex items-center justify-center text-primary shadow-[0_0_30px_rgba(250,204,21,0.3)]">
+                <TrendingUp className="h-8 w-8" />
+              </div>
+              <div className="space-y-1">
+                 <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-black uppercase text-[#facc15] tracking-[0.3em]">Mantle Index</span>
+                    <Badge className="bg-emerald-500 text-white text-[8px] font-black border-none px-2 rounded-full">LIVE</Badge>
+                 </div>
+                 <h3 className="text-2xl font-black uppercase italic text-white leading-none">Growth Level: {metrics.level} {metrics.levelIcon}</h3>
+              </div>
+           </div>
+           <div className="flex items-center gap-8 w-full md:w-auto">
+              <div className="flex-1 md:w-64 space-y-2">
+                 <div className="flex justify-between text-[9px] font-black uppercase text-slate-500">
+                    <span>Sync Strength</span>
+                    <span className="text-[#facc15]">{metrics.totalScore}%</span>
+                 </div>
+                 <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                    <div className="h-full bg-[#facc15] shadow-[0_0_15px_#facc15]" style={{ width: `${metrics.totalScore}%` }} />
+                 </div>
+              </div>
+              <ChevronRight className="h-6 w-6 text-slate-600 group-hover:text-white transition-colors" />
+           </div>
+        </Card>
+      </motion.div>
+
+      {/* TACTICAL GRID */}
       <div className="w-full max-w-6xl grid grid-cols-3 gap-4 md:gap-10 relative z-20">
         {GRID_ITEMS.map((gridItem, idx) => (
           <TacticalGridItem 
@@ -157,32 +215,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* PROPHETIC ANCHOR */}
-      <motion.div 
-        initial={{ opacity: 0, y: 60, filter: "blur(10px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ delay: 1, duration: 1, ease: "easeOut" }}
-        className="w-full max-w-6xl mt-24 relative z-20 px-1"
-      >
-        <Card 
-          className="bg-gradient-to-r from-[#0a1120] via-[#111a2e] to-[#0a1120] border border-[#facc15]/20 rounded-[2.5rem] md:rounded-[5rem] h-24 md:h-32 flex items-center justify-center gap-10 cursor-pointer hover:border-[#facc15]/60 transition-all group shadow-[0_30px_60px_rgba(0,0,0,0.4)] overflow-hidden light-sweep"
-          onClick={() => router.push('/dashboard/affirmations')}
-        >
-          <div className="absolute inset-0 portrait-shimmer opacity-30" />
-          <Sun className="h-10 w-10 md:h-14 md:w-14 text-[#facc15] group-hover:rotate-180 transition-transform duration-1000 group-hover:scale-125 relative z-10" />
-          <span className="text-[12px] md:text-[22px] font-black text-white uppercase tracking-[0.6em] italic drop-shadow-2xl group-hover:tracking-[0.7em] transition-all duration-1000 relative z-10">
-            <AutoTranslate>DAILY PROPHETIC AFFIRMATIONS</AutoTranslate>
-          </span>
-          <Sparkles className="h-6 w-6 md:h-8 md:w-8 text-[#facc15] animate-pulse relative z-10" />
-        </Card>
-      </motion.div>
-
       <footer className="mt-32 text-center opacity-30 relative z-20 pb-10">
-        <div className="flex items-center justify-center gap-6 mb-6">
-           <div className="h-[1px] w-20 bg-gradient-to-r from-transparent to-white/20" />
-           <ShieldCheck className="h-5 w-5 text-primary" />
-           <div className="h-[1px] w-20 bg-gradient-to-l from-transparent to-white/20" />
-        </div>
         <p className="text-[10px] font-black text-white uppercase tracking-[0.8em]">Growing In Faith Global Church</p>
       </footer>
     </div>
