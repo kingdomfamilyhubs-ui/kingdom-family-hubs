@@ -57,6 +57,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { StoryViewer } from "@/components/stories/StoryViewer";
 
 function ProfileCover({ src, className }: { src?: string, className?: string }) {
   const resolved = useResolvedMedia(src);
@@ -115,7 +116,11 @@ const formatDate = (date: any) => {
   try {
     const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
     if (isNaN(d.getTime())) return "Just now";
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    return d.toLocaleDateString('en-GB', { 
+      day: 'numeric', 
+      month: 'short', 
+      year: 'numeric' 
+    });
   } catch (e) {
     return "Recently";
   }
@@ -138,6 +143,7 @@ export default function UserProfileHub() {
   const [isFollowing, setIsFollowing] = useState(false);
   const [activeTab, setActiveTab] = useState("posts");
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isViewingStories, setIsViewingStories] = useState(false);
 
   const isMe = currentUser?.uid === uid;
 
@@ -152,6 +158,18 @@ export default function UserProfileHub() {
     [firestore, uid]
   );
   const { data: posts } = useCollection(postsQuery);
+
+  const now = new Date().toISOString();
+  const storiesQuery = useMemoFirebase(() => 
+    query(
+      collection(firestore, "stories"), 
+      where("userId", "==", uid),
+      where("expiresAt", ">", now),
+      orderBy("expiresAt", "desc")
+    ),
+    [firestore, uid, now]
+  );
+  const { data: userStories } = useCollection(storiesQuery);
 
   const followCheckRef = useMemoFirebase(() => 
     currentUser ? doc(firestore, "users", currentUser.uid, "following", uid as string) : null,
@@ -208,6 +226,7 @@ export default function UserProfileHub() {
   const userPosts = posts || [];
   const photoPosts = userPosts.filter(p => p.mediaType === 'PHOTO' && p.mediaId);
   const videoPosts = userPosts.filter(p => p.mediaType === 'VIDEO' && p.mediaId);
+  const hasStories = userStories && userStories.length > 0;
 
   return (
     <div className="max-w-4xl mx-auto animate-fade-in bg-white pb-32">
@@ -222,8 +241,28 @@ export default function UserProfileHub() {
 
       <section className="pt-20 px-6 md:px-10 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="relative -mt-36 md:-mt-44 mb-4">
-            <SmartAvatar src={targetUser.profilePhotoUrl} fallback={targetUser.displayName?.[0]} className="h-32 w-32 md:h-44 md:w-44 rounded-full border-[6px] border-white shadow-xl ring-1 ring-black/5" />
+          <div 
+            className={cn(
+              "relative -mt-36 md:-mt-44 mb-4",
+              hasStories ? "cursor-pointer" : "cursor-default"
+            )}
+            onClick={() => hasStories && setIsViewingStories(true)}
+          >
+            <div className={cn(
+              "p-1.5 rounded-full transition-all",
+              hasStories ? "bg-primary shadow-[0_0_30px_rgba(30,108,49,0.3)] hover:scale-105" : ""
+            )}>
+              <SmartAvatar 
+                src={targetUser.profilePhotoUrl} 
+                fallback={targetUser.displayName?.[0]} 
+                className="h-32 w-32 md:h-44 md:w-44 rounded-full border-[6px] border-white shadow-xl ring-1 ring-black/5" 
+              />
+            </div>
+            {hasStories && (
+              <div className="absolute -top-2 -right-2 bg-primary text-white p-2 rounded-full border-4 border-white shadow-lg animate-bounce">
+                <Zap className="h-4 w-4 fill-current" />
+              </div>
+            )}
           </div>
           
           <div className="flex-1 min-w-0">
@@ -245,7 +284,7 @@ export default function UserProfileHub() {
                   {isSyncing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : isFollowing ? <ShieldCheck className="h-4 w-4 mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
                   {isFollowing ? "Following" : "Follow"}
                 </Button>
-                <Button onClick={() => router.push(`/dashboard/communications`)} variant="outline" className="flex-1 h-12 px-8 rounded-xl border-none bg-slate-100 font-black uppercase text-[10px] gap-2"><MessageCircle className="h-4 w-4" /> Message</Button>
+                <Button onClick={() => router.push(`/dashboard/communications`)} variant="outline" className="flex-1 h-12 px-8 rounded-xl border-none bg-slate-100 font-black uppercase text-[10px] gap-2"><MessageSquare className="h-4 w-4" /> Message</Button>
               </>
             )}
             {isMe && (
@@ -419,6 +458,14 @@ export default function UserProfileHub() {
           </TabsContent>
         </div>
       </Tabs>
+
+      {hasStories && isViewingStories && (
+        <StoryViewer 
+          stories={userStories} 
+          isOpen={isViewingStories} 
+          onOpenChange={setIsViewingStories} 
+        />
+      )}
     </div>
   );
 }
