@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
@@ -6,51 +5,35 @@ import { useRouter } from "next/navigation";
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { doc, serverTimestamp, query, collection, where, orderBy, limit, arrayRemove, arrayUnion } from "firebase/firestore";
-import { setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { 
   LogOut, 
   ShieldCheck, 
-  Shield, 
   Camera, 
   Edit3, 
-  Bird, 
-  Crown, 
-  Anchor, 
-  Globe, 
-  QrCode, 
   Zap, 
   Loader2, 
   User, 
   MapPin, 
   Sparkles, 
   CheckCircle2, 
-  Star, 
-  BookOpen, 
-  Flame, 
-  Home, 
-  Check, 
-  X, 
-  Phone, 
-  Calendar, 
-  UserCheck, 
-  Verified, 
-  Handshake, 
   FileText, 
-  Scale, 
   ImageIcon,
-  Upload,
-  RefreshCw,
   Heart,
   MessageCircle,
   Download,
-  Video
+  Video,
+  Trash2,
+  LayoutGrid,
+  Flame,
+  QrCode,
+  Clock
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -63,7 +46,10 @@ import { SmartAvatar } from "@/components/smart-avatar";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
 
-const MARITAL_STATUS = ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"];
+const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com", "norahtryson0@gmail.com"];
+
+const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(email.toLowerCase());
+
 const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
 
 function ProfileHeader({ src, className }: { src?: string, className?: string }) {
@@ -88,7 +74,7 @@ function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PH
     if (!url) return;
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `MyContent_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`);
+    link.setAttribute('download', `Signal_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -148,7 +134,7 @@ export default function ProfilePage() {
   const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
 
   const postsQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "posts"), where("userId", "==", user.uid), orderBy("createdAt", "desc"), limit(50)) : null,
+    user ? query(collection(firestore, "posts"), where("userId", "==", user.uid), orderBy("createdAt", "desc"), limit(100)) : null,
     [firestore, user]
   );
   const { data: posts } = useCollection(postsQuery);
@@ -256,15 +242,18 @@ export default function ProfilePage() {
 
         <div className="lg:col-span-8 space-y-10">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex mb-8">
-              <TabsTrigger value="dossier" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2">
+            <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex mb-8 overflow-x-auto scrollbar-hide">
+              <TabsTrigger value="dossier" className="flex-1 rounded-xl font-black uppercase italic text-[9px] md:text-[10px] gap-2 whitespace-nowrap px-4">
                 <FileText className="h-4 w-4" /> Dossier
               </TabsTrigger>
-              <TabsTrigger value="posts" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2">
+              <TabsTrigger value="posts" className="flex-1 rounded-xl font-black uppercase italic text-[9px] md:text-[10px] gap-2 whitespace-nowrap px-4">
                 <LayoutGrid className="h-4 w-4" /> My Posts
               </TabsTrigger>
-              <TabsTrigger value="photos" className="flex-1 rounded-xl font-black uppercase italic text-[10px] gap-2">
+              <TabsTrigger value="photos" className="flex-1 rounded-xl font-black uppercase italic text-[9px] md:text-[10px] gap-2 whitespace-nowrap px-4">
                 <ImageIcon className="h-4 w-4" /> My Photos
+              </TabsTrigger>
+              <TabsTrigger value="videos" className="flex-1 rounded-xl font-black uppercase italic text-[9px] md:text-[10px] gap-2 whitespace-nowrap px-4">
+                <Video className="h-4 w-4" /> My Videos
               </TabsTrigger>
             </TabsList>
 
@@ -322,7 +311,7 @@ export default function ProfilePage() {
                         <p className="text-sm text-slate-600 italic leading-relaxed border-l-2 border-primary/10 pl-6">
                            <AutoTranslate>{post.content}</AutoTranslate>
                         </p>
-                        {post.mediaId && <MessageMedia mediaId={post.mediaId} type={post.mediaType} />}
+                        {post.mediaId && <MessageMedia mediaId={post.mediaId} type={post.mediaType === 'VIDEO' ? 'VIDEO' : 'PHOTO'} />}
                       </CardContent>
                       <CardFooter className="px-6 py-4 border-t border-slate-50 bg-slate-50/30 flex gap-4">
                         <Button variant="ghost" size="sm" className={cn("text-[9px] font-black uppercase gap-2", isLiked ? "text-primary" : "text-slate-400")} onClick={() => handleLikePost(post)}>
@@ -346,7 +335,22 @@ export default function ProfilePage() {
                ) : (
                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {photoPosts.map(post => (
-                      <MessageMedia key={post.id} mediaId={post.mediaId} type="PHOTO" className="aspect-square" />
+                      <MessageMedia key={post.id} mediaId={post.mediaId} type="PHOTO" className="aspect-square rounded-2xl" />
+                    ))}
+                 </div>
+               )}
+            </TabsContent>
+
+            <TabsContent value="videos" className="animate-fade-in">
+               {videoPosts.length === 0 ? (
+                 <div className="py-24 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
+                    <Video className="h-10 w-10 mx-auto text-slate-200 mb-4" />
+                    <p className="text-[10px] font-black uppercase text-slate-400">Video Vault Empty</p>
+                 </div>
+               ) : (
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {videoPosts.map(post => (
+                      <MessageMedia key={post.id} mediaId={post.mediaId} type="VIDEO" className="aspect-video rounded-2xl" />
                     ))}
                  </div>
                )}
@@ -365,16 +369,16 @@ export default function ProfilePage() {
               <section className="space-y-10">
                 <div className="flex items-center gap-4 border-b border-white/10 pb-4"><User className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Personal (Section A)</h5></div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={editForm.fullName || ""} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">City</Label><Input value={editForm.city || ""} onChange={e => setEditForm({...editForm, city: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
+                  <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Legal Name</Label><Input value={editForm.fullName || ""} onChange={e => setEditForm({...editForm, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">City</Label><Input value={editForm.city || ""} onChange={e => setEditForm({...editForm, city: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Country of Residence</Label>
                     <Select value={editForm.countryOfResidence} onValueChange={v => setEditForm({...editForm, countryOfResidence: v})}>
-                      <SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white"><SelectValue /></SelectTrigger>
                       <SelectContent className="bg-slate-900 text-white h-60 overflow-y-auto">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">About Me / Membership Reason</Label><Textarea value={editForm.membershipReason || ""} onChange={e => setEditForm({...editForm, membershipReason: e.target.value})} className="bg-white/5 border-white/10" /></div>
+                  <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">About Me / Membership Reason</Label><Textarea value={editForm.membershipReason || ""} onChange={e => setEditForm({...editForm, membershipReason: e.target.value})} className="bg-white/5 border-white/10 text-white" /></div>
                 </div>
               </section>
               <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl">Authorize Record Sync</Button>
@@ -385,4 +389,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-

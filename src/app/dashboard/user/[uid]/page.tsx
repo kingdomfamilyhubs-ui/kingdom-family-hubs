@@ -1,7 +1,6 @@
-
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { 
   useUser, 
@@ -18,8 +17,6 @@ import {
   orderBy, 
   limit, 
   serverTimestamp,
-  writeBatch,
-  setDoc,
   arrayUnion,
   arrayRemove
 } from "firebase/firestore";
@@ -28,94 +25,49 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   ShieldCheck, 
-  Users, 
   MapPin, 
-  Link as LinkIcon, 
-  Calendar, 
-  Edit3, 
-  Share2, 
-  MessageSquare, 
-  UserPlus, 
-  MoreHorizontal,
-  Loader2,
-  Camera,
+  ChevronLeft, 
+  Loader2, 
   ImageIcon,
   Video,
-  Mic,
-  BookOpen,
-  X,
   FileText,
   LayoutGrid,
-  ChevronLeft,
-  ChevronRight,
-  Globe,
-  Briefcase,
   Zap,
-  RefreshCw,
-  AlertCircle,
-  Plus,
-  User,
-  Activity,
-  AtSign,
-  Home,
-  Flame,
-  Sparkles,
-  Scale,
-  Save,
-  CheckCircle2,
-  Key,
-  ShieldAlert,
-  Database,
   Heart,
   MessageCircle,
-  Tag,
-  Clock,
   Download,
-  Trash2
+  Flame,
+  User,
+  Crown,
+  Globe,
+  Home,
+  CheckCircle2,
+  Clock,
+  Tag
 } from "lucide-react";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { toggleFollow, checkUsernameUnique } from "@/lib/social";
+import { toggleFollow } from "@/lib/social";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
-import { useResolvedMedia, storeMedia } from "@/lib/media-vault";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { AddStoryDialog } from "@/components/stories/AddStoryDialog";
-import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { useTranslation } from "@/context/LanguageContext";
+import { useResolvedMedia } from "@/lib/media-vault";
+import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
-const CATEGORIES = [
-  { id: "GLOBAL", label: "GLOBAL HUB", color: "text-accent" },
-  { id: "LOCAL", label: "LOCAL HUB", color: "text-slate-400" },
-  { id: "ADMIN", label: "ADMIN HQ", color: "text-accent" },
-  { id: "PROPHETIC", label: "PROPHETIC UPDATE", color: "text-accent" }
-];
-
-const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
-const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
-
-const formatDate = (date: any) => {
-  if (!date) return "Just now";
-  try {
-    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
-    if (isNaN(d.getTime())) return "Just now";
-    return d.toLocaleString('en-GB', { 
-      day: 'numeric', 
-      month: 'short', 
-      year: 'numeric' 
-    });
-  } catch (e) {
-    return "Recently";
-  }
-};
+function ProfileCover({ src, className }: { src?: string, className?: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <div className={cn("absolute inset-0 bg-[#0b0e14]", className)}>
+      {resolved ? (
+        <img src={resolved} className="w-full h-full object-cover opacity-80" alt="Cover" />
+      ) : (
+        <div className="w-full h-full bg-[#0b0e14] sidebar-grid-pattern opacity-10" />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent opacity-40" />
+    </div>
+  );
+}
 
 function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PHOTO' | 'VIDEO', className?: string }) {
   const url = useResolvedMedia(mediaId);
@@ -125,7 +77,7 @@ function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PH
     if (!url) return;
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `Dispatch_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`);
+    link.setAttribute('download', `Signal_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -155,19 +107,23 @@ function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PH
   );
 }
 
-function ProfileCover({ src, className }: { src?: string, className?: string }) {
-  const resolved = useResolvedMedia(src);
-  return (
-    <div className={cn("absolute inset-0 bg-[#0b0e14]", className)}>
-      {resolved ? (
-        <img src={resolved} className="w-full h-full object-cover opacity-80" alt="Cover" />
-      ) : (
-        <div className="w-full h-full bg-[#0b0e14] sidebar-grid-pattern opacity-10" />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent opacity-40" />
-    </div>
-  );
-}
+const formatDate = (date: any) => {
+  if (!date) return "Just now";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Just now";
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch (e) {
+    return "Recently";
+  }
+};
+
+const CATEGORIES = [
+  { id: "GLOBAL", label: "GLOBAL HUB", color: "text-accent" },
+  { id: "LOCAL", label: "LOCAL HUB", color: "text-slate-400" },
+  { id: "ADMIN", label: "ADMIN HQ", color: "text-accent" },
+  { id: "PROPHETIC", label: "PROPHETIC UPDATE", color: "text-accent" }
+];
 
 export default function UserProfileHub() {
   const { uid } = useParams();
@@ -175,17 +131,10 @@ export default function UserProfileHub() {
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
-  const { t } = useTranslation();
-  const avatarInputRef = useRef<HTMLInputElement>(null);
-  const coverInputRef = useRef<HTMLInputElement>(null);
   
   const [isFollowing, setIsFollowing] = useState(false);
   const [activeTab, setActiveTab] = useState("posts");
   const [isSyncing, setIsSyncing] = useState(false);
-  const [isUploading, setIsUploading] = useState<"AVATAR" | "HEADER" | null>(null);
-  const [isEditing, setIsEditing] = useState(false);
-  const [isAddStoryOpen, setIsAddStoryOpen] = useState(false);
-  const [editForm, setEditForm] = useState<any>({});
 
   const isMe = currentUser?.uid === uid;
 
@@ -199,7 +148,7 @@ export default function UserProfileHub() {
     query(collection(firestore, "posts"), where("userId", "==", uid), orderBy("createdAt", "desc"), limit(50)),
     [firestore, uid]
   );
-  const { data: posts, isLoading: postsLoading } = useCollection(postsQuery);
+  const { data: posts } = useCollection(postsQuery);
 
   const followCheckRef = useMemoFirebase(() => 
     currentUser ? doc(firestore, "users", currentUser.uid, "following", uid as string) : null,
@@ -210,23 +159,6 @@ export default function UserProfileHub() {
   useEffect(() => {
     setIsFollowing(!!followDoc);
   }, [followDoc]);
-
-  useEffect(() => {
-    if (isEditing && targetUser) {
-      setEditForm({
-        ...legacyProfile,
-        ...targetUser,
-        fullName: legacyProfile?.fullName || targetUser.displayName || "",
-        username: targetUser.username || "",
-        bio: targetUser.bio || legacyProfile?.membershipReason || "",
-        category: targetUser.category || legacyProfile?.roleId || "Member",
-        location: targetUser.location || `${legacyProfile?.city || ""}, ${legacyProfile?.countryOfResidence || ""}`,
-        website: targetUser.website || "",
-        ministryInterests: legacyProfile?.ministryInterests || [],
-        skillsGifts: legacyProfile?.skillsGifts || []
-      });
-    }
-  }, [isEditing, targetUser, legacyProfile]);
 
   const handleFollow = async () => {
     if (!currentUser || isSyncing) return;
@@ -239,118 +171,6 @@ export default function UserProfileHub() {
       toast({ variant: "destructive", title: "Protocol Error" });
     } finally {
       setIsSyncing(false);
-    }
-  };
-
-  const handleUpdateDossier = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!currentUser || !isMe || !userRef || !legacyProfileRef) return;
-
-    setIsSyncing(true);
-    try {
-      if (editForm.username && editForm.username !== targetUser?.username) {
-        const isUnique = await checkUsernameUnique(firestore, editForm.username, currentUser.uid);
-        if (!isUnique) {
-          toast({ variant: "destructive", title: "Handle Taken" });
-          setIsSyncing(false);
-          return;
-        }
-      }
-
-      const timestamp = serverTimestamp();
-      const batch = writeBatch(firestore);
-
-      batch.set(userRef, {
-        displayName: editForm.fullName || editForm.displayName,
-        username: (editForm.username || "").toLowerCase(),
-        bio: editForm.bio || "",
-        category: editForm.category || "Member",
-        location: editForm.location || "",
-        website: editForm.website || "",
-        updatedAt: timestamp
-      }, { merge: true });
-
-      batch.set(legacyProfileRef, {
-        ...editForm,
-        fullName: editForm.fullName || editForm.displayName,
-        updatedAt: timestamp
-      }, { merge: true });
-
-      await batch.commit();
-      toast({ title: "Grid Synchronized" });
-      setIsEditing(false);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
-    } finally {
-      setIsSyncing(false);
-    }
-  };
-
-  const handleInitializeIdentity = async () => {
-    if (!currentUser || !isMe) return;
-    setIsSyncing(true);
-    try {
-      const timestamp = serverTimestamp();
-      const userData = {
-        uid: currentUser.uid,
-        displayName: currentUser.displayName || "Kingdom Member",
-        username: `user_${currentUser.uid.substring(0, 5)}`,
-        email: currentUser.email || "",
-        phoneNumber: currentUser.phoneNumber || "",
-        profilePhotoUrl: currentUser.photoURL || "",
-        coverPhotoUrl: "",
-        bio: "",
-        accountType: "PERSONAL",
-        category: "Member",
-        location: "Lusaka, Zambia",
-        website: "",
-        followersCount: 0,
-        followingCount: 0,
-        postsCount: 0,
-        isVerified: false,
-        isOnline: true,
-        lastSeen: timestamp,
-        createdAt: timestamp,
-        updatedAt: timestamp,
-        privacy: {
-          profileVisibility: "PUBLIC",
-          postsVisibility: "PUBLIC"
-        }
-      };
-      await setDoc(userRef, userData, { merge: true });
-      toast({ title: "Identity Established" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Protocol Error" });
-    } finally {
-      setIsSyncing(false);
-    }
-  };
-
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>, type: "AVATAR" | "HEADER") => {
-    const file = event.target.files?.[0];
-    if (!file || !currentUser || !isMe || !userRef || !legacyProfileRef) return;
-
-    setIsUploading(type);
-    try {
-      const prefix = type === "AVATAR" ? "identity" : "header";
-      const signalId = `${prefix}_${currentUser.uid}_${Date.now()}`;
-      
-      await storeMedia(signalId, file);
-      
-      const userField = type === "AVATAR" ? "profilePhotoUrl" : "coverPhotoUrl";
-      const profileField = type === "AVATAR" ? "photoURL" : "headerURL";
-      const timestamp = serverTimestamp();
-
-      const batch = writeBatch(firestore);
-      batch.set(userRef, { [userField]: signalId, updatedAt: timestamp }, { merge: true });
-      batch.set(legacyProfileRef, { [profileField]: signalId, updatedAt: timestamp }, { merge: true });
-      await batch.commit();
-
-      toast({ title: "Identity Captured" });
-    } catch (e: any) { 
-      toast({ variant: "destructive", title: "Capture Failed" }); 
-    } finally { 
-      setIsUploading(null); 
     }
   };
 
@@ -373,22 +193,12 @@ export default function UserProfileHub() {
   if (!targetUser) return (
     <div className="flex flex-col items-center justify-center py-40 gap-6 text-center px-6">
        <div className="h-24 w-24 rounded-[2.5rem] bg-slate-50 flex items-center justify-center border-2 border-dashed border-slate-200">
-         <ShieldAlert className="h-10 w-10 text-slate-200" />
+         <ShieldCheck className="h-10 w-10 text-slate-200 opacity-20" />
        </div>
-       <div className="space-y-2">
-         <h3 className="text-2xl font-black uppercase italic text-slate-900">Identity Not Found</h3>
-         <p className="text-slate-400 text-sm italic max-w-xs mx-auto">"This coordinate does not exist in the citizenship registry or is still synchronizing."</p>
-       </div>
-       {isMe ? (
-         <Button onClick={handleInitializeIdentity} disabled={isSyncing} className="h-14 bg-primary text-white font-black uppercase rounded-2xl px-10 shadow-xl">
-           {isSyncing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
-           Initialize My Identity
-         </Button>
-       ) : (
-         <Button onClick={() => router.push('/dashboard')} variant="ghost" className="uppercase text-[10px] font-black tracking-widest">
-           <ChevronLeft className="h-4 w-4 mr-2" /> Return to Terminal
-         </Button>
-       )}
+       <h3 className="text-2xl font-black uppercase italic text-slate-900">Identity Not Established</h3>
+       <Button onClick={() => router.push('/dashboard/feed')} variant="ghost" className="uppercase text-[10px] font-black tracking-widest">
+         <ChevronLeft className="h-4 w-4 mr-2" /> Back to Grid
+       </Button>
     </div>
   );
 
@@ -398,140 +208,74 @@ export default function UserProfileHub() {
 
   return (
     <div className="max-w-4xl mx-auto animate-fade-in bg-white pb-32">
-      <section className="relative h-[250px] md:h-[350px] overflow-hidden group">
+      <section className="relative h-[250px] md:h-[350px] overflow-hidden">
         <ProfileCover src={targetUser.coverPhotoUrl} />
-        {isMe && (
-          <Button 
-            onClick={() => !isUploading && coverInputRef.current?.click()}
-            className="absolute bottom-4 right-4 z-30 bg-black/40 hover:bg-black/60 text-white rounded-full h-10 w-10 backdrop-blur-md border border-white/10"
-          >
-            {isUploading === "HEADER" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Camera className="h-5 w-5" />}
+        <div className="absolute bottom-4 left-6 md:left-10 z-30 flex items-center gap-4">
+          <Button variant="ghost" onClick={() => router.back()} className="h-10 px-4 bg-black/40 backdrop-blur-md text-white rounded-xl border border-white/10 hover:bg-black/60 font-black uppercase text-[9px] gap-2">
+            <ChevronLeft className="h-4 w-4" /> Back
           </Button>
-        )}
-        <input type="file" ref={coverInputRef} onChange={e => handleFileChange(e, "HEADER")} className="hidden" accept="image/*" />
-
-        <div className="absolute -bottom-16 left-6 md:left-10 z-30">
-          <div className="relative group">
-            <SmartAvatar src={targetUser.profilePhotoUrl} fallback={targetUser.displayName?.[0]} className="h-32 w-32 md:h-44 md:w-44 rounded-full border-[6px] border-white shadow-xl ring-1 ring-black/5" />
-            {isMe && (
-              <div 
-                onClick={() => !isUploading && avatarInputRef.current?.click()}
-                className="absolute bottom-2 right-2 h-9 w-9 bg-slate-100 rounded-full border-2 border-white flex items-center justify-center shadow-lg cursor-pointer hover:bg-white transition-colors z-40"
-              >
-                {isUploading === "AVATAR" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4 text-slate-900" />}
-              </div>
-            )}
-          </div>
-          <input type="file" ref={avatarInputRef} onChange={e => handleFileChange(e, "AVATAR")} className="hidden" accept="image/*" />
         </div>
       </section>
 
       <section className="pt-20 px-6 md:px-10 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-1">
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter">{targetUser.displayName}</h1>
-              {targetUser.isVerified && <ShieldCheck className="h-6 w-6 text-blue-500" />}
-            </div>
-            <div className="flex items-center gap-2">
-              <p className="text-lg font-black text-slate-900">{(targetUser.followersCount || 0).toLocaleString()} <span className="font-medium text-slate-400 lowercase">followers</span></p>
-              <span className="text-slate-300">•</span>
-              <p className="text-lg font-black text-slate-900">{(targetUser.followingCount || 0).toLocaleString()} <span className="font-medium text-slate-400 lowercase">following</span></p>
-            </div>
+          <div className="relative -mt-36 md:-mt-44 mb-4">
+            <SmartAvatar src={targetUser.profilePhotoUrl} fallback={targetUser.displayName?.[0]} className="h-32 w-32 md:h-44 md:w-44 rounded-full border-[6px] border-white shadow-xl ring-1 ring-black/5" />
+          </div>
+          
+          <div className="flex-1 min-w-0">
+             <div className="flex items-center gap-3">
+               <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter truncate">{targetUser.displayName}</h1>
+               {targetUser.isVerified && <ShieldCheck className="h-6 w-6 text-blue-500 shrink-0" />}
+             </div>
+             <p className="text-[10px] font-black uppercase text-primary tracking-widest mt-1">{targetUser.category || "Christian Member"}</p>
           </div>
 
-          <div className="flex items-center gap-2 w-full md:w-auto">
-            {isMe ? (
-              <>
-                <Dialog open={isEditing} onOpenChange={setIsEditing}>
-                  <DialogTrigger asChild>
-                    <Button className="flex-1 h-12 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-lg px-8">
-                      <Edit3 className="h-4 w-4 mr-2" /> Edit Profile
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-0 max-w-5xl h-[92vh] flex flex-col overflow-hidden shadow-2xl">
-                    <DialogHeader className="p-8 md:p-10 shrink-0 border-b border-white/5 bg-slate-900/50">
-                      <DialogTitle className="text-3xl font-black uppercase italic">Edit Citizen Dossier</DialogTitle>
-                    </DialogHeader>
-                    <ScrollArea className="flex-1 p-8 md:p-12">
-                      <form onSubmit={handleUpdateDossier} className="space-y-16 pb-20">
-                        <section className="space-y-10">
-                          <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Globe className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Metadata</h5></div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Display Name</Label><Input value={editForm.displayName || ""} onChange={e => setEditForm({...editForm, displayName: e.target.value})} className="bg-white/5 border-white/10 h-11" required /></div>
-                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Handle</Label><Input value={editForm.username || ""} onChange={e => setEditForm({...editForm, username: e.target.value.toLowerCase()})} className="bg-white/5 border-white/10 h-11" required /></div>
-                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Category</Label>
-                              <Select value={editForm.category} onValueChange={v => setEditForm({...editForm, category: v})}>
-                                <SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger>
-                                <SelectContent className="bg-slate-900 text-white">
-                                  {["Member", "Pastor", "Teacher", "Artist", "Ministry", "Business"].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                                </SelectContent>
-                              </Select>
-                            </div>
-                            <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Location</Label><Input value={editForm.location || ""} onChange={e => setEditForm({...editForm, location: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                            <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Bio</Label><Textarea value={editForm.bio || ""} onChange={e => setEditForm({...editForm, bio: e.target.value})} className="bg-white/5 border-white/10 min-h-[100px]" /></div>
-                          </div>
-                        </section>
-
-                        <section className="space-y-10">
-                          <div className="flex items-center gap-4 border-b border-white/10 pb-4"><Home className="h-6 w-6 text-primary" /><h5 className="text-xl font-black uppercase italic">Family & Personal</h5></div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Marital Status</Label>
-                               <Select value={editForm.maritalStatus || "SINGLE"} onValueChange={v => setEditForm({...editForm, maritalStatus: v})}>
-                                 <SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger>
-                                 <SelectContent className="bg-slate-900 text-white">{MARITAL_STATUS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-                               </Select>
-                             </div>
-                             <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Occupation</Label><Input value={editForm.occupation || ""} onChange={e => setEditForm({...editForm, occupation: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                          </div>
-                        </section>
-
-                        <Button type="submit" disabled={isSyncing} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                          {isSyncing ? <Loader2 className="animate-spin h-5 w-5 mr-2" /> : <Save className="h-5 w-5 mr-2" />} Authorize Sync
-                        </Button>
-                      </form>
-                    </ScrollArea>
-                  </DialogContent>
-                </Dialog>
-                <Button onClick={() => setIsAddStoryOpen(true)} variant="outline" className="flex-1 h-12 bg-slate-100 border-none rounded-xl font-black uppercase text-[10px] gap-2 px-8"><Plus className="h-4 w-4" /> Story</Button>
-              </>
-            ) : (
+          <div className="flex items-center gap-3 w-full md:w-auto">
+            {!isMe && (
               <>
                 <Button 
                   onClick={handleFollow} 
                   disabled={isSyncing}
                   className={cn("flex-1 h-12 rounded-xl font-black uppercase text-[10px] shadow-lg px-10 transition-all", isFollowing ? "bg-slate-100 text-slate-900" : "bg-primary text-white")}
                 >
-                  {isSyncing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : isFollowing ? <ShieldCheck className="h-4 w-4 mr-2" /> : <UserPlus className="h-4 w-4 mr-2" />}
+                  {isSyncing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : isFollowing ? <ShieldCheck className="h-4 w-4 mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
                   {isFollowing ? "Following" : "Follow"}
                 </Button>
-                <Button onClick={() => router.push(`/dashboard/communications`)} variant="outline" className="flex-1 h-12 px-8 rounded-xl border-none bg-slate-100 font-black uppercase text-[10px] gap-2"><MessageSquare className="h-4 w-4" /> Message</Button>
+                <Button onClick={() => router.push(`/dashboard/communications`)} variant="outline" className="flex-1 h-12 px-8 rounded-xl border-none bg-slate-100 font-black uppercase text-[10px] gap-2"><MessageCircle className="h-4 w-4" /> Message</Button>
               </>
+            )}
+            {isMe && (
+              <Button onClick={() => router.push('/dashboard/profile')} className="flex-1 h-12 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-lg px-8">
+                <Edit3 className="h-4 w-4 mr-2" /> Manage My Dossier
+              </Button>
             )}
           </div>
         </div>
 
-        <p className="text-base text-slate-700 font-medium leading-relaxed whitespace-pre-wrap">
+        <div className="flex items-center gap-6 pt-2">
+          <div className="flex flex-col">
+            <span className="text-lg font-black text-slate-900">{(targetUser.followersCount || 0).toLocaleString()}</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">followers</span>
+          </div>
+          <div className="flex flex-col">
+            <span className="text-lg font-black text-slate-900">{(targetUser.followingCount || 0).toLocaleString()}</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">following</span>
+          </div>
+        </div>
+
+        <p className="text-base text-slate-700 font-medium leading-relaxed whitespace-pre-wrap max-w-2xl">
           <AutoTranslate>{targetUser.bio || "The Bondservant of Christ. Transforming non extinct into existence."}</AutoTranslate>
         </p>
 
-        <div className="flex flex-col gap-4 pt-6 border-t border-slate-100">
-           <div className="space-y-4">
-              <div className="flex items-center gap-4">
-                 <div className="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><User className="h-5 w-5" /></div>
-                 <p className="text-sm font-medium"><span className="font-black text-slate-900">Profile</span> · <AutoTranslate>{targetUser.category || "Christian Member"}</AutoTranslate></p>
-              </div>
-              {targetUser.location && (
-                <div className="flex items-center gap-4">
-                   <div className="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><MapPin className="h-5 w-5" /></div>
-                   <p className="text-sm font-medium"><AutoTranslate>{targetUser.location}</AutoTranslate></p>
-                </div>
-              )}
-           </div>
+        <div className="flex flex-wrap gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4 border-t border-slate-50">
+           <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary shrink-0" /> <AutoTranslate>{targetUser.location || "Global Network"}</AutoTranslate></span>
+           <span className="flex items-center gap-2"><Globe className="h-4 w-4 text-primary shrink-0" /> {targetUser.website ? <a href={targetUser.website} target="_blank" className="hover:text-primary transition-colors">Portfolio Link</a> : "Coordinate Pending"}</span>
+           <span className="flex items-center gap-2"><Calendar className="h-4 w-4 text-primary shrink-0" /> Joined {formatDate(targetUser.createdAt)}</span>
         </div>
       </section>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full pt-10">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full pt-12">
         <TabsList className="bg-white border-y border-slate-100 p-0 rounded-none h-14 w-full flex items-center px-4 overflow-x-auto scrollbar-hide">
            {[
              { id: "posts", label: "Posts", icon: FileText },
@@ -539,30 +283,31 @@ export default function UserProfileHub() {
              { id: "videos", label: "Videos", icon: Video },
              { id: "about", label: "About", icon: User }
            ].map(tab => (
-             <TabsTrigger key={tab.id} value={tab.id} className="h-full px-6 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent text-sm font-black uppercase text-slate-400 data-[state=active]:text-primary transition-all gap-2">
+             <TabsTrigger key={tab.id} value={tab.id} className="h-full px-8 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent text-sm font-black uppercase text-slate-400 data-[state=active]:text-primary transition-all gap-2">
                <tab.icon className="h-4 w-4" />
                {tab.label}
              </TabsTrigger>
            ))}
         </TabsList>
 
-        <div className="p-6 md:p-8 bg-slate-50/50 min-h-[500px]">
+        <div className="p-6 md:p-10 bg-slate-50/50 min-h-[500px]">
           <TabsContent value="posts" className="m-0 space-y-6 animate-fade-in">
              {userPosts.length === 0 ? (
-               <div className="py-24 text-center">
-                  <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm"><FileText className="h-8 w-8 text-slate-200" /></div>
-                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No dispatches found.</p>
+               <div className="py-24 text-center opacity-20">
+                  <FileText className="h-12 w-12 mx-auto mb-4" />
+                  <p className="text-[10px] font-black uppercase tracking-widest">No dispatches found.</p>
                </div>
              ) : userPosts.map((post) => {
                const isLiked = currentUser && (post.likes || []).includes(currentUser.uid);
+               const catInfo = CATEGORIES.find(c => c.id === (post.category || "GLOBAL"));
                return (
-                 <Card key={post.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100 group">
+                 <Card key={post.id} className="rounded-[2rem] border-none shadow-sm bg-white overflow-hidden border border-slate-100 group">
                     <CardHeader className="flex flex-row items-center gap-4 p-6 pb-2">
                        <SmartAvatar src={post.avatar} fallback={post.author[0]} className="h-10 w-10 rounded-full" />
                        <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                              <span className="font-black uppercase italic text-sm">{post.author}</span>
-                             <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black text-primary uppercase">{post.category}</Badge>
+                             <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black text-primary uppercase">{catInfo?.label}</Badge>
                           </div>
                           <span className="text-[8px] font-bold text-slate-400 uppercase">{formatDate(post.createdAt)}</span>
                        </div>
@@ -572,9 +317,9 @@ export default function UserProfileHub() {
                       <p className="text-sm text-slate-700 leading-relaxed font-medium italic border-l-4 border-primary/10 pl-6">
                         <AutoTranslate>{post.content}</AutoTranslate>
                       </p>
-                      {post.mediaId && <MessageMedia mediaId={post.mediaId} type={post.mediaType} />}
+                      {post.mediaId && <MessageMedia mediaId={post.mediaId} type={post.mediaType === 'VIDEO' ? 'VIDEO' : 'PHOTO'} />}
                     </CardContent>
-                    <CardFooter className="px-6 py-4 border-t border-slate-50 flex gap-4">
+                    <CardFooter className="px-6 py-4 border-t border-slate-50 bg-slate-50/30 flex gap-4">
                        <Button variant="ghost" size="sm" className={cn("text-[9px] font-black uppercase gap-2", isLiked ? "text-primary" : "text-slate-400")} onClick={() => handleLikePost(post)}>
                          <Heart className={cn("h-4 w-4", isLiked && "fill-current")} /> {post.likes?.length || 0}
                        </Button>
@@ -589,16 +334,14 @@ export default function UserProfileHub() {
 
           <TabsContent value="photos" className="m-0 animate-fade-in">
              {photoPosts.length === 0 ? (
-               <div className="py-24 text-center">
-                  <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm"><ImageIcon className="h-8 w-8 text-slate-200" /></div>
-                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No visual signals detected.</p>
+               <div className="py-24 text-center opacity-20">
+                  <ImageIcon className="h-12 w-12 mx-auto mb-4" />
+                  <p className="text-[10px] font-black uppercase tracking-widest">No visual signals detected.</p>
                </div>
              ) : (
                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   {photoPosts.map((post) => (
-                    <div key={post.id} className="cursor-pointer" onClick={() => setSelectedArticle(post)}>
-                       <MessageMedia mediaId={post.mediaId} type="PHOTO" className="aspect-square rounded-2xl" />
-                    </div>
+                    <MessageMedia key={post.id} mediaId={post.mediaId} type="PHOTO" className="aspect-square rounded-2xl" />
                   ))}
                </div>
              )}
@@ -606,16 +349,14 @@ export default function UserProfileHub() {
 
           <TabsContent value="videos" className="m-0 animate-fade-in">
              {videoPosts.length === 0 ? (
-               <div className="py-24 text-center">
-                  <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm"><Video className="h-8 w-8 text-slate-200" /></div>
-                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No video signals detected.</p>
+               <div className="py-24 text-center opacity-20">
+                  <Video className="h-12 w-12 mx-auto mb-4" />
+                  <p className="text-[10px] font-black uppercase tracking-widest">No video signals detected.</p>
                </div>
              ) : (
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {videoPosts.map((post) => (
-                    <div key={post.id} className="cursor-pointer">
-                       <MessageMedia mediaId={post.mediaId} type="VIDEO" className="aspect-video rounded-2xl" />
-                    </div>
+                    <MessageMedia key={post.id} mediaId={post.mediaId} type="VIDEO" className="aspect-video rounded-2xl" />
                   ))}
                </div>
              )}
@@ -623,47 +364,50 @@ export default function UserProfileHub() {
 
           <TabsContent value="about" className="m-0 animate-fade-in space-y-10">
              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <Card className="rounded-[2rem] border-none shadow-sm bg-white p-8 space-y-6">
+                <Card className="rounded-[2rem] border-none shadow-sm bg-white p-8 space-y-8">
                    <h4 className="text-lg font-black uppercase italic border-b border-slate-50 pb-3 text-slate-900 flex items-center gap-3">
-                     <ShieldCheck className="h-5 w-5 text-primary" /> Personal
+                     <ShieldCheck className="h-6 w-6 text-primary" /> Institutional Profile
                    </h4>
-                   <div className="space-y-4">
-                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Nationality</span><p className="text-sm font-bold uppercase">{legacyProfile?.nationality || 'N/A'}</p></div>
-                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Residence</span><p className="text-sm font-bold uppercase">{legacyProfile?.countryOfResidence || 'N/A'}</p></div>
-                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Marital Status</span><p className="text-sm font-bold uppercase">{legacyProfile?.maritalStatus || 'SINGLE'}</p></div>
-                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Occupation</span><p className="text-sm font-bold uppercase">{legacyProfile?.occupation || 'N/A'}</p></div>
+                   <div className="space-y-6">
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Nationality</span><p className="text-sm font-bold uppercase">{legacyProfile?.nationality || 'N/A'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Residence Sector</span><p className="text-sm font-bold uppercase">{legacyProfile?.countryOfResidence || 'N/A'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Marital Status</span><p className="text-sm font-bold uppercase">{legacyProfile?.maritalStatus || 'SINGLE'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Mission Occupation</span><p className="text-sm font-bold uppercase">{legacyProfile?.occupation || 'N/A'}</p></div>
                    </div>
                 </Card>
 
-                <Card className="rounded-[2rem] border-none shadow-sm bg-white p-8 space-y-6">
+                <Card className="rounded-[2rem] border-none shadow-sm bg-white p-8 space-y-8">
                    <h4 className="text-lg font-black uppercase italic border-b border-slate-50 pb-3 text-slate-900 flex items-center gap-3">
-                     <Flame className="h-5 w-5 text-red-500" /> Spiritual
+                     <Flame className="h-6 w-6 text-red-500" /> Spiritual Dossier
                    </h4>
-                   <div className="space-y-4">
-                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Salvation Date</span><p className="text-sm font-bold uppercase italic text-emerald-600">{legacyProfile?.salvationDate || 'N/A'}</p></div>
-                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Hub Sector</span><p className="text-sm font-bold uppercase italic text-primary">{legacyProfile?.hubId || 'GLOBAL NETWORK'}</p></div>
-                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Water Baptized</span><p className="text-sm font-bold uppercase">{legacyProfile?.waterBaptized ? 'YES' : 'NO'}</p></div>
-                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Holy Spirit</span><p className="text-sm font-bold uppercase">{legacyProfile?.spiritBaptized ? 'YES' : 'NO'}</p></div>
+                   <div className="space-y-6">
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Salvation Coordinate</span><p className="text-sm font-black uppercase italic text-emerald-600">{legacyProfile?.salvationDate || 'N/A'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Tribe Sector</span><p className="text-sm font-black uppercase italic text-primary">{legacyProfile?.tribe || 'ALL TRIBES'}</p></div>
+                      <div className="flex gap-4">
+                        <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full font-black text-[8px] uppercase", legacyProfile?.waterBaptized ? "border-emerald-500 text-emerald-600 bg-emerald-50" : "opacity-30")}>Water: {legacyProfile?.waterBaptized ? 'YES' : 'NO'}</Badge>
+                        <Badge variant="outline" className={cn("px-4 py-1.5 rounded-full font-black text-[8px] uppercase", legacyProfile?.spiritBaptized ? "border-amber-500 text-amber-600 bg-amber-50" : "opacity-30")}>Spirit: {legacyProfile?.spiritBaptized ? 'YES' : 'NO'}</Badge>
+                      </div>
+                      <div className="space-y-1 pt-2"><span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Hub Alignment</span><p className="text-xs font-bold text-slate-500 uppercase">{legacyProfile?.hubId || 'GLOBAL NETWORK'}</p></div>
                    </div>
                 </Card>
 
-                <Card className="rounded-[2rem] border-none shadow-sm bg-white p-8 space-y-6 md:col-span-2">
+                <Card className="rounded-[2rem] border-none shadow-sm bg-white p-8 space-y-8 md:col-span-2">
                    <h4 className="text-lg font-black uppercase italic border-b border-slate-50 pb-3 text-slate-900 flex items-center gap-3">
-                     <Sparkles className="h-5 w-5 text-accent" /> Ministry & Skills
+                     <Sparkles className="h-6 w-6 text-accent" /> Ministry Alignment
                    </h4>
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      <div className="space-y-3">
-                         <span className="text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">Interests</span>
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                      <div className="space-y-4">
+                         <span className="text-[9px] font-black text-slate-400 uppercase tracking-[0.4em]">Interests</span>
                          <div className="flex flex-wrap gap-2">
-                            {legacyProfile?.ministryInterests?.map((i: string) => <Badge key={i} className="bg-primary/5 text-primary border-none text-[7px] font-black">{i}</Badge>)}
-                            {(!legacyProfile?.ministryInterests || legacyProfile.ministryInterests.length === 0) && <p className="text-xs text-slate-300 italic">No interests logged.</p>}
+                            {legacyProfile?.ministryInterests?.map((i: string) => <Badge key={i} className="bg-primary/5 text-primary border-none text-[8px] font-black px-3 py-1">{i}</Badge>)}
+                            {(!legacyProfile?.ministryInterests || legacyProfile.ministryInterests.length === 0) && <p className="text-xs text-slate-300 italic">No interests archived.</p>}
                          </div>
                       </div>
-                      <div className="space-y-3">
-                         <span className="text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">Professional Expertise</span>
+                      <div className="space-y-4">
+                         <span className="text-[9px] font-black text-slate-400 uppercase tracking-[0.4em]">Giftings</span>
                          <div className="flex flex-wrap gap-2">
-                            {legacyProfile?.skillsGifts?.map((s: string) => <Badge key={s} className="bg-accent/5 text-accent border-none text-[7px] font-black">{s}</Badge>)}
-                            {(!legacyProfile?.skillsGifts || legacyProfile.skillsGifts.length === 0) && <p className="text-xs text-slate-300 italic">No skills logged.</p>}
+                            {legacyProfile?.skillsGifts?.map((s: string) => <Badge key={s} className="bg-accent/5 text-accent border-none text-[8px] font-black px-3 py-1">{s}</Badge>)}
+                            {(!legacyProfile?.skillsGifts || legacyProfile.skillsGifts.length === 0) && <p className="text-xs text-slate-300 italic">No skills archived.</p>}
                          </div>
                       </div>
                    </div>
@@ -672,9 +416,6 @@ export default function UserProfileHub() {
           </TabsContent>
         </div>
       </Tabs>
-
-      <AddStoryDialog isOpen={isAddStoryOpen} onOpenChange={setIsAddStoryOpen} />
     </div>
   );
 }
-
