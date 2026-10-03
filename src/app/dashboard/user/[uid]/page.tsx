@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -18,9 +19,11 @@ import {
   limit, 
   serverTimestamp,
   writeBatch,
-  setDoc
+  setDoc,
+  arrayUnion,
+  arrayRemove
 } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -62,7 +65,13 @@ import {
   CheckCircle2,
   Key,
   ShieldAlert,
-  Database
+  Database,
+  Heart,
+  MessageCircle,
+  Tag,
+  Clock,
+  Download,
+  Trash2
 } from "lucide-react";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -80,21 +89,71 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AddStoryDialog } from "@/components/stories/AddStoryDialog";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { useTranslation } from "@/context/LanguageContext";
 
-const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
+const CATEGORIES = [
+  { id: "GLOBAL", label: "GLOBAL HUB", color: "text-accent" },
+  { id: "LOCAL", label: "LOCAL HUB", color: "text-slate-400" },
+  { id: "ADMIN", label: "ADMIN HQ", color: "text-accent" },
+  { id: "PROPHETIC", label: "PROPHETIC UPDATE", color: "text-accent" }
+];
+
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
-const INTEREST_AREAS = [
-  "Worship & Music Ministry", "Prayer & Intercession Ministry", "Evangelism & Missions", "Children's Ministry",
-  "Youth & Teen Ministry", "Men's Ministry", "Women's Ministry", "Singles Ministry", "Marriage & Family Ministry",
-  "Hospitality Ministry", "Protocol & Guest Relations", "Media & Communications", "Photography & Videography",
-  "Information Technology (IT)", "Administration", "Leadership Development", "Community Outreach", "Royal Life TV",
-  "Growing In Faith Global Bible Institute"
-];
-const SKILLS_AREAS = [
-  "Teaching", "Leadership", "Administration", "Counseling", "Graphic Design", "Information Technology",
-  "Writing & Publishing", "Public Speaking", "Accounting & Finance", "Event Management", "Music",
-  "Media Production", "Business Development", "Healthcare", "Legal Services"
-];
+const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
+
+const formatDate = (date: any) => {
+  if (!date) return "Just now";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Just now";
+    return d.toLocaleString('en-GB', { 
+      day: 'numeric', 
+      month: 'short', 
+      year: 'numeric' 
+    });
+  } catch (e) {
+    return "Recently";
+  }
+};
+
+function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PHOTO' | 'VIDEO', className?: string }) {
+  const url = useResolvedMedia(mediaId);
+  const { toast } = useToast();
+
+  const handleDownload = () => {
+    if (!url) return;
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Dispatch_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({ title: "Signal Captured" });
+  };
+
+  if (!url) return <div className={cn("aspect-square bg-white/5 rounded-2xl flex items-center justify-center animate-pulse", className)}><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
+
+  return (
+    <div className={cn("rounded-2xl overflow-hidden border border-white/5 shadow-xl relative group", className)}>
+      {type === 'VIDEO' ? (
+        <video src={url} controls className="w-full h-full object-cover" crossOrigin="anonymous" />
+      ) : (
+        <img src={url} className="w-full h-full object-cover" alt="Post media" />
+      )}
+      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+        <Button 
+          size="icon" 
+          variant="secondary" 
+          onClick={handleDownload}
+          className="h-8 w-8 rounded-lg bg-black/60 backdrop-blur-md text-white border-white/10"
+        >
+          <Download className="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 function ProfileCover({ src, className }: { src?: string, className?: string }) {
   const resolved = useResolvedMedia(src);
@@ -116,6 +175,7 @@ export default function UserProfileHub() {
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
   
@@ -136,10 +196,10 @@ export default function UserProfileHub() {
   const { data: legacyProfile } = useDoc(legacyProfileRef);
 
   const postsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "posts"), where("userId", "==", uid), orderBy("createdAt", "desc"), limit(20)),
+    query(collection(firestore, "posts"), where("userId", "==", uid), orderBy("createdAt", "desc"), limit(50)),
     [firestore, uid]
   );
-  const { data: posts } = useCollection(postsQuery);
+  const { data: posts, isLoading: postsLoading } = useCollection(postsQuery);
 
   const followCheckRef = useMemoFirebase(() => 
     currentUser ? doc(firestore, "users", currentUser.uid, "following", uid as string) : null,
@@ -294,6 +354,15 @@ export default function UserProfileHub() {
     }
   };
 
+  const handleLikePost = (post: any) => {
+    if (!currentUser) return;
+    const isLiked = (post.likes || []).includes(currentUser.uid);
+    const postRef = doc(firestore, "posts", post.id);
+    updateDocumentNonBlocking(postRef, {
+      likes: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+    });
+  };
+
   if (userLoading) return (
     <div className="h-full flex flex-col items-center justify-center py-40 gap-4">
       <Loader2 className="animate-spin h-10 w-10 text-primary opacity-20" />
@@ -322,7 +391,11 @@ export default function UserProfileHub() {
        )}
     </div>
   );
-  
+
+  const userPosts = posts || [];
+  const photoPosts = userPosts.filter(p => p.mediaType === 'PHOTO' && p.mediaId);
+  const videoPosts = userPosts.filter(p => p.mediaType === 'VIDEO' && p.mediaId);
+
   return (
     <div className="max-w-4xl mx-auto animate-fade-in bg-white pb-32">
       <section className="relative h-[250px] md:h-[350px] overflow-hidden group">
@@ -421,7 +494,6 @@ export default function UserProfileHub() {
                   </DialogContent>
                 </Dialog>
                 <Button onClick={() => setIsAddStoryOpen(true)} variant="outline" className="flex-1 h-12 bg-slate-100 border-none rounded-xl font-black uppercase text-[10px] gap-2 px-8"><Plus className="h-4 w-4" /> Story</Button>
-                <Button variant="outline" className="h-12 w-12 rounded-xl border-none bg-slate-100 flex items-center justify-center"><MoreHorizontal className="h-5 w-5" /></Button>
               </>
             ) : (
               <>
@@ -461,29 +533,142 @@ export default function UserProfileHub() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full pt-10">
         <TabsList className="bg-white border-y border-slate-100 p-0 rounded-none h-14 w-full flex items-center px-4 overflow-x-auto scrollbar-hide">
-           {["posts", "about", "photos", "videos"].map(tab => (
-             <TabsTrigger key={tab} value={tab} className="h-full px-6 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent text-sm font-black uppercase text-slate-400 data-[state=active]:text-primary transition-all">
-               {tab}
+           {[
+             { id: "posts", label: "Posts", icon: FileText },
+             { id: "photos", label: "Photos", icon: ImageIcon },
+             { id: "videos", label: "Videos", icon: Video },
+             { id: "about", label: "About", icon: User }
+           ].map(tab => (
+             <TabsTrigger key={tab.id} value={tab.id} className="h-full px-6 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent text-sm font-black uppercase text-slate-400 data-[state=active]:text-primary transition-all gap-2">
+               <tab.icon className="h-4 w-4" />
+               {tab.label}
              </TabsTrigger>
            ))}
         </TabsList>
 
         <div className="p-6 md:p-8 bg-slate-50/50 min-h-[500px]">
-          <TabsContent value="posts" className="m-0 space-y-6">
-             {(!posts || posts.length === 0) ? (
+          <TabsContent value="posts" className="m-0 space-y-6 animate-fade-in">
+             {userPosts.length === 0 ? (
                <div className="py-24 text-center">
                   <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm"><FileText className="h-8 w-8 text-slate-200" /></div>
-                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No signals dispatched yet.</p>
+                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No dispatches found.</p>
                </div>
-             ) : posts.map((post) => (
-               <Card key={post.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100">
-                  <CardContent className="p-6 md:p-8 space-y-6">
-                    <p className="text-base text-slate-700 leading-relaxed font-medium italic border-l-4 border-primary/10 pl-6">
-                      <AutoTranslate>{post.content}</AutoTranslate>
-                    </p>
-                  </CardContent>
-               </Card>
-             ))}
+             ) : userPosts.map((post) => {
+               const isLiked = currentUser && (post.likes || []).includes(currentUser.uid);
+               return (
+                 <Card key={post.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100 group">
+                    <CardHeader className="flex flex-row items-center gap-4 p-6 pb-2">
+                       <SmartAvatar src={post.avatar} fallback={post.author[0]} className="h-10 w-10 rounded-full" />
+                       <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                             <span className="font-black uppercase italic text-sm">{post.author}</span>
+                             <Badge variant="ghost" className="p-0 h-auto text-[7px] font-black text-primary uppercase">{post.category}</Badge>
+                          </div>
+                          <span className="text-[8px] font-bold text-slate-400 uppercase">{formatDate(post.createdAt)}</span>
+                       </div>
+                    </CardHeader>
+                    <CardContent className="p-6 md:p-8 space-y-6">
+                      {post.title && <h3 className="text-lg font-black uppercase italic leading-none"><AutoTranslate>{post.title}</AutoTranslate></h3>}
+                      <p className="text-sm text-slate-700 leading-relaxed font-medium italic border-l-4 border-primary/10 pl-6">
+                        <AutoTranslate>{post.content}</AutoTranslate>
+                      </p>
+                      {post.mediaId && <MessageMedia mediaId={post.mediaId} type={post.mediaType} />}
+                    </CardContent>
+                    <CardFooter className="px-6 py-4 border-t border-slate-50 flex gap-4">
+                       <Button variant="ghost" size="sm" className={cn("text-[9px] font-black uppercase gap-2", isLiked ? "text-primary" : "text-slate-400")} onClick={() => handleLikePost(post)}>
+                         <Heart className={cn("h-4 w-4", isLiked && "fill-current")} /> {post.likes?.length || 0}
+                       </Button>
+                       <Button variant="ghost" size="sm" className="text-[9px] font-black uppercase gap-2 text-slate-400">
+                         <MessageCircle className="h-4 w-4" /> Reflections
+                       </Button>
+                    </CardFooter>
+                 </Card>
+               );
+             })}
+          </TabsContent>
+
+          <TabsContent value="photos" className="m-0 animate-fade-in">
+             {photoPosts.length === 0 ? (
+               <div className="py-24 text-center">
+                  <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm"><ImageIcon className="h-8 w-8 text-slate-200" /></div>
+                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No visual signals detected.</p>
+               </div>
+             ) : (
+               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {photoPosts.map((post) => (
+                    <div key={post.id} className="cursor-pointer" onClick={() => setSelectedArticle(post)}>
+                       <MessageMedia mediaId={post.mediaId} type="PHOTO" className="aspect-square rounded-2xl" />
+                    </div>
+                  ))}
+               </div>
+             )}
+          </TabsContent>
+
+          <TabsContent value="videos" className="m-0 animate-fade-in">
+             {videoPosts.length === 0 ? (
+               <div className="py-24 text-center">
+                  <div className="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm"><Video className="h-8 w-8 text-slate-200" /></div>
+                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No video signals detected.</p>
+               </div>
+             ) : (
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {videoPosts.map((post) => (
+                    <div key={post.id} className="cursor-pointer">
+                       <MessageMedia mediaId={post.mediaId} type="VIDEO" className="aspect-video rounded-2xl" />
+                    </div>
+                  ))}
+               </div>
+             )}
+          </TabsContent>
+
+          <TabsContent value="about" className="m-0 animate-fade-in space-y-10">
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <Card className="rounded-[2rem] border-none shadow-sm bg-white p-8 space-y-6">
+                   <h4 className="text-lg font-black uppercase italic border-b border-slate-50 pb-3 text-slate-900 flex items-center gap-3">
+                     <ShieldCheck className="h-5 w-5 text-primary" /> Personal
+                   </h4>
+                   <div className="space-y-4">
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Nationality</span><p className="text-sm font-bold uppercase">{legacyProfile?.nationality || 'N/A'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Residence</span><p className="text-sm font-bold uppercase">{legacyProfile?.countryOfResidence || 'N/A'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Marital Status</span><p className="text-sm font-bold uppercase">{legacyProfile?.maritalStatus || 'SINGLE'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Occupation</span><p className="text-sm font-bold uppercase">{legacyProfile?.occupation || 'N/A'}</p></div>
+                   </div>
+                </Card>
+
+                <Card className="rounded-[2rem] border-none shadow-sm bg-white p-8 space-y-6">
+                   <h4 className="text-lg font-black uppercase italic border-b border-slate-50 pb-3 text-slate-900 flex items-center gap-3">
+                     <Flame className="h-5 w-5 text-red-500" /> Spiritual
+                   </h4>
+                   <div className="space-y-4">
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Salvation Date</span><p className="text-sm font-bold uppercase italic text-emerald-600">{legacyProfile?.salvationDate || 'N/A'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Hub Sector</span><p className="text-sm font-bold uppercase italic text-primary">{legacyProfile?.hubId || 'GLOBAL NETWORK'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Water Baptized</span><p className="text-sm font-bold uppercase">{legacyProfile?.waterBaptized ? 'YES' : 'NO'}</p></div>
+                      <div className="space-y-1"><span className="text-[8px] font-black text-slate-400 uppercase">Holy Spirit</span><p className="text-sm font-bold uppercase">{legacyProfile?.spiritBaptized ? 'YES' : 'NO'}</p></div>
+                   </div>
+                </Card>
+
+                <Card className="rounded-[2rem] border-none shadow-sm bg-white p-8 space-y-6 md:col-span-2">
+                   <h4 className="text-lg font-black uppercase italic border-b border-slate-50 pb-3 text-slate-900 flex items-center gap-3">
+                     <Sparkles className="h-5 w-5 text-accent" /> Ministry & Skills
+                   </h4>
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div className="space-y-3">
+                         <span className="text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">Interests</span>
+                         <div className="flex flex-wrap gap-2">
+                            {legacyProfile?.ministryInterests?.map((i: string) => <Badge key={i} className="bg-primary/5 text-primary border-none text-[7px] font-black">{i}</Badge>)}
+                            {(!legacyProfile?.ministryInterests || legacyProfile.ministryInterests.length === 0) && <p className="text-xs text-slate-300 italic">No interests logged.</p>}
+                         </div>
+                      </div>
+                      <div className="space-y-3">
+                         <span className="text-[8px] font-black text-slate-400 uppercase tracking-[0.3em]">Professional Expertise</span>
+                         <div className="flex flex-wrap gap-2">
+                            {legacyProfile?.skillsGifts?.map((s: string) => <Badge key={s} className="bg-accent/5 text-accent border-none text-[7px] font-black">{s}</Badge>)}
+                            {(!legacyProfile?.skillsGifts || legacyProfile.skillsGifts.length === 0) && <p className="text-xs text-slate-300 italic">No skills logged.</p>}
+                         </div>
+                      </div>
+                   </div>
+                </Card>
+             </div>
           </TabsContent>
         </div>
       </Tabs>
@@ -492,3 +677,4 @@ export default function UserProfileHub() {
     </div>
   );
 }
+
