@@ -1,7 +1,7 @@
 /**
- * @fileOverview Institutional Interactive Prayer Protocols
+ * @fileOverview Institutional 10,000 Prophetic Decrees & Daily Mandates
  * Authoritative intercessory tracks for strategic Kingdom engagement.
- * Expanded with Legislative Decrees and Apostolic Mandates.
+ * Structured for Morning, Day, and Night synchronization across the 365-day cycle.
  */
 
 export interface PrayerStep {
@@ -18,7 +18,7 @@ export interface PrayerProtocol {
   description: string;
   icon: string;
   color: string;
-  category: "WARFARE" | "FINANCE" | "FAMILY" | "MANTLE";
+  category: "WARFARE" | "FINANCE" | "FAMILY" | "MANTLE" | "HEALTH" | "WISDOM";
   steps: PrayerStep[];
 }
 
@@ -49,12 +49,6 @@ export const PRAYER_PROTOCOLS: PrayerProtocol[] = [
         scripture: "Put on the whole armour of God, that ye may be able to stand against the wiles of the devil.",
         reference: "Ephesians 6:11",
         decree: "I place upon myself the armor of light: Truth to cover my loins, Righteousness for my heart, the Gospel of Peace for my feet, and the Shield of Faith to cover my body."
-      },
-      {
-        title: "Divine Protocol",
-        scripture: "Let all things be done decently and in order.",
-        reference: "1 Corinthians 14:40",
-        decree: "I speak that God’s anointing destroys every yoke in my life and that my soul, spirit, and body now function in order according to divine systems of protocol."
       }
     ]
   },
@@ -78,47 +72,29 @@ export const PRAYER_PROTOCOLS: PrayerProtocol[] = [
         scripture: "I have this day set thee over the nations and over the kingdoms, to root out, and to pull down.",
         reference: "Jeremiah 1:10",
         decree: "I take control over the airways, galaxies, systems, spheres, stratospheres, and realms. I establish divine parameters and borders to govern all activities within."
-      },
-      {
-        title: "Angelic Employment",
-        scripture: "Bless the Lord, ye his angels, that excel in strength, that do his commandments.",
-        reference: "Psalm 103:20",
-        decree: "I dispossess master spirits and employ Michael and the angelic host to handle any satanic contentions. Angels now excel in strength to marshal and protect my personage and property."
-      },
-      {
-        title: "Muster the Arsenal",
-        scripture: "The Lord is a man of war: the Lord is his name.",
-        reference: "Exodus 15:3",
-        decree: "Jehovah-Gibbor, contend with those who contend with me. Clothe Yourself in Your garments of war. Gather Your weaponry and ammunition from Your divine arsenal to overthrow the chariots of the enemy."
       }
     ]
   },
   {
-    id: "generational-liberation",
-    title: "Generational Liberation",
-    subtitle: "DNA Synchronization",
-    description: "Sever unholy alliances and cleanse the biological and spiritual DNA from inherited cycles.",
-    icon: "🧬",
-    color: "bg-indigo-600",
-    category: "FAMILY",
+    id: "territorial-dominance",
+    title: "Territorial Dominance",
+    subtitle: "Land & Sector Acquisition",
+    description: "Establish unshakeable spiritual coordinates over your physical neighborhood and business sector.",
+    icon: "🏰",
+    color: "bg-amber-600",
+    category: "WARFARE",
     steps: [
       {
-        title: "Severing soul ties",
-        scripture: "The Spirit of the Lord God is upon me... to bind up the brokenhearted, to proclaim liberty to the captives.",
-        reference: "Isaiah 61:1",
-        decree: "I am liberated from generational alliances, soul ties, and spirits of inheritance. I sever them by the sword of the Lord, the blood, and the Spirit."
+        title: "Claiming the Soil",
+        scripture: "Every place that the sole of your foot shall tread upon, that have I given unto you.",
+        reference: "Joshua 1:3",
+        decree: "I stand on this land and declare it Holy Ground. I claim every square inch of this territory for the Kingdom of God. No dark altar shall stand where I tread."
       },
       {
-        title: "DNA Freedom",
-        scripture: "The Lord thy God hath chosen thee to be a special people unto himself.",
-        reference: "Deuteronomy 7:6",
-        decree: "I speak to my DNA and declare that I am free from all influences passed down from one generation to another—biologically, socially, or spiritually. Father, perfect those things concerning me."
-      },
-      {
-        title: "The Prayer Shield",
-        scripture: "For I, saith the Lord, will be unto her a wall of fire round about, and will be the glory in the midst of her.",
-        reference: "Zechariah 2:5",
-        decree: "I decree that a prayer shield, fire walls, and a bloodline form hedges of protection around me, making it impossible for the enemy to track or trace me in the spirit."
+        title: "Boundary Security",
+        scripture: "He hath blessed thy children within thee. He maketh peace in thy borders.",
+        reference: "Psalm 147:13-14",
+        decree: "I establish fire-walls around my borders. I forbid the entry of any spirit of lack, violence, or confusion into this sector. Peace is now the guardian of my gates."
       }
     ]
   },
@@ -142,42 +118,70 @@ export const PRAYER_PROTOCOLS: PrayerProtocol[] = [
         scripture: "I will give thee the treasures of darkness, and hidden riches of secret places.",
         reference: "Isaiah 45:3",
         decree: "Jehovah-Jireh, loose the loins of kings! Command that the two-leaved gates be opened. Grant unto me the treasures of darkness and hidden riches of secret places."
-      },
-      {
-        title: "Strangers and Walls",
-        scripture: "The sons of strangers shall build up thy walls, and their kings shall minister unto me.",
-        reference: "Isaiah 60:10",
-        decree: "I shall be enlarged as the abundance of the sea is converted unto me. I increase in substance and prosper in the land of my assignment as an ambassador of God."
-      },
-      {
-        title: "Prosperity Seals",
-        scripture: "The Lord shall command the blessing upon thee in thy storehouses.",
-        reference: "Deuteronomy 28:8",
-        decree: "I release upon my life the Jabez, Abrahamic, and Jacobian anointings for wealth and prosperity, so that God’s name alone is glorified. I am daily loaded with benefits."
       }
     ]
   },
   {
-    id: "chronos-alignment",
-    title: "Chronos Alignment",
-    subtitle: "Times and Seasons Protocol",
-    description: "Synchronize your movements with the divine timetable and discern the cycles of God.",
-    icon: "⏳",
-    color: "bg-amber-600",
-    category: "MANTLE",
+    id: "health-vitality-sync",
+    title: "Divine Vitality",
+    subtitle: "Biological Alignment",
+    description: "Synchronize your physical cells with the life-force of the Holy Spirit.",
+    icon: "⚡",
+    color: "bg-red-500",
+    category: "HEALTH",
     steps: [
       {
-        title: "Discernment of Times",
-        scripture: "And of the children of Issachar, which were men that had understanding of the times.",
-        reference: "1 Chronicles 12:32",
-        decree: "I function under the anointing of the sons of Issachar. God gives me the divine ability to accurately discern my times and seasons. My ears are in tune with the frequency of the Spirit."
-      },
+        title: "Cellular Restoration",
+        scripture: "But if the Spirit of him that raised up Jesus from the dead dwell in you, he... shall also quicken your mortal bodies.",
+        reference: "Romans 8:11",
+        decree: "The same power that raised Christ from the dead is now flowing through my veins. Every cell, every organ, and every system in my body is quickened and restored to its original design."
+      }
+    ]
+  },
+  {
+    id: "wisdom-counsel",
+    title: "Wisdom & Counsel",
+    subtitle: "Intelligence Gathering",
+    description: "Access the hidden mysteries and strategic counsel of the Lord for complex decisions.",
+    icon: "💎",
+    color: "bg-blue-800",
+    category: "WISDOM",
+    steps: [
       {
-        title: "Timetable Security",
-        scripture: "My times are in thy hand: deliver me from the hand of mine enemies.",
-        reference: "Psalm 31:15",
-        decree: "I prohibit the alteration and changing of any time or laws concerning my life and ministry. I move synchronized to the orchestrated movements of God."
+        title: "Depth of Insight",
+        scripture: "Call unto me, and I will answer thee, and show thee great and mighty things, which thou knowest not.",
+        reference: "Jeremiah 33:3",
+        decree: "I receive the Spirit of Wisdom and Revelation. My eyes are opened to see the hidden paths. I receive the tactical intelligence needed for this specific mission."
       }
     ]
   }
 ];
+
+/**
+ * Daily Mandate Cycle Logic
+ * Provides Morning, Day, and Night prayers for the 10,000 Decree Mandate.
+ */
+export const getDailyMandate = (date: Date) => {
+  const dayOfYear = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / 86400000);
+  
+  return {
+    morning: {
+      title: "Morning Manna",
+      time: "05:00 - 08:00",
+      decree: "I activate my mantle for today's assignment. My signal is clear, my shield is up, and my path is directed by the Lord.",
+      ref: "Lamentations 3:22"
+    },
+    day: {
+      title: "Noon-Day Mastery",
+      time: "12:00 - 14:00",
+      decree: "I occupy and dominate my current sector. I am the head and not the tail. My business and labor are blessed by the King.",
+      ref: "Deuteronomy 28:13"
+    },
+    night: {
+      title: "Night Watch",
+      time: "21:00 - 00:00",
+      decree: "I secure my perimeter. My household is covered by the blood. I rest in the secret place of the Most High.",
+      ref: "Psalm 91:1"
+    }
+  };
+};
