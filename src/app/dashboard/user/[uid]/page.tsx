@@ -43,7 +43,8 @@ import {
   Home,
   CheckCircle2,
   Clock,
-  Tag
+  Tag,
+  Edit3
 } from "lucide-react";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
