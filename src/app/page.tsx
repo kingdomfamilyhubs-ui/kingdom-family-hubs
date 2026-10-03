@@ -26,27 +26,31 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useResolvedMedia } from "@/lib/media-vault";
 
+/**
+ * Institutional Hero Banner
+ * Only manifests if a professional signal has been uploaded via High Command.
+ * Mock placeholders have been decommissioned for this sector.
+ */
 function HeroBannerSignal({ settings }: { settings: any }) {
-  const defaultHero = PlaceHolderImages.find(img => img.id === "hero-banner");
   const resolvedUrl = useResolvedMedia(settings?.heroImageUrl);
   
+  if (!resolvedUrl) return null;
+
   return (
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 1 }}
-      className="relative aspect-[2.3/1] w-full overflow-hidden shadow-2xl bg-black"
+      className="relative aspect-[2.3/1] w-full overflow-hidden shadow-2xl bg-[#020617]"
     >
       <Image 
-        src={resolvedUrl || defaultHero?.imageUrl || "https://picsum.photos/seed/acceleration2026/1600/680"} 
+        src={resolvedUrl} 
         alt="Institutional Banner"
         fill
         className="object-cover opacity-80"
         priority
-        data-ai-hint="church restoration"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent opacity-40" />
     </motion.div>
