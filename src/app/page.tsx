@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -22,8 +21,8 @@ import {
   Crown,
   CheckCircle2
 } from "lucide-react";
-import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc } from "firebase/firestore";
+import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { doc, collection, query, orderBy } from "firebase/firestore";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -66,6 +65,12 @@ export default function LandingPage() {
 
   const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(settingsRef);
+
+  const leadersQuery = useMemoFirebase(() => 
+    query(collection(firestore, "leadership_registry"), orderBy("createdAt", "asc")),
+    [firestore]
+  );
+  const { data: executiveRoster } = useCollection(leadersQuery);
 
   const motto = language === 'ny' ? 'Lumikizani. Kukula. Atsogolere. Pamodzi.' : 'Connect. Grow. Lead. Together.';
 
@@ -278,7 +283,7 @@ export default function LandingPage() {
           </div>
 
           {/* FOUNDATIONAL LEADERSHIP SECTION */}
-          <section className="space-y-20 pt-20">
+          <section className="space-y-32 pt-20">
             <div className="text-center space-y-4">
               <Badge className="bg-primary/5 text-primary border-none px-8 py-2.5 font-black text-[11px] uppercase tracking-[0.4em] rounded-full">Primary Signal</Badge>
               <h2 className="text-5xl md:text-8xl font-black uppercase italic leading-none tracking-tighter text-slate-900">Foundational <br /> <span className="text-primary">Leadership</span></h2>
@@ -290,14 +295,12 @@ export default function LandingPage() {
                   name: "Apostle Joseph Tryson", 
                   role: "Founder & Global Visionary", 
                   image: landingSettings?.founder1ImageUrl, 
-                  seed: "joseph_t",
                   tag: "Mantle: Visionary"
                 },
                 { 
                   name: "Prophetess Norah Tryson", 
                   role: "Co-Founder & Leading Prophetess", 
                   image: landingSettings?.founder2ImageUrl, 
-                  seed: "norah_t",
                   tag: "Mantle: Prophetic"
                 }
               ].map((founder, i) => (
@@ -338,6 +341,48 @@ export default function LandingPage() {
                 </motion.div>
               ))}
             </div>
+
+            {/* EXECUTIVE LEADERSHIP ROSTER */}
+            {executiveRoster && executiveRoster.length > 0 && (
+              <div className="space-y-20">
+                <div className="flex flex-col items-center text-center space-y-4">
+                  <div className="h-px w-24 bg-primary/20" />
+                  <h3 className="text-3xl md:text-5xl font-black uppercase italic text-slate-900">Executive Leadership</h3>
+                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.4em]">The Grid Oversight Team</p>
+                </div>
+                
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 md:gap-12">
+                   {executiveRoster.map((leader, lIdx) => (
+                     <motion.div 
+                        key={leader.id}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: lIdx * 0.1 }}
+                        className="flex flex-col items-center text-center gap-6 group"
+                     >
+                        <div className="relative">
+                           <div className="absolute inset-0 bg-primary/5 rounded-[2.5rem] blur-2xl group-hover:bg-primary/20 transition-all" />
+                           <SmartAvatar 
+                            src={leader.photoURL} 
+                            fallback={leader.name[0]} 
+                            className="h-24 w-24 md:h-32 md:w-32 rounded-[2.5rem] border-4 border-white shadow-xl relative z-10 transition-transform group-hover:scale-105" 
+                           />
+                           <div className="absolute -bottom-2 -right-2 h-8 w-8 bg-[#0b0e14] rounded-xl flex items-center justify-center border-2 border-white shadow-lg z-20">
+                              <ShieldCheck className="h-4 w-4 text-primary" />
+                           </div>
+                        </div>
+                        <div className="space-y-1 relative z-10">
+                           <h4 className="text-sm md:text-lg font-black uppercase italic text-slate-900 truncate max-w-[150px]"><AutoTranslate>{leader.name}</AutoTranslate></h4>
+                           <Badge variant="ghost" className="p-0 h-auto text-[7px] md:text-[8px] font-black text-primary uppercase tracking-[0.2em]">
+                              <AutoTranslate>{leader.position}</AutoTranslate>
+                           </Badge>
+                        </div>
+                     </motion.div>
+                   ))}
+                </div>
+              </div>
+            )}
           </section>
 
           <motion.div
