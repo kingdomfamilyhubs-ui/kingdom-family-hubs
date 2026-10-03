@@ -2,36 +2,26 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { 
   Flame, 
   Search, 
-  Plus, 
-  Swords, 
-  Shield, 
-  Zap, 
   ChevronRight, 
   Target, 
-  Sparkles,
-  Loader2,
-  Crown,
-  Heart,
-  Globe,
-  Radio,
+  Zap,
+  Clock,
+  ShieldCheck,
+  Activity,
   Gavel,
   Sun,
   CloudSun,
-  Moon,
-  Clock,
-  ShieldCheck,
-  Activity
+  Moon
 } from "lucide-react";
 import { PRAYER_PROTOCOLS, getDailyMandate } from "@/lib/prayer-protocols";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 import { AutoTranslate } from "@/components/auto-translate";
 
 export default function InteractivePrayersHub() {
@@ -62,6 +52,7 @@ export default function InteractivePrayersHub() {
               "10,000 structured prophetic protocols designed to synchronize your spirit with the 2026 Kingdom mandate."
             </p>
           </div>
+          
           <div className="flex items-center gap-3">
              <div className="bg-primary/5 px-6 py-2 rounded-full border border-primary/10 flex items-center gap-2 shadow-sm">
                 <div className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
@@ -107,7 +98,11 @@ export default function InteractivePrayersHub() {
                       <h4 className="text-lg font-black uppercase italic text-slate-900">{slot.data.title}</h4>
                       <p className="text-xs text-slate-500 font-medium italic leading-relaxed line-clamp-2">"<AutoTranslate>{slot.data.decree}</AutoTranslate>"</p>
                     </div>
-                    <Button variant="ghost" className="p-0 text-primary font-black uppercase text-[9px] tracking-widest group-hover:translate-x-2 transition-transform">
+                    <Button 
+                      variant="ghost" 
+                      className="p-0 text-primary font-black uppercase text-[9px] tracking-widest group-hover:translate-x-2 transition-transform"
+                      onClick={() => router.push(`/dashboard/interactive-prayers/${slot.data.id}`)}
+                    >
                       Engage Signal <ChevronRight className="ml-1 h-3 w-3" />
                     </Button>
                   </CardContent>
@@ -174,7 +169,6 @@ export default function InteractivePrayersHub() {
         </div>
       </section>
 
-      {/* 10,000 DECREE MANDATE FOOTER */}
       <Card className="rounded-[4rem] border-none bg-primary text-white p-12 md:p-24 overflow-hidden relative mx-2 shadow-2xl group border-l-8 border-accent">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
           <Gavel className="h-[500px] w-[500px] text-accent" />

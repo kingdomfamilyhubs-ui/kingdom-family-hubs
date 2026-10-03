@@ -18,11 +18,80 @@ export interface PrayerProtocol {
   description: string;
   icon: string;
   color: string;
-  category: "WARFARE" | "FINANCE" | "FAMILY" | "MANTLE" | "HEALTH" | "WISDOM";
+  category: "WARFARE" | "FINANCE" | "FAMILY" | "MANTLE" | "HEALTH" | "WISDOM" | "DAILY";
   steps: PrayerStep[];
 }
 
 export const PRAYER_PROTOCOLS: PrayerProtocol[] = [
+  {
+    id: "morning-manna",
+    title: "Morning Manna",
+    subtitle: "Daily Initialization",
+    description: "Initialize your daily mantle and establish a secure perimeter for the morning watch.",
+    icon: "☀️",
+    color: "bg-amber-500",
+    category: "DAILY",
+    steps: [
+      {
+        title: "Mercy Sync",
+        scripture: "It is of the Lord's mercies that we are not consumed, because his compassions fail not. They are new every morning.",
+        reference: "Lamentations 3:22-23",
+        decree: "I activate the new mercies of God over my life today. I synchronize my frequency with the faithfulness of the Father. My signal is clear and my path is ordered."
+      },
+      {
+        title: "Perimeter Security",
+        scripture: "Thou shalt not be afraid for the terror by night; nor for the arrow that flieth by day.",
+        reference: "Psalm 91:5",
+        decree: "I establish a firewall of intercession around my sector. I forbid the entry of any terror or arrow. I am secure in the secret place."
+      }
+    ]
+  },
+  {
+    id: "noon-day-mastery",
+    title: "Noon-Day Mastery",
+    subtitle: "Territorial Dominance",
+    description: "Maintain spiritual momentum and dominate your current sector during the mid-day cycle.",
+    icon: "🌤️",
+    color: "bg-blue-600",
+    category: "DAILY",
+    steps: [
+      {
+        title: "Sector Governance",
+        scripture: "I have given you every place where you set your foot.",
+        reference: "Joshua 1:3",
+        decree: "I occupy and subdue my business and labor coordinates. I release the wisdom of the King into every decision made in this hour."
+      },
+      {
+        title: "Unbroken Signal",
+        scripture: "Pray without ceasing.",
+        reference: "1 Thessalonians 5:17",
+        decree: "I maintain an unbroken link with High Command. No distraction or interference shall shift my focus from the primary mission."
+      }
+    ]
+  },
+  {
+    id: "night-watch",
+    title: "Night Watch",
+    subtitle: "Grid Security",
+    description: "Secure the grid during the night watches and establish prophetic dreams and rest.",
+    icon: "🌙",
+    color: "bg-indigo-950",
+    category: "DAILY",
+    steps: [
+      {
+        title: "Territorial Rest",
+        scripture: "I will both lay me down in peace, and sleep: for thou, Lord, only makest me dwell in safety.",
+        reference: "Psalm 4:8",
+        decree: "I authorize divine rest over my household. I establish a sentinel of angels at every entry coordinate of my territory."
+      },
+      {
+        title: "Dream Intelligence",
+        scripture: "And it shall come to pass afterward, that I will pour out my spirit upon all flesh... your old men shall dream dreams.",
+        reference: "Joel 2:28",
+        decree: "I open my frequency to receive nocturnal intelligence. My dreams are synchronized with Kingdom strategy. I am enlightened even as I rest."
+      }
+    ]
+  },
   {
     id: "legislative-mandate",
     title: "Legislative Mandate",
@@ -166,18 +235,21 @@ export const getDailyMandate = (date: Date) => {
   
   return {
     morning: {
+      id: "morning-manna",
       title: "Morning Manna",
       time: "05:00 - 08:00",
       decree: "I activate my mantle for today's assignment. My signal is clear, my shield is up, and my path is directed by the Lord.",
       ref: "Lamentations 3:22"
     },
     day: {
+      id: "noon-day-mastery",
       title: "Noon-Day Mastery",
       time: "12:00 - 14:00",
       decree: "I occupy and dominate my current sector. I am the head and not the tail. My business and labor are blessed by the King.",
       ref: "Deuteronomy 28:13"
     },
     night: {
+      id: "night-watch",
       title: "Night Watch",
       time: "21:00 - 00:00",
       decree: "I secure my perimeter. My household is covered by the blood. I rest in the secret place of the Most High.",
