@@ -30,8 +30,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
  * Institutional Hero Banner
- * Only manifests if a professional signal has been uploaded via High Command.
- * Mock placeholders have been decommissioned for this sector.
+ * Optimized with High Priority for the fastest world-class load times.
  */
 function HeroBannerSignal({ settings }: { settings: any }) {
   const resolvedUrl = useResolvedMedia(settings?.heroImageUrl);
@@ -50,7 +49,7 @@ function HeroBannerSignal({ settings }: { settings: any }) {
         alt="Institutional Banner"
         fill
         className="object-cover opacity-80"
-        priority
+        priority // CRITICAL: Signal Priority for instant visual establishment
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent opacity-40" />
     </motion.div>

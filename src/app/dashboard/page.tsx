@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { memo } from "react";
 import { useRouter } from "next/navigation";
 import { 
   BookOpen, 
@@ -37,9 +37,51 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 /**
+ * Tactical Grid Item Component
+ * Memoized for maximum world-class rendering speed.
+ */
+const TacticalGridItem = memo(({ item, onClick }: { item: any, onClick: () => void }) => {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.92, y: 15, filter: "blur(5px)" }}
+      animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ 
+        type: "spring", 
+        stiffness: 260, 
+        damping: 20 
+      }}
+      className="h-full"
+    >
+      <Card 
+        className={cn(
+          "aspect-square bg-[#0a1120]/40 backdrop-blur-3xl border border-white/5 rounded-[2rem] md:rounded-[4rem] flex flex-col items-center justify-center p-4 md:p-12 cursor-pointer transition-all duration-700 light-sweep relative group",
+          "hover:bg-[#111a2e]/80 hover:border-[#facc15]/30 hover:scale-[1.03] hover:shadow-[0_40px_80px_-20px_rgba(250,204,21,0.25)] active:scale-95 shadow-2xl"
+        )}
+        onClick={onClick}
+      >
+        <div className="absolute top-6 right-8 opacity-0 group-hover:opacity-10 transition-opacity duration-700 hidden md:block">
+           <span className="text-[10px] font-black uppercase tracking-widest text-[#facc15]">{item.trait}</span>
+        </div>
+        
+        <div className="relative mb-6 md:mb-10">
+          <div className="absolute inset-0 bg-[#facc15]/40 blur-[40px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-1000 scale-150" />
+          <item.icon className="h-12 w-12 md:h-20 md:w-20 text-[#facc15] relative z-10 transition-all duration-700 group-hover:rotate-[8deg] group-hover:scale-110 drop-shadow-[0_0_15px_rgba(250,204,21,0.4)]" strokeWidth={1.5} />
+        </div>
+        
+        <span className="text-[8px] md:text-[14px] font-black text-white/90 text-center uppercase tracking-[0.3em] leading-tight px-2 group-hover:text-white transition-all group-hover:tracking-[0.4em] duration-700 italic">
+          <AutoTranslate>{item.label}</AutoTranslate>
+        </span>
+      </Card>
+    </motion.div>
+  );
+});
+
+TacticalGridItem.displayName = "TacticalGridItem";
+
+/**
  * Elite Sovereign Dashboard
  * Portrait of Kingdom Mastery: Wisdom, Knowledge, and Understanding.
- * Re-engineered for maximum professional depth and spiritual atmosphere.
+ * Re-engineered for maximum professional depth and world-class speed.
  */
 export default function Dashboard() {
   const router = useRouter();
@@ -66,32 +108,6 @@ export default function Dashboard() {
     { label: "KIDS MINISTRY", href: "/dashboard/kids", icon: Gamepad2, trait: "Legacy" },
     { label: "DEVOTIONS", href: "/dashboard/devotional", icon: Zap, trait: "Purity" },
   ];
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.04,
-        delayChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, scale: 0.92, y: 15, filter: "blur(5px)" },
-    show: { 
-      opacity: 1, 
-      scale: 1, 
-      y: 0, 
-      filter: "blur(0px)",
-      transition: {
-        type: "spring",
-        stiffness: 180,
-        damping: 18
-      }
-    }
-  };
 
   return (
     <div className="min-h-screen bg-[#020617] -m-6 md:-m-12 lg:-m-16 p-6 md:p-12 lg:p-20 flex flex-col items-center pb-48 relative overflow-hidden">
@@ -130,44 +146,22 @@ export default function Dashboard() {
         </p>
       </motion.header>
 
-      {/* TACTICAL GRID: Portrait of Knowledge & Understanding */}
-      <motion.div 
-        variants={containerVariants}
-        initial="hidden"
-        animate="show"
-        className="w-full max-w-6xl grid grid-cols-3 gap-4 md:gap-10 relative z-20"
-      >
+      {/* TACTICAL GRID: Optimized Roster */}
+      <div className="w-full max-w-6xl grid grid-cols-3 gap-4 md:gap-10 relative z-20">
         {GRID_ITEMS.map((gridItem, idx) => (
-          <motion.div key={idx} variants={itemVariants} className="h-full">
-            <Card 
-              className={cn(
-                "aspect-square bg-[#0a1120]/40 backdrop-blur-3xl border border-white/5 rounded-[2rem] md:rounded-[4rem] flex flex-col items-center justify-center p-4 md:p-12 cursor-pointer transition-all duration-700 light-sweep relative group",
-                "hover:bg-[#111a2e]/80 hover:border-[#facc15]/30 hover:scale-[1.03] hover:shadow-[0_40px_80px_-20px_rgba(250,204,21,0.25)] active:scale-95 shadow-2xl"
-              )}
-              onClick={() => router.push(gridItem.href)}
-            >
-              <div className="absolute top-6 right-8 opacity-0 group-hover:opacity-10 transition-opacity duration-700 hidden md:block">
-                 <span className="text-[10px] font-black uppercase tracking-widest text-[#facc15]">{gridItem.trait}</span>
-              </div>
-              
-              <div className="relative mb-6 md:mb-10">
-                <div className="absolute inset-0 bg-[#facc15]/40 blur-[40px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-1000 scale-150" />
-                <gridItem.icon className="h-12 w-12 md:h-20 md:w-20 text-[#facc15] relative z-10 transition-all duration-700 group-hover:rotate-[8deg] group-hover:scale-110 drop-shadow-[0_0_15px_rgba(250,204,21,0.4)]" strokeWidth={1.5} />
-              </div>
-              
-              <span className="text-[8px] md:text-[14px] font-black text-white/90 text-center uppercase tracking-[0.3em] leading-tight px-2 group-hover:text-white transition-all group-hover:tracking-[0.4em] duration-700 italic">
-                <AutoTranslate>{gridItem.label}</AutoTranslate>
-              </span>
-            </Card>
-          </motion.div>
+          <TacticalGridItem 
+            key={idx} 
+            item={gridItem} 
+            onClick={() => router.push(gridItem.href)} 
+          />
         ))}
-      </motion.div>
+      </div>
 
-      {/* PROPHETIC ANCHOR: Portrait of Purity & Wisdom */}
+      {/* PROPHETIC ANCHOR */}
       <motion.div 
         initial={{ opacity: 0, y: 60, filter: "blur(10px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ delay: 1.4, duration: 1, ease: "easeOut" }}
+        transition={{ delay: 1, duration: 1, ease: "easeOut" }}
         className="w-full max-w-6xl mt-24 relative z-20 px-1"
       >
         <Card 
@@ -183,7 +177,6 @@ export default function Dashboard() {
         </Card>
       </motion.div>
 
-      {/* FOOTER SYNC */}
       <footer className="mt-32 text-center opacity-30 relative z-20 pb-10">
         <div className="flex items-center justify-center gap-6 mb-6">
            <div className="h-[1px] w-20 bg-gradient-to-r from-transparent to-white/20" />
