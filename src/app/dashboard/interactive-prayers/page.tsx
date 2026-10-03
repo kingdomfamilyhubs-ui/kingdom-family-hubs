@@ -38,6 +38,15 @@ export default function InteractivePrayersHub() {
     p.description.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const handleReviewCycle = () => {
+    const section = document.getElementById('daily-cycle-section');
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-6 px-1">
@@ -74,7 +83,7 @@ export default function InteractivePrayersHub() {
 
       {/* DAILY MANDATE CYCLE */}
       {dailyMandate && (
-        <section className="px-2 space-y-8">
+        <section id="daily-cycle-section" className="px-2 space-y-8 scroll-mt-24">
            <div className="flex items-center gap-3 px-4">
              <Clock className="h-5 w-5 text-primary" />
              <h3 className="text-xl font-black uppercase italic text-slate-900">Today's Command Cycle</h3>
@@ -200,7 +209,7 @@ export default function InteractivePrayersHub() {
           </div>
           <Button 
             className="h-20 px-16 bg-white text-primary hover:bg-accent hover:text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 border-none"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={handleReviewCycle}
           >
             Review Daily Cycle <ChevronRight className="ml-3 h-5 w-5" />
           </Button>
