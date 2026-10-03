@@ -128,7 +128,7 @@ export default function GridSecurityTerminal() {
           </CardHeader>
           <CardContent className="p-8 space-y-8">
             <div className="space-y-4">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Hero Banner (2.3:1 Aspect Ratio)</Label>
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Hero Banner (Land Photo Cover)</Label>
               <div 
                 className="aspect-[2.3/1] w-full rounded-2xl bg-slate-100 overflow-hidden relative group cursor-pointer border-2 border-dashed border-slate-200"
                 onClick={() => !isUploading && bannerInputRef.current?.click()}
@@ -136,7 +136,7 @@ export default function GridSecurityTerminal() {
                 <BannerPreview src={landingSettings?.heroImageUrl} />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2">
                    {isUploading ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-10 w-10 text-white" />}
-                   <span className="text-[10px] font-black uppercase text-white tracking-widest">Update Landing Banner</span>
+                   <span className="text-[10px] font-black uppercase text-white tracking-widest text-center px-4">Click to Change Landing Photo</span>
                 </div>
               </div>
               <input type="file" ref={bannerInputRef} onChange={handleBannerUpload} className="hidden" accept="image/*" />
@@ -144,7 +144,7 @@ export default function GridSecurityTerminal() {
             <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-4">
               <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
               <p className="text-xs text-slate-500 italic leading-relaxed">
-                "Updating the Hero Banner instantly shifts the public coordinate of the grid. Ensure the photo aligns with the current 2026 mandate."
+                "Updating this visual coordinate instantly shifts the public signal of the church. Ensure the photo aligns with the current 2026 mandate."
               </p>
             </div>
           </CardContent>
