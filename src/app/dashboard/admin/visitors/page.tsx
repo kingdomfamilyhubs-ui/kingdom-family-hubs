@@ -32,7 +32,8 @@ import {
   Sparkles
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, deleteDoc, updateDoc, serverTimestamp, setDoc, writeBatch } from "firebase/firestore";
+import { collection, query, orderBy, doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -149,68 +150,48 @@ export default function VisitorCommand() {
     }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!postToDelete) return;
-    try {
-      await deleteDoc(doc(firestore, "visitor_applications", postToDelete));
-      toast({ title: "Signal Terminated" });
-      setPostToDelete(null);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Protocol Error" });
-    }
+    deleteDocumentNonBlocking(doc(firestore, "visitor_applications", postToDelete));
+    toast({ title: "Signal Terminated" });
+    setPostToDelete(null);
   };
 
-  const handleUpdateStatus = async (id: string, newStatus: string) => {
-    try {
-      await updateDoc(doc(firestore, "visitor_applications", id), {
-        status: newStatus,
-        updatedAt: serverTimestamp()
-      });
-      toast({ title: `Signal ${newStatus}`, description: `Visitor status updated to ${newStatus}.` });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Update Failed" });
-    }
+  const handleUpdateStatus = (id: string, newStatus: string) => {
+    updateDocumentNonBlocking(doc(firestore, "visitor_applications", id), {
+      status: newStatus,
+      updatedAt: serverTimestamp()
+    });
+    toast({ title: `Signal ${newStatus}`, description: `Visitor status updated to ${newStatus}.` });
   };
 
-  const handleUpdateTraining = async (id: string, progress: number) => {
-    try {
-      const isCertified = progress === 100;
-      await updateDoc(doc(firestore, "visitor_applications", id), {
-        trainingProgress: progress,
-        status: isCertified ? "CERTIFIED" : "TRAINING",
-        certifiedAt: isCertified ? serverTimestamp() : null,
-        updatedAt: serverTimestamp()
-      });
-      toast({ title: "Sync Active", description: `Progress updated to ${progress}%.` });
-      setIsManagingTraining(false);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Update Failed" });
-    }
+  const handleUpdateTraining = (id: string, progress: number) => {
+    const isCertified = progress === 100;
+    updateDocumentNonBlocking(doc(firestore, "visitor_applications", id), {
+      trainingProgress: progress,
+      status: isCertified ? "CERTIFIED" : "TRAINING",
+      certifiedAt: isCertified ? serverTimestamp() : null,
+      updatedAt: serverTimestamp()
+    });
+    toast({ title: "Sync Active", description: `Progress updated to ${progress}%.` });
+    setIsManagingTraining(false);
   };
 
-  const handleSaveModule = async (e: React.FormEvent) => {
+  const handleSaveModule = (e: React.FormEvent) => {
     e.preventDefault();
-    try {
-      const moduleId = doc(collection(firestore, "visitor_curriculum")).id;
-      await setDoc(doc(firestore, "visitor_curriculum", moduleId), {
-        ...moduleForm,
-        id: moduleId,
-        createdAt: serverTimestamp()
-      });
-      setModuleForm({ title: "", description: "", order: (curriculum?.length || 0) + 2 });
-      toast({ title: "Module Established" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
-    }
+    const moduleId = doc(collection(firestore, "visitor_curriculum")).id;
+    setDocumentNonBlocking(doc(firestore, "visitor_curriculum", moduleId), {
+      ...moduleForm,
+      id: moduleId,
+      createdAt: serverTimestamp()
+    }, { merge: true });
+    setModuleForm({ title: "", description: "", order: (curriculum?.length || 0) + 2 });
+    toast({ title: "Module Established" });
   };
 
-  const handleDeleteModule = async (id: string) => {
-    try {
-      await deleteDoc(doc(firestore, "visitor_curriculum", id));
-      toast({ title: "Module Deleted" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Delete Failed" });
-    }
+  const handleDeleteModule = (id: string) => {
+    deleteDocumentNonBlocking(doc(firestore, "visitor_curriculum", id));
+    toast({ title: "Module Deleted" });
   };
 
   const getStatusBadge = (status: string) => {

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -17,11 +16,13 @@ import {
   ArrowRight,
   Globe,
   AlertCircle,
-  Shield
+  Shield,
+  Zap
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, doc, setDoc, deleteDoc, serverTimestamp, where } from "firebase/firestore";
+import { collection, query, orderBy, doc, setDoc, serverTimestamp, where } from "firebase/firestore";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -118,66 +119,54 @@ export default function ChurchPrograms() {
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.roleId === "High Command";
 
-  const handleSaveProgram = async (e: React.FormEvent) => {
+  const handleSaveProgram = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin) return;
 
-    try {
-      const programId = selectedProgram ? selectedProgram.id : doc(collection(firestore, "church_programs")).id;
-      const programRef = doc(firestore, "church_programs", programId);
-      
-      await setDoc(programRef, {
-        ...form,
-        id: programId,
-        image: form.image || getProgramThematicBanner(form.phase, programId),
-        createdAt: selectedProgram ? selectedProgram.createdAt : serverTimestamp(),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+    const programId = selectedProgram ? selectedProgram.id : doc(collection(firestore, "church_programs")).id;
+    const programRef = doc(firestore, "church_programs", programId);
+    
+    setDocumentNonBlocking(programRef, {
+      ...form,
+      id: programId,
+      image: form.image || getProgramThematicBanner(form.phase, programId),
+      createdAt: selectedProgram ? selectedProgram.createdAt : serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
 
-      toast({ title: selectedProgram ? "Program Updated" : "Program Added" });
-      setIsEditing(false);
-      setSelectedProgram(null);
-      setForm({ title: "", phase: "RECRUIT", frequency: "Annual", focus: "", description: "", image: "" });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Failed to save program" });
-    }
+    toast({ title: selectedProgram ? "Program Updated" : "Program Added" });
+    setIsEditing(false);
+    setSelectedProgram(null);
+    setForm({ title: "", phase: "RECRUIT", frequency: "Annual", focus: "", description: "", image: "" });
   };
 
-  const handleDeleteProgram = async () => {
+  const handleDeleteProgram = () => {
     if (!programToDelete) return;
-    try {
-      await deleteDoc(doc(firestore, "church_programs", programToDelete));
-      toast({ title: "Program Deleted" });
-      setProgramToDelete(null);
-    } catch (err) {
-      toast({ variant: "destructive", title: "Failed to delete" });
-    }
+    deleteDocumentNonBlocking(doc(firestore, "church_programs", programToDelete));
+    toast({ title: "Program Deleted" });
+    setProgramToDelete(null);
   };
 
-  const handleAlignWithProgram = async (program: any) => {
+  const handleAlignWithProgram = (program: any) => {
     if (!user) return;
     
     const alignmentId = `${user.uid}_${program.id}`;
     const alignmentRef = doc(firestore, "program_alignments", alignmentId);
     
-    try {
-      await setDoc(alignmentRef, {
-        id: alignmentId,
-        userId: user.uid,
-        userName: profile?.fullName || user.displayName || "Member",
-        programId: program.id,
-        programTitle: program.title,
-        status: "ALIGNED",
-        createdAt: serverTimestamp()
-      }, { merge: true });
+    setDocumentNonBlocking(alignmentRef, {
+      id: alignmentId,
+      userId: user.uid,
+      userName: profile?.fullName || user.displayName || "Member",
+      programId: program.id,
+      programTitle: program.title,
+      status: "ALIGNED",
+      createdAt: serverTimestamp()
+    }, { merge: true });
 
-      toast({ 
-        title: "Program Joined", 
-        description: `You are now part of ${program.title}.` 
-      });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Failed to join program" });
-    }
+    toast({ 
+      title: "Program Joined", 
+      description: `You are now part of ${program.title}.` 
+    });
   };
 
   const openEdit = (program: any) => {
@@ -246,7 +235,7 @@ export default function ChurchPrograms() {
                 Add New Program
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="text-2xl font-black uppercase italic text-white">
                   {selectedProgram ? 'Edit Program' : 'New Program'}

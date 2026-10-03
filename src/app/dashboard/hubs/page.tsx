@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,10 +28,12 @@ import {
   Edit3,
   Trash2,
   X,
-  ChevronRight
+  ChevronRight,
+  ShieldCheck
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, doc, setDoc } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
@@ -57,6 +59,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -268,51 +278,43 @@ export default function HubDirectory() {
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.roleId === "High Command";
 
-  const handleSaveHub = async (e: React.FormEvent) => {
+  const handleSaveHub = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !isAdmin) return;
 
-    try {
-      const hubId = selectedHub ? selectedHub.id : doc(collection(firestore, "hubs")).id;
-      const hubRef = doc(firestore, "hubs", hubId);
-      
-      const payload = {
-        ...hubForm,
-        id: hubId,
-        membersCount: selectedHub ? selectedHub.membersCount : 1,
-        status: selectedHub ? selectedHub.status : "ACTIVE",
-        isLive: selectedHub ? selectedHub.isLive : false,
-        createdAt: selectedHub ? selectedHub.createdAt : serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        creatorId: selectedHub ? selectedHub.creatorId : user.uid
-      };
+    const hubId = selectedHub ? selectedHub.id : doc(collection(firestore, "hubs")).id;
+    const hubRef = doc(firestore, "hubs", hubId);
+    
+    const payload = {
+      ...hubForm,
+      id: hubId,
+      membersCount: selectedHub ? selectedHub.membersCount : 1,
+      status: selectedHub ? selectedHub.status : "ACTIVE",
+      isLive: selectedHub ? selectedHub.isLive : false,
+      createdAt: selectedHub ? selectedHub.createdAt : serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      creatorId: selectedHub ? selectedHub.creatorId : user.uid
+    };
 
-      await setDoc(hubRef, payload, { merge: true });
+    setDocumentNonBlocking(hubRef, payload, { merge: true });
 
-      toast({
-        title: selectedHub ? "Hub Updated" : "Hub Created",
-        description: "Hub details have been saved to the network."
-      });
-      setIsAddingHub(false);
-      setSelectedHub(null);
-      setHubForm({
-        name: "", city: "", country: "", leaderName: "",
-        email: "", phone: "", offlineMeeting: "", onlineMeetingId: ""
-      });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Action Failed" });
-    }
+    toast({
+      title: selectedHub ? "Hub Updated" : "Hub Created",
+      description: "Hub details have been saved to the network."
+    });
+    setIsAddingHub(false);
+    setSelectedHub(null);
+    setHubForm({
+      name: "", city: "", country: "", leaderName: "",
+      email: "", phone: "", offlineMeeting: "", onlineMeetingId: ""
+    });
   };
 
-  const handleDeleteHub = async () => {
+  const handleDeleteHub = () => {
     if (!hubToDelete) return;
-    try {
-      await deleteDoc(doc(firestore, "hubs", hubToDelete));
-      toast({ title: "Hub Removed" });
-      setHubToDelete(null);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Delete Failed" });
-    }
+    deleteDocumentNonBlocking(doc(firestore, "hubs", hubToDelete));
+    toast({ title: "Hub Removed" });
+    setHubToDelete(null);
   };
 
   const handleContact = (email?: string) => {
@@ -357,7 +359,7 @@ export default function HubDirectory() {
               Church Network
             </div>
             <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900 truncate">Family Hubs</h2>
-            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-xl">Find and join a local hub in your neighbourhood.</p>
+            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-xl">Find and join a local hub in your neighbourhood.</p>
           </div>
           
           <Tabs value={viewMode} onValueChange={setViewMode} className="w-full md:w-auto shrink-0">

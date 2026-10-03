@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, updateDoc, serverTimestamp, deleteDoc } from "firebase/firestore";
+import { collection, query, orderBy, doc, serverTimestamp } from "firebase/firestore";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,26 +48,18 @@ export default function SupportSignalManager() {
     return s.status === filter;
   });
 
-  const handleUpdateStatus = async (id: string, newStatus: string) => {
-    try {
-      await updateDoc(doc(firestore, "support_signals", id), {
-        status: newStatus,
-        updatedAt: serverTimestamp(),
-        processedBy: user?.uid
-      });
-      toast({ title: "Signal Updated", description: `Status set to ${newStatus}.` });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Update Failed" });
-    }
+  const handleUpdateStatus = (id: string, newStatus: string) => {
+    updateDocumentNonBlocking(doc(firestore, "support_signals", id), {
+      status: newStatus,
+      updatedAt: serverTimestamp(),
+      processedBy: user?.uid
+    });
+    toast({ title: "Signal Updated", description: `Status set to ${newStatus}.` });
   };
 
-  const handleDelete = async (id: string) => {
-    try {
-      await deleteDoc(doc(firestore, "support_signals", id));
-      toast({ title: "Signal Cleared" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Deletion Failed" });
-    }
+  const handleDelete = (id: string) => {
+    deleteDocumentNonBlocking(doc(firestore, "support_signals", id));
+    toast({ title: "Signal Cleared" });
   };
 
   const formatDate = (date: any) => {

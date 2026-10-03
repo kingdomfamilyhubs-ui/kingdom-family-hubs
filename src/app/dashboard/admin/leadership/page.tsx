@@ -2,7 +2,8 @@
 
 import React, { useState, useRef } from "react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, doc, setDoc, serverTimestamp, query, orderBy, deleteDoc, where } from "firebase/firestore";
+import { collection, doc, setDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,7 +69,6 @@ export default function LeadershipAdminTerminal() {
   const router = useRouter();
   
   const [isAddingResource, setIsAddingResource] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -109,34 +109,23 @@ export default function LeadershipAdminTerminal() {
     }
   };
 
-  const handleSaveResource = async (e: React.FormEvent) => {
+  const handleSaveResource = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    try {
-      const resId = doc(collection(firestore, "leadership_resources")).id;
-      await setDoc(doc(firestore, "leadership_resources", resId), {
-        ...resourceForm,
-        id: resId,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      setIsAddingResource(false);
-      setResourceForm({ title: "", url: "", content: "", type: "VIDEO", formatId: "webinar" });
-      toast({ title: "Resource Dispatched", description: "Signal active in the leadership grid." });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Sync Failed" });
-    } finally {
-      setLoading(false);
-    }
+    const resId = doc(collection(firestore, "leadership_resources")).id;
+    setDocumentNonBlocking(doc(firestore, "leadership_resources", resId), {
+      ...resourceForm,
+      id: resId,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    setIsAddingResource(false);
+    setResourceForm({ title: "", url: "", content: "", type: "VIDEO", formatId: "webinar" });
+    toast({ title: "Resource Dispatched", description: "Signal active in the leadership grid." });
   };
 
-  const handleDeleteResource = async (id: string) => {
-    try {
-      await deleteDoc(doc(firestore, "leadership_resources", id));
-      toast({ title: "Signal Terminated" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Protocol Breach" });
-    }
+  const handleDeleteResource = (id: string) => {
+    deleteDocumentNonBlocking(doc(firestore, "leadership_resources", id));
+    toast({ title: "Signal Terminated" });
   };
 
   return (
@@ -220,8 +209,8 @@ export default function LeadershipAdminTerminal() {
                     </div>
                   )}
 
-                  <Button type="submit" disabled={loading || isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
-                    {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Deploy to Grid"}
+                  <Button type="submit" disabled={isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+                    Deploy to Grid
                   </Button>
                 </form>
               </DialogContent>
