@@ -18,7 +18,9 @@ import {
   Flame,
   BookOpen,
   Rocket,
-  ShieldCheck
+  ShieldCheck,
+  Crown,
+  CheckCircle2
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
@@ -27,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
 import { useResolvedMedia } from "@/lib/media-vault";
+import { SmartAvatar } from "@/components/smart-avatar";
 
 /**
  * Institutional Hero Banner
@@ -273,6 +276,69 @@ export default function LandingPage() {
               </div>
             </motion.div>
           </div>
+
+          {/* FOUNDATIONAL LEADERSHIP SECTION */}
+          <section className="space-y-20 pt-20">
+            <div className="text-center space-y-4">
+              <Badge className="bg-primary/5 text-primary border-none px-8 py-2.5 font-black text-[11px] uppercase tracking-[0.4em] rounded-full">Primary Signal</Badge>
+              <h2 className="text-5xl md:text-8xl font-black uppercase italic leading-none tracking-tighter text-slate-900">Foundational <br /> <span className="text-primary">Leadership</span></h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-20">
+              {[
+                { 
+                  name: "Apostle Joseph Tryson", 
+                  role: "Founder & Global Visionary", 
+                  image: landingSettings?.founder1ImageUrl, 
+                  seed: "joseph_t",
+                  tag: "Mantle: Visionary"
+                },
+                { 
+                  name: "Prophetess Norah Tryson", 
+                  role: "Co-Founder & Leading Prophetess", 
+                  image: landingSettings?.founder2ImageUrl, 
+                  seed: "norah_t",
+                  tag: "Mantle: Prophetic"
+                }
+              ].map((founder, i) => (
+                <motion.div
+                  key={founder.name}
+                  initial={{ opacity: 0, y: 50 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.3, duration: 0.8 }}
+                  className="flex flex-col items-center text-center space-y-8 group"
+                >
+                  <div className="relative">
+                    <div className="absolute inset-[-20px] bg-primary/5 rounded-[4rem] group-hover:bg-primary/10 transition-colors duration-700" />
+                    <div className="h-[300px] w-[300px] md:h-[450px] md:w-[450px] rounded-[3.5rem] md:rounded-[5rem] overflow-hidden border-8 border-white shadow-2xl relative z-10 transition-transform duration-700 group-hover:scale-105 group-hover:-rotate-2">
+                       <SmartAvatar 
+                        src={founder.image} 
+                        fallback={founder.name[0]} 
+                        className="w-full h-full object-cover" 
+                       />
+                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                    </div>
+                    <div className="absolute -bottom-4 -right-4 h-16 w-16 bg-accent rounded-3xl flex items-center justify-center text-white shadow-xl z-20 animate-bounce transition-transform group-hover:scale-110">
+                       <Crown className="h-8 w-8" />
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-3 relative z-10">
+                    <div className="flex items-center justify-center gap-2">
+                      <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[8px] uppercase tracking-widest rounded-full">{founder.tag}</Badge>
+                    </div>
+                    <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none text-slate-900 group-hover:text-primary transition-colors">{founder.name}</h3>
+                    <p className="text-slate-500 font-bold uppercase text-[10px] md:text-xs tracking-[0.2em]">{founder.role}</p>
+                    <div className="flex items-center justify-center gap-3 pt-2">
+                       <CheckCircle2 className="h-4 w-4 text-blue-500" />
+                       <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Verified 2026 Mandate</span>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </section>
 
           <motion.div
             initial={{ opacity: 0, y: 50 }}

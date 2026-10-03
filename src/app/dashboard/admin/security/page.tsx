@@ -24,7 +24,8 @@ import {
   Signal,
   ImageIcon,
   Camera,
-  Globe
+  Globe,
+  User
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -45,13 +46,21 @@ function BannerPreview({ src }: { src?: string }) {
   return <img src={resolved} className="w-full h-full object-cover" alt="Banner Preview" />;
 }
 
+function FounderPreview({ src }: { src?: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!src) return <div className="w-full h-full bg-slate-900 flex items-center justify-center"><User className="h-10 w-10 text-white/10" /></div>;
+  return <img src={resolved} className="w-full h-full object-cover" alt="Founder Preview" />;
+}
+
 export default function GridSecurityTerminal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const bannerInputRef = useRef<HTMLInputElement>(null);
+  const founder1InputRef = useRef<HTMLInputElement>(null);
+  const founder2InputRef = useRef<HTMLInputElement>(null);
   
-  const [isUploading, setIsUploading] = useState(false);
+  const [uploadingTarget, setUploadingTarget] = useState<"HERO" | "FOUNDER1" | "FOUNDER2" | null>(null);
 
   const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "system"), [firestore]);
   const { data: settings, isLoading } = useDoc(settingsRef);
@@ -76,26 +85,28 @@ export default function GridSecurityTerminal() {
     });
   };
 
-  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>, target: "HERO" | "FOUNDER1" | "FOUNDER2") => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setIsUploading(true);
+    setUploadingTarget(target);
     try {
-      const signalId = `landing_hero_${Date.now()}`;
+      const signalId = `landing_${target.toLowerCase()}_${Date.now()}`;
       await storeMedia(signalId, file);
       
+      const fieldName = target === "HERO" ? "heroImageUrl" : target === "FOUNDER1" ? "founder1ImageUrl" : "founder2ImageUrl";
+      
       await setDoc(landingSettingsRef, {
-        heroImageUrl: signalId,
+        [fieldName]: signalId,
         updatedAt: serverTimestamp(),
         updatedBy: user.uid
       }, { merge: true });
 
-      toast({ title: "Landing Banner Updated", description: "The public grid hero signal has been synchronized." });
+      toast({ title: "Visual Signal Updated", description: "The grid visual coordinate has been synchronized." });
     } catch (err) {
       toast({ variant: "destructive", title: "Upload Failed" });
     } finally {
-      setIsUploading(false);
+      setUploadingTarget(null);
     }
   };
 
@@ -117,38 +128,84 @@ export default function GridSecurityTerminal() {
       </header>
 
       {/* PUBLIC GRID BRANDING SECTOR */}
-      <section className="px-2">
+      <section className="px-2 space-y-8">
+        <div className="flex items-center gap-3 px-4">
+           <div className="h-1 w-8 bg-primary rounded-full" />
+           <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Public Branding Controls</h3>
+        </div>
+
         <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
           <CardHeader className="p-8 pb-4 border-b border-slate-50 flex flex-row items-center justify-between">
             <div className="space-y-1">
-              <h3 className="text-2xl font-black uppercase italic text-slate-900">Public Grid Branding</h3>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Landing Page Customization</p>
+              <h3 className="text-2xl font-black uppercase italic text-slate-900">Hero Banner</h3>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Main Landing Page Visual</p>
             </div>
             <Globe className="h-6 w-6 text-primary" />
           </CardHeader>
           <CardContent className="p-8 space-y-8">
             <div className="space-y-4">
-              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Hero Banner (Land Photo Cover)</Label>
               <div 
                 className="aspect-[2.3/1] w-full rounded-2xl bg-slate-100 overflow-hidden relative group cursor-pointer border-2 border-dashed border-slate-200"
-                onClick={() => !isUploading && bannerInputRef.current?.click()}
+                onClick={() => uploadingTarget !== "HERO" && bannerInputRef.current?.click()}
               >
                 <BannerPreview src={landingSettings?.heroImageUrl} />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2">
-                   {isUploading ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-10 w-10 text-white" />}
-                   <span className="text-[10px] font-black uppercase text-white tracking-widest text-center px-4">Click to Change Landing Photo</span>
+                   {uploadingTarget === "HERO" ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-10 w-10 text-white" />}
+                   <span className="text-[10px] font-black uppercase text-white tracking-widest text-center px-4">Change Hero Photo</span>
                 </div>
               </div>
-              <input type="file" ref={bannerInputRef} onChange={handleBannerUpload} className="hidden" accept="image/*" />
-            </div>
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-4">
-              <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
-              <p className="text-xs text-slate-500 italic leading-relaxed">
-                "Updating this visual coordinate instantly shifts the public signal of the church. Ensure the photo aligns with the current 2026 mandate."
-              </p>
+              <input type="file" ref={bannerInputRef} onChange={e => handleMediaUpload(e, "HERO")} className="hidden" accept="image/*" />
             </div>
           </CardContent>
         </Card>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* FOUNDER 1 */}
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
+            <CardHeader className="p-8 pb-4 border-b border-slate-50">
+              <div className="space-y-1">
+                <h3 className="text-xl font-black uppercase italic text-slate-900">Apostle Joseph</h3>
+                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Founder Portrait</p>
+              </div>
+            </CardHeader>
+            <CardContent className="p-8">
+              <div 
+                className="aspect-square w-full rounded-2xl bg-slate-100 overflow-hidden relative group cursor-pointer border-2 border-dashed border-slate-200"
+                onClick={() => uploadingTarget !== "FOUNDER1" && founder1InputRef.current?.click()}
+              >
+                <FounderPreview src={landingSettings?.founder1ImageUrl} />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2 text-center p-4">
+                   {uploadingTarget === "FOUNDER1" ? <Loader2 className="h-6 w-6 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
+                   <span className="text-[9px] font-black uppercase text-white">Upload Apostle Photo</span>
+                </div>
+              </div>
+              <input type="file" ref={founder1InputRef} onChange={e => handleMediaUpload(e, "FOUNDER1")} className="hidden" accept="image/*" />
+            </CardContent>
+          </Card>
+
+          {/* FOUNDER 2 */}
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-100">
+            <CardHeader className="p-8 pb-4 border-b border-slate-100">
+              <div className="space-y-1">
+                <h3 className="text-xl font-black uppercase italic text-slate-900">Prophetess Norah</h3>
+                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Co-Founder Portrait</p>
+              </div>
+            </CardHeader>
+            <CardContent className="p-8">
+              <div 
+                className="aspect-square w-full rounded-2xl bg-slate-100 overflow-hidden relative group cursor-pointer border-2 border-dashed border-slate-200"
+                onClick={() => uploadingTarget !== "FOUNDER2" && founder2InputRef.current?.click()}
+              >
+                <FounderPreview src={landingSettings?.founder2ImageUrl} />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2 text-center p-4">
+                   {uploadingTarget === "FOUNDER2" ? <Loader2 className="h-6 w-6 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
+                   <span className="text-[9px] font-black uppercase text-white">Upload Prophetess Photo</span>
+                </div>
+              </div>
+              <input type="file" ref={founder2InputRef} onChange={e => handleMediaUpload(e, "FOUNDER2")} className="hidden" accept="image/*" />
+            </CardContent>
+          </Card>
+        </div>
       </section>
 
       <div className="grid grid-cols-1 gap-6 px-2">
