@@ -79,6 +79,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { AddStoryDialog } from "@/components/stories/AddStoryDialog";
 
 const COUNTRIES = ["Malawi", "South Africa", "Nigeria", "Kenya", "Ghana", "USA", "United Kingdom", "Canada", "Australia", "India", "Brazil", "Germany", "France", "Zambia", "Zimbabwe", "Tanzania", "Botswana", "Namibia", "Others"].sort();
 const MARITAL_STATUS = ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"];
@@ -123,6 +124,7 @@ export default function UserProfileHub() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [isUploading, setIsUploading] = useState<"AVATAR" | "HEADER" | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [isAddStoryOpen, setIsAddStoryOpen] = useState(false);
   const [editForm, setEditForm] = useState<any>({});
 
   const isMe = currentUser?.uid === uid;
@@ -234,15 +236,26 @@ export default function UserProfileHub() {
         displayName: currentUser.displayName || "Kingdom Member",
         username: `user_${currentUser.uid.substring(0, 5)}`,
         email: currentUser.email || "",
+        phoneNumber: currentUser.phoneNumber || "",
         profilePhotoUrl: currentUser.photoURL || "",
         coverPhotoUrl: "",
+        bio: "",
+        accountType: "PERSONAL",
+        category: "Member",
+        location: "Lusaka, Zambia",
+        website: "",
         followersCount: 0,
         followingCount: 0,
         postsCount: 0,
         isVerified: false,
         isOnline: true,
+        lastSeen: timestamp,
         createdAt: timestamp,
-        updatedAt: timestamp
+        updatedAt: timestamp,
+        privacy: {
+          profileVisibility: "PUBLIC",
+          postsVisibility: "PUBLIC"
+        }
       };
       await setDoc(userRef, userData, { merge: true });
       toast({ title: "Identity Established" });
@@ -407,7 +420,7 @@ export default function UserProfileHub() {
                     </ScrollArea>
                   </DialogContent>
                 </Dialog>
-                <Button variant="outline" className="flex-1 h-12 bg-slate-100 border-none rounded-xl font-black uppercase text-[10px] gap-2 px-8"><Plus className="h-4 w-4" /> Story</Button>
+                <Button onClick={() => setIsAddStoryOpen(true)} variant="outline" className="flex-1 h-12 bg-slate-100 border-none rounded-xl font-black uppercase text-[10px] gap-2 px-8"><Plus className="h-4 w-4" /> Story</Button>
                 <Button variant="outline" className="h-12 w-12 rounded-xl border-none bg-slate-100 flex items-center justify-center"><MoreHorizontal className="h-5 w-5" /></Button>
               </>
             ) : (
@@ -474,7 +487,8 @@ export default function UserProfileHub() {
           </TabsContent>
         </div>
       </Tabs>
+
+      <AddStoryDialog isOpen={isAddStoryOpen} onOpenChange={setIsAddStoryOpen} />
     </div>
   );
 }
-

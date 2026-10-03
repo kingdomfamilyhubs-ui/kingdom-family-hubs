@@ -10,7 +10,8 @@ import {
   increment,
   writeBatch,
   getDoc,
-  setDoc
+  setDoc,
+  addDoc
 } from "firebase/firestore";
 
 /**
@@ -82,4 +83,23 @@ export const createPost = async (firestore: Firestore, postData: any) => {
   await updateDoc(userRef, { postsCount: increment(1) });
   
   return postId;
+};
+
+/**
+ * Archives a story signal in the global repository.
+ * Stories are programmed to be ignored by the grid after 24 hours.
+ */
+export const createStory = async (firestore: Firestore, storyData: any) => {
+  const storyRef = doc(collection(firestore, "stories"));
+  const expiresAt = new Date();
+  expiresAt.setHours(expiresAt.getHours() + 24);
+
+  await setDoc(storyRef, {
+    ...storyData,
+    id: storyRef.id,
+    expiresAt: expiresAt.toISOString(),
+    createdAt: serverTimestamp()
+  });
+
+  return storyRef.id;
 };

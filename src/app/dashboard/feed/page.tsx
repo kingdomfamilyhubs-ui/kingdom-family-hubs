@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -79,6 +78,7 @@ import { useTranslation } from "@/context/LanguageContext";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 import { toggleFollow } from "@/lib/social";
+import { StoryStrip } from "@/components/stories/StoryStrip";
 
 const CATEGORIES = [
   { id: "GLOBAL", label: "GLOBAL HUB", color: "text-accent" },
@@ -397,6 +397,9 @@ export default function CommunityFeed() {
         </div>
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-2xl" : "text-4xl")}>{t('home_feed')}</h2>
       </header>
+
+      {/* SOVEREIGN STORY STRIP */}
+      <StoryStrip />
 
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2">
         <CardContent className="p-8 md:p-10">
