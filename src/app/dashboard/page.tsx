@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { memo } from "react";
@@ -30,9 +29,11 @@ import {
   Briefcase,
   Volume2,
   TrendingUp,
-  Activity
+  Activity,
+  ChevronRight
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { useTranslation } from "@/context/LanguageContext";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useUser, useDoc, useFirestore, useMemoFirebase, useCollection } from "@/firebase";
