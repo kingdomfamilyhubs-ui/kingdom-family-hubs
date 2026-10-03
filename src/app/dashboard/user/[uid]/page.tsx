@@ -159,15 +159,17 @@ export default function UserProfileHub() {
   );
   const { data: posts } = useCollection(postsQuery);
 
-  const now = new Date().toISOString();
+  // TACTICAL STABILIZATION: Lock query time
+  const [queryTime] = useState(() => new Date().toISOString());
+  
   const storiesQuery = useMemoFirebase(() => 
     query(
       collection(firestore, "stories"), 
       where("userId", "==", uid),
-      where("expiresAt", ">", now),
+      where("expiresAt", ">", queryTime),
       orderBy("expiresAt", "desc")
     ),
-    [firestore, uid, now]
+    [firestore, uid, queryTime]
   );
   const { data: userStories } = useCollection(storiesQuery);
 

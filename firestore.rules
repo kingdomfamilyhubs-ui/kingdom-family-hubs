@@ -74,6 +74,12 @@ service cloud.firestore {
       }
     }
 
+    match /stories/{storyId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+
     match /prayer_requests/{reqId} {
       allow read: if true;
       allow create: if isSignedIn();
@@ -274,6 +280,12 @@ service cloud.firestore {
 
     match /leadership_polls/{id} {
       allow read, write: if isSignedIn();
+    }
+
+    // New registry for dynamic leadership roster
+    match /leadership_registry/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /leadership_qa/{id} {

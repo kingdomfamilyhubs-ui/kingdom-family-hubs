@@ -21,15 +21,17 @@ export function StoryStrip() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [viewedUserStories, setViewedUserStories] = useState<any[] | null>(null);
 
+  // TACTICAL STABILIZATION: Lock the query time to prevent listener thrashing
+  const [queryTime] = useState(() => new Date().toISOString());
+
   // Grid Query: Fetch active stories that haven't expired (24h)
-  const now = new Date().toISOString();
   const storiesQuery = useMemoFirebase(() => 
     query(
       collection(firestore, "stories"), 
-      where("expiresAt", ">", now),
+      where("expiresAt", ">", queryTime),
       orderBy("expiresAt", "desc")
     ),
-    [firestore, now]
+    [firestore, queryTime]
   );
   const { data: rawStories, isLoading } = useCollection(storiesQuery);
 
