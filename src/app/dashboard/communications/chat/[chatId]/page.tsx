@@ -382,8 +382,8 @@ export default function DirectMessageRoom() {
   const isFriendOnline = friendPresence?.status === "online";
 
   return (
-    <div className="max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col animate-fade-in bg-white shadow-2xl rounded-[3rem] overflow-hidden border border-slate-100">
-      <header className="flex items-center justify-between p-4 md:p-6 bg-[#0b0e14] border-b border-white/10 shrink-0 text-white">
+    <div className="w-full h-[calc(100vh-80px)] md:h-[calc(100vh-100px)] flex flex-col animate-fade-in bg-white overflow-hidden -m-6 md:-m-12 lg:-m-16 relative z-10">
+      <header className="flex items-center justify-between p-4 md:p-6 bg-[#0b0e14] border-b border-white/10 shrink-0 text-white z-20">
         <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
           <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full shrink-0 text-white/60 hover:text-white hover:bg-white/5">
             <ChevronLeft className="h-5 w-5" />
@@ -428,7 +428,7 @@ export default function DirectMessageRoom() {
       </header>
 
       <ScrollArea className="flex-1 p-4 md:p-8 bg-slate-50/50">
-        <div className="space-y-8">
+        <div className="space-y-8 max-w-5xl mx-auto">
           <div className="flex flex-col items-center justify-center py-10 opacity-30">
             <div className="p-4 rounded-3xl bg-white border border-slate-100 shadow-sm flex items-center gap-3">
               <Lock className="h-4 w-4 text-emerald-500" />
@@ -531,58 +531,60 @@ export default function DirectMessageRoom() {
         </div>
       </ScrollArea>
 
-      <footer className="p-4 md:p-6 bg-white border-t border-slate-100 shrink-0">
-        {isRecording ? (
-          <div className="flex items-center justify-between bg-red-50 p-4 rounded-[2rem] border-2 border-red-100 animate-in slide-in-from-bottom-2">
-            <div className="flex items-center gap-3">
-              <div className="h-3 w-3 bg-red-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.5)]" />
-              <span className="text-xs font-black uppercase text-red-600 italic tracking-widest">Recording Briefing: {recordingTime}s</span>
-            </div>
-            <div className="flex gap-2">
-               <Button onClick={() => { setIsRecording(false); if (recordingInterval.current) clearInterval(recordingInterval.current); }} variant="ghost" size="icon" className="h-10 w-10 rounded-full hover:bg-red-100 text-red-500">
-                 <X className="h-5 w-5" />
-               </Button>
-               <Button onClick={stopVoiceRecording} className="h-10 w-10 rounded-full bg-red-500 text-white shadow-lg">
-                 <Square className="h-4 w-4" />
-               </Button>
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={handleSendMessage} className="flex items-center gap-2 md:gap-3">
-            <div className="flex gap-1 md:gap-2">
-              <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl hover:bg-slate-50" onClick={() => fileInputRef.current?.click()}>
-                <ImageIcon className="h-5 w-5 text-slate-400" />
-              </Button>
-              <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl hover:bg-slate-50" onClick={() => fileInputRef.current?.click()}>
-                <Paperclip className="h-5 w-5 text-slate-400" />
-              </Button>
-              <input type="file" ref={fileInputRef} className="hidden" accept="image/*,video/*" onChange={handleFileSelect} />
-            </div>
-            <div className="flex-1 relative">
-              <Input 
-                placeholder={isUploading ? "Transmitting Signal..." : "Type encrypted message..."} 
-                className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-200 focus-visible:ring-primary text-sm pr-16 shadow-inner bg-slate-50/50"
-                value={newMessage}
-                disabled={isUploading}
-                onChange={(e) => {
-                  setNewMessage(e.target.value);
-                  setTyping(firestore, chatId as string, user.uid, e.target.value.length > 0);
-                }}
-              />
-              <div className="absolute right-1.5 md:right-2 top-1.5 md:top-2">
-                {newMessage.trim() ? (
-                  <Button type="submit" size="icon" className="h-9 w-9 md:h-10 md:w-10 rounded-xl bg-primary hover:bg-primary/90 text-white shadow-lg">
-                    <Send className="h-4 w-4" />
-                  </Button>
-                ) : (
-                  <Button type="button" onClick={startVoiceRecording} size="icon" className="h-9 w-9 md:h-10 md:w-10 rounded-xl bg-primary hover:bg-primary/90 text-white shadow-lg">
-                    <Mic className="h-4 w-4" />
-                  </Button>
-                )}
+      <footer className="p-4 md:p-6 bg-white border-t border-slate-100 shrink-0 z-20">
+        <div className="max-w-5xl mx-auto">
+          {isRecording ? (
+            <div className="flex items-center justify-between bg-red-50 p-4 rounded-[2rem] border-2 border-red-100 animate-in slide-in-from-bottom-2">
+              <div className="flex items-center gap-3">
+                <div className="h-3 w-3 bg-red-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.5)]" />
+                <span className="text-xs font-black uppercase text-red-600 italic tracking-widest">Recording Briefing: {recordingTime}s</span>
+              </div>
+              <div className="flex gap-2">
+                <Button onClick={() => { setIsRecording(false); if (recordingInterval.current) clearInterval(recordingInterval.current); }} variant="ghost" size="icon" className="h-10 w-10 rounded-full hover:bg-red-100 text-red-500">
+                  <X className="h-5 w-5" />
+                </Button>
+                <Button onClick={stopVoiceRecording} className="h-10 w-10 rounded-full bg-red-500 text-white shadow-lg">
+                  <Square className="h-4 w-4" />
+                </Button>
               </div>
             </div>
-          </form>
-        )}
+          ) : (
+            <form onSubmit={handleSendMessage} className="flex items-center gap-2 md:gap-3">
+              <div className="flex gap-1 md:gap-2">
+                <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl hover:bg-slate-50" onClick={() => fileInputRef.current?.click()}>
+                  <ImageIcon className="h-5 w-5 text-slate-400" />
+                </Button>
+                <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl hover:bg-slate-50" onClick={() => fileInputRef.current?.click()}>
+                  <Paperclip className="h-5 w-5 text-slate-400" />
+                </Button>
+                <input type="file" ref={fileInputRef} className="hidden" accept="image/*,video/*" onChange={handleFileSelect} />
+              </div>
+              <div className="flex-1 relative">
+                <Input 
+                  placeholder={isUploading ? "Transmitting Signal..." : "Type encrypted message..."} 
+                  className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-200 focus-visible:ring-primary text-sm pr-16 shadow-inner bg-slate-50/50"
+                  value={newMessage}
+                  disabled={isUploading}
+                  onChange={(e) => {
+                    setNewMessage(e.target.value);
+                    setTyping(firestore, chatId as string, user.uid, e.target.value.length > 0);
+                  }}
+                />
+                <div className="absolute right-1.5 md:right-2 top-1.5 md:top-2">
+                  {newMessage.trim() ? (
+                    <Button type="submit" size="icon" className="h-9 w-9 md:h-10 md:w-10 rounded-xl bg-primary hover:bg-primary/90 text-white shadow-lg">
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button type="button" onClick={startVoiceRecording} size="icon" className="h-9 w-9 md:h-10 md:w-10 rounded-xl bg-primary hover:bg-primary/90 text-white shadow-lg">
+                      <Mic className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </form>
+          )}
+        </div>
       </footer>
 
       <Dialog open={!!editingMessage} onOpenChange={(v) => !v && setEditingMessage(null)}>

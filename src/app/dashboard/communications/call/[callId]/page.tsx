@@ -337,7 +337,7 @@ function CallInterfaceContent() {
           Secure Institutional Line
         </div>
         <div className="space-y-1">
-          <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter drop-shadow-2xl">{targetName}</h2>
+          <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter drop-shadow-lg truncate w-full">{targetName}</h2>
           <div className="flex items-center justify-center gap-3">
              <span className="text-sm font-medium opacity-90">
                 {status === "RINGING" ? "Establishing connection..." : status === "CONNECTED" ? (remoteStreamActive ? formatTime(callDuration) : "Synchronizing signal...") : "Signal cut."}
