@@ -20,7 +20,14 @@ import {
   ArrowRight,
   MonitorPlay,
   Globe,
-  Camera
+  Camera,
+  List,
+  Quote,
+  Code,
+  ChevronDown,
+  Table as TableIcon,
+  BookOpen,
+  Minus
 } from "lucide-react";
 import { useUser, useFirestore, useDoc } from "@/firebase";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
@@ -43,7 +50,19 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 
-type BlockType = "HERO" | "HEADLINE" | "TEXT" | "IMAGE" | "BUTTON";
+type BlockType = 
+  | "HERO" 
+  | "HEADLINE" 
+  | "TEXT" 
+  | "IMAGE" 
+  | "BUTTON" 
+  | "LIST" 
+  | "QUOTE" 
+  | "CODE" 
+  | "DETAILS" 
+  | "TABLE" 
+  | "VERSE" 
+  | "SEPARATOR";
 
 interface ContentBlock {
   id: string;
@@ -115,10 +134,16 @@ export default function PageEditorTerminal() {
       id: `block_${Date.now()}`,
       type,
       value: "",
-      subValue: type === "BUTTON" ? "https://" : "",
+      subValue: type === "BUTTON" ? "https://" : type === "DETAILS" ? "Expanded content..." : "",
       style: type === "HEADLINE" ? "h2" : "default"
     };
     setBlocks([...blocks, newBlock]);
+    
+    // Scroll to bottom after add
+    setTimeout(() => {
+      const scrollElement = document.getElementById('blocks-container');
+      if (scrollElement) scrollElement.scrollTo({ top: scrollElement.scrollHeight, behavior: 'smooth' });
+    }, 100);
   };
 
   const updateBlock = (id: string, updates: Partial<ContentBlock>) => {
@@ -157,31 +182,31 @@ export default function PageEditorTerminal() {
   if (initialLoading) return <div className="p-40 text-center opacity-20"><Loader2 className="animate-spin h-10 w-10 mx-auto text-primary" /></div>;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-10 animate-fade-in pb-24 px-1">
+    <div className="max-w-7xl mx-auto space-y-10 animate-fade-in pb-24 px-1">
       <header className="space-y-6 px-2">
-        <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50" onClick={() => router.push('/dashboard/admin/pages')}>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 w-full md:w-auto" onClick={() => router.push('/dashboard/admin/pages')}>
             <ChevronLeft className="h-4 w-4 mr-2" /> Back to Registry
           </Button>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 w-full md:w-auto">
             <Badge className={cn(
-              "font-black text-[9px] uppercase px-4 py-1.5 rounded-full",
+              "font-black text-[9px] uppercase px-4 py-1.5 rounded-full hidden sm:block",
               status === 'PUBLISHED' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500'
             )}>
               {status}
             </Badge>
-            <Button onClick={handleSave} disabled={loading} className="h-11 px-8 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-xl">
+            <Button onClick={handleSave} disabled={loading} className="h-11 px-8 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-xl flex-1 md:flex-none">
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2 text-primary" />} 
               Sync Coordinates
             </Button>
           </div>
         </div>
-        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Page Architect</h2>
+        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900 px-2">Page Architect</h2>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
         <div className="lg:col-span-4 space-y-6">
-          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 sticky top-24">
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 lg:sticky lg:top-24">
             <div className="space-y-8">
               <div className="space-y-4">
                 <h3 className="text-xl font-black uppercase italic text-primary flex items-center gap-3">
@@ -211,19 +236,26 @@ export default function PageEditorTerminal() {
 
               <div className="pt-8 border-t border-slate-100">
                 <h3 className="text-sm font-black uppercase text-slate-400 tracking-widest mb-6">Build Components</h3>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-3 gap-3">
                   {[
                     { id: "HERO", label: "Hero", icon: Zap },
-                    { id: "HEADLINE", label: "Headline", icon: Type },
-                    { id: "TEXT", label: "Briefing", icon: FileText },
+                    { id: "HEADLINE", label: "Head", icon: Type },
+                    { id: "TEXT", label: "Text", icon: FileText },
                     { id: "IMAGE", label: "Photo", icon: ImageIcon },
-                    { id: "BUTTON", label: "Action", icon: ArrowRight }
+                    { id: "BUTTON", label: "Action", icon: ArrowRight },
+                    { id: "LIST", label: "List", icon: List },
+                    { id: "QUOTE", label: "Quote", icon: Quote },
+                    { id: "CODE", label: "Code", icon: Code },
+                    { id: "DETAILS", label: "Detail", icon: ChevronDown },
+                    { id: "TABLE", label: "Table", icon: TableIcon },
+                    { id: "VERSE", label: "Verse", icon: BookOpen },
+                    { id: "SEPARATOR", label: "Div", icon: Minus }
                   ].map((btn) => (
                     <Button 
                       key={btn.id}
                       variant="outline" 
                       onClick={() => addBlock(btn.id as BlockType)}
-                      className="h-14 rounded-xl border-2 font-black uppercase text-[8px] flex flex-col items-center justify-center gap-1.5"
+                      className="h-14 rounded-xl border-2 font-black uppercase text-[7px] flex flex-col items-center justify-center gap-1.5 p-1"
                     >
                       <btn.icon className="h-4 w-4 text-primary" />
                       {btn.label}
@@ -236,7 +268,7 @@ export default function PageEditorTerminal() {
         </div>
 
         <div className="lg:col-span-8">
-          <div className="space-y-6">
+          <div id="blocks-container" className="space-y-6">
             {blocks.length === 0 ? (
               <div className="text-center py-40 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
                 <Layout className="h-16 w-16 mx-auto text-slate-100 mb-4" />
@@ -246,7 +278,7 @@ export default function PageEditorTerminal() {
             ) : (
               <div className="space-y-6">
                 {blocks.map((block, idx) => (
-                  <Card key={block.id} className="rounded-[2rem] border-none bg-white shadow-md overflow-hidden border border-slate-50 group animate-in slide-in-from-left duration-500">
+                  <Card key={block.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden border border-slate-50 group animate-in slide-in-from-left duration-500">
                     <CardHeader className="p-4 bg-slate-50 border-b border-slate-100 flex flex-row items-center justify-between">
                        <div className="flex items-center gap-3">
                           <Badge className="bg-[#0b0e14] text-white font-black text-[7px] uppercase px-3 py-1">BLOCK 0{idx + 1}</Badge>
@@ -311,6 +343,55 @@ export default function PageEditorTerminal() {
                                <Label className="text-[8px] font-black uppercase text-slate-400">Target Coordinate (URL)</Label>
                                <Input placeholder="https://..." className="h-11 bg-slate-50 border-none rounded-xl text-xs" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
                             </div>
+                         </div>
+                       )}
+
+                       {block.type === 'LIST' && (
+                         <div className="space-y-2">
+                            <Label className="text-[8px] font-black uppercase text-slate-400">Bulleted Items (One per line)</Label>
+                            <Textarea placeholder="Item 1&#10;Item 2&#10;Item 3" className="min-h-[120px] bg-slate-50 border-none rounded-xl p-4 text-sm" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                         </div>
+                       )}
+
+                       {block.type === 'QUOTE' && (
+                         <div className="space-y-4">
+                            <Textarea placeholder="Prophetic quote content..." className="min-h-[100px] bg-slate-50 border-none rounded-xl p-6 italic font-medium" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                            <Input placeholder="Author / Reference" className="h-11 bg-slate-50 border-none rounded-xl text-[10px] font-black uppercase" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
+                         </div>
+                       )}
+
+                       {block.type === 'CODE' && (
+                         <div className="space-y-2">
+                            <Label className="text-[8px] font-black uppercase text-slate-400">Fixed-Width Protocol Content</Label>
+                            <Textarea placeholder="// Technical protocol text..." className="min-h-[150px] bg-slate-900 text-emerald-500 font-mono text-xs rounded-xl p-6 border-none" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                         </div>
+                       )}
+
+                       {block.type === 'DETAILS' && (
+                         <div className="space-y-4">
+                            <Input placeholder="Collapsible Summary Label" className="h-11 font-black uppercase bg-slate-50 border-none rounded-xl" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                            <Textarea placeholder="Detailed briefing content..." className="min-h-[100px] bg-slate-50 border-none rounded-xl p-4 text-xs italic" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
+                         </div>
+                       )}
+
+                       {block.type === 'TABLE' && (
+                         <div className="space-y-2">
+                            <Label className="text-[8px] font-black uppercase text-slate-400">Data Grid (CSV Format: Col1, Col2 | Row1, Row2)</Label>
+                            <Textarea placeholder="Header 1, Header 2&#10;Data A, Data B&#10;Data X, Data Y" className="min-h-[150px] bg-slate-50 border-none rounded-xl p-4 text-xs font-mono" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                         </div>
+                       )}
+
+                       {block.type === 'VERSE' && (
+                         <div className="space-y-4">
+                            <Textarea placeholder="Canonical scripture verse..." className="min-h-[80px] bg-slate-50 border-none rounded-xl p-6 font-black italic text-lg" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                            <Input placeholder="Reference (e.g. Genesis 1:1)" className="h-11 bg-slate-50 border-none rounded-xl text-[10px] font-black uppercase" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
+                         </div>
+                       )}
+
+                       {block.type === 'SEPARATOR' && (
+                         <div className="flex flex-col items-center py-6">
+                            <div className="w-full h-px bg-slate-100" />
+                            <Badge className="bg-slate-50 text-slate-300 font-black text-[7px] uppercase tracking-[0.5em] mt-2 border-none">Divisional Signal</Badge>
                          </div>
                        )}
                     </CardContent>

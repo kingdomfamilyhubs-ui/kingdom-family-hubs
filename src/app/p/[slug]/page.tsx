@@ -10,11 +10,27 @@ import {
   ShieldCheck, 
   ArrowRight, 
   Zap, 
-  Globe 
+  Globe,
+  Quote as QuoteIcon,
+  ChevronDown
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { 
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
@@ -122,6 +138,90 @@ export default function DynamicPageRenderer() {
                     <ArrowRight className="ml-3 h-5 w-5 text-primary" />
                   </a>
                 </Button>
+              </div>
+            )}
+
+            {block.type === 'LIST' && (
+              <ul className="space-y-4 pl-12 border-l-4 border-primary/10">
+                {block.value.split('\n').filter((l: string) => l.trim()).map((line: string, i: number) => (
+                  <li key={i} className="text-lg md:text-xl text-slate-700 font-bold italic flex gap-4">
+                    <span className="text-primary">•</span>
+                    <AutoTranslate>{line}</AutoTranslate>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {block.type === 'QUOTE' && (
+              <div className="p-10 md:p-16 rounded-[3rem] bg-slate-50 border-l-8 border-primary space-y-6 relative overflow-hidden">
+                <QuoteIcon className="absolute -right-4 -top-4 h-32 w-32 text-primary opacity-5" />
+                <p className="text-xl md:text-3xl font-black italic text-slate-900 leading-tight">
+                  "<AutoTranslate>{block.value}</AutoTranslate>"
+                </p>
+                {block.subValue && (
+                  <p className="text-xs md:text-sm font-black uppercase text-primary tracking-widest">— {block.subValue}</p>
+                )}
+              </div>
+            )}
+
+            {block.type === 'CODE' && (
+              <pre className="p-8 md:p-10 rounded-[2rem] bg-[#0b0e14] text-emerald-500 font-mono text-sm md:text-base overflow-x-auto shadow-2xl border-t-2 border-white/5">
+                <code>{block.value}</code>
+              </pre>
+            )}
+
+            {block.type === 'DETAILS' && (
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="details" className="border-none">
+                  <AccordionTrigger className="h-16 px-8 rounded-2xl bg-slate-50 hover:bg-slate-100 hover:no-underline font-black uppercase italic text-sm">
+                    <AutoTranslate>{block.value}</AutoTranslate>
+                  </AccordionTrigger>
+                  <AccordionContent className="p-8 text-slate-600 text-lg leading-relaxed italic border-l-4 border-primary/10 ml-4 mt-2">
+                    <AutoTranslate>{block.subValue}</AutoTranslate>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            )}
+
+            {block.type === 'TABLE' && (
+              <div className="rounded-3xl border border-slate-100 overflow-hidden shadow-xl bg-white">
+                <Table>
+                  <TableBody>
+                    {block.value.split('\n').filter((l: string) => l.trim()).map((row: string, rIdx: number) => (
+                      <TableRow key={rIdx} className={rIdx === 0 ? "bg-slate-50" : ""}>
+                        {row.split(',').map((cell: string, cIdx: number) => (
+                          <TableCell key={cIdx} className={cn(
+                            "p-6 text-sm font-bold uppercase italic",
+                            rIdx === 0 ? "text-primary font-black text-[10px] tracking-widest" : "text-slate-600"
+                          )}>
+                            <AutoTranslate>{cell.trim()}</AutoTranslate>
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+
+            {block.type === 'VERSE' && (
+              <div className="bg-slate-900 text-white p-12 md:p-20 rounded-[4rem] text-center space-y-8 shadow-2xl relative overflow-hidden group">
+                <div className="absolute inset-0 bg-primary/10 animate-pulse" />
+                <div className="relative z-10 space-y-6">
+                  <Badge className="bg-primary text-white px-6 py-2 rounded-full font-black text-[10px] uppercase tracking-[0.4em]">Prophetic Signal</Badge>
+                  <p className="text-2xl md:text-5xl font-black italic tracking-tighter leading-tight">
+                    "<AutoTranslate>{block.value}</AutoTranslate>"
+                  </p>
+                  <p className="text-primary font-black uppercase text-xs md:text-sm tracking-widest">— {block.subValue}</p>
+                </div>
+              </div>
+            )}
+
+            {block.type === 'SEPARATOR' && (
+              <div className="flex items-center gap-6 py-10">
+                <div className="h-px flex-1 bg-slate-100" />
+                <Badge className="bg-white text-slate-300 border border-slate-100 px-6 py-2 rounded-full font-black text-[8px] uppercase tracking-[0.6em]">End Sector</Badge>
+                <div className="h-px flex-1 bg-slate-100" />
               </div>
             )}
           </div>
