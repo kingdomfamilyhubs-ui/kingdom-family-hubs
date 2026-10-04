@@ -1,9 +1,10 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, limit, orderBy } from "firebase/firestore";
+import { useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
+import { collection, query, where, limit, orderBy, doc } from "firebase/firestore";
 import { 
   Loader2, 
   ChevronLeft, 
@@ -42,7 +43,18 @@ import {
   ChevronsRight,
   MessageCircle,
   LayoutGrid,
-  MapPin
+  MapPin,
+  Flame,
+  BookOpen,
+  Sword,
+  Sparkles,
+  ArrowUpRight,
+  UserCheck,
+  CheckCircle2,
+  Crown,
+  XCircle,
+  Shield,
+  Layout
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -67,6 +79,7 @@ import { cn } from "@/lib/utils";
 import { getEmbedUrl } from "@/lib/live";
 import { Input } from "@/components/ui/input";
 import { SmartAvatar } from "@/components/smart-avatar";
+import { motion } from "framer-motion";
 
 export default function DynamicPageRenderer() {
   const { slug } = useParams();
@@ -111,389 +124,7 @@ export default function DynamicPageRenderer() {
 
       <main className="max-w-5xl mx-auto px-6 py-12 md:py-20 space-y-20">
         {page.blocks?.map((block: any) => (
-          <div key={block.id} className="animate-in fade-in slide-in-from-bottom-6 duration-700">
-            {/* THEME BLOCKS */}
-            {block.type === 'THEME_NAV' && (
-              <nav className="flex items-center justify-center gap-8 py-6 border-y border-slate-100">
-                {['Missions', 'Academy', 'Warfare', 'Support'].map(item => (
-                  <button key={item} className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-primary transition-colors">{item}</button>
-                ))}
-              </nav>
-            )}
-
-            {block.type === 'THEME_LOGO' && (
-              <div className="flex justify-center py-6">
-                <div className="h-16 w-16 rounded-[1.5rem] bg-[#0b0e14] flex items-center justify-center shadow-xl border-t-2 border-primary">
-                   {block.value ? <BlockImage mediaId={block.value} /> : <Zap className="h-8 w-8 text-primary" />}
-                </div>
-              </div>
-            )}
-
-            {block.type === 'THEME_SITE_TITLE' && (
-              <div className="text-center py-4">
-                <h1 className="text-2xl font-black uppercase italic tracking-widest text-slate-900 leading-none">
-                  <AutoTranslate>{block.value || 'Kingdom Family Hubs'}</AutoTranslate>
-                </h1>
-              </div>
-            )}
-
-            {block.type === 'THEME_SITE_TAGLINE' && (
-              <div className="text-center py-2">
-                <p className="text-[9px] font-black uppercase tracking-[0.5em] text-primary italic">
-                  <AutoTranslate>{block.value || 'Transforming Non-Extinct into Existence'}</AutoTranslate>
-                </p>
-              </div>
-            )}
-
-            {block.type === 'THEME_AVATAR' && (
-              <div className="flex justify-center py-6">
-                 <SmartAvatar src={block.value} className="h-20 w-20 ring-4 ring-slate-100 shadow-xl" />
-              </div>
-            )}
-
-            {/* POST BLOCKS */}
-            {block.type === 'POST_TITLE' && (
-              <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter text-slate-900 leading-[0.85] py-6">
-                <AutoTranslate>{block.value || page.title}</AutoTranslate>
-              </h1>
-            )}
-
-            {block.type === 'POST_EXCERPT' && (
-              <div className="text-xl md:text-2xl text-slate-500 font-medium italic leading-relaxed border-l-8 border-slate-100 pl-8 md:pl-12 py-6">
-                <AutoTranslate>{block.value || "A summarized briefing of the institutional mandate established in this grid sector."}</AutoTranslate>
-              </div>
-            )}
-
-            {block.type === 'POST_FEATURED_IMAGE' && (
-              <Card className="rounded-[4rem] border-none shadow-2xl overflow-hidden bg-slate-950 relative group border-t-4 border-primary mt-10">
-                 <div className="aspect-video relative overflow-hidden">
-                    <BlockImage mediaId={block.value} />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent opacity-60" />
-                 </div>
-              </Card>
-            )}
-
-            {block.type === 'POST_AUTHOR' && (
-              <div className="flex items-center gap-4 py-8 border-b border-slate-100">
-                <SmartAvatar src={block.subValue} className="h-12 w-12 shadow-md" />
-                <div className="flex flex-col">
-                  <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Dispatch By</span>
-                  <span className="text-sm font-black uppercase italic text-slate-900"><AutoTranslate>{block.value || 'Admin HQ'}</AutoTranslate></span>
-                </div>
-              </div>
-            )}
-
-            {block.type === 'POST_READ_TIME' && (
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-slate-50 rounded-full border border-slate-100 text-[10px] font-black uppercase text-slate-500">
-                <Clock className="h-3.5 w-3.5 text-primary" />
-                <AutoTranslate>{block.value || '15 min read'}</AutoTranslate>
-              </div>
-            )}
-
-            {block.type === 'POST_DATE' && (
-               <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase text-slate-400">
-                 <CalendarIcon className="h-3.5 w-3.5" />
-                 {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-               </div>
-            )}
-
-            {(block.type === 'POST_NEXT' || block.type === 'POST_PREV') && (
-              <div className={cn("flex py-10", block.type === 'POST_NEXT' ? "justify-end" : "justify-start")}>
-                 <Button variant="ghost" className="h-16 px-8 rounded-2xl bg-slate-50 hover:bg-slate-100 gap-4 group">
-                    {block.type === 'POST_PREV' && <ChevronsLeft className="h-5 w-5 text-primary group-hover:-translate-x-1 transition-transform" />}
-                    <div className="flex flex-col text-left">
-                       <span className="text-[8px] font-black text-slate-400 uppercase">{block.type === 'POST_NEXT' ? 'Up Next' : 'Previous'}</span>
-                       <span className="text-sm font-black uppercase italic"><AutoTranslate>{block.value || 'Strategic Briefing'}</AutoTranslate></span>
-                    </div>
-                    {block.type === 'POST_NEXT' && <ChevronsRight className="h-5 w-5 text-primary group-hover:translate-x-1 transition-transform" />}
-                 </Button>
-              </div>
-            )}
-
-            {/* BASE BLOCKS */}
-            {block.type === 'HERO' && (
-              <section className="text-center space-y-10 py-10">
-                <div className="space-y-6 max-w-4xl mx-auto">
-                   <h1 className="text-5xl md:text-8xl font-black uppercase italic leading-[0.85] tracking-tighter text-slate-900">
-                     <AutoTranslate>{block.value}</AutoTranslate>
-                   </h1>
-                   <p className="text-lg md:text-2xl text-slate-500 font-medium italic leading-relaxed">
-                     <AutoTranslate>"{block.subValue}"</AutoTranslate>
-                   </p>
-                </div>
-                <div className="h-1 w-24 bg-primary rounded-full mx-auto" />
-              </section>
-            )}
-
-            {block.type === 'HEADLINE' && (
-              <h2 className={cn(
-                "font-black uppercase italic tracking-tighter text-slate-900",
-                block.style === 'h1' ? "text-4xl md:text-6xl" : block.style === 'h2' ? "text-3xl md:text-5xl" : "text-2xl md:text-3xl"
-              )}>
-                <AutoTranslate>{block.value}</AutoTranslate>
-              </h2>
-            )}
-
-            {block.type === 'TEXT' && (
-              <div className="text-lg md:text-xl text-slate-600 leading-loose italic font-medium whitespace-pre-wrap border-l-4 border-slate-100 pl-8 md:pl-12">
-                <AutoTranslate>{block.value}</AutoTranslate>
-              </div>
-            )}
-
-            {block.type === 'IMAGE' && (
-              <Card className="rounded-[3.5rem] border-none shadow-2xl overflow-hidden bg-slate-950 relative group border-t border-white/5">
-                <div className="aspect-video relative overflow-hidden">
-                   <BlockImage mediaId={block.value} />
-                </div>
-                {block.subValue && (
-                  <div className="p-6 bg-[#0b0e14] text-center">
-                    <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 italic">
-                      <AutoTranslate>{block.subValue}</AutoTranslate>
-                    </span>
-                  </div>
-                )}
-              </Card>
-            )}
-
-            {block.type === 'GALLERY' && (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {block.value?.split(',').filter(Boolean).map((id: string, i: number) => (
-                  <Card key={i} className="aspect-square rounded-3xl overflow-hidden shadow-xl hover:scale-105 transition-transform duration-500">
-                    <BlockImage mediaId={id} />
-                  </Card>
-                ))}
-              </div>
-            )}
-
-            {block.type === 'AUDIO' && (
-              <AudioSignal id={block.value} label={block.subValue} />
-            )}
-
-            {block.type === 'COVER' && (
-              <div className="relative rounded-[4rem] h-[500px] overflow-hidden shadow-2xl flex items-center justify-center text-center p-12 group">
-                <div className="absolute inset-0 z-0">
-                  <BlockImage mediaId={block.value} />
-                  <div className="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-colors" />
-                </div>
-                <h3 className="relative z-10 text-3xl md:text-6xl font-black text-white uppercase italic leading-none drop-shadow-2xl">
-                  <AutoTranslate>{block.subValue}</AutoTranslate>
-                </h3>
-              </div>
-            )}
-
-            {block.type === 'FILE' && (
-              <Card className="rounded-3xl border-none shadow-lg bg-slate-50 p-8 flex items-center justify-between group hover:bg-slate-100 transition-all border border-slate-100">
-                 <div className="flex items-center gap-6">
-                    <div className="h-14 w-14 rounded-2xl bg-white flex items-center justify-center text-primary shadow-sm"><FileDown className="h-7 w-7" /></div>
-                    <div className="space-y-1">
-                       <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none">
-                        <AutoTranslate>{block.subValue || 'Institutional Resource'}</AutoTranslate>
-                       </h4>
-                       <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Digital Download</span>
-                    </div>
-                 </div>
-                 <Button onClick={() => handleFileDownload(block.value)} className="h-12 px-8 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px]">Download</Button>
-              </Card>
-            )}
-
-            {block.type === 'MEDIA_TEXT' && (
-              <div className={cn(
-                "flex flex-col md:flex-row gap-12 items-center",
-                block.style === 'image-right' && "md:flex-row-reverse"
-              )}>
-                <div className="w-full md:w-1/2 aspect-square rounded-[3rem] overflow-hidden shadow-2xl">
-                  <BlockImage mediaId={block.value} />
-                </div>
-                <div className="w-full md:w-1/2 text-lg md:text-xl text-slate-600 leading-relaxed italic">
-                  <AutoTranslate>{block.subValue}</AutoTranslate>
-                </div>
-              </div>
-            )}
-
-            {block.type === 'VIDEO' && (
-              <div className="aspect-video rounded-[3rem] bg-black overflow-hidden shadow-2xl border-4 border-slate-50">
-                 <iframe src={getEmbedUrl(block.value)} className="w-full h-full border-none" allowFullScreen />
-              </div>
-            )}
-
-            {block.type === 'BUTTONS' && (
-              <div className="flex flex-wrap gap-4 justify-center md:justify-start">
-                {block.value?.split(',').filter(Boolean).map((pair: string, i: number) => {
-                  const [label, url] = pair.split('|');
-                  return (
-                    <Button key={i} asChild className="h-14 px-10 bg-[#0b0e14] text-white hover:bg-primary rounded-2xl font-black uppercase text-[10px] shadow-xl">
-                      <a href={url?.trim()} target={url?.includes('://') ? '_blank' : '_self'}>
-                        <AutoTranslate>{label?.trim()}</AutoTranslate>
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </a>
-                    </Button>
-                  );
-                })}
-              </div>
-            )}
-
-            {block.type === 'SPACER' && (
-              <div style={{ height: `${block.subValue || 40}px` }} className="w-full" />
-            )}
-
-            {block.type === 'WIDGET_SEARCH' && (
-              <div className="relative max-w-2xl mx-auto">
-                <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-                <Input placeholder="Search Grid Intelligence..." className="h-16 pl-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-xl text-sm" />
-              </div>
-            )}
-
-            {block.type === 'SOCIAL_ICONS' && (
-              <div className="flex flex-wrap gap-6 justify-center">
-                {block.value?.split(',').filter(Boolean).map((pair: string, i: number) => {
-                  const [platform, url] = pair.split('|');
-                  return (
-                    <Button key={i} asChild variant="ghost" size="icon" className="h-14 w-14 rounded-2xl bg-slate-50 hover:bg-primary hover:text-white transition-all shadow-md">
-                      <a href={url?.trim()} target="_blank">
-                        <SocialIcon platform={platform?.trim()} />
-                      </a>
-                    </Button>
-                  );
-                })}
-              </div>
-            )}
-
-            {block.type === 'CUSTOM_HTML' && (
-              <div dangerouslySetInnerHTML={{ __html: block.value }} className="w-full overflow-hidden" />
-            )}
-
-            {block.type === 'WIDGET_CALENDAR' && (
-              <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden group border-t-4 border-primary">
-                 <div className="flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
-                    <div className="space-y-4">
-                       <Badge className="bg-primary text-white px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full">Grid Events</Badge>
-                       <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Strategic <br /> Calendar</h3>
-                    </div>
-                    <Button onClick={() => router.push('/dashboard/leadership/calendar')} className="h-16 px-10 bg-white text-black hover:bg-accent hover:text-white rounded-2xl font-black uppercase text-[10px]">
-                      Access Roster <CalendarIcon className="ml-2 h-4 w-4" />
-                    </Button>
-                 </div>
-                 <div className="absolute -right-10 -bottom-10 opacity-5 group-hover:scale-110 transition-transform duration-1000">
-                    <CalendarIcon className="h-64 w-64 text-primary" />
-                 </div>
-              </Card>
-            )}
-
-            {block.type === 'COLUMNS' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <div className="text-lg text-slate-600 leading-relaxed font-medium italic"><AutoTranslate>{block.value}</AutoTranslate></div>
-                <div className="text-lg text-slate-600 leading-relaxed font-medium italic"><AutoTranslate>{block.subValue}</AutoTranslate></div>
-              </div>
-            )}
-
-            {block.type === 'BUTTON' && (
-              <div className="flex justify-center md:justify-start">
-                <Button 
-                  asChild
-                  className="h-16 px-12 md:h-20 md:px-20 bg-[#0b0e14] text-white hover:bg-black rounded-[2.5rem] font-black uppercase italic text-xs md:text-sm shadow-2xl transition-all hover:scale-105 active:scale-95"
-                >
-                  <a href={block.subValue} target={block.subValue?.startsWith('http') ? '_blank' : '_self'}>
-                    <AutoTranslate>{block.value}</AutoTranslate>
-                    <ArrowRight className="ml-3 h-5 w-5 text-primary" />
-                  </a>
-                </Button>
-              </div>
-            )}
-
-            {block.type === 'LIST' && (
-              <ul className="space-y-4 pl-12 border-l-4 border-primary/10">
-                {block.value?.split('\n').filter((l: string) => l.trim()).map((line: string, i: number) => (
-                  <li key={i} className="text-lg md:text-xl text-slate-700 font-bold italic flex gap-4">
-                    <span className="text-primary">•</span>
-                    <AutoTranslate>{line}</AutoTranslate>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {block.type === 'QUOTE' && (
-              <div className="p-10 md:p-16 rounded-[3rem] bg-slate-50 border-l-8 border-primary space-y-6 relative overflow-hidden">
-                <QuoteIcon className="absolute -right-4 -top-4 h-32 w-32 text-primary opacity-5" />
-                <p className="text-xl md:text-3xl font-black italic text-slate-900 leading-tight">
-                  "<AutoTranslate>{block.value}</AutoTranslate>"
-                </p>
-                {block.subValue && (
-                  <p className="text-xs md:text-sm font-black uppercase text-primary tracking-widest">— {block.subValue}</p>
-                )}
-              </div>
-            )}
-
-            {block.type === 'CODE' && (
-              <pre className="p-8 md:p-10 rounded-[2rem] bg-[#0b0e14] text-emerald-500 font-mono text-sm md:text-base overflow-x-auto shadow-2xl border-t-2 border-white/5">
-                <code>{block.value}</code>
-              </pre>
-            )}
-
-            {block.type === 'DETAILS' && (
-              <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="details" className="border-none">
-                  <AccordionTrigger className="h-16 px-8 rounded-2xl bg-slate-50 hover:bg-slate-100 hover:no-underline font-black uppercase italic text-sm">
-                    <AutoTranslate>{block.value}</AutoTranslate>
-                  </AccordionTrigger>
-                  <AccordionContent className="p-8 text-slate-600 text-lg leading-relaxed italic border-l-4 border-primary/10 ml-4 mt-2">
-                    <AutoTranslate>{block.subValue}</AutoTranslate>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            )}
-
-            {block.type === 'TABLE' && (
-              <div className="rounded-3xl border border-slate-100 overflow-hidden shadow-xl bg-white">
-                <Table>
-                  <TableBody>
-                    {block.value?.split('\n').filter((l: string) => l.trim()).map((row: string, rIdx: number) => (
-                      <TableRow key={rIdx} className={rIdx === 0 ? "bg-slate-50" : ""}>
-                        {row.split(',').map((cell: string, cIdx: number) => (
-                          <TableCell key={cIdx} className={cn(
-                            "p-6 text-sm font-bold uppercase italic",
-                            rIdx === 0 ? "text-primary font-black text-[10px] tracking-widest" : "text-slate-600"
-                          )}>
-                            <AutoTranslate>{cell.trim()}</AutoTranslate>
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-
-            {block.type === 'VERSE' && (
-              <div className="bg-slate-900 text-white p-12 md:p-20 rounded-[4rem] text-center space-y-8 shadow-2xl relative overflow-hidden group">
-                <div className="absolute inset-0 bg-primary/10 animate-pulse" />
-                <div className="relative z-10 space-y-6">
-                  <Badge className="bg-primary text-white px-6 py-2 rounded-full font-black text-[10px] uppercase tracking-[0.4em]">Prophetic Signal</Badge>
-                  <p className="text-2xl md:text-5xl font-black italic tracking-tighter leading-tight">
-                    "<AutoTranslate>{block.value}</AutoTranslate>"
-                  </p>
-                  <p className="text-primary font-black uppercase text-xs md:text-sm tracking-widest">— {block.subValue}</p>
-                </div>
-              </div>
-            )}
-
-            {block.type === 'SEPARATOR' && (
-              <div className="flex items-center gap-6 py-10">
-                <div className="h-px flex-1 bg-slate-100" />
-                <Badge className="bg-white text-slate-300 border border-slate-100 px-6 py-2 rounded-full font-black text-[8px] uppercase tracking-[0.6em]">End Sector</Badge>
-                <div className="h-px flex-1 bg-slate-100" />
-              </div>
-            )}
-
-            {(block.type === 'GROUP' || block.type === 'ROW' || block.type === 'STACK') && (
-              <div className={cn(
-                "p-8 rounded-[3rem] border border-slate-50",
-                block.type === 'GROUP' ? "bg-slate-50 shadow-inner" : "bg-white",
-                block.type === 'ROW' ? "flex flex-wrap gap-6 items-center" : "flex flex-col gap-6"
-              )}>
-                 <div className="text-lg text-slate-700 italic font-medium whitespace-pre-wrap"><AutoTranslate>{block.value}</AutoTranslate></div>
-              </div>
-            )}
-          </div>
+          <BlockRenderer key={block.id} block={block} pageTitle={page.title} />
         ))}
       </main>
 
@@ -506,6 +137,458 @@ export default function DynamicPageRenderer() {
         </div>
         <p className="text-[8px] font-bold text-slate-300 uppercase tracking-widest">Growing In Faith Global Church © 2026</p>
       </footer>
+    </div>
+  );
+}
+
+/**
+ * Institutional Block Router
+ */
+export function BlockRenderer({ block, pageTitle }: { block: any, pageTitle: string }) {
+  const router = useRouter();
+  const firestore = useFirestore();
+
+  // THEME Metadata Sync
+  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+
+  const leadersQuery = useMemoFirebase(() => 
+    query(collection(firestore, "leadership_registry"), orderBy("createdAt", "asc")),
+    [firestore]
+  );
+  const { data: executiveRoster } = useCollection(leadersQuery);
+
+  return (
+    <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
+      {/* INSTITUTIONAL LAYOUTS */}
+      {block.type === 'FOUNDERS_GRID' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-20 py-10">
+          {[
+            { name: "Apostle Joseph Tryson", role: "Founder", image: landingSettings?.founder1ImageUrl, tag: "Mantle: Visionary" },
+            { name: "Prophetess Norah Tryson", role: "Co-Founder", image: landingSettings?.founder2ImageUrl, tag: "Mantle: Prophetic" }
+          ].map((founder, i) => (
+            <motion.div key={founder.name} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.2 }} className="flex flex-col items-center text-center space-y-8 group">
+              <div className="relative">
+                <div className="h-[280px] w-[280px] md:h-[350px] md:w-[450px] rounded-[3.5rem] overflow-hidden border-8 border-slate-50 shadow-2xl relative z-10 transition-transform group-hover:scale-105">
+                  <SmartAvatar src={founder.image} fallback={founder.name[0]} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                </div>
+                <div className="absolute -bottom-4 -right-4 h-16 w-16 bg-accent rounded-3xl flex items-center justify-center text-white shadow-xl z-20 animate-bounce">
+                  <Crown className="h-8 w-8" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[8px] uppercase rounded-full mb-2">{founder.tag}</Badge>
+                <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none text-slate-900">{founder.name}</h3>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{founder.role}</p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
+
+      {block.type === 'LEADERSHIP_REGISTRY' && (
+        <div className="space-y-16 py-10">
+           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
+              {executiveRoster?.map((leader, lIdx) => (
+                <motion.div key={leader.id} initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} transition={{ delay: lIdx * 0.1 }} className="flex flex-col items-center text-center gap-6 group">
+                   <div className="relative">
+                      <SmartAvatar src={leader.photoURL} fallback={leader.name[0]} className="h-24 w-24 md:h-32 md:w-32 rounded-[2.5rem] border-4 border-white shadow-xl relative z-10 transition-transform group-hover:scale-105" />
+                      <div className="absolute -bottom-2 -right-2 h-8 w-8 bg-[#0b0e14] rounded-xl flex items-center justify-center border-2 border-white shadow-lg z-20">
+                         <ShieldCheck className="h-4 w-4 text-primary" />
+                      </div>
+                   </div>
+                   <div className="space-y-1">
+                      <h4 className="text-sm md:text-lg font-black uppercase italic text-slate-900 truncate max-w-[150px]"><AutoTranslate>{leader.name}</AutoTranslate></h4>
+                      <Badge variant="ghost" className="p-0 h-auto text-[7px] md:text-[8px] font-black text-primary uppercase tracking-[0.2em]"><AutoTranslate>{leader.position}</AutoTranslate></Badge>
+                   </div>
+                </motion.div>
+              ))}
+           </div>
+        </div>
+      )}
+
+      {/* THEME BLOCKS */}
+      {block.type === 'THEME_NAV' && (
+        <nav className="flex items-center justify-center gap-8 py-6 border-y border-slate-100">
+          {['Missions', 'Academy', 'Warfare', 'Support'].map(item => (
+            <button key={item} className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-primary transition-colors">{item}</button>
+          ))}
+        </nav>
+      )}
+
+      {block.type === 'THEME_LOGO' && (
+        <div className="flex justify-center py-6">
+          <div className="h-16 w-16 rounded-[1.5rem] bg-[#0b0e14] flex items-center justify-center shadow-xl border-t-2 border-primary overflow-hidden">
+             {block.value ? <BlockImage mediaId={block.value} /> : <Zap className="h-8 w-8 text-primary" />}
+          </div>
+        </div>
+      )}
+
+      {block.type === 'THEME_SITE_TITLE' && (
+        <div className="text-center py-4">
+          <h1 className="text-2xl font-black uppercase italic tracking-widest text-slate-900 leading-none">
+            <AutoTranslate>{block.value || 'Kingdom Family Hubs'}</AutoTranslate>
+          </h1>
+        </div>
+      )}
+
+      {block.type === 'THEME_SITE_TAGLINE' && (
+        <div className="text-center py-2">
+          <p className="text-[9px] font-black uppercase tracking-[0.5em] text-primary italic">
+            <AutoTranslate>{block.value || 'Transforming Non-Extinct into Existence'}</AutoTranslate>
+          </p>
+        </div>
+      )}
+
+      {block.type === 'THEME_AVATAR' && (
+        <div className="flex justify-center py-6">
+           <SmartAvatar src={block.value} className="h-20 w-20 ring-4 ring-slate-100 shadow-xl" />
+        </div>
+      )}
+
+      {/* POST BLOCKS */}
+      {block.type === 'POST_TITLE' && (
+        <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter text-slate-900 leading-[0.85] py-6">
+          <AutoTranslate>{block.value || pageTitle}</AutoTranslate>
+        </h1>
+      )}
+
+      {block.type === 'POST_EXCERPT' && (
+        <div className="text-xl md:text-2xl text-slate-500 font-medium italic leading-relaxed border-l-8 border-slate-100 pl-8 md:pl-12 py-6">
+          <AutoTranslate>{block.value || "A summarized briefing of the institutional mandate established in this grid sector."}</AutoTranslate>
+        </div>
+      )}
+
+      {block.type === 'POST_FEATURED_IMAGE' && (
+        <Card className="rounded-[4rem] border-none shadow-2xl overflow-hidden bg-slate-950 relative group border-t-4 border-primary mt-10">
+           <div className="aspect-video relative overflow-hidden">
+              <BlockImage mediaId={block.value} />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent opacity-60" />
+           </div>
+        </Card>
+      )}
+
+      {block.type === 'POST_AUTHOR' && (
+        <div className="flex items-center gap-4 py-8 border-b border-slate-100">
+          <SmartAvatar src={block.subValue} className="h-12 w-12 shadow-md" />
+          <div className="flex flex-col">
+            <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Dispatch By</span>
+            <span className="text-sm font-black uppercase italic text-slate-900"><AutoTranslate>{block.value || 'Admin HQ'}</AutoTranslate></span>
+          </div>
+        </div>
+      )}
+
+      {block.type === 'POST_READ_TIME' && (
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-slate-50 rounded-full border border-slate-100 text-[10px] font-black uppercase text-slate-500">
+          <Clock className="h-3.5 w-3.5 text-primary" />
+          <AutoTranslate>{block.value || '15 min read'}</AutoTranslate>
+        </div>
+      )}
+
+      {block.type === 'POST_DATE' && (
+         <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase text-slate-400">
+           <CalendarIcon className="h-3.5 w-3.5" />
+           {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+         </div>
+      )}
+
+      {(block.type === 'POST_NEXT' || block.type === 'POST_PREV') && (
+        <div className={cn("flex py-10", block.type === 'POST_NEXT' ? "justify-end" : "justify-start")}>
+           <Button variant="ghost" className="h-16 px-8 rounded-2xl bg-slate-50 hover:bg-slate-100 gap-4 group">
+              {block.type === 'POST_PREV' && <ChevronsLeft className="h-5 w-5 text-primary group-hover:-translate-x-1 transition-transform" />}
+              <div className="flex flex-col text-left">
+                 <span className="text-[8px] font-black text-slate-400 uppercase">{block.type === 'POST_NEXT' ? 'Up Next' : 'Previous'}</span>
+                 <span className="text-sm font-black uppercase italic"><AutoTranslate>{block.value || 'Strategic Briefing'}</AutoTranslate></span>
+              </div>
+              {block.type === 'POST_NEXT' && <ChevronsRight className="h-5 w-5 text-primary group-hover:translate-x-1 transition-transform" />}
+           </Button>
+        </div>
+      )}
+
+      {/* BASE BLOCKS */}
+      {block.type === 'HERO' && (
+        <section className="text-center space-y-10 py-10">
+          <div className="space-y-6 max-w-4xl mx-auto">
+             <h1 className="text-5xl md:text-8xl font-black uppercase italic leading-[0.85] tracking-tighter text-slate-900">
+               <AutoTranslate>{block.value}</AutoTranslate>
+             </h1>
+             <p className="text-lg md:text-2xl text-slate-500 font-medium italic leading-relaxed">
+               <AutoTranslate>"{block.subValue}"</AutoTranslate>
+             </p>
+          </div>
+          <div className="h-1 w-24 bg-primary rounded-full mx-auto" />
+        </section>
+      )}
+
+      {block.type === 'HEADLINE' && (
+        <h2 className={cn(
+          "font-black uppercase italic tracking-tighter text-slate-900",
+          block.style === 'h1' ? "text-4xl md:text-6xl" : block.style === 'h2' ? "text-3xl md:text-5xl" : "text-2xl md:text-3xl"
+        )}>
+          <AutoTranslate>{block.value}</AutoTranslate>
+        </h2>
+      )}
+
+      {block.type === 'TEXT' && (
+        <div className="text-lg md:text-xl text-slate-600 leading-loose italic font-medium whitespace-pre-wrap border-l-4 border-slate-100 pl-8 md:pl-12">
+          <AutoTranslate>{block.value}</AutoTranslate>
+        </div>
+      )}
+
+      {block.type === 'IMAGE' && (
+        <Card className="rounded-[3.5rem] border-none shadow-2xl overflow-hidden bg-slate-950 relative group border-t border-white/5">
+          <div className="aspect-video relative overflow-hidden">
+             <BlockImage mediaId={block.value} />
+          </div>
+          {block.subValue && (
+            <div className="p-6 bg-[#0b0e14] text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 italic">
+                <AutoTranslate>{block.subValue}</AutoTranslate>
+              </span>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {block.type === 'GALLERY' && (
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          {block.value?.split(',').filter(Boolean).map((id: string, i: number) => (
+            <Card key={i} className="aspect-square rounded-3xl overflow-hidden shadow-xl hover:scale-105 transition-transform duration-500">
+              <BlockImage mediaId={id} />
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {block.type === 'AUDIO' && (
+        <AudioSignal id={block.value} label={block.subValue} />
+      )}
+
+      {block.type === 'COVER' && (
+        <div className="relative rounded-[4rem] h-[500px] overflow-hidden shadow-2xl flex items-center justify-center text-center p-12 group">
+          <div className="absolute inset-0 z-0">
+            <BlockImage mediaId={block.value} />
+            <div className="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-colors" />
+          </div>
+          <h3 className="relative z-10 text-3xl md:text-6xl font-black text-white uppercase italic leading-none drop-shadow-2xl">
+            <AutoTranslate>{block.subValue}</AutoTranslate>
+          </h3>
+        </div>
+      )}
+
+      {block.type === 'FILE' && (
+        <Card className="rounded-3xl border-none shadow-lg bg-slate-50 p-8 flex items-center justify-between group hover:bg-slate-100 transition-all border border-slate-100">
+           <div className="flex items-center gap-6">
+              <div className="h-14 w-14 rounded-2xl bg-white flex items-center justify-center text-primary shadow-sm"><FileDown className="h-7 w-7" /></div>
+              <div className="space-y-1">
+                 <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none">
+                  <AutoTranslate>{block.subValue || 'Institutional Resource'}</AutoTranslate>
+                 </h4>
+                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Digital Download</span>
+              </div>
+           </div>
+           <Button onClick={() => handleFileDownload(block.value)} className="h-12 px-8 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px]">Download</Button>
+        </Card>
+      )}
+
+      {block.type === 'MEDIA_TEXT' && (
+        <div className={cn(
+          "flex flex-col md:flex-row gap-12 items-center",
+          block.style === 'image-right' && "md:flex-row-reverse"
+        )}>
+          <div className="w-full md:w-1/2 aspect-square rounded-[3rem] overflow-hidden shadow-2xl">
+            <BlockImage mediaId={block.value} />
+          </div>
+          <div className="w-full md:w-1/2 text-lg md:text-xl text-slate-600 leading-relaxed italic">
+            <AutoTranslate>{block.subValue}</AutoTranslate>
+          </div>
+        </div>
+      )}
+
+      {block.type === 'VIDEO' && (
+        <div className="aspect-video rounded-[3rem] bg-black overflow-hidden shadow-2xl border-4 border-slate-50">
+           <iframe src={getEmbedUrl(block.value)} className="w-full h-full border-none" allowFullScreen />
+        </div>
+      )}
+
+      {block.type === 'BUTTONS' && (
+        <div className="flex flex-wrap gap-4 justify-center md:justify-start">
+          {block.value?.split(',').filter(Boolean).map((pair: string, i: number) => {
+            const [label, url] = pair.split('|');
+            return (
+              <Button key={i} asChild className="h-14 px-10 bg-[#0b0e14] text-white hover:bg-primary rounded-2xl font-black uppercase text-[10px] shadow-xl">
+                <a href={url?.trim()} target={url?.includes('://') ? '_blank' : '_self'}>
+                  <AutoTranslate>{label?.trim()}</AutoTranslate>
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </a>
+              </Button>
+            );
+          })}
+        </div>
+      )}
+
+      {block.type === 'SPACER' && (
+        <div style={{ height: `${block.subValue || 40}px` }} className="w-full" />
+      )}
+
+      {block.type === 'WIDGET_SEARCH' && (
+        <div className="relative max-w-2xl mx-auto">
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+          <Input placeholder="Search Grid Intelligence..." className="h-16 pl-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-xl text-sm" />
+        </div>
+      )}
+
+      {block.type === 'SOCIAL_ICONS' && (
+        <div className="flex flex-wrap gap-6 justify-center">
+          {block.value?.split(',').filter(Boolean).map((pair: string, i: number) => {
+            const [platform, url] = pair.split('|');
+            return (
+              <Button key={i} asChild variant="ghost" size="icon" className="h-14 w-14 rounded-2xl bg-slate-50 hover:bg-primary hover:text-white transition-all shadow-md">
+                <a href={url?.trim()} target="_blank">
+                  <SocialIcon platform={platform?.trim()} />
+                </a>
+              </Button>
+            );
+          })}
+        </div>
+      )}
+
+      {block.type === 'CUSTOM_HTML' && (
+        <div dangerouslySetInnerHTML={{ __html: block.value }} className="w-full overflow-hidden" />
+      )}
+
+      {block.type === 'WIDGET_CALENDAR' && (
+        <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden group border-t-4 border-primary">
+           <div className="flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
+              <div className="space-y-4">
+                 <Badge className="bg-primary text-white px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full">Grid Events</Badge>
+                 <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Strategic <br /> Calendar</h3>
+              </div>
+              <Button onClick={() => router.push('/dashboard/leadership/calendar')} className="h-16 px-10 bg-white text-black hover:bg-accent hover:text-white rounded-2xl font-black uppercase text-[10px]">
+                Access Roster <CalendarIcon className="ml-2 h-4 w-4" />
+              </Button>
+           </div>
+           <div className="absolute -right-10 -bottom-10 opacity-5 group-hover:scale-110 transition-transform duration-1000">
+              <CalendarIcon className="h-64 w-64 text-primary" />
+           </div>
+        </Card>
+      )}
+
+      {block.type === 'COLUMNS' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+          <div className="text-lg text-slate-600 leading-relaxed font-medium italic"><AutoTranslate>{block.value}</AutoTranslate></div>
+          <div className="text-lg text-slate-600 leading-relaxed font-medium italic"><AutoTranslate>{block.subValue}</AutoTranslate></div>
+        </div>
+      )}
+
+      {block.type === 'BUTTON' && (
+        <div className="flex justify-center md:justify-start">
+          <Button 
+            asChild
+            className="h-16 px-12 md:h-20 md:px-20 bg-[#0b0e14] text-white hover:bg-black rounded-[2.5rem] font-black uppercase italic text-xs md:text-sm shadow-2xl transition-all hover:scale-105 active:scale-95"
+          >
+            <a href={block.subValue} target={block.subValue?.startsWith('http') ? '_blank' : '_self'}>
+              <AutoTranslate>{block.value}</AutoTranslate>
+              <ArrowRight className="ml-3 h-5 w-5 text-primary" />
+            </a>
+          </Button>
+        </div>
+      )}
+
+      {block.type === 'LIST' && (
+        <ul className="space-y-4 pl-12 border-l-4 border-primary/10">
+          {block.value?.split('\n').filter((l: string) => l.trim()).map((line: string, i: number) => (
+            <li key={i} className="text-lg md:text-xl text-slate-700 font-bold italic flex gap-4">
+              <span className="text-primary">•</span>
+              <AutoTranslate>{line}</AutoTranslate>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {block.type === 'QUOTE' && (
+        <div className="p-10 md:p-16 rounded-[3rem] bg-slate-50 border-l-8 border-primary space-y-6 relative overflow-hidden">
+          <QuoteIcon className="absolute -right-4 -top-4 h-32 w-32 text-primary opacity-5" />
+          <p className="text-xl md:text-3xl font-black italic text-slate-900 leading-tight">
+            "<AutoTranslate>{block.value}</AutoTranslate>"
+          </p>
+          {block.subValue && (
+            <p className="text-xs md:text-sm font-black uppercase text-primary tracking-widest">— {block.subValue}</p>
+          )}
+        </div>
+      )}
+
+      {block.type === 'CODE' && (
+        <pre className="p-8 md:p-10 rounded-[2rem] bg-[#0b0e14] text-emerald-500 font-mono text-sm md:text-base overflow-x-auto shadow-2xl border-t-2 border-white/5">
+          <code>{block.value}</code>
+        </pre>
+      )}
+
+      {block.type === 'DETAILS' && (
+        <Accordion type="single" collapsible className="w-full">
+          <AccordionItem value="details" className="border-none">
+            <AccordionTrigger className="h-16 px-8 rounded-2xl bg-slate-50 hover:bg-slate-100 hover:no-underline font-black uppercase italic text-sm">
+              <AutoTranslate>{block.value}</AutoTranslate>
+            </AccordionTrigger>
+            <AccordionContent className="p-8 text-slate-600 text-lg leading-relaxed italic border-l-4 border-primary/10 ml-4 mt-2">
+              <AutoTranslate>{block.subValue}</AutoTranslate>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      )}
+
+      {block.type === 'TABLE' && (
+        <div className="rounded-3xl border border-slate-100 overflow-hidden shadow-xl bg-white">
+          <Table>
+            <TableBody>
+              {block.value?.split('\n').filter((l: string) => l.trim()).map((row: string, rIdx: number) => (
+                <TableRow key={rIdx} className={rIdx === 0 ? "bg-slate-50" : ""}>
+                  {row.split(',').map((cell: string, cIdx: number) => (
+                    <TableCell key={cIdx} className={cn(
+                      "p-6 text-sm font-bold uppercase italic",
+                      rIdx === 0 ? "text-primary font-black text-[10px] tracking-widest" : "text-slate-600"
+                    )}>
+                      <AutoTranslate>{cell.trim()}</AutoTranslate>
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {block.type === 'VERSE' && (
+        <div className="bg-slate-900 text-white p-12 md:p-20 rounded-[4rem] text-center space-y-8 shadow-2xl relative overflow-hidden group">
+          <div className="absolute inset-0 bg-primary/10 animate-pulse" />
+          <div className="relative z-10 space-y-6">
+            <Badge className="bg-primary text-white px-6 py-2 rounded-full font-black text-[10px] uppercase tracking-[0.4em]">Prophetic Signal</Badge>
+            <p className="text-2xl md:text-5xl font-black italic tracking-tighter leading-tight">
+              "<AutoTranslate>{block.value}</AutoTranslate>"
+            </p>
+            <p className="text-primary font-black uppercase text-xs md:text-sm tracking-widest">— {block.subValue}</p>
+          </div>
+        </div>
+      )}
+
+      {block.type === 'SEPARATOR' && (
+        <div className="flex items-center gap-6 py-10">
+          <div className="h-px flex-1 bg-slate-100" />
+          <Badge className="bg-white text-slate-300 border border-slate-100 px-6 py-2 rounded-full font-black text-[8px] uppercase tracking-[0.6em]">End Sector</Badge>
+          <div className="h-px flex-1 bg-slate-100" />
+        </div>
+      )}
+
+      {(block.type === 'GROUP' || block.type === 'ROW' || block.type === 'STACK') && (
+        <div className={cn(
+          "p-8 rounded-[3rem] border border-slate-50",
+          block.type === 'GROUP' ? "bg-slate-50 shadow-inner" : "bg-white",
+          block.type === 'ROW' ? "flex flex-wrap gap-6 items-center" : "flex flex-col gap-6"
+        )}>
+           <div className="text-lg text-slate-700 italic font-medium whitespace-pre-wrap"><AutoTranslate>{block.value}</AutoTranslate></div>
+        </div>
+      )}
     </div>
   );
 }

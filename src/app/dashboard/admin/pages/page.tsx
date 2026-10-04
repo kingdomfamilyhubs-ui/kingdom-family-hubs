@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -12,7 +13,10 @@ import {
   Layout, 
   ShieldCheck, 
   Eye, 
-  ChevronRight 
+  ChevronRight,
+  Home,
+  Zap,
+  Sparkles
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, doc, deleteDoc } from "firebase/firestore";
@@ -25,7 +29,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Page Management Terminal
- * List and manage custom grid pages.
+ * List and manage custom grid pages and the primary landing grid.
  */
 export default function PageManager() {
   const { user } = useUser();
@@ -41,6 +45,10 @@ export default function PageManager() {
 
   const handleDelete = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (id === 'landing') {
+      toast({ variant: "destructive", title: "Termination Denied", description: "The Primary Landing Grid cannot be removed." });
+      return;
+    }
     if (!confirm("Confirm termination of this page coordinate? All content will be lost.")) return;
     try {
       await deleteDoc(doc(firestore, "pages", id));
@@ -74,18 +82,59 @@ export default function PageManager() {
         </div>
       </header>
 
+      {/* PRIMARY LANDING GRID EDIT ENTRY */}
+      <section className="px-1">
+        <div className="flex items-center gap-3 px-4 mb-6">
+           <div className="h-1 w-8 bg-accent rounded-full" />
+           <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Root Coordinates</h3>
+        </div>
+        <Card className="rounded-[3rem] border-none bg-primary text-white p-8 md:p-12 shadow-2xl relative overflow-hidden group border-l-8 border-accent">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+            <Home className="h-96 w-96 text-accent" />
+          </div>
+          <div className="max-w-2xl space-y-8 relative z-10">
+            <div className="space-y-4">
+              <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Primary Interface</Badge>
+              <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9] tracking-tighter">Primary <br /> Landing Grid</h3>
+              <p className="text-white/70 text-lg font-medium leading-relaxed italic">
+                "Architect the first experience for all visitors and citizens. Your home grid is the primary signal of the church."
+              </p>
+            </div>
+            <div className="flex gap-4">
+              <Button 
+                onClick={() => router.push('/dashboard/admin/pages/landing')}
+                className="h-16 px-10 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all"
+              >
+                <Edit3 className="h-4 w-4 mr-2" /> Edit Home Architecture
+              </Button>
+              <Button 
+                variant="ghost" 
+                onClick={() => router.push('/')}
+                className="h-16 px-8 text-white hover:bg-white/10 rounded-2xl font-black uppercase text-[10px] gap-2"
+              >
+                <Eye className="h-4 w-4" /> View Live
+              </Button>
+            </div>
+          </div>
+        </Card>
+      </section>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-1">
+        <div className="col-span-full flex items-center gap-3 px-4 mt-4">
+           <div className="h-1 w-8 bg-primary rounded-full" />
+           <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Custom Sectors</h3>
+        </div>
         {isLoading ? (
           <div className="col-span-full py-20 text-center opacity-30">
             <Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" />
           </div>
-        ) : (!pages || pages.length === 0) ? (
+        ) : (!pages || pages.filter(p => p.id !== 'landing').length === 0) ? (
           <div className="col-span-full text-center py-32 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
             <Globe className="h-12 w-12 mx-auto text-slate-200 mb-4" />
             <h3 className="text-lg font-black uppercase italic text-slate-300">No custom pages established.</h3>
           </div>
         ) : (
-          pages.map((page) => (
+          pages.filter(p => p.id !== 'landing').map((page) => (
             <Card key={page.id} className="rounded-[2.5rem] border-none shadow-md bg-white overflow-hidden group hover:shadow-xl transition-all border border-slate-50 flex flex-col">
               <div className="p-8 space-y-6 flex-1">
                 <div className="flex justify-between items-start">
@@ -135,21 +184,6 @@ export default function PageManager() {
           ))
         )}
       </div>
-
-      <Card className="rounded-[3rem] border-none bg-primary text-white p-12 overflow-hidden relative mx-1 shadow-2xl group border-l-8 border-accent">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
-          <Layout className="h-96 w-96 text-accent" />
-        </div>
-        <div className="max-w-2xl space-y-8 relative z-10">
-          <div className="space-y-4">
-            <Badge className="bg-white/20 text-white border-none px-4 py-1 font-black text-[9px] uppercase tracking-widest rounded-full">Vision Expansion</Badge>
-            <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9] tracking-tighter">Expand the <br /> Digital Grid</h3>
-            <p className="text-white/70 text-lg font-medium leading-relaxed italic">
-              "Create custom landing pages for outreach, events, or specific departmental briefings. Every page is a new mission path for the church."
-            </p>
-          </div>
-        </div>
-      </Card>
     </div>
   );
 }

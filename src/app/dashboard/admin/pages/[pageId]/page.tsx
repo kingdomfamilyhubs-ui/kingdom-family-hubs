@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -60,7 +61,11 @@ import {
   MapPin,
   MessageCircle,
   History,
-  LayoutGrid
+  LayoutGrid,
+  Crown,
+  Sparkles,
+  Flame,
+  X
 } from "lucide-react";
 import { useUser, useFirestore, useDoc } from "@/firebase";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
@@ -141,7 +146,9 @@ type BlockType =
   | "POST_TAGS"
   | "POST_NEXT"
   | "POST_PREV"
-  | "POST_READ_TIME";
+  | "POST_READ_TIME"
+  | "FOUNDERS_GRID"
+  | "LEADERSHIP_REGISTRY";
 
 interface ContentBlock {
   id: string;
@@ -166,6 +173,8 @@ export default function PageEditorTerminal() {
   const [status, setStatus] = useState("DRAFT");
   const [blocks, setBlocks] = useState<ContentBlock[]>([]);
 
+  const isLanding = pageId === 'landing';
+
   const pageRef = useMemoFirebase(() => 
     doc(firestore, "pages", pageId as string),
     [firestore, pageId]
@@ -178,11 +187,16 @@ export default function PageEditorTerminal() {
       setSlug(pageData.slug || "");
       setStatus(pageData.status || "DRAFT");
       setBlocks(pageData.blocks || []);
+    } else if (isLanding) {
+      // Default Title for Landing if new
+      setTitle("Primary Landing Grid");
+      setSlug("home");
+      setStatus("PUBLISHED");
     }
-  }, [pageData]);
+  }, [pageData, isLanding]);
 
   const handleSave = async () => {
-    if (!title.trim() || !slug.trim()) {
+    if (!title.trim() || (!slug.trim() && !isLanding)) {
       toast({ variant: "destructive", title: "Signals Incomplete", description: "Title and Slug are mandatory coordinates." });
       return;
     }
@@ -192,7 +206,7 @@ export default function PageEditorTerminal() {
       await setDoc(pageRef, {
         id: pageId,
         title,
-        slug: slug.toLowerCase().replace(/\s+/g, '-'),
+        slug: isLanding ? 'home' : slug.toLowerCase().replace(/\s+/g, '-'),
         status,
         blocks,
         updatedAt: serverTimestamp(),
@@ -296,7 +310,7 @@ export default function PageEditorTerminal() {
             </Button>
           </div>
         </div>
-        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900 px-2">Page Architect</h2>
+        <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900 px-2">{isLanding ? 'Home Architect' : 'Page Architect'}</h2>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
@@ -313,10 +327,36 @@ export default function PageEditorTerminal() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">Page Title</Label>
                       <Input value={title} onChange={e => setTitle(e.target.value)} className="h-12 bg-slate-50 rounded-xl" placeholder="e.g. Outreach 2026" />
                     </div>
+                    {!isLanding && (
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-slate-500">URL Slug (/p/slug)</Label>
+                        <Input value={slug} onChange={e => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))} className="h-12 bg-slate-50 rounded-xl" placeholder="outreach-2026" />
+                      </div>
+                    )}
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">URL Slug (/p/slug)</Label>
-                      <Input value={slug} onChange={e => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))} className="h-12 bg-slate-50 rounded-xl" placeholder="outreach-2026" />
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Status</Label>
+                      <Select value={status} onValueChange={setStatus}>
+                        <SelectTrigger className="h-12 bg-slate-50 rounded-xl font-bold text-[10px]"><SelectValue /></SelectTrigger>
+                        <SelectContent className="bg-[#0b0e14] text-white">
+                          <SelectItem value="DRAFT">DRAFT</SelectItem>
+                          <SelectItem value="PUBLISHED">PUBLISHED</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
+                  </div>
+                </div>
+
+                <div className="pt-8 border-t border-slate-100">
+                  <h3 className="text-xs font-black uppercase text-slate-400 tracking-[0.2em] mb-6">Institutional Layouts</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button variant="outline" onClick={() => addBlock("FOUNDERS_GRID")} className="h-14 rounded-xl border-2 font-black uppercase text-[7px] flex flex-col items-center justify-center gap-1 p-1">
+                      <Crown className="h-4 w-4 text-accent" />
+                      Founders Grid
+                    </Button>
+                    <Button variant="outline" onClick={() => addBlock("LEADERSHIP_REGISTRY")} className="h-14 rounded-xl border-2 font-black uppercase text-[7px] flex flex-col items-center justify-center gap-1 p-1">
+                      <Users className="h-4 w-4 text-primary" />
+                      Leadership Roster
+                    </Button>
                   </div>
                 </div>
 
@@ -456,6 +496,18 @@ export default function PageEditorTerminal() {
                        </div>
                     </CardHeader>
                     <CardContent className="p-8">
+                       {/* Institutional Layouts: Founders & Registry */}
+                       {(block.type === 'FOUNDERS_GRID' || block.type === 'LEADERSHIP_REGISTRY') && (
+                         <div className="py-10 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                            <div className="h-12 w-12 rounded-xl bg-white flex items-center justify-center mx-auto mb-4 shadow-sm">
+                               {block.type === 'FOUNDERS_GRID' ? <Crown className="h-6 w-6 text-accent" /> : <Users className="h-6 w-6 text-primary" />}
+                            </div>
+                            <h5 className="font-black uppercase italic text-sm text-slate-900">{block.type.replace('_', ' ')}</h5>
+                            <p className="text-[9px] font-black uppercase text-slate-400 mt-2">Dynamic Grid Sync: ACTIVE</p>
+                            <p className="text-[8px] text-slate-500 italic mt-4 px-10">"This block automatically renders established personnel from the Grid Security terminal."</p>
+                         </div>
+                       )}
+
                        {/* Common Media Upload Logic for various blocks */}
                        {(block.type === 'IMAGE' || block.type === 'COVER' || block.type === 'AUDIO' || block.type === 'FILE' || block.type === 'POST_FEATURED_IMAGE' || block.type === 'THEME_LOGO') && (
                          <div className="space-y-4">
