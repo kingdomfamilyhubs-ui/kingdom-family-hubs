@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, limit } from "firebase/firestore";
+import { collection, query, where, limit, orderBy } from "firebase/firestore";
 import { 
   Loader2, 
   ChevronLeft, 
@@ -17,7 +17,20 @@ import {
   Download,
   PlayCircle,
   FileText,
-  FileDown
+  FileDown,
+  Search,
+  Calendar as CalendarIcon,
+  Tag,
+  Share2,
+  Archive,
+  Hash,
+  Rss,
+  MessageSquare,
+  Facebook,
+  Twitter,
+  Instagram,
+  Youtube,
+  Linkedin
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,6 +53,7 @@ import { useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 import { getEmbedUrl } from "@/lib/live";
+import { Input } from "@/components/ui/input";
 
 export default function DynamicPageRenderer() {
   const { slug } = useParams();
@@ -206,6 +220,53 @@ export default function DynamicPageRenderer() {
               </div>
             )}
 
+            {block.type === 'SPACER' && (
+              <div style={{ height: `${block.subValue || 40}px` }} className="w-full" />
+            )}
+
+            {block.type === 'WIDGET_SEARCH' && (
+              <div className="relative max-w-2xl mx-auto">
+                <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                <Input placeholder="Search Grid Intelligence..." className="h-16 pl-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-xl text-sm" />
+              </div>
+            )}
+
+            {block.type === 'SOCIAL_ICONS' && (
+              <div className="flex flex-wrap gap-6 justify-center">
+                {block.value.split(',').filter(Boolean).map((pair: string, i: number) => {
+                  const [platform, url] = pair.split('|');
+                  return (
+                    <Button key={i} asChild variant="ghost" size="icon" className="h-14 w-14 rounded-2xl bg-slate-50 hover:bg-primary hover:text-white transition-all shadow-md">
+                      <a href={url?.trim()} target="_blank">
+                        <SocialIcon platform={platform?.trim()} />
+                      </a>
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
+
+            {block.type === 'CUSTOM_HTML' && (
+              <div dangerouslySetInnerHTML={{ __html: block.value }} className="w-full overflow-hidden" />
+            )}
+
+            {block.type === 'WIDGET_CALENDAR' && (
+              <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden group border-t-4 border-primary">
+                 <div className="flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
+                    <div className="space-y-4">
+                       <Badge className="bg-primary text-white px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full">Grid Events</Badge>
+                       <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Strategic <br /> Calendar</h3>
+                    </div>
+                    <Button onClick={() => router.push('/dashboard/leadership/calendar')} className="h-16 px-10 bg-white text-black hover:bg-accent hover:text-white rounded-2xl font-black uppercase text-[10px]">
+                      Access Roster <CalendarIcon className="ml-2 h-4 w-4" />
+                    </Button>
+                 </div>
+                 <div className="absolute -right-10 -bottom-10 opacity-5 group-hover:scale-110 transition-transform duration-1000">
+                    <CalendarIcon className="h-64 w-64 text-primary" />
+                 </div>
+              </Card>
+            )}
+
             {block.type === 'COLUMNS' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                 <div className="text-lg text-slate-600 leading-relaxed font-medium italic"><AutoTranslate>{block.value}</AutoTranslate></div>
@@ -341,6 +402,16 @@ function BlockImage({ mediaId }: { mediaId: string }) {
   const url = useResolvedMedia(mediaId);
   if (!mediaId) return <div className="w-full h-full bg-slate-900 animate-pulse" />;
   return <img src={url} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Grid Image" />;
+}
+
+function SocialIcon({ platform }: { platform: string }) {
+  const p = platform?.toLowerCase() || "";
+  if (p.includes("facebook")) return <Facebook className="h-6 w-6" />;
+  if (p.includes("twitter") || p.includes("x")) return <Twitter className="h-6 w-6" />;
+  if (p.includes("instagram")) return <Instagram className="h-6 w-6" />;
+  if (p.includes("youtube")) return <Youtube className="h-6 w-6" />;
+  if (p.includes("linkedin")) return <Linkedin className="h-6 w-6" />;
+  return <Share2 className="h-6 w-6" />;
 }
 
 function AudioSignal({ id, label }: { id: string, label?: string }) {

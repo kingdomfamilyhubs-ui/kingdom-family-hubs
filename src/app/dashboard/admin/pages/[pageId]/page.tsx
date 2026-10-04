@@ -36,7 +36,17 @@ import {
   Square,
   Play,
   FileBox,
-  LayoutTemplate
+  LayoutTemplate,
+  Search,
+  Calendar as CalendarIcon,
+  Tag,
+  Share2,
+  Maximize2,
+  Terminal,
+  MessageSquare,
+  Archive,
+  Hash,
+  Rss
 } from "lucide-react";
 import { useUser, useFirestore, useDoc } from "@/firebase";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
@@ -82,7 +92,21 @@ type BlockType =
   | "GROUP"
   | "ROW"
   | "STACK"
-  | "BUTTONS";
+  | "BUTTONS"
+  | "SPACER"
+  | "WIDGET_ARCHIVES"
+  | "WIDGET_CALENDAR"
+  | "WIDGET_TERMS"
+  | "WIDGET_CATEGORIES"
+  | "CUSTOM_HTML"
+  | "WIDGET_COMMENTS"
+  | "WIDGET_POSTS"
+  | "WIDGET_PAGES"
+  | "WIDGET_RSS"
+  | "WIDGET_SEARCH"
+  | "SHORTCODE"
+  | "SOCIAL_ICONS"
+  | "TAG_CLOUD";
 
 interface ContentBlock {
   id: string;
@@ -154,7 +178,7 @@ export default function PageEditorTerminal() {
       id: `block_${Date.now()}`,
       type,
       value: "",
-      subValue: type === "BUTTON" ? "https://" : type === "MEDIA_TEXT" ? "Briefing text..." : "",
+      subValue: type === "BUTTON" ? "https://" : type === "MEDIA_TEXT" ? "Briefing text..." : type === "SPACER" ? "40" : "",
       style: type === "HEADLINE" ? "h2" : type === "MEDIA_TEXT" ? "image-left" : "default"
     };
     setBlocks([...blocks, newBlock]);
@@ -237,9 +261,9 @@ export default function PageEditorTerminal() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
         <div className="lg:col-span-4 space-y-6">
-          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 lg:sticky lg:top-24 max-h-[80vh] flex flex-col">
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 lg:sticky lg:top-24 max-h-[85vh] flex flex-col">
             <ScrollArea className="flex-1 -mr-2 pr-2">
-              <div className="space-y-8">
+              <div className="space-y-10">
                 <div className="space-y-4">
                   <h3 className="text-xl font-black uppercase italic text-primary flex items-center gap-3">
                     <ShieldCheck className="h-6 w-6" /> Primary Intel
@@ -253,21 +277,11 @@ export default function PageEditorTerminal() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">URL Slug (/p/slug)</Label>
                       <Input value={slug} onChange={e => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))} className="h-12 bg-slate-50 rounded-xl" placeholder="outreach-2026" />
                     </div>
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Publication Status</Label>
-                      <Select value={status} onValueChange={setStatus}>
-                        <SelectTrigger className="h-12 bg-slate-50 rounded-xl"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="DRAFT">DRAFT SIGNAL</SelectItem>
-                          <SelectItem value="PUBLISHED">PUBLISHED LIVE</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
                   </div>
                 </div>
 
                 <div className="pt-8 border-t border-slate-100">
-                  <h3 className="text-sm font-black uppercase text-slate-400 tracking-widest mb-6">Media Signals</h3>
+                  <h3 className="text-xs font-black uppercase text-slate-400 tracking-[0.2em] mb-6">Media Signals</h3>
                   <div className="grid grid-cols-3 gap-3">
                     {[
                       { id: "IMAGE", label: "Image", icon: Camera },
@@ -287,7 +301,7 @@ export default function PageEditorTerminal() {
                 </div>
 
                 <div className="pt-8 border-t border-slate-100">
-                  <h3 className="text-sm font-black uppercase text-slate-400 tracking-widest mb-6">Design & Content</h3>
+                  <h3 className="text-xs font-black uppercase text-slate-400 tracking-[0.2em] mb-6">Structural Blocks</h3>
                   <div className="grid grid-cols-3 gap-3">
                     {[
                       { id: "HERO", label: "Hero", icon: Zap },
@@ -303,7 +317,34 @@ export default function PageEditorTerminal() {
                       { id: "QUOTE", label: "Quote", icon: Quote },
                       { id: "TABLE", label: "Table", icon: TableIcon },
                       { id: "VERSE", label: "Verse", icon: BookOpen },
-                      { id: "SEPARATOR", label: "Div", icon: Minus }
+                      { id: "SEPARATOR", label: "Separator", icon: Minus },
+                      { id: "SPACER", label: "Spacer", icon: Maximize2 }
+                    ].map((btn) => (
+                      <Button key={btn.id} variant="outline" onClick={() => addBlock(btn.id as BlockType)} className="h-14 rounded-xl border-2 font-black uppercase text-[7px] flex flex-col items-center justify-center gap-1 p-1">
+                        <btn.icon className="h-4 w-4 text-primary" />
+                        {btn.label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-8 border-t border-slate-100 pb-10">
+                  <h3 className="text-xs font-black uppercase text-slate-400 tracking-[0.2em] mb-6">Widgets & Specialized</h3>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[
+                      { id: "WIDGET_ARCHIVES", label: "Archives", icon: Archive },
+                      { id: "WIDGET_CALENDAR", label: "Calendar", icon: CalendarIcon },
+                      { id: "WIDGET_TERMS", label: "Terms List", icon: List },
+                      { id: "WIDGET_CATEGORIES", label: "Categories", icon: Tag },
+                      { id: "CUSTOM_HTML", label: "HTML", icon: Terminal },
+                      { id: "WIDGET_COMMENTS", label: "Comments", icon: MessageSquare },
+                      { id: "WIDGET_POSTS", label: "Latest Posts", icon: Files },
+                      { id: "WIDGET_PAGES", label: "Page List", icon: Layout },
+                      { id: "WIDGET_RSS", label: "RSS", icon: Rss },
+                      { id: "WIDGET_SEARCH", label: "Search", icon: Search },
+                      { id: "SHORTCODE", label: "Shortcode", icon: Code },
+                      { id: "SOCIAL_ICONS", label: "Social Icons", icon: Share2 },
+                      { id: "TAG_CLOUD", label: "Tag Cloud", icon: Hash }
                     ].map((btn) => (
                       <Button key={btn.id} variant="outline" onClick={() => addBlock(btn.id as BlockType)} className="h-14 rounded-xl border-2 font-black uppercase text-[7px] flex flex-col items-center justify-center gap-1 p-1">
                         <btn.icon className="h-4 w-4 text-primary" />
@@ -417,6 +458,27 @@ export default function PageEditorTerminal() {
                          <div className="space-y-2">
                             <Label className="text-[8px] font-black uppercase text-slate-400">Signal Roster (Format: Label|URL, Label|URL)</Label>
                             <Input placeholder="Join Now|/login, Read More|/mandate" className="h-11 bg-slate-50 border-none rounded-xl text-xs" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                         </div>
+                       )}
+
+                       {block.type === 'SPACER' && (
+                         <div className="space-y-2">
+                            <Label className="text-[8px] font-black uppercase text-slate-400">Spacer Height (px)</Label>
+                            <Input type="number" className="h-10 bg-slate-50 border-none rounded-xl" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
+                         </div>
+                       )}
+
+                       {block.type === 'SOCIAL_ICONS' && (
+                         <div className="space-y-2">
+                            <Label className="text-[8px] font-black uppercase text-slate-400">Social Roster (Format: Platform|URL, Platform|URL)</Label>
+                            <Input placeholder="Facebook|https://..., Instagram|https://..." className="h-11 bg-slate-50 border-none rounded-xl text-xs" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                         </div>
+                       )}
+
+                       {(block.type === 'CUSTOM_HTML' || block.type === 'SHORTCODE') && (
+                         <div className="space-y-2">
+                            <Label className="text-[8px] font-black uppercase text-slate-400">{block.type} Content</Label>
+                            <Textarea className="min-h-[150px] bg-slate-900 text-emerald-400 font-mono text-xs p-4 rounded-xl border-none" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
                          </div>
                        )}
 
