@@ -40,31 +40,31 @@ import {
   LayoutTemplate,
   Search,
   Calendar as CalendarIcon,
-  Tag,
-  Share2,
-  Maximize2,
-  Terminal,
-  MessageSquare,
-  Archive,
-  Hash,
-  Rss,
-  Compass,
-  UserCircle,
-  Heading1,
-  AlignJustify,
-  CalendarCheck,
-  ChevronsRight,
-  ChevronsLeft,
-  Clock,
-  UserCheck,
-  User,
-  MapPin,
-  MessageCircle,
-  History,
-  LayoutGrid,
-  Crown,
-  Sparkles,
-  Flame,
+  Tag, 
+  Share2, 
+  Maximize2, 
+  Terminal, 
+  MessageSquare, 
+  Archive, 
+  Hash, 
+  Rss, 
+  Compass, 
+  UserCircle, 
+  Heading1, 
+  AlignJustify, 
+  CalendarCheck, 
+  ChevronsRight, 
+  ChevronsLeft, 
+  Clock, 
+  UserCheck, 
+  User, 
+  MapPin, 
+  MessageCircle, 
+  History, 
+  LayoutGrid, 
+  Crown, 
+  Sparkles, 
+  Flame, 
   X
 } from "lucide-react";
 import { useUser, useFirestore, useDoc } from "@/firebase";
@@ -188,7 +188,6 @@ export default function PageEditorTerminal() {
       setStatus(pageData.status || "DRAFT");
       setBlocks(pageData.blocks || []);
     } else if (isLanding) {
-      // Default Title for Landing if new
       setTitle("Primary Landing Grid");
       setSlug("home");
       setStatus("PUBLISHED");
@@ -496,7 +495,6 @@ export default function PageEditorTerminal() {
                        </div>
                     </CardHeader>
                     <CardContent className="p-8">
-                       {/* Institutional Layouts: Founders & Registry */}
                        {(block.type === 'FOUNDERS_GRID' || block.type === 'LEADERSHIP_REGISTRY') && (
                          <div className="py-10 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
                             <div className="h-12 w-12 rounded-xl bg-white flex items-center justify-center mx-auto mb-4 shadow-sm">
@@ -508,7 +506,6 @@ export default function PageEditorTerminal() {
                          </div>
                        )}
 
-                       {/* Common Media Upload Logic for various blocks */}
                        {(block.type === 'IMAGE' || block.type === 'COVER' || block.type === 'AUDIO' || block.type === 'FILE' || block.type === 'POST_FEATURED_IMAGE' || block.type === 'THEME_LOGO') && (
                          <div className="space-y-4">
                             <Label className="text-[10px] font-black uppercase text-slate-400">Dispatch {block.type}</Label>
@@ -615,7 +612,6 @@ export default function PageEditorTerminal() {
                          </div>
                        )}
 
-                       {/* Standard Blocks (HERO, HEADLINE, TEXT, etc.) preserved from original protocol */}
                        {block.type === 'HERO' && (
                          <div className="space-y-4">
                             <Input placeholder="Hero Main Headline" className="h-12 font-black uppercase italic text-xl border-none bg-slate-50 rounded-xl" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
@@ -655,7 +651,6 @@ export default function PageEditorTerminal() {
                          </div>
                        )}
                        
-                       {/* Container types use value for content and style for basic variations */}
                        {(block.type === 'GROUP' || block.type === 'ROW' || block.type === 'STACK') && (
                          <div className="space-y-4">
                             <Label className="text-[10px] font-black uppercase text-slate-400">{block.type} Content (Markdown/Text)</Label>
@@ -711,8 +706,4 @@ function MediaPreview({ mediaId, type }: { mediaId?: string, type: 'IMAGE' | 'AU
 function BlockImage({ mediaId }: { mediaId: string }) {
   const url = useResolvedMedia(mediaId);
   return <img src={url} className="w-full h-full object-cover" alt="" />;
-}
-
-function X({ className }: { className?: string }) {
-  return <Trash2 className={className} />;
 }
