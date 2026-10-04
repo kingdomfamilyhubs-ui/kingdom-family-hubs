@@ -56,7 +56,11 @@ import {
   ChevronsLeft,
   Clock,
   UserCheck,
-  User
+  User,
+  MapPin,
+  MessageCircle,
+  History,
+  LayoutGrid
 } from "lucide-react";
 import { useUser, useFirestore, useDoc } from "@/firebase";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
