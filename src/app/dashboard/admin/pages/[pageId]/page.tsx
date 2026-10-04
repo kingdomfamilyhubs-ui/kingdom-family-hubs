@@ -46,7 +46,17 @@ import {
   MessageSquare,
   Archive,
   Hash,
-  Rss
+  Rss,
+  Compass,
+  UserCircle,
+  Heading1,
+  AlignJustify,
+  CalendarCheck,
+  ChevronsRight,
+  ChevronsLeft,
+  Clock,
+  UserCheck,
+  User
 } from "lucide-react";
 import { useUser, useFirestore, useDoc } from "@/firebase";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
@@ -106,7 +116,28 @@ type BlockType =
   | "WIDGET_SEARCH"
   | "SHORTCODE"
   | "SOCIAL_ICONS"
-  | "TAG_CLOUD";
+  | "TAG_CLOUD"
+  | "THEME_NAV"
+  | "THEME_LOGO"
+  | "THEME_SITE_TITLE"
+  | "THEME_SITE_TAGLINE"
+  | "THEME_QUERY_LOOP"
+  | "THEME_AVATAR"
+  | "POST_TITLE"
+  | "POST_EXCERPT"
+  | "POST_FEATURED_IMAGE"
+  | "POST_AUTHOR"
+  | "POST_AUTHOR_NAME"
+  | "POST_COMMENTS_COUNT"
+  | "POST_COMMENTS_LINK"
+  | "POST_DATE"
+  | "POST_DATE_PUBLISHED"
+  | "POST_DATE_MODIFIED"
+  | "POST_CATEGORIES"
+  | "POST_TAGS"
+  | "POST_NEXT"
+  | "POST_PREV"
+  | "POST_READ_TIME";
 
 interface ContentBlock {
   id: string;
@@ -181,6 +212,11 @@ export default function PageEditorTerminal() {
       subValue: type === "BUTTON" ? "https://" : type === "MEDIA_TEXT" ? "Briefing text..." : type === "SPACER" ? "40" : "",
       style: type === "HEADLINE" ? "h2" : type === "MEDIA_TEXT" ? "image-left" : "default"
     };
+
+    if (type === 'POST_READ_TIME') newBlock.value = "15 mins";
+    if (type === 'THEME_SITE_TITLE') newBlock.value = "Kingdom Family Hubs";
+    if (type === 'THEME_SITE_TAGLINE') newBlock.value = "Transforming Non-Extinct into Existence";
+
     setBlocks([...blocks, newBlock]);
     
     setTimeout(() => {
@@ -277,6 +313,40 @@ export default function PageEditorTerminal() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">URL Slug (/p/slug)</Label>
                       <Input value={slug} onChange={e => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))} className="h-12 bg-slate-50 rounded-xl" placeholder="outreach-2026" />
                     </div>
+                  </div>
+                </div>
+
+                <div className="pt-8 border-t border-slate-100">
+                  <h3 className="text-xs font-black uppercase text-slate-400 tracking-[0.2em] mb-6">Theme & Post Intelligence</h3>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[
+                      { id: "THEME_NAV", label: "Navigation", icon: Compass },
+                      { id: "THEME_LOGO", label: "Site Logo", icon: Zap },
+                      { id: "THEME_SITE_TITLE", label: "Site Title", icon: MapPin },
+                      { id: "THEME_SITE_TAGLINE", label: "Tagline", icon: AlignJustify },
+                      { id: "THEME_QUERY_LOOP", label: "Query Loop", icon: Layers },
+                      { id: "THEME_AVATAR", label: "Avatar", icon: UserCircle },
+                      { id: "POST_TITLE", label: "Title", icon: Heading1 },
+                      { id: "POST_EXCERPT", label: "Excerpt", icon: AlignJustify },
+                      { id: "POST_FEATURED_IMAGE", label: "Featured Image", icon: ImageIcon },
+                      { id: "POST_AUTHOR", label: "Author", icon: User },
+                      { id: "POST_AUTHOR_NAME", label: "Author Name", icon: UserCheck },
+                      { id: "POST_COMMENTS_COUNT", label: "Comments Count", icon: MessageCircle },
+                      { id: "POST_COMMENTS_LINK", label: "Comments Link", icon: MessageSquare },
+                      { id: "POST_DATE", label: "Date", icon: CalendarIcon },
+                      { id: "POST_DATE_PUBLISHED", label: "Post Date", icon: CalendarCheck },
+                      { id: "POST_DATE_MODIFIED", label: "Modified Date", icon: History },
+                      { id: "POST_CATEGORIES", label: "Categories", icon: LayoutGrid },
+                      { id: "POST_TAGS", label: "Tags", icon: Tag },
+                      { id: "POST_PREV", label: "Previous", icon: ChevronsLeft },
+                      { id: "POST_NEXT", label: "Next", icon: ChevronsRight },
+                      { id: "POST_READ_TIME", label: "Read Time", icon: Clock },
+                    ].map((btn) => (
+                      <Button key={btn.id} variant="outline" onClick={() => addBlock(btn.id as BlockType)} className="h-14 rounded-xl border-2 font-black uppercase text-[7px] flex flex-col items-center justify-center gap-1 p-1">
+                        <btn.icon className="h-4 w-4 text-primary" />
+                        <span className="truncate w-full text-center px-1">{btn.label}</span>
+                      </Button>
+                    ))}
                   </div>
                 </div>
 
@@ -383,7 +453,7 @@ export default function PageEditorTerminal() {
                     </CardHeader>
                     <CardContent className="p-8">
                        {/* Common Media Upload Logic for various blocks */}
-                       {(block.type === 'IMAGE' || block.type === 'COVER' || block.type === 'AUDIO' || block.type === 'FILE') && (
+                       {(block.type === 'IMAGE' || block.type === 'COVER' || block.type === 'AUDIO' || block.type === 'FILE' || block.type === 'POST_FEATURED_IMAGE' || block.type === 'THEME_LOGO') && (
                          <div className="space-y-4">
                             <Label className="text-[10px] font-black uppercase text-slate-400">Dispatch {block.type}</Label>
                             <div 
@@ -402,10 +472,10 @@ export default function PageEditorTerminal() {
                          <div className="space-y-4">
                             <Label className="text-[10px] font-black uppercase text-slate-400">Multi-Signal Gallery</Label>
                             <div className="grid grid-cols-4 gap-2">
-                               {block.value.split(',').filter(Boolean).map((id, i) => (
+                               {block.value.split(',').filter(Boolean).map((id: string, i: number) => (
                                  <div key={i} className="aspect-square rounded-xl bg-slate-100 overflow-hidden relative">
                                     <BlockImage mediaId={id} />
-                                    <button onClick={() => updateBlock(block.id, { value: block.value.split(',').filter(x => x !== id).join(',') })} className="absolute top-1 right-1 bg-black/40 text-white rounded-full p-1"><X className="h-3 w-3" /></button>
+                                    <button onClick={() => updateBlock(block.id, { value: block.value.split(',').filter((x: string) => x !== id).join(',') })} className="absolute top-1 right-1 bg-black/40 text-white rounded-full p-1"><X className="h-3 w-3" /></button>
                                  </div>
                                ))}
                                <Button onClick={() => fileInputRef.current?.click()} variant="outline" className="aspect-square rounded-xl border-dashed border-2 flex flex-col gap-1">
@@ -414,6 +484,13 @@ export default function PageEditorTerminal() {
                                </Button>
                             </div>
                             <input type="file" ref={fileInputRef} className="hidden" accept="image/*" multiple onChange={e => handleMediaUpload(block.id, e, true)} />
+                         </div>
+                       )}
+
+                       {(block.type === 'POST_TITLE' || block.type === 'THEME_SITE_TITLE' || block.type === 'THEME_SITE_TAGLINE' || block.type === 'POST_AUTHOR_NAME' || block.type === 'POST_READ_TIME') && (
+                         <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase text-slate-500">{block.type} Preview Text</Label>
+                            <Input value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} className="h-12 bg-slate-50 rounded-xl" />
                          </div>
                        )}
 

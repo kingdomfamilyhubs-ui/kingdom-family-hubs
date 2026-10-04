@@ -30,7 +30,14 @@ import {
   Twitter,
   Instagram,
   Youtube,
-  Linkedin
+  Linkedin,
+  Compass,
+  UserCircle,
+  CalendarCheck,
+  History,
+  Clock,
+  User,
+  Users
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -54,6 +61,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 import { getEmbedUrl } from "@/lib/live";
 import { Input } from "@/components/ui/input";
+import { SmartAvatar } from "@/components/smart-avatar";
 
 export default function DynamicPageRenderer() {
   const { slug } = useParams();
@@ -99,6 +107,105 @@ export default function DynamicPageRenderer() {
       <main className="max-w-5xl mx-auto px-6 py-12 md:py-20 space-y-20">
         {page.blocks?.map((block: any) => (
           <div key={block.id} className="animate-in fade-in slide-in-from-bottom-6 duration-700">
+            {/* THEME BLOCKS */}
+            {block.type === 'THEME_NAV' && (
+              <nav className="flex items-center justify-center gap-8 py-6 border-y border-slate-100">
+                {['Missions', 'Academy', 'Warfare', 'Support'].map(item => (
+                  <button key={item} className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-primary transition-colors">{item}</button>
+                ))}
+              </nav>
+            )}
+
+            {block.type === 'THEME_LOGO' && (
+              <div className="flex justify-center py-6">
+                <div className="h-16 w-16 rounded-[1.5rem] bg-[#0b0e14] flex items-center justify-center shadow-xl border-t-2 border-primary">
+                   {block.value ? <BlockImage mediaId={block.value} /> : <Zap className="h-8 w-8 text-primary" />}
+                </div>
+              </div>
+            )}
+
+            {block.type === 'THEME_SITE_TITLE' && (
+              <div className="text-center py-4">
+                <h1 className="text-2xl font-black uppercase italic tracking-widest text-slate-900 leading-none">
+                  <AutoTranslate>{block.value || 'Kingdom Family Hubs'}</AutoTranslate>
+                </h1>
+              </div>
+            )}
+
+            {block.type === 'THEME_SITE_TAGLINE' && (
+              <div className="text-center py-2">
+                <p className="text-[9px] font-black uppercase tracking-[0.5em] text-primary italic">
+                  <AutoTranslate>{block.value || 'Transforming Non-Extinct into Existence'}</AutoTranslate>
+                </p>
+              </div>
+            )}
+
+            {block.type === 'THEME_AVATAR' && (
+              <div className="flex justify-center py-6">
+                 <SmartAvatar src={block.value} className="h-20 w-20 ring-4 ring-slate-100 shadow-xl" />
+              </div>
+            )}
+
+            {/* POST BLOCKS */}
+            {block.type === 'POST_TITLE' && (
+              <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter text-slate-900 leading-[0.85] py-6">
+                <AutoTranslate>{block.value || page.title}</AutoTranslate>
+              </h1>
+            )}
+
+            {block.type === 'POST_EXCERPT' && (
+              <div className="text-xl md:text-2xl text-slate-500 font-medium italic leading-relaxed border-l-8 border-slate-100 pl-8 md:pl-12 py-6">
+                <AutoTranslate>{block.value || "A summarized briefing of the institutional mandate established in this grid sector."}</AutoTranslate>
+              </div>
+            )}
+
+            {block.type === 'POST_FEATURED_IMAGE' && (
+              <Card className="rounded-[4rem] border-none shadow-2xl overflow-hidden bg-slate-950 relative group border-t-4 border-primary mt-10">
+                 <div className="aspect-video relative overflow-hidden">
+                    <BlockImage mediaId={block.value} />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent opacity-60" />
+                 </div>
+              </Card>
+            )}
+
+            {block.type === 'POST_AUTHOR' && (
+              <div className="flex items-center gap-4 py-8 border-b border-slate-100">
+                <SmartAvatar src={block.subValue} className="h-12 w-12 shadow-md" />
+                <div className="flex flex-col">
+                  <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Dispatch By</span>
+                  <span className="text-sm font-black uppercase italic text-slate-900"><AutoTranslate>{block.value || 'Admin HQ'}</AutoTranslate></span>
+                </div>
+              </div>
+            )}
+
+            {block.type === 'POST_READ_TIME' && (
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-slate-50 rounded-full border border-slate-100 text-[10px] font-black uppercase text-slate-500">
+                <Clock className="h-3.5 w-3.5 text-primary" />
+                <AutoTranslate>{block.value || '15 min read'}</AutoTranslate>
+              </div>
+            )}
+
+            {block.type === 'POST_DATE' && (
+               <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase text-slate-400">
+                 <CalendarIcon className="h-3.5 w-3.5" />
+                 {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+               </div>
+            )}
+
+            {(block.type === 'POST_NEXT' || block.type === 'POST_PREV') && (
+              <div className={cn("flex py-10", block.type === 'POST_NEXT' ? "justify-end" : "justify-start")}>
+                 <Button variant="ghost" className="h-16 px-8 rounded-2xl bg-slate-50 hover:bg-slate-100 gap-4 group">
+                    {block.type === 'POST_PREV' && <ChevronsLeft className="h-5 w-5 text-primary group-hover:-translate-x-1 transition-transform" />}
+                    <div className="flex flex-col text-left">
+                       <span className="text-[8px] font-black text-slate-400 uppercase">{block.type === 'POST_NEXT' ? 'Up Next' : 'Previous'}</span>
+                       <span className="text-sm font-black uppercase italic"><AutoTranslate>{block.value || 'Strategic Briefing'}</AutoTranslate></span>
+                    </div>
+                    {block.type === 'POST_NEXT' && <ChevronsRight className="h-5 w-5 text-primary group-hover:translate-x-1 transition-transform" />}
+                 </Button>
+              </div>
+            )}
+
+            {/* BASE BLOCKS */}
             {block.type === 'HERO' && (
               <section className="text-center space-y-10 py-10">
                 <div className="space-y-6 max-w-4xl mx-auto">
@@ -145,7 +252,7 @@ export default function DynamicPageRenderer() {
 
             {block.type === 'GALLERY' && (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {block.value.split(',').filter(Boolean).map((id: string, i: number) => (
+                {block.value?.split(',').filter(Boolean).map((id: string, i: number) => (
                   <Card key={i} className="aspect-square rounded-3xl overflow-hidden shadow-xl hover:scale-105 transition-transform duration-500">
                     <BlockImage mediaId={id} />
                   </Card>
@@ -206,7 +313,7 @@ export default function DynamicPageRenderer() {
 
             {block.type === 'BUTTONS' && (
               <div className="flex flex-wrap gap-4 justify-center md:justify-start">
-                {block.value.split(',').filter(Boolean).map((pair: string, i: number) => {
+                {block.value?.split(',').filter(Boolean).map((pair: string, i: number) => {
                   const [label, url] = pair.split('|');
                   return (
                     <Button key={i} asChild className="h-14 px-10 bg-[#0b0e14] text-white hover:bg-primary rounded-2xl font-black uppercase text-[10px] shadow-xl">
@@ -233,7 +340,7 @@ export default function DynamicPageRenderer() {
 
             {block.type === 'SOCIAL_ICONS' && (
               <div className="flex flex-wrap gap-6 justify-center">
-                {block.value.split(',').filter(Boolean).map((pair: string, i: number) => {
+                {block.value?.split(',').filter(Boolean).map((pair: string, i: number) => {
                   const [platform, url] = pair.split('|');
                   return (
                     <Button key={i} asChild variant="ghost" size="icon" className="h-14 w-14 rounded-2xl bg-slate-50 hover:bg-primary hover:text-white transition-all shadow-md">
@@ -290,7 +397,7 @@ export default function DynamicPageRenderer() {
 
             {block.type === 'LIST' && (
               <ul className="space-y-4 pl-12 border-l-4 border-primary/10">
-                {block.value.split('\n').filter((l: string) => l.trim()).map((line: string, i: number) => (
+                {block.value?.split('\n').filter((l: string) => l.trim()).map((line: string, i: number) => (
                   <li key={i} className="text-lg md:text-xl text-slate-700 font-bold italic flex gap-4">
                     <span className="text-primary">•</span>
                     <AutoTranslate>{line}</AutoTranslate>
@@ -334,7 +441,7 @@ export default function DynamicPageRenderer() {
               <div className="rounded-3xl border border-slate-100 overflow-hidden shadow-xl bg-white">
                 <Table>
                   <TableBody>
-                    {block.value.split('\n').filter((l: string) => l.trim()).map((row: string, rIdx: number) => (
+                    {block.value?.split('\n').filter((l: string) => l.trim()).map((row: string, rIdx: number) => (
                       <TableRow key={rIdx} className={rIdx === 0 ? "bg-slate-50" : ""}>
                         {row.split(',').map((cell: string, cIdx: number) => (
                           <TableCell key={cIdx} className={cn(
