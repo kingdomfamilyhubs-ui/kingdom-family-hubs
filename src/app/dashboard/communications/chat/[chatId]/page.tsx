@@ -26,7 +26,8 @@ import {
   X,
   Edit3,
   Trash2,
-  Download
+  Download,
+  Pause
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { 
@@ -123,7 +124,7 @@ export default function DirectMessageRoom() {
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
-  const { playSignal } = usePersistentSignal();
+  const { playSignal, activeSignal, isPlaying } = usePersistentSignal();
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -138,6 +139,7 @@ export default function DirectMessageRoom() {
   const [recordingTime, setRecordingTime] = useState(0);
   const mediaRecorder = useRef<MediaRecorder | null>(null);
   const recordingInterval = useRef<NodeJS.Timeout | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
 
   const convoRef = useMemoFirebase(() => 
     user ? doc(firestore, "conversations", chatId as string) : null, 
@@ -198,35 +200,45 @@ export default function DirectMessageRoom() {
   const startVoiceRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorder.current = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
+      const recorder = new MediaRecorder(stream);
+      mediaRecorder.current = recorder;
+      chunksRef.current = [];
 
-      mediaRecorder.current.ondataavailable = (e) => chunks.push(e.data);
-      mediaRecorder.current.onstop = async () => {
-        const blob = new Blob(chunks, { type: 'audio/webm' });
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+
+      recorder.onstop = async () => {
+        const audioBlob = new Blob(chunksRef.current, { type: 'audio/webm' });
         const signalId = `voice_dm_${Date.now()}`;
         
-        await storeMedia(signalId, blob);
+        setIsUploading(true);
+        try {
+          await storeMedia(signalId, audioBlob);
 
-        const msgData = {
-          senderId: user?.uid,
-          type: "VOICE",
-          text: "Voice Note",
-          mediaId: signalId,
-          duration: recordingTime,
-          createdAt: serverTimestamp()
-        };
-        
-        addDocumentNonBlocking(collection(firestore, "conversations", chatId as string, "messages"), msgData);
-        if (convoRef) {
-          updateDocumentNonBlocking(convoRef, { 
-            lastMessage: "Voice Note 🎙️",
-            updatedAt: serverTimestamp()
-          });
+          const msgData = {
+            senderId: user?.uid,
+            type: "VOICE",
+            text: "Voice Note",
+            mediaId: signalId,
+            duration: recordingTime,
+            createdAt: serverTimestamp()
+          };
+          
+          await addDocumentNonBlocking(collection(firestore, "conversations", chatId as string, "messages"), msgData);
+          if (convoRef) {
+            updateDocumentNonBlocking(convoRef, { 
+              lastMessage: "Voice Note 🎙️",
+              updatedAt: serverTimestamp()
+            });
+          }
+        } finally {
+          setIsUploading(false);
+          stream.getTracks().forEach(t => t.stop());
         }
       };
 
-      mediaRecorder.current.start();
+      recorder.start();
       setIsRecording(true);
       setRecordingTime(0);
       recordingInterval.current = setInterval(() => setRecordingTime(prev => prev + 1), 1000);
@@ -244,6 +256,11 @@ export default function DirectMessageRoom() {
   };
 
   const playVoiceNote = async (mediaId: string) => {
+    if (activeSignal?.id === mediaId) {
+      playSignal(activeSignal);
+      return;
+    }
+
     const url = await getMediaUrl(mediaId);
     if (url) {
       playSignal({
@@ -463,7 +480,7 @@ export default function DirectMessageRoom() {
                       <div className="flex flex-col gap-2 min-w-[200px] cursor-pointer group/voice" onClick={() => playVoiceNote(msg.mediaId)}>
                         <div className="flex items-center gap-4">
                            <div className="h-10 w-10 rounded-full bg-emerald-500 flex items-center justify-center text-white group-hover/voice:scale-105 transition-transform shadow-lg">
-                             <Play className="h-4 w-4 fill-current" />
+                             {(activeSignal?.id === msg.mediaId && isPlaying) ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
                            </div>
                            <div className="flex-1">
                               <VoiceWaveform />
@@ -522,7 +539,7 @@ export default function DirectMessageRoom() {
               <span className="text-xs font-black uppercase text-red-600 italic tracking-widest">Recording Briefing: {recordingTime}s</span>
             </div>
             <div className="flex gap-2">
-               <Button onClick={() => { stopVoiceRecording(); }} variant="ghost" size="icon" className="h-10 w-10 rounded-full hover:bg-red-100 text-red-500">
+               <Button onClick={() => { setIsRecording(false); if (recordingInterval.current) clearInterval(recordingInterval.current); }} variant="ghost" size="icon" className="h-10 w-10 rounded-full hover:bg-red-100 text-red-500">
                  <X className="h-5 w-5" />
                </Button>
                <Button onClick={stopVoiceRecording} className="h-10 w-10 rounded-full bg-red-500 text-white shadow-lg">
@@ -543,7 +560,7 @@ export default function DirectMessageRoom() {
             </div>
             <div className="flex-1 relative">
               <Input 
-                placeholder={isUploading ? "Transmitting Media..." : "Type encrypted message..."} 
+                placeholder={isUploading ? "Transmitting Signal..." : "Type encrypted message..."} 
                 className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-200 focus-visible:ring-primary text-sm pr-16 shadow-inner bg-slate-50/50"
                 value={newMessage}
                 disabled={isUploading}
@@ -579,7 +596,7 @@ export default function DirectMessageRoom() {
               value={editValue}
               onChange={(e) => setEditValue(e.target.value)}
             />
-            <Button onClick={handleSaveEdit} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+            <Button onClick={handleSaveEdit} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
               Authorize Correction
             </Button>
           </div>

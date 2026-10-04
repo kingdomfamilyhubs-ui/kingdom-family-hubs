@@ -4,7 +4,7 @@
  * @fileOverview Sovereign Persistent Signal Context
  * Manages global acoustic dispatches and real-time frequency analysis.
  * Hardened for 100% reliability across all browser terminals.
- * UPDATED: Enforced hardware synchronization and AudioContext resumption within user gestures.
+ * UPDATED: Enforced cross-origin anonymity and hardware synchronization.
  */
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef } from 'react';
@@ -101,7 +101,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
     };
 
     syncPlayback();
-  }, [isPlaying, activeSignal?.id]); // Re-sync on state change or signal change
+  }, [isPlaying, activeSignal?.id]); 
 
   const playSignal = async (signal: Signal) => {
     const audio = audioRef.current;
@@ -110,7 +110,6 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
     // 1. PRIME: Handle AudioContext handshake during user gesture
     initAudioNodes();
     
-    // Explicitly resume context here within the click handler to guarantee sound
     if (audioContextRef.current?.state === 'suspended') {
       await audioContextRef.current.resume().catch(() => {});
     }
@@ -125,27 +124,20 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
     try {
       console.log(`[SIGNAL_CONNECT] Establishing link to: ${signal.id}`);
       
-      // Hardware Reset
-      setIsPlaying(false); // Stop current state
+      setIsPlaying(false); 
       audio.pause();
       audio.currentTime = 0;
       audio.muted = false;
       audio.volume = 1.0;
       
-      // CORS SECURITY PROTOCOL
+      // CRITICAL: Ensure cross-origin dispatches are not blocked by grid security
       audio.crossOrigin = "anonymous"; 
       audio.src = signal.url;
       
-      // Ensure state synchronization
       setActiveSignal(signal);
-      
-      // Force Load Handshake
       audio.load();
 
-      // Initiate playback immediately
       setIsPlaying(true);
-      console.log("[SIGNAL_CONNECT] Transmission verified.");
-      
     } catch (e) {
       console.error("[SIGNAL_CONNECT] Failed to connect with player:", e);
       setIsPlaying(false);

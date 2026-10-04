@@ -8,10 +8,11 @@ import {
   Video as VideoIcon, 
   VideoOff, 
   PhoneOff, 
-  Volume2,
-  Lock,
-  Loader2,
-  Wifi
+  Volume2, 
+  Lock, 
+  Loader2, 
+  Wifi,
+  Signal
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -24,7 +25,6 @@ import {
   collection,
   addDoc,
   onSnapshot,
-  getDoc
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -86,18 +86,12 @@ function CallInterfaceContent() {
   useEffect(() => {
     if (!pc.current) {
       pc.current = new RTCPeerConnection(servers);
-      remoteStream.current = new MediaStream();
-
+      
       pc.current.ontrack = (event) => {
         console.log("[PEER] Remote track received:", event.track.kind);
         if (event.streams && event.streams[0]) {
-          event.streams[0].getTracks().forEach((track) => {
-            remoteStream.current?.addTrack(track);
-          });
-        }
-        setRemoteStreamActive(true);
-        if (remoteVideoRef.current) {
-          remoteVideoRef.current.srcObject = remoteStream.current;
+          remoteStream.current = event.streams[0];
+          setRemoteStreamActive(true);
         }
       };
 
@@ -110,6 +104,13 @@ function CallInterfaceContent() {
       };
     }
   }, [callRef, isIncoming]);
+
+  // RELIABLE STREAM ATTACHMENT: Wait for video element to exist in DOM
+  useEffect(() => {
+    if (remoteStreamActive && remoteVideoRef.current && remoteStream.current) {
+      remoteVideoRef.current.srcObject = remoteStream.current;
+    }
+  }, [remoteStreamActive]);
 
   // 3. CALLER STARTUP
   useEffect(() => {
@@ -133,7 +134,7 @@ function CallInterfaceContent() {
 
       ringingTimeoutRef.current = setTimeout(() => {
         handleMissedCall();
-      }, 45000); // 45s ringing cycle
+      }, 45000); 
     };
 
     startCall();
@@ -166,7 +167,6 @@ function CallInterfaceContent() {
       const data = snapshot.data();
       if (!data) return;
 
-      // Caller: Handle Answer
       if (!isIncoming && data.answer && !pc.current?.currentRemoteDescription) {
         console.log("[SIGNAL] Setting remote answer...");
         const answerDescription = new RTCSessionDescription(data.answer);
@@ -174,7 +174,6 @@ function CallInterfaceContent() {
         processQueuedCandidates();
       }
       
-      // Receiver: Handle Offer (passive sync)
       if (isIncoming && data.offer && !pc.current?.currentRemoteDescription && status === "CONNECTED") {
         console.log("[SIGNAL] Setting remote offer...");
         const offerDescription = new RTCSessionDescription(data.offer);
@@ -188,7 +187,6 @@ function CallInterfaceContent() {
       }
     });
 
-    // CANDIDATE MONITOR
     const candidatesCol = collection(callRef, isIncoming ? "callerCandidates" : "receiverCandidates");
     const unsubIce = onSnapshot(candidatesCol, (snapshot) => {
       snapshot.docChanges().forEach((change) => {
@@ -248,7 +246,6 @@ function CallInterfaceContent() {
       });
 
       if (!isIncoming) {
-        // CALLER SIGNALING (Only start offer after hardware is ready)
         console.log("[SIGNAL] Generating offer as caller...");
         const offer = await pc.current?.createOffer();
         await pc.current?.setLocalDescription(offer);
@@ -327,7 +324,6 @@ function CallInterfaceContent() {
 
   return (
     <div className="fixed inset-0 z-[100] bg-[#020617] flex flex-col animate-fade-in overflow-hidden font-body text-white">
-      {/* PROFESSIONAL SIGNAL RINGBACK */}
       <audio ref={outgoingAudioRef} src="https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3" loop />
 
       <div className="absolute inset-0 z-0">
@@ -357,11 +353,10 @@ function CallInterfaceContent() {
       </header>
 
       <main className="flex-1 relative z-10 flex flex-col items-center justify-center p-8">
-        {/* REMOTE COMMAND SIGNAL (FULL SCREEN) */}
         <div className="absolute inset-0 z-0 bg-black flex items-center justify-center overflow-hidden">
-          {(!remoteStreamActive || isVideoOff) ? (
+          {(!remoteStreamActive || (isVideoOff && !isIncoming)) ? (
             <div className="relative animate-in zoom-in-95 duration-700">
-              <div className="absolute inset-0 bg-primary/20 rounded-full blur-3xl animate-pulse" />
+              <div className="absolute inset-0 bg-primary/20 rounded-full blur-[100px] animate-pulse" />
               <Avatar className="h-48 w-48 md:h-64 md:w-64 border-4 border-white/10 shadow-2xl relative z-10">
                 <AvatarImage src={targetPhoto} className="object-cover" />
                 <AvatarFallback className="bg-primary text-6xl font-black italic">{targetName[0]}</AvatarFallback>
@@ -378,7 +373,6 @@ function CallInterfaceContent() {
           )}
         </div>
 
-        {/* LOCAL COMMAND SIGNAL (PIP) */}
         {status === "CONNECTED" && (
           <div className={cn(
             "absolute transition-all duration-700 overflow-hidden shadow-2xl border-2 border-white/10 z-40 bg-[#0b0e14]",
