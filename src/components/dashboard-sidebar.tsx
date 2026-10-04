@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -54,7 +53,8 @@ import {
   MessageCircle,
   Database,
   Volume2,
-  User
+  User,
+  Layout
 } from "lucide-react";
 
 import {
@@ -168,6 +168,7 @@ export function DashboardSidebar() {
         { name: "grid_security", href: "/dashboard/admin/security", icon: Lock },
         { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck },
         { name: "support_signals", href: "/dashboard/admin/support", icon: MessageCircle },
+        { name: "page_builder", href: "/dashboard/admin/pages", icon: Layout },
         { name: "academy_admin", href: "/dashboard/admin/academy", icon: Settings },
         { name: "warfare_training_admin", href: "/dashboard/admin/warfare", icon: Swords },
         { name: "mentorship_admin", href: "/dashboard/admin/mentorship", icon: Crown },
