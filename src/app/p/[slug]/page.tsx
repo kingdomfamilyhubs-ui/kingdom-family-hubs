@@ -12,7 +12,12 @@ import {
   Zap, 
   Globe,
   Quote as QuoteIcon,
-  ChevronDown
+  ChevronDown,
+  Volume2,
+  Download,
+  PlayCircle,
+  FileText,
+  FileDown
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,14 +36,11 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
-import { useResolvedMedia } from "@/lib/media-vault";
+import { useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
+import { getEmbedUrl } from "@/lib/live";
 
-/**
- * Grid Custom Page Terminal
- * Dynamic renderer for custom architected grid territories.
- */
 export default function DynamicPageRenderer() {
   const { slug } = useParams();
   const router = useRouter();
@@ -125,6 +127,90 @@ export default function DynamicPageRenderer() {
                   </div>
                 )}
               </Card>
+            )}
+
+            {block.type === 'GALLERY' && (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {block.value.split(',').filter(Boolean).map((id: string, i: number) => (
+                  <Card key={i} className="aspect-square rounded-3xl overflow-hidden shadow-xl hover:scale-105 transition-transform duration-500">
+                    <BlockImage mediaId={id} />
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {block.type === 'AUDIO' && (
+              <AudioSignal id={block.value} label={block.subValue} />
+            )}
+
+            {block.type === 'COVER' && (
+              <div className="relative rounded-[4rem] h-[500px] overflow-hidden shadow-2xl flex items-center justify-center text-center p-12 group">
+                <div className="absolute inset-0 z-0">
+                  <BlockImage mediaId={block.value} />
+                  <div className="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-colors" />
+                </div>
+                <h3 className="relative z-10 text-3xl md:text-6xl font-black text-white uppercase italic leading-none drop-shadow-2xl">
+                  <AutoTranslate>{block.subValue}</AutoTranslate>
+                </h3>
+              </div>
+            )}
+
+            {block.type === 'FILE' && (
+              <Card className="rounded-3xl border-none shadow-lg bg-slate-50 p-8 flex items-center justify-between group hover:bg-slate-100 transition-all border border-slate-100">
+                 <div className="flex items-center gap-6">
+                    <div className="h-14 w-14 rounded-2xl bg-white flex items-center justify-center text-primary shadow-sm"><FileDown className="h-7 w-7" /></div>
+                    <div className="space-y-1">
+                       <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none">
+                        <AutoTranslate>{block.subValue || 'Institutional Resource'}</AutoTranslate>
+                       </h4>
+                       <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Digital Download</span>
+                    </div>
+                 </div>
+                 <Button onClick={() => handleFileDownload(block.value)} className="h-12 px-8 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px]">Download</Button>
+              </Card>
+            )}
+
+            {block.type === 'MEDIA_TEXT' && (
+              <div className={cn(
+                "flex flex-col md:flex-row gap-12 items-center",
+                block.style === 'image-right' && "md:flex-row-reverse"
+              )}>
+                <div className="w-full md:w-1/2 aspect-square rounded-[3rem] overflow-hidden shadow-2xl">
+                  <BlockImage mediaId={block.value} />
+                </div>
+                <div className="w-full md:w-1/2 text-lg md:text-xl text-slate-600 leading-relaxed italic">
+                  <AutoTranslate>{block.subValue}</AutoTranslate>
+                </div>
+              </div>
+            )}
+
+            {block.type === 'VIDEO' && (
+              <div className="aspect-video rounded-[3rem] bg-black overflow-hidden shadow-2xl border-4 border-slate-50">
+                 <iframe src={getEmbedUrl(block.value)} className="w-full h-full border-none" allowFullScreen />
+              </div>
+            )}
+
+            {block.type === 'BUTTONS' && (
+              <div className="flex flex-wrap gap-4 justify-center md:justify-start">
+                {block.value.split(',').filter(Boolean).map((pair: string, i: number) => {
+                  const [label, url] = pair.split('|');
+                  return (
+                    <Button key={i} asChild className="h-14 px-10 bg-[#0b0e14] text-white hover:bg-primary rounded-2xl font-black uppercase text-[10px] shadow-xl">
+                      <a href={url?.trim()} target={url?.includes('://') ? '_blank' : '_self'}>
+                        <AutoTranslate>{label?.trim()}</AutoTranslate>
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </a>
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
+
+            {block.type === 'COLUMNS' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div className="text-lg text-slate-600 leading-relaxed font-medium italic"><AutoTranslate>{block.value}</AutoTranslate></div>
+                <div className="text-lg text-slate-600 leading-relaxed font-medium italic"><AutoTranslate>{block.subValue}</AutoTranslate></div>
+              </div>
             )}
 
             {block.type === 'BUTTON' && (
@@ -224,6 +310,16 @@ export default function DynamicPageRenderer() {
                 <div className="h-px flex-1 bg-slate-100" />
               </div>
             )}
+
+            {(block.type === 'GROUP' || block.type === 'ROW' || block.type === 'STACK') && (
+              <div className={cn(
+                "p-8 rounded-[3rem] border border-slate-50",
+                block.type === 'GROUP' ? "bg-slate-50 shadow-inner" : "bg-white",
+                block.type === 'ROW' ? "flex flex-wrap gap-6 items-center" : "flex flex-col gap-6"
+              )}>
+                 <div className="text-lg text-slate-700 italic font-medium whitespace-pre-wrap"><AutoTranslate>{block.value}</AutoTranslate></div>
+              </div>
+            )}
           </div>
         ))}
       </main>
@@ -243,6 +339,54 @@ export default function DynamicPageRenderer() {
 
 function BlockImage({ mediaId }: { mediaId: string }) {
   const url = useResolvedMedia(mediaId);
-  if (!url) return <div className="w-full h-full bg-slate-900 animate-pulse" />;
+  if (!mediaId) return <div className="w-full h-full bg-slate-900 animate-pulse" />;
   return <img src={url} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Grid Image" />;
+}
+
+function AudioSignal({ id, label }: { id: string, label?: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = React.useRef<HTMLAudioElement>(null);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    getMediaUrl(id).then(setUrl);
+  }, [id]);
+
+  const toggle = () => {
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.pause();
+    } else {
+      audioRef.current.play().catch(() => toast({ variant: "destructive", title: "Audio Blocked", description: "Interaction required." }));
+    }
+    setIsPlaying(!isPlaying);
+  };
+
+  return (
+    <Card className="rounded-3xl border-none bg-[#0b0e14] text-white p-6 shadow-xl flex items-center justify-between group overflow-hidden">
+       <div className="flex items-center gap-5">
+          <Button onClick={toggle} className="h-14 w-14 rounded-2xl bg-white text-black hover:bg-primary hover:text-white transition-all">
+            {isPlaying ? <X className="h-6 w-6" /> : <PlayCircle className="h-6 w-6" />}
+          </Button>
+          <div className="space-y-1">
+             <h4 className="text-lg font-black uppercase italic leading-none"><AutoTranslate>{label || 'Acoustic Dispatch'}</AutoTranslate></h4>
+             <span className="text-[7px] font-black uppercase tracking-[0.4em] text-primary">Live Impartation</span>
+          </div>
+       </div>
+       <div className="flex items-center gap-2 opacity-40">
+          {[...Array(6)].map((_, i) => <div key={i} className={cn("w-1 rounded-full bg-white", isPlaying ? "animate-pulse" : "h-1")} style={{ height: isPlaying ? `${Math.random() * 20 + 5}px` : '4px' }} />)}
+       </div>
+       <audio ref={audioRef} src={url || ""} onEnded={() => setIsPlaying(false)} className="hidden" crossOrigin="anonymous" />
+    </Card>
+  );
+}
+
+const handleFileDownload = async (id: string) => {
+  const url = await getMediaUrl(id);
+  if (url) window.open(url, "_blank");
+};
+
+function X({ className }: { className?: string }) {
+  return <XCircle className={className} />;
 }

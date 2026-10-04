@@ -27,7 +27,16 @@ import {
   ChevronDown,
   Table as TableIcon,
   BookOpen,
-  Minus
+  Minus,
+  Music,
+  Files,
+  Columns as ColumnsIcon,
+  Rows,
+  Layers,
+  Square,
+  Play,
+  FileBox,
+  LayoutTemplate
 } from "lucide-react";
 import { useUser, useFirestore, useDoc } from "@/firebase";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
@@ -62,7 +71,18 @@ type BlockType =
   | "DETAILS" 
   | "TABLE" 
   | "VERSE" 
-  | "SEPARATOR";
+  | "SEPARATOR"
+  | "GALLERY"
+  | "AUDIO"
+  | "COVER"
+  | "FILE"
+  | "MEDIA_TEXT"
+  | "VIDEO"
+  | "COLUMNS"
+  | "GROUP"
+  | "ROW"
+  | "STACK"
+  | "BUTTONS";
 
 interface ContentBlock {
   id: string;
@@ -134,12 +154,11 @@ export default function PageEditorTerminal() {
       id: `block_${Date.now()}`,
       type,
       value: "",
-      subValue: type === "BUTTON" ? "https://" : type === "DETAILS" ? "Expanded content..." : "",
-      style: type === "HEADLINE" ? "h2" : "default"
+      subValue: type === "BUTTON" ? "https://" : type === "MEDIA_TEXT" ? "Briefing text..." : "",
+      style: type === "HEADLINE" ? "h2" : type === "MEDIA_TEXT" ? "image-left" : "default"
     };
     setBlocks([...blocks, newBlock]);
     
-    // Scroll to bottom after add
     setTimeout(() => {
       const scrollElement = document.getElementById('blocks-container');
       if (scrollElement) scrollElement.scrollTo({ top: scrollElement.scrollHeight, behavior: 'smooth' });
@@ -162,16 +181,28 @@ export default function PageEditorTerminal() {
     setBlocks(newBlocks);
   };
 
-  const handleImageUpload = async (blockId: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleMediaUpload = async (blockId: string, e: React.ChangeEvent<HTMLInputElement>, isMulti: boolean = false) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
 
     setIsUploading(blockId);
     try {
-      const signalId = `page_block_${blockId}_${Date.now()}`;
-      await storeMedia(signalId, file);
-      updateBlock(blockId, { value: signalId });
-      toast({ title: "Visual Signal Captured" });
+      if (isMulti) {
+        const uploadPromises = Array.from(files).map(async (file, i) => {
+          const signalId = `page_block_${blockId}_${Date.now()}_${i}`;
+          return await storeMedia(signalId, file);
+        });
+        const results = await Promise.all(uploadPromises);
+        const currentVal = blocks.find(b => b.id === blockId)?.value || "";
+        const combined = [currentVal, ...results].filter(Boolean).join(',');
+        updateBlock(blockId, { value: combined });
+      } else {
+        const file = files[0];
+        const signalId = `page_block_${blockId}_${Date.now()}`;
+        await storeMedia(signalId, file);
+        updateBlock(blockId, { value: signalId });
+      }
+      toast({ title: "Signal Captured" });
     } catch (err) {
       toast({ variant: "destructive", title: "Capture Failed" });
     } finally {
@@ -206,64 +237,83 @@ export default function PageEditorTerminal() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
         <div className="lg:col-span-4 space-y-6">
-          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 lg:sticky lg:top-24">
-            <div className="space-y-8">
-              <div className="space-y-4">
-                <h3 className="text-xl font-black uppercase italic text-primary flex items-center gap-3">
-                  <ShieldCheck className="h-6 w-6" /> Primary Intel
-                </h3>
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 border border-slate-50 lg:sticky lg:top-24 max-h-[80vh] flex flex-col">
+            <ScrollArea className="flex-1 -mr-2 pr-2">
+              <div className="space-y-8">
                 <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Page Title</Label>
-                    <Input value={title} onChange={e => setTitle(e.target.value)} className="h-12 bg-slate-50 rounded-xl" placeholder="e.g. Outreach 2026" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">URL Slug (/p/slug)</Label>
-                    <Input value={slug} onChange={e => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))} className="h-12 bg-slate-50 rounded-xl" placeholder="outreach-2026" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Publication Status</Label>
-                    <Select value={status} onValueChange={setStatus}>
-                      <SelectTrigger className="h-12 bg-slate-50 rounded-xl"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="DRAFT">DRAFT SIGNAL</SelectItem>
-                        <SelectItem value="PUBLISHED">PUBLISHED LIVE</SelectItem>
-                      </SelectContent>
-                    </Select>
+                  <h3 className="text-xl font-black uppercase italic text-primary flex items-center gap-3">
+                    <ShieldCheck className="h-6 w-6" /> Primary Intel
+                  </h3>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Page Title</Label>
+                      <Input value={title} onChange={e => setTitle(e.target.value)} className="h-12 bg-slate-50 rounded-xl" placeholder="e.g. Outreach 2026" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">URL Slug (/p/slug)</Label>
+                      <Input value={slug} onChange={e => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))} className="h-12 bg-slate-50 rounded-xl" placeholder="outreach-2026" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Publication Status</Label>
+                      <Select value={status} onValueChange={setStatus}>
+                        <SelectTrigger className="h-12 bg-slate-50 rounded-xl"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="DRAFT">DRAFT SIGNAL</SelectItem>
+                          <SelectItem value="PUBLISHED">PUBLISHED LIVE</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="pt-8 border-t border-slate-100">
-                <h3 className="text-sm font-black uppercase text-slate-400 tracking-widest mb-6">Build Components</h3>
-                <div className="grid grid-cols-3 gap-3">
-                  {[
-                    { id: "HERO", label: "Hero", icon: Zap },
-                    { id: "HEADLINE", label: "Head", icon: Type },
-                    { id: "TEXT", label: "Text", icon: FileText },
-                    { id: "IMAGE", label: "Photo", icon: ImageIcon },
-                    { id: "BUTTON", label: "Action", icon: ArrowRight },
-                    { id: "LIST", label: "List", icon: List },
-                    { id: "QUOTE", label: "Quote", icon: Quote },
-                    { id: "CODE", label: "Code", icon: Code },
-                    { id: "DETAILS", label: "Detail", icon: ChevronDown },
-                    { id: "TABLE", label: "Table", icon: TableIcon },
-                    { id: "VERSE", label: "Verse", icon: BookOpen },
-                    { id: "SEPARATOR", label: "Div", icon: Minus }
-                  ].map((btn) => (
-                    <Button 
-                      key={btn.id}
-                      variant="outline" 
-                      onClick={() => addBlock(btn.id as BlockType)}
-                      className="h-14 rounded-xl border-2 font-black uppercase text-[7px] flex flex-col items-center justify-center gap-1.5 p-1"
-                    >
-                      <btn.icon className="h-4 w-4 text-primary" />
-                      {btn.label}
-                    </Button>
-                  ))}
+                <div className="pt-8 border-t border-slate-100">
+                  <h3 className="text-sm font-black uppercase text-slate-400 tracking-widest mb-6">Media Signals</h3>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[
+                      { id: "IMAGE", label: "Image", icon: Camera },
+                      { id: "GALLERY", label: "Gallery", icon: ImageIcon },
+                      { id: "AUDIO", label: "Audio", icon: Music },
+                      { id: "COVER", label: "Cover", icon: Layers },
+                      { id: "FILE", label: "File", icon: Files },
+                      { id: "MEDIA_TEXT", label: "Media & Text", icon: LayoutTemplate },
+                      { id: "VIDEO", label: "Video", icon: MonitorPlay }
+                    ].map((btn) => (
+                      <Button key={btn.id} variant="outline" onClick={() => addBlock(btn.id as BlockType)} className="h-14 rounded-xl border-2 font-black uppercase text-[7px] flex flex-col items-center justify-center gap-1 p-1">
+                        <btn.icon className="h-4 w-4 text-primary" />
+                        {btn.label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-8 border-t border-slate-100">
+                  <h3 className="text-sm font-black uppercase text-slate-400 tracking-widest mb-6">Design & Content</h3>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[
+                      { id: "HERO", label: "Hero", icon: Zap },
+                      { id: "HEADLINE", label: "Head", icon: Type },
+                      { id: "TEXT", label: "Text", icon: FileText },
+                      { id: "DETAILS", label: "Accordion", icon: ChevronDown },
+                      { id: "BUTTONS", label: "Buttons", icon: ArrowRight },
+                      { id: "COLUMNS", label: "Columns", icon: ColumnsIcon },
+                      { id: "GROUP", label: "Group", icon: Square },
+                      { id: "ROW", label: "Row", icon: Rows },
+                      { id: "STACK", label: "Stack", icon: Layers },
+                      { id: "LIST", label: "List", icon: List },
+                      { id: "QUOTE", label: "Quote", icon: Quote },
+                      { id: "TABLE", label: "Table", icon: TableIcon },
+                      { id: "VERSE", label: "Verse", icon: BookOpen },
+                      { id: "SEPARATOR", label: "Div", icon: Minus }
+                    ].map((btn) => (
+                      <Button key={btn.id} variant="outline" onClick={() => addBlock(btn.id as BlockType)} className="h-14 rounded-xl border-2 font-black uppercase text-[7px] flex flex-col items-center justify-center gap-1 p-1">
+                        <btn.icon className="h-4 w-4 text-primary" />
+                        {btn.label}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
+            </ScrollArea>
           </Card>
         </div>
 
@@ -273,7 +323,7 @@ export default function PageEditorTerminal() {
               <div className="text-center py-40 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
                 <Layout className="h-16 w-16 mx-auto text-slate-100 mb-4" />
                 <h3 className="text-xl font-black uppercase italic text-slate-200">Grid Empty</h3>
-                <p className="text-[10px] font-black uppercase text-slate-400 mt-2">Add components from the builder palette.</p>
+                <p className="text-[10px] font-black uppercase text-slate-400 mt-2">Initialize architecture from the palette.</p>
               </div>
             ) : (
               <div className="space-y-6">
@@ -282,7 +332,7 @@ export default function PageEditorTerminal() {
                     <CardHeader className="p-4 bg-slate-50 border-b border-slate-100 flex flex-row items-center justify-between">
                        <div className="flex items-center gap-3">
                           <Badge className="bg-[#0b0e14] text-white font-black text-[7px] uppercase px-3 py-1">BLOCK 0{idx + 1}</Badge>
-                          <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">{block.type} UNIT</span>
+                          <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">{block.type}</span>
                        </div>
                        <div className="flex items-center gap-1">
                           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => moveBlock(idx, "UP")} disabled={idx === 0}><MoveUp className="h-3.5 w-3.5" /></Button>
@@ -291,6 +341,86 @@ export default function PageEditorTerminal() {
                        </div>
                     </CardHeader>
                     <CardContent className="p-8">
+                       {/* Common Media Upload Logic for various blocks */}
+                       {(block.type === 'IMAGE' || block.type === 'COVER' || block.type === 'AUDIO' || block.type === 'FILE') && (
+                         <div className="space-y-4">
+                            <Label className="text-[10px] font-black uppercase text-slate-400">Dispatch {block.type}</Label>
+                            <div 
+                              className="aspect-video bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden group/img relative"
+                              onClick={() => !isUploading && fileInputRef.current?.click()}
+                            >
+                               <MediaPreview mediaId={block.value} type={block.type === 'AUDIO' ? 'AUDIO' : block.type === 'FILE' ? 'FILE' : 'IMAGE'} />
+                               {isUploading === block.id && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}
+                            </div>
+                            <input type="file" ref={fileInputRef} className="hidden" accept={block.type === 'AUDIO' ? 'audio/*' : block.type === 'FILE' ? '*' : 'image/*'} onChange={e => handleMediaUpload(block.id, e)} />
+                            <Input placeholder={block.type === 'FILE' ? "File Label" : block.type === 'COVER' ? "Overlay Text" : "ID or Caption"} className="h-11 bg-slate-50 border-none rounded-xl" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
+                         </div>
+                       )}
+
+                       {block.type === 'GALLERY' && (
+                         <div className="space-y-4">
+                            <Label className="text-[10px] font-black uppercase text-slate-400">Multi-Signal Gallery</Label>
+                            <div className="grid grid-cols-4 gap-2">
+                               {block.value.split(',').filter(Boolean).map((id, i) => (
+                                 <div key={i} className="aspect-square rounded-xl bg-slate-100 overflow-hidden relative">
+                                    <BlockImage mediaId={id} />
+                                    <button onClick={() => updateBlock(block.id, { value: block.value.split(',').filter(x => x !== id).join(',') })} className="absolute top-1 right-1 bg-black/40 text-white rounded-full p-1"><X className="h-3 w-3" /></button>
+                                 </div>
+                               ))}
+                               <Button onClick={() => fileInputRef.current?.click()} variant="outline" className="aspect-square rounded-xl border-dashed border-2 flex flex-col gap-1">
+                                  <Plus className="h-4 w-4" />
+                                  <span className="text-[7px]">Add</span>
+                               </Button>
+                            </div>
+                            <input type="file" ref={fileInputRef} className="hidden" accept="image/*" multiple onChange={e => handleMediaUpload(block.id, e, true)} />
+                         </div>
+                       )}
+
+                       {block.type === 'MEDIA_TEXT' && (
+                         <div className="space-y-4">
+                            <div className="flex gap-4">
+                               <div className="w-1/3 aspect-square bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center cursor-pointer relative overflow-hidden" onClick={() => fileInputRef.current?.click()}>
+                                  <MediaPreview mediaId={block.value} type="IMAGE" />
+                                  {isUploading === block.id && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>}
+                               </div>
+                               <Textarea placeholder="Section intelligence..." className="flex-1 bg-slate-50 border-none rounded-2xl p-4 text-xs" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
+                            </div>
+                            <Select value={block.style} onValueChange={v => updateBlock(block.id, { style: v })}>
+                               <SelectTrigger className="w-full h-11 bg-slate-50 border-none rounded-xl text-[10px] uppercase font-black"><SelectValue /></SelectTrigger>
+                               <SelectContent><SelectItem value="image-left">IMAGE LEFT</SelectItem><SelectItem value="image-right">IMAGE RIGHT</SelectItem></SelectContent>
+                            </Select>
+                            <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={e => handleMediaUpload(block.id, e)} />
+                         </div>
+                       )}
+
+                       {block.type === 'VIDEO' && (
+                         <div className="space-y-4">
+                            <Label className="text-[10px] font-black uppercase text-slate-400">Video Coordinate (YouTube/Vimeo)</Label>
+                            <Input placeholder="https://youtube.com/..." className="h-11 bg-slate-50 border-none rounded-xl text-xs" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                         </div>
+                       )}
+
+                       {block.type === 'COLUMNS' && (
+                         <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                               <Label className="text-[8px] font-black uppercase text-slate-400">Left Coordinate</Label>
+                               <Textarea className="min-h-[150px] bg-slate-50 border-none rounded-xl p-4 text-xs" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                            </div>
+                            <div className="space-y-2">
+                               <Label className="text-[8px] font-black uppercase text-slate-400">Right Coordinate</Label>
+                               <Textarea className="min-h-[150px] bg-slate-50 border-none rounded-xl p-4 text-xs" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
+                            </div>
+                         </div>
+                       )}
+
+                       {block.type === 'BUTTONS' && (
+                         <div className="space-y-2">
+                            <Label className="text-[8px] font-black uppercase text-slate-400">Signal Roster (Format: Label|URL, Label|URL)</Label>
+                            <Input placeholder="Join Now|/login, Read More|/mandate" className="h-11 bg-slate-50 border-none rounded-xl text-xs" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                         </div>
+                       )}
+
+                       {/* Standard Blocks (HERO, HEADLINE, TEXT, etc.) preserved from original protocol */}
                        {block.type === 'HERO' && (
                          <div className="space-y-4">
                             <Input placeholder="Hero Main Headline" className="h-12 font-black uppercase italic text-xl border-none bg-slate-50 rounded-xl" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
@@ -312,79 +442,36 @@ export default function PageEditorTerminal() {
                          <Textarea placeholder="Type tactical briefing details..." className="min-h-[150px] bg-slate-50 border-none rounded-2xl p-6 text-sm leading-relaxed" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
                        )}
 
-                       {block.type === 'IMAGE' && (
-                         <div className="space-y-4">
-                           <div 
-                            className="aspect-video bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden group/img relative"
-                            onClick={() => !isUploading && fileInputRef.current?.click()}
-                           >
-                             <ImagePreview mediaId={block.value} />
-                             {isUploading === block.id && (
-                               <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                               </div>
-                             )}
-                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity">
-                                <Camera className="h-10 w-10 text-white" />
-                             </div>
-                           </div>
-                           <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={e => handleImageUpload(block.id, e)} />
-                           <Input placeholder="Image Caption (Optional)" className="h-10 text-[10px] font-bold uppercase border-none bg-slate-50 rounded-xl" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
-                         </div>
-                       )}
-
-                       {block.type === 'BUTTON' && (
-                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                               <Label className="text-[8px] font-black uppercase text-slate-400">Label</Label>
-                               <Input placeholder="Button Text" className="h-11 bg-slate-50 border-none rounded-xl font-black uppercase text-[10px]" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
-                            </div>
-                            <div className="space-y-2">
-                               <Label className="text-[8px] font-black uppercase text-slate-400">Target Coordinate (URL)</Label>
-                               <Input placeholder="https://..." className="h-11 bg-slate-50 border-none rounded-xl text-xs" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
-                            </div>
-                         </div>
-                       )}
-
                        {block.type === 'LIST' && (
-                         <div className="space-y-2">
-                            <Label className="text-[8px] font-black uppercase text-slate-400">Bulleted Items (One per line)</Label>
-                            <Textarea placeholder="Item 1&#10;Item 2&#10;Item 3" className="min-h-[120px] bg-slate-50 border-none rounded-xl p-4 text-sm" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                         <Textarea placeholder="Item 1&#10;Item 2" className="min-h-[120px] bg-slate-50 border-none rounded-xl p-4 text-sm" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                       )}
+
+                       {block.type === 'DETAILS' && (
+                         <div className="space-y-4">
+                            <Input placeholder="Accordion Label" className="h-11 font-black uppercase bg-slate-50 border-none rounded-xl" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                            <Textarea placeholder="Detailed content..." className="min-h-[100px] bg-slate-50 border-none rounded-xl p-4 text-xs italic" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
                          </div>
                        )}
 
                        {block.type === 'QUOTE' && (
                          <div className="space-y-4">
-                            <Textarea placeholder="Prophetic quote content..." className="min-h-[100px] bg-slate-50 border-none rounded-xl p-6 italic font-medium" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
-                            <Input placeholder="Author / Reference" className="h-11 bg-slate-50 border-none rounded-xl text-[10px] font-black uppercase" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
+                            <Textarea placeholder="Quote content..." className="min-h-[100px] bg-slate-50 border-none rounded-xl p-6 italic font-medium" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                            <Input placeholder="Reference" className="h-11 bg-slate-50 border-none rounded-xl text-[10px] font-black uppercase" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
                          </div>
                        )}
-
-                       {block.type === 'CODE' && (
-                         <div className="space-y-2">
-                            <Label className="text-[8px] font-black uppercase text-slate-400">Fixed-Width Protocol Content</Label>
-                            <Textarea placeholder="// Technical protocol text..." className="min-h-[150px] bg-slate-900 text-emerald-500 font-mono text-xs rounded-xl p-6 border-none" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
-                         </div>
-                       )}
-
-                       {block.type === 'DETAILS' && (
+                       
+                       {/* Container types use value for content and style for basic variations */}
+                       {(block.type === 'GROUP' || block.type === 'ROW' || block.type === 'STACK') && (
                          <div className="space-y-4">
-                            <Input placeholder="Collapsible Summary Label" className="h-11 font-black uppercase bg-slate-50 border-none rounded-xl" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
-                            <Textarea placeholder="Detailed briefing content..." className="min-h-[100px] bg-slate-50 border-none rounded-xl p-4 text-xs italic" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
-                         </div>
-                       )}
-
-                       {block.type === 'TABLE' && (
-                         <div className="space-y-2">
-                            <Label className="text-[8px] font-black uppercase text-slate-400">Data Grid (CSV Format: Col1, Col2 | Row1, Row2)</Label>
-                            <Textarea placeholder="Header 1, Header 2&#10;Data A, Data B&#10;Data X, Data Y" className="min-h-[150px] bg-slate-50 border-none rounded-xl p-4 text-xs font-mono" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                            <Label className="text-[10px] font-black uppercase text-slate-400">{block.type} Content (Markdown/Text)</Label>
+                            <Textarea className="min-h-[150px] bg-slate-50 border-none rounded-xl p-6 text-sm" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
                          </div>
                        )}
 
                        {block.type === 'VERSE' && (
                          <div className="space-y-4">
-                            <Textarea placeholder="Canonical scripture verse..." className="min-h-[80px] bg-slate-50 border-none rounded-xl p-6 font-black italic text-lg" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
-                            <Input placeholder="Reference (e.g. Genesis 1:1)" className="h-11 bg-slate-50 border-none rounded-xl text-[10px] font-black uppercase" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
+                            <Textarea placeholder="Scripture text..." className="min-h-[80px] bg-slate-50 border-none rounded-xl p-6 font-black italic text-lg" value={block.value} onChange={e => updateBlock(block.id, { value: e.target.value })} />
+                            <Input placeholder="Reference" className="h-11 bg-slate-50 border-none rounded-xl text-[10px] font-black uppercase" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
                          </div>
                        )}
 
@@ -406,13 +493,31 @@ export default function PageEditorTerminal() {
   );
 }
 
-function ImagePreview({ mediaId }: { mediaId?: string }) {
+function MediaPreview({ mediaId, type }: { mediaId?: string, type: 'IMAGE' | 'AUDIO' | 'FILE' }) {
   const url = useResolvedMedia(mediaId);
-  if (!mediaId) return (
-    <>
-      <ImageIcon className="h-12 w-12 text-slate-200" />
-      <span className="text-[9px] font-black uppercase text-slate-400">Dispatch Photo Unit</span>
-    </>
+  if (!mediaId) {
+    const Icon = type === 'AUDIO' ? Music : type === 'FILE' ? Files : Camera;
+    return (
+      <>
+        <Icon className="h-12 w-12 text-slate-200" />
+        <span className="text-[9px] font-black uppercase text-slate-400">Dispatch {type} Unit</span>
+      </>
+    );
+  }
+  if (type === 'IMAGE') return <img src={url} className="w-full h-full object-cover" alt="Block Preview" />;
+  return (
+    <div className="flex flex-col items-center gap-2">
+       <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+       <span className="text-[10px] font-black uppercase text-emerald-600">Signal Archived</span>
+    </div>
   );
-  return <img src={url} className="w-full h-full object-cover" alt="Block Preview" />;
+}
+
+function BlockImage({ mediaId }: { mediaId: string }) {
+  const url = useResolvedMedia(mediaId);
+  return <img src={url} className="w-full h-full object-cover" alt="" />;
+}
+
+function X({ className }: { className?: string }) {
+  return <Trash2 className={className} />;
 }
