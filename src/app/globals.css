@@ -117,12 +117,15 @@
   animation: pulse-signal 3s infinite;
 }
 
+/* Optimized for GPU Performance: Animate opacity and scale instead of blur */
 @keyframes holiness-glow {
-  0%, 100% { opacity: 0.3; filter: blur(40px); }
-  50% { opacity: 0.6; filter: blur(60px); }
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
 }
 
 .aura-glow {
+  will-change: opacity, transform;
+  filter: blur(60px);
   animation: holiness-glow 8s ease-in-out infinite;
 }
 
