@@ -208,7 +208,7 @@ export default function CommunityChatroom() {
 
       mediaRecorder.current.ondataavailable = (e) => chunks.push(e.data);
       mediaRecorder.current.onstop = async () => {
-        const blob = new Blob(chunks, { type: 'audio/webm' });
+        const audioBlob = new Blob(chunks, { type: 'audio/webm' });
         const signalId = `voice_${Date.now()}`;
         
         await storeMedia(signalId, blob);
@@ -348,6 +348,7 @@ export default function CommunityChatroom() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-64px)] md:h-[calc(94vh-80px)] -m-6 md:-m-12 lg:-m-16 bg-white animate-fade-in relative z-10 overflow-hidden">
+      {/* LOCKED HEADER */}
       <header className="p-4 md:p-8 bg-[#0b0e14] border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between shrink-0 text-white relative overflow-hidden shadow-xl z-30">
         <CommunityHeaderImage src={community?.headerURL} communityId={communityId as string} />
         
@@ -415,6 +416,7 @@ export default function CommunityChatroom() {
         </div>
       </header>
 
+      {/* SCROLLABLE MESSAGE GRID */}
       <div className="flex-1 overflow-hidden relative bg-slate-50/50">
         <ScrollArea className="h-full w-full">
           <div className="p-4 md:p-8 space-y-8 max-w-5xl mx-auto pb-32">
@@ -521,6 +523,7 @@ export default function CommunityChatroom() {
         </ScrollArea>
       </div>
 
+      {/* LOCKED FOOTER */}
       <footer className="p-4 md:p-6 bg-white border-t border-slate-100 shrink-0 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.02)]">
         <div className="max-w-5xl mx-auto">
           <form onSubmit={handleSendMessage} className="flex items-center gap-2 md:gap-3">

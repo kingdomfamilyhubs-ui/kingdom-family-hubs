@@ -383,6 +383,7 @@ export default function DirectMessageRoom() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-64px)] md:h-[calc(94vh-80px)] -m-6 md:-m-12 lg:-m-16 bg-white animate-fade-in relative z-10 overflow-hidden">
+      {/* LOCKED HEADER */}
       <header className="flex items-center justify-between p-4 md:p-6 bg-[#0b0e14] border-b border-white/10 shrink-0 text-white z-30 shadow-xl">
         <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
           <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full shrink-0 text-white/60 hover:text-white hover:bg-white/5">
@@ -427,6 +428,7 @@ export default function DirectMessageRoom() {
         </div>
       </header>
 
+      {/* SCROLLABLE MESSAGE GRID */}
       <div className="flex-1 overflow-hidden relative bg-slate-50/50">
         <ScrollArea className="h-full w-full">
           <div className="p-4 md:p-8 space-y-8 max-w-5xl mx-auto pb-32">
@@ -533,6 +535,7 @@ export default function DirectMessageRoom() {
         </ScrollArea>
       </div>
 
+      {/* LOCKED FOOTER */}
       <footer className="p-4 md:p-6 bg-white border-t border-slate-100 shrink-0 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.02)]">
         <div className="max-w-5xl mx-auto">
           {isRecording ? (
