@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -154,7 +153,7 @@ export default function GlobalLibrary() {
 
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
-          <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
+          <Loader2 className="h-12 w-12 animate-spin text-accent" />
           <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Accessing Vault...</p>
         </div>
       ) : filteredItems.length === 0 ? (

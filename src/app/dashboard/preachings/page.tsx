@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -188,8 +187,8 @@ export default function PreachingArchiveTerminal() {
 
       <section className="px-1">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-4 opacity-20">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <div className="flex flex-col items-center justify-center py-20 gap-4 opacity-40">
+            <Loader2 className="h-12 w-12 animate-spin text-accent" />
             <p className="text-[10px] font-black uppercase tracking-[0.4em]">Accessing Roster...</p>
           </div>
         ) : filteredItems.length === 0 ? (
@@ -262,7 +261,7 @@ export default function PreachingArchiveTerminal() {
                               )}
                             >
                               {isResolving ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <Loader2 className="h-6 w-6 animate-spin text-accent" />
                               ) : isCurrentPlaying ? (
                                 <Pause className="h-5 w-5 fill-current" />
                               ) : (

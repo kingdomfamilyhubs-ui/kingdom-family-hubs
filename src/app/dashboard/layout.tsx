@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -113,7 +112,7 @@ export default function DashboardLayout({
             <Users className="h-12 w-12 text-white relative z-10" />
           </div>
           <div className="space-y-2 text-center">
-            <span className="text-primary font-black uppercase tracking-[0.6em] text-[10px] block">Synchronizing Grid</span>
+            <span className="text-accent font-black uppercase tracking-[0.6em] text-[10px] block">Synchronizing Grid</span>
             <div className="h-0.5 w-32 bg-white/5 rounded-full overflow-hidden">
               <motion.div 
                 initial={{ x: "-100%" }}

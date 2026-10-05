@@ -66,6 +66,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { AutoTranslate } from "@/components/auto-translate";
 
 const ADMIN_EMAILS = [
@@ -442,7 +443,7 @@ export default function HubDirectory() {
 
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 space-y-4">
-          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <Loader2 className="h-12 w-12 animate-spin text-accent" />
           <p className="text-[10px] font-black uppercase text-slate-400">Loading Map...</p>
         </div>
       ) : viewMode === "map" ? (

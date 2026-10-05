@@ -35,7 +35,7 @@ function CourseModulePreview({ courseId, firestore }: { courseId: string, firest
   );
   const { data: rawLessons, isLoading } = useCollection(lessonsQuery);
 
-  if (isLoading) return <div className="h-40 flex items-center justify-center opacity-20"><Loader2 className="h-4 w-4 animate-spin text-accent" /></div>;
+  if (isLoading) return <div className="h-40 flex items-center justify-center opacity-40"><Loader2 className="h-6 w-6 animate-spin text-accent" /></div>;
   
   if (!rawLessons || rawLessons.length === 0) return (
     <div className="h-40 flex items-center justify-center text-[9px] font-black uppercase text-slate-600 italic border border-dashed border-white/5 rounded-3xl mt-4 px-4 text-center">
@@ -171,7 +171,7 @@ export default function AcademyBrowser() {
 
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
-          <Loader2 className="h-8 w-8 animate-spin text-accent opacity-30" />
+          <Loader2 className="h-10 w-10 animate-spin text-accent" />
           <p className="text-[9px] font-black uppercase text-slate-400 tracking-[0.3em]">Loading Library...</p>
         </div>
       ) : (
