@@ -66,7 +66,8 @@ import {
   Crown, 
   Sparkles, 
   Flame, 
-  X
+  X,
+  CheckCircle2
 } from "lucide-react";
 import { useUser, useFirestore, useDoc } from "@/firebase";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
@@ -87,6 +88,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
+import { SmartAvatar } from "@/components/smart-avatar";
 import { cn } from "@/lib/utils";
 
 type BlockType = 
@@ -203,13 +205,6 @@ export default function PageEditorTerminal() {
 
     setLoading(true);
     try {
-      const { checkUsernameUnique } = await import('@/lib/social');
-      if (!isLanding) {
-         const isUnique = await checkUsernameUnique(firestore, slug, pageId as string);
-         // Note: social.ts uses collection "users" for uniqueness check, pages might need their own 
-         // but for simplicity in this proto we trust the admin or rely on Firestore doc paths.
-      }
-
       await setDoc(pageRef, {
         id: pageId,
         title,

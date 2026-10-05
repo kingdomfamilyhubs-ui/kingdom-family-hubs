@@ -158,6 +158,18 @@ export function BlockRenderer({ block, pageTitle }: { block: any, pageTitle: str
   );
   const { data: executiveRoster } = useCollection(leadersQuery);
 
+  const latestPostsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "posts"), orderBy("createdAt", "desc"), limit(3)),
+    [firestore]
+  );
+  const { data: latestPosts } = useCollection(latestPostsQuery);
+
+  const latestPagesQuery = useMemoFirebase(() => 
+    query(collection(firestore, "pages"), where("status", "==", "PUBLISHED"), orderBy("updatedAt", "desc"), limit(5)),
+    [firestore]
+  );
+  const { data: latestPages } = useCollection(latestPagesQuery);
+
   return (
     <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
       {/* INSTITUTIONAL LAYOUTS */}
@@ -269,7 +281,7 @@ export function BlockRenderer({ block, pageTitle }: { block: any, pageTitle: str
         </Card>
       )}
 
-      {block.type === 'POST_AUTHOR' && (
+      {(block.type === 'POST_AUTHOR' || block.type === 'POST_AUTHOR_NAME') && (
         <div className="flex items-center gap-4 py-8 border-b border-slate-100">
           <SmartAvatar src={block.subValue} className="h-12 w-12 shadow-md" />
           <div className="flex flex-col">
@@ -286,11 +298,19 @@ export function BlockRenderer({ block, pageTitle }: { block: any, pageTitle: str
         </div>
       )}
 
-      {block.type === 'POST_DATE' && (
+      {block.type === 'POST_DATE' || block.type === 'POST_DATE_PUBLISHED' || block.type === 'POST_DATE_MODIFIED' && (
          <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase text-slate-400">
            <CalendarIcon className="h-3.5 w-3.5" />
            {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
          </div>
+      )}
+
+      {block.type === 'POST_CATEGORIES' || block.type === 'POST_TAGS' && (
+        <div className="flex flex-wrap gap-2 py-4">
+           {block.value?.split(',').map((tag: string) => (
+             <Badge key={tag} className="bg-primary/5 text-primary border-none font-black text-[8px] uppercase px-3 py-1">{tag.trim()}</Badge>
+           ))}
+        </div>
       )}
 
       {(block.type === 'POST_NEXT' || block.type === 'POST_PREV') && (
@@ -304,6 +324,56 @@ export function BlockRenderer({ block, pageTitle }: { block: any, pageTitle: str
               {block.type === 'POST_NEXT' && <ChevronsRight className="h-5 w-5 text-primary group-hover:translate-x-1 transition-transform" />}
            </Button>
         </div>
+      )}
+
+      {/* WIDGETS */}
+      {block.type === 'WIDGET_POSTS' && (
+        <div className="space-y-8">
+           <h3 className="text-xl font-black uppercase italic flex items-center gap-3"><History className="h-5 w-5 text-primary" /> Latest Signals</h3>
+           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {latestPosts?.map(post => (
+                <Card key={post.id} className="rounded-3xl border-none shadow-md bg-white p-6 border border-slate-50">
+                  <div className="space-y-4">
+                     <Badge className="bg-primary/5 text-primary border-none text-[7px] font-black uppercase">{post.category || 'GLOBAL'}</Badge>
+                     <h4 className="text-sm font-black uppercase italic line-clamp-2"><AutoTranslate>{post.title || post.content.substring(0, 40)}</AutoTranslate></h4>
+                     <p className="text-[10px] font-bold text-slate-400 uppercase">{formatDate(post.createdAt)}</p>
+                  </div>
+                </Card>
+              ))}
+           </div>
+        </div>
+      )}
+
+      {block.type === 'WIDGET_PAGES' && (
+        <div className="space-y-6">
+           <h3 className="text-lg font-black uppercase italic flex items-center gap-3"><Globe className="h-5 w-5 text-primary" /> Sector Registry</h3>
+           <div className="divide-y divide-slate-100 bg-slate-50 rounded-3xl overflow-hidden border border-slate-100">
+              {latestPages?.map(p => (
+                <div key={p.id} className="p-5 flex items-center justify-between hover:bg-white transition-colors cursor-pointer" onClick={() => router.push(`/p/${p.slug}`)}>
+                   <span className="text-xs font-black uppercase italic"><AutoTranslate>{p.title}</AutoTranslate></span>
+                   <ChevronRight className="h-4 w-4 text-slate-300" />
+                </div>
+              ))}
+           </div>
+        </div>
+      )}
+
+      {block.type === 'TAG_CLOUD' && (
+        <div className="flex flex-wrap gap-2 py-4">
+           {['Vision', 'Warfare', 'Missions', 'Family', 'Economy', 'Doctrine', 'Youth', 'Healing'].map(tag => (
+             <Badge key={tag} variant="outline" className="px-4 py-1.5 rounded-full border-2 border-slate-100 text-slate-500 font-black uppercase text-[9px] hover:border-primary hover:text-primary transition-all cursor-pointer">{tag}</Badge>
+           ))}
+        </div>
+      )}
+
+      {block.type === 'SHORTCODE' && (
+         <div className="py-4">
+            {block.value === '[tithe_button]' ? (
+               <Button className="h-16 px-12 bg-emerald-600 text-white rounded-2xl font-black uppercase italic text-xs shadow-xl"><Flame className="h-5 w-5 mr-3" /> Fulfill Tithe Signal</Button>
+            ) : block.value === '[verse_of_day]' ? (
+               <div className="p-8 bg-slate-900 text-primary rounded-3xl text-center italic font-black text-xl">"Trust in the Lord with all thine heart..."</div>
+            ) : <p className="text-[10px] font-black uppercase text-red-500">Invalid Shortcode: {block.value}</p>}
+         </div>
       )}
 
       {/* BASE BLOCKS */}
@@ -633,11 +703,11 @@ function AudioSignal({ id, label }: { id: string, label?: string }) {
     <Card className="rounded-3xl border-none bg-[#0b0e14] text-white p-6 shadow-xl flex items-center justify-between group overflow-hidden">
        <div className="flex items-center gap-5">
           <Button onClick={toggle} className="h-14 w-14 rounded-2xl bg-white text-black hover:bg-primary hover:text-white transition-all">
-            {isPlaying ? <X className="h-6 w-6" /> : <PlayCircle className="h-6 w-6" />}
+            {isPlaying ? <XCircle className="h-6 w-6" /> : <PlayCircle className="h-6 w-6" />}
           </Button>
           <div className="space-y-1">
              <h4 className="text-lg font-black uppercase italic leading-none"><AutoTranslate>{label || 'Acoustic Dispatch'}</AutoTranslate></h4>
-             <span className="text-[7px] font-black uppercase tracking-[0.4em] text-primary">Live Impartation</span>
+             <span className="text-[7px] font-black uppercase tracking-widest text-primary italic">Live Impartation</span>
           </div>
        </div>
        <div className="flex items-center gap-2 opacity-40">
@@ -653,6 +723,10 @@ const handleFileDownload = async (id: string) => {
   if (url) window.open(url, "_blank");
 };
 
-function X({ className }: { className?: string }) {
-  return <XCircle className={className} />;
-}
+const formatDate = (date: any) => {
+  if (!date) return "Just now";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch (e) { return "Recently"; }
+};
