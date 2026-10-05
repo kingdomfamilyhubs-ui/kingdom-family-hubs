@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -348,8 +347,8 @@ export default function CommunityChatroom() {
   );
 
   return (
-    <div className="max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col animate-fade-in bg-white shadow-2xl rounded-[3rem] overflow-hidden border border-slate-100">
-      <header className="p-4 md:p-8 bg-[#0b0e14] border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between shrink-0 text-white relative overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-64px)] md:h-[calc(94vh-80px)] -m-6 md:-m-12 lg:-m-16 bg-white animate-fade-in relative z-10 overflow-hidden">
+      <header className="p-4 md:p-8 bg-[#0b0e14] border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between shrink-0 text-white relative overflow-hidden shadow-xl z-30">
         <CommunityHeaderImage src={community?.headerURL} communityId={communityId as string} />
         
         <div className="flex items-center gap-3 md:gap-6 min-w-0 flex-1 relative z-10">
@@ -416,173 +415,177 @@ export default function CommunityChatroom() {
         </div>
       </header>
 
-      <ScrollArea className="flex-1 p-4 md:p-8 bg-slate-50/50">
-        <div className="space-y-8">
-          <div className="flex flex-col items-center justify-center py-10 opacity-30">
-            <Shield className="h-8 w-8 text-primary mb-2" />
-            <p className="text-[9px] font-black uppercase tracking-[0.4em] text-center">Secure Institutional Coordinate</p>
-          </div>
+      <div className="flex-1 overflow-hidden relative bg-slate-50/50">
+        <ScrollArea className="h-full w-full">
+          <div className="p-4 md:p-8 space-y-8 max-w-5xl mx-auto pb-32">
+            <div className="flex flex-col items-center justify-center py-10 opacity-30">
+              <Shield className="h-8 w-8 text-primary mb-2" />
+              <p className="text-[9px] font-black uppercase tracking-[0.4em] text-center">Secure Institutional Coordinate</p>
+            </div>
 
-          {messages?.map((msg) => {
-            const isMe = msg.senderId === user?.uid;
-            
-            return (
-              <div key={msg.id} className={cn("flex flex-col max-w-[85%] md:max-w-[80%] animate-in fade-in slide-in-from-bottom-3 duration-500 group", isMe ? "ml-auto items-end" : "mr-auto items-start")}>
-                {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
-                <div className={cn(
-                  "p-4 md:p-5 rounded-[1.5rem] md:rounded-[2rem] shadow-sm relative",
-                  isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-white text-slate-900 rounded-bl-none border border-slate-100"
-                )}>
-                  {isMe && (
-                    <div className="absolute -left-10 top-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-slate-400 hover:text-primary">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
-                          {msg.type === 'TEXT' && (
-                            <DropdownMenuItem onClick={() => handleStartEdit(msg)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
-                              <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+            {messages?.map((msg) => {
+              const isMe = msg.senderId === user?.uid;
+              
+              return (
+                <div key={msg.id} className={cn("flex flex-col max-w-[85%] md:max-w-[80%] animate-in fade-in slide-in-from-bottom-3 duration-500 group", isMe ? "ml-auto items-end" : "mr-auto items-start")}>
+                  {!isMe && <span className="text-[8px] font-black uppercase text-slate-400 mb-1 px-4">{msg.senderName}</span>}
+                  <div className={cn(
+                    "p-4 md:p-5 rounded-[1.5rem] md:rounded-[2rem] shadow-sm relative",
+                    isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-white text-slate-900 rounded-bl-none border border-slate-100"
+                  )}>
+                    {isMe && (
+                      <div className="absolute -left-10 top-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-slate-400 hover:text-primary">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                            {msg.type === 'TEXT' && (
+                              <DropdownMenuItem onClick={() => handleStartEdit(msg)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
+                                <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem onClick={() => handleDeleteMessage(msg.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
+                                <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
                             </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem onClick={() => handleDeleteMessage(msg.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
-                              <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    )}
 
-                  {msg.type === "TEXT" && <p className="text-sm font-medium leading-relaxed break-words"><AutoTranslate>{msg.text}</AutoTranslate></p>}
-                  
-                  {msg.type === "VOICE" && (
-                    <div className="flex flex-col gap-2 min-w-[200px] cursor-pointer" onClick={() => playVoiceNote(msg.mediaId)}>
-                      <div className="flex items-center gap-4">
-                        <div className="h-10 w-10 rounded-full bg-emerald-500 flex items-center justify-center text-white shadow-lg">
-                          <Play className="h-4 w-4 fill-current" />
+                    {msg.type === "TEXT" && <p className="text-sm font-medium leading-relaxed break-words"><AutoTranslate>{msg.text}</AutoTranslate></p>}
+                    
+                    {msg.type === "VOICE" && (
+                      <div className="flex flex-col gap-2 min-w-[200px] cursor-pointer" onClick={() => playVoiceNote(msg.mediaId)}>
+                        <div className="flex items-center gap-4">
+                          <div className="h-10 w-10 rounded-full bg-emerald-500 flex items-center justify-center text-white shadow-lg">
+                            <Play className="h-4 w-4 fill-current" />
+                          </div>
+                          <div className="flex-1">
+                            <VoiceWaveform />
+                          </div>
                         </div>
-                        <div className="flex-1">
-                          <VoiceWaveform />
+                        <div className="flex justify-between items-center px-1">
+                          <span className="text-[9px] font-black uppercase text-emerald-500 tracking-widest">Acoustic Dispatch</span>
+                          <span className="text-[9px] font-bold text-slate-500 uppercase">{msg.duration}s</span>
                         </div>
                       </div>
-                      <div className="flex justify-between items-center px-1">
-                        <span className="text-[9px] font-black uppercase text-emerald-500 tracking-widest">Acoustic Dispatch</span>
-                        <span className="text-[9px] font-bold text-slate-500 uppercase">{msg.duration}s</span>
-                      </div>
-                    </div>
-                  )}
+                    )}
 
-                  {msg.type === "IMAGE" || msg.type === "VIDEO" ? (
-                    <div className="space-y-2">
-                      <MessageMedia mediaId={msg.mediaId} type={msg.type === 'VIDEO' ? 'VIDEO' : 'IMAGE'} />
-                      {msg.text && msg.text !== "Image Signal" && msg.text !== "Video Signal" && (
-                        <p className="text-sm font-medium leading-relaxed break-words"><AutoTranslate>{msg.text}</AutoTranslate></p>
-                      )}
-                    </div>
-                  ) : null}
-
-                  {msg.type === "POLL" && (
-                    <div className="space-y-4 min-w-[220px] md:min-w-[240px]">
-                      <div className="flex items-center gap-2 text-primary font-black uppercase italic text-xs">
-                        <BarChart2 className="h-4 w-4" /> Tactical Inquiry
-                      </div>
-                      <h4 className="font-bold text-sm leading-tight break-words"><AutoTranslate>{msg.poll.question}</AutoTranslate></h4>
+                    {msg.type === "IMAGE" || msg.type === "VIDEO" ? (
                       <div className="space-y-2">
-                        {msg.poll.options.map((opt: any, oIdx: number) => (
-                          <Button key={oIdx} variant="outline" className="w-full justify-between h-10 rounded-xl bg-slate-50/50 border-slate-100 text-[10px] font-bold">
-                            <span className="truncate pr-2"><AutoTranslate>{opt.text}</AutoTranslate></span>
-                            <span className="opacity-40 shrink-0">{opt.votes?.length || 0} Votes</span>
-                          </Button>
-                        ))}
+                        <MessageMedia mediaId={msg.mediaId} type={msg.type === 'VIDEO' ? 'VIDEO' : 'IMAGE'} />
+                        {msg.text && msg.text !== "Image Signal" && msg.text !== "Video Signal" && (
+                          <p className="text-sm font-medium leading-relaxed break-words"><AutoTranslate>{msg.text}</AutoTranslate></p>
+                        )}
                       </div>
+                    ) : null}
+
+                    {msg.type === "POLL" && (
+                      <div className="space-y-4 min-w-[220px] md:min-w-[240px]">
+                        <div className="flex items-center gap-2 text-primary font-black uppercase italic text-xs">
+                          <BarChart2 className="h-4 w-4" /> Tactical Inquiry
+                        </div>
+                        <h4 className="font-bold text-sm leading-tight break-words"><AutoTranslate>{msg.poll.question}</AutoTranslate></h4>
+                        <div className="space-y-2">
+                          {msg.poll.options.map((opt: any, oIdx: number) => (
+                            <Button key={oIdx} variant="outline" className="w-full justify-between h-10 rounded-xl bg-slate-50/50 border-slate-100 text-[10px] font-bold">
+                              <span className="truncate pr-2"><AutoTranslate>{opt.text}</AutoTranslate></span>
+                              <span className="opacity-40 shrink-0">{opt.votes?.length || 0} Votes</span>
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className={cn("flex items-center gap-1.5 mt-2 opacity-30", isMe ? 'justify-end' : 'justify-start')}>
+                      {msg.isEdited && <span className="text-[7px] font-black uppercase text-primary">Corrected</span>}
+                      <span className="text-[7px] font-black uppercase">
+                        {msg.createdAt?.toDate?.()?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) || "Transmitting"}
+                      </span>
                     </div>
-                  )}
-
-                  <div className={cn("flex items-center gap-1.5 mt-2 opacity-30", isMe ? 'justify-end' : 'justify-start')}>
-                    {msg.isEdited && <span className="text-[7px] font-black uppercase text-primary">Corrected</span>}
-                    <span className="text-[7px] font-black uppercase">
-                      {msg.createdAt?.toDate?.()?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) || "Transmitting"}
-                    </span>
                   </div>
                 </div>
+              );
+            })}
+            
+            {typingStatus && (
+              <div className="flex items-center gap-2 text-slate-400 animate-pulse px-4 animate-in fade-in duration-300">
+                <span className="text-[10px] font-black uppercase italic">{typingStatus.userName || 'Citizen'} is typing signal...</span>
               </div>
-            );
-          })}
-          
-          {typingStatus && (
-            <div className="flex items-center gap-2 text-slate-400 animate-pulse px-4 animate-in fade-in duration-300">
-              <span className="text-[10px] font-black uppercase italic">{typingStatus.userName || 'Citizen'} is typing signal...</span>
+            )}
+            <div ref={scrollRef} />
+          </div>
+        </ScrollArea>
+      </div>
+
+      <footer className="p-4 md:p-6 bg-white border-t border-slate-100 shrink-0 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.02)]">
+        <div className="max-w-5xl mx-auto">
+          <form onSubmit={handleSendMessage} className="flex items-center gap-2 md:gap-3">
+            <div className="flex gap-1 md:gap-2">
+              <Dialog open={isCreatingPoll} onOpenChange={setIsCreatingPoll}>
+                <DialogTrigger asChild>
+                  <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-2xl text-slate-400 hover:text-primary">
+                    <BarChart2 className="h-5 w-5" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle className="text-2xl font-black uppercase italic">Establish Poll</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-6 pt-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black text-slate-500 uppercase">Strategic Question</Label>
+                      <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={pollForm.question} onChange={e => setPollForm({...pollForm, question: e.target.value})} />
+                    </div>
+                    <div className="space-y-4">
+                      <Label className="text-[10px] font-black text-slate-500 uppercase">Tactical Options</Label>
+                      {pollForm.options.map((opt, idx) => (
+                        <Input key={idx} className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder={`Option ${idx+1}`} value={opt} onChange={e => {
+                          const next = [...pollForm.options];
+                          next[idx] = e.target.value;
+                          setPollForm({...pollForm, options: next});
+                        }} />
+                      ))}
+                      <Button variant="ghost" onClick={() => setPollForm({...pollForm, options: [...pollForm.options, ""]})} className="text-primary text-[10px] font-black uppercase p-0">+ Add Coordinate</Button>
+                    </div>
+                    <Button onClick={handleCreatePoll} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Dispatch Poll</Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+              <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-slate-400 hover:text-primary" onClick={() => fileInputRef.current?.click()}>
+                <ImageIcon className="h-5 w-5" />
+              </Button>
+              <input type="file" ref={fileInputRef} className="hidden" accept="image/*,video/*" onChange={handleFileSelect} />
             </div>
-          )}
-          <div ref={scrollRef} />
+
+            <div className="flex-1 relative">
+              <Input 
+                placeholder={isRecording ? "Capture Active..." : isUploading ? "Transmitting Media..." : "Dispatch signal..."} 
+                className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-100 bg-slate-50/50 pr-16 shadow-inner text-slate-900 text-sm"
+                value={newMessage}
+                onChange={(e) => {
+                  setNewMessage(e.target.value);
+                  if (user) setTyping(firestore, communityId as string, user.uid, e.target.value.length > 0, profile?.fullName || "Citizen");
+                }}
+                disabled={isRecording || isUploading}
+              />
+              <div className="absolute right-1.5 md:right-2 top-1.5 md:top-2 flex items-center gap-1">
+                {!newMessage.trim() ? (
+                  <Button type="button" onMouseDown={startVoiceNote} onMouseUp={stopVoiceNote} className={cn("h-9 w-9 md:h-10 md:w-10 rounded-xl", isRecording ? 'bg-red-500' : 'bg-primary')}>
+                    <Mic className="h-4 w-4" />
+                  </Button>
+                ) : (
+                  <Button type="submit" className="h-9 w-9 md:h-10 md:w-10 rounded-xl bg-primary">
+                    <Send className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            </div>
+          </form>
         </div>
-      </ScrollArea>
-
-      <footer className="p-4 md:p-6 bg-white border-t border-slate-100 shrink-0">
-        <form onSubmit={handleSendMessage} className="flex items-center gap-2 md:gap-3">
-          <div className="flex gap-1 md:gap-2">
-            <Dialog open={isCreatingPoll} onOpenChange={setIsCreatingPoll}>
-              <DialogTrigger asChild>
-                <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-2xl text-slate-400 hover:text-primary">
-                  <BarChart2 className="h-5 w-5" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl font-black uppercase italic">Establish Poll</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-6 pt-4">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black text-slate-500 uppercase">Strategic Question</Label>
-                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={pollForm.question} onChange={e => setPollForm({...pollForm, question: e.target.value})} />
-                  </div>
-                  <div className="space-y-4">
-                    <Label className="text-[10px] font-black text-slate-500 uppercase">Tactical Options</Label>
-                    {pollForm.options.map((opt, idx) => (
-                      <Input key={idx} className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder={`Option ${idx+1}`} value={opt} onChange={e => {
-                        const next = [...pollForm.options];
-                        next[idx] = e.target.value;
-                        setPollForm({...pollForm, options: next});
-                      }} />
-                    ))}
-                    <Button variant="ghost" onClick={() => setPollForm({...pollForm, options: [...pollForm.options, ""]})} className="text-primary text-[10px] font-black uppercase p-0">+ Add Coordinate</Button>
-                  </div>
-                  <Button onClick={handleCreatePoll} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Dispatch Poll</Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-            <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-slate-400 hover:text-primary" onClick={() => fileInputRef.current?.click()}>
-              <ImageIcon className="h-5 w-5" />
-            </Button>
-            <input type="file" ref={fileInputRef} className="hidden" accept="image/*,video/*" onChange={handleFileSelect} />
-          </div>
-
-          <div className="flex-1 relative">
-            <Input 
-              placeholder={isRecording ? "Capture Active..." : isUploading ? "Transmitting Media..." : "Dispatch signal..."} 
-              className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-100 bg-slate-50/50 pr-16 shadow-inner text-slate-900 text-sm"
-              value={newMessage}
-              onChange={(e) => {
-                setNewMessage(e.target.value);
-                if (user) setTyping(firestore, communityId as string, user.uid, e.target.value.length > 0, profile?.fullName || "Citizen");
-              }}
-              disabled={isRecording || isUploading}
-            />
-            <div className="absolute right-1.5 md:right-2 top-1.5 md:top-2 flex items-center gap-1">
-              {!newMessage.trim() ? (
-                <Button type="button" onMouseDown={startVoiceNote} onMouseUp={stopVoiceNote} className={cn("h-9 w-9 md:h-10 md:w-10 rounded-xl", isRecording ? 'bg-red-500' : 'bg-primary')}>
-                  <Mic className="h-4 w-4" />
-                </Button>
-              ) : (
-                <Button type="submit" className="h-9 w-9 md:h-10 md:w-10 rounded-xl bg-primary">
-                  <Send className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          </div>
-        </form>
       </footer>
 
       {/* EDIT DIALOG */}

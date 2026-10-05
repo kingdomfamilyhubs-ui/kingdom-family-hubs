@@ -382,8 +382,8 @@ export default function DirectMessageRoom() {
   const isFriendOnline = friendPresence?.status === "online";
 
   return (
-    <div className="w-full h-[calc(100vh-80px)] md:h-[calc(100vh-100px)] flex flex-col animate-fade-in bg-white overflow-hidden -m-6 md:-m-12 lg:-m-16 relative z-10">
-      <header className="flex items-center justify-between p-4 md:p-6 bg-[#0b0e14] border-b border-white/10 shrink-0 text-white z-20">
+    <div className="flex flex-col h-[calc(100vh-64px)] md:h-[calc(94vh-80px)] -m-6 md:-m-12 lg:-m-16 bg-white animate-fade-in relative z-10 overflow-hidden">
+      <header className="flex items-center justify-between p-4 md:p-6 bg-[#0b0e14] border-b border-white/10 shrink-0 text-white z-30 shadow-xl">
         <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
           <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full shrink-0 text-white/60 hover:text-white hover:bg-white/5">
             <ChevronLeft className="h-5 w-5" />
@@ -427,111 +427,113 @@ export default function DirectMessageRoom() {
         </div>
       </header>
 
-      <ScrollArea className="flex-1 p-4 md:p-8 bg-slate-50/50">
-        <div className="space-y-8 max-w-5xl mx-auto">
-          <div className="flex flex-col items-center justify-center py-10 opacity-30">
-            <div className="p-4 rounded-3xl bg-white border border-slate-100 shadow-sm flex items-center gap-3">
-              <Lock className="h-4 w-4 text-emerald-500" />
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">End-to-End Encrypted Signal</span>
+      <div className="flex-1 overflow-hidden relative bg-slate-50/50">
+        <ScrollArea className="h-full w-full">
+          <div className="p-4 md:p-8 space-y-8 max-w-5xl mx-auto pb-32">
+            <div className="flex flex-col items-center justify-center py-10 opacity-30">
+              <div className="p-4 rounded-3xl bg-white border border-slate-100 shadow-sm flex items-center gap-3">
+                <Lock className="h-4 w-4 text-emerald-500" />
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">End-to-End Encrypted Signal</span>
+              </div>
             </div>
-          </div>
 
-          {messages?.map((msg) => {
-            const isMe = msg.senderId === user?.uid;
-            const isSystem = msg.type === "SYSTEM";
+            {messages?.map((msg) => {
+              const isMe = msg.senderId === user?.uid;
+              const isSystem = msg.type === "SYSTEM";
 
-            if (isSystem) {
+              if (isSystem) {
+                return (
+                  <div key={msg.id} className="flex justify-center">
+                    <Badge className="bg-slate-100 text-slate-400 border-none font-bold uppercase text-[8px] py-1 px-3 rounded-full">
+                      <AutoTranslate>{msg.text}</AutoTranslate> • {formatMsgTime(msg.createdAt)}
+                    </Badge>
+                  </div>
+                );
+              }
+
               return (
-                <div key={msg.id} className="flex justify-center">
-                  <Badge className="bg-slate-100 text-slate-400 border-none font-bold uppercase text-[8px] py-1 px-3 rounded-full">
-                    <AutoTranslate>{msg.text}</AutoTranslate> • {formatMsgTime(msg.createdAt)}
-                  </Badge>
-                </div>
-              );
-            }
-
-            return (
-              <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-3 duration-500 group`}>
-                <div className={`max-w-[85%] md:max-w-[70%] space-y-2 flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                  <div className={`p-4 md:p-5 rounded-[1.8rem] shadow-sm relative ${isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-white text-slate-900 rounded-bl-none border border-slate-100"}`}>
-                    {isMe && (
-                      <div className="absolute -left-10 top-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-slate-400 hover:text-primary">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
-                            {msg.type === 'TEXT' && (
-                              <DropdownMenuItem onClick={() => handleStartEdit(msg)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
-                                <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-3 duration-500 group`}>
+                  <div className={`max-w-[85%] md:max-w-[70%] space-y-2 flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
+                    <div className={`p-4 md:p-5 rounded-[1.8rem] shadow-sm relative ${isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-white text-slate-900 rounded-bl-none border border-slate-100"}`}>
+                      {isMe && (
+                        <div className="absolute -left-10 top-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-slate-400 hover:text-primary">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                              {msg.type === 'TEXT' && (
+                                <DropdownMenuItem onClick={() => handleStartEdit(msg)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
+                                  <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuItem onClick={() => handleDeleteMessage(msg.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
+                                <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
                               </DropdownMenuItem>
-                            )}
-                            <DropdownMenuItem onClick={() => handleDeleteMessage(msg.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
-                              <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      )}
 
-                    {msg.type === "VOICE" ? (
-                      <div className="flex flex-col gap-2 min-w-[200px] cursor-pointer group/voice" onClick={() => playVoiceNote(msg.mediaId)}>
-                        <div className="flex items-center gap-4">
-                           <div className="h-10 w-10 rounded-full bg-emerald-500 flex items-center justify-center text-white group-hover/voice:scale-105 transition-transform shadow-lg">
-                             {(activeSignal?.id === msg.mediaId && isPlaying) ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
-                           </div>
-                           <div className="flex-1">
-                              <VoiceWaveform />
-                           </div>
-                        </div>
-                        <div className="flex justify-between items-center px-1">
-                          <span className="text-[9px] font-black uppercase text-emerald-500 tracking-widest">Active Frequency</span>
-                          <span className="text-[9px] font-bold text-slate-500 uppercase">{msg.duration || 0}s</span>
-                        </div>
-                      </div>
-                    ) : msg.type === "IMAGE" || msg.type === "VIDEO" ? (
-                      <div className="space-y-2">
-                        <MessageMedia mediaId={msg.mediaId} type={msg.type === 'VIDEO' ? 'VIDEO' : 'IMAGE'} />
-                        {msg.text && msg.text !== "Image Signal" && msg.text !== "Video Signal" && (
-                          <div className="text-sm font-medium leading-relaxed break-words">
-                            <AutoTranslate>{msg.text}</AutoTranslate>
+                      {msg.type === "VOICE" ? (
+                        <div className="flex flex-col gap-2 min-w-[200px] cursor-pointer group/voice" onClick={() => playVoiceNote(msg.mediaId)}>
+                          <div className="flex items-center gap-4">
+                             <div className="h-10 w-10 rounded-full bg-emerald-500 flex items-center justify-center text-white group-hover/voice:scale-105 transition-transform shadow-lg">
+                               {(activeSignal?.id === msg.mediaId && isPlaying) ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
+                             </div>
+                             <div className="flex-1">
+                                <VoiceWaveform />
+                             </div>
                           </div>
-                        )}
+                          <div className="flex justify-between items-center px-1">
+                            <span className="text-[9px] font-black uppercase text-emerald-500 tracking-widest">Active Frequency</span>
+                            <span className="text-[9px] font-bold text-slate-500 uppercase">{msg.duration || 0}s</span>
+                          </div>
+                        </div>
+                      ) : msg.type === "IMAGE" || msg.type === "VIDEO" ? (
+                        <div className="space-y-2">
+                          <MessageMedia mediaId={msg.mediaId} type={msg.type === 'VIDEO' ? 'VIDEO' : 'IMAGE'} />
+                          {msg.text && msg.text !== "Image Signal" && msg.text !== "Video Signal" && (
+                            <div className="text-sm font-medium leading-relaxed break-words">
+                              <AutoTranslate>{msg.text}</AutoTranslate>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="text-sm font-medium leading-relaxed break-words">
+                          <AutoTranslate>{msg.text}</AutoTranslate>
+                        </div>
+                      )}
+                      
+                      <div className={cn("flex items-center gap-1.5 mt-2 opacity-40", isMe ? 'justify-end' : 'justify-start')}>
+                        {msg.isEdited && <span className="text-[7px] font-black uppercase text-primary">Corrected</span>}
+                        <span className="text-[7px] font-bold uppercase tracking-tighter">
+                          {formatMsgTime(msg.createdAt)}
+                        </span>
                       </div>
-                    ) : (
-                      <div className="text-sm font-medium leading-relaxed break-words">
-                        <AutoTranslate>{msg.text}</AutoTranslate>
-                      </div>
-                    )}
-                    
-                    <div className={cn("flex items-center gap-1.5 mt-2 opacity-40", isMe ? 'justify-end' : 'justify-start')}>
-                      {msg.isEdited && <span className="text-[7px] font-black uppercase text-primary">Corrected</span>}
-                      <span className="text-[7px] font-bold uppercase tracking-tighter">
-                        {formatMsgTime(msg.createdAt)}
-                      </span>
                     </div>
                   </div>
                 </div>
+              );
+            })}
+            
+            {typingStatus && (
+              <div className="flex justify-start animate-in fade-in slide-in-from-left-2 duration-300">
+                <div className="bg-slate-200/50 p-4 rounded-full flex gap-1.5 items-center">
+                  <div className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                  <div className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                  <div className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce" />
+                </div>
               </div>
-            );
-          })}
-          
-          {typingStatus && (
-            <div className="flex justify-start animate-in fade-in slide-in-from-left-2 duration-300">
-              <div className="bg-slate-200/50 p-4 rounded-full flex gap-1.5 items-center">
-                <div className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                <div className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                <div className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce" />
-              </div>
-            </div>
-          )}
-          <div ref={scrollRef} />
-        </div>
-      </ScrollArea>
+            )}
+            <div ref={scrollRef} />
+          </div>
+        </ScrollArea>
+      </div>
 
-      <footer className="p-4 md:p-6 bg-white border-t border-slate-100 shrink-0 z-20">
+      <footer className="p-4 md:p-6 bg-white border-t border-slate-100 shrink-0 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.02)]">
         <div className="max-w-5xl mx-auto">
           {isRecording ? (
             <div className="flex items-center justify-between bg-red-50 p-4 rounded-[2rem] border-2 border-red-100 animate-in slide-in-from-bottom-2">
