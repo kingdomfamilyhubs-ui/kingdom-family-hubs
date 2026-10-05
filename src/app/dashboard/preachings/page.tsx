@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -32,7 +33,8 @@ import {
   Settings,
   MicVocal,
   User,
-  FileText
+  FileText,
+  BookOpen
 } from "lucide-react";
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
@@ -87,7 +89,7 @@ export default function PreachingArchiveTerminal() {
     }
 
     if (!item.audioUrl) {
-      if (item.videoUrl) {
+      if (item.videoUrl || item.articleContent) {
         setSelectedPreaching(item);
       } else {
         toast({ variant: "destructive", title: "Signal Lost", description: "This impartation is currently not archived." });
@@ -208,7 +210,7 @@ export default function PreachingArchiveTerminal() {
                           </h4>
                        </div>
                        <div className="h-10 w-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-300">
-                          {item.videoUrl ? <MonitorPlay className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+                          {item.articleContent ? <FileText className="h-5 w-5" /> : item.videoUrl ? <MonitorPlay className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
                        </div>
                     </div>
 
@@ -224,30 +226,35 @@ export default function PreachingArchiveTerminal() {
                     
                     <div className="mt-auto pt-6 flex items-center justify-between border-t border-slate-50">
                        <div className="flex items-center gap-3">
-                          <Avatar className="h-8 w-8 ring-1 ring-slate-100">
-                             <AvatarFallback className="bg-primary/10 text-primary text-[8px] font-black">{item.author?.[0]}</AvatarFallback>
-                          </Avatar>
+                          <User className="h-4 w-4 text-primary" />
                           <div className="flex flex-col">
                              <span className="text-[7px] font-black text-slate-400 uppercase leading-none mb-1">Mantle</span>
                              <span className="text-[9px] font-bold text-slate-900 uppercase truncate max-w-[100px]">{item.author}</span>
                           </div>
                        </div>
                        <div className="flex items-center gap-3">
-                          <Button 
-                            onClick={(e) => handlePlay(item, e)}
-                            className={cn(
-                              "h-11 w-11 rounded-2xl shadow-lg transition-all active:scale-90 flex items-center justify-center p-0",
-                              isCurrentPlaying ? "bg-red-600 text-white" : "bg-[#0b0e14] text-white hover:bg-black"
-                            )}
-                          >
-                            {isResolving ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : isCurrentPlaying ? (
-                              <Pause className="h-4 w-4 fill-current" />
-                            ) : (
-                              <Play className="h-4 w-4 fill-current ml-1" />
-                            )}
-                          </Button>
+                          {item.audioUrl && (
+                            <Button 
+                              onClick={(e) => handlePlay(item, e)}
+                              className={cn(
+                                "h-11 w-11 rounded-2xl shadow-lg transition-all active:scale-90 flex items-center justify-center p-0",
+                                isCurrentPlaying ? "bg-red-600 text-white" : "bg-[#0b0e14] text-white hover:bg-black"
+                              )}
+                            >
+                              {isResolving ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : isCurrentPlaying ? (
+                                <Pause className="h-5 w-5 fill-current" />
+                              ) : (
+                                <Play className="h-5 w-5 fill-current ml-1" />
+                              )}
+                            </Button>
+                          )}
+                          {!item.audioUrl && (item.videoUrl || item.articleContent) && (
+                            <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl bg-slate-50 text-slate-400">
+                               <ChevronRight className="h-5 w-5" />
+                            </Button>
+                          )}
                        </div>
                     </div>
                   </div>
@@ -284,7 +291,7 @@ export default function PreachingArchiveTerminal() {
           </div>
           
           <ScrollArea className="flex-1 p-6 md:p-16 bg-white">
-            <div className="max-w-3xl mx-auto space-y-12 pb-10">
+            <div className="max-w-4xl mx-auto space-y-16 pb-20">
               {selectedPreaching?.videoUrl && (
                 <section className="space-y-6">
                   <div className="flex items-center gap-3">
@@ -297,8 +304,8 @@ export default function PreachingArchiveTerminal() {
                 </section>
               )}
 
-              <div className="prose prose-slate max-w-none">
-                <div className="p-8 rounded-[2.5rem] bg-slate-50 border-l-8 border-primary space-y-6">
+              <div className="prose prose-slate max-w-none space-y-12">
+                <div className="p-8 rounded-[2.5rem] bg-slate-50 border-l-8 border-primary space-y-6 shadow-sm">
                    <div className="flex items-center gap-3">
                       <Target className="h-6 w-6 text-primary" />
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Scriptural Anchor</span>
@@ -308,15 +315,27 @@ export default function PreachingArchiveTerminal() {
                    </p>
                 </div>
 
-                <div className="mt-12 space-y-6">
-                  <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3">
                     <FileText className="h-6 w-6 text-primary" />
-                    Strategic Intelligence
-                  </h4>
+                    <h4 className="text-xl font-black uppercase italic text-slate-900">Strategic Intelligence</h4>
+                  </div>
                   <p className="text-lg text-slate-600 font-medium leading-relaxed italic border-l-4 border-slate-100 pl-4 md:pl-8 whitespace-pre-wrap break-words">
                     <AutoTranslate>{selectedPreaching?.description}</AutoTranslate>
                   </p>
                 </div>
+
+                {selectedPreaching?.articleContent && (
+                  <div className="space-y-8 pt-10 border-t border-slate-100">
+                    <div className="flex items-center gap-3">
+                       <BookOpen className="h-8 w-8 text-primary" />
+                       <h4 className="text-2xl md:text-3xl font-black uppercase italic text-slate-900">Written Impartation</h4>
+                    </div>
+                    <div className="text-lg md:text-2xl text-slate-700 leading-loose font-medium italic whitespace-pre-wrap bg-slate-50/50 p-8 md:p-12 rounded-[3rem] border border-slate-100 shadow-inner">
+                      <AutoTranslate>{selectedPreaching.articleContent}</AutoTranslate>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </ScrollArea>

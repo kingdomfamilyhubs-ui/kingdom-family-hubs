@@ -32,7 +32,8 @@ import {
   MicVocal,
   Video,
   MonitorPlay,
-  Calendar
+  Calendar,
+  FileText
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -70,7 +71,8 @@ export default function PreachingAdminTerminal() {
     audioUrl: "",
     videoUrl: "",
     description: "",
-    reference: ""
+    reference: "",
+    articleContent: ""
   });
 
   const preachingQuery = useMemoFirebase(() => 
@@ -107,7 +109,8 @@ export default function PreachingAdminTerminal() {
       audioUrl: "", 
       videoUrl: "", 
       description: "",
-      reference: ""
+      reference: "",
+      articleContent: ""
     });
     setEditingItem(null);
   };
@@ -122,7 +125,8 @@ export default function PreachingAdminTerminal() {
       audioUrl: item.audioUrl || "",
       videoUrl: item.videoUrl || "",
       description: item.description || "",
-      reference: item.reference || ""
+      reference: item.reference || "",
+      articleContent: item.articleContent || ""
     });
     setIsEditing(true);
   };
@@ -145,7 +149,7 @@ export default function PreachingAdminTerminal() {
   };
 
   const handleDelete = (id: string) => {
-    if (!confirm("Terminate this preaching coordinate?")) return;
+    if (!confirm("Confirm termination of this preaching coordinate?")) return;
     deleteDocumentNonBlocking(doc(firestore, "preachings", id));
     toast({ title: "Signal Removed" });
   };
@@ -173,10 +177,10 @@ export default function PreachingAdminTerminal() {
                 <Plus className="h-4 w-4 mr-2 text-primary" /> Dispatch New Preaching
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-4xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-black uppercase italic">Preaching Archive</DialogTitle>
-                <DialogDescription className="text-slate-500">Log Sunday, Wednesday, or Friday service impartations.</DialogDescription>
+                <DialogDescription className="text-slate-500">Log Sunday, Wednesday, or Friday service impartations with audio, video, or article text.</DialogDescription>
               </DialogHeader>
               <form onSubmit={handleSave} className="space-y-6 pt-6">
                 <div className="space-y-2">
@@ -216,19 +220,25 @@ export default function PreachingAdminTerminal() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Mantle (Preacher)</Label>
-                  <Input value={form.author} onChange={e => setForm({...form, author: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" required />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Mantle (Preacher)</Label>
+                    <Input value={form.author} onChange={e => setForm({...form, author: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Scriptural Anchor</Label>
+                    <Input value={form.reference} onChange={e => setForm({...form, reference: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" placeholder="e.g. John 3:16" />
+                  </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Scriptural Anchor</Label>
-                  <Input value={form.reference} onChange={e => setForm({...form, reference: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" placeholder="e.g. John 3:16" />
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Short Summary</Label>
+                  <Textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[80px] text-xs" />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Description</Label>
-                  <Textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[100px] text-xs" />
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Article Content (Optional)</Label>
+                  <Textarea value={form.articleContent} onChange={e => setForm({...form, articleContent: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[250px] text-sm p-4 leading-relaxed" placeholder="Type the full message text here..." />
                 </div>
 
                 <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
@@ -251,7 +261,7 @@ export default function PreachingAdminTerminal() {
               <div className="flex items-center justify-between gap-6">
                 <div className="flex items-center gap-5 flex-1 min-w-0">
                   <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
-                    {item.videoUrl ? <MonitorPlay className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
+                    {item.articleContent ? <FileText className="h-6 w-6" /> : item.videoUrl ? <MonitorPlay className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
@@ -264,6 +274,12 @@ export default function PreachingAdminTerminal() {
                       <span className="flex items-center gap-1"><Calendar className="h-2.5 w-2.5" /> {item.date}</span>
                       <span>•</span>
                       <span className="flex items-center gap-1"><Zap className="h-2.5 w-2.5 text-primary" /> {item.author}</span>
+                      {item.articleContent && (
+                        <>
+                          <span>•</span>
+                          <span className="flex items-center gap-1"><FileText className="h-2.5 w-2.5 text-primary" /> ARTICLE</span>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
