@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -70,9 +71,9 @@ import {
   SidebarGroupLabel,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { signOut } from "firebase/auth";
-import { doc } from "firebase/firestore";
+import { doc, query, collection, where } from "firebase/firestore";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { useTranslation } from "@/context/LanguageContext";
@@ -105,6 +106,25 @@ export function DashboardSidebar() {
     [firestore, user]
   );
   const { data: profile } = useDoc(userRef);
+
+  // UNREAD SIGNAL TRACKING
+  const conversationsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(
+      collection(firestore, "conversations"),
+      where("participantIds", "array-contains", user.uid)
+    );
+  }, [firestore, user]);
+  const { data: conversations } = useCollection(conversationsQuery);
+
+  const unreadCount = React.useMemo(() => {
+    if (!user || !conversations) return 0;
+    return conversations.filter(convo => {
+      const myLastRead = convo.lastRead?.[user.uid]?.toMillis ? convo.lastRead[user.uid].toMillis() : 0;
+      const lastUpdated = convo.updatedAt?.toMillis ? convo.updatedAt.toMillis() : 0;
+      return lastUpdated > myLastRead;
+    }).length;
+  }, [conversations, user]);
 
   const isAdmin = checkIsAdmin(user?.email, null, profile?.roleId);
 
@@ -158,7 +178,7 @@ export function DashboardSidebar() {
         { name: "academy", href: "/dashboard/academy", icon: GraduationCap },
         { name: "digital_store", href: "/dashboard/store", icon: ShoppingBag },
         { name: "global_library", href: "/dashboard/library", icon: Library },
-        { name: "messages", href: "/dashboard/communications", icon: MessageSquare },
+        { name: "messages", href: "/dashboard/communications", icon: MessageSquare, badge: unreadCount > 0 ? unreadCount : undefined },
       ],
     },
     {
@@ -231,7 +251,12 @@ export function DashboardSidebar() {
                             >
                                 <Link href={item.href} className="flex items-center gap-3" onClick={() => setOpenMobile(false)}>
                                   <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-30 group-hover:opacity-100")} />
-                                  <span className="text-xs tracking-tight truncate uppercase italic">{t(item.name)}</span>
+                                  <span className="text-xs tracking-tight truncate uppercase italic flex-1">{t(item.name)}</span>
+                                  {item.badge && (
+                                    <span className="h-4 w-4 rounded-full bg-red-600 text-white text-[8px] font-black flex items-center justify-center animate-in zoom-in">
+                                      {item.badge}
+                                    </span>
+                                  )}
                                 </Link>
                             </SidebarMenuButton>
                           </SidebarMenuItem>

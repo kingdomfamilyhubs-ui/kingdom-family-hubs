@@ -103,16 +103,27 @@ export default function SignalHub() {
   const followingIds = new Set((followingList || []).map(f => f.id));
 
   // Tactical in-memory sorting to ensure zero blockage from index requirements.
-  const conversations = (rawConversations || []).sort((a, b) => {
-    const getTime = (obj: any) => {
-      if (!obj) return 0;
-      if (obj.toMillis) return obj.toMillis();
-      if (obj.seconds) return obj.seconds * 1000;
-      const d = new Date(obj);
-      return isNaN(d.getTime()) ? 0 : d.getTime();
-    };
-    return getTime(b.updatedAt) - getTime(a.updatedAt);
-  });
+  const conversations = React.useMemo(() => {
+    return (rawConversations || []).sort((a, b) => {
+      const getTime = (obj: any) => {
+        if (!obj) return 0;
+        if (obj.toMillis) return obj.toMillis();
+        if (obj.seconds) return obj.seconds * 1000;
+        const d = new Date(obj);
+        return isNaN(d.getTime()) ? 0 : d.getTime();
+      };
+      return getTime(b.updatedAt) - getTime(a.updatedAt);
+    });
+  }, [rawConversations]);
+
+  const unreadConversations = React.useMemo(() => {
+    if (!user) return [];
+    return conversations.filter(convo => {
+      const myLastRead = convo.lastRead?.[user.uid]?.toMillis ? convo.lastRead[user.uid].toMillis() : 0;
+      const lastUpdated = convo.updatedAt?.toMillis ? convo.updatedAt.toMillis() : 0;
+      return lastUpdated > myLastRead;
+    });
+  }, [conversations, user]);
 
   const filteredUsers = (allProfiles || []).filter(p => 
     p.id !== user?.uid && 
@@ -216,8 +227,11 @@ export default function SignalHub() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8">
         <TabsList className="bg-slate-100 p-1 rounded-2xl h-14 w-full flex">
-          <TabsTrigger value="chats" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white">
+          <TabsTrigger value="chats" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white relative">
             Direct Links
+            {unreadConversations.length > 0 && (
+              <span className="absolute -top-1 -right-1 h-4 w-4 bg-primary rounded-full text-[8px] flex items-center justify-center text-white font-bold animate-in zoom-in">{unreadConversations.length}</span>
+            )}
           </TabsTrigger>
           <TabsTrigger value="requests" className="flex-1 rounded-xl font-black uppercase italic text-[10px] data-[state=active]:bg-[#0b0e14] data-[state=active]:text-white relative">
             Pending {friendRequests && friendRequests.length > 0 && <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-600 rounded-full text-[8px] flex items-center justify-center text-white font-bold">{friendRequests.length}</span>}
@@ -239,9 +253,9 @@ export default function SignalHub() {
                 const friendId = convo.participantIds?.find((id: string) => id !== user?.uid);
                 const friendProfile = allProfiles?.find(p => p.id === friendId);
                 
-                const myLastRead = convo.lastRead?.[user?.uid || ''] || 0;
+                const myLastRead = convo.lastRead?.[user?.uid || '']?.toMillis ? convo.lastRead[user?.uid || ''].toMillis() : 0;
                 const lastUpdated = convo.updatedAt?.toMillis ? convo.updatedAt.toMillis() : 0;
-                const isUnread = lastUpdated > (myLastRead?.toMillis ? myLastRead.toMillis() : 0);
+                const isUnread = lastUpdated > myLastRead;
 
                 return (
                   <Card 
