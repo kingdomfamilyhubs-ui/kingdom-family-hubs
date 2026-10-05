@@ -70,7 +70,7 @@ export default function SupportSignalManager() {
     } catch (e) { return "Recently"; }
   };
 
-  if (isLoading) return <div className="p-40 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary opacity-20" /></div>;
+  if (isLoading) return <div className="p-40 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-accent opacity-20" /></div>;
 
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">

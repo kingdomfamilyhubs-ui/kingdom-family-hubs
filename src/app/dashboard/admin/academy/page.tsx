@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -92,7 +91,7 @@ function CourseLessonsPreview({ courseId, firestore }: { courseId: string, fires
   }, [firestore, courseId]);
   const { data: rawLessons, isLoading } = useCollection(lessonsQuery);
 
-  if (isLoading) return <div className="h-48 flex items-center justify-center opacity-20"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
+  if (isLoading) return <div className="h-48 flex items-center justify-center opacity-20"><Loader2 className="h-4 w-4 animate-spin text-accent" /></div>;
   
   if (!rawLessons || rawLessons.length === 0) return (
     <div className="h-48 flex items-center justify-center text-[8px] font-black uppercase text-slate-600 italic border border-dashed border-white/5 rounded-[1.5rem] mt-4 px-4 text-center">
@@ -399,7 +398,7 @@ export default function AdminAcademyManager() {
                     <p className="text-[10px] font-bold text-slate-400 uppercase truncate">Student: {sub.userName}</p>
                   </div>
                   <Button onClick={() => finalizeGrading(sub)} disabled={isFinalizingGrading === sub.id} className="h-12 px-6 rounded-xl bg-[#0b0e14] text-white text-[9px] font-black uppercase italic shrink-0">
-                    {isFinalizingGrading === sub.id ? <Loader2 className="h-4 w-4 animate-spin shrink-0" /> : <Zap className="h-4 w-4 mr-2 text-primary shrink-0" />} <span className="truncate">Verify Grading</span>
+                    {isFinalizingGrading === sub.id ? <Loader2 className="h-4 w-4 animate-spin shrink-0 text-accent" /> : <Zap className="h-4 w-4 mr-2 text-primary shrink-0" />} <span className="truncate">Verify Grading</span>
                   </Button>
                 </div>
               </Card>

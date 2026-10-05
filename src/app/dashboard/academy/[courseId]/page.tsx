@@ -116,7 +116,7 @@ export default function CourseOverview() {
 
   if (!isMounted || courseLoading || progressLoading) return (
     <div className="flex flex-col items-center justify-center py-32">
-      <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      <Loader2 className="h-12 w-12 animate-spin text-accent" />
       <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-widest">Scanning Signal...</p>
     </div>
   );

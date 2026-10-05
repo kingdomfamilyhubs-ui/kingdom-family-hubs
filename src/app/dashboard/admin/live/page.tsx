@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -248,7 +247,7 @@ export default function LiveBroadcastAdmin() {
                   </div>
 
                   <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                    {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 text-primary mr-2" />}
+                    {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2 text-accent" /> : <ShieldCheck className="h-5 w-5 text-primary mr-2" />}
                     {editingSession ? 'Sync Signal' : 'Authorize Broadcast'}
                   </Button>
                 </form>
@@ -260,7 +259,7 @@ export default function LiveBroadcastAdmin() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-1">
         {isLoading ? (
-          <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
+          <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-accent" /></div>
         ) : sessions?.map((s) => (
           <Card key={s.id} className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden group border border-slate-100 flex flex-col">
             <div className="p-8 space-y-6 flex-1">

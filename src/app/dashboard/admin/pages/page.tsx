@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -126,7 +125,7 @@ export default function PageManager() {
         </div>
         {isLoading ? (
           <div className="col-span-full py-20 text-center opacity-30">
-            <Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" />
+            <Loader2 className="h-10 w-10 animate-spin mx-auto text-accent" />
           </div>
         ) : (!pages || pages.filter(p => p.id !== 'landing').length === 0) ? (
           <div className="col-span-full text-center py-32 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">

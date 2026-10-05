@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -102,7 +101,7 @@ export default function HubSectorDashboard() {
 
   if (hubLoading) return (
     <div className="flex flex-col items-center justify-center py-32">
-      <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      <Loader2 className="h-12 w-12 animate-spin text-accent" />
       <p className="text-[10px] font-black uppercase text-slate-400 mt-4 tracking-widest">Scanning Grid...</p>
     </div>
   );
@@ -218,7 +217,7 @@ export default function HubSectorDashboard() {
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
       <header className="flex items-center justify-between px-2">
-        <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50" onClick={() => router.push('/dashboard/hubs')}>
+        <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push('/dashboard/hubs')}>
           <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
         </Button>
         <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full shadow-lg">
@@ -272,7 +271,7 @@ export default function HubSectorDashboard() {
                   hub.isLive ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-emerald-600 text-white hover:bg-emerald-700'
                 )}
               >
-                {togglingLive ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : hub.isLive ? <VideoOff className="h-5 w-5 mr-2" /> : <Video className="h-5 w-5 mr-2" />}
+                {togglingLive ? <Loader2 className="h-5 w-5 animate-spin mr-2 text-accent" /> : hub.isLive ? <VideoOff className="h-5 w-5 mr-2" /> : <Video className="h-5 w-5 mr-2" />}
                 <span className="truncate">{hub.isLive ? 'Terminate Signal' : 'Broadcast Live'}</span>
               </Button>
             )}
@@ -333,7 +332,7 @@ export default function HubSectorDashboard() {
           
           <div className="grid grid-cols-1 gap-6">
             {membersLoading ? (
-              <div className="text-center py-20 opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
+              <div className="text-center py-20 opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-accent" /></div>
             ) : (!members || members.length === 0) ? (
               <Card className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
                 <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Sector Roster Empty • Recruitment Protocol Active</p>
@@ -531,7 +530,7 @@ export default function HubSectorDashboard() {
               />
             </div>
             <Button type="submit" disabled={submittingFollowup} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-              {submittingFollowup ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
+              {submittingFollowup ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Send className="h-4 w-4 mr-2" />}
               Archive Follow-up Log
             </Button>
           </form>

@@ -190,7 +190,7 @@ export default function PodcastTerminal() {
     }
   };
 
-  if (podcastLoading) return <div className="p-40 text-center"><Loader2 className="animate-spin mx-auto h-12 w-12 text-primary opacity-20" /></div>;
+  if (podcastLoading) return <div className="p-40 text-center"><Loader2 className="animate-spin mx-auto h-12 w-12 text-accent opacity-20" /></div>;
   if (!podcast) return <div className="p-20 text-center font-black uppercase">Series Coordinate Missing</div>;
 
   return (
@@ -246,7 +246,7 @@ export default function PodcastTerminal() {
           <ScrollArea className="h-[600px] pr-4">
             <div className="space-y-4">
               {episodesLoading ? (
-                <div className="py-20 text-center opacity-20"><Loader2 className="animate-spin mx-auto h-8 w-8" /></div>
+                <div className="py-20 text-center opacity-20"><Loader2 className="animate-spin mx-auto h-8 w-8 text-accent" /></div>
               ) : (!episodes || episodes.length === 0) ? (
                 <div className="py-20 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
                   <p className="text-[10px] font-black uppercase text-slate-400">No episodes dispatched yet.</p>
@@ -271,7 +271,7 @@ export default function PodcastTerminal() {
                            isActive && isPlaying ? "bg-primary text-white" : "bg-slate-100 text-slate-400 group-hover:bg-primary group-hover:text-white"
                          )}>
                             {isLoading ? (
-                              <Loader2 className="h-5 w-5 animate-spin" />
+                              <Loader2 className="h-5 w-5 animate-spin text-accent" />
                             ) : (isActive && isPlaying) ? (
                               <Pause className="h-5 w-5 fill-current" />
                             ) : (

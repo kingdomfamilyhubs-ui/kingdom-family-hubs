@@ -35,7 +35,7 @@ import { useMemoFirebase } from "@/firebase/provider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { storeMedia } from "@/lib/media-vault";
-import { useRouter } from "next/navigation";
+import { useRouter } from "navigation";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 
@@ -241,10 +241,10 @@ export default function AudioVaultAdmin() {
                   <Label className="text-[10px] font-black uppercase text-slate-500">Acoustic Signal Source</Label>
                   <div className="grid grid-cols-2 gap-3">
                      <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={isUploading || isRecording} className="h-14 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
-                       {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />} Upload MP3
+                       {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Upload className="h-4 w-4 mr-2" />} Upload MP3
                      </Button>
                      <Button type="button" onClick={() => isRecording ? stopRecording() : startRecording()} disabled={isUploading} className={cn("h-14 rounded-xl font-black uppercase text-[9px] transition-all", isRecording ? "bg-red-600 animate-pulse" : "bg-primary text-white")}>
-                        {isRecording ? <Square className="h-4 w-4 mr-2 fill-current" /> : <Mic2 className="h-4 w-4 mr-2" />} {isRecording ? `STOP (${recordingTime}s)` : "Capture Voice"}
+                        {isRecording ? <><Square className="h-4 w-4 mr-2 fill-current" /> STOP ({recordingTime}s)</> : <><Mic2 className="h-4 w-4 mr-2" /> Capture Voice</>}
                      </Button>
                      <input type="file" ref={audioInputRef} className="hidden" accept="audio/*" onChange={handleAudioUpload} />
                   </div>
@@ -276,7 +276,7 @@ export default function AudioVaultAdmin() {
       </header>
 
       <div className="space-y-3 px-1">
-        {isLoading ? <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div> : filteredItems.map(item => (
+        {isLoading ? <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-accent" /></div> : filteredItems.map(item => (
            <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-xl transition-all border border-slate-50 group">
               <div className="flex items-center justify-between gap-6">
                 <div className="flex items-center gap-5 flex-1 min-w-0">

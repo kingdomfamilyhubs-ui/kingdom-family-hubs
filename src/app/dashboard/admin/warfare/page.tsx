@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -227,7 +226,7 @@ export default function WarfareAdminTerminal() {
                 </div>
 
                 <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
+                  {loading ? <Loader2 className="h-5 w-5 animate-spin mr-2 text-accent" /> : <Zap className="h-4 w-4 mr-2" />}
                   {editingItem ? 'Authorize Correction' : 'Dispatch to Grid'}
                 </Button>
               </form>
@@ -248,7 +247,7 @@ export default function WarfareAdminTerminal() {
 
       <div className="grid grid-cols-1 gap-6 px-2">
         {isLoading ? (
-          <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
+          <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-accent" /></div>
         ) : filteredBriefings.length === 0 ? (
           <Card className="rounded-[3rem] border-none bg-slate-50 p-20 text-center space-y-4 border-2 border-dashed border-slate-100">
             <Activity className="h-12 w-12 mx-auto text-slate-200" />
