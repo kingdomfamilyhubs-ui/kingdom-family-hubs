@@ -31,7 +31,8 @@ import {
   Calendar,
   Settings,
   MicVocal,
-  User
+  User,
+  FileText
 } from "lucide-react";
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
