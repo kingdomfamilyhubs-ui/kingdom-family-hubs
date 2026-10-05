@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -31,7 +30,8 @@ import {
   MonitorPlay,
   Calendar,
   Settings,
-  MicVocal
+  MicVocal,
+  User
 } from "lucide-react";
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
