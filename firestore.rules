@@ -22,12 +22,42 @@ service cloud.firestore {
       );
     }
 
-    function isTreasurer() {
-      return isAdmin() || (isSignedIn() && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId == 'Treasurer');
+    // ======================================================
+    // COMMUNICATION LINKS (CALLS & MESSAGES)
+    // ======================================================
+
+    match /calls/{callId} {
+      // Access strictly limited to participants
+      allow read, write: if isSignedIn() && (
+        request.auth.uid == resource.data.callerId || 
+        request.auth.uid == resource.data.receiverId ||
+        request.auth.uid == request.resource.data.callerId ||
+        request.auth.uid == request.resource.data.receiverId
+      );
+      
+      match /callerCandidates/{id} {
+        allow read, write: if isSignedIn();
+      }
+      match /receiverCandidates/{id} {
+        allow read, write: if isSignedIn();
+      }
     }
 
-    function isInvolvedInConvo(convoData) {
-      return isSignedIn() && request.auth.uid in convoData.participantIds;
+    match /conversations/{convoId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+      allow delete: if isAdmin();
+      
+      match /messages/{msgId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+      }
+    }
+
+    match /friend_requests/{reqId} {
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId);
+      allow write: if isSignedIn();
     }
 
     // ======================================================
@@ -60,105 +90,18 @@ service cloud.firestore {
     }
 
     // ======================================================
-    // CMS & PAGE BUILDER
-    // ======================================================
-    
-    match /pages/{pageId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // ======================================================
-    // SOCIAL & PROPHETIC CONTENT
-    // ======================================================
-
-    match /posts/{postId} {
-      allow read: if true;
-      allow create: if isSignedIn();
-      allow update, delete: if isOwner(resource.data.userId) || isAdmin();
-      
-      match /comments/{commentId} {
-        allow read: if true;
-        allow write: if isSignedIn();
-      }
-    }
-
-    match /stories/{storyId} {
-      allow read: if true;
-      allow create: if isSignedIn() && request.auth.uid == request.resource.data.userId;
-      allow delete: if isOwner(resource.data.userId) || isAdmin();
-    }
-
-    match /prayer_requests/{reqId} {
-      allow read: if true;
-      allow create: if isSignedIn();
-      allow update: if isOwner(resource.data.userId) || isSignedIn(); // Allow intercession updates
-      allow delete: if isOwner(resource.data.userId) || isAdmin();
-      
-      match /comments/{id} {
-        allow read: if true;
-        allow write: if isSignedIn();
-      }
-    }
-
-    // ======================================================
-    // COMMUNICATION LINKS
-    // ======================================================
-
-    match /conversations/{convoId} {
-      allow read: if isInvolvedInConvo(resource.data);
-      allow create: if isSignedIn();
-      allow update: if isInvolvedInConvo(resource.data);
-      allow delete: if isInvolvedInConvo(resource.data) || isAdmin();
-      
-      match /messages/{msgId} {
-        allow read: if isSignedIn();
-        allow write: if isSignedIn();
-      }
-    }
-
-    match /friend_requests/{reqId} {
-      allow read: if isSignedIn() && (request.auth.uid == resource.data.fromUserId || request.auth.uid == resource.data.toUserId);
-      allow write: if isSignedIn();
-    }
-
-    match /calls/{callId} {
-      allow read, write: if isSignedIn();
-      match /{allPaths=**} {
-        allow read, write: if isSignedIn();
-      }
-    }
-
-    // ======================================================
     // INSTITUTIONAL SECTORS
     // ======================================================
 
     match /hubs/{hubId} {
       allow read: if true;
       allow write: if isAdmin();
-      
-      match /attendance/{id} {
-        allow read: if isSignedIn();
-        allow write: if isAdmin();
-      }
-    }
-
-    match /bible_studies/{studyId} {
-      allow read: if true;
-      allow write: if isAdmin();
-      
-      match /{allPaths=**} {
-        allow read: if true;
-        allow write: if isSignedIn();
-      }
     }
 
     match /courses/{courseId} {
       allow read: if true;
       allow write: if isAdmin();
-      
       match /lessons/{id} { allow read: if true; allow write: if isAdmin(); }
-      match /sections/{id} { allow read: if true; allow write: if isAdmin(); }
     }
 
     match /progress/{id} {
@@ -171,44 +114,47 @@ service cloud.firestore {
       allow write: if isSignedIn();
     }
 
-    match /mentorship_programs/{id} {
+    match /devotionals/{id} {
       allow read: if true;
       allow write: if isAdmin();
-      match /resources/{resId} {
-        allow read: if true;
-        allow write: if isAdmin();
-        match /comments/{cId} { allow read: if true; allow write: if isSignedIn(); }
-      }
     }
 
-    match /mentorship_applications/{id} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
+    match /audio_vault/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
-    match /mentorship_requests/{id} {
+    match /leadership_resources/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /leadership_articles/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /comments/{cId} { allow read: if true; allow write: if isSignedIn(); }
+    }
+
+    match /leadership_discussions/{id} {
       allow read, write: if isSignedIn();
     }
 
-    // ======================================================
-    // TREASURY & LOGISTICS
-    // ======================================================
-
-    match /transactions/{id} {
-      allow read: if isOwner(resource.data.userId) || isTreasurer();
-      allow write: if isTreasurer() || isSignedIn(); // Allow payment gateway callback
+    match /leadership_qa/{id} {
+      allow read, write: if isSignedIn();
     }
 
-    match /expenditures/{id} {
-      allow read: if isTreasurer();
-      allow write: if isTreasurer();
+    match /leadership_polls/{id} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /leadership_registry/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /store/{id} { allow read: if true; allow write: if isAdmin(); }
     match /library/{id} { allow read: if true; allow write: if isAdmin(); }
     match /global_library/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /audio_vault/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /calendar_events/{id} { allow read: if true; allow write: if isAdmin(); }
     
     // ======================================================
     // SYSTEM INFRASTRUCTURE
@@ -225,12 +171,7 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    match /settings/system {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /settings/landing {
+    match /settings/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
@@ -252,7 +193,6 @@ service cloud.firestore {
     match /liveSessions/{id} {
       allow read: if true;
       allow write: if isAdmin();
-      
       match /participants/{userId} { allow read: if true; allow write: if isSignedIn(); }
       match /messages/{mId} { allow read: if true; allow write: if isSignedIn(); }
       match /reactions/{rId} { allow read: if true; allow write: if isSignedIn(); }
@@ -277,38 +217,51 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    match /leadership_resources/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /leadership_discussions/{id} {
-      allow read, write: if isSignedIn();
-    }
-
-    match /leadership_articles/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
-      match /comments/{cId} { allow read: if true; allow write: if isSignedIn(); }
-    }
-
-    match /leadership_polls/{id} {
-      allow read, write: if isSignedIn();
-    }
-
-    // New registry for dynamic leadership roster
-    match /leadership_registry/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /leadership_qa/{id} {
-      allow read, write: if isSignedIn();
-    }
-
     match /accountability_logs/{id} {
       allow read: if isAdmin();
       allow write: if isSignedIn();
+    }
+
+    match /calendar_events/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /podcasts/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /episodes/{eid} { allow read: if true; allow write: if isAdmin(); }
+    }
+
+    match /posts/{postId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if isOwner(resource.data.userId) || isAdmin();
+      match /comments/{commentId} { allow read: if true; allow write: if isSignedIn(); }
+    }
+
+    match /stories/{storyId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.auth.uid == request.resource.data.userId;
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    match /prayer_requests/{reqId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update: if isOwner(resource.data.userId) || isSignedIn();
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+      match /comments/{id} { allow read: if true; allow write: if isSignedIn(); }
+    }
+
+    match /transactions/{id} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow write: if isSignedIn();
+    }
+    
+    match /expenditures/{id} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
     }
   }
 }

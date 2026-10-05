@@ -12,7 +12,10 @@ import {
   Lock, 
   Loader2, 
   Wifi,
-  Signal
+  Signal,
+  Camera,
+  Maximize2,
+  AlertCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,17 +29,9 @@ import {
   addDoc,
   onSnapshot,
 } from "firebase/firestore";
+import { WEBRTC_CONFIG } from "@/lib/webrtc";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-
-const servers = {
-  iceServers: [
-    {
-      urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"],
-    },
-  ],
-  iceCandidatePoolSize: 10,
-};
 
 function CallInterfaceContent() {
   const { callId } = useParams();
@@ -60,9 +55,8 @@ function CallInterfaceContent() {
   
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(callType === "AUDIO");
-  const [isSpeakerOn, setIsSpeakerOn] = useState(true);
   const [callDuration, setCallDuration] = useState(0);
-  const [status, setStatus] = useState<string>("RINGING");
+  const [status, setStatus] = useState<string>("CONNECTING");
   const [remoteStreamActive, setRemoteStreamActive] = useState(false);
   
   const candidateQueue = useRef<any[]>([]);
@@ -73,9 +67,10 @@ function CallInterfaceContent() {
   const targetProfileRef = useMemoFirebase(() => targetId ? doc(firestore, "profiles", targetId) : null, [firestore, targetId]);
   const { data: targetProfile } = useDoc(targetProfileRef);
 
-  // 1. TACTICAL LIFECYCLE: Body Scroll Lock
+  // 1. TACTICAL LIFECYCLE: Hardware Management
   useEffect(() => {
     document.body.style.overflow = "hidden";
+    
     return () => {
       document.body.style.overflow = "";
       terminateSession();
@@ -85,10 +80,11 @@ function CallInterfaceContent() {
   // 2. PEER INITIALIZATION
   useEffect(() => {
     if (!pc.current) {
-      pc.current = new RTCPeerConnection(servers);
+      console.log("[PEER] Initializing grid synchronization...");
+      pc.current = new RTCPeerConnection(WEBRTC_CONFIG);
       
       pc.current.ontrack = (event) => {
-        console.log("[PEER] Remote track received:", event.track.kind);
+        console.log("[PEER] Remote track detected:", event.track.kind);
         if (event.streams && event.streams[0]) {
           remoteStream.current = event.streams[0];
           setRemoteStreamActive(true);
@@ -97,7 +93,6 @@ function CallInterfaceContent() {
 
       pc.current.onicecandidate = (event) => {
         if (event.candidate && callRef) {
-          console.log("[PEER] New ICE candidate found.");
           const colName = isIncoming ? "receiverCandidates" : "callerCandidates";
           addDoc(collection(callRef, colName), event.candidate.toJSON());
         }
@@ -105,14 +100,14 @@ function CallInterfaceContent() {
     }
   }, [callRef, isIncoming]);
 
-  // RELIABLE STREAM ATTACHMENT: Wait for video element to exist in DOM
+  // RELIABLE STREAM ATTACHMENT
   useEffect(() => {
     if (remoteStreamActive && remoteVideoRef.current && remoteStream.current) {
       remoteVideoRef.current.srcObject = remoteStream.current;
     }
   }, [remoteStreamActive]);
 
-  // 3. CALLER STARTUP
+  // 3. CALLER STARTUP PROTOCOL
   useEffect(() => {
     if (!user || isIncoming || !targetId || !callRef) return;
 
@@ -149,12 +144,11 @@ function CallInterfaceContent() {
     if (!callData) return;
     setStatus(callData.status);
 
-    if (callData.status === "CONNECTED" && status !== "CONNECTED") {
-      console.log("[PEER] Signal Connected. Initializing media...");
+    if (callData.status === "CONNECTED" && !localStream.current) {
+      console.log("[PEER] Handshake verified. Connecting hardware...");
       cleanupRinging();
       initMediaAndSignal();
     } else if (["REJECTED", "ENDED", "MISSED"].includes(callData.status)) {
-      console.log("[PEER] Signal terminated remotely.");
       terminateSession();
     }
   }, [callData]);
@@ -167,17 +161,15 @@ function CallInterfaceContent() {
       const data = snapshot.data();
       if (!data) return;
 
+      // Caller: Listen for answer
       if (!isIncoming && data.answer && !pc.current?.currentRemoteDescription) {
-        console.log("[SIGNAL] Setting remote answer...");
-        const answerDescription = new RTCSessionDescription(data.answer);
-        await pc.current?.setRemoteDescription(answerDescription);
+        await pc.current?.setRemoteDescription(new RTCSessionDescription(data.answer));
         processQueuedCandidates();
       }
       
+      // Callee: Listen for offer
       if (isIncoming && data.offer && !pc.current?.currentRemoteDescription && status === "CONNECTED") {
-        console.log("[SIGNAL] Setting remote offer...");
-        const offerDescription = new RTCSessionDescription(data.offer);
-        await pc.current?.setRemoteDescription(offerDescription);
+        await pc.current?.setRemoteDescription(new RTCSessionDescription(data.offer));
         processQueuedCandidates();
         const answer = await pc.current?.createAnswer();
         await pc.current?.setLocalDescription(answer);
@@ -193,7 +185,7 @@ function CallInterfaceContent() {
         if (change.type === "added") {
           const candidateData = change.doc.data();
           if (pc.current?.remoteDescription) {
-            pc.current.addIceCandidate(new RTCIceCandidate(candidateData)).catch(e => console.error("ICE injection failed", e));
+            pc.current.addIceCandidate(new RTCIceCandidate(candidateData)).catch(() => {});
           } else {
             candidateQueue.current.push(candidateData);
           }
@@ -214,13 +206,11 @@ function CallInterfaceContent() {
     }
     if (outgoingAudioRef.current) {
       outgoingAudioRef.current.pause();
-      outgoingAudioRef.current.currentTime = 0;
     }
   };
 
   const processQueuedCandidates = () => {
     if (pc.current && pc.current.remoteDescription) {
-      console.log(`[SIGNAL] Processing ${candidateQueue.current.length} queued candidates...`);
       candidateQueue.current.forEach(candidate => {
         pc.current?.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
       });
@@ -230,23 +220,19 @@ function CallInterfaceContent() {
 
   const initMediaAndSignal = async () => {
     try {
-      console.log("[MEDIA] Initializing hardware...");
       const stream = await navigator.mediaDevices.getUserMedia({ 
         video: callType === "VIDEO" ? { width: 1280, height: 720 } : false, 
         audio: { echoCancellation: true, noiseSuppression: true }
       });
       
       localStream.current = stream;
-      if (localVideoRef.current) {
-        localVideoRef.current.srcObject = stream;
-      }
+      if (localVideoRef.current) localVideoRef.current.srcObject = stream;
 
       stream.getTracks().forEach((track) => {
         pc.current?.addTrack(track, stream);
       });
 
       if (!isIncoming) {
-        console.log("[SIGNAL] Generating offer as caller...");
         const offer = await pc.current?.createOffer();
         await pc.current?.setLocalDescription(offer);
         await updateDoc(callRef, { 
@@ -254,14 +240,13 @@ function CallInterfaceContent() {
         });
       }
     } catch (e) {
-      console.error("[MEDIA_ERROR]", e);
-      toast({ variant: "destructive", title: "Signal Interference", description: "Hardware access is required for real-time connection." });
+      toast({ variant: "destructive", title: "Hardware Error", description: "Mantle access required for real-time synchronization." });
       handleEndCall();
     }
   };
 
   const handleMissedCall = () => {
-    if (!callRef || !user || status === "CONNECTED") return;
+    if (!callRef || status === "CONNECTED") return;
     updateDoc(callRef, { status: "MISSED", updatedAt: serverTimestamp() });
     terminateSession();
   };
@@ -320,43 +305,33 @@ function CallInterfaceContent() {
   };
 
   const targetName = targetProfile?.fullName || "Citizen";
-  const targetPhoto = targetProfile?.photoURL || `https://picsum.photos/seed/${targetId}/400/400`;
+  const targetPhoto = targetProfile?.photoURL;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#020617] flex flex-col animate-fade-in overflow-hidden font-body text-white">
+    <div className="fixed inset-0 z-[200] bg-[#020617] flex flex-col animate-fade-in overflow-hidden font-body text-white">
       <audio ref={outgoingAudioRef} src="https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3" loop />
-
-      <div className="absolute inset-0 z-0">
-        <img src={targetPhoto} className="w-full h-full object-cover opacity-30 blur-[60px] scale-125" alt="" />
-        <div className="absolute inset-0 bg-black/40" />
-      </div>
 
       <header className="relative z-50 px-6 pt-12 pb-4 flex flex-col items-center text-center space-y-4">
         <div className="flex items-center gap-2 px-4 py-1 bg-white/5 backdrop-blur-xl rounded-full border border-white/10 text-[9px] font-black uppercase tracking-[0.3em] text-white/60">
           <Lock className="h-3 w-3" /> 
           Secure Institutional Line
         </div>
-        <div className="space-y-1">
-          <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter drop-shadow-lg truncate w-full">{targetName}</h2>
+        <div className="space-y-1 w-full max-w-md">
+          <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter drop-shadow-lg truncate">{targetName}</h2>
           <div className="flex items-center justify-center gap-3">
              <span className="text-sm font-medium opacity-90">
-                {status === "RINGING" ? "Establishing connection..." : status === "CONNECTED" ? (remoteStreamActive ? formatTime(callDuration) : "Synchronizing signal...") : "Signal cut."}
+                {status === "RINGING" ? "Establishing connection..." : status === "CONNECTED" ? (remoteStreamActive ? formatTime(callDuration) : "Synchronizing signal...") : "Signal termination."}
              </span>
-             {status === "CONNECTED" && remoteStreamActive && (
-               <div className="flex items-center gap-1 text-emerald-500">
-                  <Wifi className="h-4 w-4" />
-                  <span className="text-[9px] font-black uppercase tracking-widest">Active</span>
-               </div>
-             )}
+             {status === "CONNECTED" && remoteStreamActive && <div className="flex items-center gap-1 text-emerald-500 animate-pulse"><Wifi className="h-3 w-3" /><span className="text-[8px] font-black uppercase">LIVE</span></div>}
           </div>
         </div>
       </header>
 
       <main className="flex-1 relative z-10 flex flex-col items-center justify-center p-8">
         <div className="absolute inset-0 z-0 bg-black flex items-center justify-center overflow-hidden">
-          {(!remoteStreamActive || (isVideoOff && !isIncoming)) ? (
-            <div className="relative animate-in zoom-in-95 duration-700">
-              <div className="absolute inset-0 bg-primary/20 rounded-full blur-[100px] animate-pulse" />
+          {(!remoteStreamActive || (callType === "AUDIO")) ? (
+            <div className="relative animate-in zoom-in-95 duration-1000">
+              <div className="absolute inset-0 bg-primary/20 rounded-full blur-[100px] animate-pulse scale-125" />
               <Avatar className="h-48 w-48 md:h-64 md:w-64 border-4 border-white/10 shadow-2xl relative z-10">
                 <AvatarImage src={targetPhoto} className="object-cover" />
                 <AvatarFallback className="bg-primary text-6xl font-black italic">{targetName[0]}</AvatarFallback>
@@ -367,7 +342,6 @@ function CallInterfaceContent() {
               ref={remoteVideoRef} 
               autoPlay 
               playsInline 
-              muted={false}
               className="w-full h-full object-cover animate-in fade-in duration-1000" 
             />
           )}
@@ -375,26 +349,16 @@ function CallInterfaceContent() {
 
         {status === "CONNECTED" && (
           <div className={cn(
-            "absolute transition-all duration-700 overflow-hidden shadow-2xl border-2 border-white/10 z-40 bg-[#0b0e14]",
+            "absolute transition-all duration-1000 overflow-hidden shadow-2xl border-2 border-white/10 z-40 bg-[#0b0e14]",
             remoteStreamActive ? "bottom-36 right-6 w-32 md:w-48 aspect-[3/4] rounded-2xl md:rounded-3xl" : "inset-0 rounded-none"
           )}>
-            <video 
-              ref={localVideoRef} 
-              autoPlay 
-              muted 
-              playsInline 
-              className="w-full h-full object-cover scale-x-[-1]" 
-            />
+            <video ref={localVideoRef} autoPlay muted playsInline className="w-full h-full object-cover scale-x-[-1]" />
             {isVideoOff && (
               <div className="absolute inset-0 flex items-center justify-center bg-[#0b0e14]">
-                <Avatar className="h-16 w-16 md:h-20 md:w-20">
-                  <AvatarFallback className="bg-primary text-white font-black">{user?.displayName?.[0] || "C"}</AvatarFallback>
-                </Avatar>
+                <Avatar className="h-16 w-16 md:h-20 md:w-20"><AvatarFallback className="bg-primary text-white font-black">{user?.displayName?.[0]}</AvatarFallback></Avatar>
               </div>
             )}
-            <div className="absolute bottom-3 left-3 px-2 py-1 bg-black/40 backdrop-blur-md rounded-lg border border-white/10 text-[8px] font-black uppercase tracking-widest">
-              You
-            </div>
+            <div className="absolute bottom-3 left-3 px-2 py-1 bg-black/40 backdrop-blur-md rounded-lg border border-white/10 text-[8px] font-black uppercase tracking-widest">You</div>
           </div>
         )}
       </main>
@@ -403,17 +367,9 @@ function CallInterfaceContent() {
         <div className="bg-white/10 backdrop-blur-3xl rounded-[3rem] p-4 flex items-center gap-6 md:gap-10 border border-white/10 shadow-2xl">
           <Button 
             variant="ghost" size="icon" 
-            onClick={() => setIsSpeakerOn(!isSpeakerOn)}
-            className={cn("h-14 w-14 md:h-16 md:w-16 rounded-full transition-all duration-300", isSpeakerOn ? "bg-white/10 text-white" : "text-white/30")}
-          >
-            <Volume2 className="h-6 w-6 md:h-7 md:w-7" />
-          </Button>
-
-          <Button 
-            variant="ghost" size="icon" 
             onClick={toggleVideo}
             disabled={callType === "AUDIO" || status !== "CONNECTED"}
-            className={cn("h-14 w-14 md:h-16 md:w-16 rounded-full transition-all duration-300", isVideoOff ? "bg-red-500/20 text-red-500" : "bg-white/10 text-white")}
+            className={cn("h-14 w-14 md:h-16 md:w-16 rounded-full transition-all", isVideoOff ? "bg-red-500/20 text-red-500" : "bg-white/10 text-white")}
           >
             {isVideoOff ? <VideoOff className="h-6 w-6 md:h-7 md:w-7" /> : <VideoIcon className="h-6 w-6 md:h-7 md:w-7" />}
           </Button>
@@ -421,7 +377,7 @@ function CallInterfaceContent() {
           <Button 
             variant="ghost" size="icon" 
             onClick={toggleMute}
-            className={cn("h-14 w-14 md:h-16 md:w-16 rounded-full transition-all duration-300", isMuted ? "bg-red-500 text-white shadow-lg" : "bg-white/10 text-white")}
+            className={cn("h-14 w-14 md:h-16 md:w-16 rounded-full transition-all", isMuted ? "bg-red-500 text-white shadow-lg" : "bg-white/10 text-white")}
           >
             {isMuted ? <MicOff className="h-6 w-6 md:h-7 md:w-7" /> : <Mic className="h-6 w-6 md:h-7 md:w-7" />}
           </Button>
@@ -440,7 +396,7 @@ function CallInterfaceContent() {
 
 export default function RealTimeCallTerminal() {
   return (
-    <Suspense fallback={<div className="fixed inset-0 bg-[#020617] flex flex-col items-center justify-center p-6 text-white uppercase font-black tracking-[0.5em] animate-pulse">Initializing Secure Signal...</div>}>
+    <Suspense fallback={<div className="fixed inset-0 bg-[#020617] flex flex-col items-center justify-center p-6 text-white uppercase font-black tracking-[0.5em] animate-pulse">Establishing Signal...</div>}>
       <CallInterfaceContent />
     </Suspense>
   );

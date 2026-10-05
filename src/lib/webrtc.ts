@@ -1,31 +1,37 @@
 /**
- * @fileOverview Standard WebRTC Signaling Protocol for GIFGC Direct Signal Conferencing.
+ * @fileOverview Production-Grade WebRTC Signaling Protocol
+ * Optimized for high-fidelity 1-to-1 synchronization across the global grid.
  */
 
-const servers = {
+export const WEBRTC_CONFIG = {
   iceServers: [
-    {
-      urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"],
-    },
+    { urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] },
   ],
   iceCandidatePoolSize: 10,
 };
 
-export const startLocalStream = async (video: boolean = true, audio: boolean = true) => {
-  return await navigator.mediaDevices.getUserMedia({
-    video,
-    audio,
-  });
-};
-
-export const createPeerConnection = (onTrack: (stream: MediaStream) => void) => {
-  const pc = new RTCPeerConnection(servers);
-
-  pc.ontrack = (event) => {
-    onTrack(event.streams[0]);
+/**
+ * Normalizes hardware access for browser-agnostic media capture.
+ */
+export const startLocalStream = async (type: "VIDEO" | "AUDIO") => {
+  const constraints: MediaStreamConstraints = {
+    audio: {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+    },
+    video: type === "VIDEO" ? {
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      facingMode: "user"
+    } : false,
   };
 
-  return pc;
+  return await navigator.mediaDevices.getUserMedia(constraints);
+};
+
+export const createPeerConnection = () => {
+  return new RTCPeerConnection(WEBRTC_CONFIG);
 };
 
 export const createOffer = async (pc: RTCPeerConnection) => {
@@ -42,5 +48,7 @@ export const createAnswer = async (pc: RTCPeerConnection, offer: RTCSessionDescr
 };
 
 export const addAnswer = async (pc: RTCPeerConnection, answer: RTCSessionDescriptionInit) => {
-  await pc.setRemoteDescription(new RTCSessionDescription(answer));
+  if (!pc.currentRemoteDescription) {
+    await pc.setRemoteDescription(new RTCSessionDescription(answer));
+  }
 };
