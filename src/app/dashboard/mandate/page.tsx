@@ -1,7 +1,9 @@
+
 /**
  * @fileOverview Church Mandate Page
  * Authoritative vision and foundational structure.
  * Fully synchronized with the AI Translation Protocol.
+ * UPDATED: Founder photos are now synchronized with Grid Security branding.
  */
 
 "use client";
@@ -89,6 +91,9 @@ export default function ChurchMandatePage() {
   const firestore = useFirestore();
   const { t } = useTranslation();
 
+  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+
   const leadersQuery = useMemoFirebase(() => 
     query(collection(firestore, "profiles"), where("roleId", "in", ["High Command", "Coordinator", "Secretary", "Treasurer"])),
     [firestore]
@@ -103,27 +108,21 @@ export default function ChurchMandatePage() {
 
   const isAdmin = currentUserProfile?.roleId === "High Command" || currentUserProfile?.roleId === "Admin";
 
-  const joseph = allLeaders?.find(l => l.fullName?.toLowerCase().includes("joseph")) || DEFAULT_FOUNDERS[0];
-  const norah = allLeaders?.find(l => l.fullName?.toLowerCase().includes("norah")) || DEFAULT_FOUNDERS[1];
-
-  const executiveLeadership = (allLeaders || []).filter(l => 
-    l.id !== joseph.id && 
-    l.id !== norah.id && 
-    ["Coordinator", "Secretary", "Treasurer"].includes(l.roleId)
-  );
+  const joseph = allLeaders?.find(l => l.fullName?.toLowerCase().includes("joseph"));
+  const norah = allLeaders?.find(l => l.fullName?.toLowerCase().includes("norah"));
 
   const foundersToDisplay = [
     { 
       ...DEFAULT_FOUNDERS[0], 
-      name: joseph.fullName || DEFAULT_FOUNDERS[0].name, 
-      photo: joseph.photoURL || DEFAULT_FOUNDERS[0].photo,
-      bio: joseph.spiritualInfo || DEFAULT_FOUNDERS[0].bio
+      name: joseph?.fullName || DEFAULT_FOUNDERS[0].name, 
+      photo: landingSettings?.founder1ImageUrl || joseph?.photoURL || DEFAULT_FOUNDERS[0].photo,
+      bio: joseph?.spiritualInfo || DEFAULT_FOUNDERS[0].bio
     },
     { 
       ...DEFAULT_FOUNDERS[1], 
-      name: norah.fullName || DEFAULT_FOUNDERS[1].name, 
-      photo: norah.photoURL || DEFAULT_FOUNDERS[1].photo,
-      bio: norah.spiritualInfo || DEFAULT_FOUNDERS[1].bio
+      name: norah?.fullName || DEFAULT_FOUNDERS[1].name, 
+      photo: landingSettings?.founder2ImageUrl || norah?.photoURL || DEFAULT_FOUNDERS[1].photo,
+      bio: norah?.spiritualInfo || DEFAULT_FOUNDERS[1].bio
     }
   ];
 
@@ -136,7 +135,7 @@ export default function ChurchMandatePage() {
         </div>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2 min-w-0 flex-1">
-            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 break-words">
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none break-words">
               <AutoTranslate>{t('our_vision')}</AutoTranslate>
             </h2>
             <div className="flex items-center gap-3 flex-wrap">
@@ -284,7 +283,7 @@ export default function ChurchMandatePage() {
                       <span className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">{idx === 0 ? 'Founder' : 'Co-Founder'}</span>
                       <div className="flex items-center justify-center sm:justify-start gap-2">
                         <h4 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate">{founder.name}</h4>
-                        <div className="h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center shrink-0 shadow-sm">
+                        <div className="h-5 w-5 bg-blue-500 rounded-full flex items-center justify-center shadow-sm">
                           <CheckCircle2 className="h-3.5 w-3.5 text-white" />
                         </div>
                       </div>

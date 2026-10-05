@@ -140,14 +140,14 @@ export default function LandingPage() {
       name: joseph?.fullName || DEFAULT_FOUNDERS[0].name, 
       photo: joseph?.photoURL || DEFAULT_FOUNDERS[0].photo,
       bio: joseph?.spiritualInfo || DEFAULT_FOUNDERS[0].bio,
-      image: joseph?.photoURL || landingSettings?.founder1ImageUrl
+      image: landingSettings?.founder1ImageUrl || joseph?.photoURL || DEFAULT_FOUNDERS[0].photo
     },
     { 
       ...DEFAULT_FOUNDERS[1], 
       name: norah?.fullName || DEFAULT_FOUNDERS[1].name, 
       photo: norah?.photoURL || DEFAULT_FOUNDERS[1].photo,
       bio: norah?.spiritualInfo || DEFAULT_FOUNDERS[1].bio,
-      image: norah?.photoURL || landingSettings?.founder2ImageUrl
+      image: landingSettings?.founder2ImageUrl || norah?.photoURL || DEFAULT_FOUNDERS[1].photo
     }
   ];
 
