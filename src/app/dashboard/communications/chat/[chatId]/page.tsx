@@ -416,10 +416,10 @@ export default function DirectMessageRoom() {
         </div>
         
         <div className="flex items-center gap-1 md:gap-2 shrink-0 ml-4">
-          <Button onClick={() => handleCall("AUDIO")} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-white/5 text-primary transition-all active:scale-90">
+          <Button onClick={() => handleCall("AUDIO")} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-white/5 text-white transition-all active:scale-90">
             <Phone className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
-          <Button onClick={() => handleCall("VIDEO")} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-white/5 text-primary transition-all active:scale-90">
+          <Button onClick={() => handleCall("VIDEO")} variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-white/5 text-white transition-all active:scale-90">
             <Video className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
           <Button variant="ghost" size="icon" className="h-9 w-9 md:h-11 md:w-11 rounded-xl hover:bg-white/5">

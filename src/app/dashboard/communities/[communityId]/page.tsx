@@ -24,7 +24,9 @@ import {
   ImageIcon,
   Paperclip,
   Download,
-  Users
+  Users,
+  Square,
+  Pause
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { doc, collection, query, orderBy, serverTimestamp, addDoc, updateDoc } from "firebase/firestore";
@@ -211,7 +213,7 @@ export default function CommunityChatroom() {
         const audioBlob = new Blob(chunks, { type: 'audio/webm' });
         const signalId = `voice_${Date.now()}`;
         
-        await storeMedia(signalId, blob);
+        await storeMedia(signalId, audioBlob);
 
         await addDoc(collection(firestore, "communities", communityId as string, "messages"), {
           senderId: user?.uid,
@@ -354,7 +356,7 @@ export default function CommunityChatroom() {
         
         <div className="flex items-center gap-3 md:gap-6 min-w-0 flex-1 relative z-10">
           <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full shrink-0 text-white/60 hover:text-white hover:bg-white/5">
-            <ChevronLeft className="h-6 w-6" />
+            <ChevronLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-4 md:gap-6 min-w-0 flex-1">
             <div className="relative shrink-0">
@@ -379,10 +381,10 @@ export default function CommunityChatroom() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0 md:ml-4 relative z-10 mt-4 md:mt-0">
-          <Button onClick={() => handleGroupCall('VOICE')} variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-primary bg-white/5 hover:bg-white/10 backdrop-blur-md transition-all active:scale-90">
+          <Button onClick={() => handleGroupCall('VOICE')} variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-white bg-white/5 hover:bg-white/10 backdrop-blur-md transition-all active:scale-90">
             <Phone className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
-          <Button onClick={() => handleGroupCall('VIDEO')} variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-primary bg-white/5 hover:bg-white/10 backdrop-blur-md transition-all active:scale-90">
+          <Button onClick={() => handleGroupCall('VIDEO')} variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-white bg-white/5 hover:bg-white/10 backdrop-blur-md transition-all active:scale-90">
             <Video className="h-4 w-4 md:h-5 md:w-5" />
           </Button>
           <Dialog>
