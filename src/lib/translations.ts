@@ -36,6 +36,7 @@ export const translations = {
     "KIDS MINISTRY & RESOURCES": "KIDS MINISTRY & RESOURCES",
     "DEVOTIONS": "DEVOTIONS",
     "DAILY PROPHETIC AFFIRMATIONS": "DAILY PROPHETIC AFFIRMATIONS",
+    "PREACHINGS": "PREACHINGS",
 
     // Sectors
     prophetic_frequency: "Prophetic Frequency",
@@ -48,6 +49,7 @@ export const translations = {
     prayer_wall: "Prayer Wall",
     live_streams: "Live Streams",
     royal_life_tv: "Royal Life TV",
+    preaching_archive: "Preaching Archive",
     
     territorial_sectors: "Territorial Sectors",
     local_hubs: "Local Hubs",
@@ -88,6 +90,7 @@ export const translations = {
     global_library_admin: "Vault Terminal",
     live_streams_admin: "Stream Management",
     broadcasting_admin: "Broadcast Studio",
+    preaching_admin: "Preaching Admin",
     
     // UI Actions
     login: "Log In",
@@ -163,6 +166,7 @@ export const translations = {
     "KIDS MINISTRY & RESOURCES": "UTUMIKI WA ANA",
     "DEVOTIONS": "KUPEMBEDZA",
     "DAILY PROPHETIC AFFIRMATIONS": "ZILENGEZO ZA MNENERI TSAIKU NDI TSIKU",
+    "PREACHINGS": "MAULALIKI",
     
     // Sectors
     prophetic_frequency: "Mphamvu ya Mneneri",
@@ -175,6 +179,7 @@ export const translations = {
     prayer_wall: "Khoma la Pemphero",
     live_streams: "Mitsinje ya Moyo",
     royal_life_tv: "TV ya Moyo Wachifumu",
+    preaching_archive: "Zosungira Maulaliki",
     
     territorial_sectors: "Magulu a Teritome",
     local_hubs: "Malo a Local",
@@ -215,6 +220,7 @@ export const translations = {
     global_library_admin: "Malo a Vault",
     live_streams_admin: "Kuyang'anira Mitsinje",
     broadcasting_admin: "Studio ya Kuulutsa",
+    preaching_admin: "Kuyang'anira Maulaliki",
     
     // UI Actions
     login: "Lowani",

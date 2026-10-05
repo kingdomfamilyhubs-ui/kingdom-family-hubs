@@ -55,7 +55,8 @@ import {
   Database,
   Volume2,
   User,
-  Layout
+  Layout,
+  MicVocal
 } from "lucide-react";
 
 import {
@@ -153,6 +154,7 @@ export function DashboardSidebar() {
       items: [
         { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay },
         { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2 },
+        { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal },
         { name: "healing_stream", href: "/dashboard/healing", icon: Heart },
         { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap },
         { name: "spirit_life_bible", href: "/dashboard/bible", icon: Book },
@@ -193,6 +195,7 @@ export function DashboardSidebar() {
         { name: "warfare_training_admin", href: "/dashboard/admin/warfare", icon: Swords },
         { name: "mentorship_admin", href: "/dashboard/admin/mentorship", icon: Crown },
         { name: "audio_vault_admin", href: "/dashboard/admin/audio-vault", icon: Mic2 },
+        { name: "preaching_admin", href: "/dashboard/admin/preachings", icon: MicVocal },
         { name: "podcast_admin", href: "/dashboard/admin/podcasts", icon: Headphones },
         { name: "devotional_admin", href: "/dashboard/admin/devotionals", icon: Zap },
         { name: "global_library_admin", href: "/dashboard/admin/vault", icon: Library },

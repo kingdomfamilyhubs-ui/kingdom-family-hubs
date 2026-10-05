@@ -1,0 +1,280 @@
+
+"use client";
+
+import React, { useState, useRef } from "react";
+import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { collection, query, orderBy, doc, serverTimestamp, setDoc, deleteDoc } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { 
+  Plus, 
+  Trash2, 
+  Mic2, 
+  Upload, 
+  Loader2, 
+  Zap, 
+  ShieldCheck, 
+  Play, 
+  Square, 
+  Volume2,
+  ChevronLeft,
+  Search,
+  History,
+  Activity,
+  CheckCircle2,
+  Edit3,
+  X,
+  MicVocal,
+  Video,
+  MonitorPlay,
+  Calendar
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { useMemoFirebase } from "@/firebase/provider";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { storeMedia } from "@/lib/media-vault";
+import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { AutoTranslate } from "@/components/auto-translate";
+
+const SERVICE_TYPES = [
+  { id: "SUNDAY", label: "Sunday Main Service" },
+  { id: "WEDNESDAY", label: "Wednesday Mid-Week" },
+  { id: "FRIDAY", label: "Friday Prayer Night" },
+  { id: "SPECIAL", label: "Special Conference" }
+];
+
+export default function PreachingAdminTerminal() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const router = useRouter();
+  const audioInputRef = useRef<HTMLInputElement>(null);
+  
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingItem, setEditingItem] = useState<any>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  
+  const [form, setForm] = useState({
+    title: "",
+    author: "Apostle Joseph Tryson",
+    serviceType: "SUNDAY",
+    date: new Date().toISOString().split('T')[0],
+    audioUrl: "",
+    videoUrl: "",
+    description: "",
+    reference: ""
+  });
+
+  const preachingQuery = useMemoFirebase(() => 
+    query(collection(firestore, "preachings"), orderBy("date", "desc")),
+    [firestore]
+  );
+  const { data: preachings, isLoading } = useCollection(preachingQuery);
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const id = editingItem ? editingItem.id : doc(collection(firestore, "preachings")).id;
+    try {
+      await setDoc(doc(firestore, "preachings", id), {
+        ...form,
+        id,
+        updatedAt: serverTimestamp(),
+        createdAt: editingItem ? editingItem.createdAt : serverTimestamp()
+      }, { merge: true });
+
+      toast({ title: editingItem ? "Signal Adjusted" : "Preaching Archived" });
+      setIsEditing(false);
+      resetForm();
+    } catch (err) {
+      toast({ variant: "destructive", title: "Archive Failed" });
+    }
+  };
+
+  const resetForm = () => {
+    setForm({ 
+      title: "", 
+      author: "Apostle Joseph Tryson", 
+      serviceType: "SUNDAY", 
+      date: new Date().toISOString().split('T')[0], 
+      audioUrl: "", 
+      videoUrl: "", 
+      description: "",
+      reference: ""
+    });
+    setEditingItem(null);
+  };
+
+  const startEdit = (item: any) => {
+    setEditingItem(item);
+    setForm({
+      title: item.title,
+      author: item.author || "Apostle Joseph Tryson",
+      serviceType: item.serviceType || "SUNDAY",
+      date: item.date || new Date().toISOString().split('T')[0],
+      audioUrl: item.audioUrl || "",
+      videoUrl: item.videoUrl || "",
+      description: item.description || "",
+      reference: item.reference || ""
+    });
+    setIsEditing(true);
+  };
+
+  const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const signalId = `preaching_audio_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setForm(prev => ({ ...prev, audioUrl: signalId }));
+      toast({ title: "Acoustic Signal Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+      if (e.target) e.target.value = "";
+    }
+  };
+
+  const handleDelete = (id: string) => {
+    if (!confirm("Terminate this preaching coordinate?")) return;
+    deleteDocumentNonBlocking(doc(firestore, "preachings", id));
+    toast({ title: "Signal Removed" });
+  };
+
+  const filteredPreachings = (preachings || []).filter(item => 
+    item.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.serviceType?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
+      <header className="space-y-4 px-1">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
+              <MicVocal className="h-5 w-5 text-accent" />
+              Service Dispatch
+            </div>
+            <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Preaching Admin</h2>
+          </div>
+          
+          <Dialog open={isEditing} onOpenChange={(v) => { setIsEditing(v); if(!v) resetForm(); }}>
+            <DialogTrigger asChild>
+              <Button onClick={() => { resetForm(); setIsEditing(true); }} className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
+                <Plus className="h-4 w-4 mr-2 text-primary" /> Dispatch New Preaching
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="text-3xl font-black uppercase italic">Preaching Archive</DialogTitle>
+                <DialogDescription className="text-slate-500">Log Sunday, Wednesday, or Friday service impartations.</DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleSave} className="space-y-6 pt-6">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Preaching Title</Label>
+                  <Input required value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" />
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Service Type</Label>
+                    <Select value={form.serviceType} onValueChange={v => setForm({...form, serviceType: v})}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] uppercase font-bold"><SelectValue /></SelectTrigger>
+                      <SelectContent className="bg-[#0b0e14] text-white">
+                        {SERVICE_TYPES.map(s => <SelectItem key={s.id} value={s.id} className="text-[10px] font-black uppercase">{s.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Date</Label>
+                    <Input type="date" value={form.date} onChange={e => setForm({...form, date: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs h-11" required />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Audio Signal (MP3)</Label>
+                    <div className="flex gap-2">
+                       <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={isUploading} className="flex-1 h-12 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
+                         {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />} {form.audioUrl ? "Capturing..." : "Upload MP3"}
+                       </Button>
+                       <input type="file" ref={audioInputRef} className="hidden" accept="audio/*" onChange={handleAudioUpload} />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Video Signal (URL)</Label>
+                    <Input value={form.videoUrl} onChange={e => setForm({...form, videoUrl: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs h-12" placeholder="YouTube/Vimeo Link" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Mantle (Preacher)</Label>
+                  <Input value={form.author} onChange={e => setForm({...form, author: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" required />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Scriptural Anchor</Label>
+                  <Input value={form.reference} onChange={e => setForm({...form, reference: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" placeholder="e.g. John 3:16" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500">Intelligence Description</Label>
+                  <Textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[100px] text-xs" />
+                </div>
+
+                <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                   <ShieldCheck className="h-5 w-5 text-primary mr-2" /> {editingItem ? 'Authorize Adjustment' : 'Archive Impartation'}
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <div className="relative group pt-4">
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Input placeholder="Scan archive roster..." className="h-12 bg-white border-slate-100 rounded-xl pl-12 text-xs" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+        </div>
+      </header>
+
+      <div className="space-y-3 px-1">
+        {isLoading ? <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div> : filteredPreachings.map(item => (
+           <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-xl transition-all border border-slate-50 group">
+              <div className="flex items-center justify-between gap-6">
+                <div className="flex items-center gap-5 flex-1 min-w-0">
+                  <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
+                    {item.videoUrl ? <MonitorPlay className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="text-base font-black uppercase italic text-slate-900 truncate">
+                        <AutoTranslate>{item.title}</AutoTranslate>
+                      </h4>
+                      <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase">{item.serviceType}</Badge>
+                    </div>
+                    <div className="flex items-center gap-3 text-[8px] font-bold text-slate-400 uppercase tracking-widest">
+                      <span className="flex items-center gap-1"><Calendar className="h-2.5 w-2.5" /> {item.date}</span>
+                      <span>•</span>
+                      <span className="flex items-center gap-1"><Zap className="h-2.5 w-2.5 text-primary" /> {item.author}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                   <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary rounded-xl" onClick={() => startEdit(item)}><Edit3 className="h-4 w-4" /></Button>
+                   <Button variant="ghost" size="icon" className="text-slate-300 hover:text-red-500 rounded-xl" onClick={() => handleDelete(item.id)}><Trash2 className="h-4 w-4" /></Button>
+                </div>
+              </div>
+           </Card>
+         ))}
+      </div>
+    </div>
+  );
+}
