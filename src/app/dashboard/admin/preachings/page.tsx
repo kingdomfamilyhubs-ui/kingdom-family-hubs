@@ -33,13 +33,15 @@ import {
   Video,
   MonitorPlay,
   Calendar,
-  FileText
+  FileText,
+  Camera,
+  ImageIcon
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { storeMedia } from "@/lib/media-vault";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -51,16 +53,25 @@ const SERVICE_TYPES = [
   { id: "SPECIAL", label: "Special Conference" }
 ];
 
+function PreachingThumbPreview({ src }: { src?: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!src) return <Camera className="h-8 w-8 text-white/20" />;
+  if (!resolved) return <Loader2 className="h-6 w-6 animate-spin text-primary" />;
+  return <img src={resolved} className="w-full h-full object-cover rounded-xl" alt="Thumbnail Preview" />;
+}
+
 export default function PreachingAdminTerminal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
   const audioInputRef = useRef<HTMLInputElement>(null);
+  const thumbInputRef = useRef<HTMLInputElement>(null);
   
   const [isEditing, setIsEditing] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingThumb, setIsUploadingThumb] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   
   const [form, setForm] = useState({
@@ -70,6 +81,7 @@ export default function PreachingAdminTerminal() {
     date: new Date().toISOString().split('T')[0],
     audioUrl: "",
     videoUrl: "",
+    imageUrl: "",
     description: "",
     reference: "",
     articleContent: ""
@@ -108,6 +120,7 @@ export default function PreachingAdminTerminal() {
       date: new Date().toISOString().split('T')[0], 
       audioUrl: "", 
       videoUrl: "", 
+      imageUrl: "",
       description: "",
       reference: "",
       articleContent: ""
@@ -124,6 +137,7 @@ export default function PreachingAdminTerminal() {
       date: item.date || new Date().toISOString().split('T')[0],
       audioUrl: item.audioUrl || "",
       videoUrl: item.videoUrl || "",
+      imageUrl: item.imageUrl || "",
       description: item.description || "",
       reference: item.reference || "",
       articleContent: item.articleContent || ""
@@ -144,6 +158,23 @@ export default function PreachingAdminTerminal() {
       toast({ variant: "destructive", title: "Upload Failed" });
     } finally {
       setIsUploading(false);
+      if (e.target) e.target.value = "";
+    }
+  };
+
+  const handleThumbnailUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingThumb(true);
+    try {
+      const signalId = `preaching_thumb_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setForm(prev => ({ ...prev, imageUrl: signalId }));
+      toast({ title: "Visual Signal Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Visual Capture Failed" });
+    } finally {
+      setIsUploadingThumb(false);
       if (e.target) e.target.value = "";
     }
   };
@@ -204,6 +235,25 @@ export default function PreachingAdminTerminal() {
                   </div>
                 </div>
 
+                <div className="space-y-2">
+                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Banner (Cover Photo)</Label>
+                   <div 
+                    className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
+                    onClick={() => !isUploadingThumb && thumbInputRef.current?.click()}
+                   >
+                     <PreachingThumbPreview src={form.imageUrl} />
+                     {isUploadingThumb && (
+                       <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                         <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                       </div>
+                     )}
+                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                        <Camera className="h-8 w-8 text-white" />
+                     </div>
+                   </div>
+                   <input type="file" ref={thumbInputRef} className="hidden" accept="image/*" onChange={handleThumbnailUpload} />
+                </div>
+
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase text-slate-500">Audio Signal (MP3)</Label>
@@ -241,7 +291,7 @@ export default function PreachingAdminTerminal() {
                   <Textarea value={form.articleContent} onChange={e => setForm({...form, articleContent: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[250px] text-sm p-4 leading-relaxed" placeholder="Type the full message text here..." />
                 </div>
 
-                <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                <Button type="submit" disabled={isUploading || isUploadingThumb} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                    <ShieldCheck className="h-5 w-5 text-primary mr-2" /> {editingItem ? 'Authorize Adjustment' : 'Archive Impartation'}
                 </Button>
               </form>
@@ -256,12 +306,16 @@ export default function PreachingAdminTerminal() {
       </header>
 
       <div className="space-y-3 px-1">
-        {isLoading ? <div className="py-20 text-center opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div> : filteredPreachings.map(item => (
+        {isLoading ? <div className="py-20 text-center opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div> : filteredPreachings.map(item => (
            <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-xl transition-all border border-slate-50 group">
               <div className="flex items-center justify-between gap-6">
                 <div className="flex items-center gap-5 flex-1 min-w-0">
-                  <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
-                    {item.articleContent ? <FileText className="h-6 w-6" /> : item.videoUrl ? <MonitorPlay className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
+                  <div className="h-16 w-16 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner overflow-hidden">
+                    {item.imageUrl ? (
+                      <img src={useResolvedMedia(item.imageUrl)} className="w-full h-full object-cover" alt="" />
+                    ) : (
+                      item.articleContent ? <FileText className="h-6 w-6" /> : item.videoUrl ? <MonitorPlay className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
@@ -274,12 +328,6 @@ export default function PreachingAdminTerminal() {
                       <span className="flex items-center gap-1"><Calendar className="h-2.5 w-2.5" /> {item.date}</span>
                       <span>•</span>
                       <span className="flex items-center gap-1"><Zap className="h-2.5 w-2.5 text-primary" /> {item.author}</span>
-                      {item.articleContent && (
-                        <>
-                          <span>•</span>
-                          <span className="flex items-center gap-1"><FileText className="h-2.5 w-2.5 text-primary" /> ARTICLE</span>
-                        </>
-                      )}
                     </div>
                   </div>
                 </div>

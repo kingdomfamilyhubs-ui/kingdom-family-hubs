@@ -39,7 +39,7 @@ import {
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
 import { usePersistentSignal } from "@/lib/persistent-signal";
-import { getMediaUrl } from "@/lib/media-vault";
+import { getMediaUrl, useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
@@ -48,6 +48,18 @@ import { getEmbedUrl } from "@/lib/live";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const CATEGORIES = ["ALL", "SUNDAY", "WEDNESDAY", "FRIDAY", "SPECIAL"];
+
+function PreachingCover({ src, id }: { src?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><MicVocal className="h-12 w-12 text-white/5" /></div>;
+  return (
+    <img 
+      src={resolved || src} 
+      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+      alt="Preaching Cover" 
+    />
+  );
+}
 
 export default function PreachingArchiveTerminal() {
   const router = useRouter();
@@ -108,7 +120,7 @@ export default function PreachingArchiveTerminal() {
         title: item.title,
         author: item.author || "High Command",
         type: 'AUDIO',
-        thumbnailUrl: `https://picsum.photos/seed/preach_${item.id}/200/200`
+        thumbnailUrl: item.imageUrl || `https://picsum.photos/seed/preach_${item.id}/200/200`
       });
     } catch (e) {
       toast({ variant: "destructive", title: "Acoustic Interference" });
@@ -119,7 +131,7 @@ export default function PreachingArchiveTerminal() {
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-40 overflow-x-hidden px-1">
-      <header className="space-y-6 px-1">
+      <header className="space-y-4 px-1">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
@@ -196,28 +208,36 @@ export default function PreachingArchiveTerminal() {
                 <Card 
                   key={item.id} 
                   className={cn(
-                    "rounded-[2.5rem] border-none shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100 cursor-pointer relative",
+                    "rounded-[3rem] border-none shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100 cursor-pointer relative",
                     isActive && "ring-2 ring-primary bg-primary/[0.01]"
                   )}
                   onClick={() => setSelectedPreaching(item)}
                 >
-                  <div className="p-8 space-y-6 flex-1 flex flex-col">
-                    <div className="flex justify-between items-start">
-                       <div className="space-y-1">
-                          <Badge className="bg-primary/5 text-primary border-none text-[7px] font-black uppercase tracking-widest px-3 py-1 rounded-full">{item.serviceType}</Badge>
-                          <h4 className="text-xl font-black uppercase italic leading-none group-hover:text-primary transition-colors truncate max-w-[200px]">
-                            <AutoTranslate>{item.title}</AutoTranslate>
-                          </h4>
-                       </div>
-                       <div className="h-10 w-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-300">
-                          {item.articleContent ? <FileText className="h-5 w-5" /> : item.videoUrl ? <MonitorPlay className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-                       </div>
+                  <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
+                    <PreachingCover src={item.imageUrl} id={item.id} />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                    <div className="absolute top-4 right-4">
+                      <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{item.serviceType}</Badge>
                     </div>
+                    <div className="absolute bottom-4 left-6 right-6">
+                       <h4 className="text-white font-black uppercase italic text-xl leading-none truncate drop-shadow-xl">
+                          <AutoTranslate>{item.title}</AutoTranslate>
+                       </h4>
+                    </div>
+                  </div>
 
+                  <div className="p-8 space-y-6 flex-1 flex flex-col">
                     <div className="space-y-4">
-                       <div className="flex items-center gap-2 text-[9px] font-bold text-slate-400 uppercase">
-                          <Calendar className="h-3.5 w-3.5 text-primary" />
-                          <span>{item.date}</span>
+                       <div className="flex items-center justify-between text-[9px] font-bold text-slate-400 uppercase">
+                          <div className="flex items-center gap-2">
+                             <Calendar className="h-3.5 w-3.5 text-primary" />
+                             <span>{item.date}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                             {item.articleContent && <FileText className="h-3.5 w-3.5 text-primary" />}
+                             {item.videoUrl && <MonitorPlay className="h-3.5 w-3.5 text-primary" />}
+                             {item.audioUrl && <Volume2 className="h-3.5 w-3.5 text-primary" />}
+                          </div>
                        </div>
                        <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-2">
                           "<AutoTranslate>{item.description || 'Instructional dispatch from the throne room.'}</AutoTranslate>"
@@ -269,8 +289,9 @@ export default function PreachingArchiveTerminal() {
       <Dialog open={!!selectedPreaching} onOpenChange={(v) => !v && setSelectedPreaching(null)}>
         <DialogContent className="rounded-[3rem] bg-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none">
-              <MicVocal className="h-48 w-48 text-primary" />
+            <div className="absolute inset-0 z-0">
+               <PreachingCover src={selectedPreaching?.imageUrl} id={selectedPreaching?.id || 'reading'} />
+               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
             </div>
             <div className="relative z-10 space-y-4">
               <div className="flex items-center gap-3 flex-wrap">
@@ -343,16 +364,4 @@ export default function PreachingArchiveTerminal() {
       </Dialog>
     </div>
   );
-}
-
-function Avatar({ children, className }: { children: React.ReactNode, className?: string }) {
-  return <div className={cn("relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full", className)}>{children}</div>;
-}
-
-function AvatarFallback({ children, className }: { children: React.ReactNode, className?: string }) {
-  return <div className={cn("flex h-full w-full items-center justify-center rounded-full bg-muted", className)}>{children}</div>;
-}
-
-function AvatarImage({ src, className }: { src?: string, className?: string }) {
-  return <img src={src} className={cn("aspect-square h-full w-full", className)} />;
 }
