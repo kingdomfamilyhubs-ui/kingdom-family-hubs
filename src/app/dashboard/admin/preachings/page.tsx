@@ -60,6 +60,16 @@ function PreachingThumbPreview({ src }: { src?: string }) {
   return <img src={resolved} className="w-full h-full object-cover rounded-xl" alt="Thumbnail Preview" />;
 }
 
+/**
+ * Institutional Roster Thumbnail Component
+ * Properly encapsulates the useResolvedMedia hook for use in maps.
+ */
+function PreachingRosterThumb({ src }: { src?: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!src) return null;
+  return <img src={resolved} className="w-full h-full object-cover" alt="" />;
+}
+
 export default function PreachingAdminTerminal() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -312,7 +322,7 @@ export default function PreachingAdminTerminal() {
                 <div className="flex items-center gap-5 flex-1 min-w-0">
                   <div className="h-16 w-16 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner overflow-hidden">
                     {item.imageUrl ? (
-                      <img src={useResolvedMedia(item.imageUrl)} className="w-full h-full object-cover" alt="" />
+                      <PreachingRosterThumb src={item.imageUrl} />
                     ) : (
                       item.articleContent ? <FileText className="h-6 w-6" /> : item.videoUrl ? <MonitorPlay className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />
                     )}
