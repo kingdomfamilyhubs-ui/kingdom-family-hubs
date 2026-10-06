@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, setDoc } from "firebase/firestore";
-import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
@@ -403,7 +403,7 @@ export default function HubDirectory() {
                 <form onSubmit={handleSaveHub} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6">
                   <div className="space-y-2 md:col-span-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">Hub Name</Label>
-                    <Input className="bg-white/5 border-white/10 h-11 rounded-xl text-white" value={hubForm.name} onChange={(e) => setHubForm({...hubForm, name: e.target.value})} required />
+                    <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={hubForm.name} onChange={(e) => setHubForm({...hubForm, name: e.target.value})} required />
                   </div>
                   <div className="space-y-2">
                     <Label className="uppercase text-[10px] font-black text-slate-500 tracking-widest">City</Label>
@@ -463,7 +463,7 @@ export default function HubDirectory() {
                   <Button size="icon" className="h-9 w-9 bg-white/10 backdrop-blur-md rounded-full hover:bg-primary transition-all" onClick={() => openEdit(hub)}>
                     <Edit3 className="h-4 w-4" />
                   </Button>
-                  <Button size="icon" className="h-9 w-9 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-500 transition-all" onClick={() => setHubToDelete(hub.id)}>
+                  <Button size="icon" className="h-9 w-9 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-50 transition-all" onClick={() => setHubToDelete(hub.id)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -539,7 +539,7 @@ export default function HubDirectory() {
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex gap-4">
             <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteHub} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 font-black uppercase text-[10px]">Delete</AlertDialogAction>
+            <AlertDialogAction onClick={handleDeleteHub} className="bg-red-600 rounded-full flex-1 font-black uppercase text-[10px]">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -563,6 +563,22 @@ export default function HubDirectory() {
           </Button>
         </div>
       </Card>
+      
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+           <div className="hidden">Trigger</div>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+           <AlertDialogHeader>
+              <AlertDialogTitle>Back to Dashboard</AlertDialogTitle>
+              <AlertDialogDescription>Return to the main dashboard.</AlertDialogDescription>
+           </AlertDialogHeader>
+           <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={() => router.push('/dashboard')}>Back to Dashboard</AlertDialogAction>
+           </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -136,7 +135,7 @@ export default function TreasuryTransparency() {
           </p>
         </div>
         <Button variant="outline" className="rounded-full h-12 px-10 border-2 uppercase font-black text-[10px]" onClick={() => router.push('/dashboard')}>
-          Back to Terminal
+          Back to Dashboard
         </Button>
       </div>
     );
@@ -306,7 +305,7 @@ export default function TreasuryTransparency() {
                </Select>
             </div>
             <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Date Coordinate</Label><Input type="date" value={incomeForm.date} onChange={e => setIncomeForm({...incomeForm, date: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-            <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">{submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2 text-accent" />} Authorize Signal</Button>
+            <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">{submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Zap className="h-4 w-4 mr-2 text-accent" />} Authorize Signal</Button>
           </form>
         </DialogContent>
       </Dialog>

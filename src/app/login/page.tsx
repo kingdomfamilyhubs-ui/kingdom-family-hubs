@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -174,7 +173,7 @@ export default function LoginPage() {
               <form onSubmit={handleEmailAuth} className="space-y-4">
                 <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Email Address</Label><Input type="email" placeholder="citizen@hub.net" className="bg-white/5 border-white/10 text-white h-12 rounded-xl" value={email} onChange={e => setEmail(e.target.value)} required /></div>
                 <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Password</Label><Input type="password" placeholder="••••••••" className="bg-white/5 border-white/10 text-white h-12 rounded-xl" value={password} onChange={e => setPassword(e.target.value)} required /></div>
-                <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase text-[11px] rounded-full shadow-2xl">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (isSignUp ? "Begin Enrollment" : "Engage Terminal")}</Button>
+                <Button type="submit" disabled={loading} className="w-full h-14 bg-white text-black font-black uppercase text-[11px] rounded-full shadow-2xl">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (isSignUp ? "Begin Enrollment" : "Log In")}</Button>
               </form>
             </TabsContent>
             <TabsContent value="phone" className="mt-8 space-y-6 text-center">

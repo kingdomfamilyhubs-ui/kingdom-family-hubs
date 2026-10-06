@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -469,7 +468,7 @@ export default function VisitorPortal() {
         </section>
       ) : activeApp.status === "TRAINING" ? (
         <section className="px-2 space-y-10 pb-32">
-          <Card className="rounded-[2.5rem] md:rounded-[3rem] border-none bg-white shadow-2xl p-8 md:p-12 overflow-hidden relative border border-slate-100">
+          <Card className="rounded-[2.5rem] md:rounded-[3rem] border-none bg-white shadow-xl p-8 md:p-12 overflow-hidden relative border border-slate-100">
             <div className="absolute -right-4 -top-4 opacity-5 pointer-events-none"><BookOpen className="h-48 w-48" /></div>
             <div className="relative z-10 space-y-10">
               <div className="space-y-4">
@@ -567,6 +566,22 @@ export default function VisitorPortal() {
           </div>
         </section>
       )}
+
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+           <div className="hidden">Trigger</div>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+           <AlertDialogHeader>
+              <AlertDialogTitle>Back to Dashboard</AlertDialogTitle>
+              <AlertDialogDescription>Return to the main dashboard.</AlertDialogDescription>
+           </AlertDialogHeader>
+           <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={() => router.push('/dashboard')}>Back to Dashboard</AlertDialogAction>
+           </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
