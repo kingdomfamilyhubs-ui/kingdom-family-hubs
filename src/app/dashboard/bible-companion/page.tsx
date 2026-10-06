@@ -28,7 +28,8 @@ import {
   Settings,
   ShieldCheck,
   Award,
-  Crown
+  Crown,
+  Library
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
 import { collection, query, orderBy, limit, doc } from "firebase/firestore";
@@ -39,7 +40,7 @@ import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
 
 const QUICK_ACTIONS = [
-  { id: "CHAT", label: "Ask the Bible", desc: "Ask any Bible question.", icon: MessageSquare, color: "bg-blue-500" },
+  { id: "CHAT", label: "Ask the Bible", desc: "Ask any Bible-related question.", icon: MessageSquare, color: "bg-blue-500" },
   { id: "SEARCH", label: "Scripture Search", desc: "Find verses using natural language.", icon: Search, color: "bg-purple-500" },
   { id: "EXPLAIN", label: "Explain a Verse", desc: "Passage context and meaning.", icon: FileText, color: "bg-emerald-500" },
   { id: "DEVOTIONAL", label: "Daily Devotional", desc: "Today's personalized signal.", icon: Zap, color: "bg-amber-500" },
