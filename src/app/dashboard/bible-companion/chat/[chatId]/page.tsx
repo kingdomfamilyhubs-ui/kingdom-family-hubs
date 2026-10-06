@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -288,8 +289,10 @@ function SanctuaryMessage({ msg, onCopy, onTTS, isReading }: { msg: any, onCopy:
                <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-widest">
                   <Zap className="h-3 w-3 text-accent" /> Direct Answer
                </div>
-               <div className="text-base md:text-xl font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6">
-                 <AutoTranslate>{content.answer}</AutoTranslate>
+               <div className="text-base md:text-xl font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6 prose prose-slate">
+                 <ReactMarkdown>
+                    {content.answer}
+                 </ReactMarkdown>
                </div>
             </div>
 
@@ -350,8 +353,10 @@ function SanctuaryMessage({ msg, onCopy, onTTS, isReading }: { msg: any, onCopy:
             )}
           </div>
         ) : (
-          <div className="text-base md:text-lg font-medium leading-relaxed italic">
-            <AutoTranslate>{rawText}</AutoTranslate>
+          <div className="text-base md:text-lg font-medium leading-relaxed italic prose prose-slate">
+            <ReactMarkdown>
+              {rawText}
+            </ReactMarkdown>
           </div>
         )}
 

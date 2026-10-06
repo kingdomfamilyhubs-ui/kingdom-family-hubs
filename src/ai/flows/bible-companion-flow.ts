@@ -3,7 +3,9 @@
 /**
  * @fileOverview Apostolic AI Bible Companion Engine.
  * 
- * - bibleCompanionFlow - Orchestrates Bible Q&A, Explanations, Devotionals, and Studies.
+ * - bibleCompanion - A function that handles the Bible study process.
+ * - BibleCompanionInput - The input type for the Bible study.
+ * - BibleCompanionOutput - The return type for the response.
  */
 
 import { ai } from '@/ai/genkit';
@@ -42,10 +44,6 @@ const BibleCompanionOutputSchema = z.object({
 
 export type BibleCompanionOutput = z.infer<typeof BibleCompanionOutputSchema>;
 
-export async function bibleCompanion(input: BibleCompanionInput): Promise<BibleCompanionOutput> {
-  return bibleCompanionFlow(input);
-}
-
 const prompt = ai.definePrompt({
   name: 'bibleCompanionPrompt',
   input: { schema: BibleCompanionInputSchema },
@@ -65,6 +63,13 @@ const prompt = ai.definePrompt({
   4. Accuracy: Do not fabricate verses. If unsure of a reference, ask to verify.
   5. Tone: Biblical, clear, warm, respectful, and encouraging.
   
+  {{#if history}}
+  CONVERSATION HISTORY:
+  {{#each history}}
+  {{role}}: {{{content}}}
+  {{/each}}
+  {{/if}}
+
   RESPONSE STRUCTURE (Markdown supported):
   - Provide a clear, direct answer.
   - Include relevant scriptures with references.
@@ -91,3 +96,7 @@ const bibleCompanionFlow = ai.defineFlow(
     return output;
   }
 );
+
+export async function bibleCompanion(input: BibleCompanionInput): Promise<BibleCompanionOutput> {
+  return bibleCompanionFlow(input);
+}
