@@ -4,7 +4,7 @@
  * 
  * - bibleCompanion - A function that handles complex biblical inquiries and growth pathways.
  * - BibleCompanionInput - The input type for the engine.
- * - BibleCompanionOutput - The structured response type.
+ * - BibleCompanionOutput - The return type.
  */
 
 import { ai } from '@/ai/genkit';
@@ -49,8 +49,13 @@ export type BibleCompanionOutput = z.infer<typeof BibleCompanionOutputSchema>;
 
 const prompt = ai.definePrompt({
   name: 'bibleCompanionPrompt',
+  model: 'googleai/gemini-2.5-flash',
   input: { schema: BibleCompanionInputSchema },
   output: { schema: BibleCompanionOutputSchema },
+  config: {
+    temperature: 0.7,
+    topP: 0.95,
+  },
   prompt: `You are the Family Hubs Bible Companion, a premium spiritual formation assistant. 
   
   Your mission is to help the user "Ask. Discover. Grow in God’s Word."
@@ -93,9 +98,14 @@ const bibleCompanionFlow = ai.defineFlow(
     outputSchema: BibleCompanionOutputSchema,
   },
   async input => {
-    const { output } = await prompt(input);
-    if (!output) throw new Error("Apostolic AI signal lost. Please re-initiate.");
-    return output;
+    try {
+      const { output } = await prompt(input);
+      if (!output) throw new Error("Apostolic AI signal lost. Model returned null output.");
+      return output;
+    } catch (error: any) {
+      console.error("[BIBLE_COMPANION_FLOW_ERROR]", error);
+      throw new Error(`Intelligence Signal Failed: ${error.message}`);
+    }
   }
 );
 

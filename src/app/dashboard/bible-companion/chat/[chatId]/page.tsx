@@ -95,12 +95,16 @@ export default function BibleCompanionSanctuary() {
     setPrompt("");
 
     try {
+      // 1. Log User Signal
       await saveCompanionMessage(firestore, user.uid, chatId as string, 'user', userText);
+      
+      // 2. Access Historical Intel
       const history = await getConversationHistory(firestore, user.uid, chatId as string);
 
+      // 3. Dispatch AI Handshake
       const result = await bibleCompanion({
         prompt: userText,
-        history: history.slice(-6), 
+        history: history.slice(-10), // Increased context depth
         mode,
         preferences: {
           translation: "KJV",
@@ -110,9 +114,15 @@ export default function BibleCompanionSanctuary() {
         }
       });
 
+      // 4. Archive AI Response
       await saveCompanionMessage(firestore, user.uid, chatId as string, 'model', JSON.stringify(result));
-    } catch (e) {
-      toast({ variant: "destructive", title: "Signal Error", description: "The grid encountered a conflict. Please re-initiate." });
+    } catch (e: any) {
+      console.error("[SANCTUARY_CRITICAL] Intelligence Link Severed:", e);
+      toast({ 
+        variant: "destructive", 
+        title: "Signal Error", 
+        description: e.message || "The grid encountered a conflict. Please re-initiate." 
+      });
     } finally {
       setIsConsulting(false);
     }
@@ -200,7 +210,7 @@ export default function BibleCompanionSanctuary() {
           <form onSubmit={(e) => { e.preventDefault(); handleConsult(input); }} className="flex items-center gap-3">
             <div className="flex-1 relative">
               <Input 
-                placeholder={isConsulting ? "Synchronizing..." : "Ask anything about the Bible..."} 
+                placeholder={isConsulting ? "Signal Synchronizing..." : "Ask anything about the Bible..."} 
                 className="h-14 md:h-16 rounded-[2rem] border-none ring-2 ring-slate-100 bg-slate-50/50 pr-20 pl-8 shadow-inner text-slate-900 text-sm font-medium"
                 value={input}
                 onChange={(e) => setPrompt(e.target.value)}
@@ -248,7 +258,7 @@ function SanctuaryMessage({ msg, onSaveScripture }: { msg: any, onSaveScripture:
           <div className="space-y-10">
             <div className="space-y-4">
                <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-widest"><Zap className="h-3 w-3 text-accent" /> Answer</div>
-               <div className="text-base md:text-xl font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6 prose prose-slate">
+               <div className="text-base md:text-xl font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6 prose prose-slate max-w-none">
                  <ReactMarkdown>{content.answer}</ReactMarkdown>
                </div>
             </div>
@@ -297,7 +307,7 @@ function SanctuaryMessage({ msg, onSaveScripture }: { msg: any, onSaveScripture:
             )}
           </div>
         ) : (
-          <div className="text-base md:text-lg font-medium leading-relaxed italic prose prose-slate">
+          <div className="text-base md:text-lg font-medium leading-relaxed italic prose prose-slate max-w-none">
             <ReactMarkdown>{rawText}</ReactMarkdown>
           </div>
         )}
