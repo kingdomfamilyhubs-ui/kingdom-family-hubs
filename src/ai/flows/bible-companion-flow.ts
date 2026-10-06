@@ -9,6 +9,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { googleAI } from '@genkit-ai/google-genai';
 
 const BibleCompanionInputSchema = z.object({
   prompt: z.string().describe('The user inquiry about the Bible or spiritual growth.'),
@@ -49,7 +50,7 @@ export type BibleCompanionOutput = z.infer<typeof BibleCompanionOutputSchema>;
 
 const prompt = ai.definePrompt({
   name: 'bibleCompanionPrompt',
-  model: 'googleai/gemini-2.5-flash',
+  model: googleAI.model('gemini-1.5-flash'),
   input: { schema: BibleCompanionInputSchema },
   output: { schema: BibleCompanionOutputSchema },
   config: {

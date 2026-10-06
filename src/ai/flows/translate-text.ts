@@ -7,6 +7,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { googleAI } from '@genkit-ai/google-genai';
 
 const TranslateTextInputSchema = z.object({
   text: z.string().describe('The English text to translate.'),
@@ -19,7 +20,7 @@ const TranslateTextOutputSchema = z.object({
 
 const translatePrompt = ai.definePrompt({
   name: 'translatePrompt',
-  model: 'googleai/gemini-2.5-flash',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: TranslateTextInputSchema},
   output: {schema: TranslateTextOutputSchema},
   prompt: `You are an expert spiritual and linguistic translator for Growing In Faith Global Church.
