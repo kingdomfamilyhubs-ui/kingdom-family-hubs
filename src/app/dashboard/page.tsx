@@ -43,6 +43,7 @@ import { cn } from "@/lib/utils";
 const GRID_ITEMS = [
   { label: "PRAYERS", href: "/dashboard/interactive-prayers", icon: Flame, trait: "Fear of God" },
   { label: "BIBLE STUDY", href: "/dashboard/bible-study", icon: BookOpen, trait: "Knowledge" },
+  { label: "AI COMPANION", href: "/dashboard/bible-companion", icon: Sparkles, trait: "Intelligence" },
   { label: "COURSES", href: "/dashboard/academy", icon: GraduationCap, trait: "Understanding" },
   { label: "PREACHINGS", href: "/dashboard/preachings", icon: MicVocal, trait: "Impartation" },
   { label: "ACOUSTIC VAULT", href: "/dashboard/audio-vault", icon: Volume2, trait: "Prophetic" },
@@ -230,7 +231,7 @@ export default function Dashboard() {
         </Card>
       </motion.div>
 
-      {/* TACTICAL GRID (High Performance Staggered Entrance) */}
+      {/* TACTICAL GRID (Staggered Entrance) */}
       <motion.div 
         variants={{
           visible: { transition: { staggerChildren: 0.04, delayChildren: 0.3 } }

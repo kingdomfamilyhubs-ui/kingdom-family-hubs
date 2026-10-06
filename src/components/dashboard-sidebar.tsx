@@ -56,7 +56,8 @@ import {
   Volume2,
   User,
   Layout,
-  MicVocal
+  MicVocal,
+  Compass
 } from "lucide-react";
 
 import {
@@ -176,6 +177,7 @@ export function DashboardSidebar() {
     {
       title: "mastery_alignment",
       items: [
+        { name: "bible_companion", href: "/dashboard/bible-companion", icon: BookOpen },
         { name: "visitor_portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "academy", href: "/dashboard/academy", icon: GraduationCap },
         { name: "digital_store", href: "/dashboard/store", icon: ShoppingBag },
