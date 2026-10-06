@@ -50,7 +50,7 @@ export type BibleCompanionOutput = z.infer<typeof BibleCompanionOutputSchema>;
 
 const prompt = ai.definePrompt({
   name: 'bibleCompanionPrompt',
-  model: googleAI.model('gemini-2.5-flash'),
+  model: googleAI.model('gemini-3.8-flash'),
   input: { schema: BibleCompanionInputSchema },
   output: { schema: BibleCompanionOutputSchema },
   config: {

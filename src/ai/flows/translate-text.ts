@@ -20,7 +20,7 @@ const TranslateTextOutputSchema = z.object({
 
 const translatePrompt = ai.definePrompt({
   name: 'translatePrompt',
-  model: googleAI.model('gemini-2.5-flash'),
+  model: googleAI.model('gemini-3.8-flash'),
   input: {schema: TranslateTextInputSchema},
   output: {schema: TranslateTextOutputSchema},
   prompt: `You are an expert spiritual and linguistic translator for Growing In Faith Global Church.
