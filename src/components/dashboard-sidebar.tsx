@@ -215,11 +215,11 @@ export function DashboardSidebar() {
     <Sidebar className="border-r border-white/5 bg-sidebar text-sidebar-foreground sidebar-grid-pattern">
       <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/5 bg-transparent">
         <Link href="/dashboard" className="flex items-center gap-3 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
-          <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white shadow-lg overflow-hidden shrink-0">
+          <div className="w-10 h-10 flex items-center justify-center shrink-0">
             {logoUrl ? (
-              <img src={logoUrl} className="w-full h-full object-contain" alt="Logo" />
+              <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
             ) : (
-              <Users className="h-4 w-4" />
+              <Users className="h-6 w-6 text-accent" />
             )}
           </div>
           <div className="flex flex-col leading-none">

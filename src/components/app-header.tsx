@@ -71,11 +71,11 @@ export function AppHeader() {
         <SidebarTrigger className="h-9 w-9 md:h-10 md:w-10 rounded-xl hover:bg-slate-50 transition-colors" />
         
         <div className="flex items-center gap-3 border-l border-slate-100 pl-3 md:pl-4 ml-1 md:ml-2">
-          <div className="bg-primary p-1 md:p-1.5 rounded-lg md:rounded-xl shadow-lg shadow-primary/20 shrink-0 flex items-center justify-center overflow-hidden h-9 w-9 md:h-11 md:w-11">
+          <div className="shrink-0 flex items-center justify-center h-9 w-9 md:h-12 md:w-12">
             {logoUrl ? (
-              <img src={logoUrl} className="w-full h-full object-contain" alt="Logo" />
+              <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
             ) : (
-              <Users className="h-3.5 w-3.5 md:h-5 md:w-5 text-white" />
+              <Users className="h-6 w-6 md:h-8 md:w-8 text-primary" />
             )}
           </div>
           <div className="flex flex-col leading-none">

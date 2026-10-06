@@ -156,11 +156,11 @@ export default function LandingPage() {
       <nav className="fixed top-0 left-0 right-0 z-[100] bg-white/80 backdrop-blur-xl border-b border-slate-100 h-16 md:h-24 flex items-center">
         <div className="max-w-7xl mx-auto w-full px-6 md:px-12 flex items-center justify-between gap-4">
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-4 shrink-0">
-            <div className="bg-primary p-2 md:p-2.5 rounded-2xl shadow-xl shadow-primary/20 flex items-center justify-center overflow-hidden h-10 w-10 md:h-14 md:w-14">
+            <div className="flex items-center justify-center h-10 w-10 md:h-16 md:w-16 shrink-0">
               {logoUrl ? (
-                <img src={logoUrl} className="w-full h-full object-contain" alt="Logo" />
+                <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
               ) : (
-                <Users className="h-5 w-5 md:h-7 md:h-7 text-white" />
+                <Users className="h-6 w-6 md:h-9 md:w-9 text-primary" />
               )}
             </div>
             <div className="flex flex-col leading-none">
@@ -369,7 +369,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto space-y-24 relative z-10">
           <div className="flex flex-col lg:flex-row justify-between items-start gap-20">
             <div className="flex items-center gap-6">
-              <div className="bg-accent p-5 rounded-3xl shadow-2xl shadow-accent/10 flex items-center justify-center overflow-hidden h-16 w-16 md:h-20 md:w-20 shrink-0">
+              <div className="flex items-center justify-center overflow-hidden h-16 w-16 md:h-24 md:w-24 shrink-0">
                 {logoUrl ? (
                   <img src={logoUrl} className="w-full h-full object-contain" alt="Logo" />
                 ) : (

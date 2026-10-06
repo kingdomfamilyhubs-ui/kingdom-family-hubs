@@ -60,7 +60,7 @@ function BannerPreview({ src }: { src?: string }) {
 
 function LogoPreview({ src }: { src?: string }) {
   const resolved = useResolvedMedia(src);
-  if (!src) return <div className="w-full h-full bg-slate-900 flex items-center justify-center"><Zap className="h-6 w-6 text-white/10" /></div>;
+  if (!src) return <div className="w-full h-full flex items-center justify-center"><Zap className="h-6 w-6 text-slate-200" /></div>;
   return <img src={resolved} className="w-full h-full object-contain p-2" alt="Logo Preview" />;
 }
 
@@ -71,7 +71,7 @@ function FounderPreview({ src }: { src?: string }) {
 }
 
 export default function GridSecurityTerminal() {
-  const { user } = useUser();
+  const { user } = user;
   const firestore = useFirestore();
   const { toast } = useToast();
   const bannerInputRef = useRef<HTMLInputElement>(null);
@@ -96,15 +96,16 @@ export default function GridSecurityTerminal() {
   );
   const { data: leaders } = useCollection(leadersQuery);
 
-  const isAdmin = checkIsAdmin(user?.email);
+  const { user: currentUser } = useUser();
+  const isAdmin = checkIsAdmin(currentUser?.email);
 
-  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Security Access</div>;
+  if (!currentUser || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Security Access</div>;
 
   const toggleLock = (sector: string, currentStatus: boolean) => {
     setDocumentNonBlocking(settingsRef, {
       [`${sector}Locked`]: !currentStatus,
       updatedAt: serverTimestamp(),
-      updatedBy: user.uid
+      updatedBy: currentUser.uid
     }, { merge: true });
 
     toast({
@@ -134,7 +135,7 @@ export default function GridSecurityTerminal() {
         await setDoc(landingSettingsRef, {
           [fieldName]: signalId,
           updatedAt: serverTimestamp(),
-          updatedBy: user.uid
+          updatedBy: currentUser.uid
         }, { merge: true });
       }
 
@@ -205,11 +206,11 @@ export default function GridSecurityTerminal() {
             </CardHeader>
             <CardContent className="p-8 flex flex-col items-center">
               <div 
-                className="h-32 w-32 rounded-3xl bg-slate-50 overflow-hidden relative group cursor-pointer border-2 border-dashed border-slate-200 shadow-inner"
+                className="h-32 w-32 relative group cursor-pointer flex items-center justify-center transition-all"
                 onClick={() => uploadingTarget !== "LOGO" && logoInputRef.current?.click()}
               >
                 <LogoPreview src={landingSettings?.logoImageUrl} />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-1 text-center p-2">
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-1 text-center p-2 rounded-2xl">
                    {uploadingTarget === "LOGO" ? <Loader2 className="h-5 w-5 animate-spin text-white" /> : <Camera className="h-6 w-6 text-white" />}
                    <span className="text-[8px] font-black uppercase text-white">Upload Logo</span>
                 </div>
@@ -310,14 +311,8 @@ export default function GridSecurityTerminal() {
                   <DialogDescription className="text-slate-500">Dispatch a new leader to the public grid.</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleAddLeader} className="space-y-6 pt-6">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Leader Name</Label>
-                    <Input required className="bg-white/5 border-white/10 h-12 text-white" value={leaderForm.name} onChange={e => setLeaderForm({...leaderForm, name: e.target.value})} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Position / Mantle</Label>
-                    <Input required className="bg-white/5 border-white/10 h-12 text-white" value={leaderForm.position} onChange={e => setLeaderForm({...leaderForm, position: e.target.value})} />
-                  </div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Leader Name</Label><Input required className="bg-white/5 border-white/10 h-12 text-white" value={leaderForm.name} onChange={e => setLeaderForm({...leaderForm, name: e.target.value})} /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Position / Mantle</Label><Input required className="bg-white/5 border-white/10 h-12 text-white" value={leaderForm.position} onChange={e => setLeaderForm({...leaderForm, position: e.target.value})} /></div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase text-slate-500">Portrait Signal</Label>
                     <div className="flex gap-4">

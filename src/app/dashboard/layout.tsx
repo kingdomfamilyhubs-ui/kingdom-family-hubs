@@ -7,7 +7,7 @@ import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
 import { AppHeader } from "@/components/app-header";
 import { useUser, useFirestore } from "@/firebase";
-import { Users, ShieldCheck } from "lucide-react";
+import { Users, ShieldCheck, Zap } from "lucide-react";
 import { IncomingCallOverlay } from "@/components/incoming-call-overlay";
 import { PersistentSignalProvider } from "@/lib/persistent-signal";
 import { GlobalSignalPlayer } from "@/components/global-signal-player";
@@ -107,9 +107,9 @@ export default function DashboardLayout({
       <div className="min-h-screen flex items-center justify-center bg-[#020617] overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.05)_0%,transparent_70%)] animate-pulse" />
         <div className="flex flex-col items-center gap-6 relative z-10">
-          <div className="bg-primary p-6 rounded-[2.5rem] shadow-[0_0_50px_rgba(250,204,21,0.2)] border border-accent/20 relative group">
-            <div className="absolute inset-0 bg-accent/20 rounded-[2.5rem] animate-ping opacity-20" />
-            <Users className="h-12 w-12 text-white relative z-10" />
+          <div className="relative group">
+            <div className="absolute inset-0 bg-accent/20 rounded-full animate-ping opacity-20" />
+            <Users className="h-16 w-16 md:h-24 md:w-24 text-[#facc15] relative z-10 transition-transform duration-500 animate-float" />
           </div>
           <div className="space-y-2 text-center">
             <span className="text-accent font-black uppercase tracking-[0.6em] text-[10px] block">Synchronizing Grid</span>
