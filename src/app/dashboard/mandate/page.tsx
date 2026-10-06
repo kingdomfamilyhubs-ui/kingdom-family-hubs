@@ -3,7 +3,7 @@
  * @fileOverview Church Mandate Page
  * Authoritative vision and foundational structure.
  * Fully synchronized with the AI Translation Protocol.
- * UPDATED: Founder photos are now synchronized with Grid Security branding.
+ * UPDATED: Added direct administrative link to Page Builder for vision adjustments.
  */
 
 "use client";
@@ -33,7 +33,8 @@ import {
   Loader2,
   User,
   Flame,
-  LayoutGrid
+  LayoutGrid,
+  Edit3
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -126,6 +127,10 @@ export default function ChurchMandatePage() {
     }
   ];
 
+  const handleEditVision = () => {
+    router.push('/dashboard/admin/pages/landing');
+  };
+
   return (
     <div className="max-w-full space-y-16 animate-fade-in pb-24 overflow-x-hidden">
       <header className="space-y-4 px-2">
@@ -145,16 +150,28 @@ export default function ChurchMandatePage() {
               <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Official Handbook • 2026</span>
             </div>
           </div>
-          {isAdmin && (
-            <Button 
-              onClick={() => router.push('/dashboard/admin/users')}
-              variant="outline"
-              className="rounded-xl h-11 px-6 border-2 font-black uppercase text-[9px] gap-2 hover:bg-primary hover:text-white transition-all"
-            >
-              <Settings className="h-4 w-4" />
-              <AutoTranslate>Manage Members</AutoTranslate>
-            </Button>
-          )}
+          <div className="flex gap-3">
+            {isAdmin && (
+              <>
+                <Button 
+                  onClick={handleEditVision}
+                  variant="outline"
+                  className="rounded-xl h-11 px-6 border-2 font-black uppercase text-[9px] gap-2 hover:bg-accent hover:text-white hover:border-accent transition-all"
+                >
+                  <Edit3 className="h-4 w-4" />
+                  Adjust Vision
+                </Button>
+                <Button 
+                  onClick={() => router.push('/dashboard/admin/users')}
+                  variant="outline"
+                  className="rounded-xl h-11 px-6 border-2 font-black uppercase text-[9px] gap-2 hover:bg-primary hover:text-white transition-all"
+                >
+                  <Settings className="h-4 w-4" />
+                  <AutoTranslate>Manage Members</AutoTranslate>
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
