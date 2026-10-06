@@ -26,7 +26,8 @@ import {
   TrendingUp,
   ChevronRight,
   ShieldCheck,
-  MicVocal
+  MicVocal,
+  Sparkles
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
