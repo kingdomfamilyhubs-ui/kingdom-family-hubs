@@ -37,29 +37,29 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 /**
- * STATIC REGISTRY: Moved outside component to prevent re-instantiation.
+ * STATIC REGISTRY: Standard labels for the dashboard grid.
  */
 const GRID_ITEMS = [
-  { label: "PRAYERS", href: "/dashboard/interactive-prayers", icon: Flame, trait: "Fear of God" },
+  { label: "PRAYERS", href: "/dashboard/interactive-prayers", icon: Flame, trait: "Faith" },
   { label: "BIBLE STUDY", href: "/dashboard/bible-study", icon: BookOpen, trait: "Knowledge" },
-  { label: "COURSES", href: "/dashboard/academy", icon: GraduationCap, trait: "Understanding" },
-  { label: "PREACHINGS", href: "/dashboard/preachings", icon: MicVocal, trait: "Impartation" },
-  { label: "ACOUSTIC VAULT", href: "/dashboard/audio-vault", icon: Volume2, trait: "Prophetic" },
-  { label: "LIVE STREAMS", href: "/dashboard/live", icon: Radio, trait: "Counsel" },
-  { label: "FAMILY HUBS", href: "/dashboard/hubs", icon: Users, trait: "Kingdom" },
-  { label: "MENTORSHIP", href: "/dashboard/mentorship", icon: UserCheck, trait: "Mighty" },
-  { label: "BIBLE TRANSLATIONS", href: "/dashboard/bible", icon: Globe, trait: "Universal" },
-  { label: "HEALING STREAMS", href: "/dashboard/healing", icon: Heart, trait: "Kindness" },
-  { label: "CHATTING", href: "/dashboard/communications", icon: MessageSquare, trait: "Love" },
-  { label: "VIDEO CALLS", href: "/dashboard/communications", icon: Video, trait: "Presence" },
-  { label: "AUDIO CALLS", href: "/dashboard/communications", icon: Phone, trait: "Signal" },
-  { label: "VOICE NOTES", href: "/dashboard/communications", icon: Mic, trait: "Acoustic" },
-  { label: "PODCASTS", href: "/dashboard/podcasts", icon: Headphones, trait: "Wisdom" },
-  { label: "CONFERENCE CALLS", href: "/dashboard/meetings", icon: MonitorPlay, trait: "Structure" },
-  { label: "DIGITAL STORE", href: "/dashboard/store", icon: ShoppingBag, trait: "Provision" },
-  { label: "LIBRARY", href: "/dashboard/library", icon: Library, trait: "Repository" },
-  { label: "KIDS MINISTRY", href: "/dashboard/kids", icon: Gamepad2, trait: "Legacy" },
-  { label: "DEVOTIONS", href: "/dashboard/devotional", icon: Zap, trait: "Purity" },
+  { label: "COURSES", href: "/dashboard/academy", icon: GraduationCap, trait: "Learning" },
+  { label: "SERMONS", href: "/dashboard/preachings", icon: MicVocal, trait: "Wisdom" },
+  { label: "AUDIO LIBRARY", href: "/dashboard/audio-vault", icon: Volume2, trait: "Listening" },
+  { label: "LIVE BROADCASTS", href: "/dashboard/live", icon: Radio, trait: "Presence" },
+  { label: "CHURCH HUBS", href: "/dashboard/hubs", icon: Users, trait: "Community" },
+  { label: "MENTORSHIP", href: "/dashboard/mentorship", icon: UserCheck, trait: "Growth" },
+  { label: "BIBLE", href: "/dashboard/bible", icon: Globe, trait: "Word" },
+  { label: "HEALING", href: "/dashboard/healing", icon: Heart, trait: "Mercy" },
+  { label: "MESSAGES", href: "/dashboard/communications", icon: MessageSquare, trait: "Chat" },
+  { label: "VIDEO CALLS", href: "/dashboard/communications", icon: Video, trait: "Video" },
+  { label: "AUDIO CALLS", href: "/dashboard/communications", icon: Phone, trait: "Audio" },
+  { label: "VOICE NOTES", href: "/dashboard/communications", icon: Mic, trait: "Voice" },
+  { label: "PODCASTS", href: "/dashboard/podcasts", icon: Headphones, trait: "Deep Study" },
+  { label: "MEETINGS", href: "/dashboard/meetings", icon: MonitorPlay, trait: "Meetings" },
+  { label: "SHOP", href: "/dashboard/store", icon: ShoppingBag, trait: "Resources" },
+  { label: "LIBRARY", href: "/dashboard/library", icon: Library, trait: "Books" },
+  { label: "KIDS MINISTRY", href: "/dashboard/kids", icon: Gamepad2, trait: "Next Gen" },
+  { label: "DEVOTIONS", href: "/dashboard/devotional", icon: Zap, trait: "Daily" },
 ];
 
 /**
@@ -81,8 +81,6 @@ const itemVariants = {
 
 /**
  * Tactical Grid Item Component
- * High-performance memoized unit for the grid roster.
- * Uses hardware acceleration and optimized interactions.
  */
 const TacticalGridItem = memo(({ item, onClick }: { item: any, onClick: (href: string) => void }) => {
   return (
@@ -97,12 +95,10 @@ const TacticalGridItem = memo(({ item, onClick }: { item: any, onClick: (href: s
         )}
         onClick={() => onClick(item.href)}
       >
-        {/* Hover Trait Badge */}
         <div className="absolute top-6 right-8 opacity-0 group-hover:opacity-20 transition-opacity duration-300 hidden md:block">
            <span className="text-[10px] font-black uppercase tracking-widest text-[#facc15]">{item.trait}</span>
         </div>
         
-        {/* Glow Effect (Lazy on hover only) */}
         <div className="relative mb-4 md:mb-8">
           <div className="absolute inset-0 bg-[#facc15]/20 blur-[30px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 scale-125 pointer-events-none" />
           <item.icon className="h-10 w-10 md:h-20 md:w-20 text-[#facc15] relative z-10 transition-transform duration-500 group-hover:scale-110 drop-shadow-[0_0_15px_rgba(250,204,21,0.4)]" strokeWidth={1.5} />
@@ -112,7 +108,6 @@ const TacticalGridItem = memo(({ item, onClick }: { item: any, onClick: (href: s
           <AutoTranslate>{item.label}</AutoTranslate>
         </span>
 
-        {/* Hover Sweep (Conditional execution) */}
         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none light-sweep" />
       </Card>
     </motion.div>
@@ -121,16 +116,11 @@ const TacticalGridItem = memo(({ item, onClick }: { item: any, onClick: (href: s
 
 TacticalGridItem.displayName = "TacticalGridItem";
 
-/**
- * Elite Sovereign Dashboard
- * Optimized for world-class speed and fluid scrolling.
- */
 export default function Dashboard() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
 
-  // Growth Telemetry Handshake
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
 
@@ -149,7 +139,6 @@ export default function Dashboard() {
   const postsQuery = useMemoFirebase(() => user ? query(collection(firestore, "posts"), where("userId", "==", user.uid)) : null, [firestore, user]);
   const { data: posts } = useCollection(postsQuery);
 
-  // MEMOIZED GROWTH INDEX: Prevents heavy re-calculation on layout shifts
   const metrics = useMemo(() => calculateGrowth({
     completedCoursesCount: allProgress?.length || 0,
     prayerRequestsCount: prayers?.length || 0,
@@ -159,23 +148,20 @@ export default function Dashboard() {
     postsCount: posts?.length || 0,
     kidsAdventuresCount: (profile as any)?.kidsAdventuresCount || 0,
     completedDevotionsCount: (profile as any)?.completedDevotionsCount || 0,
-    bibleReadingCount: 0 // Default for dashboard scan
+    bibleReadingCount: 0 
   }), [allProgress, prayers, intercessions, transactions, profile, posts]);
 
-  // STABLE NAVIGATION HANDLER
   const handleItemClick = useCallback((href: string) => {
     router.push(href);
   }, [router]);
 
   return (
     <div className="min-h-screen bg-[#020617] -m-6 md:-m-12 lg:-m-16 p-6 md:p-12 lg:p-20 flex flex-col items-center pb-48 relative overflow-x-hidden scroll-smooth">
-      {/* ATMOSPHERIC SIGNAL LAYERS (Static blurs for performance) */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[80%] bg-[radial-gradient(circle_at_50%_20%,rgba(250,204,21,0.06)_0%,transparent_70%)]" />
         <div className="absolute bottom-0 left-0 right-0 h-[40%] bg-gradient-to-t from-[#020617] to-transparent z-10" />
       </div>
 
-      {/* COMMAND HEADER */}
       <motion.header 
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -184,14 +170,13 @@ export default function Dashboard() {
       >
         <div className="inline-flex items-center gap-4 bg-white/5 backdrop-blur-2xl border border-white/10 px-8 py-2 rounded-full shadow-2xl signal-pulse">
           <ShieldCheck className="h-3.5 w-3.5 text-[#facc15]" />
-          <span className="text-[9px] font-black uppercase tracking-[0.6em] text-white/80">Sovereign Grid</span>
+          <span className="text-[9px] font-black uppercase tracking-[0.6em] text-white/80">Official App</span>
         </div>
         <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[10rem] font-headline font-black text-white tracking-tighter leading-none italic uppercase">
           Family Hubs
         </h1>
       </motion.header>
 
-      {/* GROWTH QUICK SCAN */}
       <motion.div 
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -208,16 +193,16 @@ export default function Dashboard() {
               </div>
               <div className="space-y-1">
                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black uppercase text-[#facc15] tracking-[0.3em]">Mantle Index</span>
+                    <span className="text-[10px] font-black uppercase text-[#facc15] tracking-[0.3em]">Growth Progress</span>
                     <Badge className="bg-emerald-500 text-white text-[7px] font-black border-none px-2 rounded-full">LIVE</Badge>
                  </div>
-                 <h3 className="text-xl md:text-2xl font-black uppercase italic text-white leading-none">Growth Level: {metrics.level} {metrics.levelIcon}</h3>
+                 <h3 className="text-xl md:text-2xl font-black uppercase italic text-white leading-none">Activity Level: {metrics.level} {metrics.levelIcon}</h3>
               </div>
            </div>
            <div className="flex items-center gap-8 w-full md:w-auto">
               <div className="flex-1 md:w-64 space-y-2">
                  <div className="flex justify-between text-[8px] font-black uppercase text-slate-500">
-                    <span>Sync Strength</span>
+                    <span>App Activity</span>
                     <span className="text-[#facc15]">{metrics.totalScore}%</span>
                  </div>
                  <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
@@ -229,7 +214,6 @@ export default function Dashboard() {
         </Card>
       </motion.div>
 
-      {/* TACTICAL GRID (Staggered Entrance) */}
       <motion.div 
         variants={{
           visible: { transition: { staggerChildren: 0.04, delayChildren: 0.3 } }

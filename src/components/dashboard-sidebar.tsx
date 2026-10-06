@@ -113,7 +113,6 @@ export function DashboardSidebar() {
   const { data: landingSettings } = useDoc(landingSettingsRef);
   const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
 
-  // UNREAD SIGNAL TRACKING
   const conversationsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(
@@ -227,7 +226,7 @@ export function DashboardSidebar() {
             <h1 className="text-lg font-headline text-white uppercase leading-none italic font-black">
               Family Hubs
             </h1>
-            <span className="text-[6px] font-bold text-accent uppercase tracking-widest mt-1">Sovereign Grid</span>
+            <span className="text-[6px] font-bold text-accent uppercase tracking-widest mt-1">Official App</span>
           </div>
         </Link>
       </SidebarHeader>
@@ -293,7 +292,7 @@ export function DashboardSidebar() {
             <span className="text-xs font-black text-white uppercase italic tracking-tight leading-none truncate">
               {displayName}
             </span>
-            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.category || "Citizen"}</span>
+            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.category || "Member"}</span>
           </div>
           <button 
             onClick={handleLogout} 
