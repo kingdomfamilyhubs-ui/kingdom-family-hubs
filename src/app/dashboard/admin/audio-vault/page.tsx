@@ -35,7 +35,7 @@ import { useMemoFirebase } from "@/firebase/provider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { storeMedia } from "@/lib/media-vault";
-import { useRouter } from "navigation";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 
