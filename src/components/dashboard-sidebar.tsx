@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -91,6 +90,10 @@ const ADMIN_EMAILS = [
 const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: string) => {
   if (roleId === "High Command" || roleId === "Admin") return true;
   if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  if (phone) {
+    const cleaned = phone.replace(/\D/g, "");
+    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
+  }
   return false;
 };
 
@@ -177,7 +180,6 @@ export function DashboardSidebar() {
     {
       title: "mastery_alignment",
       items: [
-        { name: "bible_companion", href: "/dashboard/bible-companion", icon: BookOpen },
         { name: "visitor_portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "academy", href: "/dashboard/academy", icon: GraduationCap },
         { name: "digital_store", href: "/dashboard/store", icon: ShoppingBag },

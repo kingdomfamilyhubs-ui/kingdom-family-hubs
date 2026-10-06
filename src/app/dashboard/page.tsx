@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { memo, useMemo, useCallback } from "react";
@@ -26,8 +25,7 @@ import {
   TrendingUp,
   ChevronRight,
   ShieldCheck,
-  MicVocal,
-  Sparkles
+  MicVocal
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -44,7 +42,6 @@ import { cn } from "@/lib/utils";
 const GRID_ITEMS = [
   { label: "PRAYERS", href: "/dashboard/interactive-prayers", icon: Flame, trait: "Fear of God" },
   { label: "BIBLE STUDY", href: "/dashboard/bible-study", icon: BookOpen, trait: "Knowledge" },
-  { label: "AI COMPANION", href: "/dashboard/bible-companion", icon: Sparkles, trait: "Intelligence" },
   { label: "COURSES", href: "/dashboard/academy", icon: GraduationCap, trait: "Understanding" },
   { label: "PREACHINGS", href: "/dashboard/preachings", icon: MicVocal, trait: "Impartation" },
   { label: "ACOUSTIC VAULT", href: "/dashboard/audio-vault", icon: Volume2, trait: "Prophetic" },

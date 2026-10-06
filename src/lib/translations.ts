@@ -35,7 +35,6 @@ export const translations = {
     "DEVOTIONS": "DEVOTIONS",
     "DAILY PROPHETIC AFFIRMATIONS": "DAILY PROPHETIC AFFIRMATIONS",
     "PREACHINGS": "PREACHINGS",
-    "BIBLE COMPANION": "BIBLE COMPANION",
 
     // Sectors
     prophetic_frequency: "Prophetic Frequency",
@@ -49,7 +48,6 @@ export const translations = {
     live_streams: "Live Streams",
     royal_life_tv: "Royal Life TV",
     preaching_archive: "Preaching Archive",
-    bible_companion: "Bible Companion",
     
     territorial_sectors: "Territorial Sectors",
     local_hubs: "Local Hubs",
@@ -110,7 +108,6 @@ export const translations = {
     share: "Share",
     comment: "Comment",
     reflections: "Reflections",
-    ask_bible: "Ask everything about the Bible",
     
     // Dashboard Specific
     spiritual_life: "Spiritual Life",
@@ -168,7 +165,6 @@ export const translations = {
     "DEVOTIONS": "KUPEMBEDZA",
     "DAILY PROPHETIC AFFIRMATIONS": "ZILENGEZO ZA MNENERI TSAIKU NDI TSIKU",
     "PREACHINGS": "MAULALIKI",
-    "BIBLE COMPANION": "MTSOGOLERI WA BAIBULO",
     
     // Sectors
     prophetic_frequency: "Mphamvu ya Mneneri",
@@ -182,7 +178,6 @@ export const translations = {
     live_streams: "Mitsinje ya Moyo",
     royal_life_tv: "TV ya Moyo Wachifumu",
     preaching_archive: "Zosungira Maulaliki",
-    bible_companion: "Mtsogoleri wa Baibulo",
     
     territorial_sectors: "Magulu a Teritome",
     local_hubs: "Malo a Local",
@@ -243,7 +238,6 @@ export const translations = {
     share: "Gawanani",
     comment: "Yankhani",
     reflections: "Zolingalira",
-    ask_bible: "Funzani chilichonse za Baibulo",
     
     // Dashboard Specific
     spiritual_life: "Moyo wa Mizimu",
@@ -262,7 +256,7 @@ export const translations = {
 
     // Kids Section
     kids_hq: "Likulu la Utumiki wa Ana",
-    adventure_map: "Mapu a Maulendo",
+    adventure_map: "Adventure Map",
     royal_kids_tv: "TV ya Ana Achifumu",
     watch_now: "Onerani TV ya Ana Tsopano",
     daily_quest: "Ntchito ya Tsiku",
