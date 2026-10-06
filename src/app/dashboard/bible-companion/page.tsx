@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -32,7 +31,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 
 const QUICK_ACTIONS = [
-  { id: "CHAT", label: "Ask the Bible", desc: "Ask any Bible-related question.", icon: MessageCircle, color: "bg-blue-500" },
+  { id: "CHAT", label: "Ask the Bible", desc: "Ask any Bible-related question.", icon: MessageSquare, color: "bg-blue-500" },
   { id: "DEVOTIONAL", label: "Daily Devotional", desc: "Generate a personal devotional.", icon: Zap, color: "bg-amber-500" },
   { id: "EXPLAIN", label: "Explain a Verse", desc: "Unlock deeper context and meaning.", icon: FileText, color: "bg-emerald-500" },
   { id: "STUDY", label: "Bible Study", desc: "Structured topical study plans.", icon: BookOpen, color: "bg-primary" },
@@ -155,7 +154,7 @@ export default function BibleCompanionDashboard() {
                 <History className="h-5 w-5 text-primary" />
                 Recent Synchs
               </h3>
-              <Button variant="ghost" onClick={() => router.push('/dashboard/bible-companion/history')} className="text-[9px] font-black uppercase text-slate-400">View All</History>
+              <Button variant="ghost" onClick={() => router.push('/dashboard/bible-companion/history')} className="text-[9px] font-black uppercase text-slate-400">View All</Button>
            </div>
            
            <div className="space-y-4">
