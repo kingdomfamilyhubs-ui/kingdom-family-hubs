@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -22,29 +22,38 @@ import {
   ChevronRight,
   MessageCircle,
   MessageSquare,
-  FileText
+  FileText,
+  Bookmark,
+  LayoutGrid,
+  Settings,
+  ShieldCheck,
+  Award,
+  Crown
 } from "lucide-react";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy, limit } from "firebase/firestore";
-import { createCompanionConversation } from "@/lib/bible-companion";
+import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
+import { collection, query, orderBy, limit, doc } from "firebase/firestore";
+import { createCompanionConversation, getMaturityProgress } from "@/lib/bible-companion";
 import { useToast } from "@/hooks/use-toast";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
+import { Progress } from "@/components/ui/progress";
 
 const QUICK_ACTIONS = [
-  { id: "CHAT", label: "Ask the Bible", desc: "Ask any Bible-related question.", icon: MessageSquare, color: "bg-blue-500" },
-  { id: "DEVOTIONAL", label: "Daily Devotional", desc: "Generate a personal devotional.", icon: Zap, color: "bg-amber-500" },
-  { id: "EXPLAIN", label: "Explain a Verse", desc: "Unlock deeper context and meaning.", icon: FileText, color: "bg-emerald-500" },
-  { id: "STUDY", label: "Bible Study", desc: "Structured topical study plans.", icon: BookOpen, color: "bg-primary" },
-  { id: "GROWTH", label: "Spiritual Growth", desc: "Maturity pathway training.", icon: Target, color: "bg-accent" },
-  { id: "FAMILY", label: "Family Study", desc: "Studies for the whole household.", icon: Users, color: "bg-indigo-600" }
+  { id: "CHAT", label: "Ask the Bible", desc: "Ask any Bible question.", icon: MessageSquare, color: "bg-blue-500" },
+  { id: "SEARCH", label: "Scripture Search", desc: "Find verses using natural language.", icon: Search, color: "bg-purple-500" },
+  { id: "EXPLAIN", label: "Explain a Verse", desc: "Passage context and meaning.", icon: FileText, color: "bg-emerald-500" },
+  { id: "DEVOTIONAL", label: "Daily Devotional", desc: "Today's personalized signal.", icon: Zap, color: "bg-amber-500" },
+  { id: "STUDY", label: "Study a Topic", desc: "Deep biblical explorations.", icon: BookOpen, color: "bg-primary" },
+  { id: "GROWTH", label: "Spiritual Growth", desc: "Toward biblical maturity.", icon: Target, color: "bg-accent" },
+  { id: "FAMILY", label: "Family Study", desc: "God's word for the household.", icon: Users, color: "bg-indigo-600" },
+  { id: "PRAYER", label: "Prayer & Reflection", desc: "Spiritual guidance protocols.", icon: Flame, color: "bg-red-500" }
 ];
 
 const SUGGESTIONS = [
-  "What does it mean to be born again?",
-  "Show me Scriptures about faith.",
-  "Explain Romans 8.",
-  "Help me understand spiritual maturity."
+  "What does it mean to walk by faith?",
+  "Explain Romans 8:1",
+  "Scriptures for forgiveness",
+  "Difference between grace and mercy"
 ];
 
 export default function BibleCompanionDashboard() {
@@ -54,16 +63,26 @@ export default function BibleCompanionDashboard() {
   const { toast } = useToast();
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
+  const [maturity, setMaturity] = useState<any>(null);
+
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const { data: profile } = useDoc(profileRef);
 
   const historyQuery = useMemoFirebase(() => 
     user ? query(
       collection(firestore, "users", user.uid, "bible_conversations"),
       orderBy("updatedAt", "desc"),
-      limit(5)
+      limit(4)
     ) : null,
     [firestore, user]
   );
   const { data: conversations, isLoading: historyLoading } = useCollection(historyQuery);
+
+  useEffect(() => {
+    if (user) {
+      getMaturityProgress(firestore, user.uid).then(setMaturity);
+    }
+  }, [user, firestore]);
 
   const handleStartConversation = async (initialPrompt: string, mode: string = "CHAT") => {
     if (!user || !initialPrompt.trim()) return;
@@ -77,24 +96,40 @@ export default function BibleCompanionDashboard() {
     }
   };
 
+  const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Citizen";
+
   return (
-    <div className="max-w-6xl mx-auto space-y-12 animate-fade-in pb-24 px-1">
+    <div className="max-w-7xl mx-auto space-y-12 animate-fade-in pb-24 px-1">
       <header className="space-y-6 px-1">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-              <Sparkles className="h-4 w-4 text-accent" />
-              Apostolic Intelligence
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="space-y-3 min-w-0 flex-1">
+            <div className="flex items-center gap-3">
+              <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-[0.3em] px-4 py-1.5 rounded-full">Bible Companion Hub</Badge>
+              <div className="flex items-center gap-1 text-emerald-500 animate-pulse">
+                <ShieldCheck className="h-3 w-3" />
+                <span className="text-[8px] font-black uppercase">Secure Link Active</span>
+              </div>
             </div>
-            <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Bible Companion</h2>
-            <p className="text-muted-foreground text-sm font-medium italic max-w-2xl">
-              "Ask. Discover. Grow in God’s Word."
+            <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">
+              Welcome back, {displayName}
+            </h2>
+            <p className="text-muted-foreground text-sm md:text-lg font-medium italic max-w-2xl leading-relaxed">
+              "Explore Scripture, ask questions, receive personalized devotionals and continue growing in your understanding of God's Word."
             </p>
           </div>
           
-          <div className="bg-primary/5 px-6 py-2 rounded-full border border-primary/10 flex items-center gap-2 shadow-sm">
-            <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Agent: ONLINE</span>
+          <div className="flex items-center gap-6 bg-slate-50 p-6 rounded-[2.5rem] border border-slate-100 shadow-sm shrink-0">
+             <div className="flex flex-col items-center gap-1">
+                <span className="text-2xl">🔥</span>
+                <span className="text-[10px] font-black text-slate-900">7 DAY</span>
+                <span className="text-[7px] font-bold text-slate-400 uppercase">Streak</span>
+             </div>
+             <div className="w-px h-10 bg-slate-200" />
+             <div className="flex flex-col items-center gap-1">
+                <span className="text-2xl">🏆</span>
+                <span className="text-[10px] font-black text-slate-900">12 UNIT</span>
+                <span className="text-[7px] font-bold text-slate-400 uppercase">Mastery</span>
+             </div>
           </div>
         </div>
         
@@ -102,7 +137,7 @@ export default function BibleCompanionDashboard() {
           <Search className="absolute left-6 top-[65%] -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors" />
           <Input 
             placeholder="Ask anything about the Bible..." 
-            className="h-16 rounded-[2rem] border-none ring-2 ring-slate-100 bg-white shadow-xl pl-16 pr-32 text-base font-medium focus-visible:ring-primary"
+            className="h-16 md:h-20 rounded-[2.5rem] border-none ring-2 ring-slate-100 bg-white shadow-2xl pl-16 pr-40 text-base md:text-lg font-medium focus-visible:ring-primary"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleStartConversation(prompt)}
@@ -110,125 +145,175 @@ export default function BibleCompanionDashboard() {
           <Button 
             onClick={() => handleStartConversation(prompt)}
             disabled={loading || !prompt.trim()}
-            className="absolute right-2 top-[65%] -translate-y-1/2 h-12 px-6 rounded-full bg-primary text-white font-black uppercase text-[10px]"
+            className="absolute right-3 top-[65%] -translate-y-1/2 h-10 md:h-14 px-8 md:px-12 rounded-full bg-primary text-white font-black uppercase text-[10px] md:text-xs"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Consult"}
           </Button>
         </div>
 
-        <div className="flex flex-wrap gap-2 pt-2">
+        <div className="flex flex-wrap gap-2 pt-2 justify-center md:justify-start">
            {SUGGESTIONS.map(s => (
-             <Button key={s} variant="ghost" onClick={() => handleStartConversation(s)} className="h-8 rounded-full bg-slate-100 hover:bg-primary/5 text-[9px] font-black uppercase text-slate-500">
+             <Button key={s} variant="ghost" onClick={() => handleStartConversation(s)} className="h-8 rounded-full bg-slate-50 hover:bg-primary/5 text-[8px] md:text-[9px] font-black uppercase text-slate-500 border border-slate-100">
                {s}
              </Button>
            ))}
         </div>
       </header>
 
+      {/* TACTICAL PROGRESS RADIUS */}
+      <section className="px-1">
+        <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 shadow-2xl relative overflow-hidden group border-t-8 border-accent">
+           <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+             <Target className="h-64 w-64 text-accent" />
+           </div>
+           <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+              <div className="space-y-6">
+                 <div className="space-y-2">
+                    <span className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">Current Alignment</span>
+                    <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Stage 2: Growth</h3>
+                 </div>
+                 <div className="space-y-4 max-w-sm">
+                    <div className="flex justify-between items-center text-[9px] font-bold text-slate-500 uppercase tracking-widest">
+                       <span>Topic Mastery</span>
+                       <span className="text-primary">64%</span>
+                    </div>
+                    <Progress value={64} className="h-2 bg-white/5" />
+                 </div>
+                 <div className="flex items-center gap-4 pt-4">
+                    <Button onClick={() => router.push('/dashboard/bible-companion/growth')} className="h-12 px-8 bg-white text-black rounded-xl font-black uppercase text-[10px] shadow-xl">
+                      Resume Journey <ChevronRight className="ml-2 h-4 w-4" />
+                    </Button>
+                 </div>
+              </div>
+              <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-[2.5rem] space-y-6">
+                 <div className="flex items-center gap-3">
+                    <Award className="h-6 w-6 text-accent" />
+                    <h4 className="text-lg font-black uppercase italic">Next Objective</h4>
+                 </div>
+                 <div className="space-y-2">
+                    <p className="text-sm font-bold text-slate-300 italic">"Understanding Your Identity in Christ Jesus"</p>
+                    <p className="text-[9px] text-slate-500 uppercase tracking-widest font-black">Level 2 — Unit 03</p>
+                 </div>
+              </div>
+           </div>
+        </Card>
+      </section>
+
+      {/* QUICK MISSION GRID */}
       <section className="px-1 space-y-10">
-        <div className="flex items-center gap-3 px-4">
-          <Zap className="h-5 w-5 text-primary" />
-          <h3 className="text-xl font-black uppercase italic text-slate-900">Quick Missions</h3>
+        <div className="flex items-center justify-between px-4">
+          <div className="flex items-center gap-3">
+            <Zap className="h-6 w-6 text-primary" />
+            <h3 className="text-2xl font-black uppercase italic text-slate-900">Quick Missions</h3>
+          </div>
+          <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest text-slate-400">Tactical Deployments</Badge>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
           {QUICK_ACTIONS.map((action) => (
             <Card 
               key={action.id} 
-              className="rounded-[2rem] border-none bg-white shadow-md hover:shadow-xl transition-all cursor-pointer group flex flex-col items-center text-center p-6 border border-slate-50"
+              className="rounded-[2.5rem] border-none bg-white shadow-md hover:shadow-2xl transition-all cursor-pointer group flex flex-col items-center text-center p-8 border border-slate-100 h-full justify-between"
               onClick={() => handleStartConversation(action.label, action.id)}
             >
-              <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center text-white shadow-lg mb-4 group-hover:scale-110 transition-transform", action.color)}>
-                <action.icon className="h-6 w-6" />
+              <div className={cn("h-14 w-14 rounded-3xl flex items-center justify-center text-white shadow-xl mb-4 group-hover:scale-110 transition-transform", action.color)}>
+                <action.icon className="h-7 w-7" />
               </div>
-              <h4 className="text-[10px] font-black uppercase italic text-slate-900 leading-tight">{action.label}</h4>
-              <p className="text-[8px] font-bold text-slate-400 uppercase mt-2 opacity-0 group-hover:opacity-100 transition-opacity">Deploy</p>
+              <div className="space-y-2">
+                <h4 className="text-[11px] font-black uppercase italic text-slate-900 leading-tight">{action.label}</h4>
+                <p className="text-[7px] font-bold text-slate-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Deploy</p>
+              </div>
             </Card>
           ))}
         </div>
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-1 pt-6">
+        {/* RECENT SYNC HISTORY */}
         <div className="lg:col-span-8 space-y-8">
            <div className="flex items-center justify-between px-4">
-              <h3 className="text-xl font-black uppercase italic flex items-center gap-3">
-                <History className="h-5 w-5 text-primary" />
+              <h3 className="text-2xl font-black uppercase italic flex items-center gap-3">
+                <History className="h-6 w-6 text-primary" />
                 Recent Synchs
               </h3>
-              <Button variant="ghost" onClick={() => router.push('/dashboard/bible-companion/history')} className="text-[9px] font-black uppercase text-slate-400">View All</Button>
+              <Button onClick={() => router.push('/dashboard/bible-companion/history')} variant="ghost" className="text-[10px] font-black uppercase text-slate-400 hover:text-primary tracking-widest">
+                 View Dispatch Log
+              </Button>
            </div>
            
            <div className="space-y-4">
              {historyLoading ? (
-               <div className="py-20 text-center opacity-20"><Loader2 className="animate-spin h-8 w-8 mx-auto" /></div>
+               <div className="py-20 text-center opacity-20"><Loader2 className="animate-spin h-8 w-8 mx-auto text-accent" /></div>
              ) : (!conversations || conversations.length === 0) ? (
-               <div className="py-20 text-center bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100">
-                  <BookOpen className="h-10 w-10 mx-auto text-slate-200 mb-4" />
-                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">No conversation signals detected</p>
+               <div className="py-24 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
+                  <BookOpen className="h-12 w-12 mx-auto text-slate-100 mb-4" />
+                  <p className="text-[11px] font-black uppercase text-slate-300 tracking-[0.4em]">No active signals archived</p>
                </div>
-             ) : conversations.map(convo => (
-               <Card 
-                key={convo.id} 
-                className="rounded-[2rem] border-none shadow-sm bg-white p-6 hover:shadow-md transition-all cursor-pointer border border-slate-50 group"
-                onClick={() => router.push(`/dashboard/bible-companion/chat/${convo.id}`)}
-               >
-                 <div className="flex items-center justify-between gap-6">
-                    <div className="flex items-center gap-5 min-w-0 flex-1">
-                       <div className="h-12 w-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all">
+             ) : (
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {conversations.map(convo => (
+                    <Card 
+                      key={convo.id} 
+                      className="rounded-[2.5rem] border-none shadow-sm bg-white p-6 hover:shadow-xl transition-all cursor-pointer border border-slate-50 group overflow-hidden"
+                      onClick={() => router.push(`/dashboard/bible-companion/chat/${convo.id}`)}
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="h-10 w-10 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shrink-0">
                           <MessageCircle className="h-5 w-5" />
-                       </div>
-                       <div className="min-w-0 flex-1">
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-1">
                           <h4 className="text-sm font-black uppercase italic text-slate-900 truncate">{convo.title}</h4>
-                          <p className="text-[9px] font-bold text-slate-400 uppercase truncate mt-1">"{convo.lastMessage}"</p>
-                       </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                       <p className="text-[8px] font-black text-slate-300 uppercase tracking-widest">{formatDate(convo.updatedAt)}</p>
-                       <ChevronRight className="h-4 w-4 text-slate-200 ml-auto mt-1" />
-                    </div>
-                 </div>
-               </Card>
-             ))}
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{formatDate(convo.updatedAt)}</p>
+                        </div>
+                        <ChevronRight className="h-4 w-4 text-slate-200 mt-1" />
+                      </div>
+                    </Card>
+                  ))}
+               </div>
+             )}
            </div>
         </div>
 
+        {/* SIDEBAR INTELLIGENCE */}
         <div className="lg:col-span-4 space-y-8">
-           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden group border-t-4 border-accent">
-              <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform"><Target className="h-32 w-32" /></div>
-              <div className="relative z-10 space-y-8">
-                <div className="space-y-2">
-                   <span className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">Grid Mastery</span>
-                   <h3 className="text-2xl font-black uppercase italic">Growth Index</h3>
-                </div>
-                
-                <div className="space-y-4">
-                   <div className="flex justify-between items-center text-[9px] font-bold text-slate-500 uppercase tracking-widest">
-                      <span>Foundational Alignment</span>
-                      <span className="text-primary">85%</span>
-                   </div>
-                   <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                      <div className="h-full bg-primary w-[85%] shadow-[0_0_15px_rgba(30,108,49,0.5)]" />
-                   </div>
-                </div>
-
-                <div className="pt-6 border-t border-white/5">
-                   <p className="text-xs text-slate-400 italic leading-relaxed">"True Kingdom mastery comes from studying the Word in secret and walking it out in public."</p>
-                </div>
+           <Card className="rounded-[3rem] border-none bg-white shadow-2xl p-10 space-y-10 border border-slate-100 group">
+              <div className="flex items-center justify-between">
+                 <h4 className="text-xl font-black uppercase italic flex items-center gap-3">
+                   <Library className="h-6 w-6 text-primary" />
+                   Vault Sync
+                 </h4>
+                 <LayoutGrid className="h-5 w-5 text-slate-100" />
               </div>
-           </Card>
-
-           <Card className="rounded-[2.5rem] border-none bg-white shadow-xl p-8 space-y-6 border border-slate-50">
-              <h4 className="text-sm font-black uppercase italic flex items-center gap-3">
-                <Star className="h-4 w-4 text-accent fill-accent" />
-                Featured Coordinates
-              </h4>
-              <div className="space-y-3">
-                 {["The Law of Identity", "High Altitude Warfare", "Treasury Protocols"].map(item => (
-                   <div key={item} className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between hover:bg-white hover:border-primary/20 transition-all cursor-pointer group">
-                      <span className="text-[10px] font-black uppercase italic text-slate-700">{item}</span>
-                      <ChevronRight className="h-3 w-3 text-slate-300 group-hover:text-primary transition-colors" />
+              <div className="grid grid-cols-2 gap-4">
+                 {[
+                   { label: "Scriptures", count: 24, icon: Bookmark, color: "text-blue-500" },
+                   { label: "Journal", count: 8, icon: FileText, color: "text-emerald-500" },
+                   { label: "Studies", count: 5, icon: BookOpen, color: "text-amber-500" },
+                   { label: "Reflections", count: 31, icon: Heart, color: "text-rose-500" }
+                 ].map(stat => (
+                   <div key={stat.label} className="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 flex flex-col items-center text-center gap-2 group-hover:bg-white transition-colors">
+                      <stat.icon className={cn("h-5 w-5 mb-1", stat.color)} />
+                      <span className="text-xl font-black italic">{stat.count}</span>
+                      <span className="text-[8px] font-black uppercase text-slate-400 tracking-widest">{stat.label}</span>
                    </div>
                  ))}
+              </div>
+              <Button onClick={() => router.push('/dashboard/bible-companion/library')} className="w-full h-14 bg-[#0b0e14] text-white hover:bg-black rounded-2xl font-black uppercase text-[10px] shadow-lg">
+                Enter My Library
+              </Button>
+           </Card>
+
+           <Card className="rounded-[3rem] border-none bg-accent text-white p-10 shadow-2xl relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform"><Crown className="h-32 w-32" /></div>
+              <div className="relative z-10 space-y-6">
+                <div className="space-y-1">
+                   <span className="text-[9px] font-black uppercase text-white/60 tracking-[0.4em]">Mantle Alignment</span>
+                   <h3 className="text-2xl font-black uppercase italic">Maturity Pathway</h3>
+                </div>
+                <p className="text-xs font-bold text-white/80 leading-relaxed italic">"From biblical foundations toward maturity, purpose, and multiplication."</p>
+                <Button onClick={() => router.push('/dashboard/bible-companion/growth')} variant="ghost" className="p-0 text-white font-black uppercase text-[10px] tracking-widest border-b border-white/20 rounded-none h-auto pb-1">
+                  View Stages <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
               </div>
            </Card>
         </div>

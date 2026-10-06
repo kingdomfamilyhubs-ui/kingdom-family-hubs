@@ -1,8 +1,6 @@
-
 /**
  * @fileOverview Institutional Translation Dictionary
  * Localized signals for English (EN) and Chichewa (NY).
- * Expanded for comprehensive coverage of all UI elements and dashboard spheres.
  */
 
 export const translations = {
