@@ -21,6 +21,7 @@ import {
   Heart,
   ChevronRight,
   MessageCircle,
+  MessageSquare,
   FileText
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
