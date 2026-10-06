@@ -78,6 +78,7 @@ import { doc, query, collection, where } from "firebase/firestore";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { useTranslation } from "@/context/LanguageContext";
+import { useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = [
@@ -90,10 +91,6 @@ const ADMIN_EMAILS = [
 const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: string) => {
   if (roleId === "High Command" || roleId === "Admin") return true;
   if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
-  if (phone) {
-    const cleaned = phone.replace(/\D/g, "");
-    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
-  }
   return false;
 };
 
@@ -111,6 +108,10 @@ export function DashboardSidebar() {
     [firestore, user]
   );
   const { data: profile } = useDoc(userRef);
+
+  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+  const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
 
   // UNREAD SIGNAL TRACKING
   const conversationsQuery = useMemoFirebase(() => {
@@ -215,8 +216,12 @@ export function DashboardSidebar() {
     <Sidebar className="border-r border-white/5 bg-sidebar text-sidebar-foreground sidebar-grid-pattern">
       <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/5 bg-transparent">
         <Link href="/dashboard" className="flex items-center gap-3 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
-          <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-white shadow-lg">
-            <Users className="h-4 w-4" />
+          <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white shadow-lg overflow-hidden shrink-0">
+            {logoUrl ? (
+              <img src={logoUrl} className="w-full h-full object-contain" alt="Logo" />
+            ) : (
+              <Users className="h-4 w-4" />
+            )}
           </div>
           <div className="flex flex-col leading-none">
             <h1 className="text-lg font-headline text-white uppercase leading-none italic font-black">

@@ -1,8 +1,7 @@
-
 "use client";
 
 import React from "react";
-import { Users, MessageSquare, CheckCircle2, Globe, RotateCcw } from "lucide-react";
+import { Users, MessageSquare, CheckCircle2, Globe, RotateCcw, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { NotificationsPopover } from "@/components/notifications-popover";
@@ -12,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { useTranslation } from "@/context/LanguageContext";
+import { useResolvedMedia } from "@/lib/media-vault";
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -53,6 +53,10 @@ export function AppHeader() {
   );
   const { data: profile } = useDoc(userRef);
 
+  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+  const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
+
   const displayName = profile?.displayName || user?.displayName || "Member";
   const isOnline = !!profile?.isOnline;
   const isVerified = !!profile?.isVerified || checkIsAdmin(user?.email);
@@ -67,8 +71,12 @@ export function AppHeader() {
         <SidebarTrigger className="h-9 w-9 md:h-10 md:w-10 rounded-xl hover:bg-slate-50 transition-colors" />
         
         <div className="flex items-center gap-3 border-l border-slate-100 pl-3 md:pl-4 ml-1 md:ml-2">
-          <div className="bg-primary p-1.5 md:p-2 rounded-lg md:rounded-xl shadow-lg shadow-primary/20 shrink-0">
-            <Users className="h-3.5 w-3.5 md:h-4 md:w-4 text-white" />
+          <div className="bg-primary p-1 md:p-1.5 rounded-lg md:rounded-xl shadow-lg shadow-primary/20 shrink-0 flex items-center justify-center overflow-hidden h-9 w-9 md:h-11 md:w-11">
+            {logoUrl ? (
+              <img src={logoUrl} className="w-full h-full object-contain" alt="Logo" />
+            ) : (
+              <Users className="h-3.5 w-3.5 md:h-5 md:w-5 text-white" />
+            )}
           </div>
           <div className="flex flex-col leading-none">
             <div className="flex items-center gap-2">

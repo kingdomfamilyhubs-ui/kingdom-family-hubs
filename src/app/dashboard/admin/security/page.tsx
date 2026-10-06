@@ -58,6 +58,12 @@ function BannerPreview({ src }: { src?: string }) {
   return <img src={resolved} className="w-full h-full object-cover" alt="Banner Preview" />;
 }
 
+function LogoPreview({ src }: { src?: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!src) return <div className="w-full h-full bg-slate-900 flex items-center justify-center"><Zap className="h-6 w-6 text-white/10" /></div>;
+  return <img src={resolved} className="w-full h-full object-contain p-2" alt="Logo Preview" />;
+}
+
 function FounderPreview({ src }: { src?: string }) {
   const resolved = useResolvedMedia(src);
   if (!src) return <div className="w-full h-full bg-slate-900 flex items-center justify-center"><User className="h-10 w-10 text-white/10" /></div>;
@@ -69,11 +75,12 @@ export default function GridSecurityTerminal() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const bannerInputRef = useRef<HTMLInputElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const founder1InputRef = useRef<HTMLInputElement>(null);
   const founder2InputRef = useRef<HTMLInputElement>(null);
   const leaderPhotoInputRef = useRef<HTMLInputElement>(null);
   
-  const [uploadingTarget, setUploadingTarget] = useState<"HERO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER" | null>(null);
+  const [uploadingTarget, setUploadingTarget] = useState<"HERO" | "LOGO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER" | null>(null);
   const [isAddingLeader, setIsAddingLeader] = useState(false);
   const [leaderForm, setLeaderForm] = useState({ name: "", position: "", photoURL: "" });
 
@@ -106,7 +113,7 @@ export default function GridSecurityTerminal() {
     });
   };
 
-  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>, target: "HERO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER") => {
+  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>, target: "HERO" | "LOGO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER") => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -118,7 +125,12 @@ export default function GridSecurityTerminal() {
       if (target === "NEW_LEADER") {
         setLeaderForm(prev => ({ ...prev, photoURL: signalId }));
       } else {
-        const fieldName = target === "HERO" ? "heroImageUrl" : target === "FOUNDER1" ? "founder1ImageUrl" : "founder2ImageUrl";
+        const fieldName = 
+          target === "HERO" ? "heroImageUrl" : 
+          target === "LOGO" ? "logoImageUrl" :
+          target === "FOUNDER1" ? "founder1ImageUrl" : 
+          "founder2ImageUrl";
+          
         await setDoc(landingSettingsRef, {
           [fieldName]: signalId,
           updatedAt: serverTimestamp(),
@@ -182,16 +194,40 @@ export default function GridSecurityTerminal() {
            <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Public Branding Controls</h3>
         </div>
 
-        <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
-          <CardHeader className="p-8 pb-4 border-b border-slate-50 flex flex-row items-center justify-between">
-            <div className="space-y-1">
-              <h3 className="text-2xl font-black uppercase italic text-slate-900">Hero Banner</h3>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Main Landing Page Visual</p>
-            </div>
-            <Globe className="h-6 w-6 text-primary" />
-          </CardHeader>
-          <CardContent className="p-8 space-y-8">
-            <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {/* LOGO CARD */}
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50 md:col-span-1">
+            <CardHeader className="p-8 pb-4 border-b border-slate-50">
+              <div className="space-y-1 text-center">
+                <h3 className="text-xl font-black uppercase italic text-slate-900">Grid Logo</h3>
+                <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Primary Signal</p>
+              </div>
+            </CardHeader>
+            <CardContent className="p-8 flex flex-col items-center">
+              <div 
+                className="h-32 w-32 rounded-3xl bg-slate-50 overflow-hidden relative group cursor-pointer border-2 border-dashed border-slate-200 shadow-inner"
+                onClick={() => uploadingTarget !== "LOGO" && logoInputRef.current?.click()}
+              >
+                <LogoPreview src={landingSettings?.logoImageUrl} />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-1 text-center p-2">
+                   {uploadingTarget === "LOGO" ? <Loader2 className="h-5 w-5 animate-spin text-white" /> : <Camera className="h-6 w-6 text-white" />}
+                   <span className="text-[8px] font-black uppercase text-white">Upload Logo</span>
+                </div>
+              </div>
+              <input type="file" ref={logoInputRef} onChange={e => handleMediaUpload(e, "LOGO")} className="hidden" accept="image/*" />
+            </CardContent>
+          </Card>
+
+          {/* HERO BANNER */}
+          <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50 md:col-span-2">
+            <CardHeader className="p-8 pb-4 border-b border-slate-50 flex flex-row items-center justify-between">
+              <div className="space-y-1">
+                <h3 className="text-xl font-black uppercase italic text-slate-900">Hero Banner</h3>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Main Site Visual</p>
+              </div>
+              <Globe className="h-6 w-6 text-primary" />
+            </CardHeader>
+            <CardContent className="p-8">
               <div 
                 className="aspect-[2.3/1] w-full rounded-2xl bg-slate-100 overflow-hidden relative group cursor-pointer border-2 border-dashed border-slate-200"
                 onClick={() => uploadingTarget !== "HERO" && bannerInputRef.current?.click()}
@@ -199,13 +235,13 @@ export default function GridSecurityTerminal() {
                 <BannerPreview src={landingSettings?.heroImageUrl} />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2">
                    {uploadingTarget === "HERO" ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-10 w-10 text-white" />}
-                   <span className="text-[10px] font-black uppercase text-white tracking-widest text-center px-4">Change Hero Photo</span>
+                   <span className="text-[10px] font-black uppercase text-white tracking-widest">Change Banner</span>
                 </div>
               </div>
               <input type="file" ref={bannerInputRef} onChange={e => handleMediaUpload(e, "HERO")} className="hidden" accept="image/*" />
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* FOUNDER 1 */}
