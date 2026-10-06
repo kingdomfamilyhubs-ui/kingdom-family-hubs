@@ -56,7 +56,7 @@ const SERVICE_TYPES = [
 function PreachingThumbPreview({ src }: { src?: string }) {
   const resolved = useResolvedMedia(src);
   if (!src) return <Camera className="h-8 w-8 text-white/20" />;
-  if (!resolved) return <Loader2 className="h-6 w-6 animate-spin text-primary" />;
+  if (!resolved) return <Loader2 className="h-6 w-6 animate-spin text-accent" />;
   return <img src={resolved} className="w-full h-full object-cover rounded-xl" alt="Thumbnail Preview" />;
 }
 
@@ -254,7 +254,7 @@ export default function PreachingAdminTerminal() {
                      <PreachingThumbPreview src={form.imageUrl} />
                      {isUploadingThumb && (
                        <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                         <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                         <Loader2 className="h-6 w-6 animate-spin text-accent" />
                        </div>
                      )}
                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
@@ -269,7 +269,7 @@ export default function PreachingAdminTerminal() {
                     <Label className="text-[10px] font-black uppercase text-slate-500">Audio Signal (MP3)</Label>
                     <div className="flex gap-2">
                        <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={isUploading} className="flex-1 h-12 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
-                         {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />} {form.audioUrl ? "Capturing..." : "Upload MP3"}
+                         {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Upload className="h-4 w-4 mr-2" />} {form.audioUrl ? "Capturing..." : "Upload MP3"}
                        </Button>
                        <input type="file" ref={audioInputRef} className="hidden" accept="audio/*" onChange={handleAudioUpload} />
                     </div>
@@ -316,7 +316,7 @@ export default function PreachingAdminTerminal() {
       </header>
 
       <div className="space-y-3 px-1">
-        {isLoading ? <div className="py-20 text-center opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div> : filteredPreachings.map(item => (
+        {isLoading ? <div className="py-20 text-center opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-accent" /></div> : filteredPreachings.map(item => (
            <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-xl transition-all border border-slate-50 group">
               <div className="flex items-center justify-between gap-6">
                 <div className="flex items-center gap-5 flex-1 min-w-0">

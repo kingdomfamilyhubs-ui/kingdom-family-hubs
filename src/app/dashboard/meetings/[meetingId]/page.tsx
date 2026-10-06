@@ -233,7 +233,7 @@ function BriefingRoomContent() {
                 </div>
                 <div className="absolute bottom-3 left-3 md:bottom-4 md:left-4 z-30 flex items-center gap-2 bg-black/40 backdrop-blur-xl px-2 py-1 md:px-3 md:py-1.5 rounded-xl border border-white/10">
                    <Wifi className="h-3 w-3 text-emerald-500 shrink-0" />
-                   <span className="text-[7px] md:text-[8px] font-black text-emerald-500 uppercase tracking-widest">Active Signal</span>
+                   <span className="text-[7px] font-black text-emerald-500 uppercase tracking-widest">Active Signal</span>
                 </div>
               </Card>
             ))}
@@ -250,7 +250,7 @@ function BriefingRoomContent() {
         {(showChat || showParticipants) && (
           <Card className="fixed md:relative inset-y-0 right-0 z-[210] w-full md:w-[320px] lg:w-[400px] bg-[#0f172a] border-white/5 rounded-none md:rounded-[2.5rem] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-right">
             <div className="p-6 md:p-8 border-b border-white/5 flex items-center justify-between bg-black/20 shrink-0">
-              <h3 className="text-xs md:text-sm font-black uppercase tracking-[0.2em] text-white italic">
+              <h3 className="text-xs md:sm font-black uppercase tracking-[0.2em] text-white italic">
                 {showChat ? 'Sector Comms' : 'Personnel'}
               </h3>
               <Button variant="ghost" size="icon" onClick={() => { setShowChat(false); setShowParticipants(false); }} className="rounded-full text-white/40 hover:text-white hover:bg-white/10">
@@ -327,7 +327,7 @@ export default function InternalBriefingRoom() {
   return (
     <Suspense fallback={
       <div className="fixed inset-0 bg-[#020617] flex flex-col items-center justify-center p-6 text-white text-center gap-6">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <Loader2 className="h-12 w-12 animate-spin text-accent" />
         <div className="space-y-2">
           <p className="uppercase font-black tracking-[0.5em] animate-pulse">Initializing Secure Signal</p>
           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Growing In Faith Global Church</p>

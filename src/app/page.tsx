@@ -127,7 +127,7 @@ export default function LandingPage() {
 
   if (pageLoading) return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#020617]">
-      <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
+      <Loader2 className="h-12 w-12 animate-spin text-accent opacity-20" />
     </div>
   );
 
@@ -166,7 +166,7 @@ export default function LandingPage() {
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-4 md:gap-10">
             <Link href="/support" className="hidden lg:block text-[10px] font-black uppercase text-slate-400 hover:text-primary tracking-[0.3em] transition-all">Support</Link>
             <Button asChild className="h-11 md:h-14 px-6 md:px-10 bg-primary text-white hover:bg-accent hover:text-white rounded-full font-black uppercase italic text-[10px] md:text-xs shadow-2xl transition-all hover:scale-105 active:scale-95">
-              {authLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : user ? <Link href="/dashboard">Enter Terminal</Link> : <Link href="/login">Connect Now</Link>}
+              {authLoading ? <Loader2 className="h-4 w-4 animate-spin text-accent" /> : user ? <Link href="/dashboard">Enter Terminal</Link> : <Link href="/login">Connect Now</Link>}
             </Button>
           </motion.div>
         </div>
