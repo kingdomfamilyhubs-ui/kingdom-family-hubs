@@ -143,117 +143,54 @@ export const PRAYER_PROTOCOLS: PrayerProtocol[] = [
         decree: "I take control over the airways, galaxies, systems, spheres, stratospheres, and realms. I establish divine parameters and borders to govern all activities within."
       }
     ]
-  },
-  {
-    id: "territorial-dominance",
-    title: "Territorial Dominance",
-    subtitle: "Land & Sector Acquisition",
-    description: "Establish unshakeable spiritual coordinates over your physical neighborhood and business sector.",
-    icon: "🏰",
-    color: "bg-amber-600",
-    category: "WARFARE",
-    steps: [
-      {
-        title: "Claiming the Soil",
-        scripture: "Every place that the sole of your foot shall tread upon, that have I given unto you.",
-        reference: "Joshua 1:3",
-        decree: "I stand on this land and declare it Holy Ground. I claim every square inch of this territory for the Kingdom of God. No dark altar shall stand where I tread."
-      },
-      {
-        title: "Boundary Security",
-        scripture: "He hath blessed thy children within thee. He maketh peace in thy borders.",
-        reference: "Psalm 147:13-14",
-        decree: "I establish fire-walls around my borders. I forbid the entry of any spirit of lack, violence, or confusion into this sector. Peace is now the guardian of my gates."
-      }
-    ]
-  },
-  {
-    id: "treasury-mobilization",
-    title: "Treasury Mobilization",
-    subtitle: "Wealth Transfer Protocol",
-    description: "Activate the wealth of the wicked and open the gates of brass for institutional provision.",
-    icon: "🏦",
-    color: "bg-emerald-700",
-    category: "FINANCE",
-    steps: [
-      {
-        title: "Resource Call-In",
-        scripture: "I call in resources from the north, south, east, and west.",
-        reference: "2 Peter 1:3",
-        decree: "I war for the releasing of finances and resources that belong to me. Everything prepared for me before the foundation of the world comes to me now without delay."
-      },
-      {
-        title: "The Cyrus Anointing",
-        scripture: "I will give thee the treasures of darkness, and hidden riches of secret places.",
-        reference: "Isaiah 45:3",
-        decree: "Jehovah-Jireh, loose the loins of kings! Command that the two-leaved gates be opened. Grant unto me the treasures of darkness and hidden riches of secret places."
-      }
-    ]
-  },
-  {
-    id: "health-vitality-sync",
-    title: "Divine Vitality",
-    subtitle: "Biological Alignment",
-    description: "Synchronize your physical cells with the life-force of the Holy Spirit.",
-    icon: "⚡",
-    color: "bg-red-500",
-    category: "HEALTH",
-    steps: [
-      {
-        title: "Cellular Restoration",
-        scripture: "But if the Spirit of him that raised up Jesus from the dead dwell in you, he... shall also quicken your mortal bodies.",
-        reference: "Romans 8:11",
-        decree: "The same power that raised Christ from the dead is now flowing through my veins. Every cell, every organ, and every system in my body is quickened and restored to its original design."
-      }
-    ]
-  },
-  {
-    id: "wisdom-counsel",
-    title: "Wisdom & Counsel",
-    subtitle: "Intelligence Gathering",
-    description: "Access the hidden mysteries and strategic counsel of the Lord for complex decisions.",
-    icon: "💎",
-    color: "bg-blue-800",
-    category: "WISDOM",
-    steps: [
-      {
-        title: "Depth of Insight",
-        scripture: "Call unto me, and I will answer thee, and show thee great and mighty things, which thou knowest not.",
-        reference: "Jeremiah 33:3",
-        decree: "I receive the Spirit of Wisdom and Revelation. My eyes are opened to see the hidden paths. I receive the tactical intelligence needed for this specific mission."
-      }
-    ]
   }
 ];
 
 /**
- * Daily Mandate Cycle Logic
- * Provides Morning, Day, and Night prayers for the 10,000 Decree Mandate.
+ * SOVEREIGN DAILY MANDATE POOL
+ * A curated rotation of 24-hour prophetic briefings.
+ * dayOfYear % pool.length ensures consistent, unique daily signals.
+ */
+const DAILY_MANDATES_POOL = [
+  {
+    morning: { title: "Mercy Synchronization", decree: "I activate the new mercies of God. My signal is clear for today's mission.", ref: "Lamentations 3:22" },
+    day: { title: "Territorial Dominance", decree: "I occupy and subdue my business sector. I am the head and not the tail.", ref: "Deuteronomy 28:13" },
+    night: { title: "Sentinel Security", decree: "I establish a firewall of intercession around my household. Rest is authorized.", ref: "Psalm 91:1" }
+  },
+  {
+    morning: { title: "Identity Alignment", decree: "I am made in the image of God. I walk in my original design today.", ref: "Genesis 1:27" },
+    day: { title: "Wisdom Impartation", decree: "I receive the spirit of counsel. My decisions are synchronized with the King.", ref: "Proverbs 3:5" },
+    night: { title: "Acoustic Rest", decree: "The Lord is my Shepherd. I shall not want. I sleep in divine peace.", ref: "Psalm 23:1" }
+  },
+  {
+    morning: { title: "Power Activation", decree: "I am endued with power from on high. Every mountain is moved today.", ref: "Luke 24:49" },
+    day: { title: "Strategic Favor", decree: "Favor surrounds me like a shield. Doors are opened by divine decree.", ref: "Psalm 5:12" },
+    night: { title: "Glory Archive", decree: "I archive today's victories and release all burdens. The King is on the throne.", ref: "Isaiah 6:1" }
+  },
+  {
+    morning: { title: "Unshakeable Faith", decree: "My faith is the substance of things hoped for. I see the invisible.", ref: "Hebrews 11:1" },
+    day: { title: "Kingdom Expansion", decree: "The borders of my influence are expanding. I possess my inheritance.", ref: "1 Chronicles 4:10" },
+    night: { title: "Angelic Sentinel", decree: "He gives His angels charge over me to keep me in all my ways.", ref: "Psalm 91:11" }
+  }
+];
+
+/**
+ * SOVEREIGN ROTATION LOGIC
+ * Provides Morning, Day, and Night prayers for the 365-day mandate cycle.
  */
 export const getDailyMandate = (date: Date) => {
-  const dayOfYear = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / 86400000);
+  const start = new Date(date.getFullYear(), 0, 0);
+  const diff = (date.getTime() - start.getTime()) + ((start.getTimezoneOffset() - date.getTimezoneOffset()) * 60 * 1000);
+  const oneDay = 1000 * 60 * 60 * 24;
+  const dayOfYear = Math.floor(diff / oneDay);
   
+  // Tactical Indexing: Cycles through the pool every few days to ensure continuous variety
+  const index = dayOfYear % DAILY_MANDATES_POOL.length;
+  const data = DAILY_MANDATES_POOL[index];
+
   return {
-    morning: {
-      id: "morning-manna",
-      title: "Morning Manna",
-      time: "05:00 - 08:00",
-      decree: "I activate my mantle for today's assignment. My signal is clear, my shield is up, and my path is directed by the Lord.",
-      ref: "Lamentations 3:22"
-    },
-    day: {
-      id: "noon-day-mastery",
-      title: "Noon-Day Mastery",
-      time: "12:00 - 14:00",
-      decree: "I occupy and dominate my current sector. I am the head and not the tail. My business and labor are blessed by the King.",
-      ref: "Deuteronomy 28:13"
-    },
-    night: {
-      id: "night-watch",
-      title: "Night Watch",
-      time: "21:00 - 00:00",
-      decree: "I secure my perimeter. My household is covered by the blood. I rest in the secret place of the Most High.",
-      ref: "Psalm 91:1"
-    }
+    morning: { ...data.morning, id: "morning-manna", time: "05:00 - 08:00" },
+    day: { ...data.day, id: "noon-day-mastery", time: "12:00 - 14:00" },
+    night: { ...data.night, id: "night-watch", time: "21:00 - 00:00" }
   };
 };
