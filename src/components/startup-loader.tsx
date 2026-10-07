@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Users, ShieldCheck, Sparkles, Zap, Heart } from "lucide-react";
-import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
@@ -28,33 +28,33 @@ export function StartupLoader() {
   const activeLogo = loadingLogoUrl || primaryLogoUrl;
 
   const technicalStatuses = [
-    "Initializing Global Grid...",
-    "Verifying Security Protocols...",
-    "Synchronizing Spiritual Coordinates...",
-    "Establishing Secure Link...",
-    "Calibrating Identity Signal...",
+    "Activating Secure Grid Access...",
+    "Verifying Citizen Credentials...",
+    "Synchronizing Territorial Coordinates...",
+    "Establishing Global Connection...",
+    "Calibrating Identity Mantle...",
     "Accessing Bible Academy Archives...",
     "Connecting to Hub Network...",
     "Optimizing Acoustic Frequency...",
-    "Securing Financial Vault...",
-    "Authenticating Mandate Alignment...",
-    "Finalizing Handshake...",
-    "Grid Ready."
+    "Securing Treasury Vault...",
+    "Authenticating Vision Alignment...",
+    "Finalizing System Handshake...",
+    "Grid Active."
   ];
 
   const inspiringStatements = [
     "Transforming Vision into Existence",
-    "Discover Your True Purpose",
-    "Your Mission Path is Ready",
-    "Welcome to the Family of Believers",
-    "Expect the Extraordinary Today",
-    "You Are Fearfully and Wonderfully Made",
-    "The Kingdom of God is Within You",
-    "Stepping Into Your Divine Destiny",
+    "Your Purpose is Calling",
+    "The Mandate is Active",
+    "Welcome Home, Saint",
+    "Expect a Divine Shift Today",
+    "You are God's Masterpiece",
+    "The Kingdom of God is Now",
+    "Step Into Your Destiny",
     "Restore. Accelerate. Occupy.",
     "Walk in the Light of the Word",
-    "Empowering the Next Generation",
-    "A Place Where You Belong"
+    "Empowering Global Citizens",
+    "This is Where You Belong"
   ];
 
   useEffect(() => {
@@ -88,7 +88,7 @@ export function StartupLoader() {
         <div className="absolute inset-0 sidebar-grid-pattern opacity-10" />
       </div>
 
-      <div className="relative flex flex-col items-center gap-16 z-10 w-full max-w-lg px-6">
+      <div className="relative flex flex-col items-center gap-6 z-10 w-full max-w-lg px-6">
         {/* LOGO HEARTBEAT & RADIANCE */}
         <motion.div
           initial={{ opacity: 0, scale: 0.8, filter: "blur(20px)" }}
@@ -195,3 +195,4 @@ export function StartupLoader() {
     </div>
   );
 }
+
