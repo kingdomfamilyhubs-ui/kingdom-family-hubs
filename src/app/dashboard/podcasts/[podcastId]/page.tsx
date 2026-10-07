@@ -133,8 +133,8 @@ export default function PodcastTerminal() {
   const { 
     activeSignal, 
     isPlaying, 
-    setIsPlaying, 
     playSignal,
+    togglePlayback,
     progress, 
     duration,
     audioRef,
@@ -164,7 +164,7 @@ export default function PodcastTerminal() {
     }
 
     if (activeSignal?.id === ep.id) {
-      playSignal(activeSignal);
+      await togglePlayback();
       return;
     }
 
@@ -175,7 +175,7 @@ export default function PodcastTerminal() {
         throw new Error("Resolution failed");
       }
 
-      playSignal({
+      await playSignal({
         id: ep.id,
         title: ep.title,
         author: podcast?.author || "HQ Briefing",
@@ -310,8 +310,8 @@ export default function PodcastTerminal() {
 
                 <div className="flex-1 w-full space-y-3">
                    <div className="flex items-center justify-center gap-8">
-                      <Button onClick={() => setIsPlaying(!isPlaying)} className="h-14 w-14 rounded-2xl bg-white text-black hover:bg-accent hover:text-white transition-all shadow-xl active:scale-95">
-                         {isPlaying ? <Pause className="h-6 w-6 fill-current" /> : <Play className="h-6 w-6 fill-current ml-1" />}
+                      <Button onClick={togglePlayback} className="h-14 w-14 rounded-2xl bg-white text-black hover:bg-accent hover:text-white transition-all shadow-xl active:scale-95">
+                         {isPlaying ? <Pause className="h-6 w-6 fill-current" /> : <Play className="h-6 w-6 fill-current ml-0.5" />}
                       </Button>
                    </div>
                    <div className="flex items-center gap-4">

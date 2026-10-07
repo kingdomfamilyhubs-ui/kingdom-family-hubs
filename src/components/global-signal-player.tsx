@@ -38,22 +38,16 @@ function MiniFrequencyIndicator({ active }: { active: boolean }) {
 /**
  * Sovereign Global Signal Player
  * Persistent audio bar that stays active during grid navigation.
+ * UPDATED: Uses direct togglePlayback helper for authorized hardware control.
  */
 export function GlobalSignalPlayer() {
-  const { activeSignal, isPlaying, setIsPlaying, setActiveSignal, progress, audioRef } = usePersistentSignal();
+  const { activeSignal, isPlaying, setIsPlaying, setActiveSignal, progress, audioRef, togglePlayback } = usePersistentSignal();
   const pathname = usePathname();
   const resolvedThumb = useResolvedMedia(activeSignal?.thumbnailUrl);
   
-  // Do not show on the actual podcast page to avoid visual double-up, 
-  // unless we want it as a standard persistent bar.
-  // For GIFGC standards, we hide it if we're in the dedicated terminal.
   const isPlayerPage = pathname.includes('/dashboard/podcasts/') || pathname.includes('/dashboard/kids/');
   
   if (!activeSignal || activeSignal.type !== 'AUDIO' || isPlayerPage) return null;
-
-  const togglePlay = () => {
-    setIsPlaying(!isPlaying);
-  };
 
   const handleClose = () => {
     setIsPlaying(false);
@@ -91,7 +85,7 @@ export function GlobalSignalPlayer() {
           </div>
           
           <Button 
-            onClick={togglePlay} 
+            onClick={togglePlayback} 
             className="h-10 w-10 md:h-11 md:w-11 rounded-xl bg-white text-black hover:bg-accent hover:text-white transition-all shadow-xl active:scale-90"
           >
             {isPlaying ? <Pause className="h-4 w-4 md:h-5 md:w-5 fill-current" /> : <Play className="h-4 w-4 md:h-5 md:w-5 fill-current ml-0.5" />}

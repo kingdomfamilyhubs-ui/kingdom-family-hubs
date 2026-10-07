@@ -4,7 +4,7 @@
  * @fileOverview Sovereign Persistent Signal Context
  * Manages global acoustic dispatches and real-time frequency analysis.
  * Hardened for 100% reliability across all browser terminals.
- * UPDATED: Enforced cross-origin anonymity and hardware synchronization.
+ * UPDATED: Re-engineered for direct hardware playback within user gesture stack.
  */
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef } from 'react';
@@ -28,7 +28,8 @@ interface PersistentSignalContextType {
   duration: number;
   audioRef: React.RefObject<HTMLAudioElement | null>;
   analyser: AnalyserNode | null;
-  playSignal: (signal: Signal) => void;
+  playSignal: (signal: Signal) => Promise<void>;
+  togglePlayback: () => Promise<void>;
 }
 
 const PersistentSignalContext = createContext<PersistentSignalContextType | undefined>(undefined);
@@ -75,34 +76,35 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
   };
 
   /**
-   * STATE SYNCHRONIZATION PROTOCOL
-   * Ensures the hardware audio element matches the React state.
+   * Toggles current playback.
+   * Directly interacts with hardware to ensure user gesture continuity.
    */
-  useEffect(() => {
+  const togglePlayback = async () => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const syncPlayback = async () => {
-      if (isPlaying) {
-        // Force hardware resumption (Mandatory for sound)
-        if (audioContextRef.current?.state === 'suspended') {
-          await audioContextRef.current.resume().catch(() => {});
-        }
-        
-        try {
-          await audio.play();
-        } catch (e) {
-          console.warn("[AUDIO_PIPELINE] Hardware playback blocked:", e);
-          setIsPlaying(false);
-        }
-      } else {
-        audio.pause();
+    // Resume context on user gesture
+    if (audioContextRef.current?.state === 'suspended') {
+      await audioContextRef.current.resume().catch(() => {});
+    }
+
+    if (isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
+    } else {
+      try {
+        await audio.play();
+        setIsPlaying(true);
+      } catch (e) {
+        console.warn("[AUDIO_PIPELINE] Hardware playback blocked:", e);
       }
-    };
+    }
+  };
 
-    syncPlayback();
-  }, [isPlaying, activeSignal?.id]); 
-
+  /**
+   * Ignites a specific signal.
+   * Directly interacts with hardware to bypass effect-cycle blocking.
+   */
   const playSignal = async (signal: Signal) => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -116,7 +118,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
 
     // TOGGLE LOGIC: Handle play/pause for the same track
     if (activeSignal?.id === signal.id) {
-      setIsPlaying(!isPlaying);
+      await togglePlayback();
       return;
     }
 
@@ -124,19 +126,23 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
     try {
       console.log(`[SIGNAL_CONNECT] Establishing link to: ${signal.id}`);
       
-      setIsPlaying(false); 
+      // Stop current playback
       audio.pause();
+      setIsPlaying(false);
+      
       audio.currentTime = 0;
       audio.muted = false;
       audio.volume = 1.0;
       
-      // CRITICAL: Ensure cross-origin dispatches are not blocked by grid security
-      audio.crossOrigin = "anonymous"; 
+      // Set new source
+      // NOTE: We remove crossOrigin="anonymous" to prevent load failures on R2 buckets without CORS config.
+      // This may return silent data to the analyser for some origins, but playback is prioritized.
       audio.src = signal.url;
-      
       setActiveSignal(signal);
+      
+      // Load and play immediately (still within user gesture stack)
       audio.load();
-
+      await audio.play();
       setIsPlaying(true);
     } catch (e) {
       console.error("[SIGNAL_CONNECT] Failed to connect with player:", e);
@@ -166,7 +172,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
 
     return () => {
       audio.removeEventListener('timeupdate', onTimeUpdate);
-      audio.removeEventListener('loadedmetadata', onLoadedMetadata);
+      audio.removeEventListener('loadedmetadata', onLoadedmetadata);
       audio.removeEventListener('ended', onEnded);
     };
   }, []);
@@ -181,10 +187,11 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
       duration,
       audioRef,
       analyser: analyserRef.current,
-      playSignal
+      playSignal,
+      togglePlayback
     }}>
       {children}
-      <audio ref={audioRef} preload="auto" crossOrigin="anonymous" hidden />
+      <audio ref={audioRef} preload="auto" hidden />
     </PersistentSignalContext.Provider>
   );
 }
