@@ -172,7 +172,7 @@ export function PersistentSignalProvider({ children }: { children: ReactNode }) 
 
     return () => {
       audio.removeEventListener('timeupdate', onTimeUpdate);
-      audio.removeEventListener('loadedmetadata', onLoadedmetadata);
+      audio.removeEventListener('loadedmetadata', onLoadedMetadata);
       audio.removeEventListener('ended', onEnded);
     };
   }, []);
