@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,11 +25,13 @@ import {
   Heart,
   User,
   Sword,
-  Home
+  Home,
+  Edit3,
+  Settings
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { doc, collection, query, where, orderBy } from "firebase/firestore";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
@@ -36,6 +39,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { BlockRenderer } from "@/app/p/[slug]/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StartupLoader } from "@/components/startup-loader";
 
 /**
  * Institutional Hero Banner
@@ -109,6 +113,9 @@ export default function LandingPage() {
   const { user, isLoading: authLoading } = useUser();
   const { language } = useTranslation();
   const firestore = useFirestore();
+  const router = useRouter();
+  
+  const [isInitializing, setIsInitializing] = useState(true);
 
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
@@ -123,13 +130,21 @@ export default function LandingPage() {
   );
   const { data: allLeaders } = useCollection(leadersQuery);
 
+  const currentUserProfileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: currentUserProfile } = useDoc(currentUserProfileRef);
+
+  useEffect(() => {
+    // TACTICAL INITIALIZATION: Show advanced loader for at least 3 seconds for brand impact
+    const timer = setTimeout(() => setIsInitializing(false), 3000);
+    return () => clearTimeout(timer);
+  }, []);
+
   const motto = language === 'ny' ? 'Lumikizani. Kukula. Atsogolere. Pamodzi.' : 'Connect. Grow. Lead. Together.';
 
-  if (pageLoading) return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#020617]">
-      <Loader2 className="h-12 w-12 animate-spin text-accent opacity-20" />
-    </div>
-  );
+  if (isInitializing || pageLoading) return <StartupLoader />;
 
   const joseph = allLeaders?.find(l => l.fullName?.toLowerCase().includes("joseph"));
   const norah = allLeaders?.find(l => l.fullName?.toLowerCase().includes("norah"));
@@ -150,6 +165,8 @@ export default function LandingPage() {
       image: landingSettings?.founder2ImageUrl || norah?.photoURL || DEFAULT_FOUNDERS[1].photo
     }
   ];
+
+  const isAdmin = currentUserProfile?.roleId === "High Command" || currentUserProfile?.roleId === "Admin";
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body selection:bg-accent/20 text-slate-900 overflow-x-hidden">
@@ -229,7 +246,7 @@ export default function LandingPage() {
             {/* FOUNDERS SECTOR */}
             <section className="max-w-7xl mx-auto px-6 py-24 md:py-32 space-y-20">
                <div className="flex items-center gap-3 px-2">
-                <Crown className="h-8 w-8 text-primary" />
+                < Crown className="h-8 w-8 text-primary" />
                 <h3 className="text-3xl md:text-5xl font-black uppercase italic text-slate-900 tracking-tighter">Our Founders</h3>
               </div>
 
@@ -371,7 +388,7 @@ export default function LandingPage() {
             <div className="flex items-center gap-6">
               <div className="flex items-center justify-center overflow-hidden h-16 w-16 md:h-24 md:w-24 shrink-0">
                 {logoUrl ? (
-                  <img src={logoUrl} className="w-full h-full object-contain" alt="Logo" />
+                  <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
                 ) : (
                   <Users className="h-10 w-10 text-primary" />
                 )}
