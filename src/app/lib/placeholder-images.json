@@ -30,6 +30,12 @@
       "description": "A soft focus image of a seedling growing in golden light, representing spiritual growth and maturity.",
       "imageUrl": "https://picsum.photos/seed/maturity99/1200/800",
       "imageHint": "spiritual growth"
+    },
+    {
+      "id": "institutional-logo",
+      "description": "Transparent institutional logo for branding.",
+      "imageUrl": "https://picsum.photos/seed/gifgc-logo/400/400",
+      "imageHint": "church logo"
     }
   ]
 }

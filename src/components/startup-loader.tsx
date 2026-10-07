@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -10,6 +11,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 /**
  * Sovereign Grid Initialization Terminal
  * Cinematic splash sequence for elite professional first-contact.
+ * Enhanced with priority loading for the official church logo.
  */
 export function StartupLoader() {
   const firestore = useFirestore();
@@ -17,13 +19,17 @@ export function StartupLoader() {
 
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
-  const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
+  
+  // Resolution Priority: 1. loadingLogoUrl -> 2. logoImageUrl -> 3. Fallback Icon
+  const loadingLogoUrl = useResolvedMedia(landingSettings?.loadingLogoUrl);
+  const primaryLogoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
+  const activeLogo = loadingLogoUrl || primaryLogoUrl;
 
   const statuses = [
-    "Initializing Grid...",
+    "Initializing Platform...",
     "Syncing Prophetic Frequencies...",
-    "Securing Territorial Coordinates...",
-    "Mantle Authorization Active...",
+    "Securing System Coordinates...",
+    "Authorizing User Access...",
     "Connecting to Global Hub..."
   ];
 
@@ -47,17 +53,20 @@ export function StartupLoader() {
         <motion.div
           initial={{ opacity: 0, scale: 0.8, filter: "blur(20px)" }}
           animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           className="relative"
         >
           <div className="absolute inset-0 bg-primary/20 rounded-full blur-[80px] animate-pulse scale-150" />
           <motion.div
-            animate={{ scale: [1, 1.05, 1] }}
+            animate={{ 
+              scale: [1, 1.08, 1],
+              opacity: [0.8, 1, 0.8]
+            }}
             transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            className="relative h-24 w-24 md:h-32 md:w-32 flex items-center justify-center"
+            className="relative h-28 w-28 md:h-40 md:w-40 flex items-center justify-center"
           >
-            {logoUrl ? (
-              <img src={logoUrl} className="h-full w-full object-contain" alt="Logo" />
+            {activeLogo ? (
+              <img src={activeLogo} className="h-full w-full object-contain drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]" alt="Institutional Identity" />
             ) : (
               <Users className="h-full w-full text-primary drop-shadow-[0_0_20px_rgba(30,108,49,0.5)]" />
             )}
@@ -66,12 +75,17 @@ export function StartupLoader() {
 
         {/* INITIALIZATION STATUS */}
         <div className="space-y-6 text-center">
-          <div className="flex flex-col items-center gap-2">
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="flex flex-col items-center gap-2"
+          >
             <h1 className="text-xl md:text-3xl font-headline font-black italic tracking-tighter text-white uppercase leading-none">
               Family Hubs
             </h1>
             <div className="h-px w-12 bg-accent/30 rounded-full" />
-          </div>
+          </motion.div>
 
           <div className="h-6 flex flex-col items-center justify-center">
             <AnimatePresence mode="wait">
@@ -81,7 +95,7 @@ export function StartupLoader() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.4 }}
-                className="text-[9px] md:text-[11px] font-black uppercase tracking-[0.6em] text-accent/80"
+                className="text-[9px] md:text-[11px] font-black uppercase italic tracking-[0.6em] text-accent/80"
               >
                 {statuses[statusIndex]}
               </motion.p>
@@ -93,7 +107,7 @@ export function StartupLoader() {
             <motion.div
               initial={{ x: "-100%" }}
               animate={{ x: "100%" }}
-              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
               className="h-full bg-primary"
             />
           </div>
@@ -104,7 +118,7 @@ export function StartupLoader() {
       <motion.div 
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.5, duration: 1 }}
+        transition={{ delay: 0.8, duration: 1 }}
         className="absolute bottom-12 flex flex-col items-center gap-3 opacity-20"
       >
         <div className="flex items-center gap-3">
