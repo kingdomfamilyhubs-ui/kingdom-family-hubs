@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -41,6 +40,7 @@ import { SmartAvatar } from "@/components/smart-avatar";
 import { BlockRenderer } from "@/app/p/[slug]/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StartupLoader } from "@/components/startup-loader";
+import { useResponsive } from "@/hooks/use-responsive";
 
 /**
  * Institutional Hero Banner
@@ -115,6 +115,7 @@ export default function LandingPage() {
   const { language } = useTranslation();
   const firestore = useFirestore();
   const router = useRouter();
+  const { isDesktop, isTablet } = useResponsive();
   
   const [isInitializing, setIsInitializing] = useState(true);
 
@@ -138,7 +139,6 @@ export default function LandingPage() {
   const { data: currentUserProfile } = useDoc(currentUserProfileRef);
 
   useEffect(() => {
-    // TACTICAL INITIALIZATION: Show advanced loader for 15 seconds for an elite professional welcoming
     const timer = setTimeout(() => setIsInitializing(false), 15000);
     return () => clearTimeout(timer);
   }, []);
@@ -178,7 +178,10 @@ export default function LandingPage() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1.5, ease: "easeInOut" }}
-          className="min-h-screen bg-[#020617] flex flex-col font-body selection:bg-primary/20 text-white overflow-x-hidden"
+          className={cn(
+            "min-h-screen bg-[#020617] flex flex-col font-body selection:bg-primary/20 text-white overflow-x-hidden",
+            (isDesktop || isTablet) && "lite-mode"
+          )}
         >
           <nav className="fixed top-0 left-0 right-0 z-[100] bg-white/80 backdrop-blur-xl border-b border-slate-100 h-16 md:h-24 flex items-center">
             <div className="max-w-7xl mx-auto w-full px-6 md:px-12 flex items-center justify-between gap-4">

@@ -48,6 +48,39 @@
   h4 { @apply font-headline font-black tracking-tighter uppercase italic text-base md:text-lg leading-tight; }
 }
 
+/* LITE MODE PROTOCOL: Suppress heavy visuals for Desktop/TV performance */
+.lite-mode .backdrop-blur-xl,
+.lite-mode .backdrop-blur-2xl,
+.lite-mode .backdrop-blur-3xl,
+.lite-mode .backdrop-blur-md {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.lite-mode .bg-white\/80,
+.lite-mode .bg-white\/50 {
+  @apply bg-white !important;
+}
+
+.lite-mode .bg-black\/40,
+.lite-mode .bg-black\/60,
+.lite-mode .bg-black\/80 {
+  @apply bg-black !important;
+}
+
+.lite-mode .aura-glow {
+  animation: none !important;
+  opacity: 0.05 !important;
+}
+
+.lite-mode .light-sweep::after {
+  display: none !important;
+}
+
+.lite-mode .animate-pulse {
+  animation-duration: 4s !important;
+}
+
 .bg-gold-gradient {
   background: linear-gradient(135deg, #d4af37 0%, #f9e27d 50%, #b8860b 100%);
 }

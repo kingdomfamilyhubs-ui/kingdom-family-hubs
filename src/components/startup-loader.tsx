@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -7,16 +6,17 @@ import { Users, ShieldCheck, Sparkles, Zap, Heart } from "lucide-react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
+import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 
 /**
  * Sovereign Grid Initialization Terminal
  * Cinematic splash sequence for elite professional first-contact.
- * Designed to be welcoming, attractive, influential, and super inspiring.
- * Calibrated for a 15-second high-fidelity engagement.
+ * Optimized with Lite-Mode for Desktop/TV hardware performance.
  */
 export function StartupLoader() {
   const firestore = useFirestore();
+  const { isDesktop, isTablet } = useResponsive();
   const [statusIndex, setStatusIndex] = useState(0);
   const [quoteIndex, setQuoteIndex] = useState(0);
 
@@ -28,17 +28,17 @@ export function StartupLoader() {
   const activeLogo = loadingLogoUrl || primaryLogoUrl;
 
   const technicalStatuses = [
-    "Activating Secure Grid Access...",
-    "Verifying Citizen Credentials...",
-    "Synchronizing Territorial Coordinates...",
-    "Establishing Global Connection...",
-    "Calibrating Identity Mantle...",
-    "Accessing Bible Academy Archives...",
-    "Connecting to Hub Network...",
-    "Optimizing Acoustic Frequency...",
-    "Securing Treasury Vault...",
-    "Authenticating Vision Alignment...",
-    "Finalizing System Handshake...",
+    "Activating Secure Access...",
+    "Verifying Credentials...",
+    "Syncing Coordinates...",
+    "Establishing Connection...",
+    "Calibrating Identity...",
+    "Accessing Archives...",
+    "Connecting to Hubs...",
+    "Optimizing Frequency...",
+    "Securing Vault...",
+    "Authenticating Vision...",
+    "Finalizing Handshake...",
     "Grid Active."
   ];
 
@@ -58,7 +58,6 @@ export function StartupLoader() {
   ];
 
   useEffect(() => {
-    // Calibrated for a smooth 15s transition
     const statusTimer = setInterval(() => {
       setStatusIndex((prev) => (prev + 1) % technicalStatuses.length);
     }, 1100);
@@ -73,22 +72,27 @@ export function StartupLoader() {
     };
   }, [technicalStatuses.length, inspiringStatements.length]);
 
+  const isLite = isDesktop || isTablet;
+
   return (
     <motion.div 
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 1.5, ease: "easeInOut" }}
-      className="fixed inset-0 z-[1000] bg-[#020617] flex flex-col items-center justify-center overflow-hidden"
+      className={cn(
+        "fixed inset-0 z-[1000] bg-[#020617] flex flex-col items-center justify-center overflow-hidden",
+        isLite && "lite-mode"
+      )}
     >
       {/* CINEMATIC ATMOSPHERE */}
       <div className="absolute inset-0 pointer-events-none">
         <motion.div 
-          animate={{ 
+          animate={isLite ? {} : { 
             opacity: [0.05, 0.15, 0.05],
             scale: [1, 1.2, 1]
           }}
           transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(30,108,49,0.2)_0%,transparent_70%)]" 
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(30,108,49,0.2)_0%,transparent_70%)] aura-glow" 
         />
         <div className="absolute inset-0 sidebar-grid-pattern opacity-10" />
       </div>
@@ -101,9 +105,9 @@ export function StartupLoader() {
           transition={{ duration: 2.5, ease: "easeInOut" }}
           className="relative"
         >
-          <div className="absolute inset-0 bg-primary/30 rounded-full blur-[100px] animate-pulse scale-150" />
+          {!isLite && <div className="absolute inset-0 bg-primary/30 rounded-full blur-[100px] animate-pulse scale-150" />}
           <motion.div
-            animate={{ 
+            animate={isLite ? {} : { 
               scale: [1, 1.05, 1],
               opacity: [0.9, 1, 0.9]
             }}
@@ -136,7 +140,6 @@ export function StartupLoader() {
             <div className="h-0.5 w-16 bg-accent/30 rounded-full shadow-[0_0_10px_rgba(250,204,21,0.3)]" />
           </motion.div>
 
-          {/* DUAL SIGNAL CHANNEL */}
           <div className="h-28 flex flex-col items-center justify-center gap-6">
             <AnimatePresence mode="wait">
               <motion.div
@@ -170,7 +173,6 @@ export function StartupLoader() {
             </AnimatePresence>
           </div>
 
-          {/* PROGRESS RAIL */}
           <div className="w-full max-w-[200px] h-[2px] bg-white/5 rounded-full overflow-hidden mx-auto mt-8 relative">
             <motion.div
               initial={{ x: "-100%" }}
@@ -182,7 +184,6 @@ export function StartupLoader() {
         </div>
       </div>
 
-      {/* FOOTER SIGIL */}
       <motion.div 
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

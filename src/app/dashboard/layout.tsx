@@ -29,7 +29,7 @@ const checkIsAdmin = (email?: string | null) => email && ADMIN_EMAILS.includes(e
 /**
  * Institutional Dashboard Layout
  * Synchronizes presence and layout states across the grid.
- * Portrait of Kingdom Governance and Order.
+ * Optimized with Lite-Mode for Desktop/TV performance.
  */
 export default function DashboardLayout({
   children,
@@ -40,7 +40,7 @@ export default function DashboardLayout({
   const firestore = useFirestore();
   const router = useRouter();
   const pathname = usePathname();
-  const { isMobile, isTablet, isHydrated } = useResponsive();
+  const { isMobile, isTablet, isDesktop, isHydrated } = useResponsive();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -49,11 +49,9 @@ export default function DashboardLayout({
     
     if (user && firestore) {
       // IDENTITY AUTO-SYNCHRONIZATION PROTOCOL
-      // Ensures every authenticated user has a corresponding Firestore dossier.
       const uRef = doc(firestore, "users", user.uid);
       getDoc(uRef).then((snap) => {
         if (!snap.exists()) {
-          console.log("[IDENTITY] Profile signal missing. Initializing default dossier...");
           setDoc(uRef, {
             uid: user.uid,
             displayName: user.displayName || "Kingdom Member",
@@ -132,7 +130,10 @@ export default function DashboardLayout({
   return (
     <PersistentSignalProvider>
       <SidebarProvider>
-        <div className="flex min-h-screen w-full bg-[#f8fafc] justify-center overflow-x-hidden md:p-6 lg:p-8 relative">
+        <div className={cn(
+          "flex min-h-screen w-full bg-[#f8fafc] justify-center overflow-x-hidden md:p-6 lg:p-8 relative",
+          (isDesktop || isTablet) && "lite-mode"
+        )}>
           <div className="fixed inset-0 pointer-events-none z-0">
              <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-accent/5 rounded-full blur-[120px] aura-glow" />
              <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-[120px] aura-glow" />
