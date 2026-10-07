@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -137,8 +138,8 @@ export default function LandingPage() {
   const { data: currentUserProfile } = useDoc(currentUserProfileRef);
 
   useEffect(() => {
-    // TACTICAL INITIALIZATION: Show advanced loader for at least 3 seconds for brand impact
-    const timer = setTimeout(() => setIsInitializing(false), 3000);
+    // TACTICAL INITIALIZATION: Show advanced loader for 15 seconds for an elite professional welcoming
+    const timer = setTimeout(() => setIsInitializing(false), 15000);
     return () => clearTimeout(timer);
   }, []);
 
