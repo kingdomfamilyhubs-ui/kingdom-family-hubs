@@ -74,7 +74,12 @@ export function StartupLoader() {
   }, [technicalStatuses.length, inspiringStatements.length]);
 
   return (
-    <div className="fixed inset-0 z-[1000] bg-[#020617] flex flex-col items-center justify-center overflow-hidden">
+    <motion.div 
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 1.5, ease: "easeInOut" }}
+      className="fixed inset-0 z-[1000] bg-[#020617] flex flex-col items-center justify-center overflow-hidden"
+    >
       {/* CINEMATIC ATMOSPHERE */}
       <div className="absolute inset-0 pointer-events-none">
         <motion.div 
@@ -88,19 +93,19 @@ export function StartupLoader() {
         <div className="absolute inset-0 sidebar-grid-pattern opacity-10" />
       </div>
 
-      <div className="relative flex flex-col items-center gap-6 z-10 w-full max-w-lg px-6">
-        {/* LOGO HEARTBEAT & RADIANCE */}
+      <div className="relative flex flex-col items-center gap-4 z-10 w-full max-w-lg px-6">
+        {/* LOGO CROSS-FADE ENTRANCE */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.8, filter: "blur(20px)" }}
-          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-          transition={{ duration: 2, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 2.5, ease: "easeInOut" }}
           className="relative"
         >
           <div className="absolute inset-0 bg-primary/30 rounded-full blur-[100px] animate-pulse scale-150" />
           <motion.div
             animate={{ 
-              scale: [1, 1.08, 1],
-              opacity: [0.8, 1, 0.8]
+              scale: [1, 1.05, 1],
+              opacity: [0.9, 1, 0.9]
             }}
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
             className="relative h-32 w-32 md:h-48 md:w-48 flex items-center justify-center"
@@ -108,27 +113,27 @@ export function StartupLoader() {
             {activeLogo ? (
               <img 
                 src={activeLogo} 
-                className="h-full w-full object-contain drop-shadow-[0_0_40px_rgba(255,255,255,0.2)]" 
+                className="h-full w-full object-contain drop-shadow-[0_0_40px_rgba(255,255,255,0.15)]" 
                 alt="Institutional Identity" 
               />
             ) : (
-              <Users className="h-full w-full text-primary drop-shadow-[0_0_30px_rgba(30,108,49,0.6)]" strokeWidth={1} />
+              <Users className="h-full w-full text-primary drop-shadow-[0_0_30px_rgba(30,108,49,0.5)]" strokeWidth={1} />
             )}
           </motion.div>
         </motion.div>
 
         {/* IDENTITY & INSPIRATION SECTOR */}
-        <div className="space-y-8 text-center w-full">
+        <div className="space-y-6 text-center w-full">
           <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 1 }}
-            className="flex flex-col items-center gap-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1, duration: 2 }}
+            className="flex flex-col items-center gap-3"
           >
             <h1 className="text-3xl md:text-5xl font-headline font-black italic tracking-tighter text-white uppercase leading-none drop-shadow-lg">
               Family Hubs
             </h1>
-            <div className="h-0.5 w-24 bg-accent/40 rounded-full shadow-[0_0_10px_rgba(250,204,21,0.5)]" />
+            <div className="h-0.5 w-16 bg-accent/30 rounded-full shadow-[0_0_10px_rgba(250,204,21,0.3)]" />
           </motion.div>
 
           {/* DUAL SIGNAL CHANNEL */}
@@ -136,10 +141,10 @@ export function StartupLoader() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={`quote-${quoteIndex}`}
-                initial={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
-                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                exit={{ opacity: 0, scale: 1.05, filter: "blur(10px)" }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1.2, ease: "easeInOut" }}
                 className="flex flex-col items-center gap-3"
               >
                 <div className="flex items-center gap-3 text-accent/90">
@@ -154,10 +159,10 @@ export function StartupLoader() {
             <AnimatePresence mode="wait">
               <motion.p
                 key={`status-${statusIndex}`}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                transition={{ duration: 0.4 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.6, ease: "easeInOut" }}
                 className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.6em] text-slate-500 italic"
               >
                 {technicalStatuses[statusIndex]}
@@ -165,13 +170,13 @@ export function StartupLoader() {
             </AnimatePresence>
           </div>
 
-          {/* PROGRESS RAIL - VISUAL ONLY FOR EFFECT */}
-          <div className="w-full max-w-[240px] h-[4px] bg-white/5 rounded-full overflow-hidden mx-auto mt-8 relative">
+          {/* PROGRESS RAIL */}
+          <div className="w-full max-w-[200px] h-[2px] bg-white/5 rounded-full overflow-hidden mx-auto mt-8 relative">
             <motion.div
               initial={{ x: "-100%" }}
               animate={{ x: "100%" }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              className="h-full bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_20px_rgba(30,108,49,1)]"
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              className="h-full bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_20px_rgba(30,108,49,0.8)]"
             />
           </div>
         </div>
@@ -181,8 +186,8 @@ export function StartupLoader() {
       <motion.div 
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1.5 }}
-        className="absolute bottom-12 flex flex-col items-center gap-4 opacity-30"
+        transition={{ delay: 2, duration: 2 }}
+        className="absolute bottom-12 flex flex-col items-center gap-4 opacity-20"
       >
         <div className="flex items-center gap-4 bg-white/5 px-8 py-3 rounded-full border border-white/10 backdrop-blur-md">
           <ShieldCheck className="h-5 w-5 text-emerald-500" />
@@ -192,7 +197,6 @@ export function StartupLoader() {
            <span>TRANSFORMING NON-EXTINCT INTO EXISTENCE</span>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
-
