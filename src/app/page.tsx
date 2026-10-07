@@ -178,9 +178,9 @@ export default function LandingPage() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1.5, ease: "easeInOut" }}
-          className="min-h-screen bg-[#020617] flex flex-col font-body selection:bg-accent/20 text-white overflow-x-hidden"
+          className="min-h-screen bg-[#020617] flex flex-col font-body selection:bg-primary/20 text-white overflow-x-hidden"
         >
-          <nav className="fixed top-0 left-0 right-0 z-[100] bg-[#020617]/80 backdrop-blur-xl border-b border-white/10 h-16 md:h-24 flex items-center">
+          <nav className="fixed top-0 left-0 right-0 z-[100] bg-white/80 backdrop-blur-xl border-b border-slate-100 h-16 md:h-24 flex items-center">
             <div className="max-w-7xl mx-auto w-full px-6 md:px-12 flex items-center justify-between gap-4">
               <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-4 shrink-0">
                 <div className="flex items-center justify-center h-10 w-10 md:h-16 md:w-16 shrink-0">
@@ -191,14 +191,14 @@ export default function LandingPage() {
                   )}
                 </div>
                 <div className="flex flex-col leading-none">
-                  <span className="font-headline text-lg md:text-2xl italic tracking-tighter text-white uppercase">Family Hubs</span>
+                  <span className="font-headline text-lg md:text-2xl italic tracking-tighter text-slate-900 uppercase">Family Hubs</span>
                   <span className="text-[7px] md:text-[9px] font-black tracking-widest text-accent uppercase mt-1">Official App</span>
                 </div>
               </motion.div>
               
               <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-4 md:gap-10">
                 <Link href="/support" className="hidden lg:block text-[10px] font-black uppercase text-slate-400 hover:text-primary tracking-[0.3em] transition-all">Support</Link>
-                <Button asChild className="h-11 md:h-14 px-6 md:px-10 bg-white text-primary hover:bg-accent hover:text-white rounded-full font-black uppercase italic text-[10px] md:text-xs shadow-2xl transition-all hover:scale-105 active:scale-95">
+                <Button asChild className="h-11 md:h-14 px-6 md:px-10 bg-[#0b0e14] text-white hover:bg-black rounded-full font-black uppercase italic text-[10px] md:text-xs shadow-2xl transition-all hover:scale-105 active:scale-95">
                   {authLoading ? <Loader2 className="h-4 w-4 animate-spin text-accent" /> : <Link href={user ? "/dashboard" : "/login"}>Connect Now</Link>}
                 </Button>
               </motion.div>
