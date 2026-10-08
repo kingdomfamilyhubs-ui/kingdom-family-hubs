@@ -1,24 +1,21 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Users, ShieldCheck, Sparkles, Zap, Heart } from "lucide-react";
-import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { motion } from "framer-motion";
+import { Users } from "lucide-react";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
-import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 
 /**
- * Sovereign Grid Initialization Terminal
- * Cinematic splash sequence for elite professional first-contact.
- * Optimized with Lite-Mode for Desktop/TV hardware performance.
+ * Sovereign Grid Synchronization Terminal
+ * Re-engineered to match elite professional minimalist standard.
+ * Features a clean center-lockup with high-fidelity progress rail.
  */
 export function StartupLoader() {
   const firestore = useFirestore();
-  const { isDesktop, isTablet } = useResponsive();
-  const [statusIndex, setStatusIndex] = useState(0);
-  const [quoteIndex, setQuoteIndex] = useState(0);
+  const [progress, setProgress] = useState(0);
 
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
@@ -27,176 +24,85 @@ export function StartupLoader() {
   const primaryLogoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
   const activeLogo = loadingLogoUrl || primaryLogoUrl;
 
-  const technicalStatuses = [
-    "Activating Secure Access...",
-    "Verifying Credentials...",
-    "Syncing Coordinates...",
-    "Establishing Connection...",
-    "Calibrating Identity...",
-    "Accessing Archives...",
-    "Connecting to Hubs...",
-    "Optimizing Frequency...",
-    "Securing Vault...",
-    "Authenticating Vision...",
-    "Finalizing Handshake...",
-    "Grid Active."
-  ];
-
-  const inspiringStatements = [
-    "Transforming Vision into Existence",
-    "Your Purpose is Calling",
-    "The Mandate is Active",
-    "Welcome Home, Saint",
-    "Expect a Divine Shift Today",
-    "You are God's Masterpiece",
-    "The Kingdom of God is Now",
-    "Step Into Your Destiny",
-    "Restore. Accelerate. Occupy.",
-    "Walk in the Light of the Word",
-    "Empowering Global Citizens",
-    "This is Where You Belong"
-  ];
-
   useEffect(() => {
-    const statusTimer = setInterval(() => {
-      setStatusIndex((prev) => (prev + 1) % technicalStatuses.length);
-    }, 1100);
+    // 15-second professional synchronization cycle
+    const duration = 15000; 
+    const interval = 50;
+    const increment = (interval / duration) * 100;
 
-    const quoteTimer = setInterval(() => {
-      setQuoteIndex((prev) => (prev + 1) % inspiringStatements.length);
-    }, 2000);
+    const timer = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) return 100;
+        return prev + increment;
+      });
+    }, interval);
 
-    return () => {
-      clearInterval(statusTimer);
-      clearInterval(quoteTimer);
-    };
-  }, [technicalStatuses.length, inspiringStatements.length]);
-
-  const isLite = isDesktop || isTablet;
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <motion.div 
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 1.5, ease: "easeInOut" }}
-      className={cn(
-        "fixed inset-0 z-[1000] bg-[#020617] flex flex-col items-center justify-center overflow-hidden",
-        isLite && "lite-mode"
-      )}
+      transition={{ duration: 1, ease: "easeInOut" }}
+      className="fixed inset-0 z-[1000] bg-[#020617] flex flex-col items-center justify-center overflow-hidden"
     >
-      {/* CINEMATIC ATMOSPHERE */}
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div 
-          animate={isLite ? {} : { 
-            opacity: [0.05, 0.15, 0.05],
-            scale: [1, 1.2, 1]
-          }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(30,108,49,0.2)_0%,transparent_70%)] aura-glow" 
-        />
-        <div className="absolute inset-0 sidebar-grid-pattern opacity-10" />
-      </div>
+      {/* Grid Pattern Background */}
+      <div className="absolute inset-0 sidebar-grid-pattern opacity-[0.03] pointer-events-none" />
 
-      <div className="relative flex flex-col items-center gap-4 z-10 w-full max-w-lg px-6">
-        {/* LOGO CROSS-FADE ENTRANCE */}
+      <div className="relative flex flex-col items-center gap-10 z-10 w-full max-w-sm px-10">
+        {/* Logo Section */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 2.5, ease: "easeInOut" }}
+          transition={{ duration: 2, ease: "easeInOut" }}
           className="relative"
         >
-          {!isLite && <div className="absolute inset-0 bg-primary/30 rounded-full blur-[100px] animate-pulse scale-150" />}
-          <motion.div
-            animate={isLite ? {} : { 
-              scale: [1, 1.05, 1],
-              opacity: [0.9, 1, 0.9]
-            }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-            className="relative h-32 w-32 md:h-48 md:w-48 flex items-center justify-center"
-          >
+          <div className="h-20 w-20 md:h-24 md:w-24 flex items-center justify-center">
             {activeLogo ? (
               <img 
                 src={activeLogo} 
-                className="h-full w-full object-contain drop-shadow-[0_0_40px_rgba(255,255,255,0.15)]" 
+                className="h-full w-full object-contain drop-shadow-[0_0_20px_rgba(250,204,21,0.2)]" 
                 alt="Institutional Identity" 
               />
             ) : (
-              <Users className="h-full w-full text-primary drop-shadow-[0_0_30px_rgba(30,108,49,0.5)]" strokeWidth={1} />
+              <Users className="h-full w-full text-[#facc15] drop-shadow-[0_0_20px_rgba(250,204,21,0.4)]" strokeWidth={1.5} />
             )}
-          </motion.div>
+          </div>
         </motion.div>
 
-        {/* IDENTITY & INSPIRATION SECTOR */}
-        <div className="space-y-6 text-center w-full">
+        {/* Text & Progress Section */}
+        <div className="space-y-6 w-full flex flex-col items-center">
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1, duration: 2 }}
-            className="flex flex-col items-center gap-3"
+            transition={{ delay: 0.5, duration: 1.5 }}
+            className="flex flex-col items-center"
           >
-            <h1 className="text-3xl md:text-5xl font-headline font-black italic tracking-tighter text-white uppercase leading-none drop-shadow-lg">
-              Family Hubs
+            <h1 className="text-[10px] md:text-xs font-black uppercase italic tracking-[0.6em] text-[#facc15] text-center whitespace-nowrap">
+              Synchronizing Grid
             </h1>
-            <div className="h-0.5 w-16 bg-accent/30 rounded-full shadow-[0_0_10px_rgba(250,204,21,0.3)]" />
           </motion.div>
 
-          <div className="h-28 flex flex-col items-center justify-center gap-6">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`quote-${quoteIndex}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 1.2, ease: "easeInOut" }}
-                className="flex flex-col items-center gap-3"
-              >
-                <div className="flex items-center gap-3 text-accent/90">
-                   <Sparkles className="h-4 w-4" />
-                   <p className="text-sm md:text-lg font-black uppercase italic tracking-[0.2em] leading-tight">
-                     {inspiringStatements[quoteIndex]}
-                   </p>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={`status-${statusIndex}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.6, ease: "easeInOut" }}
-                className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.6em] text-slate-500 italic"
-              >
-                {technicalStatuses[statusIndex]}
-              </motion.p>
-            </AnimatePresence>
-          </div>
-
-          <div className="w-full max-w-[200px] h-[2px] bg-white/5 rounded-full overflow-hidden mx-auto mt-8 relative">
+          {/* Progress Rail */}
+          <div className="w-48 md:w-64 h-[2px] bg-white/10 rounded-full overflow-hidden relative">
             <motion.div
-              initial={{ x: "-100%" }}
-              animate={{ x: "100%" }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              className="h-full bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_20px_rgba(30,108,49,0.8)]"
+              className="h-full bg-[#facc15] shadow-[0_0_10px_#facc15]"
+              style={{ width: `${progress}%` }}
+              transition={{ type: "spring", bounce: 0, duration: 0.5 }}
             />
           </div>
         </div>
       </div>
 
+      {/* Footer Branding */}
       <motion.div 
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+        animate={{ opacity: 0.2 }}
         transition={{ delay: 2, duration: 2 }}
-        className="absolute bottom-12 flex flex-col items-center gap-4 opacity-20"
+        className="absolute bottom-12 text-[8px] font-bold text-white uppercase tracking-[0.8em]"
       >
-        <div className="flex items-center gap-4 bg-white/5 px-8 py-3 rounded-full border border-white/10 backdrop-blur-md">
-          <ShieldCheck className="h-5 w-5 text-emerald-500" />
-          <span className="text-[9px] font-black uppercase tracking-[0.5em] text-white">Authorized Grid Sync Active</span>
-        </div>
-        <div className="flex items-center gap-2 text-[8px] font-bold text-slate-600 uppercase tracking-[0.3em]">
-           <span>TRANSFORMING NON-EXTINCT INTO EXISTENCE</span>
-        </div>
+        Authorized Access Only
       </motion.div>
     </motion.div>
   );
