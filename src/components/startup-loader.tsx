@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Users } from "lucide-react";
-import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 /**
  * Sovereign Grid Initialization Terminal
  * Re-engineered to match elite professional minimalist standard.
- * Features a clean center-lockup with tight brand spacing and sequenced word reveals.
+ * Features a clean center-lockup focused on the logo and sequenced word reveals.
  * Word sequence: Connect -> Grow -> Lead -> Together -> Welcome Saint
  */
 export function StartupLoader() {
@@ -62,16 +62,16 @@ export function StartupLoader() {
       {/* Grid Pattern Background */}
       <div className="absolute inset-0 sidebar-grid-pattern opacity-[0.03] pointer-events-none" />
 
-      <div className="relative flex flex-col items-center gap-2 z-10 w-full max-w-sm px-10">
-        {/* Tight Logo & Brand Lockup */}
-        <div className="flex flex-col items-center gap-2 mb-8">
+      <div className="relative flex flex-col items-center z-10 w-full max-w-sm px-10">
+        {/* Tight Logo Lockup */}
+        <div className="flex flex-col items-center mb-12">
            <motion.div
              initial={{ opacity: 0 }}
              animate={{ opacity: 1 }}
              transition={{ duration: 2, ease: "easeInOut" }}
              className="relative"
            >
-             <div className="h-20 w-20 md:h-24 md:w-24 flex items-center justify-center">
+             <div className="h-24 w-24 md:h-32 md:w-32 flex items-center justify-center">
                {activeLogo ? (
                  <img 
                    src={activeLogo} 
@@ -83,15 +83,6 @@ export function StartupLoader() {
                )}
              </div>
            </motion.div>
-           
-           <motion.span 
-             initial={{ opacity: 0 }}
-             animate={{ opacity: 1 }}
-             transition={{ delay: 0.5, duration: 1.5 }}
-             className="text-2xl md:text-3xl font-headline font-black uppercase italic tracking-tighter text-white drop-shadow-xl"
-           >
-             Family Hubs
-           </motion.span>
         </div>
 
         {/* Sequenced Word reveal & Progress Section */}
