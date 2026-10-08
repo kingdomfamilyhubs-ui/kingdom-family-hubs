@@ -2,8 +2,8 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, limit } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
+import { collection, query, where, limit, doc } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -38,10 +38,11 @@ import {
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
+import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
- * SCREEN 7: VISITOR DASHBOARD
- * Re-engineered to match the exact high-fidelity blueprint.
+ * SCREEN 7: VISITOR DASHBOARD (PRO VERSION)
+ * Re-engineered with a professional 16:9 hero banner and real-time branding sync.
  */
 export default function VisitorCentreHome() {
   const { user } = useUser();
@@ -49,6 +50,11 @@ export default function VisitorCentreHome() {
   const router = useRouter();
   const { t } = useTranslation();
   
+  // INSTITUTIONAL BRANDING SYNC
+  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+  const visitorHeroUrl = useResolvedMedia(landingSettings?.visitorHeroImageUrl);
+
   const visitorQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "visitors"), where("userId", "==", user.uid), limit(1)) : null,
     [firestore, user]
@@ -56,14 +62,14 @@ export default function VisitorCentreHome() {
   const { data: visitors, isLoading } = useCollection(visitorQuery);
   const activeVisitor = visitors?.[0];
 
-  if (isLoading) return <div className="p-40 text-center"><Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" /></div>;
+  if (isLoading) return <div className="p-40 text-center flex flex-col items-center justify-center gap-6"><Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" /><span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-400">Syncing Signal...</span></div>;
 
   const displayName = activeVisitor?.firstName || user?.displayName?.split(' ')[0] || "Citizen";
 
   return (
     <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 px-4 pt-6">
       <header className="flex items-center justify-between">
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">
+        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => router.back()}>
            <ChevronLeft className="h-6 w-6 text-slate-400" />
         </div>
         <div className="flex items-center gap-2">
@@ -77,11 +83,22 @@ export default function VisitorCentreHome() {
         </div>
       </header>
 
-      <div className="space-y-4">
-        <h1 className="text-4xl font-black uppercase italic text-slate-900 leading-none">Welcome, {displayName}</h1>
-        <Badge className="bg-emerald-500 text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full flex items-center gap-2 w-fit shadow-lg shadow-emerald-500/20">
-           <CheckCircle2 className="h-3 w-3" /> CONNECTED VISITOR
-        </Badge>
+      {/* PROFESSIONAL 16:9 HERO SECTOR */}
+      <div className="relative aspect-video w-full overflow-hidden rounded-[3rem] shadow-2xl border-4 border-white group">
+        <img 
+          src={visitorHeroUrl || "https://picsum.photos/seed/visitor_hq/1200/675"} 
+          className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" 
+          alt="Visitor Centre" 
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+        <div className="absolute bottom-8 left-8 right-8 space-y-3">
+           <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1.5 rounded-full animate-pulse w-fit shadow-lg shadow-emerald-500/20">
+              <CheckCircle2 className="h-3 w-3 mr-1.5" /> CONNECTED VISITOR
+           </Badge>
+           <h1 className="text-3xl md:text-5xl font-black uppercase italic text-white leading-none tracking-tighter drop-shadow-2xl">
+             Welcome, {displayName}
+           </h1>
+        </div>
       </div>
 
       <Card className="rounded-[3rem] border border-slate-100 bg-white shadow-2xl p-10 text-center space-y-10 relative overflow-hidden group">
@@ -110,13 +127,13 @@ export default function VisitorCentreHome() {
       </Card>
 
       <div className="grid grid-cols-1 gap-4">
-         <Button onClick={() => router.push('/dashboard/visitor-centre/journey')} className="h-16 bg-[#0047ab] text-white rounded-2xl font-black uppercase italic text-[10px] shadow-lg flex items-center justify-center gap-3">
+         <Button onClick={() => router.push('/dashboard/visitor-centre/journey')} className="h-16 bg-[#0047ab] text-white rounded-2xl font-black uppercase italic text-[10px] shadow-lg flex items-center justify-center gap-3 active:scale-95 transition-all">
             <Waypoints className="h-5 w-5" /> VIEW MY JOURNEY
          </Button>
-         <Button onClick={() => router.push('/dashboard/prayer-wall')} className="h-16 bg-[#ff8c00] text-white rounded-2xl font-black uppercase italic text-[10px] shadow-lg flex items-center justify-center gap-3">
+         <Button onClick={() => router.push('/dashboard/prayer-wall')} className="h-16 bg-[#ff8c00] text-white rounded-2xl font-black uppercase italic text-[10px] shadow-lg flex items-center justify-center gap-3 active:scale-95 transition-all">
             <Flame className="h-5 w-5" /> REQUEST PRAYER
          </Button>
-         <Button onClick={() => router.push('/dashboard/hubs')} variant="outline" className="h-16 border-2 border-slate-100 text-slate-600 rounded-2xl font-black uppercase italic text-[10px] shadow-sm flex items-center justify-center gap-3 bg-white">
+         <Button onClick={() => router.push('/dashboard/hubs')} variant="outline" className="h-16 border-2 border-slate-100 text-slate-600 rounded-2xl font-black uppercase italic text-[10px] shadow-sm flex items-center justify-center gap-3 bg-white hover:bg-slate-50 active:scale-95 transition-all">
             <Globe className="h-5 w-5" /> EXPLORE FAMILY HUBS
          </Button>
       </div>
@@ -139,4 +156,3 @@ export default function VisitorCentreHome() {
     </div>
   );
 }
-
