@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -180,13 +179,14 @@ export function BlockRenderer({ block, pageTitle }: { block: any, pageTitle: str
             { name: "Prophetess Norah Tryson", role: "Co-Founder", image: landingSettings?.founder2ImageUrl, tag: "Mantle: Prophetic" }
           ].map((founder, i) => (
             <motion.div key={founder.name} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.2 }} className="flex flex-col items-center text-center space-y-8 group">
-              <div className="relative">
+              <div className="relative flex flex-col items-center">
                 <div className="h-[280px] w-[280px] md:h-[350px] md:w-[450px] rounded-[3.5rem] overflow-hidden border-8 border-slate-50 shadow-2xl relative z-10 transition-transform group-hover:scale-105">
                   <SmartAvatar src={founder.image} fallback={founder.name[0]} className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <div className="absolute -bottom-4 -right-4 h-16 w-16 bg-accent rounded-3xl flex items-center justify-center text-white shadow-xl z-20 animate-bounce">
-                  <Crown className="h-8 w-8" />
+                <div className="-mt-8 bg-white text-slate-900 border border-slate-100 px-8 py-2.5 rounded-full shadow-2xl z-20 flex items-center gap-3">
+                   <ShieldCheck className="h-5 w-5 text-primary" />
+                   <span className="text-[11px] font-black uppercase tracking-[0.2em]">Authorized</span>
                 </div>
               </div>
               <div className="space-y-2">

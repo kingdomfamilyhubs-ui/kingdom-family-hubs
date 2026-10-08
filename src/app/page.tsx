@@ -269,10 +269,11 @@ export default function LandingPage() {
                           </div>
                           <CardContent className="p-8 md:p-16 space-y-10 relative z-10">
                             <div className="flex flex-col md:flex-row items-center gap-10 text-center md:text-left">
-                              <div className="relative shrink-0">
+                              <div className="relative shrink-0 flex flex-col items-center">
                                 <SmartAvatar src={founder.image} fallback={founder.name[0]} className="h-32 w-32 md:h-48 md:w-48 rounded-[2.5rem] border-4 border-accent/20 shadow-2xl ring-4 ring-white/5" />
-                                <div className="absolute -bottom-4 -right-4 h-12 w-12 bg-accent rounded-2xl flex items-center justify-center text-white shadow-xl z-20">
-                                  <Crown className="h-6 w-6" />
+                                <div className="-mt-5 bg-white text-slate-900 border border-slate-100 px-5 py-2 rounded-full shadow-xl z-20 flex items-center gap-2">
+                                  <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                                  <span className="text-[9px] font-black uppercase tracking-widest">Authorized</span>
                                 </div>
                               </div>
                               <div className="space-y-3 min-w-0 flex-1">
