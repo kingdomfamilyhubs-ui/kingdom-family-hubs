@@ -128,9 +128,14 @@ export function StartupLoader() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 0.2 }}
         transition={{ delay: 2, duration: 2 }}
-        className="absolute bottom-12 text-[8px] font-bold text-white uppercase tracking-[0.8em]"
+        className="absolute bottom-12 flex flex-col items-center gap-2 text-center"
       >
-        Authorized Access Only
+        <span className="text-[8px] font-bold text-white uppercase tracking-[0.8em]">
+          Authorized Access Only
+        </span>
+        <span className="text-[7px] font-bold text-white uppercase tracking-[0.4em] opacity-60">
+          Powered by Growing In Faith Global Church
+        </span>
       </motion.div>
     </motion.div>
   );
