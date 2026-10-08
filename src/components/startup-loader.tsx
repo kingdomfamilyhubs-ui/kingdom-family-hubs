@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -63,26 +64,35 @@ export function StartupLoader() {
       <div className="absolute inset-0 sidebar-grid-pattern opacity-[0.03] pointer-events-none" />
 
       <div className="relative flex flex-col items-center z-10 w-full max-w-sm px-10">
-        {/* Tight Logo Lockup */}
+        {/* Tight Logo Lockup with Cross-Fade Synchronization */}
         <div className="flex flex-col items-center mb-2">
-           <motion.div
-             initial={{ opacity: 0 }}
-             animate={{ opacity: 1 }}
-             transition={{ duration: 2, ease: "easeInOut" }}
-             className="relative"
-           >
-             <div className="h-24 w-24 md:h-32 md:w-32 flex items-center justify-center">
+           <div className="h-24 w-24 md:h-32 md:w-32 flex items-center justify-center">
+             <AnimatePresence mode="wait">
                {activeLogo ? (
-                 <img 
+                 <motion.img 
+                   key="logo-active"
                    src={activeLogo} 
+                   initial={{ opacity: 0 }}
+                   animate={{ opacity: 1 }}
+                   exit={{ opacity: 0 }}
+                   transition={{ duration: 1, ease: "easeInOut" }}
                    className="h-full w-full object-contain drop-shadow-[0_0_20px_rgba(250,204,21,0.2)]" 
                    alt="Institutional Identity" 
                  />
                ) : (
-                 <Users className="h-full w-full text-[#facc15] drop-shadow-[0_0_20px_rgba(250,204,21,0.4)]" strokeWidth={1.5} />
+                 <motion.div
+                   key="logo-fallback"
+                   initial={{ opacity: 0 }}
+                   animate={{ opacity: 1 }}
+                   exit={{ opacity: 0 }}
+                   transition={{ duration: 1, ease: "easeInOut" }}
+                   className="h-full w-full flex items-center justify-center"
+                 >
+                   <Users className="h-full w-full text-[#facc15] drop-shadow-[0_0_20px_rgba(250,204,21,0.4)]" strokeWidth={1.5} />
+                 </motion.div>
                )}
-             </div>
-           </motion.div>
+             </AnimatePresence>
+           </div>
         </div>
 
         {/* Sequenced Word reveal & Progress Section */}
@@ -91,9 +101,9 @@ export function StartupLoader() {
             <AnimatePresence mode="wait">
               <motion.h1 
                 key={words[wordIndex]}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
                 className="text-lg md:text-2xl font-black uppercase italic tracking-[0.6em] text-white text-center whitespace-nowrap"
               >
