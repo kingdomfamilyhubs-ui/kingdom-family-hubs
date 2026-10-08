@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
 import { collection, query, where, limit, doc, addDoc, serverTimestamp } from "firebase/firestore";
@@ -24,26 +24,46 @@ import {
   Heart,
   Globe,
   Waypoints,
-  BookOpen
+  BookOpen,
+  Users,
+  User,
+  Plus,
+  ShieldAlert,
+  Crown
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { calculateDaysElapsed } from "@/lib/visitor-centre";
 import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 /**
  * RE-ENGINEERED VISITOR DASHBOARD
  * Central command for the 30-day discipleship journey.
+ * Optimized with Identity Handshake Protocol.
  */
 export default function VisitorDashboard() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const { toast } = useToast();
   const { t } = useTranslation();
   
   const [isIntroducing, setIsIntroducing] = useState(false);
+  const [introductionText, setIntroductionText] = useState("");
+  const [submittingIntro, setSubmittingIntro] = useState(false);
 
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
@@ -56,8 +76,44 @@ export default function VisitorDashboard() {
   const { data: visitors, isLoading } = useCollection(visitorQuery);
   const visitor = visitors?.[0];
 
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
+
   const userRef = useMemoFirebase(() => user ? doc(firestore, "users", user.uid) : null, [firestore, user]);
   const { data: userData } = useDoc(userRef);
+
+  const handleDispatchIntro = async () => {
+    if (!user || !introductionText.trim()) return;
+    setSubmittingIntro(true);
+    try {
+      const authorName = profile?.fullName || user.displayName || "New Visitor";
+      const authorAvatar = profile?.photoURL || user.photoURL || "";
+      
+      await addDoc(collection(firestore, "posts"), {
+        userId: user.uid,
+        author: authorName,
+        avatar: authorAvatar,
+        content: `Greetings Saints! I am new to the Family Hub. ${introductionText}`,
+        type: "VISITOR_INTRO",
+        category: "GLOBAL",
+        likes: [],
+        welcomes: [],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+
+      toast({ title: "Signal Dispatched", description: "Your introduction is live on the global feed." });
+      setIsIntroducing(false);
+      setIntroductionText("");
+    } catch (e) {
+      toast({ variant: "destructive", title: "Broadcast Failed" });
+    } finally {
+      setSubmittingIntro(false);
+    }
+  };
 
   if (isLoading) return (
     <div className="h-full flex flex-col items-center justify-center py-40 gap-4 opacity-20">
@@ -72,7 +128,7 @@ export default function VisitorDashboard() {
 
   return (
     <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 pb-32">
-      {/* 16:9 Cinematic Hero */}
+      {/* 16:9 Cinematic Hero - Edge-to-Edge Sharp */}
       <div className="relative aspect-video w-full overflow-hidden shadow-2xl bg-[#020617]">
         <img 
           src={visitorHeroUrl || "https://picsum.photos/seed/visitor_hq/1200/675"} 
@@ -124,7 +180,62 @@ export default function VisitorDashboard() {
           </Card>
         )}
 
-        {/* RECENT MISSION DISPATCHES */}
+        {/* IDENTITY HANDSHAKE TERMINAL */}
+        <section className="space-y-6">
+          <div className="flex items-center gap-3 px-4">
+             <Megaphone className="h-6 w-6 text-primary" />
+             <h3 className="text-xl font-black uppercase italic text-slate-900">Identity Handshake</h3>
+          </div>
+          
+          <Card className="rounded-[3rem] border-none bg-white shadow-xl p-10 space-y-8 border border-slate-50 relative overflow-hidden group">
+             <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform"><Radio className="h-32 w-32 text-primary" /></div>
+             <div className="relative z-10 space-y-6">
+                <div className="space-y-2">
+                   <Badge className="bg-primary/5 text-primary border-none font-black text-[8px] uppercase tracking-widest px-4 py-1">SIGNAL READY</Badge>
+                   <h4 className="text-2xl font-black uppercase italic text-slate-900">Introduce Yourself</h4>
+                </div>
+                <p className="text-sm text-slate-500 font-medium italic leading-relaxed">
+                   "Dispatch your first prophetic greeting to the global grid. Our community is standing by to welcome you into the family."
+                </p>
+                
+                <Dialog open={isIntroducing} onOpenChange={setIsIntroducing}>
+                   <DialogTrigger asChild>
+                      <Button className="w-full h-16 bg-[#0b0e14] text-white hover:bg-black rounded-2xl font-black uppercase italic text-xs shadow-xl transition-all">
+                        Dispatch Introduction Signal <Send className="ml-2 h-4 w-4 text-primary" />
+                      </Button>
+                   </DialogTrigger>
+                   <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+                      <DialogHeader>
+                        <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2"><Zap className="h-4 w-4" /> Identity Broadcast</div>
+                        <DialogTitle className="text-3xl font-black uppercase italic text-white">New Member Introduction</DialogTitle>
+                        <DialogDescription className="text-slate-500">Your signal will be broadcast to the global feed for community welcome.</DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-8 pt-6">
+                        <div className="space-y-3">
+                           <Label className="text-[10px] font-black uppercase text-slate-500">Your Greeting Briefing</Label>
+                           <Textarea 
+                             placeholder="e.g. Greetings Saints! I am joined from Lusaka, seeking deeper alignment with the Word..." 
+                             className="bg-white/5 border-white/10 rounded-2xl min-h-[150px] text-white text-sm p-6 italic"
+                             value={introductionText}
+                             onChange={e => setIntroductionText(e.target.value)}
+                           />
+                        </div>
+                        <Button 
+                          onClick={handleDispatchIntro}
+                          disabled={submittingIntro || !introductionText.trim()}
+                          className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all"
+                        >
+                          {submittingIntro ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2 text-primary" />}
+                          Broadcast to Grid
+                        </Button>
+                      </div>
+                   </DialogContent>
+                </Dialog>
+             </div>
+          </Card>
+        </section>
+
+        {/* MISSION POINTS SECTION */}
         <section className="space-y-6">
           <div className="flex items-center gap-3 px-4">
              <Target className="h-6 w-6 text-primary" />
@@ -171,8 +282,4 @@ export default function VisitorDashboard() {
       </div>
     </div>
   );
-}
-
-function Crown({ className }: { className?: string }) {
-  return <Badge className={className} />;
 }
