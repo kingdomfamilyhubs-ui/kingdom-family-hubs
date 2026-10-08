@@ -64,7 +64,7 @@ export function StartupLoader() {
 
       <div className="relative flex flex-col items-center z-10 w-full max-w-sm px-10">
         {/* Tight Logo Lockup */}
-        <div className="flex flex-col items-center mb-8">
+        <div className="flex flex-col items-center mb-2">
            <motion.div
              initial={{ opacity: 0 }}
              animate={{ opacity: 1 }}
