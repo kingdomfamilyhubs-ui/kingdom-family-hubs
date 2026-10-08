@@ -348,6 +348,24 @@ export default function CommunityFeed() {
     });
   };
 
+  const handleWelcome = async (post: any) => {
+    if (!user) return;
+    const hasWelcomed = (post.welcomes || []).includes(user.uid);
+    const postRef = doc(firestore, "posts", post.id);
+    
+    updateDocumentNonBlocking(postRef, {
+      welcomes: hasWelcomed ? arrayRemove(user.uid) : arrayUnion(user.uid)
+    });
+
+    if (!hasWelcomed && post.userId !== user.uid) {
+      sendNotification(firestore, post.userId, {
+        title: "You've been Welcomed!",
+        message: `${user.displayName || 'A citizen'} welcomed you to the Family Hub grid.`,
+        type: "SUCCESS"
+      });
+    }
+  };
+
   const handleToggleFollow = async (targetId: string, isFollowing: boolean) => {
     if (!user) return;
     try {
@@ -460,6 +478,7 @@ export default function CommunityFeed() {
           </div>
         ) : (posts || []).map((post) => {
           const isLiked = user && (post.likes || []).includes(user.uid);
+          const isWelcomed = user && (post.welcomes || []).includes(user.uid);
           const catInfo = CATEGORIES.find(c => c.id === (post.category || "GLOBAL"));
           const canManage = isUserAdmin || post.userId === user?.uid;
           const isFollowing = followingIds.has(post.userId);
@@ -515,17 +534,46 @@ export default function CommunityFeed() {
               </CardHeader>
 
               <CardContent className="px-8 md:px-16 py-8 relative">
-                {post.title && <h3 className="text-xl font-black uppercase italic mb-4"><AutoTranslate>{post.title}</AutoTranslate></h3>}
-                <div className="text-sm md:text-base text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-6 break-words">
-                  <AutoTranslate>"{post.content}"</AutoTranslate>
-                </div>
+                {post.type === 'VISITOR_INTRO' ? (
+                  <div className="bg-primary/10 border border-primary/20 p-8 rounded-3xl relative overflow-hidden group/intro shadow-inner">
+                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover/intro:opacity-10 transition-opacity"><UserPlus className="h-24 w-24 text-primary" /></div>
+                    <div className="space-y-4 relative z-10">
+                       <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1.5 rounded-full mb-2 shadow-lg">New Member Identity Signal</Badge>
+                       <div className="text-lg md:text-2xl text-white font-black italic leading-relaxed">
+                          <AutoTranslate>{post.content}</AutoTranslate>
+                       </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {post.title && <h3 className="text-xl font-black uppercase italic mb-4"><AutoTranslate>{post.title}</AutoTranslate></h3>}
+                    <div className="text-sm md:text-base text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-6 break-words">
+                      <AutoTranslate>"{post.content}"</AutoTranslate>
+                    </div>
+                  </>
+                )}
                 {post.mediaId && <MessageMedia mediaId={post.mediaId} type={post.mediaType} />}
               </CardContent>
 
               <CardFooter className="px-6 md:px-10 py-6 border-t border-white/5 flex items-center gap-4">
-                <Button variant="ghost" className={cn("flex-1 rounded-full h-11 font-black text-[10px] uppercase", isLiked ? "bg-accent text-primary" : "bg-white/5")} onClick={() => handleLikePost(post)}>
-                  <Heart className={cn("h-4 w-4 mr-2", isLiked && "fill-current")} /> {post.likes?.length || 0}
-                </Button>
+                {post.type === 'VISITOR_INTRO' ? (
+                   <Button 
+                    variant="ghost" 
+                    className={cn(
+                      "flex-1 rounded-full h-12 font-black text-[10px] uppercase gap-3 shadow-xl transition-all", 
+                      isWelcomed ? "bg-emerald-500 text-white" : "bg-white/5 hover:bg-white/10 text-emerald-500 border border-emerald-500/20"
+                    )} 
+                    onClick={() => handleWelcome(post)}
+                   >
+                    <Heart className={cn("h-4 w-4", isWelcomed && "fill-current")} /> 
+                    {isWelcomed ? "Identity Verified" : "Welcome to the Family"}
+                    <span className="ml-1 opacity-50">({post.welcomes?.length || 0})</span>
+                  </Button>
+                ) : (
+                  <Button variant="ghost" className={cn("flex-1 rounded-full h-11 font-black text-[10px] uppercase", isLiked ? "bg-accent text-primary" : "bg-white/5")} onClick={() => handleLikePost(post)}>
+                    <Heart className={cn("h-4 w-4 mr-2", isLiked && "fill-current")} /> {post.likes?.length || 0}
+                  </Button>
+                )}
                 <Button variant="ghost" className="flex-1 rounded-full h-11 font-black text-[10px] uppercase bg-white/5" onClick={() => setSelectedPostForComments(post)}>
                   <MessageCircle className="h-4 w-4 mr-2" /> {t('reflections')}
                 </Button>

@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
-import { collection, query, where, limit, doc } from "firebase/firestore";
+import { collection, query, where, limit, doc, addDoc, serverTimestamp } from "firebase/firestore";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,24 +19,45 @@ import {
   Flame,
   Home,
   User,
-  Heart
+  Heart,
+  Radio,
+  Megaphone,
+  MessageSquare,
+  Send,
+  Zap,
+  UserPlus
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
 import { useResolvedMedia } from "@/lib/media-vault";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 
 /**
  * HIGH-FIDELITY VISITOR HOME
  * Re-engineered for professional 16:9 edge-to-edge hero alignment.
- * Touching left corner to right corner.
+ * Includes Identity Handshake Protocol for visitor introductions.
  */
 export default function VisitorCentreHome() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const { toast } = useToast();
   const { t } = useTranslation();
   
+  const [isIntroducing, setIsIntroducing] = useState(false);
+  const [introMessage, setIntroMessage] = useState("");
+  const [isSubmittingIntro, setIsSubmittingIntro] = useState(false);
+
   // INSTITUTIONAL BRANDING SYNC
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
@@ -48,6 +69,33 @@ export default function VisitorCentreHome() {
   );
   const { data: visitors, isLoading } = useCollection(visitorQuery);
   const activeVisitor = visitors?.[0];
+
+  const handleDispatchIntro = async () => {
+    if (!user || !introMessage.trim()) return;
+    setIsSubmittingIntro(true);
+    try {
+      const postData = {
+        userId: user.uid,
+        author: activeVisitor?.fullName || user.displayName || "New Member",
+        avatar: activeVisitor?.photoURL || user.photoURL || "",
+        content: introMessage,
+        type: "VISITOR_INTRO",
+        category: "GLOBAL",
+        isVerified: false,
+        createdAt: serverTimestamp(),
+        likes: [],
+        welcomes: []
+      };
+      await addDoc(collection(firestore, "posts"), postData);
+      toast({ title: "Signal Dispatched", description: "Your introduction is live on the community grid." });
+      setIsIntroducing(false);
+      setIntroMessage("");
+    } catch (e) {
+      toast({ variant: "destructive", title: "Transmission Failed" });
+    } finally {
+      setIsSubmittingIntro(false);
+    }
+  };
 
   if (isLoading) return (
     <div className="h-full flex flex-col items-center justify-center py-40 gap-4">
@@ -80,6 +128,56 @@ export default function VisitorCentreHome() {
 
       {/* CONTENT SECTOR */}
       <div className="max-w-xl mx-auto space-y-12 px-6 pt-6">
+        <Card className="rounded-[4rem] border border-slate-100 bg-white shadow-2xl p-12 text-center space-y-12 relative overflow-hidden group">
+           <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+             <Megaphone className="h-48 w-48 text-primary" />
+           </div>
+           
+           <div className="space-y-4 relative z-10">
+              <span className="text-[10px] font-black uppercase text-[#0047ab] tracking-[0.6em]">SOVEREIGN HANDSHAKE</span>
+              <h3 className="text-3xl font-black uppercase italic text-slate-900 leading-none tracking-tight">Introduce <br /> Yourself</h3>
+              <p className="text-slate-500 text-xs italic font-medium max-w-[280px] mx-auto leading-relaxed">
+                "Broadcast your identity signal to the global grid and receive an institutional welcome from the community."
+              </p>
+           </div>
+
+           <Dialog open={isIntroducing} onOpenChange={setIsIntroducing}>
+             <DialogTrigger asChild>
+               <Button className="h-16 px-12 bg-[#0047ab] text-white rounded-[2rem] font-black uppercase italic text-xs shadow-xl gap-4 w-full transition-all hover:scale-[1.02] active:scale-95">
+                 DISPATCH SIGNAL <Radio className="h-5 w-5 animate-pulse" />
+               </Button>
+             </DialogTrigger>
+             <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+               <DialogHeader>
+                 <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] tracking-widest mb-2">
+                   <Zap className="h-4 w-4" /> Strategic Dispatch
+                 </div>
+                 <DialogTitle className="text-3xl font-black uppercase italic">Identity Broadcast</DialogTitle>
+                 <DialogDescription className="text-slate-500 pt-2 italic">Share a short greeting with the Kingdom family to establish your presence.</DialogDescription>
+               </DialogHeader>
+               <div className="space-y-6 pt-6">
+                 <Textarea 
+                   placeholder="e.g. Greetings from Lusaka! I am here to grow and serve with the family..." 
+                   className="bg-white/5 border-white/10 rounded-2xl min-h-[120px] text-white p-6 italic"
+                   value={introMessage}
+                   onChange={e => setIntroMessage(e.target.value)}
+                 />
+                 <Button onClick={handleDispatchIntro} disabled={isSubmittingIntro || !introMessage.trim()} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all active:scale-95">
+                   {isSubmittingIntro ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5 mr-3 text-primary" />}
+                   Broadcast to Grid
+                 </Button>
+               </div>
+             </DialogContent>
+           </Dialog>
+
+           <div className="pt-8 border-t border-slate-50 space-y-6">
+              <div className="flex items-center justify-center gap-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                 <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                 <span>Verified Member Response Enabled</span>
+              </div>
+           </div>
+        </Card>
+
         <Card className="rounded-[4rem] border border-slate-100 bg-white shadow-2xl p-12 text-center space-y-12 relative overflow-hidden group">
            <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
              <Sparkles className="h-48 w-48 text-primary" />
@@ -134,10 +232,10 @@ export default function VisitorCentreHome() {
             onClick={() => router.push(t.href)} 
             className={cn(
               "flex flex-col items-center gap-2 transition-all duration-500", 
-              pathname === t.href ? "text-[#0047ab] scale-110" : "text-slate-300 hover:text-slate-400"
+              window.location.pathname === t.href ? "text-[#0047ab] scale-110" : "text-slate-300 hover:text-slate-400"
             )}
            >
-              <t.icon className={cn("h-7 w-7", pathname === t.href && "fill-[#0047ab]")} />
+              <t.icon className={cn("h-7 w-7", window.location.pathname === t.href && "fill-[#0047ab]")} />
               <span className="text-[9px] font-black uppercase tracking-[0.2em]">{t.label}</span>
            </button>
          ))}
@@ -145,5 +243,3 @@ export default function VisitorCentreHome() {
     </div>
   );
 }
-
-const pathname = "/dashboard/visitor-centre"; // Simulation constant for local scope
