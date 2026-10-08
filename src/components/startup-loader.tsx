@@ -95,7 +95,7 @@ export function StartupLoader() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -5 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
-                className="text-[10px] md:text-xs font-black uppercase italic tracking-[0.6em] text-[#facc15] text-center whitespace-nowrap"
+                className="text-[10px] md:text-xs font-black uppercase italic tracking-[0.6em] text-white text-center whitespace-nowrap"
               >
                 {words[wordIndex]}
               </motion.h1>
