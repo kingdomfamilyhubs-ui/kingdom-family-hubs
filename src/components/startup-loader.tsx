@@ -64,7 +64,7 @@ export function StartupLoader() {
 
       <div className="relative flex flex-col items-center z-10 w-full max-w-sm px-10">
         {/* Tight Logo Lockup */}
-        <div className="flex flex-col items-center mb-12">
+        <div className="flex flex-col items-center mb-8">
            <motion.div
              initial={{ opacity: 0 }}
              animate={{ opacity: 1 }}
@@ -86,14 +86,14 @@ export function StartupLoader() {
         </div>
 
         {/* Sequenced Word reveal & Progress Section */}
-        <div className="space-y-6 w-full flex flex-col items-center">
-          <div className="h-8 flex items-center justify-center overflow-hidden w-full">
+        <div className="space-y-1 w-full flex flex-col items-center">
+          <div className="h-5 flex items-center justify-center overflow-hidden w-full">
             <AnimatePresence mode="wait">
               <motion.h1 
                 key={words[wordIndex]}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, y: -5 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
                 className="text-[10px] md:text-xs font-black uppercase italic tracking-[0.6em] text-[#facc15] text-center whitespace-nowrap"
               >
