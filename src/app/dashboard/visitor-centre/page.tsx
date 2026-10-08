@@ -29,12 +29,22 @@ import {
   ArrowRight,
   Crown,
   CheckCircle2,
-  Shield
+  Shield,
+  UserCheck
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { JOURNEY_STAGES } from "@/lib/visitor-centre";
 import { useResolvedMedia } from "@/lib/media-vault";
+
+const QUICK_ACTIONS = [
+  { id: "PRAYER", label: "Request Prayer", href: "/dashboard/prayer-wall", icon: Flame, color: "bg-red-500" },
+  { id: "MINISTRY", label: "Request Ministry", href: "/dashboard/visitor-centre/ministry", icon: Heart, color: "bg-rose-500" },
+  { id: "MENTOR", label: "My Mentor", href: "/dashboard/mentorship", icon: UserCheck, color: "bg-primary" },
+  { id: "FOUNDATION", label: "Foundation Class", href: "/dashboard/visitor-centre/foundation", icon: BookOpen, color: "bg-indigo-600" },
+  { id: "HUBS", label: "Find a Family Hub", href: "/dashboard/hubs", icon: MapPin, color: "bg-emerald-500" },
+  { id: "FOLLOWUP", label: "Follow-Up", href: "/dashboard/visitor-centre/follow-up", icon: Zap, color: "bg-amber-500" }
+];
 
 function VisitorCoverSignal({ src, className }: { src?: string, className?: string }) {
   const resolved = useResolvedMedia(src || "visitor-centre-hero");
