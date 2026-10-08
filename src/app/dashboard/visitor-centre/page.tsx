@@ -28,37 +28,11 @@ import {
   ArrowRight,
   Crown,
   CheckCircle2,
-  Shield,
-  UserCheck
+  Shield
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { JOURNEY_STAGES } from "@/lib/visitor-centre";
-import { useResolvedMedia } from "@/lib/media-vault";
-
-const QUICK_ACTIONS = [
-  { id: "PRAYER", label: "Request Prayer", href: "/dashboard/prayer-wall", icon: Flame, color: "bg-red-500" },
-  { id: "MINISTRY", label: "Request Ministry", href: "/dashboard/visitor-centre/ministry", icon: Heart, color: "bg-rose-500" },
-  { id: "MENTOR", label: "My Mentor", href: "/dashboard/mentorship", icon: UserCheck, color: "bg-primary" },
-  { id: "FOUNDATION", label: "Foundation Class", href: "/dashboard/visitor-centre/foundation", icon: BookOpen, color: "bg-indigo-600" },
-  { id: "HUBS", label: "Find a Family Hub", href: "/dashboard/hubs", icon: MapPin, color: "bg-emerald-500" },
-  { id: "FOLLOWUP", label: "Follow-Up", href: "/dashboard/visitor-centre/follow-up", icon: Zap, color: "bg-amber-500" }
-];
-
-function VisitorCoverSignal({ src, className }: { src?: string, className?: string }) {
-  const resolved = useResolvedMedia(src || "visitor-centre-hero");
-  return (
-    <div className={cn("absolute inset-0 z-0", className)}>
-      <img 
-        src={resolved || "https://picsum.photos/seed/visitor_centre/1200/400"} 
-        alt="Visitor Banner" 
-        className="w-full h-full object-cover opacity-30" 
-        data-ai-hint="church community"
-      />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e14]/60 to-[#0b0e14]" />
-    </div>
-  );
-}
 
 export default function VisitorCentreHome() {
   const { user } = useUser();
@@ -72,15 +46,6 @@ export default function VisitorCentreHome() {
   const { data: visitors, isLoading } = useCollection(visitorQuery);
   const activeVisitor = visitors?.[0];
 
-  const foundationRef = useMemoFirebase(() => 
-    user ? doc(firestore, "foundationProgress", user.uid) : null,
-    [firestore, user]
-  );
-  const { data: foundationProgress } = useDoc(foundationRef);
-
-  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
-  const { data: landingSettings } = useDoc(landingSettingsRef);
-
   if (isLoading) return <div className="p-40 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary opacity-20" /></div>;
 
   const displayName = activeVisitor?.firstName || user?.displayName?.split(' ')[0] || "Citizen";
@@ -89,7 +54,7 @@ export default function VisitorCentreHome() {
     <div className="max-w-7xl mx-auto space-y-12 animate-fade-in pb-24 px-1">
       <header className="space-y-6 px-2">
         <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-8 md:p-12 shadow-2xl border-t-4 border-primary">
-          <VisitorCoverSignal src={landingSettings?.visitorHeroImageUrl} />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-transparent opacity-40" />
           <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div className="space-y-4 min-w-0 flex-1">
               <div className="flex items-center gap-3">
@@ -183,28 +148,23 @@ export default function VisitorCentreHome() {
           </Card>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-             {QUICK_ACTIONS.map(action => (
+             {[
+               { id: "PRAYER", label: "Request Prayer", href: "/dashboard/prayer-wall", icon: Flame, color: "bg-red-500" },
+               { id: "MINISTRY", label: "Request Ministry", href: "/dashboard/visitor-centre/ministry", icon: Heart, color: "bg-rose-500" },
+               { id: "MENTOR", label: "My Mentor", href: "/dashboard/mentorship", icon: Users, color: "bg-primary" },
+               { id: "FOUNDATION", label: "Foundation Class", href: "/dashboard/visitor-centre/foundation", icon: BookOpen, color: "bg-indigo-600" },
+               { id: "HUBS", label: "Find a Family Hub", href: "/dashboard/hubs", icon: MapPin, color: "bg-emerald-500" },
+               { id: "FOLLOWUP", label: "Follow-Up", href: "/dashboard/visitor-centre/follow-up", icon: Zap, color: "bg-amber-500" }
+             ].map(action => (
                <Card 
                  key={action.id} 
                  className="rounded-[2.5rem] border-none bg-white shadow-md hover:shadow-2xl transition-all cursor-pointer group p-8 border border-slate-50 flex flex-col items-center text-center gap-4 h-full"
                  onClick={() => router.push(action.href)}
                >
                   <div className={cn("h-14 w-14 rounded-3xl flex items-center justify-center text-white shadow-xl group-hover:scale-110 transition-transform", action.color)}>
-                     {action.id === 'FOUNDATION' && foundationProgress?.progress > 0 ? (
-                       <div className="relative">
-                          <action.icon className="h-7 w-7" />
-                          <div className="absolute -top-1 -right-1 h-3 w-3 bg-white rounded-full flex items-center justify-center">
-                            <div className="h-1.5 w-1.5 bg-emerald-500 rounded-full" />
-                          </div>
-                       </div>
-                     ) : <action.icon className="h-7 w-7" />}
+                     <action.icon className="h-7 w-7" />
                   </div>
-                  <div className="space-y-1">
-                    <h4 className="text-[11px] font-black uppercase italic text-slate-900 leading-tight">{action.label}</h4>
-                    {action.id === 'FOUNDATION' && foundationProgress?.progress > 0 && (
-                      <p className="text-[7px] font-black text-emerald-600 uppercase tracking-widest">{foundationProgress.progress}% Complete</p>
-                    )}
-                  </div>
+                  <h4 className="text-[11px] font-black uppercase italic text-slate-900 leading-tight">{action.label}</h4>
                </Card>
              ))}
           </div>

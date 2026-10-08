@@ -27,9 +27,7 @@ import {
   Edit3,
   Layers,
   XCircle,
-  ShieldAlert,
-  Wifi,
-  Sparkles
+  ShieldAlert
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, doc, serverTimestamp, setDoc } from "firebase/firestore";
@@ -96,7 +94,6 @@ export default function VisitorCommand() {
   const [isManagingTraining, setIsManagingTraining] = useState(false);
   const [isManagingCurriculum, setIsManagingCurriculum] = useState(false);
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
-  const [isDeployingDefaults, setIsDeployingDefaults] = useState(false);
   
   const [moduleForm, setModuleForm] = useState({ title: "", description: "", order: 1 });
 
@@ -125,30 +122,6 @@ export default function VisitorCommand() {
   const wednesdayCount = (apps || []).filter(app => app.visitDay === "Wednesday").length;
   const fridayCount = (apps || []).filter(app => app.visitDay === "Friday").length;
   const internationalCount = (apps || []).filter(app => app.type === "INTERNATIONAL").length;
-
-  const handleEstablishDefaultSignal = async () => {
-    setIsDeployingDefaults(true);
-    try {
-      const defaults = [
-        { id: "mod-01", title: "Institutional Vision", description: "Alignment with the 'Transforming Non-Extinct into Existence' mandate.", order: 1 },
-        { id: "mod-02", title: "Grid Culture", description: "Understanding the Kingdom Family Hub architecture and operations.", order: 2 },
-        { id: "mod-03", title: "Territorial Safety", description: "Mandatory briefing on institutional conduct and secure mission paths.", order: 3 },
-      ];
-
-      for (const mod of defaults) {
-        await setDoc(doc(firestore, "visitor_curriculum", mod.id), {
-          ...mod,
-          createdAt: serverTimestamp()
-        });
-      }
-
-      toast({ title: "Signal Established", description: "Standard orientation modules have been deployed to the grid." });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Establishment Failed" });
-    } finally {
-      setIsDeployingDefaults(false);
-    }
-  };
 
   const handleDelete = () => {
     if (!postToDelete) return;
@@ -228,21 +201,6 @@ export default function VisitorCommand() {
                 <DialogTitle className="text-3xl font-black uppercase italic">Orientation Engine</DialogTitle>
               </DialogHeader>
               <div className="flex-1 overflow-hidden flex flex-col gap-8 pt-6">
-                
-                {(!curriculum || curriculum.length === 0) && (
-                  <div className="p-8 rounded-[2rem] bg-primary/5 border border-dashed border-primary/20 text-center space-y-4">
-                    <p className="text-[10px] font-black uppercase text-primary tracking-widest">Orientation Signal Missing</p>
-                    <Button 
-                      onClick={handleEstablishDefaultSignal} 
-                      disabled={isDeployingDefaults}
-                      className="bg-primary text-white h-10 px-6 rounded-full text-[9px] font-black uppercase"
-                    >
-                      {isDeployingDefaults ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <Wifi className="h-3 w-3 mr-2" />}
-                      Establish Default
-                    </Button>
-                  </div>
-                )}
-
                 <form onSubmit={handleSaveModule} className="space-y-4 bg-white/5 p-6 rounded-[2rem] border border-white/5">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Input required placeholder="Briefing Title" className="bg-white/5 border-white/10 h-11 text-white text-xs" value={moduleForm.title} onChange={(e) => setModuleForm({...moduleForm, title: e.target.value})} />

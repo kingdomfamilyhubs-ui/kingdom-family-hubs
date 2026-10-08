@@ -18,7 +18,8 @@ import {
   orderBy, 
   limit, 
   Timestamp,
-  increment
+  increment,
+  getDocs
 } from "firebase/firestore";
 
 export type VisitorType = "LOCAL" | "INTERNATIONAL" | "ONLINE" | "EVENT" | "RETURNING";
@@ -136,9 +137,4 @@ export async function getVisitorByUserId(firestore: Firestore, userId: string) {
   const snap = await getDocs(q);
   if (snap.empty) return null;
   return { id: snap.docs[0].id, ...snap.docs[0].data() };
-}
-
-async function getDocs(q: any) {
-  const { getDocs } = await import("firebase/firestore");
-  return getDocs(q);
 }

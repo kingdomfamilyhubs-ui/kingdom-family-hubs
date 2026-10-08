@@ -22,12 +22,10 @@ import {
   Heart, 
   CheckCircle2,
   ShieldCheck,
-  Smartphone,
   Check
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
@@ -105,7 +103,6 @@ export default function VisitorRegistration() {
         </div>
       </header>
 
-      {/* Progress Indicator */}
       <div className="px-2">
         <div className="bg-slate-100 p-2 rounded-[2rem] h-16 flex items-center justify-between shadow-inner">
            {STEPS.map((s) => (
