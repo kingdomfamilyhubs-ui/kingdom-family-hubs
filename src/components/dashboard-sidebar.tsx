@@ -77,7 +77,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { signOut } from "firebase/auth";
-import { doc, query, collection, where } from "firebase/firestore";
+import { doc, query, collection, where, orderBy } from "firebase/firestore";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { useTranslation } from "@/context/LanguageContext";
@@ -154,7 +154,7 @@ export function DashboardSidebar() {
         { name: "our_vision", href: "/dashboard/mandate", icon: Target },
         { name: "community_guidelines", href: "/dashboard/guidelines", icon: ShieldCheck },
         { name: "operations_manual", href: "/dashboard/manual", icon: BookMarked },
-        { name: "my_progress", href: "/dashboard/growth", icon: TrendingUp },
+        { name: "my_progress", href: "/dashboard/growth", icon: TrendingUp, hideForVisitor: true },
       ],
     },
     {
@@ -174,13 +174,13 @@ export function DashboardSidebar() {
       title: "prophetic_frequency",
       items: [
         { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay, hideForVisitor: true },
-        { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2 },
-        { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal },
-        { name: "healing_stream", href: "/dashboard/healing", icon: Heart },
-        { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap },
+        { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2, hideForVisitor: true },
+        { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal, hideForVisitor: true },
+        { name: "healing_stream", href: "/dashboard/healing", icon: Heart, hideForVisitor: true },
+        { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap, hideForVisitor: true },
         { name: "spirit_life_bible", href: "/dashboard/bible", icon: Book },
-        { name: "prophetic_decrees", href: "/dashboard/affirmations", icon: Sparkles },
-        { name: "interactive_prayers", href: "/dashboard/interactive-prayers", icon: Flame },
+        { name: "prophetic_decrees", href: "/dashboard/affirmations", icon: Sparkles, hideForVisitor: true },
+        { name: "interactive_prayers", href: "/dashboard/interactive-prayers", icon: Flame, hideForVisitor: true },
         { name: "prayer_wall", href: "/dashboard/prayer-wall", icon: Shield },
       ],
     },
@@ -188,10 +188,10 @@ export function DashboardSidebar() {
       title: "territorial_sectors",
       items: [
         { name: "local_hubs", href: "/dashboard/hubs", icon: MapPin },
-        { name: "connect_groups", href: "/dashboard/communities", icon: Network },
-        { name: "bible_study", href: "/dashboard/bible-study", icon: BookMarked },
+        { name: "connect_groups", href: "/dashboard/communities", icon: Network, hideForVisitor: true },
+        { name: "bible_study", href: "/dashboard/bible-study", icon: BookMarked, hideForVisitor: true },
         { name: "prophetic_pods", href: "/dashboard/podcasts", icon: Headphones, hideForVisitor: true },
-        { name: "kids_ministry", href: "/dashboard/kids", icon: Gamepad2 },
+        { name: "kids_ministry", href: "/dashboard/kids", icon: Gamepad2, hideForVisitor: true },
       ],
     },
     {
@@ -199,9 +199,9 @@ export function DashboardSidebar() {
       items: [
         { name: "visitor_portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "academy", href: "/dashboard/academy", icon: GraduationCap, hideForVisitor: true },
-        { name: "digital_store", href: "/dashboard/store", icon: ShoppingBag },
+        { name: "digital_store", href: "/dashboard/store", icon: ShoppingBag, hideForVisitor: true },
         { name: "global_library", href: "/dashboard/library", icon: Library },
-        { name: "messages", href: "/dashboard/communications", icon: MessageSquare, badge: unreadCount > 0 ? unreadCount : undefined },
+        { name: "messages", href: "/dashboard/communications", icon: MessageSquare, badge: unreadCount > 0 ? unreadCount : undefined, hideForVisitor: true },
       ],
     },
     {
