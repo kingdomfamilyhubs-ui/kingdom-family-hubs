@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users } from "lucide-react";
+import { Users, Zap, ShieldCheck } from "lucide-react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
@@ -10,9 +10,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Sovereign Grid Initialization Terminal
- * Re-engineered to match elite professional minimalist standard.
- * Features a high-impact center-lockup with condensed typography.
- * Word sequence: Connect -> Grow -> Lead -> Together -> Welcome Saint
+ * Re-engineered for high-impact international standard.
  */
 export function StartupLoader() {
   const firestore = useFirestore();
@@ -29,8 +27,7 @@ export function StartupLoader() {
   const activeLogo = loadingLogoUrl || primaryLogoUrl;
 
   useEffect(() => {
-    // 15-second professional synchronization cycle
-    const duration = 15000; 
+    const duration = 12000; // Optimized 12-second cycle
     const interval = 50;
     const increment = (interval / duration) * 100;
 
@@ -45,7 +42,6 @@ export function StartupLoader() {
     return () => clearInterval(timer);
   }, []);
 
-  // Update word index based on progress
   useEffect(() => {
     const segment = 100 / words.length;
     const index = Math.min(Math.floor(progress / segment), words.length - 1);
@@ -61,50 +57,48 @@ export function StartupLoader() {
     >
       {/* Grid Pattern Background */}
       <div className="absolute inset-0 sidebar-grid-pattern opacity-[0.03] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(30,108,49,0.05)_0%,transparent_70%)]" />
 
       <div className="relative flex flex-col items-center z-10 w-full max-w-sm px-10">
-        {/* Logo Sector with Cross-Fade Synchronization */}
-        <div className="flex flex-col items-center mb-2">
-           <div className="h-24 w-24 md:h-32 md:w-32 flex items-center justify-center">
+        <div className="flex flex-col items-center mb-10">
+           <div className="h-32 w-32 md:h-48 md:w-48 flex items-center justify-center relative">
              <AnimatePresence mode="wait">
                {activeLogo ? (
                  <motion.img 
                    key="logo-active"
                    src={activeLogo} 
-                   initial={{ opacity: 0 }}
-                   animate={{ opacity: 1 }}
-                   exit={{ opacity: 0 }}
-                   transition={{ duration: 1, ease: "easeInOut" }}
-                   className="h-full w-full object-contain drop-shadow-[0_0_20px_rgba(250,204,21,0.2)]" 
-                   alt="Institutional Identity" 
+                   initial={{ opacity: 0, scale: 0.8 }}
+                   animate={{ opacity: 1, scale: 1 }}
+                   exit={{ opacity: 0, scale: 1.2 }}
+                   transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                   className="h-full w-full object-contain drop-shadow-[0_0_40px_rgba(30,108,49,0.3)]" 
+                   alt="Identity" 
                  />
                ) : (
                  <motion.div
                    key="logo-fallback"
                    initial={{ opacity: 0 }}
                    animate={{ opacity: 1 }}
-                   exit={{ opacity: 0 }}
-                   transition={{ duration: 1, ease: "easeInOut" }}
                    className="h-full w-full flex items-center justify-center"
                  >
-                   <Users className="h-full w-full text-[#facc15] drop-shadow-[0_0_20px_rgba(250,204,21,0.4)]" strokeWidth={1.5} />
+                   <Users className="h-full w-full text-primary drop-shadow-[0_0_20px_rgba(30,41,59,0.4)]" strokeWidth={1} />
                  </motion.div>
                )}
              </AnimatePresence>
+             <div className="absolute inset-[-20px] border border-white/5 rounded-full animate-ping opacity-20" />
            </div>
         </div>
 
-        {/* High-Impact Sequenced Word reveal & Progress Section */}
-        <div className="space-y-1 w-full flex flex-col items-center">
-          <div className="h-10 md:h-12 flex items-center justify-center overflow-hidden w-full">
+        <div className="space-y-4 w-full flex flex-col items-center">
+          <div className="h-12 md:h-16 flex items-center justify-center overflow-hidden w-full">
             <AnimatePresence mode="wait">
               <motion.h1 
                 key={words[wordIndex]}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                className="text-2xl md:text-4xl font-headline font-black uppercase italic tracking-tighter text-white text-center whitespace-nowrap"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.6, ease: "easeOut" }}
+                className="text-3xl md:text-5xl font-headline font-black uppercase italic tracking-tighter text-white text-center whitespace-nowrap drop-shadow-xl"
               >
                 {words[wordIndex]}
               </motion.h1>
@@ -112,28 +106,33 @@ export function StartupLoader() {
           </div>
 
           {/* Progress Rail */}
-          <div className="w-48 md:w-64 h-[2px] bg-white/10 rounded-full overflow-hidden relative">
+          <div className="w-64 md:w-80 h-[3px] bg-white/5 rounded-full overflow-hidden relative shadow-inner">
             <motion.div
-              className="h-full bg-[#facc15] shadow-[0_0_10px_#facc15]"
+              className="h-full bg-primary shadow-[0_0_20px_rgba(30,108,49,0.8)]"
               style={{ width: `${progress}%` }}
               transition={{ type: "spring", bounce: 0, duration: 0.5 }}
             />
           </div>
+          
+          <div className="flex items-center gap-3 text-[10px] font-black uppercase text-slate-600 tracking-[0.4em] pt-4">
+             <ShieldCheck className="h-4 w-4 animate-pulse" />
+             <span>Syncing Grid</span>
+          </div>
         </div>
       </div>
 
-      {/* Footer Branding */}
       <motion.div 
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.2 }}
-        transition={{ delay: 2, duration: 2 }}
-        className="absolute bottom-12 flex flex-col items-center gap-2 text-center"
+        animate={{ opacity: 0.3 }}
+        transition={{ delay: 1, duration: 2 }}
+        className="absolute bottom-16 flex flex-col items-center gap-3 text-center"
       >
-        <span className="text-[8px] font-bold text-white uppercase tracking-[0.8em]">
-          Authorized Access Only
+        <span className="text-[9px] font-black text-white uppercase tracking-[0.8em]">
+          SOVEREIGN ACCESS GRANTED
         </span>
-        <span className="text-[7px] font-bold text-white uppercase tracking-[0.4em] opacity-60">
-          Powered by Growing In Faith Global Church
+        <div className="h-px w-32 bg-white/10" />
+        <span className="text-[8px] font-bold text-white uppercase tracking-[0.4em] opacity-60">
+          Growing In Faith Global Church • 2026
         </span>
       </motion.div>
     </motion.div>

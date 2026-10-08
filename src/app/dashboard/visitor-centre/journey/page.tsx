@@ -17,17 +17,38 @@ import {
   Heart,
   Home,
   User,
-  Circle
+  Circle,
+  ShieldCheck,
+  Target,
+  Sparkles,
+  Flame,
+  Globe,
+  Star
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
 
+const JOURNEY_STAGES = [
+  { id: "REGISTERED", label: "Registered", icon: User },
+  { id: "WELCOMED", label: "Welcomed", icon: Sparkles },
+  { id: "CONNECTED", label: "Connected", icon: Link },
+  { id: "MINISTERED", label: "Ministered To", icon: Heart },
+  { id: "PRAYED", label: "Prayer & Care", icon: Flame },
+  { id: "MENTORED", label: "Mentor Assigned", icon: ShieldCheck },
+  { id: "FOUNDATION", label: "Foundation Class", icon: Target },
+  { id: "HUB_JOINED", label: "Family Hub", icon: Home },
+  { id: "MEMBERSHIP", label: "Membership", icon: CheckCircle2 },
+  { id: "SERVING", label: "Serving", icon: Zap },
+  { id: "DEPLOYED", label: "Deployment", icon: Globe }
+];
+
+import { Link } from "lucide-react";
+
 /**
- * SCREEN 8: MY JOURNEY
- * 11-Stage vertical timeline matching the institutional blueprint.
- * Custom redundant header removed to align with global AppHeader.
+ * HIGH-FIDELITY VISITOR JOURNEY
+ * Vertical roadmap re-engineered for professional minimalist standard.
  */
 export default function VisitorJourneyRoadmap() {
   const router = useRouter();
@@ -72,74 +93,77 @@ export default function VisitorJourneyRoadmap() {
   const currentPath = (href: string) => pathname === href;
 
   return (
-    <div className="max-w-xl mx-auto space-y-10 animate-fade-in pb-32 pt-6">
-      <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden group border-t-8 border-[#ff8c00]">
-         <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-1000">
-           <Zap className="h-48 w-48 text-[#ff8c00]" />
+    <div className="max-w-xl mx-auto space-y-12 animate-fade-in pb-40 pt-6 px-4">
+      <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-12 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.4)] relative overflow-hidden group border-t-8 border-[#ff8c00]">
+         <div className="absolute top-0 right-0 p-10 opacity-10 group-hover:scale-110 transition-transform duration-1000">
+           <Zap className="h-64 w-64 text-[#ff8c00]" />
          </div>
          <div className="relative z-10 space-y-10">
             <div className="space-y-6">
                <div className="space-y-2">
-                  <span className="text-[10px] font-black uppercase text-[#ff8c00] tracking-[0.4em]">Current Objective</span>
-                  <h3 className="text-3xl font-black uppercase italic leading-none truncate">
+                  <span className="text-[10px] font-black uppercase text-[#ff8c00] tracking-[0.6em]">ACTIVE OBJECTIVE</span>
+                  <h3 className="text-4xl font-black uppercase italic leading-none tracking-tighter truncate">
                     {stages[currentStageIdx]?.label || "Alignment"}
                   </h3>
                </div>
                <div className="space-y-3">
-                  <div className="flex justify-between items-center text-[8px] font-black uppercase text-slate-500">
-                     <span>Mastery Progress</span>
+                  <div className="flex justify-between items-center text-[9px] font-black uppercase text-slate-500 tracking-widest">
+                     <span>Grid Mastery</span>
                      <span className="text-primary">{progressPercent}%</span>
                   </div>
-                  <Progress value={progressPercent} className="h-1.5 bg-white/5" />
+                  <Progress value={progressPercent} className="h-2 bg-white/5" />
                </div>
             </div>
             <Button 
               onClick={() => handleExecuteAction(currentStageId)}
-              className="h-16 px-10 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-[11px] shadow-2xl transition-all w-full flex items-center justify-center gap-3"
+              className="h-20 px-12 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs shadow-2xl transition-all w-full flex items-center justify-center gap-4 group"
             >
-              CONTINUE JOURNEY <ArrowRight className="h-5 w-5" />
+              EXECUTE ACTION <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-2" />
             </Button>
          </div>
       </Card>
 
       {/* VERTICAL TIMELINE GRID */}
-      <div className="space-y-2 relative">
-        <div className="absolute left-[20px] top-10 bottom-10 w-0.5 bg-slate-100" />
+      <div className="space-y-4 relative px-4">
+        <div className="absolute left-[34px] top-10 bottom-10 w-0.5 bg-slate-100" />
         
         {stages.map((stage: any, idx: number) => {
           const isDone = stage.status === "COMPLETED";
           const isCurrent = stage.id === currentStageId;
           const isExpanded = expandedStage === stage.id;
+          const Icon = stage.icon;
 
           return (
-            <div key={stage.id} className="relative pl-12 transition-all duration-500">
+            <div key={stage.id} className="relative pl-20 transition-all duration-500">
               {/* NODE ICON */}
               <div className={cn(
-                "absolute left-2.5 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full flex items-center justify-center z-20 transition-all duration-500",
-                isDone ? "bg-emerald-500 text-white" : isCurrent ? "bg-[#ff8c00] ring-4 ring-[#ff8c00]/10" : "bg-white border-4 border-slate-100"
+                "absolute left-0 top-1/2 -translate-y-1/2 h-16 w-16 rounded-[2rem] flex items-center justify-center z-20 transition-all duration-700 shadow-xl",
+                isDone ? "bg-emerald-500 text-white" : isCurrent ? "bg-[#ff8c00] ring-8 ring-[#ff8c00]/5 text-white scale-110" : "bg-white border-4 border-slate-50 text-slate-200"
               )}>
-                {isDone && <CheckCircle2 className="h-3 w-3" />}
+                {isDone ? <CheckCircle2 className="h-8 w-8" /> : <Icon className="h-8 w-8" />}
               </div>
 
               <div 
                 className={cn(
-                  "p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all",
-                  isCurrent ? "bg-blue-50/50" : "bg-transparent hover:bg-slate-50"
+                  "p-6 rounded-[2.5rem] flex items-center justify-between cursor-pointer transition-all border",
+                  isCurrent ? "bg-blue-50/30 border-[#0047ab]/10" : "bg-transparent border-transparent hover:bg-slate-50"
                 )}
                 onClick={() => setExpandedStage(isExpanded ? null : stage.id)}
               >
                 <div className="flex flex-col min-w-0 flex-1">
                    <h4 className={cn(
-                     "text-sm font-black uppercase italic leading-none truncate",
+                     "text-lg font-black uppercase italic leading-none truncate",
                      isDone ? "text-emerald-700" : isCurrent ? "text-[#0047ab]" : "text-slate-400"
                    )}>
-                     {idx + 1 < 10 ? `0${idx + 1}` : idx + 1} {stage.label.toUpperCase()}
+                     {idx + 1 < 10 ? `0${idx + 1}` : idx + 1}. {stage.label}
                    </h4>
                    {isDone && (
-                      <span className="text-[7px] font-bold text-slate-400 uppercase tracking-widest mt-1">Completed</span>
+                      <span className="text-[8px] font-black text-emerald-500/50 uppercase tracking-widest mt-1.5 flex items-center gap-1.5">
+                        <ShieldCheck className="h-3 w-3" /> Mastered
+                      </span>
                    )}
                 </div>
-                <ChevronDown className={cn("h-4 w-4 text-slate-300 transition-transform", isExpanded && "rotate-180")} />
+                <ChevronDown className={cn("h-5 w-5 text-slate-300 transition-transform duration-500", isExpanded && "rotate-180")} />
               </div>
 
               <AnimatePresence>
@@ -148,13 +172,13 @@ export default function VisitorJourneyRoadmap() {
                     initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
                     className="overflow-hidden"
                   >
-                    <div className="pb-6 pt-2 pl-4 space-y-4">
-                       <p className="text-[10px] text-slate-500 italic leading-relaxed">
+                    <div className="pb-8 pt-2 pl-6 space-y-6">
+                       <p className="text-xs text-slate-500 italic leading-relaxed font-medium">
                           <AutoTranslate>{STAGE_DETAILS[stage.id]?.description || "Coordinate with your care team to complete this segment."}</AutoTranslate>
                        </p>
                        {isCurrent && (
-                          <Button onClick={() => handleExecuteAction(stage.id)} size="sm" className="h-8 rounded-lg bg-[#0047ab] text-white font-black uppercase text-[8px]">
-                             Execute Action
+                          <Button onClick={() => handleExecuteAction(stage.id)} className="h-11 px-8 rounded-xl bg-[#0047ab] text-white font-black uppercase italic text-[10px] shadow-lg">
+                             Process Coordinate
                           </Button>
                        )}
                     </div>
@@ -166,7 +190,7 @@ export default function VisitorJourneyRoadmap() {
         })}
       </div>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-24 flex items-center justify-around px-8 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] rounded-t-[2.5rem]">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-24 flex items-center justify-around px-8 shadow-[0_-10px_60px_rgba(0,0,0,0.08)] rounded-t-[3rem]">
          {[
            { icon: Home, label: "Home", href: "/dashboard/visitor-centre" },
            { icon: Waypoints, label: "Journey", href: "/dashboard/visitor-centre/journey" },
@@ -174,9 +198,16 @@ export default function VisitorJourneyRoadmap() {
            { icon: Users, label: "Family Hub", href: "/dashboard/hubs" },
            { icon: User, label: "Profile", href: "/dashboard/profile" }
          ].map((t) => (
-           <button key={t.label} onClick={() => router.push(t.href)} className={cn("flex flex-col items-center gap-1.5 transition-all duration-300", currentPath(t.href) ? "text-[#0047ab] scale-110" : "text-slate-300")}>
-              <t.icon className={cn("h-6 w-6", currentPath(t.href) && "fill-[#0047ab]")} />
-              <span className="text-[8px] font-black uppercase tracking-widest">{t.label}</span>
+           <button 
+            key={t.label} 
+            onClick={() => router.push(t.href)} 
+            className={cn(
+              "flex flex-col items-center gap-2 transition-all duration-500", 
+              pathname === t.href ? "text-[#0047ab] scale-110" : "text-slate-300 hover:text-slate-400"
+            )}
+           >
+              <t.icon className={cn("h-7 w-7", pathname === t.href && "fill-[#0047ab]")} />
+              <span className="text-[9px] font-black uppercase tracking-[0.2em]">{t.label}</span>
            </button>
          ))}
       </nav>
@@ -214,17 +245,3 @@ const STAGE_DETAILS: Record<string, { description: string }> = {
   "SERVING": { description: "Deploy your giftings within a church department." },
   "DEPLOYED": { description: "Operate as a fully deployed Kingdom Representative." }
 };
-
-const JOURNEY_STAGES = [
-  { id: "REGISTERED", label: "Registered" },
-  { id: "WELCOMED", label: "Welcomed" },
-  { id: "CONNECTED", label: "Connected" },
-  { id: "MINISTERED", label: "Ministered To" },
-  { id: "PRAYED", label: "Prayer & Care" },
-  { id: "MENTORED", label: "Mentor Assigned" },
-  { id: "FOUNDATION", label: "Foundation Class" },
-  { id: "HUB_JOINED", label: "Family Hub" },
-  { id: "MEMBERSHIP", label: "Membership" },
-  { id: "SERVING", label: "Serving" },
-  { id: "DEPLOYED", label: "Deployment" }
-];

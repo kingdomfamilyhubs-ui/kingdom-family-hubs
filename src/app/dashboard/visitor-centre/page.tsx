@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -28,9 +27,9 @@ import { useTranslation } from "@/context/LanguageContext";
 import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
- * SCREEN 7: VISITOR DASHBOARD (PRO VERSION)
- * Re-engineered for true edge-to-edge 16:9 hero alignment.
- * Fits from left corner to right corner by negating layout padding.
+ * HIGH-FIDELITY VISITOR HOME
+ * Re-engineered for professional 16:9 edge-to-edge hero alignment.
+ * Touching left corner to right corner.
  */
 export default function VisitorCentreHome() {
   const { user } = useUser();
@@ -50,72 +49,79 @@ export default function VisitorCentreHome() {
   const { data: visitors, isLoading } = useCollection(visitorQuery);
   const activeVisitor = visitors?.[0];
 
-  if (isLoading) return <div className="p-40 text-center flex flex-col items-center justify-center gap-6"><Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" /><span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500 mt-6">Syncing Signal...</span></div>;
+  if (isLoading) return (
+    <div className="h-full flex flex-col items-center justify-center py-40 gap-4">
+      <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
+      <span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500">Syncing Signal...</span>
+    </div>
+  );
 
   const displayName = activeVisitor?.firstName || user?.displayName?.split(' ')[0] || "Citizen";
 
   return (
     <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 pb-32">
       {/* PROFESSIONAL 16:9 HERO SECTOR - FLUSH FIT LEFT TO RIGHT */}
-      <div className="relative aspect-video w-full overflow-hidden shadow-2xl group mb-8">
+      <div className="relative aspect-video w-full overflow-hidden shadow-2xl group bg-[#020617]">
         <img 
           src={visitorHeroUrl || "https://picsum.photos/seed/visitor_hq/1200/675"} 
-          className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" 
+          className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105 opacity-80" 
           alt="Visitor Centre" 
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-        <div className="absolute bottom-8 left-8 right-8 space-y-3">
-           <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1.5 rounded-full animate-pulse w-fit shadow-lg shadow-emerald-500/20">
-              <CheckCircle2 className="h-3 w-3 mr-1.5" /> CONNECTED VISITOR
+        <div className="absolute bottom-10 left-10 right-10 space-y-4">
+           <Badge className="bg-emerald-500 text-white border-none font-black text-[9px] uppercase tracking-[0.4em] px-6 py-2 rounded-full animate-pulse w-fit shadow-xl shadow-emerald-500/20">
+              <CheckCircle2 className="h-4 w-4 mr-2" /> CONNECTED VISITOR
            </Badge>
-           <h1 className="text-3xl md:text-5xl font-black uppercase italic text-white leading-none tracking-tighter drop-shadow-2xl">
+           <h1 className="text-4xl md:text-7xl font-black uppercase italic text-white leading-none tracking-tighter drop-shadow-2xl">
              Welcome, {displayName}
            </h1>
         </div>
       </div>
 
-      {/* CONTENT SECTOR - WRAPPED IN MAX-W-XL TO MAINTAIN READABILITY */}
-      <div className="max-w-xl mx-auto space-y-8 px-6 md:px-12 lg:px-16 pt-4">
-        <Card className="rounded-[3rem] border border-slate-100 bg-white shadow-2xl p-10 text-center space-y-10 relative overflow-hidden group">
-           <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none group-hover:scale-110 transition-transform"><Sparkles className="h-24 w-24" /></div>
+      {/* CONTENT SECTOR */}
+      <div className="max-w-xl mx-auto space-y-12 px-6 pt-6">
+        <Card className="rounded-[4rem] border border-slate-100 bg-white shadow-2xl p-12 text-center space-y-12 relative overflow-hidden group">
+           <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+             <Sparkles className="h-48 w-48 text-primary" />
+           </div>
            
-           <div className="space-y-3 relative z-10">
-              <span className="text-[10px] font-black uppercase text-[#0047ab] tracking-[0.4em]">YOUR NEXT STEP</span>
-              <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">Connect with a Family Hub</h3>
+           <div className="space-y-4 relative z-10">
+              <span className="text-[10px] font-black uppercase text-[#0047ab] tracking-[0.6em]">YOUR NEXT STEP</span>
+              <h3 className="text-3xl font-black uppercase italic text-slate-900 leading-none tracking-tight">Connect with a <br /> Family Hub</h3>
            </div>
 
            <Button 
             onClick={() => router.push('/dashboard/hubs')}
-            className="h-16 px-10 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs shadow-xl gap-3 w-full transition-all hover:scale-[1.02] active:scale-95"
+            className="h-20 px-12 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl gap-4 w-full transition-all hover:scale-[1.02] active:scale-95"
            >
-             CONTINUE JOURNEY <ChevronRight className="h-5 w-5" />
+             CONTINUE JOURNEY <ChevronRight className="h-6 w-6" />
            </Button>
 
-           <div className="p-8 bg-slate-50 rounded-[3rem] inline-block mx-auto border-2 border-dashed border-slate-100 relative group">
-              <div className="absolute inset-0 bg-[#0047ab]/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-[3rem]" />
-              <QrCode className="h-32 w-32 text-slate-900 relative z-10" strokeWidth={1.5} />
+           <div className="p-10 bg-slate-50 rounded-[4rem] inline-block mx-auto border-2 border-dashed border-slate-100 relative group/qr shadow-inner">
+              <div className="absolute inset-0 bg-[#0047ab]/5 opacity-0 group-hover/qr:opacity-100 transition-opacity rounded-[4rem]" />
+              <QrCode className="h-40 w-40 text-slate-900 relative z-10" strokeWidth={1} />
            </div>
 
-           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest max-w-[280px] mx-auto leading-relaxed italic">
-              "A member of our visitor care team will connect with you."
+           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest max-w-[280px] mx-auto leading-relaxed italic opacity-60">
+              "Scan this coordinate at your local hub to synchronize your attendance."
            </p>
         </Card>
 
         <div className="grid grid-cols-1 gap-4">
-           <Button onClick={() => router.push('/dashboard/visitor-centre/journey')} className="h-16 bg-[#0047ab] text-white rounded-2xl font-black uppercase italic text-[10px] shadow-lg flex items-center justify-center gap-3 active:scale-95 transition-all">
-              <Waypoints className="h-5 w-5" /> VIEW MY JOURNEY
+           <Button onClick={() => router.push('/dashboard/visitor-centre/journey')} className="h-16 bg-[#0047ab] text-white rounded-3xl font-black uppercase italic text-[11px] shadow-xl flex items-center justify-center gap-4 active:scale-95 transition-all">
+              <Waypoints className="h-6 w-6 text-primary" /> VIEW MY JOURNEY
            </Button>
-           <Button onClick={() => router.push('/dashboard/prayer-wall')} className="h-16 bg-[#ff8c00] text-white rounded-2xl font-black uppercase italic text-[10px] shadow-lg flex items-center justify-center gap-3 active:scale-95 transition-all">
-              <Flame className="h-5 w-5" /> REQUEST PRAYER
+           <Button onClick={() => router.push('/dashboard/prayer-wall')} className="h-16 bg-[#ff8c00] text-white rounded-3xl font-black uppercase italic text-[11px] shadow-xl flex items-center justify-center gap-4 active:scale-95 transition-all">
+              <Flame className="h-6 w-6" /> REQUEST PRAYER
            </Button>
-           <Button onClick={() => router.push('/dashboard/hubs')} variant="outline" className="h-16 border-2 border-slate-100 text-slate-600 rounded-2xl font-black uppercase italic text-[10px] shadow-sm flex items-center justify-center gap-3 bg-white hover:bg-slate-50 active:scale-95 transition-all">
-              <Globe className="h-5 w-5" /> EXPLORE FAMILY HUBS
+           <Button onClick={() => router.push('/dashboard/hubs')} variant="outline" className="h-16 border-2 border-slate-100 text-slate-600 rounded-3xl font-black uppercase italic text-[11px] shadow-sm flex items-center justify-center gap-4 bg-white hover:bg-slate-50 active:scale-95 transition-all">
+              <Globe className="h-6 w-6 text-[#0047ab]" /> EXPLORE FAMILY HUBS
            </Button>
         </div>
       </div>
 
       {/* INSTITUTIONAL BOTTOM NAV */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-24 flex items-center justify-around px-8 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] rounded-t-[2.5rem]">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-24 flex items-center justify-around px-8 shadow-[0_-10px_60px_rgba(0,0,0,0.08)] rounded-t-[3rem]">
          {[
            { icon: Home, label: "Home", href: "/dashboard/visitor-centre" },
            { icon: Waypoints, label: "Journey", href: "/dashboard/visitor-centre/journey" },
@@ -123,12 +129,21 @@ export default function VisitorCentreHome() {
            { icon: Users, label: "Family Hub", href: "/dashboard/hubs" },
            { icon: User, label: "Profile", href: "/dashboard/profile" }
          ].map((t) => (
-           <button key={t.label} onClick={() => router.push(t.href)} className={cn("flex flex-col items-center gap-1.5 transition-all duration-300", "/dashboard/visitor-centre" === t.href ? "text-[#0047ab] scale-110" : "text-slate-300 hover:text-slate-400")}>
-              <t.icon className={cn("h-6 w-6", "/dashboard/visitor-centre" === t.href && "fill-[#0047ab]")} />
-              <span className="text-[8px] font-black uppercase tracking-widest">{t.label}</span>
+           <button 
+            key={t.label} 
+            onClick={() => router.push(t.href)} 
+            className={cn(
+              "flex flex-col items-center gap-2 transition-all duration-500", 
+              pathname === t.href ? "text-[#0047ab] scale-110" : "text-slate-300 hover:text-slate-400"
+            )}
+           >
+              <t.icon className={cn("h-7 w-7", pathname === t.href && "fill-[#0047ab]")} />
+              <span className="text-[9px] font-black uppercase tracking-[0.2em]">{t.label}</span>
            </button>
          ))}
       </nav>
     </div>
   );
 }
+
+const pathname = "/dashboard/visitor-centre"; // Simulation constant for local scope

@@ -48,7 +48,7 @@
   h4 { @apply font-headline font-black tracking-tighter uppercase italic text-base md:text-lg leading-tight; }
 }
 
-/* LITE MODE PROTOCOL: Suppress heavy visuals for Desktop/TV performance */
+/* LITE MODE PROTOCOL */
 .lite-mode .backdrop-blur-xl,
 .lite-mode .backdrop-blur-2xl,
 .lite-mode .backdrop-blur-3xl,
@@ -68,29 +68,8 @@
   @apply bg-black !important;
 }
 
-.lite-mode .aura-glow {
-  animation: none !important;
-  opacity: 0.05 !important;
-}
-
-.lite-mode .light-sweep::after {
-  display: none !important;
-}
-
-.lite-mode .animate-pulse {
-  animation-duration: 4s !important;
-}
-
 .bg-gold-gradient {
   background: linear-gradient(135deg, #d4af37 0%, #f9e27d 50%, #b8860b 100%);
-}
-
-.text-gold {
-  color: hsl(45 90% 45%);
-}
-
-.border-gold {
-  border-color: hsl(45 90% 45%);
 }
 
 /* ADVANCED KINGDOM MOTION PROTOCOLS */
@@ -141,25 +120,24 @@
 }
 
 @keyframes pulse-signal {
-  0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.2); }
-  70% { box-shadow: 0 0 0 20px rgba(250, 204, 21, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(45, 137, 74, 0.2); }
+  70% { box-shadow: 0 0 0 20px rgba(45, 137, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(45, 137, 74, 0); }
 }
 
 .signal-pulse {
   animation: pulse-signal 3s infinite;
 }
 
-/* Optimized for GPU Performance: Animate opacity and scale instead of blur */
-@keyframes holiness-glow {
-  0%, 100% { opacity: 0.3; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(1.1); }
-}
-
 .aura-glow {
   will-change: opacity, transform;
   filter: blur(60px);
   animation: holiness-glow 8s ease-in-out infinite;
+}
+
+@keyframes holiness-glow {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
 }
 
 .scrollbar-hide::-webkit-scrollbar {
@@ -175,15 +153,4 @@
     linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
   background-size: 60px 60px;
-}
-
-.portrait-shimmer {
-  background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.05), transparent);
-  background-size: 200% 100%;
-  animation: shimmer 4s infinite;
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
 }
