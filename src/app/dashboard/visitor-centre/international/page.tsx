@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -33,8 +34,8 @@ import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
  * SCREEN 14: INTERNATIONAL VISITOR CENTRE
- * Re-engineered to respond to institutional hero banner signals.
- * Custom absolute header removed to align with global AppHeader.
+ * Re-engineered for true edge-to-edge 16:9 hero alignment.
+ * Fits from left corner to right corner by negating layout padding.
  */
 export default function GlobalVisitorPortal() {
   const router = useRouter();
@@ -57,17 +58,18 @@ export default function GlobalVisitorPortal() {
   ];
 
   return (
-    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32">
-      <div className="relative h-[45vh] w-full shrink-0 overflow-hidden rounded-b-[4rem] shadow-2xl -mt-6 md:-mt-12 lg:-mt-16">
+    <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 pb-32">
+      {/* PROFESSIONAL 16:9 HERO SECTOR - FLUSH FIT LEFT TO RIGHT */}
+      <div className="relative aspect-video w-full overflow-hidden shadow-2xl group mb-12 bg-slate-900">
         <Image 
           src={visitorHeroUrl || "https://picsum.photos/seed/global-reach/1200/800"} 
           alt="International Hub" 
           fill 
-          className="object-cover opacity-80"
+          className="object-cover opacity-80 transition-transform duration-1000 group-hover:scale-105"
           priority
           data-ai-hint="global connectivity"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
         
         <div className="absolute bottom-10 left-0 right-0 px-8 text-center space-y-4">
            <h1 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter text-white drop-shadow-2xl">CONNECT FROM <br /> ANYWHERE</h1>
@@ -75,7 +77,7 @@ export default function GlobalVisitorPortal() {
         </div>
       </div>
 
-      <section className="px-6 space-y-12">
+      <section className="max-w-xl mx-auto space-y-12 px-6 md:px-12 lg:px-16 pt-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {OPTIONS.map((opt) => (
             <div 

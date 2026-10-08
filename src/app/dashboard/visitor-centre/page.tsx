@@ -29,8 +29,8 @@ import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
  * SCREEN 7: VISITOR DASHBOARD (PRO VERSION)
- * Re-engineered with sharp-edged 16:9 hero and global nav sync.
- * Flush-fit alignment with content area edges.
+ * Re-engineered for true edge-to-edge 16:9 hero alignment.
+ * Fits from left corner to right corner by negating layout padding.
  */
 export default function VisitorCentreHome() {
   const { user } = useUser();
@@ -55,10 +55,9 @@ export default function VisitorCentreHome() {
   const displayName = activeVisitor?.firstName || user?.displayName?.split(' ')[0] || "Citizen";
 
   return (
-    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32">
-      {/* PROFESSIONAL 16:9 HERO SECTOR - SHARP ARCHITECTURE */}
-      {/* ALIGNMENT: Flush with header and sides by negating parent padding */}
-      <div className="relative aspect-video w-full overflow-hidden shadow-2xl group -mx-6 md:-mx-12 lg:-mx-16 -mt-6 md:-mt-12 lg:-mt-16 mb-8">
+    <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 pb-32">
+      {/* PROFESSIONAL 16:9 HERO SECTOR - FLUSH FIT LEFT TO RIGHT */}
+      <div className="relative aspect-video w-full overflow-hidden shadow-2xl group mb-8">
         <img 
           src={visitorHeroUrl || "https://picsum.photos/seed/visitor_hq/1200/675"} 
           className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" 
@@ -75,7 +74,8 @@ export default function VisitorCentreHome() {
         </div>
       </div>
 
-      <div className="px-4 md:px-0 space-y-8">
+      {/* CONTENT SECTOR - WRAPPED IN MAX-W-XL TO MAINTAIN READABILITY */}
+      <div className="max-w-xl mx-auto space-y-8 px-6 md:px-12 lg:px-16 pt-4">
         <Card className="rounded-[3rem] border border-slate-100 bg-white shadow-2xl p-10 text-center space-y-10 relative overflow-hidden group">
            <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none group-hover:scale-110 transition-transform"><Sparkles className="h-24 w-24" /></div>
            
