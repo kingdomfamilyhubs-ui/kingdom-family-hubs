@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -24,7 +23,8 @@ import {
   Flame,
   Heart,
   Globe,
-  Waypoints
+  Waypoints,
+  BookOpen
 } from "lucide-react";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
@@ -62,7 +62,7 @@ export default function VisitorDashboard() {
   if (isLoading) return (
     <div className="h-full flex flex-col items-center justify-center py-40 gap-4 opacity-20">
       <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      <span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500">Syncing Journey...</span>
+      <span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500 mt-6">Syncing Journey...</span>
     </div>
   );
 
@@ -171,4 +171,8 @@ export default function VisitorDashboard() {
       </div>
     </div>
   );
+}
+
+function Crown({ className }: { className?: string }) {
+  return <Badge className={className} />;
 }
