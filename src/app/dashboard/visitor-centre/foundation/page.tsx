@@ -20,7 +20,8 @@ import {
   ArrowRight,
   Shield,
   Clock,
-  UserCheck
+  UserCheck,
+  Crown
 } from "lucide-react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, setDoc, serverTimestamp, updateDoc, arrayUnion } from "firebase/firestore";
@@ -270,7 +271,7 @@ export default function FoundationClassHub() {
                       disabled={completing}
                       className={cn(
                         "h-20 px-16 rounded-[2.5rem] font-black uppercase italic text-sm shadow-2xl transition-all hover:scale-105 active:scale-95",
-                        progress?.completedLessons?.includes(selectedLesson.id) ? "bg-emerald-500 text-white" : "bg-[#0b0e14] text-white"
+                        progress?.completedLessons?.includes(selectedLesson.id) ? "bg-emerald-50 text-white" : "bg-[#0b0e14] text-white"
                       )}
                      >
                        {completing ? <Loader2 className="h-6 w-6 animate-spin mr-3" /> : progress?.completedLessons?.includes(selectedLesson.id) ? <CheckCircle2 className="h-6 w-6 mr-3" /> : <ShieldCheck className="h-6 w-6 mr-3 text-primary" />}
