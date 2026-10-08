@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -12,7 +11,7 @@ import { cn } from "@/lib/utils";
 /**
  * Sovereign Grid Initialization Terminal
  * Re-engineered to match elite professional minimalist standard.
- * Features a clean center-lockup focused on the logo and sequenced word reveals.
+ * Features a high-impact center-lockup with condensed typography.
  * Word sequence: Connect -> Grow -> Lead -> Together -> Welcome Saint
  */
 export function StartupLoader() {
@@ -64,7 +63,7 @@ export function StartupLoader() {
       <div className="absolute inset-0 sidebar-grid-pattern opacity-[0.03] pointer-events-none" />
 
       <div className="relative flex flex-col items-center z-10 w-full max-w-sm px-10">
-        {/* Tight Logo Lockup with Cross-Fade Synchronization */}
+        {/* Logo Sector with Cross-Fade Synchronization */}
         <div className="flex flex-col items-center mb-2">
            <div className="h-24 w-24 md:h-32 md:w-32 flex items-center justify-center">
              <AnimatePresence mode="wait">
@@ -95,7 +94,7 @@ export function StartupLoader() {
            </div>
         </div>
 
-        {/* Sequenced Word reveal & Progress Section */}
+        {/* High-Impact Sequenced Word reveal & Progress Section */}
         <div className="space-y-1 w-full flex flex-col items-center">
           <div className="h-10 md:h-12 flex items-center justify-center overflow-hidden w-full">
             <AnimatePresence mode="wait">
@@ -105,7 +104,7 @@ export function StartupLoader() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
-                className="text-lg md:text-2xl font-black uppercase italic tracking-[0.6em] text-white text-center whitespace-nowrap"
+                className="text-2xl md:text-4xl font-headline font-black uppercase italic tracking-tighter text-white text-center whitespace-nowrap"
               >
                 {words[wordIndex]}
               </motion.h1>
