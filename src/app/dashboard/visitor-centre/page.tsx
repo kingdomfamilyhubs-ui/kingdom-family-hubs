@@ -18,7 +18,8 @@ import {
   QrCode, 
   Flame,
   Home,
-  User
+  User,
+  Heart
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -27,7 +28,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
  * SCREEN 7: VISITOR DASHBOARD (PRO VERSION)
- * Header removed to align with global AppHeader.
+ * Re-engineered with sharp-edged 16:9 hero and global nav sync.
  */
 export default function VisitorCentreHome() {
   const { user } = useUser();
@@ -47,7 +48,7 @@ export default function VisitorCentreHome() {
   const { data: visitors, isLoading } = useCollection(visitorQuery);
   const activeVisitor = visitors?.[0];
 
-  if (isLoading) return <div className="p-40 text-center flex flex-col items-center justify-center gap-6"><Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" /><span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-400">Syncing Signal...</span></div>;
+  if (isLoading) return <div className="p-40 text-center flex flex-col items-center justify-center gap-6"><Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" /><span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500 mt-6">Syncing Signal...</span></div>;
 
   const displayName = activeVisitor?.firstName || user?.displayName?.split(' ')[0] || "Citizen";
 
