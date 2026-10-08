@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -29,6 +30,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 /**
  * SCREEN 7: VISITOR DASHBOARD (PRO VERSION)
  * Re-engineered with sharp-edged 16:9 hero and global nav sync.
+ * Flush-fit alignment with content area edges.
  */
 export default function VisitorCentreHome() {
   const { user } = useUser();
@@ -53,9 +55,10 @@ export default function VisitorCentreHome() {
   const displayName = activeVisitor?.firstName || user?.displayName?.split(' ')[0] || "Citizen";
 
   return (
-    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 pt-6">
+    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32">
       {/* PROFESSIONAL 16:9 HERO SECTOR - SHARP ARCHITECTURE */}
-      <div className="relative aspect-video w-full overflow-hidden shadow-2xl group -mx-6 md:-mx-12 lg:-mx-16">
+      {/* ALIGNMENT: Flush with header and sides by negating parent padding */}
+      <div className="relative aspect-video w-full overflow-hidden shadow-2xl group -mx-6 md:-mx-12 lg:-mx-16 -mt-6 md:-mt-12 lg:-mt-16 mb-8">
         <img 
           src={visitorHeroUrl || "https://picsum.photos/seed/visitor_hq/1200/675"} 
           className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" 
@@ -72,41 +75,43 @@ export default function VisitorCentreHome() {
         </div>
       </div>
 
-      <Card className="rounded-[3rem] border border-slate-100 bg-white shadow-2xl p-10 text-center space-y-10 relative overflow-hidden group">
-         <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none group-hover:scale-110 transition-transform"><Sparkles className="h-24 w-24" /></div>
-         
-         <div className="space-y-3 relative z-10">
-            <span className="text-[10px] font-black uppercase text-[#0047ab] tracking-[0.4em]">YOUR NEXT STEP</span>
-            <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">Connect with a Family Hub</h3>
-         </div>
+      <div className="px-4 md:px-0 space-y-8">
+        <Card className="rounded-[3rem] border border-slate-100 bg-white shadow-2xl p-10 text-center space-y-10 relative overflow-hidden group">
+           <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none group-hover:scale-110 transition-transform"><Sparkles className="h-24 w-24" /></div>
+           
+           <div className="space-y-3 relative z-10">
+              <span className="text-[10px] font-black uppercase text-[#0047ab] tracking-[0.4em]">YOUR NEXT STEP</span>
+              <h3 className="text-2xl font-black uppercase italic text-slate-900 leading-none">Connect with a Family Hub</h3>
+           </div>
 
-         <Button 
-          onClick={() => router.push('/dashboard/hubs')}
-          className="h-16 px-10 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs shadow-xl gap-3 w-full transition-all hover:scale-[1.02] active:scale-95"
-         >
-           CONTINUE JOURNEY <ChevronRight className="h-5 w-5" />
-         </Button>
+           <Button 
+            onClick={() => router.push('/dashboard/hubs')}
+            className="h-16 px-10 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs shadow-xl gap-3 w-full transition-all hover:scale-[1.02] active:scale-95"
+           >
+             CONTINUE JOURNEY <ChevronRight className="h-5 w-5" />
+           </Button>
 
-         <div className="p-8 bg-slate-50 rounded-[3rem] inline-block mx-auto border-2 border-dashed border-slate-100 relative group">
-            <div className="absolute inset-0 bg-[#0047ab]/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-[3rem]" />
-            <QrCode className="h-32 w-32 text-slate-900 relative z-10" strokeWidth={1.5} />
-         </div>
+           <div className="p-8 bg-slate-50 rounded-[3rem] inline-block mx-auto border-2 border-dashed border-slate-100 relative group">
+              <div className="absolute inset-0 bg-[#0047ab]/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-[3rem]" />
+              <QrCode className="h-32 w-32 text-slate-900 relative z-10" strokeWidth={1.5} />
+           </div>
 
-         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest max-w-[280px] mx-auto leading-relaxed italic">
-            "A member of our visitor care team will connect with you."
-         </p>
-      </Card>
+           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest max-w-[280px] mx-auto leading-relaxed italic">
+              "A member of our visitor care team will connect with you."
+           </p>
+        </Card>
 
-      <div className="grid grid-cols-1 gap-4">
-         <Button onClick={() => router.push('/dashboard/visitor-centre/journey')} className="h-16 bg-[#0047ab] text-white rounded-2xl font-black uppercase italic text-[10px] shadow-lg flex items-center justify-center gap-3 active:scale-95 transition-all">
-            <Waypoints className="h-5 w-5" /> VIEW MY JOURNEY
-         </Button>
-         <Button onClick={() => router.push('/dashboard/prayer-wall')} className="h-16 bg-[#ff8c00] text-white rounded-2xl font-black uppercase italic text-[10px] shadow-lg flex items-center justify-center gap-3 active:scale-95 transition-all">
-            <Flame className="h-5 w-5" /> REQUEST PRAYER
-         </Button>
-         <Button onClick={() => router.push('/dashboard/hubs')} variant="outline" className="h-16 border-2 border-slate-100 text-slate-600 rounded-2xl font-black uppercase italic text-[10px] shadow-sm flex items-center justify-center gap-3 bg-white hover:bg-slate-50 active:scale-95 transition-all">
-            <Globe className="h-5 w-5" /> EXPLORE FAMILY HUBS
-         </Button>
+        <div className="grid grid-cols-1 gap-4">
+           <Button onClick={() => router.push('/dashboard/visitor-centre/journey')} className="h-16 bg-[#0047ab] text-white rounded-2xl font-black uppercase italic text-[10px] shadow-lg flex items-center justify-center gap-3 active:scale-95 transition-all">
+              <Waypoints className="h-5 w-5" /> VIEW MY JOURNEY
+           </Button>
+           <Button onClick={() => router.push('/dashboard/prayer-wall')} className="h-16 bg-[#ff8c00] text-white rounded-2xl font-black uppercase italic text-[10px] shadow-lg flex items-center justify-center gap-3 active:scale-95 transition-all">
+              <Flame className="h-5 w-5" /> REQUEST PRAYER
+           </Button>
+           <Button onClick={() => router.push('/dashboard/hubs')} variant="outline" className="h-16 border-2 border-slate-100 text-slate-600 rounded-2xl font-black uppercase italic text-[10px] shadow-sm flex items-center justify-center gap-3 bg-white hover:bg-slate-50 active:scale-95 transition-all">
+              <Globe className="h-5 w-5" /> EXPLORE FAMILY HUBS
+           </Button>
+        </div>
       </div>
 
       {/* INSTITUTIONAL BOTTOM NAV */}
