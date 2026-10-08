@@ -41,78 +41,90 @@ import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
 import { Progress } from "@/components/ui/progress";
 
-const STAGE_DETAILS: Record<string, { desc: string, next: string, icon: any, color: string }> = {
+const STAGE_DETAILS: Record<string, { desc: string, next: string, icon: any, color: string, href: string }> = {
   REGISTERED: { 
     desc: "Your initial contact with the grid has been established and archived.", 
     next: "Await a welcoming signal from our care team.",
     icon: Zap,
-    color: "text-blue-500"
+    color: "text-blue-500",
+    href: "/dashboard/visitor-centre"
   },
   WELCOMED: { 
     desc: "Official institutional welcome message has been dispatched.", 
     next: "Participate in a personal connection briefing.",
     icon: MessageSquare,
-    color: "text-amber-500"
+    color: "text-amber-500",
+    href: "/dashboard/communications"
   },
   CONTACTED: { 
     desc: "A member of the Care Team has initiated a direct link with you.", 
     next: "Establish a deeper community connection.",
     icon: Wifi,
-    color: "text-indigo-500"
+    color: "text-indigo-500",
+    href: "/dashboard/communities"
   },
   CONNECTED: { 
     desc: "You are now synchronized with a local or digital church community.", 
     next: "Engage in a specific ministry impartation.",
     icon: Globe,
-    color: "text-emerald-500"
+    color: "text-emerald-500",
+    href: "/dashboard/visitor-centre/ministry"
   },
   MINISTERED: { 
     desc: "You have received specialized ministry addressing your current coordinates.", 
     next: "Participate in a corporate prayer and care session.",
     icon: Heart,
-    color: "text-rose-500"
+    color: "text-rose-500",
+    href: "/dashboard/prayer-wall"
   },
   PRAYED: { 
     desc: "Intercessory fire has been released over your personal requests.", 
     next: "Begin alignment with a dedicated mentor.",
     icon: Flame,
-    color: "text-red-500"
+    color: "text-red-500",
+    href: "/dashboard/mentorship"
   },
   MENTORED: { 
     desc: "An authorized mentor has been assigned to your mission path.", 
     next: "Enroll in the 6-week Foundation Class protocol.",
     icon: UserPlus,
-    color: "text-primary"
+    color: "text-primary",
+    href: "/dashboard/visitor-centre/foundation"
   },
   FOUNDATION: { 
     desc: "Mastery of the primary Kingdom foundations is in progress.", 
     next: "Align with a local Family Hub sector.",
     icon: BookOpen,
-    color: "text-indigo-600"
+    color: "text-indigo-600",
+    href: "/dashboard/hubs"
   },
   HUB_JOINED: { 
     desc: "You are now a verified member of a specific Family Hub community.", 
     next: "Prepare for your official Membership Induction.",
     icon: Home,
-    color: "text-emerald-600"
+    color: "text-emerald-600",
+    href: "/dashboard/profile"
   },
   MEMBERSHIP: { 
     desc: "You have completed all prerequisites for full citizenship.", 
     next: "Identify your area of service in the grid.",
     icon: ShieldCheck,
-    color: "text-primary"
+    color: "text-primary",
+    href: "/dashboard/leadership"
   },
   SERVING: { 
     desc: "You are actively contributing to a specific ministry department.", 
     next: "Deploy into your global Kingdom assignment.",
     icon: Activity,
-    color: "text-amber-600"
+    color: "text-amber-600",
+    href: "/dashboard/mandate"
   },
   DEPLOYED: { 
     desc: "Full territorial dominance achieved. You are a leader in your sphere.", 
     next: "Multiply the mandate in others.",
     icon: Rocket,
-    color: "text-primary"
+    color: "text-primary",
+    href: "/dashboard/feed"
   }
 };
 
@@ -157,6 +169,12 @@ export default function VisitorJourneyRoadmap() {
   const progressPercent = Math.round((completedCount / (visitor.journey?.length || 1)) * 100);
   const currentStageId = visitor.currentJourneyStage;
   const currentStageData = STAGE_DETAILS[currentStageId] || STAGE_DETAILS.REGISTERED;
+
+  const handleExecuteAction = () => {
+    if (currentStageData.href) {
+      router.push(currentStageData.href);
+    }
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-12 animate-fade-in pb-32 px-1">
@@ -238,7 +256,11 @@ export default function VisitorJourneyRoadmap() {
                  <p className="text-xs font-bold text-slate-900 leading-tight italic">
                     <AutoTranslate>{currentStageData.next}</AutoTranslate>
                  </p>
-                 <Button variant="ghost" className="p-0 h-auto text-primary font-black uppercase text-[9px] tracking-widest mt-2 hover:bg-transparent">
+                 <Button 
+                  onClick={handleExecuteAction}
+                  variant="ghost" 
+                  className="p-0 h-auto text-primary font-black uppercase text-[9px] tracking-widest mt-2 hover:bg-transparent"
+                 >
                    Execute Action <ArrowRight className="h-3 w-3 ml-1" />
                  </Button>
               </div>
@@ -268,7 +290,7 @@ export default function VisitorJourneyRoadmap() {
               )}>
                 <div className={cn(
                   "absolute left-0 top-1/2 -translate-y-1/2 h-20 w-20 rounded-[2.2rem] hidden md:flex items-center justify-center shadow-xl z-10 transition-all",
-                  isDone ? "bg-emerald-500 text-white" : isCurrent ? "bg-[#0b0e14] text-white ring-8 ring-primary/5" : "bg-white border-2 border-slate-100 text-slate-200"
+                  isDone ? "bg-emerald-50 text-white" : isCurrent ? "bg-[#0b0e14] text-white ring-8 ring-primary/5" : "bg-white border-2 border-slate-100 text-slate-200"
                 )}>
                   {isDone ? <CheckCircle2 className="h-8 w-8" /> : React.createElement(details.icon, { className: "h-8 w-8" })}
                 </div>
@@ -324,8 +346,4 @@ export default function VisitorJourneyRoadmap() {
       </footer>
     </div>
   );
-}
-
-function Loader2Icon({ className }: { className?: string }) {
-  return <Loader2 className={cn("animate-spin", className)} />;
 }
