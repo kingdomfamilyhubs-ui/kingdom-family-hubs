@@ -25,7 +25,8 @@ import {
   MessageSquare,
   Send,
   Zap,
-  UserPlus
+  UserPlus,
+  ShieldCheck
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
