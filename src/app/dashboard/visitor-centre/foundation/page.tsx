@@ -31,6 +31,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { FOUNDATION_CURRICULUM, type FoundationLesson } from "@/lib/foundation-content";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
