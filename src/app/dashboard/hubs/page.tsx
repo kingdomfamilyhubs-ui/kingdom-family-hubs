@@ -58,6 +58,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
   DropdownMenu,
@@ -393,7 +394,7 @@ export default function HubDirectory() {
                   <Plus className="h-4 w-4 mr-2 text-accent" /> Create Hub
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle className="text-3xl font-black uppercase italic">{selectedHub ? 'Edit Hub Details' : 'Create New Hub'}</DialogTitle>
                   <DialogDescription className="text-slate-400">
@@ -484,7 +485,7 @@ export default function HubDirectory() {
                     <span className="truncate">{hub.city}, {hub.country}</span>
                   </div>
                 </div>
-                <Badge className={hub.status === "ACTIVE" ? "bg-primary text-white border-none px-3 py-1 font-black text-[8px] uppercase shrink-0" : "bg-white/10 text-slate-400 border-none px-3 py-1 font-black text-[8px] uppercase shrink-0"}>
+                <Badge className={hub.status === "ACTIVE" ? "bg-primary text-white border-none px-3 py-1 font-black text-[8px] uppercase shrink-0" : "bg-white/10 text-slate-400 border-none px-3 py-1 font-black text-[8px] uppercase shrink-0"} >
                   {hub.status || "PENDING"}
                 </Badge>
               </CardHeader>

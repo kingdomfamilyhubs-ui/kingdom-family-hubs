@@ -567,6 +567,8 @@ export default function VisitorPortal() {
         </section>
       )}
 
+      {activeApp && showCertificate && <InstitutionalCertificate visitor={activeApp} onClose={() => setShowCertificate(false)} />}
+
       <AlertDialog>
         <AlertDialogTrigger asChild>
            <div className="hidden">Trigger</div>
