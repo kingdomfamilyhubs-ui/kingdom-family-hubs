@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -26,7 +25,10 @@ import {
   Loader2,
   Calendar,
   Home,
-  ArrowRight
+  ArrowRight,
+  Crown,
+  CheckCircle2,
+  Shield
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -140,7 +142,7 @@ export default function VisitorCentreHome() {
                            <div key={stage.id} className="flex flex-col items-center gap-3 min-w-[100px]">
                               <div className={cn(
                                 "h-12 w-12 rounded-2xl flex items-center justify-center transition-all",
-                                isDone ? "bg-emerald-500 text-white" : isCurrent ? "bg-primary text-white animate-pulse" : "bg-slate-100 text-slate-300"
+                                isDone ? "bg-emerald-50 text-white" : isCurrent ? "bg-primary text-white animate-pulse" : "bg-slate-100 text-slate-300"
                               )}>
                                 {isDone ? <CheckCircle2 className="h-6 w-6" /> : <Shield className="h-6 w-6" />}
                               </div>
