@@ -87,7 +87,7 @@ export function StartupLoader() {
 
         {/* Sequenced Word reveal & Progress Section */}
         <div className="space-y-1 w-full flex flex-col items-center">
-          <div className="h-5 flex items-center justify-center overflow-hidden w-full">
+          <div className="h-10 md:h-12 flex items-center justify-center overflow-hidden w-full">
             <AnimatePresence mode="wait">
               <motion.h1 
                 key={words[wordIndex]}
@@ -95,7 +95,7 @@ export function StartupLoader() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -5 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
-                className="text-[10px] md:text-xs font-black uppercase italic tracking-[0.6em] text-white text-center whitespace-nowrap"
+                className="text-lg md:text-2xl font-black uppercase italic tracking-[0.6em] text-white text-center whitespace-nowrap"
               >
                 {words[wordIndex]}
               </motion.h1>
