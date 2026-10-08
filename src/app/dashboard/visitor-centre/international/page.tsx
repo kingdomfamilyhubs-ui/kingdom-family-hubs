@@ -34,6 +34,7 @@ import Image from "next/image";
 /**
  * SCREEN 14: INTERNATIONAL VISITOR CENTRE
  * Global portal for high-fidelity international synchronization.
+ * UPDATED: Linked Conference options to the central Events terminal.
  */
 export default function GlobalVisitorPortal() {
   const router = useRouter();
@@ -44,7 +45,7 @@ export default function GlobalVisitorPortal() {
     { id: "BIBLE", label: "Online Bible Study", icon: BookOpen, color: "bg-emerald-600", href: "/dashboard/bible-study" },
     { id: "HUBS", label: "Global Family Hub", icon: Globe, color: "bg-slate-900", href: "/dashboard/hubs" },
     { id: "LEAD", label: "Leadership Development", icon: Crown, color: "bg-amber-600", href: "/dashboard/academy" },
-    { id: "CONF", label: "Conference", icon: Calendar, color: "bg-indigo-600", href: "/dashboard/meetings" },
+    { id: "CONF", label: "Conference", icon: Calendar, color: "bg-indigo-600", href: "/dashboard/visitor-centre/events" },
     { id: "VISIT", label: "Visit Zambia", icon: Plane, color: "bg-teal-500", href: "/dashboard/visitor-centre/international/visit-zambia" },
     { id: "MINISTRY", label: "Ministry Partnership", icon: Briefcase, color: "bg-slate-700", href: "/dashboard/visitor-centre/ministry" }
   ];
@@ -102,10 +103,10 @@ export default function GlobalVisitorPortal() {
         </div>
 
         <Button 
-          onClick={() => router.push('/dashboard/visitor-centre/international/visit-zambia')}
+          onClick={() => router.push('/dashboard/visitor-centre/events')}
           className="w-full h-16 bg-[#0047ab] text-white rounded-full font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-[1.02]"
         >
-           Explore Global Opportunities
+           Explore Upcoming Conferences
         </Button>
       </section>
 
