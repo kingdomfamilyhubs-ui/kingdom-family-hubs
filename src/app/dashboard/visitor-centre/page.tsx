@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -35,15 +36,6 @@ import { AutoTranslate } from "@/components/auto-translate";
 import { JOURNEY_STAGES } from "@/lib/visitor-centre";
 import { useResolvedMedia } from "@/lib/media-vault";
 
-const QUICK_ACTIONS = [
-  { id: "PRAYER", label: "Request Prayer", icon: Flame, color: "bg-red-500", href: "/dashboard/visitor-centre/prayer" },
-  { id: "MINISTRY", label: "Request Ministry", icon: Heart, color: "bg-emerald-500", href: "/dashboard/visitor-centre/ministry" },
-  { id: "MENTOR", label: "My Mentor", icon: Users, color: "bg-amber-500", href: "/dashboard/visitor-centre/mentor" },
-  { id: "FOUNDATION", label: "Foundation Class", icon: BookOpen, color: "bg-blue-500", href: "/dashboard/visitor-centre/foundation" },
-  { id: "HUBS", label: "Find Family Hub", icon: Home, color: "bg-indigo-600", href: "/dashboard/visitor-centre/hubs" },
-  { id: "FOLLOWUP", label: "Follow-Up", icon: MessageSquare, color: "bg-slate-700", href: "/dashboard/visitor-centre/follow-up" }
-];
-
 function VisitorCoverSignal({ src, className }: { src?: string, className?: string }) {
   const resolved = useResolvedMedia(src || "visitor-centre-hero");
   return (
@@ -71,6 +63,9 @@ export default function VisitorCentreHome() {
   const { data: visitors, isLoading } = useCollection(visitorQuery);
   const activeVisitor = visitors?.[0];
 
+  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+
   if (isLoading) return <div className="p-40 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary opacity-20" /></div>;
 
   const displayName = activeVisitor?.firstName || user?.displayName?.split(' ')[0] || "Citizen";
@@ -79,7 +74,7 @@ export default function VisitorCentreHome() {
     <div className="max-w-7xl mx-auto space-y-12 animate-fade-in pb-24 px-1">
       <header className="space-y-6 px-2">
         <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-8 md:p-12 shadow-2xl border-t-4 border-primary">
-          <VisitorCoverSignal />
+          <VisitorCoverSignal src={landingSettings?.visitorHeroImageUrl} />
           <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div className="space-y-4 min-w-0 flex-1">
               <div className="flex items-center gap-3">
@@ -92,7 +87,7 @@ export default function VisitorCentreHome() {
               <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-white tracking-tighter">
                 Welcome, {displayName}
               </h2>
-              <p className="text-slate-400 text-sm md:text-lg font-medium italic max-w-2xl leading-relaxed">
+              <p className="text-slate-400 text-sm font-medium italic max-w-2xl leading-relaxed">
                 "You are not just a visitor. You are welcome here, and we are excited to walk with you through your spiritual journey."
               </p>
             </div>

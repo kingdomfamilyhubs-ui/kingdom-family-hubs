@@ -232,6 +232,9 @@ export default function VisitorPortal() {
   const { data: apps, isLoading: appsLoading } = useCollection(appQuery);
   const activeApp = apps?.[0];
 
+  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+
   const curriculumQuery = useMemoFirebase(() => 
     query(collection(firestore, "visitor_curriculum"), orderBy("order", "asc")),
     [firestore]
@@ -348,7 +351,7 @@ export default function VisitorPortal() {
     <div className="max-w-full mx-auto space-y-12 animate-fade-in pb-24 overflow-x-hidden">
       <header className="space-y-4 px-2">
         <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-8 md:p-12 shadow-2xl border-t-4 border-primary">
-          <VisitorPortalCover />
+          <VisitorPortalCover src={landingSettings?.visitorHeroImageUrl} />
           <div className="relative z-10 space-y-4">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <UserPlus className="h-4 w-4" />
@@ -391,14 +394,14 @@ export default function VisitorPortal() {
                             <SelectContent><SelectItem value="male" className="text-[10px] font-bold uppercase">MALE</SelectItem><SelectItem value="female" className="text-[10px] font-bold uppercase">FEMALE</SelectItem></SelectContent>
                           </Select>
                         </div>
-                        <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Date of Birth</Label><Input type="date" required value={localForm.dob} onChange={e => setLocalForm({...localForm, dob: e.target.value})} className="h-12 rounded-xl" /></div>
-                        <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Marital Status</Label>
+                        <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Date of Birth</Label><Input type="date" required value={localForm.dob} onChange={e => setLocalForm({...localForm, dob: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Marital Status</Label>
                           <Select value={localForm.maritalStatus} onValueChange={v => setLocalForm({...localForm, maritalStatus: v})}>
                             <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
                             <SelectContent className="bg-white"><SelectItem value="single" className="text-[10px] font-bold uppercase">SINGLE</SelectItem><SelectItem value="married" className="text-[10px] font-bold uppercase">MARRIED</SelectItem><SelectItem value="engaged" className="text-[10px] font-bold uppercase">ENGAGED</SelectItem><SelectItem value="widowed" className="text-[10px] font-bold uppercase">WIDOWED</SelectItem></SelectContent>
                           </Select>
                         </div>
-                        <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Phone (WhatsApp)</Label><Input required value={localForm.phoneNumber} onChange={e => setLocalForm({...localForm, phoneNumber: e.target.value})} className="h-12 rounded-xl" /></div>
+                        <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Phone (WhatsApp)</Label><Input required value={localForm.phoneNumber} onChange={e => setLocalForm({...localForm, phoneNumber: e.target.value})} className="h-12 rounded-xl" /></div>
                       </div>
                     </div>
 
