@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -30,7 +29,8 @@ import {
   Lock,
   Flame,
   Globe,
-  UserCheck
+  UserCheck,
+  User
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -83,6 +83,11 @@ export default function VisitorJourneyRoadmap() {
   const handleExecuteAction = (id: string) => {
     const href = getStageAction(id);
     router.push(href);
+  };
+
+  const currentPath = (href: string) => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname === href;
   };
 
   return (
@@ -265,11 +270,6 @@ export default function VisitorJourneyRoadmap() {
     </div>
   );
 }
-
-const currentPath = (href: string) => {
-  if (typeof window === 'undefined') return false;
-  return window.location.pathname === href;
-};
 
 const formatDate = (date: any) => {
   if (!date) return "...";
