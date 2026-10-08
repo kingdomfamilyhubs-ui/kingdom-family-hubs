@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -9,24 +9,16 @@ import {
   MessageSquare, 
   Calendar, 
   ShieldCheck, 
-  Users, 
-  Heart, 
-  User, 
-  Home, 
-  Waypoints,
-  ChevronRight,
   Target
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
 
 /**
- * SCREEN 10: MY MENTOR
- * Redundant header removed to align with global AppHeader.
+ * MY MENTOR TERMINAL (REFINED)
+ * Professional layout utilizing global navigation architecture.
  */
 export default function MyMentorTerminal() {
   const router = useRouter();
-  const pathname = usePathname();
 
   const mentor = {
     name: "David Phiri",
@@ -38,8 +30,6 @@ export default function MyMentorTerminal() {
     sessionsTotal: 5,
     nextMeeting: "25 Oct 2025 • 10:00 AM"
   };
-
-  const currentPath = (href: string) => pathname === href;
 
   return (
     <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 pt-6 px-4">
@@ -91,21 +81,6 @@ export default function MyMentorTerminal() {
             </div>
          </CardContent>
       </Card>
-
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-24 flex items-center justify-around px-8 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] rounded-t-[2.5rem]">
-         {[
-           { icon: Home, label: "Home", href: "/dashboard/visitor-centre" },
-           { icon: Waypoints, label: "Journey", href: "/dashboard/visitor-centre/journey" },
-           { icon: Heart, label: "Prayer", href: "/dashboard/prayer-wall" },
-           { icon: Users, label: "Family Hub", href: "/dashboard/hubs" },
-           { icon: User, label: "Profile", href: "/dashboard/profile" }
-         ].map((t) => (
-           <button key={t.label} onClick={() => router.push(t.href)} className={cn("flex flex-col items-center gap-1.5 transition-all duration-300", currentPath(t.href) ? "text-[#0047ab] scale-110" : "text-slate-300")}>
-              <t.icon className={cn("h-6 w-6", currentPath(t.href) && "fill-[#0047ab]")} />
-              <span className="text-[8px] font-black uppercase tracking-widest">{t.label}</span>
-           </button>
-         ))}
-      </nav>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,21 +9,14 @@ import {
   Globe, 
   Flame, 
   BookOpen, 
-  Users, 
   UserCheck, 
-  Zap, 
-  MonitorPlay,
-  Calendar,
-  Heart,
-  Plane,
-  ChevronRight,
-  Sparkles,
-  User,
-  Waypoints,
-  Home,
+  ChevronRight, 
   Crown,
   Briefcase,
-  ShieldCheck
+  ShieldCheck,
+  Calendar,
+  MonitorPlay,
+  Plane
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -33,15 +26,13 @@ import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
- * SCREEN 14: INTERNATIONAL VISITOR CENTRE
- * Re-engineered for high-impact edge-to-edge 16:9 hero alignment.
+ * INTERNATIONAL VISITOR CENTRE (REFINED)
+ * Professional edge-to-edge architecture without redundant redundant navigation.
  */
 export default function GlobalVisitorPortal() {
   const router = useRouter();
-  const pathname = usePathname();
   const firestore = useFirestore();
 
-  // INSTITUTIONAL BRANDING SYNC
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
   const visitorHeroUrl = useResolvedMedia(landingSettings?.visitorHeroImageUrl);
@@ -59,13 +50,13 @@ export default function GlobalVisitorPortal() {
 
   return (
     <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 pb-32">
-      {/* PROFESSIONAL 16:9 HERO SECTOR - FLUSH FIT LEFT TO RIGHT */}
-      <div className="relative aspect-video w-full overflow-hidden shadow-2xl group mb-12 bg-[#020617]">
+      {/* PROFESSIONAL 16:9 HERO SECTOR */}
+      <div className="relative aspect-video w-full overflow-hidden shadow-2xl group bg-[#020617]">
         <Image 
           src={visitorHeroUrl || "https://picsum.photos/seed/global-reach/1200/800"} 
           alt="International Hub" 
           fill 
-          className="object-cover opacity-80 transition-transform duration-1000 group-hover:scale-105"
+          className="object-cover opacity-80"
           priority
           data-ai-hint="global connectivity"
         />
@@ -80,7 +71,7 @@ export default function GlobalVisitorPortal() {
         </div>
       </div>
 
-      <section className="max-w-xl mx-auto space-y-16 px-6 pt-6">
+      <section className="max-w-xl mx-auto space-y-16 px-6 pt-10">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-10">
           {OPTIONS.map((opt) => (
             <div 
@@ -89,7 +80,7 @@ export default function GlobalVisitorPortal() {
               onClick={() => router.push(opt.href)}
             >
                <div className={cn(
-                 "h-16 w-16 md:h-20 md:w-20 rounded-[2.2rem] flex items-center justify-center text-white shadow-2xl transition-all duration-500 group-hover:scale-110 group-hover:rotate-6",
+                 "h-16 w-16 md:h-20 md:w-20 rounded-[2.2rem] flex items-center justify-center text-white shadow-2xl transition-all duration-500 group-hover:scale-110",
                  opt.color
                )}>
                   <opt.icon className="h-8 w-8" />
@@ -104,7 +95,7 @@ export default function GlobalVisitorPortal() {
         <div className="space-y-6">
           <Button 
             onClick={() => router.push('/dashboard/visitor-centre/events')}
-            className="w-full h-24 bg-[#0047ab] text-white rounded-[2.5rem] font-black uppercase italic text-sm shadow-2xl transition-all hover:scale-[1.02] active:scale-95 border-b-8 border-[#003d96]"
+            className="w-full h-24 bg-[#0047ab] text-white rounded-[2.5rem] font-black uppercase italic text-sm shadow-2xl transition-all hover:scale-[1.02] border-b-8 border-[#003d96]"
           >
              Explore Global Opportunities <ChevronRight className="ml-3 h-6 w-6" />
           </Button>
@@ -115,28 +106,6 @@ export default function GlobalVisitorPortal() {
           </div>
         </div>
       </section>
-
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-24 flex items-center justify-around px-8 shadow-[0_-10px_60px_rgba(0,0,0,0.08)] rounded-t-[3rem]">
-         {[
-           { icon: Home, label: "Home", href: "/dashboard/visitor-centre" },
-           { icon: Waypoints, label: "Journey", href: "/dashboard/visitor-centre/journey" },
-           { icon: Heart, label: "Prayer", href: "/dashboard/prayer-wall" },
-           { icon: Users, label: "Family Hub", href: "/dashboard/hubs" },
-           { icon: User, label: "Profile", href: "/dashboard/profile" }
-         ].map((t) => (
-           <button 
-            key={t.label} 
-            onClick={() => router.push(t.href)} 
-            className={cn(
-              "flex flex-col items-center gap-2 transition-all duration-500", 
-              pathname === t.href ? "text-[#0047ab] scale-110" : "text-slate-300 hover:text-slate-400"
-            )}
-           >
-              <t.icon className={cn("h-7 w-7", pathname === t.href && "fill-[#0047ab]")} />
-              <span className="text-[9px] font-black uppercase tracking-[0.2em]">{t.label}</span>
-           </button>
-         ))}
-      </nav>
     </div>
   );
 }

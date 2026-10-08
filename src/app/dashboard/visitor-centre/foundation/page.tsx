@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, setDoc, serverTimestamp, arrayUnion } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,11 +14,6 @@ import {
   ShieldCheck, 
   Loader2, 
   BookOpen, 
-  Users,
-  Home,
-  Waypoints,
-  Heart,
-  User,
   Circle,
   FileText,
   Target,
@@ -36,19 +31,16 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
-import { useTranslation } from "@/context/LanguageContext";
 
 /**
- * SCREEN 12: FOUNDATION CLASS
- * Redundant header removed to align with global AppHeader.
+ * FOUNDATION CLASS HUB (REFINED)
+ * Cleaned interface without redundant navigation elements.
  */
 export default function FoundationClassHub() {
   const router = useRouter();
-  const pathname = usePathname();
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
-  const { t } = useTranslation();
   
   const [selectedLesson, setSelectedLesson] = useState<FoundationLesson | null>(null);
   const [completing, setCompleting] = useState(false);
@@ -96,7 +88,6 @@ export default function FoundationClassHub() {
   const masteredCount = progress?.completedLessons?.length || 0;
   const totalPercent = Math.round((masteredCount / FOUNDATION_CURRICULUM.length) * 100);
   const isAllComplete = masteredCount === FOUNDATION_CURRICULUM.length;
-  const currentPath = (href: string) => pathname === href;
 
   return (
     <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 px-4 pt-6">
@@ -158,29 +149,13 @@ export default function FoundationClassHub() {
                </div>
                <h4 className="text-xl font-black uppercase italic text-emerald-700 leading-none">FOUNDATION CLASS COMPLETED</h4>
             </div>
-            <Button className="w-full h-16 bg-[#ff8c00] text-white rounded-[2rem] font-black uppercase italic text-xs shadow-xl active:scale-95 transition-all">
+            <Button onClick={() => router.push('/dashboard/leadership')} className="w-full h-16 bg-[#ff8c00] text-white rounded-[2rem] font-black uppercase italic text-xs shadow-xl active:scale-95 transition-all">
                BEGIN MEMBERSHIP PATHWAY
             </Button>
           </div>
         )}
       </div>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-24 flex items-center justify-around px-8 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] rounded-t-[2.5rem]">
-         {[
-           { icon: Home, label: "Home", href: "/dashboard/visitor-centre" },
-           { icon: Waypoints, label: "Journey", href: "/dashboard/visitor-centre/journey" },
-           { icon: Heart, label: "Prayer", href: "/dashboard/prayer-wall" },
-           { icon: Users, label: "Family Hub", href: "/dashboard/hubs" },
-           { icon: User, label: "Profile", href: "/dashboard/profile" }
-         ].map((t) => (
-           <button key={t.label} onClick={() => router.push(t.href)} className={cn("flex flex-col items-center gap-1.5 transition-all duration-300", currentPath(t.href) ? "text-[#0047ab] scale-110" : "text-slate-300")}>
-              <t.icon className={cn("h-6 w-6", currentPath(t.href) && "fill-[#0047ab]")} />
-              <span className="text-[8px] font-black uppercase tracking-widest">{t.label}</span>
-           </button>
-         ))}
-      </nav>
-
-      {/* LESSON TERMINAL */}
       <Dialog open={!!selectedLesson} onOpenChange={(v) => !v && setSelectedLesson(null)}>
         <DialogContent className="rounded-[3rem] bg-white border-none p-0 max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           {selectedLesson && (

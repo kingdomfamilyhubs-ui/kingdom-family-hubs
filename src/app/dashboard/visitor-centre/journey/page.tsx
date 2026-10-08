@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where, limit } from "firebase/firestore";
 import { Card } from "@/components/ui/card";
@@ -10,20 +10,17 @@ import {
   CheckCircle2, 
   Zap, 
   ArrowRight,
-  Waypoints,
   Loader2,
-  Users,
   ChevronDown,
   Heart,
   Home,
   User,
-  Circle,
   ShieldCheck,
   Target,
   Sparkles,
   Flame,
   Globe,
-  Star
+  Link
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -44,15 +41,12 @@ const JOURNEY_STAGES = [
   { id: "DEPLOYED", label: "Deployment", icon: Globe }
 ];
 
-import { Link } from "lucide-react";
-
 /**
- * HIGH-FIDELITY VISITOR JOURNEY
- * Vertical roadmap re-engineered for professional minimalist standard.
+ * VISITOR JOURNEY ROADMAP (REFINED)
+ * Streamlined vertical timeline without redundant individual nav bars.
  */
 export default function VisitorJourneyRoadmap() {
   const router = useRouter();
-  const pathname = usePathname();
   const { user } = useUser();
   const firestore = useFirestore();
 
@@ -90,11 +84,9 @@ export default function VisitorJourneyRoadmap() {
     router.push(href);
   };
 
-  const currentPath = (href: string) => pathname === href;
-
   return (
     <div className="max-w-xl mx-auto space-y-12 animate-fade-in pb-40 pt-6 px-4">
-      <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-12 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.4)] relative overflow-hidden group border-t-8 border-[#ff8c00]">
+      <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-12 shadow-2xl relative overflow-hidden group border-t-8 border-[#ff8c00]">
          <div className="absolute top-0 right-0 p-10 opacity-10 group-hover:scale-110 transition-transform duration-1000">
            <Zap className="h-64 w-64 text-[#ff8c00]" />
          </div>
@@ -123,7 +115,6 @@ export default function VisitorJourneyRoadmap() {
          </div>
       </Card>
 
-      {/* VERTICAL TIMELINE GRID */}
       <div className="space-y-4 relative px-4">
         <div className="absolute left-[34px] top-10 bottom-10 w-0.5 bg-slate-100" />
         
@@ -135,7 +126,6 @@ export default function VisitorJourneyRoadmap() {
 
           return (
             <div key={stage.id} className="relative pl-20 transition-all duration-500">
-              {/* NODE ICON */}
               <div className={cn(
                 "absolute left-0 top-1/2 -translate-y-1/2 h-16 w-16 rounded-[2rem] flex items-center justify-center z-20 transition-all duration-700 shadow-xl",
                 isDone ? "bg-emerald-500 text-white" : isCurrent ? "bg-[#ff8c00] ring-8 ring-[#ff8c00]/5 text-white scale-110" : "bg-white border-4 border-slate-50 text-slate-200"
@@ -189,28 +179,6 @@ export default function VisitorJourneyRoadmap() {
           );
         })}
       </div>
-
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-24 flex items-center justify-around px-8 shadow-[0_-10px_60px_rgba(0,0,0,0.08)] rounded-t-[3rem]">
-         {[
-           { icon: Home, label: "Home", href: "/dashboard/visitor-centre" },
-           { icon: Waypoints, label: "Journey", href: "/dashboard/visitor-centre/journey" },
-           { icon: Heart, label: "Prayer", href: "/dashboard/prayer-wall" },
-           { icon: Users, label: "Family Hub", href: "/dashboard/hubs" },
-           { icon: User, label: "Profile", href: "/dashboard/profile" }
-         ].map((t) => (
-           <button 
-            key={t.label} 
-            onClick={() => router.push(t.href)} 
-            className={cn(
-              "flex flex-col items-center gap-2 transition-all duration-500", 
-              pathname === t.href ? "text-[#0047ab] scale-110" : "text-slate-300 hover:text-slate-400"
-            )}
-           >
-              <t.icon className={cn("h-7 w-7", pathname === t.href && "fill-[#0047ab]")} />
-              <span className="text-[9px] font-black uppercase tracking-[0.2em]">{t.label}</span>
-           </button>
-         ))}
-      </nav>
     </div>
   );
 }
