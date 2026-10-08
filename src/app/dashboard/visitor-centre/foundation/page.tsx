@@ -8,7 +8,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
-  ChevronLeft, 
   ChevronRight, 
   CheckCircle2, 
   Zap, 
@@ -20,9 +19,10 @@ import {
   Waypoints,
   Heart,
   User,
-  Crown,
   Circle,
-  Menu
+  FileText,
+  Target,
+  Check
 } from "lucide-react";
 import {
   Dialog,
@@ -40,6 +40,7 @@ import { useTranslation } from "@/context/LanguageContext";
 
 /**
  * SCREEN 12: FOUNDATION CLASS
+ * Redundant header removed to align with global AppHeader.
  */
 export default function FoundationClassHub() {
   const router = useRouter();
@@ -99,21 +100,6 @@ export default function FoundationClassHub() {
 
   return (
     <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 px-4 pt-6">
-      <header className="flex items-center justify-between">
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">
-           <ChevronLeft className="h-6 w-6 text-slate-400" />
-        </div>
-        <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-slate-900 rounded-lg flex items-center justify-center p-1.5">
-               <Users className="h-full w-auto text-primary" />
-            </div>
-            <span className="font-headline text-sm font-black uppercase italic text-slate-900">Foundation Class</span>
-        </div>
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">
-           <Menu className="h-6 w-6 text-slate-400" />
-        </div>
-      </header>
-
       <div className="space-y-6">
         <div className="flex justify-between items-end">
            <h2 className="text-xl font-black uppercase italic text-slate-900 leading-none">{masteredCount} / {FOUNDATION_CURRICULUM.length} lessons completed</h2>
@@ -259,4 +245,3 @@ export default function FoundationClassHub() {
     </div>
   );
 }
-

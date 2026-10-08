@@ -3,25 +3,20 @@
 import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { 
   MapPin, 
   Users, 
-  Globe, 
   Search, 
   Loader2, 
   Home, 
   Map as MapIcon,
   Heart,
-  ChevronLeft,
   User,
-  Waypoints,
-  Menu,
-  ChevronDown
+  Waypoints
 } from "lucide-react";
-import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy, doc } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy } from "firebase/firestore";
 import { useRouter, usePathname } from "next/navigation";
 import { useTranslation } from "@/context/LanguageContext";
 import {
@@ -37,6 +32,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * SCREEN 13: FAMILY HUB FINDER
+ * Redundant header removed to align with global AppHeader.
  */
 export default function HubDirectory() {
   const { user } = useUser();
@@ -61,21 +57,6 @@ export default function HubDirectory() {
 
   return (
     <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 px-4 pt-6">
-      <header className="flex items-center justify-between">
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">
-           <ChevronLeft className="h-6 w-6 text-slate-400" />
-        </div>
-        <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-slate-900 rounded-lg flex items-center justify-center p-1.5">
-               <Users className="h-full w-auto text-primary" />
-            </div>
-            <span className="font-headline text-sm font-black uppercase italic text-slate-900">Find Your Family Hub</span>
-        </div>
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">
-           <Menu className="h-6 w-6 text-slate-400" />
-        </div>
-      </header>
-
       <div className="bg-slate-100 p-6 rounded-[2.5rem] space-y-6 shadow-inner">
          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">

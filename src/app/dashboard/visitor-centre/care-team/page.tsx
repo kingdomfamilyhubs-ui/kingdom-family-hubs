@@ -8,13 +8,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   MessageSquare, 
   Phone, 
-  ChevronLeft, 
   Users, 
   Heart, 
   User, 
   Home, 
-  Waypoints,
-  Menu
+  Waypoints
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +24,7 @@ const TEAM = [
 
 /**
  * SCREEN 9: MY CARE TEAM
+ * Redundant header removed to align with global AppHeader.
  */
 export default function MyCareTeam() {
   const router = useRouter();
@@ -34,28 +33,13 @@ export default function MyCareTeam() {
   const currentPath = (href: string) => pathname === href;
 
   return (
-    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 px-4 pt-6">
-      <header className="flex items-center justify-between">
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">
-           <ChevronLeft className="h-6 w-6 text-slate-400" />
-        </div>
-        <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-slate-900 rounded-lg flex items-center justify-center p-1.5">
-               <Users className="h-full w-auto text-primary" />
-            </div>
-            <span className="font-headline text-sm font-black uppercase italic text-slate-900">My Care Team</span>
-        </div>
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">
-           <Menu className="h-6 w-6 text-slate-400" />
-        </div>
-      </header>
-
-      <div className="space-y-1">
+    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 pt-6">
+      <div className="space-y-1 px-4">
         <h2 className="text-sm font-black uppercase tracking-widest text-[#0047ab]">YOUR CARE TEAM</h2>
         <div className="h-1 w-12 bg-[#ff8c00] rounded-full" />
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-4 px-4">
         {TEAM.map((member) => (
           <Card key={member.name} className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden group">
             <CardContent className="p-6 md:p-8 flex items-center gap-6">
@@ -85,7 +69,7 @@ export default function MyCareTeam() {
         ))}
       </div>
 
-      <div className="text-center space-y-6">
+      <div className="text-center space-y-6 px-4">
          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest italic">"Only authorized contacts are shown."</p>
          <Button className="w-full h-16 bg-[#0b0e14] text-white font-black uppercase italic text-[10px] rounded-2xl shadow-xl">
             Request Appointment

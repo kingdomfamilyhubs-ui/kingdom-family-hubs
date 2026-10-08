@@ -2,11 +2,10 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
-  ChevronLeft, 
   Globe, 
   Flame, 
   BookOpen, 
@@ -17,16 +16,13 @@ import {
   Calendar,
   Heart,
   Plane,
-  ShieldCheck,
   ChevronRight,
-  ArrowRight,
   Sparkles,
   User,
   Waypoints,
   Home,
   Crown,
-  Briefcase,
-  Menu
+  Briefcase
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -38,6 +34,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 /**
  * SCREEN 14: INTERNATIONAL VISITOR CENTRE
  * Re-engineered to respond to institutional hero banner signals.
+ * Custom absolute header removed to align with global AppHeader.
  */
 export default function GlobalVisitorPortal() {
   const router = useRouter();
@@ -61,7 +58,7 @@ export default function GlobalVisitorPortal() {
 
   return (
     <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32">
-      <div className="relative h-[45vh] w-full shrink-0 overflow-hidden rounded-b-[4rem] shadow-2xl">
+      <div className="relative h-[45vh] w-full shrink-0 overflow-hidden rounded-b-[4rem] shadow-2xl -mt-6 md:-mt-12 lg:-mt-16">
         <Image 
           src={visitorHeroUrl || "https://picsum.photos/seed/global-reach/1200/800"} 
           alt="International Hub" 
@@ -72,21 +69,6 @@ export default function GlobalVisitorPortal() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
         
-        <header className="absolute top-6 left-6 right-6 flex items-center justify-between z-50">
-          <div className="h-10 w-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center cursor-pointer" onClick={() => router.back()}>
-            <ChevronLeft className="h-6 w-6 text-white" />
-          </div>
-          <div className="flex items-center gap-2">
-              <div className="h-8 w-8 bg-white/10 backdrop-blur-md rounded-lg flex items-center justify-center p-1 border border-white/20">
-                 <Globe className="h-full w-auto text-primary" />
-              </div>
-              <span className="font-headline text-sm font-black uppercase italic text-white">Global Centre</span>
-          </div>
-          <div className="h-10 w-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center">
-            <Menu className="h-5 w-5 text-white" />
-          </div>
-        </header>
-
         <div className="absolute bottom-10 left-0 right-0 px-8 text-center space-y-4">
            <h1 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter text-white drop-shadow-2xl">CONNECT FROM <br /> ANYWHERE</h1>
            <p className="text-primary font-black uppercase text-[10px] tracking-[0.4em]">Global Family. Same Mission.</p>

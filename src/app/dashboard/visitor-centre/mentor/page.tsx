@@ -8,14 +8,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   MessageSquare, 
   Calendar, 
-  ChevronLeft, 
   ShieldCheck, 
   Users, 
   Heart, 
   User, 
   Home, 
   Waypoints,
-  Menu,
   ChevronRight,
   Target
 } from "lucide-react";
@@ -24,6 +22,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * SCREEN 10: MY MENTOR
+ * Redundant header removed to align with global AppHeader.
  */
 export default function MyMentorTerminal() {
   const router = useRouter();
@@ -43,22 +42,7 @@ export default function MyMentorTerminal() {
   const currentPath = (href: string) => pathname === href;
 
   return (
-    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 px-4 pt-6">
-      <header className="flex items-center justify-between">
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">
-           <ChevronLeft className="h-6 w-6 text-slate-400" />
-        </div>
-        <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-slate-900 rounded-lg flex items-center justify-center p-1.5">
-               <Users className="h-full w-auto text-primary" />
-            </div>
-            <span className="font-headline text-sm font-black uppercase italic text-slate-900">My Mentor</span>
-        </div>
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">
-           <Menu className="h-6 w-6 text-slate-400" />
-        </div>
-      </header>
-
+    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 pt-6 px-4">
       <Card className="rounded-[3rem] border-none bg-white shadow-2xl overflow-hidden text-center relative group border border-slate-50">
          <div className="absolute top-0 right-0 p-8 opacity-5"><ShieldCheck className="h-24 w-24" /></div>
          <CardContent className="p-10 space-y-10">

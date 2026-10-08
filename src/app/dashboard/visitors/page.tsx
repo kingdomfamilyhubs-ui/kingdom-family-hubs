@@ -3,68 +3,28 @@
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { 
-  Globe, 
-  UserPlus, 
   ShieldCheck, 
-  Award, 
-  CheckCircle2, 
-  QrCode, 
-  ScanLine, 
-  BookOpen, 
+  FileText, 
   Loader2, 
   Zap, 
-  User, 
-  MapPin, 
-  Plane, 
-  Home, 
-  Sparkles, 
-  Heart, 
-  FileText, 
-  AlertCircle, 
-  Globe2, 
-  Shield, 
-  Trash2, 
+  QrCode, 
+  X, 
   Printer, 
   ChevronLeft, 
-  X, 
-  Star,
-  Users
+  Shield,
+  UserPlus
 } from "lucide-react";
-import { useUser, useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { doc, collection, query, where, setDoc, serverTimestamp, updateDoc, orderBy, deleteDoc } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
-import { Progress } from "@/components/ui/progress";
-import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { useResolvedMedia } from "@/lib/media-vault";
-import { cn } from "@/lib/utils";
 
 /**
  * SCREEN 13 FALLBACK: VISITOR PORTAL / CERTIFICATE
+ * Redundant header removed to align with global AppHeader.
  */
 function InstitutionalCertificate({ visitor, onClose }: { visitor: any, onClose: () => void }) {
   const printRef = useRef<HTMLDivElement>(null);
@@ -169,20 +129,7 @@ export default function VisitorPortal() {
   if (appsLoading) return <div className="p-32 text-center opacity-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>;
 
   return (
-    <div className="max-w-xl mx-auto space-y-10 animate-fade-in pb-24 px-4">
-      <header className="flex items-center justify-between">
-        <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard')} className="rounded-full">
-          <ChevronLeft className="h-6 w-6 text-slate-400" />
-        </Button>
-        <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-slate-900 rounded-lg flex items-center justify-center p-1">
-               <Users className="h-full w-auto text-primary" />
-            </div>
-            <span className="font-headline text-sm font-black uppercase italic text-slate-900">Visitor Portal</span>
-        </div>
-        <div className="h-8 w-8 opacity-0" />
-      </header>
-
+    <div className="max-w-xl mx-auto space-y-10 animate-fade-in pb-24 px-4 pt-6">
       {!activeApp ? (
         <div className="flex flex-col items-center justify-center py-40 gap-8 text-center">
            <div className="h-24 w-24 rounded-[3rem] bg-slate-50 flex items-center justify-center border-2 border-dashed border-slate-200">
@@ -221,22 +168,6 @@ export default function VisitorPortal() {
       )}
 
       {activeApp && showCertificate && <InstitutionalCertificate visitor={activeApp} onClose={() => setShowCertificate(false)} />}
-      
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-           <div className="hidden">Trigger</div>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-           <AlertDialogHeader>
-              <AlertDialogTitle>Back to Dashboard</AlertDialogTitle>
-              <AlertDialogDescription>Return to the main dashboard.</AlertDialogDescription>
-           </AlertDialogHeader>
-           <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={() => router.push('/dashboard')}>Back to Dashboard</AlertDialogAction>
-           </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

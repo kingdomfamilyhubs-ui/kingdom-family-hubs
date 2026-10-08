@@ -4,21 +4,18 @@ import React, { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where, limit } from "firebase/firestore";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { 
-  ChevronLeft, 
   CheckCircle2, 
   Zap, 
   ArrowRight,
   Waypoints,
   Loader2,
   Users,
-  Home,
   ChevronDown,
-  Flame,
   Heart,
+  Home,
   User,
   Circle
 } from "lucide-react";
@@ -30,6 +27,7 @@ import { motion, AnimatePresence } from "framer-motion";
 /**
  * SCREEN 8: MY JOURNEY
  * 11-Stage vertical timeline matching the institutional blueprint.
+ * Custom redundant header removed to align with global AppHeader.
  */
 export default function VisitorJourneyRoadmap() {
   const router = useRouter();
@@ -74,28 +72,15 @@ export default function VisitorJourneyRoadmap() {
   const currentPath = (href: string) => pathname === href;
 
   return (
-    <div className="max-w-xl mx-auto space-y-10 animate-fade-in pb-32 px-4 pt-6">
-      <header className="flex items-center justify-between">
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">
-           <ChevronLeft className="h-6 w-6 text-slate-400" />
-        </div>
-        <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-slate-900 rounded-lg flex items-center justify-center p-1.5">
-               <Users className="h-full w-auto text-primary" />
-            </div>
-            <span className="font-headline text-sm font-black uppercase italic text-slate-900">My Journey</span>
-        </div>
-        <div className="w-10" />
-      </header>
-
-      <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden group border-t-8 border-accent">
+    <div className="max-w-xl mx-auto space-y-10 animate-fade-in pb-32 pt-6">
+      <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden group border-t-8 border-[#ff8c00]">
          <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-1000">
-           <Zap className="h-48 w-48 text-accent" />
+           <Zap className="h-48 w-48 text-[#ff8c00]" />
          </div>
          <div className="relative z-10 space-y-10">
             <div className="space-y-6">
                <div className="space-y-2">
-                  <span className="text-[10px] font-black uppercase text-accent tracking-[0.4em]">Current Objective</span>
+                  <span className="text-[10px] font-black uppercase text-[#ff8c00] tracking-[0.4em]">Current Objective</span>
                   <h3 className="text-3xl font-black uppercase italic leading-none truncate">
                     {stages[currentStageIdx]?.label || "Alignment"}
                   </h3>
@@ -243,4 +228,3 @@ const JOURNEY_STAGES = [
   { id: "SERVING", label: "Serving" },
   { id: "DEPLOYED", label: "Deployment" }
 ];
-

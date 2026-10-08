@@ -4,36 +4,21 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
 import { collection, query, where, limit, doc } from "firebase/firestore";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
-  Plus, 
-  MapPin, 
-  Heart, 
-  Zap, 
   ChevronRight, 
   Users, 
-  BookOpen, 
-  ShieldCheck, 
-  MessageSquare,
+  Globe, 
+  Waypoints, 
+  Sparkles, 
+  Loader2, 
+  CheckCircle2, 
+  QrCode, 
   Flame,
-  Globe,
-  Waypoints,
-  Sparkles,
-  Loader2,
-  Calendar,
   Home,
-  ArrowRight,
-  Crown,
-  CheckCircle2,
-  Shield,
-  QrCode,
-  UserCheck,
-  ChevronLeft,
-  Menu,
-  User,
-  LayoutGrid
+  User
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -42,7 +27,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
  * SCREEN 7: VISITOR DASHBOARD (PRO VERSION)
- * Re-engineered with a professional sharp 16:9 hero banner and real-time branding sync.
+ * Header removed to align with global AppHeader.
  */
 export default function VisitorCentreHome() {
   const { user } = useUser();
@@ -67,24 +52,9 @@ export default function VisitorCentreHome() {
   const displayName = activeVisitor?.firstName || user?.displayName?.split(' ')[0] || "Citizen";
 
   return (
-    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 px-4 pt-6">
-      <header className="flex items-center justify-between">
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => router.back()}>
-           <ChevronLeft className="h-6 w-6 text-slate-400" />
-        </div>
-        <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-slate-900 rounded-lg flex items-center justify-center p-1.5">
-               <Users className="h-full w-auto text-primary" />
-            </div>
-            <span className="font-headline text-sm font-black uppercase italic text-slate-900">Family Hubs</span>
-        </div>
-        <div className="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">
-           <Menu className="h-6 w-6 text-slate-400" />
-        </div>
-      </header>
-
+    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 pt-6">
       {/* PROFESSIONAL 16:9 HERO SECTOR - SHARP ARCHITECTURE */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-none shadow-2xl group">
+      <div className="relative aspect-video w-full overflow-hidden shadow-2xl group -mx-6 md:-mx-12 lg:-mx-16">
         <img 
           src={visitorHeroUrl || "https://picsum.photos/seed/visitor_hq/1200/675"} 
           className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" 
