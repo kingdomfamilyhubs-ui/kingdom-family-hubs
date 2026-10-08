@@ -42,7 +42,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
  * SCREEN 7: VISITOR DASHBOARD (PRO VERSION)
- * Re-engineered with a professional 16:9 hero banner and real-time branding sync.
+ * Re-engineered with a professional sharp 16:9 hero banner and real-time branding sync.
  */
 export default function VisitorCentreHome() {
   const { user } = useUser();
@@ -83,8 +83,8 @@ export default function VisitorCentreHome() {
         </div>
       </header>
 
-      {/* PROFESSIONAL 16:9 HERO SECTOR */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-[3rem] shadow-2xl border-4 border-white group">
+      {/* PROFESSIONAL 16:9 HERO SECTOR - SHARP ARCHITECTURE */}
+      <div className="relative aspect-video w-full overflow-hidden rounded-none shadow-2xl group">
         <img 
           src={visitorHeroUrl || "https://picsum.photos/seed/visitor_hq/1200/675"} 
           className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" 
