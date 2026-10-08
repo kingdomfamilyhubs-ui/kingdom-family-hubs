@@ -32,7 +32,8 @@ import {
   Activity,
   Menu,
   Crown,
-  Users
+  Users,
+  Home
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
