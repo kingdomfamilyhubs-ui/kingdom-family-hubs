@@ -25,7 +25,8 @@ import {
   Waypoints,
   Home,
   Crown,
-  Briefcase
+  Briefcase,
+  Menu
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -33,8 +34,6 @@ import Image from "next/image";
 
 /**
  * SCREEN 14: INTERNATIONAL VISITOR CENTRE
- * Global portal for high-fidelity international synchronization.
- * UPDATED: Linked Conference options to the central Events terminal.
  */
 export default function GlobalVisitorPortal() {
   const router = useRouter();
@@ -59,30 +58,33 @@ export default function GlobalVisitorPortal() {
           fill 
           className="object-cover opacity-80"
           priority
+          data-ai-hint="global connectivity"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
         
         <header className="absolute top-6 left-6 right-6 flex items-center justify-between z-50">
-          <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full bg-white/20 text-white backdrop-blur-md">
-            <ChevronLeft className="h-6 w-6" />
-          </Button>
+          <div className="h-10 w-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center cursor-pointer" onClick={() => router.back()}>
+            <ChevronLeft className="h-6 w-6 text-white" />
+          </div>
           <div className="flex items-center gap-2">
               <div className="h-8 w-8 bg-white/10 backdrop-blur-md rounded-lg flex items-center justify-center p-1 border border-white/20">
                  <Globe className="h-full w-auto text-primary" />
               </div>
               <span className="font-headline text-sm font-black uppercase italic text-white">Global Centre</span>
           </div>
-          <div className="w-8" />
+          <div className="h-10 w-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center">
+            <Menu className="h-5 w-5 text-white" />
+          </div>
         </header>
 
         <div className="absolute bottom-10 left-0 right-0 px-8 text-center space-y-4">
-           <h1 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter text-white">CONNECT FROM <br /> ANYWHERE</h1>
+           <h1 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter text-white drop-shadow-2xl">CONNECT FROM <br /> ANYWHERE</h1>
            <p className="text-primary font-black uppercase text-[10px] tracking-[0.4em]">Global Family. Same Mission.</p>
         </div>
       </div>
 
-      <section className="px-6 space-y-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="px-6 space-y-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {OPTIONS.map((opt) => (
             <div 
               key={opt.id} 
@@ -95,8 +97,8 @@ export default function GlobalVisitorPortal() {
                )}>
                   <opt.icon className="h-8 w-8" />
                </div>
-               <span className="text-[8px] font-black uppercase text-slate-900 tracking-widest text-center leading-tight max-w-[80px]">
-                 {opt.label}
+               <span className="text-[9px] font-black uppercase text-slate-900 tracking-widest text-center leading-tight max-w-[80px]">
+                 <AutoTranslate>{opt.label}</AutoTranslate>
                </span>
             </div>
           ))}
@@ -104,13 +106,13 @@ export default function GlobalVisitorPortal() {
 
         <Button 
           onClick={() => router.push('/dashboard/visitor-centre/events')}
-          className="w-full h-16 bg-[#0047ab] text-white rounded-full font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-[1.02]"
+          className="w-full h-20 bg-[#0047ab] text-white rounded-[2rem] font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-[1.02] active:scale-95"
         >
-           Explore Upcoming Conferences
+           Explore Global Opportunities <ChevronRight className="ml-2 h-5 w-5" />
         </Button>
       </section>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-20 flex items-center justify-around px-6 shadow-2xl">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-24 flex items-center justify-around px-8 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] rounded-t-[2.5rem]">
          {[
            { icon: Home, label: "Home", href: "/dashboard/visitor-centre" },
            { icon: Waypoints, label: "Journey", href: "/dashboard/visitor-centre/journey" },
@@ -118,8 +120,8 @@ export default function GlobalVisitorPortal() {
            { icon: Users, label: "Family Hub", href: "/dashboard/hubs" },
            { icon: User, label: "Profile", href: "/dashboard/profile" }
          ].map((t) => (
-           <button key={t.label} onClick={() => router.push(t.href)} className="flex flex-col items-center gap-1.5 text-slate-300">
-              <t.icon className="h-5 w-5" />
+           <button key={t.label} onClick={() => router.push(t.href)} className={cn("flex flex-col items-center gap-1.5 transition-all duration-300", "/dashboard/visitor-centre/international" === t.href ? "text-[#0047ab] scale-110" : "text-slate-300")}>
+              <t.icon className={cn("h-6 w-6", "/dashboard/visitor-centre/international" === t.href && "fill-[#0047ab]")} />
               <span className="text-[8px] font-black uppercase tracking-widest">{t.label}</span>
            </button>
          ))}

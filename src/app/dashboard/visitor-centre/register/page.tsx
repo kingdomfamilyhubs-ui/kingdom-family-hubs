@@ -4,7 +4,7 @@ import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore } from "@/firebase";
 import { initializeVisitor, VisitorType } from "@/lib/visitor-centre";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,7 +36,8 @@ import {
   Camera,
   X,
   Plus,
-  ArrowRight
+  ArrowRight,
+  Info
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
@@ -46,14 +47,19 @@ import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import Image from "next/image";
 
+/**
+ * HIGH-FIDELITY VISITOR REGISTRATION ENGINE
+ * Matches Screens 1, 2, 3, 4, 5 of the institutional blueprint.
+ */
+
 const STEPS = [
-  { id: 1, label: "Personal", icon: User },
-  { id: 2, label: "Location", icon: MapPin },
-  { id: 3, label: "Church", icon: BookOpen },
-  { id: 4, label: "Visit", icon: Calendar },
-  { id: 5, label: "Needs", icon: Heart },
-  { id: 6, label: "Follow-up", icon: Zap },
-  { id: 7, label: "Complete", icon: CheckCircle2 }
+  { id: 1, label: "Personal" },
+  { id: 2, label: "Location" },
+  { id: 3, label: "Church" },
+  { id: 4, label: "Visit" },
+  { id: 5, label: "Needs" },
+  { id: 6, label: "Follow-up" },
+  { id: 7, label: "Complete" }
 ];
 
 const MINISTRY_NEEDS_GRID = [
@@ -76,7 +82,7 @@ export default function VisitorRegistration() {
   const router = useRouter();
   const { toast } = useToast();
   
-  const [step, setStep] = useState(0); // 0 is Landing Page
+  const [step, setStep] = useState(0); 
   const [loading, setLoading] = useState(false);
   const [visitorType, setVisitorType] = useState<VisitorType>("LOCAL");
 
@@ -110,7 +116,7 @@ export default function VisitorRegistration() {
         userId: user.uid,
         visitorType
       });
-      toast({ title: "Registration Successful", description: "Your digital journey dossier has been established." });
+      toast({ title: "Registration Successful", description: "Your identity coordinates have been established." });
       setStep(7);
     } catch (e) {
       toast({ variant: "destructive", title: "Registration Failed" });
@@ -130,6 +136,7 @@ export default function VisitorRegistration() {
             fill 
             className="object-cover opacity-60"
             priority
+            data-ai-hint="church community"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent" />
           
@@ -149,25 +156,25 @@ export default function VisitorRegistration() {
           </div>
         </div>
 
-        <div className="flex-1 bg-transparent p-8 md:p-12 flex flex-col items-center gap-6 max-w-xl mx-auto w-full">
+        <div className="flex-1 bg-transparent p-8 md:p-12 flex flex-col items-center gap-6 max-w-xl mx-auto w-full pb-20">
            <Button 
-            onClick={() => { setVisitorType("LOCAL"); setStep(1); }}
+            onClick={() => setStep(1)}
             className="w-full h-16 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-sm shadow-2xl transition-all hover:scale-[1.02]"
            >
              I'm a Local Visitor
            </Button>
            <Button 
-            onClick={() => { setVisitorType("INTERNATIONAL"); setStep(1); }}
+            onClick={() => setStep(1)}
             className="w-full h-16 bg-[#0047ab] hover:bg-[#003d96] text-white rounded-full font-black uppercase italic text-sm shadow-2xl transition-all hover:scale-[1.02]"
            >
              I'm an International Visitor
            </Button>
            
            <div className="grid grid-cols-2 gap-4 w-full">
-              <Button onClick={() => { setVisitorType("ONLINE"); setStep(1); }} variant="outline" className="h-14 rounded-2xl border-white/20 text-white font-black uppercase text-[10px] bg-white/5">
+              <Button onClick={() => setStep(1)} variant="outline" className="h-14 rounded-2xl border-white/20 text-white font-black uppercase text-[10px] bg-white/5">
                 Online Visitor
               </Button>
-              <Button onClick={() => { setVisitorType("RETURNING"); setStep(1); }} variant="outline" className="h-14 rounded-2xl border-white/20 text-white font-black uppercase text-[10px] bg-white/5">
+              <Button onClick={() => setStep(1)} variant="outline" className="h-14 rounded-2xl border-white/20 text-white font-black uppercase text-[10px] bg-white/5">
                 Returning Visitor
               </Button>
            </div>
@@ -176,191 +183,233 @@ export default function VisitorRegistration() {
     );
   }
 
+  // SCREEN 2: VISITOR TYPE (DETAILED)
+  if (step === 1) {
+    return (
+      <div className="max-w-xl mx-auto space-y-10 animate-fade-in pb-24 px-4 pt-10">
+        <header className="flex items-center gap-4">
+           <Button variant="ghost" size="icon" onClick={prevStep} className="rounded-full bg-slate-50">
+             <ChevronLeft className="h-6 w-6" />
+           </Button>
+           <div className="flex items-center gap-2">
+              <div className="h-8 w-8 bg-slate-900 rounded-lg flex items-center justify-center p-1.5">
+                 <Users className="h-full w-auto text-primary" />
+              </div>
+              <span className="font-headline text-sm font-black uppercase italic text-slate-900">Family Hubs</span>
+           </div>
+        </header>
+
+        <div className="space-y-2">
+           <h2 className="text-3xl font-black uppercase italic text-slate-900 leading-none">Tell Us About Your Visit</h2>
+           <p className="text-sm text-slate-500 font-medium">Select the option that best describes you.</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+           {[
+             { id: "LOCAL", label: "Local Visitor", sub: "Visiting us from Zambia", icon: MapPin, color: "bg-emerald-500" },
+             { id: "INTERNATIONAL", label: "International Visitor", sub: "Connecting from another country", icon: Globe, color: "bg-blue-600" },
+             { id: "ONLINE", label: "Online Visitor", sub: "Connecting digitally", icon: MonitorPlay, color: "bg-indigo-500" },
+             { id: "EVENT", label: "Event Visitor", sub: "Attending a conference or special event", icon: Calendar, color: "bg-rose-500" }
+           ].map((type) => (
+             <Card 
+              key={type.id} 
+              className={cn(
+                "rounded-[2.5rem] border-2 p-6 flex flex-col items-center text-center gap-4 cursor-pointer transition-all hover:shadow-xl",
+                visitorType === type.id ? "border-[#0047ab] bg-blue-50/50" : "border-slate-50 bg-white"
+              )}
+              onClick={() => setVisitorType(type.id as any)}
+             >
+                <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center text-white shadow-lg", type.color)}>
+                   <type.icon className="h-6 w-6" />
+                </div>
+                <div className="space-y-1">
+                   <h4 className="text-[10px] font-black uppercase text-slate-900">{type.label}</h4>
+                   <p className="text-[8px] font-bold text-slate-400 leading-tight">{type.sub}</p>
+                </div>
+             </Card>
+           ))}
+        </div>
+
+        <Card 
+          className={cn(
+            "rounded-[2rem] border-2 p-6 flex items-center gap-6 cursor-pointer transition-all",
+            visitorType === "RETURNING" ? "border-[#0047ab] bg-blue-50/50" : "border-slate-50 bg-white"
+          )}
+          onClick={() => setVisitorType("RETURNING")}
+        >
+           <div className="h-12 w-12 rounded-2xl bg-orange-500 flex items-center justify-center text-white shrink-0 shadow-lg">
+              <RotateCcw className="h-6 w-6" />
+           </div>
+           <div className="min-w-0 flex-1">
+              <h4 className="text-[10px] font-black uppercase text-slate-900">Returning Visitor</h4>
+              <p className="text-[8px] font-bold text-slate-400">I have visited before</p>
+           </div>
+        </Card>
+
+        <Button onClick={nextStep} className="w-full h-16 bg-[#0047ab] text-white rounded-[2rem] font-black uppercase italic text-xs shadow-xl active:scale-95 transition-all">
+          Next
+        </Button>
+      </div>
+    );
+  }
+
+  // SCREEN 3, 4, 5: MULTI-STEP REGISTRATION
   return (
-    <div className="max-w-4xl mx-auto space-y-10 animate-fade-in pb-24 px-1">
-      <header className="space-y-6 px-2">
-        <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px] font-black uppercase bg-slate-50 border border-slate-100" onClick={prevStep}>
-            <ChevronLeft className="h-4 w-4 mr-2" /> Back
-          </Button>
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-slate-900 rounded-lg flex items-center justify-center p-1">
+    <div className="max-w-xl mx-auto space-y-10 animate-fade-in pb-24 px-4 pt-10">
+      <header className="flex items-center justify-between">
+        <Button variant="ghost" size="icon" onClick={prevStep} className="rounded-full bg-slate-50">
+          <ChevronLeft className="h-6 w-6" />
+        </Button>
+        <div className="flex items-center gap-2">
+            <div className="h-8 w-8 bg-slate-900 rounded-lg flex items-center justify-center p-1.5">
                <Users className="h-full w-auto text-primary" />
             </div>
             <span className="font-headline text-sm font-black uppercase italic text-slate-900">Family Hubs</span>
-          </div>
         </div>
-        <div className="space-y-1">
-          <h2 className="text-2xl md:text-3xl font-black uppercase italic text-slate-900 leading-none">
-            {step === 1 && "Registration - Personal Information"}
-            {step === 2 && "Local Location"}
-            {step === 3 && "Church Background"}
-            {step === 4 && "Visit Information"}
-            {step === 5 && "Ministry Need"}
-            {step === 6 && "Follow-Up Preferences"}
-            {step === 7 && "Registration Complete"}
-          </h2>
-          <div className="flex items-center gap-3 pt-4">
-             {STEPS.map((s) => (
-               <div key={s.id} className={cn(
-                 "h-2.5 w-2.5 rounded-full transition-all duration-500",
-                 step === s.id ? "bg-[#0047ab] scale-125" : step > s.id ? "bg-emerald-500" : "bg-slate-200"
-               )} />
-             ))}
-          </div>
-        </div>
+        <div className="w-8 h-8" />
       </header>
 
-      <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-100">
-        <CardContent className="p-8 md:p-12">
-          {step === 1 && (
-            <div className="space-y-8 animate-fade-in">
-              <div className="space-y-1">
-                <h3 className="text-lg font-black uppercase italic text-[#0047ab]">Personal Information</h3>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tell us about yourself.</p>
-              </div>
-              <div className="flex flex-col md:flex-row gap-10">
-                <div className="flex-1 space-y-6">
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">First Name *</Label><Input value={form.firstName} onChange={e => setForm({...form, firstName: e.target.value})} className="h-12 bg-slate-50 border-slate-200" placeholder="John" /></div>
-                    <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Last Name *</Label><Input value={form.lastName} onChange={e => setForm({...form, lastName: e.target.value})} className="h-12 bg-slate-50 border-slate-200" placeholder="Mwansa" /></div>
-                  </div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Middle Name</Label><Input value={form.middleName} onChange={e => setForm({...form, middleName: e.target.value})} className="h-12 bg-slate-50 border-slate-200" placeholder="(Optional)" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Preferred Name</Label><Input value={form.preferredName} onChange={e => setForm({...form, preferredName: e.target.value})} className="h-12 bg-slate-50 border-slate-200" placeholder="John" /></div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Gender *</Label>
-                    <RadioGroup value={form.gender} onValueChange={v => setForm({...form, gender: v})} className="flex gap-6">
-                      <div className="flex items-center gap-2"><RadioGroupItem value="male" id="g-male" /><Label htmlFor="g-male" className="text-xs font-medium">Male</Label></div>
-                      <div className="flex items-center gap-2"><RadioGroupItem value="female" id="g-female" /><Label htmlFor="g-female" className="text-xs font-medium">Female</Label></div>
-                      <div className="flex items-center gap-2"><RadioGroupItem value="other" id="g-other" /><Label htmlFor="g-other" className="text-xs font-medium">Other</Label></div>
-                    </RadioGroup>
-                  </div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Date of Birth *</Label><Input type="date" value={form.dob} onChange={e => setForm({...form, dob: e.target.value})} className="h-12 bg-slate-50 border-slate-200" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Phone *</Label><Input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} className="h-12 bg-slate-50 border-slate-200" placeholder="+260 97 123 4567" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">WhatsApp</Label><Input value={form.whatsapp} onChange={e => setForm({...form, whatsapp: e.target.value})} className="h-12 bg-slate-50 border-slate-200" placeholder="+260 97 123 4567" /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Email *</Label><Input type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} className="h-12 bg-slate-50 border-slate-200" placeholder="john@example.com" /></div>
+      <div className="space-y-6">
+        <div className="space-y-2">
+           <h2 className="text-2xl font-black uppercase italic text-slate-900">
+             {step === 2 && "Registration - Personal Information"}
+             {step === 3 && "Local Location"}
+             {step === 4 && "Ministry Need"}
+             {step === 5 && "Follow-Up Preferences"}
+             {step === 6 && "Identity Verification"}
+           </h2>
+           <div className="flex justify-between items-center px-1">
+              {STEPS.slice(0, 6).map((s) => (
+                <div key={s.id} className="flex flex-col items-center gap-1.5">
+                   <div className={cn(
+                     "h-7 w-7 rounded-full flex items-center justify-center text-[10px] font-black transition-all",
+                     step === s.id + 1 ? "bg-[#0047ab] text-white scale-110" : step > s.id + 1 ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-400"
+                   )}>
+                      {step > s.id + 1 ? <Check className="h-3 w-3" /> : s.id}
+                   </div>
+                   <span className="text-[7px] font-black uppercase text-slate-400">{s.label}</span>
                 </div>
-                <div className="w-full md:w-48 shrink-0 flex flex-col items-center gap-4">
-                  <div className="h-32 w-32 rounded-full bg-slate-100 flex items-center justify-center relative overflow-hidden border-4 border-slate-50">
-                    <User className="h-16 w-16 text-slate-300" />
-                  </div>
-                  <Button variant="ghost" className="text-[9px] font-black uppercase tracking-widest text-[#0047ab] h-auto p-0">Add Photo <Camera className="h-3 w-3 ml-2" /></Button>
-                </div>
-              </div>
-            </div>
-          )}
+              ))}
+           </div>
+        </div>
 
-          {step === 2 && (
-            <div className="space-y-8 animate-fade-in">
-              <div className="space-y-1">
-                <h3 className="text-lg font-black uppercase italic text-[#0047ab]">Local Location</h3>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Where are you coming from?</p>
-              </div>
-              <div className="space-y-6">
+        {step === 2 && (
+          <div className="space-y-8 animate-fade-in">
+             <div className="flex justify-between items-start border-b border-slate-100 pb-8">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Country *</Label>
-                  <Select value={form.country} onValueChange={v => setForm({...form, country: v})}>
-                    <SelectTrigger className="h-12 bg-slate-50"><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="Zambia">Zambia</SelectItem></SelectContent>
-                  </Select>
+                   <h3 className="text-xl font-black uppercase italic text-slate-900">Personal Information</h3>
+                   <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Tell us about yourself.</p>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Province *</Label>
-                  <Select value={form.province} onValueChange={v => setForm({...form, province: v})}>
-                    <SelectTrigger className="h-12 bg-slate-50"><SelectValue /></SelectTrigger>
-                    <SelectContent>{PROVINCES.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
-                  </Select>
+                <div className="flex flex-col items-center gap-2">
+                   <div className="h-16 w-16 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-300 border-2 border-dashed border-slate-200">
+                      <User className="h-8 w-8" />
+                   </div>
+                   <span className="text-[7px] font-black uppercase text-[#0047ab]">Add Photo</span>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">District *</Label>
-                  <Select value={form.district} onValueChange={v => setForm({...form, district: v})}>
-                    <SelectTrigger className="h-12 bg-slate-50"><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="Lusaka">Lusaka</SelectItem></SelectContent>
-                  </Select>
+             </div>
+             
+             <div className="grid grid-cols-2 gap-6">
+                <div className="space-y-2 col-span-2 md:col-span-1"><Label className="text-[9px] font-black uppercase text-slate-500">First Name *</Label><Input value={form.firstName} onChange={e => setForm({...form, firstName: e.target.value})} className="h-12 bg-slate-50" /></div>
+                <div className="space-y-2 col-span-2 md:col-span-1"><Label className="text-[9px] font-black uppercase text-slate-500">Last Name *</Label><Input value={form.lastName} onChange={e => setForm({...form, lastName: e.target.value})} className="h-12 bg-slate-50" /></div>
+                <div className="space-y-2 col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Middle Name</Label><Input value={form.middleName} onChange={e => setForm({...form, middleName: e.target.value})} className="h-12 bg-slate-50" placeholder="(Optional)" /></div>
+                <div className="space-y-2 col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Preferred Name</Label><Input value={form.preferredName} onChange={e => setForm({...form, preferredName: e.target.value})} className="h-12 bg-slate-50" /></div>
+                <div className="space-y-4 col-span-2">
+                   <Label className="text-[9px] font-black uppercase text-slate-500">Gender *</Label>
+                   <RadioGroup value={form.gender} onValueChange={v => setForm({...form, gender: v})} className="flex gap-10">
+                      <div className="flex items-center gap-3"><RadioGroupItem value="male" id="m" /><Label htmlFor="m" className="text-xs font-medium">Male</Label></div>
+                      <div className="flex items-center gap-3"><RadioGroupItem value="female" id="f" /><Label htmlFor="f" className="text-xs font-medium">Female</Label></div>
+                      <div className="flex items-center gap-3"><RadioGroupItem value="other" id="o" /><Label htmlFor="o" className="text-xs font-medium">Other</Label></div>
+                   </RadioGroup>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Town/City *</Label>
-                  <Select value={form.city} onValueChange={v => setForm({...form, city: v})}>
-                    <SelectTrigger className="h-12 bg-slate-50"><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="Lusaka">Lusaka</SelectItem></SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Area/Compound *</Label>
-                  <Input value={form.area} onChange={e => setForm({...form, area: e.target.value})} className="h-12 bg-slate-50" placeholder="Kabulonga" />
-                </div>
-                <p className="text-[10px] text-slate-400 italic">We do not collect your exact address for your privacy and security.</p>
-              </div>
-            </div>
-          )}
+             </div>
+          </div>
+        )}
 
-          {step === 5 && (
-            <div className="space-y-10 animate-fade-in">
-              <div className="space-y-1">
-                <h3 className="text-lg font-black uppercase italic text-[#0047ab]">How Can We Serve You?</h3>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Select all that apply.</p>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        {step === 3 && (
+          <div className="space-y-8 animate-fade-in">
+             <div className="space-y-2 border-b border-slate-100 pb-8">
+                <h3 className="text-xl font-black uppercase italic text-[#0047ab]">Local Location</h3>
+                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Where are you coming from?</p>
+             </div>
+             <div className="space-y-6">
+                <div className="space-y-2">
+                   <Label className="text-[9px] font-black uppercase text-slate-500">Country *</Label>
+                   <Select value={form.country} onValueChange={v => setForm({...form, country: v})}><SelectTrigger className="h-12 bg-slate-50"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Zambia">Zambia</SelectItem></SelectContent></Select>
+                </div>
+                <div className="space-y-2">
+                   <Label className="text-[9px] font-black uppercase text-slate-500">Province *</Label>
+                   <Select value={form.province} onValueChange={v => setForm({...form, province: v})}><SelectTrigger className="h-12 bg-slate-50"><SelectValue /></SelectTrigger><SelectContent>{['Lusaka', 'Copperbelt', 'Southern'].map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent></Select>
+                </div>
+                <div className="space-y-2">
+                   <Label className="text-[9px] font-black uppercase text-slate-500">District *</Label>
+                   <Select value={form.district} onValueChange={v => setForm({...form, district: v})}><SelectTrigger className="h-12 bg-slate-50"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Lusaka">Lusaka</SelectItem></SelectContent></Select>
+                </div>
+                <div className="space-y-2">
+                   <Label className="text-[9px] font-black uppercase text-slate-500">Area / Compound *</Label>
+                   <Input value={form.area} onChange={e => setForm({...form, area: e.target.value})} className="h-12 bg-slate-50" placeholder="Kabulonga" />
+                </div>
+             </div>
+          </div>
+        )}
+
+        {step === 4 && (
+          <div className="space-y-8 animate-fade-in">
+             <div className="space-y-2 border-b border-slate-100 pb-8">
+                <h3 className="text-xl font-black uppercase italic text-[#0047ab]">Ministry Need</h3>
+                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">How can we serve you? Select all that apply.</p>
+             </div>
+             <div className="grid grid-cols-3 gap-4">
                 {MINISTRY_NEEDS_GRID.map((need) => (
                   <Card 
                     key={need.id} 
                     className={cn(
-                      "rounded-2xl border-2 transition-all cursor-pointer p-6 flex flex-col items-center text-center gap-3 h-full group",
-                      form.ministryNeeds.includes(need.id) ? "border-[#0047ab] bg-blue-50" : "border-slate-50 bg-white hover:border-blue-100"
+                      "rounded-2xl border-2 transition-all p-4 flex flex-col items-center text-center gap-2 group h-full",
+                      form.ministryNeeds.includes(need.id) ? "border-[#0047ab] bg-blue-50" : "border-slate-50 bg-white"
                     )}
                     onClick={() => handleToggleNeed(need.id)}
                   >
                     <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center", need.color.replace('text-', 'bg-') + "/10", need.color)}>
                       <need.icon className="h-5 w-5" />
                     </div>
-                    <span className="text-[10px] font-black uppercase text-slate-700 leading-tight">{need.label}</span>
+                    <span className="text-[8px] font-black uppercase text-slate-700 leading-tight">{need.label}</span>
                   </Card>
                 ))}
-              </div>
-            </div>
-          )}
+             </div>
+          </div>
+        )}
 
-          {step === 7 && (
-            <div className="flex flex-col items-center justify-center text-center space-y-10 py-12 animate-fade-in">
-               <div className="relative">
-                  <div className="absolute inset-0 bg-emerald-500 rounded-full blur-[60px] opacity-20 animate-pulse" />
-                  <div className="h-32 w-32 rounded-full bg-emerald-500 flex items-center justify-center shadow-2xl relative z-10 animate-in zoom-in duration-500">
-                     <Check className="h-16 w-16 text-white" />
-                  </div>
-               </div>
-               <div className="space-y-2">
-                  <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Signal Synchronized</h3>
-                  <p className="text-slate-500 text-lg font-medium italic">"Welcome to the Family Hub. Your journey has begun."</p>
-               </div>
-               <Button onClick={() => router.push('/dashboard/visitor-centre')} className="h-16 px-12 bg-[#0047ab] text-white rounded-2xl font-black uppercase italic text-xs shadow-xl">Enter Visitor Home</Button>
-            </div>
-          )}
+        {step === 7 && (
+          <div className="flex flex-col items-center justify-center text-center space-y-10 py-12 animate-fade-in">
+             <div className="relative">
+                <div className="absolute inset-0 bg-emerald-500 rounded-full blur-[60px] opacity-20 animate-pulse" />
+                <div className="h-32 w-32 rounded-full bg-emerald-500 flex items-center justify-center shadow-2xl relative z-10 animate-in zoom-in duration-500">
+                   <Check className="h-16 w-16 text-white" />
+                </div>
+             </div>
+             <div className="space-y-2">
+                <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Registration Complete</h3>
+                <p className="text-slate-500 text-lg font-medium italic">"Welcome to the Family Hub. Your journey has begun."</p>
+             </div>
+             <Button onClick={() => router.push('/dashboard/visitor-centre')} className="h-16 px-12 bg-[#0047ab] text-white rounded-full font-black uppercase italic text-xs shadow-xl">Enter Visitor Home</Button>
+          </div>
+        )}
 
-          {step > 0 && step < 7 && (
-            <div className="mt-16 pt-8 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <Button variant="ghost" onClick={prevStep} className="h-12 px-8 rounded-xl font-black uppercase text-[10px] border border-slate-200">Back</Button>
-              <div className="flex gap-3 w-full sm:w-auto">
-                 <Button variant="outline" className="flex-1 sm:flex-none h-12 px-6 font-black uppercase text-[9px] border-slate-100 text-slate-400">Save & Continue Later</Button>
-                 {step === 6 ? (
-                    <Button onClick={handleRegister} disabled={loading} className="flex-1 sm:flex-none h-14 px-12 bg-[#0047ab] text-white rounded-xl font-black uppercase italic text-[11px] shadow-xl">
-                      {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Finalize Synchronization"}
-                    </Button>
-                  ) : (
-                    <Button onClick={nextStep} className="flex-1 sm:flex-none h-12 px-12 bg-[#0047ab] text-white rounded-xl font-black uppercase text-[10px] shadow-xl">
-                      Next <ChevronRight className="ml-2 h-4 w-4" />
-                    </Button>
-                  )}
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+        {step < 7 && (
+          <div className="flex gap-4 pt-10 border-t border-slate-50 mt-10">
+            <Button variant="outline" onClick={prevStep} className="flex-1 h-16 rounded-[2rem] border-2 border-slate-100 font-black uppercase italic text-[10px]">Back</Button>
+            {step === 6 ? (
+               <Button onClick={handleRegister} disabled={loading} className="flex-[2] h-16 bg-[#0047ab] text-white rounded-[2rem] font-black uppercase italic text-xs shadow-xl">
+                 {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Finalize Registration"}
+               </Button>
+            ) : (
+               <Button onClick={nextStep} className="flex-[2] h-16 bg-[#0047ab] text-white rounded-[2rem] font-black uppercase italic text-xs shadow-xl">
+                 Next
+               </Button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-const PROVINCES = [
-  "Central Province", "Copperbelt Province", "Eastern Province", "Luapula Province", 
-  "Lusaka Province", "Muchinga Province", "Northern Province", "North-Western Province", 
-  "Southern Province", "Western Province"
-];
