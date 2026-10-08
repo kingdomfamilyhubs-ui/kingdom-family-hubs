@@ -56,7 +56,8 @@ import {
   User,
   Layout,
   MicVocal,
-  Compass
+  Compass,
+  ClipboardList
 } from "lucide-react";
 
 import {
@@ -154,6 +155,15 @@ export function DashboardSidebar() {
       ],
     },
     {
+      title: "visitor_centre",
+      items: [
+        { name: "visitor_home", href: "/dashboard/visitor-centre", icon: MapPin },
+        { name: "register_visitor", href: "/dashboard/visitor-centre/register", icon: UserPlus },
+        { name: "my_journey", href: "/dashboard/visitor-centre/journey", icon: Waypoints },
+        { name: "foundation_class", href: "/dashboard/visitor-centre/foundation", icon: GraduationCap },
+      ]
+    },
+    {
       title: "prophetic_frequency",
       items: [
         { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay },
@@ -192,6 +202,7 @@ export function DashboardSidebar() {
       role: "admin",
       items: [
         { name: "grid_security", href: "/dashboard/admin/security", icon: Lock },
+        { name: "visitor_management", href: "/dashboard/admin/visitors", icon: ClipboardList },
         { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck },
         { name: "support_signals", href: "/dashboard/admin/support", icon: MessageCircle },
         { name: "page_builder", href: "/dashboard/admin/pages", icon: Layout },
