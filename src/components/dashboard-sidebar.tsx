@@ -112,6 +112,10 @@ export function DashboardSidebar() {
   );
   const { data: profile } = useDoc(userRef);
 
+  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+  const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
+
   const conversationsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(
