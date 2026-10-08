@@ -24,7 +24,8 @@ import {
   Zap,
   ShieldCheck,
   Globe,
-  Smartphone
+  Smartphone,
+  Clock
 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
