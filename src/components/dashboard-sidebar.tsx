@@ -116,24 +116,6 @@ export function DashboardSidebar() {
   const { data: landingSettings } = useDoc(landingSettingsRef);
   const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
 
-  const conversationsQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return query(
-      collection(firestore, "conversations"),
-      where("participantIds", "array-contains", user.uid)
-    );
-  }, [firestore, user]);
-  const { data: conversations } = useCollection(conversationsQuery);
-
-  const unreadCount = React.useMemo(() => {
-    if (!user || !conversations) return 0;
-    return conversations.filter(convo => {
-      const myLastRead = convo.lastRead?.[user.uid]?.toMillis ? convo.lastRead[user.uid].toMillis() : 0;
-      const lastUpdated = convo.updatedAt?.toMillis ? convo.updatedAt.toMillis() : 0;
-      return lastUpdated > myLastRead;
-    }).length;
-  }, [conversations, user]);
-
   const isAdmin = checkIsAdmin(user?.email, null, profile?.roleId);
   const isVisitor = profile?.accountType === "VISITOR";
 
@@ -154,7 +136,6 @@ export function DashboardSidebar() {
         { name: "our_vision", href: "/dashboard/mandate", icon: Target },
         { name: "community_guidelines", href: "/dashboard/guidelines", icon: ShieldCheck },
         { name: "operations_manual", href: "/dashboard/manual", icon: BookMarked },
-        { name: "my_progress", href: "/dashboard/growth", icon: TrendingUp, hideForVisitor: true },
       ],
     },
     {
@@ -163,35 +144,24 @@ export function DashboardSidebar() {
         { name: "visitor_home", href: "/dashboard/visitor-centre", icon: MapPin },
         { name: "register_visitor", href: "/dashboard/visitor-centre/register", icon: UserPlus },
         { name: "my_care_team", href: "/dashboard/visitor-centre/care-team", icon: Heart },
-        { name: "my_mentor", href: "/dashboard/visitor-centre/mentor", icon: UserCheck },
         { name: "my_journey", href: "/dashboard/visitor-centre/journey", icon: Waypoints },
         { name: "foundation_class", href: "/dashboard/visitor-centre/foundation", icon: GraduationCap },
-        { name: "follow_up", href: "/dashboard/visitor-centre/follow-up", icon: Zap },
         { name: "international_visitors", href: "/dashboard/visitor-centre/international", icon: Globe },
       ]
     },
     {
       title: "prophetic_frequency",
+      hideForVisitor: true,
       items: [
-        { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay, hideForVisitor: true },
-        { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2, hideForVisitor: true },
-        { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal, hideForVisitor: true },
-        { name: "healing_stream", href: "/dashboard/healing", icon: Heart, hideForVisitor: true },
-        { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap, hideForVisitor: true },
+        { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay },
+        { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2 },
+        { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal },
+        { name: "healing_stream", href: "/dashboard/healing", icon: Heart },
+        { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap },
         { name: "spirit_life_bible", href: "/dashboard/bible", icon: Book },
-        { name: "prophetic_decrees", href: "/dashboard/affirmations", icon: Sparkles, hideForVisitor: true },
-        { name: "interactive_prayers", href: "/dashboard/interactive-prayers", icon: Flame, hideForVisitor: true },
+        { name: "prophetic_decrees", href: "/dashboard/affirmations", icon: Sparkles },
+        { name: "interactive_prayers", href: "/dashboard/interactive-prayers", icon: Flame },
         { name: "prayer_wall", href: "/dashboard/prayer-wall", icon: Shield },
-      ],
-    },
-    {
-      title: "territorial_sectors",
-      items: [
-        { name: "local_hubs", href: "/dashboard/hubs", icon: MapPin },
-        { name: "connect_groups", href: "/dashboard/communities", icon: Network, hideForVisitor: true },
-        { name: "bible_study", href: "/dashboard/bible-study", icon: BookMarked, hideForVisitor: true },
-        { name: "prophetic_pods", href: "/dashboard/podcasts", icon: Headphones, hideForVisitor: true },
-        { name: "kids_ministry", href: "/dashboard/kids", icon: Gamepad2, hideForVisitor: true },
       ],
     },
     {
@@ -199,9 +169,8 @@ export function DashboardSidebar() {
       items: [
         { name: "visitor_portal", href: "/dashboard/visitors", icon: UserPlus },
         { name: "academy", href: "/dashboard/academy", icon: GraduationCap, hideForVisitor: true },
-        { name: "digital_store", href: "/dashboard/store", icon: ShoppingBag, hideForVisitor: true },
         { name: "global_library", href: "/dashboard/library", icon: Library },
-        { name: "messages", href: "/dashboard/communications", icon: MessageSquare, badge: unreadCount > 0 ? unreadCount : undefined, hideForVisitor: true },
+        { name: "messages", href: "/dashboard/communications", icon: MessageSquare, hideForVisitor: true },
       ],
     },
     {
@@ -209,22 +178,11 @@ export function DashboardSidebar() {
       role: "admin",
       items: [
         { name: "grid_security", href: "/dashboard/admin/security", icon: Lock },
+        { name: "membership_review", href: "/dashboard/admin/membership", icon: Crown },
         { name: "visitor_management", href: "/dashboard/admin/visitors", icon: ClipboardList },
-        { name: "followup_management", href: "/dashboard/admin/follow-up", icon: Zap },
-        { name: "ministry_requests_admin", href: "/dashboard/admin/ministry-requests", icon: Heart },
         { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck },
-        { name: "support_signals", href: "/dashboard/admin/support", icon: MessageCircle },
-        { name: "page_builder", href: "/dashboard/admin/pages", icon: Layout },
         { name: "academy_admin", href: "/dashboard/admin/academy", icon: Settings },
-        { name: "warfare_training_admin", href: "/dashboard/admin/warfare", icon: Swords },
-        { name: "mentorship_admin", href: "/dashboard/admin/mentorship", icon: Crown },
-        { name: "audio_vault_admin", href: "/dashboard/admin/audio-vault", icon: Mic2 },
-        { name: "preaching_admin", href: "/dashboard/admin/preachings", icon: MicVocal },
-        { name: "podcast_admin", href: "/dashboard/admin/podcasts", icon: Headphones },
-        { name: "devotional_admin", href: "/dashboard/admin/devotionals", icon: Zap },
-        { name: "global_library_admin", href: "/dashboard/admin/vault", icon: Library },
         { name: "live_streams_admin", href: "/dashboard/admin/live", icon: Radio },
-        { name: "broadcasting_admin", href: "/dashboard/admin/broadcasting", icon: Tv },
       ],
     },
   ];
@@ -254,8 +212,8 @@ export function DashboardSidebar() {
       <SidebarContent className="px-3 pt-6 scrollbar-hide bg-transparent">
         {menu.map((section, i) => {
           if (section.role === "admin" && !isAdmin) return null;
+          if (isVisitor && (section as any).hideForVisitor) return null;
           
-          // Filter items based on visitor status
           const filteredItems = section.items.filter(item => {
             if (isVisitor && (item as any).hideForVisitor) return false;
             return true;
@@ -291,11 +249,6 @@ export function DashboardSidebar() {
                                 <Link href={item.href} className="flex items-center gap-3" onClick={() => setOpenMobile(false)}>
                                   <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-30 group-hover:opacity-100")} />
                                   <span className="text-xs tracking-tight truncate uppercase italic flex-1">{t(item.name)}</span>
-                                  {item.badge && (
-                                    <span className="h-4 w-4 rounded-full bg-red-600 text-white text-[8px] font-black flex items-center justify-center animate-in zoom-in">
-                                      {item.badge}
-                                    </span>
-                                  )}
                                 </Link>
                             </SidebarMenuButton>
                           </SidebarMenuItem>
@@ -320,7 +273,7 @@ export function DashboardSidebar() {
             <span className="text-xs font-black text-white uppercase italic tracking-tight leading-none truncate">
               {displayName}
             </span>
-            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.category || (isVisitor ? "Visitor" : "Member")}</span>
+            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.accountType === 'VISITOR' ? "Visitor" : (profile?.category || "Member")}</span>
           </div>
           <button 
             onClick={handleLogout} 

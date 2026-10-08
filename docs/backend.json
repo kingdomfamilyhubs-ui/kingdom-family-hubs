@@ -11,55 +11,43 @@
         "email": { "type": "string", "format": "email" },
         "phoneNumber": { "type": "string" },
         "username": { "type": "string" },
+        "accountType": { "type": "string", "enum": ["VISITOR", "CITIZEN"] },
+        "membershipStatus": { "type": "string", "enum": ["GUEST", "APPLIED", "APPROVED", "RESCINDED"] },
+        "membershipDate": { "type": "string", "format": "date-time" },
+        "membershipId": { "type": "string" },
         "gender": { "type": "string" },
         "dateOfBirth": { "type": "string" },
         "maritalStatus": { "type": "string", "enum": ["SINGLE", "MARRIED", "ENGAGED", "DIVORCED", "SEPARATED", "WIDOWED"] },
-        "partnerName": { "type": "string", "description": "Spouse or Fiancee name" },
-        "separationDate": { "type": "string", "description": "Date of divorce or separation" },
         "occupation": { "type": "string" },
-        "isStudent": { "type": "boolean" },
-        "schoolName": { "type": "string" },
-        "salvationDate": { "type": "string", "description": "When did you receive Jesus?" },
-        "waterBaptized": { "type": "boolean" },
-        "spiritBaptized": { "type": "boolean" },
-        "attendsCellGroup": { "type": "boolean" },
-        "cellGroupName": { "type": "string" },
-        "previousChurchMember": { "type": "boolean" },
-        "previousChurchName": { "type": "string" },
-        "reasonForLeaving": { "type": "string" },
-        "reasonForJoining": { "type": "string" },
-        "ministryInterests": { "type": "array", "items": { "type": "string" } },
-        "spiritualInfo": { "type": "string" },
+        "salvationDate": { "type": "string" },
         "tribe": { "type": "string" },
-        "region": { "type": "string" },
-        "country": { "type": "string" },
+        "countryOfResidence": { "type": "string" },
         "city": { "type": "string" },
-        "street": { "type": "string" },
         "photoURL": { "type": "string" },
-        "headerURL": { "type": "string", "description": "Sector banner photo coordinate." },
         "roleId": { "type": "string" },
         "status": { "type": "string" },
         "hubId": { "type": "string" },
-        "commitmentSigned": { "type": "boolean" },
-        "commitmentDate": { "type": "string", "format": "date-time" },
-        "completedCourses": { "type": "array", "items": { "type": "string" } },
-        "isVerified": { "type": "boolean", "description": "WhatsApp-style verified status." },
-        "verificationTier": { "type": "string", "enum": ["MONTHLY", "QUARTERLY", "SEMI_ANNUAL", "PERMANENT"] },
-        "verificationExpiresAt": { "type": "string", "format": "date-time" },
+        "isVerified": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "fullName", "roleId", "status", "createdAt", "updatedAt"]
+      "required": ["id", "fullName", "accountType", "createdAt", "updatedAt"]
     },
-    "MediaSignal": {
-      "title": "Media Signal",
-      "description": "A synchronized binary asset (photo, video, voice) stored in the cloud grid.",
+    "MembershipApplication": {
+      "title": "Membership Application",
+      "description": "Formal request from a visitor to join the Kingdom Family Hub network.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
-        "data": { "type": "string", "description": "Base64 encoded binary data." },
-        "type": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "intent": { "type": "string" },
+        "commitmentSigned": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["PENDING", "MORE_INFO", "APPROVED", "REJECTED"] },
+        "adminNotes": { "type": "string" },
+        "approvedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       }
     }
   },
@@ -67,12 +55,10 @@
     "providers": ["password", "phone", "anonymous"]
   },
   "firestore": {
-    "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Member identification and profile." },
-    "/media_signals/{signalId}": { "schema": { "$ref": "#/entities/MediaSignal" }, "description": "Synchronized media assets for global visibility." },
-    "/store/{itemId}": { "schema": { "type": "object" }, "description": "Digital marketplace items." },
-    "/library/{itemId}": { "schema": { "type": "object" }, "description": "Global repository resources." },
-    "/followup_logs/{logId}": { "schema": { "type": "object" }, "description": "Record of member outreach and care." },
-    "/hubs/{hubId}": { "schema": { "type": "object" }, "description": "Local hub sector registry." },
-    "/bible_studies/{studyId}": { "schema": { "type": "object" }, "description": "Bible study group registry." }
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Core identity and account status." },
+    "/visitors/{userId}": { "schema": { "type": "object" }, "description": "Visitor journey and progress tracking." },
+    "/membership_applications/{appId}": { "schema": { "$ref": "#/entities/MembershipApplication" }, "description": "Formal citizenship requests." },
+    "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Public member identity." },
+    "/followup_tasks/{taskId}": { "schema": { "type": "object" }, "description": "Administrative follow-up queue." }
   }
 }

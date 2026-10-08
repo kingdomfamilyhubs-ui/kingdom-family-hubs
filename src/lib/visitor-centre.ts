@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Visitor Centre Intelligence Engine
  * Handles the complete digital journey for Kingdom citizens and guests.
@@ -17,9 +18,9 @@ import {
   where, 
   orderBy, 
   limit, 
+  getDocs,
   Timestamp,
-  increment,
-  getDocs
+  increment
 } from "firebase/firestore";
 
 export type VisitorType = "LOCAL" | "INTERNATIONAL" | "ONLINE" | "EVENT" | "RETURNING";
@@ -29,12 +30,9 @@ export interface VisitorJourneyStage {
   label: string;
   order: number;
   status: "PENDING" | "COMPLETED" | "ACTIVE";
-  completedAt?: Date;
-  responsiblePerson?: string;
-  notes?: string;
+  completedAt?: any;
 }
 
-// ALIGNED WITH REFERENCE IMAGE (11 STAGES)
 export const JOURNEY_STAGES: VisitorJourneyStage[] = [
   { id: "REGISTERED", label: "Registered", order: 1, status: "PENDING" },
   { id: "WELCOMED", label: "Welcomed", order: 2, status: "PENDING" },
@@ -53,8 +51,8 @@ export const JOURNEY_STAGES: VisitorJourneyStage[] = [
  * Initializes a new visitor record in the grid.
  */
 export async function initializeVisitor(firestore: Firestore, visitorData: any) {
-  const visitorId = `VC-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
-  const visitorRef = doc(firestore, "visitors", visitorId);
+  const userId = visitorData.userId;
+  const visitorRef = doc(firestore, "visitors", userId);
 
   const initialJourney = JOURNEY_STAGES.map(s => ({
     ...s,
@@ -64,10 +62,11 @@ export async function initializeVisitor(firestore: Firestore, visitorData: any) 
 
   const payload = {
     ...visitorData,
-    id: visitorId,
+    id: userId,
     status: "ACTIVE",
     currentJourneyStage: "REGISTERED",
     journey: initialJourney,
+    journeyStartedAt: serverTimestamp(),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
     lastContactedAt: null,
@@ -77,64 +76,95 @@ export async function initializeVisitor(firestore: Firestore, visitorData: any) 
   await setDoc(visitorRef, payload);
   
   // Create first task: Welcome Message
-  await createTask(firestore, {
-    visitorId,
-    visitorName: visitorData.fullName || `${visitorData.firstName} ${visitorData.lastName}`,
+  await addDoc(collection(firestore, "followup_tasks"), {
+    visitorId: userId,
+    visitorName: visitorData.fullName,
     task: "Make first contact & Welcome",
     assignedTo: "Visitor Care Team",
     priority: "HIGH",
-    dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000) // 1 day out
-  });
-
-  return visitorId;
-}
-
-/**
- * Updates a visitor's journey stage.
- */
-export async function updateJourneyStage(firestore: Firestore, visitorId: string, stageId: string, notes: string = "") {
-  const visitorRef = doc(firestore, "visitors", visitorId);
-  const snap = await getDoc(visitorRef);
-  if (!snap.exists()) return;
-
-  const data = snap.data();
-  const nextJourney = data.journey.map((s: any) => {
-    if (s.id === stageId) {
-      return {
-        ...s,
-        status: "COMPLETED",
-        completedAt: new Date(),
-        notes
-      };
-    }
-    return s;
-  });
-
-  await updateDoc(visitorRef, {
-    journey: nextJourney,
-    currentJourneyStage: stageId,
-    updatedAt: serverTimestamp()
-  });
-}
-
-/**
- * Internal Task Creation Protocol
- */
-export async function createTask(firestore: Firestore, taskData: any) {
-  const tasksCol = collection(firestore, "followup_tasks");
-  await addDoc(tasksCol, {
-    ...taskData,
+    dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
     status: "PENDING",
     createdAt: serverTimestamp()
   });
+
+  return userId;
 }
 
 /**
- * Retrieve personalized visitor dossier
+ * Calculates days elapsed since journey start using server timestamp.
  */
-export async function getVisitorByUserId(firestore: Firestore, userId: string) {
-  const q = query(collection(firestore, "visitors"), where("userId", "==", userId), limit(1));
-  const snap = await getDocs(q);
-  if (snap.empty) return null;
-  return { id: snap.docs[0].id, ...snap.docs[0].data() };
+export function calculateDaysElapsed(startedAt: any): number {
+  if (!startedAt) return 0;
+  const start = startedAt instanceof Timestamp ? startedAt.toDate() : new Date(startedAt);
+  const now = new Date();
+  const diff = now.getTime() - start.getTime();
+  return Math.floor(diff / (1000 * 60 * 60 * 24));
+}
+
+/**
+ * Dispatches a membership application signal.
+ */
+export async function submitMembershipApplication(firestore: Firestore, userId: string, data: any) {
+  const appId = `APP-${userId}-${Date.now()}`;
+  await setDoc(doc(firestore, "membership_applications", appId), {
+    ...data,
+    id: appId,
+    userId,
+    status: "PENDING",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+  
+  // Update User state
+  await updateDoc(doc(firestore, "users", userId), {
+    membershipStatus: "APPLIED",
+    updatedAt: serverTimestamp()
+  });
+
+  return appId;
+}
+
+/**
+ * Core Conversion Logic: Visitor to Citizen.
+ */
+export async function convertVisitorToCitizen(firestore: Firestore, userId: string, adminId: string, membershipId: string) {
+  const userRef = doc(firestore, "users", userId);
+  const userSnap = await getDoc(userRef);
+  if (!userSnap.exists()) throw new Error("Citizen identity not found.");
+
+  const userData = userSnap.data();
+
+  // 1. Update Core User Record
+  await updateDoc(userRef, {
+    accountType: "CITIZEN",
+    membershipStatus: "APPROVED",
+    membershipId,
+    membershipDate: serverTimestamp(),
+    roleId: "Member",
+    updatedAt: serverTimestamp()
+  });
+
+  // 2. Synchronize Public Profile
+  await setDoc(doc(firestore, "profiles", userId), {
+    id: userId,
+    fullName: userData.displayName || userData.fullName,
+    email: userData.email,
+    photoURL: userData.profilePhotoUrl || "",
+    roleId: "Member",
+    status: "Active",
+    city: userData.location || "",
+    countryOfResidence: userData.countryOfResidence || userData.location || "",
+    isVerified: true,
+    membershipId,
+    createdAt: userData.createdAt || serverTimestamp(),
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+
+  // 3. Audit Log
+  await addDoc(collection(firestore, "membership_audit_logs"), {
+    userId,
+    action: "CONVERSION_APPROVED",
+    adminId,
+    timestamp: serverTimestamp()
+  });
 }
