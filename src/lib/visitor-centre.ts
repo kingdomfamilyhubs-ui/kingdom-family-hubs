@@ -34,19 +34,19 @@ export interface VisitorJourneyStage {
   notes?: string;
 }
 
+// ALIGNED WITH REFERENCE IMAGE (11 STAGES)
 export const JOURNEY_STAGES: VisitorJourneyStage[] = [
   { id: "REGISTERED", label: "Registered", order: 1, status: "PENDING" },
   { id: "WELCOMED", label: "Welcomed", order: 2, status: "PENDING" },
-  { id: "CONTACTED", label: "Contacted", order: 3, status: "PENDING" },
-  { id: "CONNECTED", label: "Connected", order: 4, status: "PENDING" },
-  { id: "MINISTERED", label: "Ministered To", order: 5, status: "PENDING" },
-  { id: "PRAYED", label: "Prayer & Care", order: 6, status: "PENDING" },
-  { id: "MENTORED", label: "Mentor Assigned", order: 7, status: "PENDING" },
-  { id: "FOUNDATION", label: "Foundation Class", order: 8, status: "PENDING" },
-  { id: "HUB_JOINED", label: "Family Hub", order: 9, status: "PENDING" },
-  { id: "MEMBERSHIP", label: "Membership ready", order: 10, status: "PENDING" },
-  { id: "SERVING", label: "Serving", order: 11, status: "PENDING" },
-  { id: "DEPLOYED", label: "Deployment", order: 12, status: "PENDING" }
+  { id: "CONNECTED", label: "Connected", order: 3, status: "PENDING" },
+  { id: "MINISTERED", label: "Ministered To", order: 4, status: "PENDING" },
+  { id: "PRAYED", label: "Prayer & Care", order: 5, status: "PENDING" },
+  { id: "MENTORED", label: "Mentor Assigned", order: 6, status: "PENDING" },
+  { id: "FOUNDATION", label: "Foundation Class", order: 7, status: "PENDING" },
+  { id: "HUB_JOINED", label: "Family Hub", order: 8, status: "PENDING" },
+  { id: "MEMBERSHIP", label: "Membership", order: 9, status: "PENDING" },
+  { id: "SERVING", label: "Serving", order: 10, status: "PENDING" },
+  { id: "DEPLOYED", label: "Deployment", order: 11, status: "PENDING" }
 ];
 
 /**

@@ -144,7 +144,10 @@ export const translations = {
     request_ministry: "Request Ministry",
     my_journey: "My Journey",
     foundation_class: "Foundation Class",
-    visitor_management: "Visitor Management"
+    visitor_management: "Visitor Management",
+    my_care_team: "My Care Team",
+    my_mentor: "My Mentor",
+    international_visitors: "Global Visitors"
   },
   ny: {
     // Navigation
@@ -254,10 +257,10 @@ export const translations = {
     reflections: "Zolingalira",
     
     // Dashboard Specific
-    spiritual_life: "Moyo wa Mizimu",
-    local_hubs_groups: "Malo a Local & Magulu",
-    training_resources: "Maphunziro & Zida",
-    syncing_grid: "Ikulumikiza Grid...",
+    spiritual_life: "Spiritual Life",
+    local_hubs_groups: "Groups & Hubs",
+    training_resources: "Training & Resources",
+    syncing_grid: "Loading app...",
     
     // Bible Specific
     select_book: "Sankhani Buku",
@@ -285,7 +288,10 @@ export const translations = {
     request_ministry: "Pemphani Utumiki",
     my_journey: "Ulendo Wanga",
     foundation_class: "Kalasi ya Maziko",
-    visitor_management: "Kuyang'anira Alendo"
+    visitor_management: "Kuyang'anira Alendo",
+    my_care_team: "Gulu Langa la Chisamaliro",
+    my_mentor: "Mlangizi Wanga",
+    international_visitors: "Alendo a Padziko Lonse"
   }
 };
 

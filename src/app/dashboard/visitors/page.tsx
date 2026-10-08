@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 import { 
   Globe, 
   UserPlus, 
@@ -29,7 +27,8 @@ import {
   Printer, 
   ChevronLeft, 
   X, 
-  Star 
+  Star,
+  Users
 } from "lucide-react";
 import { useUser, useAuth, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { doc, collection, query, where, setDoc, serverTimestamp, updateDoc, orderBy, deleteDoc } from "firebase/firestore";
@@ -65,7 +64,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 
 /**
- * High-Fidelity Visitor Certificate Component
+ * SCREEN 13 FALLBACK: VISITOR PORTAL / CERTIFICATE
  */
 function InstitutionalCertificate({ visitor, onClose }: { visitor: any, onClose: () => void }) {
   const printRef = useRef<HTMLDivElement>(null);
@@ -153,45 +152,13 @@ function InstitutionalCertificate({ visitor, onClose }: { visitor: any, onClose:
   );
 }
 
-const PROVINCES = [
-  "Central Province", "Copperbelt Province", "Eastern Province", "Luapula Province", 
-  "Lusaka Province", "Muchinga Province", "Northern Province", "North-Western Province", 
-  "Southern Province", "Western Province"
-];
-
 export default function VisitorPortal() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const router = useRouter();
   const { toast } = useToast();
-  const [submitting, setSubmitting] = useState(false);
-  const [visitorType, setVisitorType] = useState<"LOCAL" | "INTERNATIONAL">("LOCAL");
   const [showCertificate, setShowCertificate] = useState(false);
   
-  const [localForm, setLocalForm] = useState({
-    fullName: "", gender: "male", dob: "", maritalStatus: "single", otherMaritalStatus: "",
-    phoneNumber: "", email: "", fromLusaka: "yes", province: "Lusaka Province", town: "",
-    firstTime: "yes", referral: "Social Media", otherReferral: "", reason: "Looking for a church home",
-    otherReason: "", service: "Sunday Main Service", otherService: "", visitDate: "",
-    needsTransport: "no", transportType: "Daily Service Transport", needsAccommodation: "no",
-    accommodationOption: "Recommended Nearby Inn", nights: "1", checkIn: "", checkOut: "",
-    givenLife: "yes", waterBaptized: "yes", attendingOther: "no", otherChurchName: "",
-    interests: [] as string[], requestContact: "yes", prayerRequests: ""
-  });
-
-  const [intlForm, setIntlForm] = useState({
-    fullName: "", preferredName: "", gender: "male", dob: "", nationality: "", countryOfResidence: "",
-    passportNumber: "", email: "", phone: "", whatsapp: "", purpose: "Worship Visit",
-    otherPurpose: "", arrivalDate: "", flightNumber: "", airline: "", arrivalTime: "",
-    departureDate: "", airportPickup: "no", arrivalAirport: "Kenneth Kaunda International Airport (LUN)",
-    needsAccommodation: "no", accommodationOption: "Recommended Hotel", guestsCount: "1",
-    nights: "1", specialNeeds: "", isMinister: "no", ministryName: "", position: "",
-    ministryCountry: "", willingToMinister: "By Invitation Only", ministryInterests: [] as string[],
-    needsVisaLetter: "no", embassyLocation: "", needsTransport: "no", dietaryRestrictions: "",
-    medicalConsiderations: "", previouslyVisited: "no", referral: "Social Media", otherReferral: "",
-    prayerRequests: "", agreements: { accurate: false, consent: false, subjective: false },
-    digitalSignature: "", signatureDate: new Date().toISOString().split('T')[0]
-  });
-
   const appQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "visitor_applications"), where("userId", "==", user.uid)) : null,
     [firestore, user]
@@ -199,294 +166,62 @@ export default function VisitorPortal() {
   const { data: apps, isLoading: appsLoading } = useCollection(appQuery);
   const activeApp = apps?.[0];
 
-  const curriculumQuery = useMemoFirebase(() => 
-    query(collection(firestore, "visitor_curriculum"), orderBy("order", "asc")),
-    [firestore]
-  );
-  const { data: curriculum, isLoading: curriculumLoading } = useCollection(curriculumQuery);
-
-  const handleApplyLocal = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
-    setSubmitting(true);
-    try {
-      const appId = `VA-L-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
-      await setDoc(doc(firestore, "visitor_applications", appId), {
-        ...localForm,
-        id: appId,
-        userId: user.uid,
-        type: "LOCAL",
-        status: "PENDING",
-        trainingProgress: 0,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        visitDay: new Date(localForm.visitDate).toLocaleDateString('en-US', { weekday: 'long' })
-      });
-      toast({ title: "Local Dossier Dispatched" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Dispatch Failed" });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleApplyInternational = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
-    if (!intlForm.agreements.accurate || !intlForm.agreements.consent) {
-      toast({ variant: "destructive", title: "Agreement Required", description: "Please confirm accuracy and consent." });
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const appId = `VA-I-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
-      await setDoc(doc(firestore, "visitor_applications", appId), {
-        ...intlForm,
-        id: appId,
-        userId: user.uid,
-        type: "INTERNATIONAL",
-        status: "PENDING",
-        trainingProgress: 0,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        visitDay: new Date(intlForm.arrivalDate).toLocaleDateString('en-US', { weekday: 'long' })
-      });
-      toast({ title: "International Protocol Active" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Dispatch Failed" });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleAdvanceTraining = async () => {
-    if (!activeApp) return;
-    if (!curriculum || curriculum.length === 0) {
-      toast({ variant: "destructive", title: "Briefing Signal Missing" });
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const stepValue = 100 / curriculum.length;
-      let newProgress = Math.round((activeApp.trainingProgress || 0) + stepValue);
-      if (newProgress > 100) newProgress = 100;
-      const isFinished = newProgress >= 100;
-      await updateDoc(doc(firestore, "visitor_applications", activeApp.id), {
-        trainingProgress: newProgress,
-        status: isFinished ? "CERTIFIED" : "TRAINING",
-        certifiedAt: isFinished ? serverTimestamp() : null,
-        updatedAt: serverTimestamp()
-      });
-      toast({ title: isFinished ? "Certification Mastered" : "Signal Synchronized" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleResetApplication = async () => {
-    if (!activeApp) return;
-    setSubmitting(true);
-    try {
-      await deleteDoc(doc(firestore, "visitor_applications", activeApp.id));
-      toast({ title: "Signal Reset" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Reset Failed" });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  if (appsLoading || curriculumLoading) return (
-    <div className="p-32 text-center flex flex-col items-center gap-4">
-      <Loader2 className="h-10 w-10 animate-spin text-primary" />
-      <p className="text-[10px] font-black uppercase text-slate-400">Syncing Signal...</p>
-    </div>
-  );
+  if (appsLoading) return <div className="p-32 text-center opacity-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>;
 
   return (
-    <div className="max-w-full mx-auto space-y-12 animate-fade-in pb-24 overflow-x-hidden">
-      <header className="space-y-4 px-2">
-        <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-8 md:p-12 shadow-2xl border-t-4 border-primary">
-          <div className="relative z-10 space-y-4">
-            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-              <UserPlus className="h-4 w-4" />
-              Visitor Command
+    <div className="max-w-xl mx-auto space-y-10 animate-fade-in pb-24 px-4">
+      <header className="flex items-center justify-between">
+        <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard')} className="rounded-full">
+          <ChevronLeft className="h-6 w-6 text-slate-400" />
+        </Button>
+        <div className="flex items-center gap-2">
+            <div className="h-8 w-8 bg-slate-900 rounded-lg flex items-center justify-center p-1">
+               <Users className="h-full w-auto text-primary" />
             </div>
-            <h2 className="text-3xl md:text-7xl font-black italic uppercase leading-none text-white break-words tracking-tighter">Visitor Portal</h2>
-            <p className="text-slate-400 text-sm font-medium italic max-w-2xl leading-relaxed">
-              Coordinate your visit to Growing In Faith Global Church through our institutional onboarding protocol.
-            </p>
-          </div>
+            <span className="font-headline text-sm font-black uppercase italic text-slate-900">Visitor Portal</span>
         </div>
+        <div className="h-8 w-8 opacity-0" />
       </header>
 
       {!activeApp ? (
-        <section className="px-2 pb-20 space-y-8">
-          <Tabs value={visitorType} onValueChange={(v: any) => setVisitorType(v)} className="w-full">
-            <TabsList className="bg-slate-100 p-1.5 rounded-[2rem] h-16 w-full flex mb-8 max-w-xl mx-auto shadow-inner">
-              <TabsTrigger value="LOCAL" className="flex-1 rounded-[1.5rem] font-black uppercase italic text-[10px]">Local Connection</TabsTrigger>
-              <TabsTrigger value="INTERNATIONAL" className="flex-1 rounded-[1.5rem] font-black uppercase italic text-[10px]">International</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="LOCAL" className="animate-fade-in">
-              <Card className="rounded-[2rem] md:rounded-[3rem] border-none bg-white shadow-2xl overflow-hidden relative border border-slate-100">
-                <CardHeader className="p-6 md:p-10 pb-6 bg-[#0b0e14] text-white">
-                  <CardTitle className="text-2xl md:text-3xl font-black uppercase italic leading-none truncate">Local Visitor Form</CardTitle>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 space-y-12 md:space-y-16">
-                  <form onSubmit={handleApplyLocal} className="space-y-12 md:space-y-16">
-                    <div className="space-y-8">
-                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-[10px] shrink-0">01</div>
-                        <h3 className="text-lg md:text-xl font-black uppercase italic truncate">Personal Information</h3>
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Full Name</Label><Input required value={localForm.fullName} onChange={e => setLocalForm({...localForm, fullName: e.target.value})} className="h-12 rounded-xl" /></div>
-                        <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Gender</Label>
-                          <Select value={localForm.gender} onValueChange={v => setLocalForm({...localForm, gender: v})}>
-                            <SelectTrigger className="h-12 rounded-xl"><SelectValue /></SelectTrigger>
-                            <SelectContent><SelectItem value="male" className="text-[10px] font-bold uppercase">MALE</SelectItem><SelectItem value="female" className="text-[10px] font-bold uppercase">FEMALE</SelectItem></SelectContent>
-                          </Select>
-                        </div>
-                        <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Date of Birth</Label><Input type="date" required value={localForm.dob} onChange={e => setLocalForm({...localForm, dob: e.target.value})} className="h-12 rounded-xl" /></div>
-                        <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Phone (WhatsApp)</Label><Input required value={localForm.phoneNumber} onChange={e => setLocalForm({...localForm, phoneNumber: e.target.value})} className="h-12 rounded-xl" /></div>
-                      </div>
-                    </div>
-                    <Button type="submit" disabled={submitting} className="w-full h-16 bg-[#0b0e14] text-white hover:bg-black rounded-2xl font-black uppercase text-xs shadow-2xl transition-all active:scale-95 px-4">
-                      {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2 shrink-0" /> : <Zap className="h-5 w-5 text-primary mr-2 shrink-0" />}
-                      <span className="truncate">Dispatch Local Dossier</span>
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="INTERNATIONAL" className="animate-fade-in">
-              <Card className="rounded-[2rem] md:rounded-[3rem] border-none bg-white shadow-2xl overflow-hidden relative border border-slate-100">
-                <CardHeader className="p-6 md:p-10 pb-6 bg-primary text-white">
-                  <div className="flex items-center gap-3 mb-2">
-                    <Globe2 className="h-6 w-6 text-white animate-pulse shrink-0" />
-                    <span className="text-[9px] font-black uppercase tracking-[0.4em] opacity-80 truncate">Global Mobilization</span>
-                  </div>
-                  <CardTitle className="text-2xl md:text-3xl font-black uppercase italic leading-none truncate">International Registration</CardTitle>
-                </CardHeader>
-                <CardContent className="p-6 md:p-10 space-y-12 md:space-y-16">
-                  <form onSubmit={handleApplyInternational} className="space-y-12 md:space-y-16">
-                    <div className="space-y-8">
-                      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                        <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black text-[10px] shrink-0">01</div>
-                        <h3 className="text-lg md:text-xl font-black uppercase italic truncate">Traveler Intelligence</h3>
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Full Legal Name (Passport)</Label><Input required value={intlForm.fullName} onChange={e => setIntlForm({...intlForm, fullName: e.target.value})} className="h-12 rounded-xl" /></div>
-                        <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Nationality</Label><Input required value={intlForm.nationality} onChange={e => setIntlForm({...intlForm, nationality: e.target.value})} className="h-12 rounded-xl" /></div>
-                        <div className="space-y-2"><Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Expected Arrival</Label><Input type="date" required value={intlForm.arrivalDate} onChange={e => setIntlForm({...intlForm, arrivalDate: e.target.value})} className="h-12 rounded-xl" /></div>
-                        <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Email Address</Label><Input type="email" required value={intlForm.email} onChange={e => setIntlForm({...intlForm, email: e.target.value})} className="h-12 rounded-xl" /></div>
-                      </div>
-                    </div>
-                    <Button type="submit" disabled={submitting} className="w-full h-16 bg-primary text-white hover:bg-black rounded-2xl font-black uppercase text-xs shadow-2xl transition-all px-4">
-                      {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2 shrink-0" /> : <Globe2 className="h-5 w-5 text-white mr-2 shrink-0" />}
-                      <span className="truncate">Dispatch International Registration</span>
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
-        </section>
-      ) : activeApp.status === "PENDING" ? (
-        <section className="px-2 flex flex-col items-center gap-8 pb-32">
-          <Card className="rounded-[2.5rem] md:rounded-[3rem] border-none bg-white shadow-xl p-8 md:p-12 text-center space-y-8 animate-pulse border-2 border-dashed border-primary/20 w-full max-w-2xl">
-            <div className="h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto shrink-0">
-              <ShieldCheck className="h-10 w-10 text-primary" />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-2xl md:text-3xl font-black uppercase italic text-slate-900 leading-tight">Vetting Signal Active</h3>
-              <p className="text-slate-500 text-sm font-medium italic max-w-md mx-auto leading-relaxed">
-                "High Command is currently vetting your {activeApp.type} connection signal. This protocol ensures the integrity of our global guest roster."
-              </p>
-            </div>
-          </Card>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="ghost" className="text-red-500 font-black uppercase text-[9px] tracking-widest h-10 hover:bg-red-50 rounded-xl">Terminate Signal</Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
-              <AlertDialogHeader>
-                <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Signal?</AlertDialogTitle>
-              </AlertDialogHeader>
-              <AlertDialogFooter className="pt-8 flex gap-4">
-                <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 font-black uppercase text-[10px]">Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleResetApplication} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 font-black uppercase text-[10px]">Confirm Termination</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </section>
-      ) : activeApp.status === "TRAINING" ? (
-        <section className="px-2 space-y-10 pb-32">
-          <Card className="rounded-[2.5rem] md:rounded-[3rem] border-none bg-white shadow-xl p-8 md:p-12 overflow-hidden relative border border-slate-100">
-            <div className="relative z-10 space-y-10">
-              <div className="space-y-4">
-                <Badge className="bg-primary/10 text-primary border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full">Orientation Mandate</Badge>
-                <h3 className="text-3xl md:text-6xl font-black uppercase italic leading-[0.85] text-slate-900 tracking-tighter">Grid Briefing</h3>
-              </div>
-              <div className="space-y-4">
-                <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-400 tracking-widest">
-                  <span>Mantle Sync Progress</span>
-                  <span className="text-primary">{activeApp.trainingProgress || 0}%</span>
-                </div>
-                <Progress value={activeApp.trainingProgress || 0} className="h-2 bg-slate-100" />
-              </div>
-              <Button onClick={handleAdvanceTraining} disabled={submitting} className="w-full h-16 bg-primary text-white font-black uppercase rounded-2xl shadow-xl text-xs tracking-widest px-4 transition-all hover:scale-[1.01] active:scale-95">
-                {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2 shrink-0" /> : <Zap className="h-5 w-5 text-accent mr-2 shrink-0" />}
-                <span className="truncate">Advance Protocol Segment</span>
+        <div className="flex flex-col items-center justify-center py-40 gap-8 text-center">
+           <div className="h-24 w-24 rounded-[3rem] bg-slate-50 flex items-center justify-center border-2 border-dashed border-slate-200">
+             <UserPlus className="h-10 w-10 text-slate-200" />
+           </div>
+           <div className="space-y-2">
+             <h3 className="text-2xl font-black uppercase italic">Orientation Required</h3>
+             <p className="text-slate-500 italic text-sm">"Register your visit to establish your citizenship coordinates."</p>
+           </div>
+           <Button onClick={() => router.push('/dashboard/visitor-centre/register')} className="h-16 px-12 bg-[#0047ab] text-white rounded-2xl font-black uppercase italic text-xs shadow-xl">
+             Start Registration
+           </Button>
+        </div>
+      ) : activeApp.status === 'CERTIFIED' ? (
+        <div className="flex flex-col items-center gap-10 pt-10">
+           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl text-center space-y-8 w-full">
+              <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1.5 rounded-full animate-pulse">CERTIFIED CITIZEN</Badge>
+              <div className="p-6 bg-white rounded-[2.5rem] shadow-xl inline-block mx-auto"><QrCode className="h-32 w-32 text-black" strokeWidth={1.5} /></div>
+              <h3 className="text-3xl font-black uppercase italic">{activeApp.fullName}</h3>
+              <Button onClick={() => setShowCertificate(true)} className="w-full h-14 bg-white text-black font-black uppercase italic text-[10px] rounded-2xl shadow-xl">
+                <FileText className="h-4 w-4 mr-2" /> View Certificate
               </Button>
-            </div>
-          </Card>
-        </section>
+           </Card>
+        </div>
       ) : (
-        <section className="px-2 space-y-12 pb-40">
-          <div className="flex flex-col items-center gap-10">
-            <Card className="relative border-none bg-[#0b0e14] text-white overflow-hidden rounded-[2.5rem] shadow-2xl w-full max-w-md border-t-4 border-accent">
-              <CardHeader className="p-8 pb-4 border-b border-white/5 relative z-10 flex flex-row justify-between items-start">
-                <div className="space-y-1">
-                  <span className="text-[8px] font-black tracking-[0.4em] text-primary uppercase">Authorization Pass</span>
-                  <CardTitle className="text-xl font-black uppercase italic text-white leading-none">Certified Visitor</CardTitle>
-                </div>
-                <Badge className="bg-emerald-500 text-white border-none font-black text-[7px] px-2 py-1 uppercase tracking-widest rounded-full animate-pulse shadow-lg shadow-emerald-500/20">VERIFIED</Badge>
-              </CardHeader>
-              <CardContent className="p-10 space-y-10 relative z-10 text-center">
-                <Avatar className="h-32 w-32 md:h-40 md:w-40 rounded-[2.5rem] ring-4 ring-primary/20 mx-auto shadow-2xl overflow-hidden border-4 border-white/5">
-                  <AvatarFallback className="bg-primary text-4xl font-black italic">{(activeApp?.fullName || "V")[0]}</AvatarFallback>
-                </Avatar>
-                <div className="space-y-2">
-                  <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white truncate px-2 leading-none">{activeApp?.fullName}</h3>
-                  <p className="text-[10px] font-bold text-primary uppercase tracking-[0.3em]">{activeApp?.type} AMBASSADOR</p>
-                </div>
-                <div className="pt-8 border-t border-white/5 w-full flex flex-col items-center gap-6">
-                  <div className="p-5 bg-white rounded-[2rem] shadow-xl"><QrCode className="h-20 w-20 text-black" strokeWidth={1.5} /></div>
-                  <div className="text-[7px] md:text-[8px] font-black text-slate-500 uppercase tracking-[0.5em] truncate w-full px-4 text-center">SIGNAL ID: {activeApp?.id}</div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className="flex flex-col w-full max-w-md gap-4 px-4">
-              <Button 
-                variant="outline" 
-                className="w-full h-14 rounded-2xl text-[10px] font-black uppercase border-2 gap-3 tracking-widest shadow-xl bg-white hover:bg-slate-50 border-slate-100" 
-                onClick={() => setShowCertificate(true)}
-              >
-                <FileText className="h-4 w-4 shrink-0 text-primary" /> <span className="truncate">Download Official Dossier</span>
-              </Button>
-            </div>
-          </div>
-        </section>
+        <div className="flex flex-col items-center justify-center py-40 gap-8 text-center">
+           <div className="h-24 w-24 rounded-full bg-blue-50 flex items-center justify-center">
+             <Zap className="h-10 w-10 text-blue-500 animate-pulse" />
+           </div>
+           <div className="space-y-2">
+             <h3 className="text-2xl font-black uppercase italic">Vetting In Progress</h3>
+             <p className="text-slate-500 italic text-sm">"Your visitor dossier is currently being vetted by High Command."</p>
+           </div>
+           <Badge variant="outline" className="border-blue-200 text-blue-600 font-black uppercase text-[10px] px-6 py-2 rounded-full">{activeApp.status}</Badge>
+        </div>
       )}
 
       {activeApp && showCertificate && <InstitutionalCertificate visitor={activeApp} onClose={() => setShowCertificate(false)} />}
-
+      
       <AlertDialog>
         <AlertDialogTrigger asChild>
            <div className="hidden">Trigger</div>

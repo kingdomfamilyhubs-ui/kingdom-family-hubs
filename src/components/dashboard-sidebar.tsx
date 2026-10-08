@@ -160,10 +160,12 @@ export function DashboardSidebar() {
       items: [
         { name: "visitor_home", href: "/dashboard/visitor-centre", icon: MapPin },
         { name: "register_visitor", href: "/dashboard/visitor-centre/register", icon: UserPlus },
-        { name: "request_ministry", href: "/dashboard/visitor-centre/ministry", icon: Heart },
+        { name: "my_care_team", href: "/dashboard/visitor-centre/care-team", icon: Heart },
+        { name: "my_mentor", href: "/dashboard/visitor-centre/mentor", icon: UserCheck },
         { name: "my_journey", href: "/dashboard/visitor-centre/journey", icon: Waypoints },
         { name: "foundation_class", href: "/dashboard/visitor-centre/foundation", icon: GraduationCap },
         { name: "follow_up", href: "/dashboard/visitor-centre/follow-up", icon: Zap },
+        { name: "international_visitors", href: "/dashboard/visitor-centre/international", icon: Globe },
       ]
     },
     {
