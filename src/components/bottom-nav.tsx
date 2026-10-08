@@ -1,11 +1,14 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Shield, User, BookOpen, Book } from "lucide-react";
+import { Home, Shield, User, BookOpen, Book, Waypoints, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
 
-const tabs = [
+const citizenTabs = [
   { label: "HOME", href: "/dashboard/feed", icon: Home },
   { label: "BIBLE", href: "/dashboard/bible", icon: Book },
   { label: "PRAYER", href: "/dashboard/prayer-wall", icon: Shield },
@@ -13,8 +16,29 @@ const tabs = [
   { label: "PROFILE", href: "/dashboard/profile", icon: User },
 ];
 
+const visitorTabs = [
+  { label: "HOME", href: "/dashboard/visitor-centre", icon: Home },
+  { label: "JOURNEY", href: "/dashboard/visitor-centre/journey", icon: Waypoints },
+  { label: "HUBS", href: "/dashboard/hubs", icon: MapPin },
+  { label: "FEED", href: "/dashboard/feed", icon: LayoutGrid },
+  { label: "PROFILE", href: "/dashboard/profile", icon: User },
+];
+
+import { LayoutGrid } from "lucide-react";
+
 export function BottomNav() {
   const pathname = usePathname();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userRef = useMemoFirebase(() => 
+    user ? doc(firestore, "users", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(userRef);
+
+  const isVisitor = profile?.accountType === "VISITOR";
+  const tabs = isVisitor ? visitorTabs : citizenTabs;
 
   return (
     <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl bg-white border-t border-primary/10 h-20 flex items-center justify-around px-2 z-50 shadow-[0_-4px_10px_-1px_rgba(0,0,0,0.05)]">

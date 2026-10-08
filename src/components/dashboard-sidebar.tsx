@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -111,10 +112,6 @@ export function DashboardSidebar() {
   );
   const { data: profile } = useDoc(userRef);
 
-  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
-  const { data: landingSettings } = useDoc(landingSettingsRef);
-  const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
-
   const conversationsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(
@@ -134,6 +131,7 @@ export function DashboardSidebar() {
   }, [conversations, user]);
 
   const isAdmin = checkIsAdmin(user?.email, null, profile?.roleId);
+  const isVisitor = profile?.accountType === "VISITOR";
 
   const handleLogout = async () => {
     if (!auth) return;
@@ -148,7 +146,7 @@ export function DashboardSidebar() {
       items: [
         { name: "home_feed", href: "/dashboard/feed", icon: Home },
         { name: "profile", href: user ? `/dashboard/user/${user.uid}` : "#", icon: User },
-        { name: "dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "dashboard", href: "/dashboard", icon: LayoutDashboard, hideForVisitor: true },
         { name: "our_vision", href: "/dashboard/mandate", icon: Target },
         { name: "community_guidelines", href: "/dashboard/guidelines", icon: ShieldCheck },
         { name: "operations_manual", href: "/dashboard/manual", icon: BookMarked },
@@ -171,7 +169,7 @@ export function DashboardSidebar() {
     {
       title: "prophetic_frequency",
       items: [
-        { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay },
+        { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay, hideForVisitor: true },
         { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2 },
         { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal },
         { name: "healing_stream", href: "/dashboard/healing", icon: Heart },
@@ -188,7 +186,7 @@ export function DashboardSidebar() {
         { name: "local_hubs", href: "/dashboard/hubs", icon: MapPin },
         { name: "connect_groups", href: "/dashboard/communities", icon: Network },
         { name: "bible_study", href: "/dashboard/bible-study", icon: BookMarked },
-        { name: "prophetic_pods", href: "/dashboard/podcasts", icon: Headphones },
+        { name: "prophetic_pods", href: "/dashboard/podcasts", icon: Headphones, hideForVisitor: true },
         { name: "kids_ministry", href: "/dashboard/kids", icon: Gamepad2 },
       ],
     },
@@ -196,7 +194,7 @@ export function DashboardSidebar() {
       title: "mastery_alignment",
       items: [
         { name: "visitor_portal", href: "/dashboard/visitors", icon: UserPlus },
-        { name: "academy", href: "/dashboard/academy", icon: GraduationCap },
+        { name: "academy", href: "/dashboard/academy", icon: GraduationCap, hideForVisitor: true },
         { name: "digital_store", href: "/dashboard/store", icon: ShoppingBag },
         { name: "global_library", href: "/dashboard/library", icon: Library },
         { name: "messages", href: "/dashboard/communications", icon: MessageSquare, badge: unreadCount > 0 ? unreadCount : undefined },
@@ -231,8 +229,8 @@ export function DashboardSidebar() {
 
   return (
     <Sidebar className="border-r border-white/5 bg-sidebar text-sidebar-foreground sidebar-grid-pattern">
-      <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/5 bg-transparent">
-        <Link href="/dashboard" className="flex items-center gap-3 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
+      <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/5 bg-sidebar">
+        <Link href={isVisitor ? "/dashboard/visitor-centre" : "/dashboard"} className="flex items-center gap-3 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
           <div className="w-10 h-10 flex items-center justify-center shrink-0">
             {logoUrl ? (
               <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
@@ -252,6 +250,14 @@ export function DashboardSidebar() {
       <SidebarContent className="px-3 pt-6 scrollbar-hide bg-transparent">
         {menu.map((section, i) => {
           if (section.role === "admin" && !isAdmin) return null;
+          
+          // Filter items based on visitor status
+          const filteredItems = section.items.filter(item => {
+            if (isVisitor && (item as any).hideForVisitor) return false;
+            return true;
+          });
+
+          if (filteredItems.length === 0) return null;
 
           return (
             <Collapsible key={i} defaultOpen className="group/collapsible mb-4">
@@ -265,7 +271,7 @@ export function DashboardSidebar() {
                 <CollapsibleContent>
                   <SidebarGroupContent className="pt-1">
                     <SidebarMenu>
-                      {section.items.map((item) => {
+                      {filteredItems.map((item) => {
                         const isActive = pathname === item.href;
                         return (
                           <SidebarMenuItem key={item.name} className="px-1 mb-0.5">
@@ -302,7 +308,7 @@ export function DashboardSidebar() {
 
       <SidebarFooter className="border-t border-white/5 p-5 bg-black/20">
         <div className="flex items-center gap-3">
-          <div className="relative cursor-pointer group" onClick={() => router.push(`/dashboard/user/${user?.uid}`)}>
+          <div className="relative cursor-pointer group" onClick={() => router.push(isVisitor ? '/dashboard/profile' : `/dashboard/user/${user?.uid}`)}>
             <SmartAvatar src={profile?.profilePhotoUrl} fallback={displayName[0]?.toUpperCase()} className="h-9 w-9 rounded-xl ring-1 ring-white/10 group-hover:ring-accent transition-all" />
             <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-sidebar-background" />
           </div>
@@ -310,7 +316,7 @@ export function DashboardSidebar() {
             <span className="text-xs font-black text-white uppercase italic tracking-tight leading-none truncate">
               {displayName}
             </span>
-            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.category || "Member"}</span>
+            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.category || (isVisitor ? "Visitor" : "Member")}</span>
           </div>
           <button 
             onClick={handleLogout} 

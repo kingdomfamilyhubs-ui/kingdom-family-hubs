@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { memo, useMemo, useCallback, useEffect } from "react";
@@ -91,7 +92,7 @@ const TacticalGridItem = memo(({ item, onClick }: { item: any, onClick: (href: s
     >
       <Card 
         className={cn(
-          "aspect-square bg-[#0a1120]/40 backdrop-blur-3xl border border-white/5 rounded-3xl md:rounded-[4rem] flex flex-col items-center justify-center p-4 md:p-12 cursor-pointer relative group overflow-hidden shadow-2xl",
+          "aspect-square bg-[#0a1120]/40 backdrop-blur-xl border border-white/5 rounded-3xl md:rounded-[4rem] flex flex-col items-center justify-center p-4 md:p-12 cursor-pointer relative group overflow-hidden shadow-2xl",
           "hover:bg-[#111a2e]/80 hover:border-[#facc15]/30 hover:shadow-[0_40px_80px_-20px_rgba(250,204,21,0.2)] active:scale-[0.97] transition-[background-color,border-color,box-shadow,transform] duration-300"
         )}
         onClick={() => onClick(item.href)}
@@ -166,10 +167,13 @@ export default function Dashboard() {
     router.push(href);
   }, [router]);
 
+  // VISITOR PROTECTION: Do not render the citizen grid if the account type is VISITOR
   if (userLoading || userData?.accountType === "VISITOR") return (
     <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center -m-10">
       <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
-      <span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500 mt-6">Synchronizing Sector...</span>
+      <span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500 mt-6">
+        {userData?.accountType === "VISITOR" ? "Synchronizing Visitor Centre..." : "Establishing Link..."}
+      </span>
     </div>
   );
 
