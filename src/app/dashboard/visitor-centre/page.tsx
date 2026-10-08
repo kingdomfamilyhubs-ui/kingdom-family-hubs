@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -72,6 +71,12 @@ export default function VisitorCentreHome() {
   );
   const { data: visitors, isLoading } = useCollection(visitorQuery);
   const activeVisitor = visitors?.[0];
+
+  const foundationRef = useMemoFirebase(() => 
+    user ? doc(firestore, "foundationProgress", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: foundationProgress } = useDoc(foundationRef);
 
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
@@ -185,10 +190,20 @@ export default function VisitorCentreHome() {
                  onClick={() => router.push(action.href)}
                >
                   <div className={cn("h-14 w-14 rounded-3xl flex items-center justify-center text-white shadow-xl group-hover:scale-110 transition-transform", action.color)}>
-                     <action.icon className="h-7 w-7" />
+                     {action.id === 'FOUNDATION' && foundationProgress?.progress > 0 ? (
+                       <div className="relative">
+                          <action.icon className="h-7 w-7" />
+                          <div className="absolute -top-1 -right-1 h-3 w-3 bg-white rounded-full flex items-center justify-center">
+                            <div className="h-1.5 w-1.5 bg-emerald-500 rounded-full" />
+                          </div>
+                       </div>
+                     ) : <action.icon className="h-7 w-7" />}
                   </div>
                   <div className="space-y-1">
                     <h4 className="text-[11px] font-black uppercase italic text-slate-900 leading-tight">{action.label}</h4>
+                    {action.id === 'FOUNDATION' && foundationProgress?.progress > 0 && (
+                      <p className="text-[7px] font-black text-emerald-600 uppercase tracking-widest">{foundationProgress.progress}% Complete</p>
+                    )}
                   </div>
                </Card>
              ))}
@@ -222,7 +237,7 @@ export default function VisitorCentreHome() {
                     <span className="text-xs font-black uppercase italic text-slate-900">Your Care Team</span>
                     <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Awaiting Assignment</p>
                  </div>
-                 <Button onClick={() => router.push('/dashboard/visitor-centre/follow-up')} className="w-full h-14 bg-primary text-white hover:bg-black rounded-2xl font-black uppercase text-[10px] shadow-lg">Contact Care Unit</Button>
+                 <Button onClick={() => router.push('/dashboard/visitor-centre/ministry')} className="w-full h-14 bg-primary text-white hover:bg-black rounded-2xl font-black uppercase text-[10px] shadow-lg">Contact Care Unit</Button>
               </div>
            </Card>
 
