@@ -91,6 +91,7 @@ export const translations = {
     broadcasting_admin: "Broadcast Studio",
     preaching_admin: "Sermon Management",
     ministry_requests_admin: "Ministry Requests",
+    followup_management: "Follow-Up Management",
     
     // UI Actions
     login: "Log In",
@@ -104,7 +105,7 @@ export const translations = {
     continue: "Continue",
     save: "Save",
     cancel: "Cancel",
-    read_more: "Read More",
+    read_more: "Werengani Zambiri",
     join_now: "Join Now",
     publish: "Publish",
     share: "Share",
@@ -231,6 +232,7 @@ export const translations = {
     broadcasting_admin: "Studio ya Kuulutsa",
     preaching_admin: "Preaching Admin",
     ministry_requests_admin: "Ministry Requests",
+    followup_management: "Kutsatira Alendo",
     
     // UI Actions
     login: "Lowani",
