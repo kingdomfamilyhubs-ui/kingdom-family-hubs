@@ -23,7 +23,7 @@ import {
   Phone,
   Clock,
   Navigation2,
-  Signal,
+  Signal, 
   Wifi,
   Edit3,
   Trash2,
@@ -53,6 +53,13 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -138,7 +145,7 @@ export default function HubDirectory() {
                <Select defaultValue="Zambia"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px] font-black uppercase"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Zambia">Zambia</SelectItem></SelectContent></Select>
             </div>
             <div className="space-y-1">
-               <Label className="text-[8px] font-black uppercase text-slate-500 ml-1">Province</Label>
+               <Label className="text-[8px] font-black uppercase text-slate-400 ml-1">Province</Label>
                <Select defaultValue="Lusaka"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px] font-black uppercase"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Lusaka">Lusaka</SelectItem></SelectContent></Select>
             </div>
          </div>
@@ -149,7 +156,7 @@ export default function HubDirectory() {
             </div>
             <div className="space-y-1">
                <Label className="text-[8px] font-black uppercase text-slate-500 ml-1">City</Label>
-               <Select defaultValue="All"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px] font-black uppercase"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="All">All</SelectItem></SelectContent></Select>
+               <Select defaultValue="All"><SelectTrigger className="h-10 bg-white border-none rounded-xl text-[10px) font-black uppercase"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="All">All</SelectItem></SelectContent></Select>
             </div>
          </div>
          <div className="grid grid-cols-3 gap-3">
@@ -162,6 +169,11 @@ export default function HubDirectory() {
       <div className="space-y-4">
         {isLoading ? (
           <div className="py-20 text-center opacity-20"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></div>
+        ) : filteredHubs.length === 0 ? (
+          <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-2">
+            <MapIcon className="h-12 w-12 mx-auto text-slate-200 mb-4" />
+            <h3 className="text-lg font-black uppercase italic text-slate-300">No hubs found.</h3>
+          </div>
         ) : filteredHubs.map((hub) => (
           <Card key={hub.id} className="rounded-3xl border-none shadow-md bg-white p-5 group hover:shadow-lg transition-all border border-slate-100">
              <div className="flex items-center gap-5">
@@ -224,4 +236,16 @@ export default function HubDirectory() {
       </AlertDialog>
     </div>
   );
+}
+
+function Avatar({ children, className }: { children: React.ReactNode, className?: string }) {
+  return <div className={cn("flex items-center justify-center overflow-hidden", className)}>{children}</div>;
+}
+
+function AvatarImage({ src, className }: { src: string, className?: string }) {
+  return <img src={src} className={className} alt="" />;
+}
+
+function AvatarFallback({ children, className }: { children: React.ReactNode, className?: string }) {
+  return <div className={cn("flex items-center justify-center w-full h-full", className)}>{children}</div>;
 }
