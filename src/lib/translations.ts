@@ -90,6 +90,7 @@ export const translations = {
     live_streams_admin: "Stream Management",
     broadcasting_admin: "Broadcast Studio",
     preaching_admin: "Sermon Management",
+    ministry_requests_admin: "Ministry Requests",
     
     // UI Actions
     login: "Log In",
@@ -133,7 +134,16 @@ export const translations = {
     daily_quest: "Daily Quest",
     hero_training: "Hero Training",
     memorized: "I Memorized It!",
-    quest_mastered: "Quest Completed!"
+    quest_mastered: "Quest Completed!",
+
+    // Visitor Centre
+    visitor_centre: "Visitor Centre",
+    visitor_home: "Visitor Home",
+    register_visitor: "Register Visit",
+    request_ministry: "Request Ministry",
+    my_journey: "My Journey",
+    foundation_class: "Foundation Class",
+    visitor_management: "Visitor Management"
   },
   ny: {
     // Navigation
@@ -154,7 +164,7 @@ export const translations = {
     "MENTORSHIP": "ULANGIZI",
     "BIBLE TRANSLATIONS": "MATANTHAUZO A BAIBULO",
     "HEALING STREAMS": "MITSINJE YA MACHIRITSO",
-    "CHATTING": "KULANKHULANA",
+    "CHATTING": "CHATTING",
     "VIDEO CALLS": "MAUYANKHO A VIDIYO",
     "AUDIO CALLS": "MAUYANKHO A MAWU",
     "VOICE NOTES": "MAWU OJambulidwa",
@@ -220,6 +230,7 @@ export const translations = {
     live_streams_admin: "Kuyang'anira Mitsinje",
     broadcasting_admin: "Studio ya Kuulutsa",
     preaching_admin: "Preaching Admin",
+    ministry_requests_admin: "Ministry Requests",
     
     // UI Actions
     login: "Lowani",
@@ -263,7 +274,16 @@ export const translations = {
     daily_quest: "Ntchito ya Tsiku",
     hero_training: "Maphunziro a Ngwazi",
     memorized: "Ndaloweza!",
-    quest_mastered: "Ntchito Yamalizidwa!"
+    quest_mastered: "Ntchito Yamalizidwa!",
+
+    // Visitor Centre
+    visitor_centre: "Likulu la Alendo",
+    visitor_home: "Kunyumba kwa Mlendo",
+    register_visitor: "Lembetsani Ulendo",
+    request_ministry: "Pemphani Utumiki",
+    my_journey: "Ulendo Wanga",
+    foundation_class: "Kalasi ya Maziko",
+    visitor_management: "Kuyang'anira Alendo"
   }
 };
 

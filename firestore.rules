@@ -16,7 +16,7 @@ service cloud.firestore {
     
     function isAdmin() {
       return isSignedIn() && (
-        get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId in ['High Command', 'Admin', 'Coordinator'] ||
+        get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId in ['High Command', 'Admin', 'Coordinator', 'Treasurer', 'Secretary'] ||
         request.auth.token.email in ['kingdomfamilyhubs@gmail.com', 'josephtryson@gmail.com', 'growinginfaithglobalchurch@gmail.com', 'norahtryson0@gmail.com']
       );
     }
@@ -30,6 +30,16 @@ service cloud.firestore {
       allow create: if isSignedIn();
       allow update: if isOwner(resource.data.userId) || isAdmin();
       allow delete: if isAdmin();
+    }
+
+    match /visitor_applications/{id} {
+      allow read, write: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    match /ministry_requests/{reqId} {
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.userId || isAdmin());
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
     }
 
     match /followup_tasks/{taskId} {
