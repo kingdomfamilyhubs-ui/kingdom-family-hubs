@@ -6,7 +6,6 @@ import {
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
   updateProfile,
-  ConfirmationResult
 } from "firebase/auth";
 import { useAuth, useFirestore, useUser } from "@/firebase";
 import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
@@ -15,14 +14,15 @@ import { Input } from "@/components/ui/input";
 import { Card, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Loader2, Camera, CheckCircle2, Zap } from "lucide-react";
+import { Users, Loader2, Camera, CheckCircle2, Zap, ShieldCheck, UserPlus, Globe } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { storeMedia } from "@/lib/media-vault";
+import { cn } from "@/lib/utils";
 
-type SignupStep = "AUTH" | "ROLE" | "INFO" | "PHOTO" | "COMPLETE";
+type SignupStep = "AUTH" | "ACCOUNT_TYPE" | "INFO" | "PHOTO" | "COMPLETE";
 
 export default function LoginPage() {
   const auth = useAuth();
@@ -37,6 +37,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
+  const [accountType, setAccountType] = useState<"CITIZEN" | "VISITOR">("CITIZEN");
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -46,6 +47,7 @@ export default function LoginPage() {
     location: "Lusaka, Zambia",
     website: "",
     role: "member",
+    phoneNumber: "",
     photoBase64: ""
   });
 
@@ -65,10 +67,10 @@ export default function LoginPage() {
         await updateDoc(docRef, { lastSeen: serverTimestamp(), updatedAt: serverTimestamp(), isOnline: true });
         router.push("/dashboard");
       } else { 
-        setStep("ROLE"); 
+        setStep("ACCOUNT_TYPE"); 
       }
     } catch (e) { 
-      setStep("ROLE"); 
+      setStep("ACCOUNT_TYPE"); 
     } finally {
       setLoading(false);
     }
@@ -108,12 +110,12 @@ export default function LoginPage() {
         displayName: formData.fullName,
         username: formData.username.toLowerCase() || `user_${userId.substring(0, 5)}`,
         email: email || auth.currentUser.email || "",
-        phoneNumber: auth.currentUser.phoneNumber || "",
+        phoneNumber: formData.phoneNumber || auth.currentUser.phoneNumber || "",
         profilePhotoUrl: photoId,
         coverPhotoUrl: "",
         bio: formData.bio,
-        accountType: "PERSONAL",
-        category: formData.category,
+        accountType: accountType,
+        category: accountType === "VISITOR" ? "Visitor" : formData.category,
         location: formData.location,
         website: formData.website,
         followersCount: 0,
@@ -132,19 +134,37 @@ export default function LoginPage() {
 
       await setDoc(doc(firestore, "users", userId), userData);
       
-      // Legacy sync
-      await setDoc(doc(firestore, "profiles", userId), {
-        id: userId,
-        fullName: formData.fullName,
-        email: userData.email,
-        photoURL: photoId,
-        roleId: formData.role === 'leader' ? 'Coordinator' : 'Member',
-        status: 'Active',
-        createdAt: serverTimestamp()
-      });
+      if (accountType === "CITIZEN") {
+        await setDoc(doc(firestore, "profiles", userId), {
+          id: userId,
+          fullName: formData.fullName,
+          email: userData.email,
+          photoURL: photoId,
+          roleId: formData.role === 'leader' ? 'Coordinator' : 'Member',
+          status: 'Active',
+          city: formData.location,
+          createdAt: serverTimestamp()
+        });
+      } else {
+        // Initialize Visitor Record
+        const visitorId = `VC-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
+        await setDoc(doc(firestore, "visitors", visitorId), {
+          id: visitorId,
+          userId: userId,
+          firstName: formData.fullName.split(' ')[0],
+          lastName: formData.fullName.split(' ').slice(1).join(' '),
+          fullName: formData.fullName,
+          email: userData.email,
+          phone: formData.phoneNumber,
+          status: "ACTIVE",
+          currentJourneyStage: "REGISTERED",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
 
       setStep("COMPLETE");
-      setTimeout(() => router.push("/dashboard"), 1500);
+      setTimeout(() => router.push(accountType === "VISITOR" ? "/dashboard/visitor-centre" : "/dashboard"), 1500);
     } catch (error: any) { 
       toast({ variant: "destructive", title: "Sync Error", description: error.message }); 
     } finally { 
@@ -181,41 +201,89 @@ export default function LoginPage() {
             </TabsContent>
           </Tabs>
         );
-      case "ROLE":
+      case "ACCOUNT_TYPE":
         return (
           <div className="space-y-8 animate-fade-in text-center">
-            <h2 className="text-2xl font-black uppercase italic">Involvement</h2>
-            <div className="grid grid-cols-1 gap-4">
-              <Button onClick={() => { setFormData({...formData, role: 'member'}); setStep("INFO"); }} className="h-14 bg-white/5 border border-white/10 text-white font-black uppercase">Standard Citizen</Button>
-              <Button onClick={() => { setFormData({...formData, role: 'leader'}); setStep("INFO"); }} className="h-14 bg-primary text-white font-black uppercase">Leadership / Ministry</Button>
+            <div className="space-y-2">
+              <h2 className="text-2xl md:text-3xl font-black uppercase italic leading-none">Choose Your Path</h2>
+              <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Select your initial grid alignment</p>
             </div>
+            <div className="grid grid-cols-1 gap-4">
+              <Card 
+                className={cn(
+                  "p-6 rounded-3xl border-2 cursor-pointer transition-all hover:shadow-xl flex items-center gap-6",
+                  accountType === "CITIZEN" ? "bg-primary/10 border-primary" : "bg-white/5 border-white/5"
+                )}
+                onClick={() => setAccountType("CITIZEN")}
+              >
+                <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shrink-0"><ShieldCheck className="h-6 w-6" /></div>
+                <div className="text-left">
+                  <h4 className="font-black uppercase italic text-sm text-white">Kingdom Citizen</h4>
+                  <p className="text-[8px] text-slate-500 uppercase font-bold">Full grid access, Tribes, Academy & Missions</p>
+                </div>
+              </Card>
+              <Card 
+                className={cn(
+                  "p-6 rounded-3xl border-2 cursor-pointer transition-all hover:shadow-xl flex items-center gap-6",
+                  accountType === "VISITOR" ? "bg-accent/10 border-accent" : "bg-white/5 border-white/5"
+                )}
+                onClick={() => setAccountType("VISITOR")}
+              >
+                <div className="h-12 w-12 rounded-2xl bg-accent flex items-center justify-center text-primary shrink-0"><UserPlus className="h-6 w-6" /></div>
+                <div className="text-left">
+                  <h4 className="font-black uppercase italic text-sm text-white">Church Visitor</h4>
+                  <p className="text-[8px] text-slate-500 uppercase font-bold">Begin your journey, Prayer & Hub discovery</p>
+                </div>
+              </Card>
+            </div>
+            <Button onClick={() => setStep("INFO")} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Continue Setup</Button>
           </div>
         );
       case "INFO":
         return (
           <div className="space-y-6 animate-fade-in">
              <div className="text-center space-y-1">
-                <h2 className="text-2xl font-black uppercase italic leading-none">Citizen Dossier</h2>
+                <h2 className="text-2xl font-black uppercase italic leading-none">{accountType === "CITIZEN" ? "Citizen Dossier" : "Visitor Profile"}</h2>
                 <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Public Information Sync</p>
              </div>
              <div className="space-y-4">
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Name</Label><Input value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11" required /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Username</Label><Input placeholder="@handle" value={formData.username} onChange={e => setFormData({...formData, username: e.target.value.replace(/\s+/g, '').toLowerCase()})} className="bg-white/5 border-white/10 h-11" required /></div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Account Category</Label>
-                  <Select value={formData.category} onValueChange={v => setFormData({...formData, category: v})}>
-                    <SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 text-white">
-                      <SelectItem value="Christian">Christian</SelectItem>
-                      <SelectItem value="Pastor">Pastor</SelectItem>
-                      <SelectItem value="Teacher">Teacher</SelectItem>
-                      <SelectItem value="Artist">Artist</SelectItem>
-                      <SelectItem value="Ministry">Ministry</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mission Bio</Label><Textarea value={formData.bio} onChange={e => setFormData({...formData, bio: e.target.value})} className="bg-white/5 border-white/10 h-24" /></div>
+                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Full Name *</Label><Input value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" required /></div>
+                <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Contact Number</Label><Input value={formData.phoneNumber} onChange={e => setFormData({...formData, phoneNumber: e.target.value})} className="bg-white/5 border-white/10 h-11 text-white" placeholder="+260..." /></div>
+                
+                {accountType === "CITIZEN" ? (
+                  <>
+                    <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Username *</Label><Input placeholder="@handle" value={formData.username} onChange={e => setFormData({...formData, username: e.target.value.replace(/\s+/g, '').toLowerCase()})} className="bg-white/5 border-white/10 h-11 text-white" required /></div>
+                    <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mantle Category</Label>
+                      <Select value={formData.category} onValueChange={v => setFormData({...formData, category: v})}>
+                        <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white"><SelectValue /></SelectTrigger>
+                        <SelectContent className="bg-slate-900 text-white">
+                          <SelectItem value="Member">Christian</SelectItem>
+                          <SelectItem value="Pastor">Pastor</SelectItem>
+                          <SelectItem value="Teacher">Teacher</SelectItem>
+                          <SelectItem value="Artist">Artist</SelectItem>
+                          <SelectItem value="Ministry">Ministry</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mission Bio</Label><Textarea value={formData.bio} onChange={e => setFormData({...formData, bio: e.target.value})} className="bg-white/5 border-white/10 h-24 text-white text-xs" /></div>
+                  </>
+                ) : (
+                  <div className="space-y-2">
+                    <Label className="text-[9px] font-black uppercase text-slate-500">Primary Goal for Connecting</Label>
+                    <Select value={formData.category} onValueChange={v => setFormData({...formData, category: v})}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white"><SelectValue /></SelectTrigger>
+                      <SelectContent className="bg-slate-900 text-white">
+                        <SelectItem value="Prayer">Prayer & Deliverance</SelectItem>
+                        <SelectItem value="Training">Bible Training</SelectItem>
+                        <SelectItem value="Hub">Joining a Hub</SelectItem>
+                        <SelectItem value="General">Visiting (Local/Intl)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-[7px] font-bold text-slate-500 uppercase mt-2 italic px-2">"You can finalize your full registration in the Visitor Centre."</p>
+                  </div>
+                )}
              </div>
-             <Button onClick={() => setStep("PHOTO")} disabled={!formData.fullName || !formData.username} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Continue Setup</Button>
+             <Button onClick={() => setStep("PHOTO")} disabled={!formData.fullName} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">Continue Setup</Button>
           </div>
         );
       case "PHOTO":
@@ -232,7 +300,8 @@ export default function LoginPage() {
               </div>
               <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest">Verify Primary Identity Signal</p>
             </div>
-            <Button onClick={handleFinalSubmit} disabled={loading || !formData.photoBase64} className="w-full h-14 bg-primary text-white font-black uppercase rounded-full">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Establish Mantle"}</Button>
+            <Button onClick={handleFinalSubmit} disabled={loading} className="w-full h-14 bg-primary text-white font-black uppercase rounded-full">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Establish Mantle"}</Button>
+            <Button variant="ghost" onClick={handleFinalSubmit} disabled={loading} className="text-slate-500 uppercase text-[9px] font-black">Skip for now</Button>
           </div>
         );
       case "COMPLETE":

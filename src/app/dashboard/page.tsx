@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useMemo, useCallback } from "react";
+import React, { memo, useMemo, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { 
   BookOpen, 
@@ -25,7 +25,8 @@ import {
   TrendingUp,
   ChevronRight,
   ShieldCheck,
-  MicVocal
+  MicVocal,
+  Loader2
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -90,7 +91,7 @@ const TacticalGridItem = memo(({ item, onClick }: { item: any, onClick: (href: s
     >
       <Card 
         className={cn(
-          "aspect-square bg-[#0a1120]/40 backdrop-blur-3xl border border-white/5 rounded-[2rem] md:rounded-[4rem] flex flex-col items-center justify-center p-4 md:p-12 cursor-pointer relative group overflow-hidden shadow-2xl",
+          "aspect-square bg-[#0a1120]/40 backdrop-blur-3xl border border-white/5 rounded-3xl md:rounded-[4rem] flex flex-col items-center justify-center p-4 md:p-12 cursor-pointer relative group overflow-hidden shadow-2xl",
           "hover:bg-[#111a2e]/80 hover:border-[#facc15]/30 hover:shadow-[0_40px_80px_-20px_rgba(250,204,21,0.2)] active:scale-[0.97] transition-[background-color,border-color,box-shadow,transform] duration-300"
         )}
         onClick={() => onClick(item.href)}
@@ -121,8 +122,18 @@ export default function Dashboard() {
   const { user } = useUser();
   const firestore = useFirestore();
 
+  const userRef = useMemoFirebase(() => user ? doc(firestore, "users", user.uid) : null, [firestore, user]);
+  const { data: userData, isLoading: userLoading } = useDoc(userRef);
+
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
+
+  // REDIRECT PROTOCOL: If account is a VISITOR, redirect to Visitor Centre instantly.
+  useEffect(() => {
+    if (userData && userData.accountType === "VISITOR") {
+      router.push("/dashboard/visitor-centre");
+    }
+  }, [userData, router]);
 
   const txQuery = useMemoFirebase(() => user ? query(collection(firestore, "transactions"), where("userId", "==", user.uid)) : null, [firestore, user]);
   const { data: transactions } = useCollection(txQuery);
@@ -154,6 +165,13 @@ export default function Dashboard() {
   const handleItemClick = useCallback((href: string) => {
     router.push(href);
   }, [router]);
+
+  if (userLoading || userData?.accountType === "VISITOR") return (
+    <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center -m-10">
+      <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
+      <span className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500 mt-6">Synchronizing Sector...</span>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-[#020617] -m-6 md:-m-12 lg:-m-16 p-6 md:p-12 lg:p-20 flex flex-col items-center pb-48 relative overflow-x-hidden scroll-smooth">
