@@ -31,7 +31,8 @@ import {
   Heart,
   Activity,
   Menu,
-  Crown
+  Crown,
+  Users
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
