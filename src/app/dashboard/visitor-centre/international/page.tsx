@@ -31,12 +31,22 @@ import {
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import Image from "next/image";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
  * SCREEN 14: INTERNATIONAL VISITOR CENTRE
+ * Re-engineered to respond to institutional hero banner signals.
  */
 export default function GlobalVisitorPortal() {
   const router = useRouter();
+  const firestore = useFirestore();
+
+  // INSTITUTIONAL BRANDING SYNC
+  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+  const visitorHeroUrl = useResolvedMedia(landingSettings?.visitorHeroImageUrl);
 
   const OPTIONS = [
     { id: "PRAYER", label: "Prayer", icon: Flame, color: "bg-red-500", href: "/dashboard/prayer-wall" },
@@ -53,7 +63,7 @@ export default function GlobalVisitorPortal() {
     <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32">
       <div className="relative h-[45vh] w-full shrink-0 overflow-hidden rounded-b-[4rem] shadow-2xl">
         <Image 
-          src="https://picsum.photos/seed/global-reach/1200/800" 
+          src={visitorHeroUrl || "https://picsum.photos/seed/global-reach/1200/800"} 
           alt="International Hub" 
           fill 
           className="object-cover opacity-80"

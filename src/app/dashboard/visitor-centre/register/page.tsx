@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useUser, useFirestore } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { initializeVisitor, VisitorType } from "@/lib/visitor-centre";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import Image from "next/image";
+import { doc } from "firebase/firestore";
+import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
  * HIGH-FIDELITY VISITOR REGISTRATION ENGINE
@@ -82,6 +84,11 @@ export default function VisitorRegistration() {
   const router = useRouter();
   const { toast } = useToast();
   
+  // INSTITUTIONAL BRANDING SYNC
+  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+  const visitorHeroUrl = useResolvedMedia(landingSettings?.visitorHeroImageUrl);
+
   const [step, setStep] = useState(0); 
   const [loading, setLoading] = useState(false);
   const [visitorType, setVisitorType] = useState<VisitorType>("LOCAL");
@@ -131,7 +138,7 @@ export default function VisitorRegistration() {
       <div className="fixed inset-0 z-50 bg-[#020617] flex flex-col animate-fade-in overflow-y-auto">
         <div className="relative h-[45vh] md:h-[55vh] w-full shrink-0">
           <Image 
-            src="https://picsum.photos/seed/visitor-hq/1200/800" 
+            src={visitorHeroUrl || "https://picsum.photos/seed/visitor-hq/1200/800"} 
             alt="Welcome to Family Hubs" 
             fill 
             className="object-cover opacity-60"
@@ -412,4 +419,3 @@ export default function VisitorRegistration() {
     </div>
   );
 }
-
