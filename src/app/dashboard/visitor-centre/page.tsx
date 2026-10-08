@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -23,11 +24,14 @@ import {
   Waypoints,
   Sparkles,
   Loader2,
-  Calendar
+  Calendar,
+  Home,
+  ArrowRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { JOURNEY_STAGES } from "@/lib/visitor-centre";
+import { useResolvedMedia } from "@/lib/media-vault";
 
 const QUICK_ACTIONS = [
   { id: "PRAYER", label: "Request Prayer", icon: Flame, color: "bg-red-500", href: "/dashboard/visitor-centre/prayer" },
@@ -35,8 +39,23 @@ const QUICK_ACTIONS = [
   { id: "MENTOR", label: "My Mentor", icon: Users, color: "bg-amber-500", href: "/dashboard/visitor-centre/mentor" },
   { id: "FOUNDATION", label: "Foundation Class", icon: BookOpen, color: "bg-blue-500", href: "/dashboard/visitor-centre/foundation" },
   { id: "HUBS", label: "Find Family Hub", icon: Home, color: "bg-indigo-600", href: "/dashboard/visitor-centre/hubs" },
-  { id: "FOLLOWUP", label: "Follow-Up", icon: ClipboardList, iconAlt: MessageSquare, color: "bg-slate-700", href: "/dashboard/visitor-centre/follow-up" }
+  { id: "FOLLOWUP", label: "Follow-Up", icon: MessageSquare, color: "bg-slate-700", href: "/dashboard/visitor-centre/follow-up" }
 ];
+
+function VisitorCoverSignal({ src, className }: { src?: string, className?: string }) {
+  const resolved = useResolvedMedia(src || "visitor-centre-hero");
+  return (
+    <div className={cn("absolute inset-0 z-0", className)}>
+      <img 
+        src={resolved || "https://picsum.photos/seed/visitor_centre/1200/400"} 
+        alt="Visitor Banner" 
+        className="w-full h-full object-cover opacity-30" 
+        data-ai-hint="church community"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e14]/60 to-[#0b0e14]" />
+    </div>
+  );
+}
 
 export default function VisitorCentreHome() {
   const { user } = useUser();
@@ -52,40 +71,44 @@ export default function VisitorCentreHome() {
 
   if (isLoading) return <div className="p-40 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary opacity-20" /></div>;
 
+  const displayName = activeVisitor?.firstName || user?.displayName?.split(' ')[0] || "Citizen";
+
   return (
     <div className="max-w-7xl mx-auto space-y-12 animate-fade-in pb-24 px-1">
-      <header className="space-y-6 px-1">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <div className="space-y-3 min-w-0 flex-1">
-            <div className="flex items-center gap-3">
-              <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-[0.3em] px-4 py-1.5 rounded-full">Visitor Centre HQ</Badge>
-              <div className="flex items-center gap-1 text-emerald-500 animate-pulse">
-                <ShieldCheck className="h-3 w-3" />
-                <span className="text-[8px] font-black uppercase">Care Protocol Active</span>
+      <header className="space-y-6 px-2">
+        <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-8 md:p-12 shadow-2xl border-t-4 border-primary">
+          <VisitorCoverSignal />
+          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div className="space-y-4 min-w-0 flex-1">
+              <div className="flex items-center gap-3">
+                <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-[0.3em] px-4 py-1.5 rounded-full">Visitor Centre HQ</Badge>
+                <div className="flex items-center gap-1 text-emerald-500 animate-pulse">
+                  <ShieldCheck className="h-3 w-3" />
+                  <span className="text-[8px] font-black uppercase">Care Protocol Active</span>
+                </div>
               </div>
+              <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-white tracking-tighter">
+                Welcome, {displayName}
+              </h2>
+              <p className="text-slate-400 text-sm md:text-lg font-medium italic max-w-2xl leading-relaxed">
+                "You are not just a visitor. You are welcome here, and we are excited to walk with you through your spiritual journey."
+              </p>
             </div>
-            <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">
-              {activeVisitor ? `Welcome, ${activeVisitor.firstName}` : "Welcome to the Family"}
-            </h2>
-            <p className="text-muted-foreground text-sm md:text-lg font-medium italic max-w-2xl leading-relaxed">
-              "You are not just a visitor. You are welcome here, and we are excited to walk with you through your spiritual journey."
-            </p>
-          </div>
 
-          {!activeVisitor && (
-            <Button 
-              onClick={() => router.push('/dashboard/visitor-centre/register')}
-              className="h-16 px-10 bg-[#0b0e14] text-white hover:bg-black rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105"
-            >
-              <UserPlus className="h-5 w-5 mr-3 text-primary" />
-              Register Visit
-            </Button>
-          )}
+            {!activeVisitor && (
+              <Button 
+                onClick={() => router.push('/dashboard/visitor-centre/register')}
+                className="h-16 px-10 bg-white text-black hover:bg-slate-100 rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 shrink-0"
+              >
+                <UserPlus className="h-5 w-5 mr-3 text-primary" />
+                Register Visit
+              </Button>
+            )}
+          </div>
         </div>
       </header>
 
       <section className="px-1 grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* PERSONAL JOURNEY RADAR */}
         <div className="lg:col-span-8 space-y-8">
           <Card className="rounded-[3rem] border-none bg-white shadow-xl p-8 md:p-12 relative overflow-hidden border border-slate-100 group">
              <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
@@ -119,7 +142,7 @@ export default function VisitorCentreHome() {
                                 "h-12 w-12 rounded-2xl flex items-center justify-center transition-all",
                                 isDone ? "bg-emerald-500 text-white" : isCurrent ? "bg-primary text-white animate-pulse" : "bg-slate-100 text-slate-300"
                               )}>
-                                {isDone ? <CheckCircle2 className="h-6 w-6" /> : <stage.id className="h-6 w-6" />}
+                                {isDone ? <CheckCircle2 className="h-6 w-6" /> : <Shield className="h-6 w-6" />}
                               </div>
                               <span className={cn(
                                 "text-[8px] font-black uppercase tracking-widest text-center",
@@ -165,7 +188,6 @@ export default function VisitorCentreHome() {
           </div>
         </div>
 
-        {/* SIDEBAR INTEL */}
         <div className="lg:col-span-4 space-y-8">
            <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden group border-t-4 border-accent">
               <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform"><Crown className="h-32 w-32" /></div>
@@ -208,8 +230,4 @@ export default function VisitorCentreHome() {
       </section>
     </div>
   );
-}
-
-function ClipboardList({ className }: { className?: string }) {
-  return <MessageCircle className={className} />;
 }

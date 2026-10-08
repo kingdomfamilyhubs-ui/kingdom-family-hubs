@@ -1,9 +1,10 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { 
   Globe, 
   UserPlus, 
@@ -61,6 +62,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { useResolvedMedia } from "@/lib/media-vault";
+import { cn } from "@/lib/utils";
 
 /**
  * High-Fidelity Visitor Certificate Component
@@ -164,6 +167,21 @@ function InstitutionalCertificate({ visitor, onClose }: { visitor: any, onClose:
           <Shield className="h-[300px] md:h-[600px] w-[300px] md:w-[600px] text-white" />
         </div>
       </div>
+    </div>
+  );
+}
+
+function VisitorPortalCover({ src, className }: { src?: string, className?: string }) {
+  const resolved = useResolvedMedia(src || "visitor-centre-hero");
+  return (
+    <div className={cn("absolute inset-0 z-0", className)}>
+      <img 
+        src={resolved || "https://picsum.photos/seed/visitor_centre/1200/400"} 
+        alt="Portal Banner" 
+        className="w-full h-full object-cover opacity-30" 
+        data-ai-hint="church community"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0b0e14]/60 to-[#0b0e14]" />
     </div>
   );
 }
@@ -329,14 +347,19 @@ export default function VisitorPortal() {
   return (
     <div className="max-w-full mx-auto space-y-12 animate-fade-in pb-24 overflow-x-hidden">
       <header className="space-y-4 px-2">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-          <UserPlus className="h-4 w-4" />
-          Visitor Command
+        <div className="relative rounded-[2.5rem] overflow-hidden bg-[#0b0e14] text-white p-8 md:p-12 shadow-2xl border-t-4 border-primary">
+          <VisitorPortalCover />
+          <div className="relative z-10 space-y-4">
+            <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
+              <UserPlus className="h-4 w-4" />
+              Visitor Command
+            </div>
+            <h2 className="text-3xl md:text-7xl font-black italic uppercase leading-none text-white break-words tracking-tighter">Visitor Portal</h2>
+            <p className="text-slate-400 text-sm font-medium italic max-w-2xl leading-relaxed">
+              Coordinate your visit to Growing In Faith Global Church through our institutional onboarding protocol.
+            </p>
+          </div>
         </div>
-        <h2 className="text-3xl md:text-7xl font-black italic uppercase leading-none text-slate-900 break-words">Visitor Portal</h2>
-        <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">
-          Coordinate your visit to Growing In Faith Global Church through our institutional onboarding protocol.
-        </p>
       </header>
 
       {!activeApp ? (
