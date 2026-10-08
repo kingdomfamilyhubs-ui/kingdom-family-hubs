@@ -8,7 +8,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
-  ChevronRight, 
   Loader2, 
   CheckCircle2, 
   QrCode, 
@@ -33,8 +32,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 
 /**
- * HIGH-FIDELITY VISITOR HOME (REFINED)
- * Professional edge-to-edge architecture without redundant mid-page menus.
+ * HIGH-FIDELITY VISITOR HOME
+ * Professional edge-to-edge architecture.
  */
 export default function VisitorCentreHome() {
   const { user } = useUser();
@@ -96,7 +95,7 @@ export default function VisitorCentreHome() {
 
   return (
     <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 pb-32">
-      {/* PROFESSIONAL 16:9 HERO SECTOR - FLUSH FIT */}
+      {/* PROFESSIONAL 16:9 HERO SECTOR - EDGE-TO-EDGE */}
       <div className="relative aspect-video w-full overflow-hidden shadow-2xl bg-[#020617]">
         <img 
           src={visitorHeroUrl || "https://picsum.photos/seed/visitor_hq/1200/675"} 

@@ -20,7 +20,7 @@ import {
   Sparkles,
   Flame,
   Globe,
-  Link
+  Link as LinkIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -30,7 +30,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const JOURNEY_STAGES = [
   { id: "REGISTERED", label: "Registered", icon: User },
   { id: "WELCOMED", label: "Welcomed", icon: Sparkles },
-  { id: "CONNECTED", label: "Connected", icon: Link },
+  { id: "CONNECTED", label: "Connected", icon: LinkIcon },
   { id: "MINISTERED", label: "Ministered To", icon: Heart },
   { id: "PRAYED", label: "Prayer & Care", icon: Flame },
   { id: "MENTORED", label: "Mentor Assigned", icon: ShieldCheck },
@@ -41,14 +41,42 @@ const JOURNEY_STAGES = [
   { id: "DEPLOYED", label: "Deployment", icon: Globe }
 ];
 
-/**
- * VISITOR JOURNEY ROADMAP (REFINED)
- * Streamlined vertical timeline without redundant individual nav bars.
- */
+const STAGE_DETAILS: Record<string, { description: string }> = {
+  "REGISTERED": { description: "Your digital identity is archived in the grid. Welcome to the family." },
+  "WELCOMED": { description: "You have received the institutional welcome signal. Check your communications." },
+  "CONNECTED": { description: "A Care Worker has been assigned to your sector." },
+  "MINISTERED": { description: "Specialized ministry has been authorized and dispatched to you." },
+  "PRAYED": { description: "Joint intercessory session completed with the prayer force." },
+  "MENTORED": { description: "Aligned with an authorized mentor for mantle transfer." },
+  "FOUNDATION": { description: "Enroll in and master the foundations curriculum." },
+  "HUB_JOINED": { description: "Locate and join a Family Hub in your territory." },
+  "MEMBERSHIP": { description: "Finalize your membership induction at HQ." },
+  "SERVING": { description: "Deploy your giftings within a church department." },
+  "DEPLOYED": { description: "Operate as a fully deployed Kingdom Representative." }
+};
+
+const getStageAction = (id: string) => {
+  switch (id) {
+    case "REGISTERED": return "/dashboard/visitor-centre";
+    case "WELCOMED": return "/dashboard/visitor-centre/care-team";
+    case "CONNECTED": return "/dashboard/visitor-centre/ministry";
+    case "MINISTERED": return "/dashboard/prayer-wall";
+    case "PRAYED": return "/dashboard/mentorship";
+    case "MENTORED": return "/dashboard/visitor-centre/foundation";
+    case "FOUNDATION": return "/dashboard/hubs";
+    case "HUB_JOINED": return "/dashboard/giving";
+    case "MEMBERSHIP": return "/dashboard/leadership";
+    case "SERVING": return "/dashboard/growth";
+    case "DEPLOYED": return "/dashboard/growth";
+    default: return "/dashboard";
+  }
+};
+
 export default function VisitorJourneyRoadmap() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
+  const [expandedStage, setExpandedStage] = useState<string | null>(null);
 
   const visitorQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "visitors"), where("userId", "==", user.uid), limit(1)) : null,
@@ -56,8 +84,6 @@ export default function VisitorJourneyRoadmap() {
   );
   const { data: visitors, isLoading } = useCollection(visitorQuery);
   const visitor = visitors?.[0];
-
-  const [expandedStage, setExpandedStage] = useState<string | null>(null);
 
   if (isLoading) return (
     <div className="flex flex-col items-center justify-center py-40 gap-4 opacity-20">
@@ -182,34 +208,3 @@ export default function VisitorJourneyRoadmap() {
     </div>
   );
 }
-
-const getStageAction = (id: string) => {
-  switch (id) {
-    case "REGISTERED": return "/dashboard/visitor-centre";
-    case "WELCOMED": return "/dashboard/visitor-centre/care-team";
-    case "CONNECTED": return "/dashboard/visitor-centre/ministry";
-    case "MINISTERED": return "/dashboard/prayer-wall";
-    case "PRAYED": return "/dashboard/mentorship";
-    case "MENTORED": return "/dashboard/visitor-centre/foundation";
-    case "FOUNDATION": return "/dashboard/hubs";
-    case "HUB_JOINED": return "/dashboard/giving";
-    case "MEMBERSHIP": return "/dashboard/leadership";
-    case "SERVING": return "/dashboard/growth";
-    case "DEPLOYED": return "/dashboard/growth";
-    default: return "/dashboard";
-  }
-};
-
-const STAGE_DETAILS: Record<string, { description: string }> = {
-  "REGISTERED": { description: "Your digital identity is archived in the grid. Welcome to the family." },
-  "WELCOMED": { description: "You have received the institutional welcome signal. Check your communications." },
-  "CONNECTED": { description: "A Care Worker has been assigned to your sector." },
-  "MINISTERED": { description: "Specialized ministry has been authorized and dispatched to you." },
-  "PRAYED": { description: "Joint intercessory session completed with the prayer force." },
-  "MENTORED": { description: "Aligned with an authorized mentor for mantle transfer." },
-  "FOUNDATION": { description: "Enroll in and master the foundations curriculum." },
-  "HUB_JOINED": { description: "Locate and join a Family Hub in your territory." },
-  "MEMBERSHIP": { description: "Finalize your membership induction at HQ." },
-  "SERVING": { description: "Deploy your giftings within a church department." },
-  "DEPLOYED": { description: "Operate as a fully deployed Kingdom Representative." }
-};

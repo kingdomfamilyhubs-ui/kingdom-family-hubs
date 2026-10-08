@@ -26,8 +26,8 @@ import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
- * INTERNATIONAL VISITOR CENTRE (REFINED)
- * Professional edge-to-edge architecture without redundant redundant navigation.
+ * INTERNATIONAL VISITOR CENTRE
+ * Edge-to-edge professional architecture.
  */
 export default function GlobalVisitorPortal() {
   const router = useRouter();
@@ -40,25 +40,24 @@ export default function GlobalVisitorPortal() {
   const OPTIONS = [
     { id: "PRAYER", label: "Prayer", icon: Flame, color: "bg-red-500", href: "/dashboard/prayer-wall" },
     { id: "MENTOR", label: "Mentorship", icon: UserCheck, color: "bg-blue-600", href: "/dashboard/mentorship" },
-    { id: "BIBLE", label: "Online Bible Study", icon: BookOpen, color: "bg-emerald-600", href: "/dashboard/bible-study" },
-    { id: "HUBS", label: "Global Family Hub", icon: Globe, color: "bg-slate-900", href: "/dashboard/hubs" },
-    { id: "LEAD", label: "Leadership Development", icon: Crown, color: "bg-amber-600", href: "/dashboard/academy" },
+    { id: "BIBLE", label: "Bible Study", icon: BookOpen, color: "bg-emerald-600", href: "/dashboard/bible-study" },
+    { id: "HUBS", label: "Family Hub", icon: Globe, color: "bg-slate-900", href: "/dashboard/hubs" },
+    { id: "LEAD", label: "Leadership", icon: Crown, color: "bg-amber-600", href: "/dashboard/academy" },
     { id: "CONF", label: "Conference", icon: Calendar, color: "bg-indigo-600", href: "/dashboard/visitor-centre/events" },
     { id: "VISIT", label: "Visit Zambia", icon: Plane, color: "bg-teal-500", href: "/dashboard/visitor-centre/international/visit-zambia" },
-    { id: "MINISTRY", label: "Ministry Partnership", icon: Briefcase, color: "bg-slate-700", href: "/dashboard/visitor-centre/ministry" }
+    { id: "MINISTRY", label: "Ministry", icon: Briefcase, color: "bg-slate-700", href: "/dashboard/visitor-centre/ministry" }
   ];
 
   return (
     <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 pb-32">
-      {/* PROFESSIONAL 16:9 HERO SECTOR */}
-      <div className="relative aspect-video w-full overflow-hidden shadow-2xl group bg-[#020617]">
+      {/* 16:9 HERO SECTOR - EDGE-TO-EDGE */}
+      <div className="relative aspect-video w-full overflow-hidden shadow-2xl bg-[#020617]">
         <Image 
           src={visitorHeroUrl || "https://picsum.photos/seed/global-reach/1200/800"} 
           alt="International Hub" 
           fill 
           className="object-cover opacity-80"
           priority
-          data-ai-hint="global connectivity"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
         
