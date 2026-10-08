@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { MessageSquare, Calendar, ChevronLeft, ShieldCheck, Users, Heart, User, Trophy, Layout } from "lucide-react";
+import { MessageSquare, Calendar, ChevronLeft, ShieldCheck, Users, Heart, User, Trophy, Layout, Home, Waypoints } from "lucide-react";
 import { useTranslation } from "@/context/LanguageContext";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";

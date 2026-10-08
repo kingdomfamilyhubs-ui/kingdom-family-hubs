@@ -1,34 +1,27 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc, setDoc, serverTimestamp, updateDoc, arrayUnion } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { doc, setDoc, serverTimestamp, arrayUnion } from "firebase/firestore";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
-  BookOpen, 
   ChevronLeft, 
   ChevronRight, 
   CheckCircle2, 
-  Lock, 
   Zap, 
   ShieldCheck, 
   Loader2, 
-  Target,
-  Quote,
-  Sparkles,
-  ArrowRight,
-  Shield,
-  Clock,
-  UserCheck,
-  Crown,
+  BookOpen, 
+  Users,
   Home,
   Waypoints,
   Heart,
   User,
-  LayoutGrid
+  Crown,
+  Circle
 } from "lucide-react";
 import {
   Dialog,
@@ -44,10 +37,6 @@ import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
 
-/**
- * SCREEN 12: FOUNDATION CLASS
- * High-fidelity training terminal matching the institutional layout.
- */
 export default function FoundationClassHub() {
   const router = useRouter();
   const { user } = useUser();
@@ -114,15 +103,36 @@ export default function FoundationClassHub() {
             </div>
             <span className="font-headline text-sm font-black uppercase italic text-slate-900">Foundation Class</span>
         </div>
-        <Button variant="ghost" size="icon" className="rounded-full opacity-0"><Home className="h-6 w-6" /></Button>
+        <div className="h-8 w-8 opacity-0" />
       </header>
 
       <div className="space-y-4">
         <div className="flex justify-between items-end">
-           <h2 className="text-xl font-black uppercase italic text-slate-900 leading-none">{masteredCount} / 6 lessons completed</h2>
+           <h2 className="text-xl font-black uppercase italic text-slate-900 leading-none">{masteredCount} / {FOUNDATION_CURRICULUM.length} lessons completed</h2>
            <span className="text-xl font-black text-[#0047ab]">{totalPercent}%</span>
         </div>
         <Progress value={totalPercent} className="h-2.5 bg-slate-100" />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+         <Card className="rounded-3xl border-none bg-slate-50 p-6 space-y-4 shadow-inner">
+            <div className="flex items-center gap-4">
+               <div className="h-10 w-10 rounded-xl bg-white flex items-center justify-center text-primary shadow-sm"><Zap className="h-6 w-6" /></div>
+               <div className="space-y-0.5">
+                  <span className="text-[10px] font-black uppercase text-slate-400">Current Phase</span>
+                  <h4 className="text-lg font-black uppercase italic">Mastery Sync</h4>
+               </div>
+            </div>
+         </Card>
+         <Card className="rounded-3xl border-none bg-accent/5 p-6 space-y-4 shadow-inner">
+            <div className="flex items-center gap-4">
+               <div className="h-12 w-12 rounded-2xl bg-accent flex items-center justify-center text-primary shadow-lg"><Crown className="h-6 w-6" /></div>
+               <div className="space-y-0.5">
+                  <span className="text-[10px] font-black uppercase text-slate-500">Target Achievement</span>
+                  <h4 className="text-lg font-black uppercase italic">Certified Citizen</h4>
+               </div>
+            </div>
+         </Card>
       </div>
 
       <div className="space-y-6">
@@ -157,26 +167,6 @@ export default function FoundationClassHub() {
             );
           })}
         </div>
-      </div>
-
-      <div className="pt-6">
-         {isAllComplete ? (
-           <div className="space-y-6">
-              <div className="flex flex-col items-center text-center gap-3 py-6">
-                 <div className="h-16 w-16 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-500 shadow-inner">
-                    <CheckCircle2 className="h-8 w-8" />
-                 </div>
-                 <h4 className="text-lg font-black uppercase italic text-emerald-600">Foundation Class Completed</h4>
-              </div>
-              <Button className="w-full h-16 bg-[#0047ab] text-white rounded-2xl font-black uppercase italic text-xs shadow-xl">
-                 Begin Membership Pathway
-              </Button>
-           </div>
-         ) : (
-           <Button onClick={() => setSelectedLesson(FOUNDATION_CURRICULUM[masteredCount])} className="w-full h-16 bg-[#0047ab] text-white rounded-2xl font-black uppercase italic text-xs shadow-xl">
-             Continue Class
-           </Button>
-         )}
       </div>
 
       <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-20 flex items-center justify-around px-6">

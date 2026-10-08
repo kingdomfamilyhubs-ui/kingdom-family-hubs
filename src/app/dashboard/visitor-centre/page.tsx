@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
-import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where, limit, doc } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -30,16 +30,34 @@ import {
   CheckCircle2,
   Shield,
   QrCode,
-  UserCheck
+  UserCheck,
+  ChevronLeft,
+  Menu,
+  User,
+  LayoutGrid
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
-import { JOURNEY_STAGES } from "@/lib/visitor-centre";
+import { useTranslation } from "@/context/LanguageContext";
+
+const QUICK_ACTIONS = [
+  { id: "PRAYER", label: "Request Prayer", href: "/dashboard/prayer-wall", icon: Flame, color: "bg-red-500" },
+  { id: "MINISTRY", label: "Request Ministry", href: "/dashboard/visitor-centre/ministry", icon: Heart, color: "bg-rose-500" },
+  { id: "MENTOR", label: "My Mentor", href: "/dashboard/visitor-centre/mentor", icon: UserCheck, color: "bg-blue-600" },
+  { id: "FOUNDATION", label: "Foundation Class", href: "/dashboard/visitor-centre/foundation", icon: GraduationCap, color: "bg-amber-600" },
+  { id: "HUBS", label: "Find a Hub", href: "/dashboard/hubs", icon: Globe, color: "bg-emerald-600" },
+  { id: "JOURNEY", label: "My Journey", href: "/dashboard/visitor-centre/journey", icon: Waypoints, color: "bg-[#ff8c00]" }
+];
+
+function GraduationCap({ className }: { className?: string }) {
+  return <BookOpen className={className} />;
+}
 
 export default function VisitorCentreHome() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const { t } = useTranslation();
   
   const visitorQuery = useMemoFirebase(() => 
     user ? query(collection(firestore, "visitors"), where("userId", "==", user.uid), limit(1)) : null,
@@ -52,9 +70,8 @@ export default function VisitorCentreHome() {
 
   const displayName = activeVisitor?.firstName || user?.displayName?.split(' ')[0] || "Citizen";
 
-  // SCREEN 7: VISITOR DASHBOARD
   return (
-    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-24 px-4">
+    <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32 px-4">
       <header className="flex items-center justify-between">
         <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard')} className="rounded-full">
           <ChevronLeft className="h-6 w-6 text-slate-400" />
@@ -99,16 +116,21 @@ export default function VisitorCentreHome() {
          </p>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4">
-         <Button onClick={() => router.push('/dashboard/visitor-centre/journey')} className="h-14 bg-[#0047ab] text-white font-black uppercase italic text-[10px] rounded-xl shadow-lg justify-start px-6 gap-3">
-            <Waypoints className="h-4 w-4 text-[#ff8c00]" /> View My Journey
-         </Button>
-         <Button onClick={() => router.push('/dashboard/prayer-wall')} className="h-14 bg-[#ff8c00] text-white font-black uppercase italic text-[10px] rounded-xl shadow-lg justify-start px-6 gap-3">
-            <Flame className="h-4 w-4 text-white" /> Request Prayer
-         </Button>
-         <Button onClick={() => router.push('/dashboard/hubs')} variant="outline" className="h-14 border-2 border-slate-100 text-slate-600 font-black uppercase italic text-[10px] rounded-xl shadow-sm justify-start px-6 gap-3">
-            <Globe className="h-4 w-4 text-[#0047ab]" /> Explore Family Hubs
-         </Button>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+         {QUICK_ACTIONS.map(action => (
+           <Card 
+             key={action.id} 
+             className="rounded-[2.5rem] border-none bg-white shadow-md hover:shadow-2xl transition-all cursor-pointer group p-8 border border-slate-50 flex flex-col items-center text-center gap-4 h-full"
+             onClick={() => router.push(action.href)}
+           >
+              <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform", action.color)}>
+                 <action.icon className="h-6 w-6" />
+              </div>
+              <h4 className="text-[10px] font-black uppercase italic text-slate-900 leading-tight">
+                <AutoTranslate>{action.label}</AutoTranslate>
+              </h4>
+           </Card>
+         ))}
       </div>
 
       <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100 h-20 flex items-center justify-around px-6 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
@@ -119,7 +141,7 @@ export default function VisitorCentreHome() {
            { icon: Users, label: "Family Hub", href: "/dashboard/hubs" },
            { icon: User, label: "Profile", href: "/dashboard/profile" }
          ].map((t) => (
-           <button key={t.label} onClick={() => router.push(t.href)} className="flex flex-col items-center gap-1.5 text-slate-300 hover:text-primary transition-colors">
+           <button key={t.label} onClick={() => router.push(t.href)} className={cn("flex flex-col items-center gap-1.5 text-slate-300 hover:text-primary transition-colors")}>
               <t.icon className="h-5 w-5" />
               <span className="text-[8px] font-black uppercase tracking-widest">{t.label}</span>
            </button>
@@ -127,11 +149,4 @@ export default function VisitorCentreHome() {
       </nav>
     </div>
   );
-}
-
-function ChevronLeft({ className }: { className?: string }) {
-  return <ChevronLeft className={className} />;
-}
-function Menu({ className }: { className?: string }) {
-  return <LayoutGrid className={className} />;
 }
