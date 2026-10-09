@@ -3,8 +3,8 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useUser, useFirestore, useMemoFirebase, useDoc } from "@/firebase";
-import { collection, addDoc, serverTimestamp, doc } from "firebase/firestore";
+import { useUser, useFirestore, useMemoFirebase, useDoc, useCollection } from "@/firebase";
+import { collection, addDoc, serverTimestamp, doc, query, where, limit } from "firebase/firestore";
 import { registerForService } from "@/lib/visitor-centre";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -59,6 +59,7 @@ import { useTranslation } from "@/context/LanguageContext";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { getConversationId } from "@/lib/chat";
 
 /**
  * HIGH-FIDELITY VISITOR COMMAND TERMINAL
@@ -86,8 +87,14 @@ export default function VisitorDashboard() {
 
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
-  const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
   const visitorHeroUrl = useResolvedMedia(landingSettings?.visitorHeroImageUrl);
+
+  const visitorQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "visitors"), where("userId", "==", user.uid), limit(1)) : null,
+    [firestore, user]
+  );
+  const { data: visitors } = useCollection(visitorQuery);
+  const visitor = visitors?.[0];
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -141,9 +148,14 @@ export default function VisitorDashboard() {
     }
   };
 
-  const handleAskQuestion = () => {
-    // TACTICAL REDIRECT: Send to Care Team for direct chat engagement
-    router.push('/dashboard/visitor-centre/care-team');
+  const handleMessageLeader = () => {
+    if (!user) return;
+    if (visitor?.assignedLeaderId) {
+      const chatId = getConversationId(user.uid, visitor.assignedLeaderId);
+      router.push(`/dashboard/communications/chat/${chatId}`);
+    } else {
+      router.push('/dashboard/visitor-centre/care-team');
+    }
   };
 
   return (
@@ -220,7 +232,7 @@ export default function VisitorDashboard() {
                    </div>
                  ))}
                  <div 
-                    onClick={handleAskQuestion}
+                    onClick={handleMessageLeader}
                     className="flex items-center justify-between group cursor-pointer"
                    >
                       <div className="flex items-center gap-3">
@@ -258,11 +270,7 @@ export default function VisitorDashboard() {
           <div className="text-center py-10 space-y-8 bg-slate-50 rounded-[3rem] border border-slate-100 shadow-inner">
              <div className="flex flex-col items-center gap-6">
                 <div className="h-24 w-24 md:h-32 md:w-32 flex items-center justify-center relative">
-                   {logoUrl ? (
-                     <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
-                   ) : (
-                     <Users className="h-10 w-10 md:h-14 md:w-14 text-primary opacity-20" />
-                   )}
+                   <Users className="h-10 w-10 md:h-14 md:w-14 text-primary opacity-20" />
                 </div>
                 <div className="space-y-2">
                    <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter leading-none text-slate-900">FAMILY <br /> HUB</h1>

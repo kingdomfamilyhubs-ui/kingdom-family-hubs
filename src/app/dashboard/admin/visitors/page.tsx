@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,10 +28,14 @@ import {
   Edit3,
   Layers,
   XCircle,
-  ShieldAlert
+  ShieldAlert,
+  UserCheck,
+  User,
+  Crown,
+  ChevronDown
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, query, orderBy, doc, serverTimestamp, setDoc, updateDoc, where, getDocs } from "firebase/firestore";
 import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -67,6 +72,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -74,15 +87,10 @@ const ADMIN_EMAILS = [
   "growinginfaithglobalchurch@gmail.com",
   "norahtryson0@gmail.com"
 ];
-const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
 
-const checkIsAdmin = (email?: string | null, phone?: string | null) => {
-  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
-  if (phone) {
-    const cleaned = phone.replace(/\D/g, "");
-    return ADMIN_PHONES.some(p => cleaned.endsWith(p));
-  }
-  return false;
+const checkIsAdmin = (email?: string | null, roleId?: string) => {
+  if (roleId === "High Command" || roleId === "Admin") return true;
+  return email && ADMIN_EMAILS.includes(email.toLowerCase());
 };
 
 export default function VisitorCommand() {
@@ -93,7 +101,9 @@ export default function VisitorCommand() {
   const [selectedVisitor, setSelectedVisitor] = useState<any>(null);
   const [isManagingTraining, setIsManagingTraining] = useState(false);
   const [isManagingCurriculum, setIsManagingCurriculum] = useState(false);
+  const [isAssigningLeader, setIsAssigningLeader] = useState(false);
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
+  const [selectedLeaderId, setSelectedLeaderId] = useState("");
   
   const [moduleForm, setModuleForm] = useState({ title: "", description: "", order: 1 });
 
@@ -109,26 +119,19 @@ export default function VisitorCommand() {
   );
   const { data: curriculum } = useCollection(curriculumQuery);
 
-  const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber);
-  if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
+  const leadersQuery = useMemoFirebase(() => 
+    query(
+      collection(firestore, "profiles"), 
+      where("roleId", "in", ["High Command", "Coordinator", "Admin", "Pastor", "Teacher"])
+    ),
+    [firestore]
+  );
+  const { data: leaders } = useCollection(leadersQuery);
 
   const filteredApps = (apps || []).filter(app => 
     app.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    app.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    app.visitDay?.toLowerCase().includes(searchTerm.toLowerCase())
+    app.email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const sundayCount = (apps || []).filter(app => app.visitDay === "Sunday").length;
-  const wednesdayCount = (apps || []).filter(app => app.visitDay === "Wednesday").length;
-  const fridayCount = (apps || []).filter(app => app.visitDay === "Friday").length;
-  const internationalCount = (apps || []).filter(app => app.type === "INTERNATIONAL").length;
-
-  const handleDelete = () => {
-    if (!postToDelete) return;
-    deleteDocumentNonBlocking(doc(firestore, "visitor_applications", postToDelete));
-    toast({ title: "Signal Terminated" });
-    setPostToDelete(null);
-  };
 
   const handleUpdateStatus = (id: string, newStatus: string) => {
     updateDocumentNonBlocking(doc(firestore, "visitor_applications", id), {
@@ -138,33 +141,46 @@ export default function VisitorCommand() {
     toast({ title: `Signal ${newStatus}`, description: `Visitor status updated to ${newStatus}.` });
   };
 
-  const handleUpdateTraining = (id: string, progress: number) => {
-    const isCertified = progress === 100;
-    updateDocumentNonBlocking(doc(firestore, "visitor_applications", id), {
-      trainingProgress: progress,
-      status: isCertified ? "CERTIFIED" : "TRAINING",
-      certifiedAt: isCertified ? serverTimestamp() : null,
-      updatedAt: serverTimestamp()
-    });
-    toast({ title: "Sync Active", description: `Progress updated to ${progress}%.` });
-    setIsManagingTraining(false);
+  const handleAssignLeader = async () => {
+    if (!selectedVisitor || !selectedLeaderId) return;
+    
+    const leader = leaders?.find(l => l.id === selectedLeaderId);
+    if (!leader) return;
+
+    try {
+      // 1. Update the Journey Record (the 'visitors' collection)
+      const visitorRef = doc(firestore, "visitors", selectedVisitor.userId);
+      await updateDoc(visitorRef, {
+        assignedLeaderId: leader.id,
+        assignedLeaderName: leader.fullName,
+        assignedLeaderRole: leader.roleId,
+        assignedLeaderPhoto: leader.photoURL || "",
+        updatedAt: serverTimestamp()
+      });
+
+      // 2. Create a notification for the visitor
+      await addDoc(collection(firestore, "users", selectedVisitor.userId, "notifications"), {
+        title: "Leader Assigned",
+        message: `${leader.fullName} has been assigned as your Care Lead. Visit the Care Team terminal to connect.`,
+        type: "SUCCESS",
+        read: false,
+        createdAt: serverTimestamp()
+      });
+
+      toast({ title: "Leader Assigned", description: `${leader.fullName} is now responsible for this signal.` });
+      setIsAssigningLeader(false);
+      setSelectedVisitor(null);
+      setSelectedLeaderId("");
+    } catch (e) {
+      toast({ variant: "destructive", title: "Assignment Failed" });
+    }
   };
 
-  const handleSaveModule = (e: React.FormEvent) => {
-    e.preventDefault();
-    const moduleId = doc(collection(firestore, "visitor_curriculum")).id;
-    setDocumentNonBlocking(doc(firestore, "visitor_curriculum", moduleId), {
-      ...moduleForm,
-      id: moduleId,
-      createdAt: serverTimestamp()
-    }, { merge: true });
-    setModuleForm({ title: "", description: "", order: (curriculum?.length || 0) + 2 });
-    toast({ title: "Module Established" });
-  };
-
-  const handleDeleteModule = (id: string) => {
-    deleteDocumentNonBlocking(doc(firestore, "visitor_curriculum", id));
-    toast({ title: "Module Deleted" });
+  const handleDelete = () => {
+    if (!postToDelete) return;
+    deleteDocumentNonBlocking(doc(firestore, "visitor_applications", postToDelete));
+    toast({ title: "Signal Terminated" });
+    setPostToDelete(null);
   };
 
   const getStatusBadge = (status: string) => {
@@ -189,64 +205,45 @@ export default function VisitorCommand() {
             <h2 className="text-4xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Visitor Terminal</h2>
           </div>
 
-          <Dialog open={isManagingCurriculum} onOpenChange={setIsManagingCurriculum}>
-            <DialogTrigger asChild>
-              <Button className="h-12 px-6 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[10px] tracking-tight shadow-xl">
-                <Layers className="h-4 w-4 mr-2 text-primary" />
-                Curriculum
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] flex flex-col">
-              <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic">Orientation Engine</DialogTitle>
-              </DialogHeader>
-              <div className="flex-1 overflow-hidden flex flex-col gap-8 pt-6">
-                <form onSubmit={handleSaveModule} className="space-y-4 bg-white/5 p-6 rounded-[2rem] border border-white/5">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Input required placeholder="Briefing Title" className="bg-white/5 border-white/10 h-11 text-white text-xs" value={moduleForm.title} onChange={(e) => setModuleForm({...moduleForm, title: e.target.value})} />
-                    <Input type="number" required placeholder="Sequence" className="bg-white/5 border-white/10 h-11 text-white text-xs" value={moduleForm.order} onChange={(e) => setModuleForm({...moduleForm, order: parseInt(e.target.value)})} />
-                  </div>
-                  <Textarea required placeholder="Tactical Intelligence Details" className="bg-white/5 border-white/10 min-h-[80px] text-white text-xs" value={moduleForm.description} onChange={(e) => setModuleForm({...moduleForm, description: e.target.value})} />
-                  <Button type="submit" className="w-full bg-white text-black h-11 rounded-xl text-[10px] font-black uppercase">Establish Module</Button>
-                </form>
-                
-                <ScrollArea className="flex-1 pr-4">
-                  <div className="space-y-3">
-                    {curriculum?.map((module) => (
-                      <div key={module.id} className="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between group">
-                        <div className="min-w-0 flex-1 pr-4">
-                          <p className="text-xs font-black uppercase italic truncate">{module.title}</p>
-                          <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">Protocol Sequence: {module.order}</p>
-                        </div>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-500/10 rounded-full" onClick={() => handleDeleteModule(module.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+          <div className="flex gap-3">
+             <Dialog open={isManagingCurriculum} onOpenChange={setIsManagingCurriculum}>
+                <DialogTrigger asChild>
+                  <Button className="h-12 px-6 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[10px] tracking-tight shadow-xl">
+                    <Layers className="h-4 w-4 mr-2 text-primary" />
+                    Curriculum
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl max-h-[90vh] flex flex-col">
+                  <DialogHeader>
+                    <DialogTitle className="text-3xl font-black uppercase italic">Orientation Engine</DialogTitle>
+                  </DialogHeader>
+                  <div className="flex-1 overflow-hidden flex flex-col gap-8 pt-6">
+                    <ScrollArea className="flex-1 pr-4">
+                      <div className="space-y-3">
+                        {curriculum?.map((module) => (
+                          <div key={module.id} className="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between group">
+                            <div className="min-w-0 flex-1 pr-4">
+                              <p className="text-xs font-black uppercase italic truncate">{module.title}</p>
+                              <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">Protocol Sequence: {module.order}</p>
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    </ScrollArea>
                   </div>
-                </ScrollArea>
-              </div>
-            </DialogContent>
-          </Dialog>
+                </DialogContent>
+              </Dialog>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card className="rounded-2xl border-none bg-[#0b0e14] text-white p-4 shadow-xl">
-            <span className="text-[7px] font-black uppercase tracking-widest text-primary">Sun</span>
-            <h4 className="text-2xl font-black italic">{sundayCount}</h4>
-          </Card>
-          <Card className="rounded-2xl border-none bg-[#0b0e14] text-white p-4 shadow-xl">
-            <span className="text-[7px] font-black uppercase tracking-widest text-amber-500">Wed</span>
-            <h4 className="text-2xl font-black italic">{wednesdayCount}</h4>
-          </Card>
-          <Card className="rounded-2xl border-none bg-[#0b0e14] text-white p-4 shadow-xl">
-            <span className="text-[7px] font-black uppercase tracking-widest text-red-500">Fri</span>
-            <h4 className="text-2xl font-black italic">{fridayCount}</h4>
-          </Card>
-          <Card className="rounded-2xl border-none bg-primary text-white p-4 shadow-xl">
-            <span className="text-[7px] font-black uppercase tracking-widest text-white/60">Intl</span>
-            <h4 className="text-2xl font-black italic">{internationalCount}</h4>
-          </Card>
+        <div className="relative group">
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
+          <Input 
+            placeholder="Scan signals by name or email..." 
+            className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm pl-12 text-sm"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
         </div>
       </header>
 
@@ -260,7 +257,7 @@ export default function VisitorCommand() {
                 <TableRow className="hover:bg-transparent border-white/5">
                   <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500 py-6 pl-8">Visitor Identity</TableHead>
                   <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Status</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Progress</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Assignment</TableHead>
                   <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-500 pr-8">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -274,15 +271,16 @@ export default function VisitorCommand() {
                         </Avatar>
                         <div className="flex flex-col min-w-0">
                           <span className="font-black uppercase italic text-xs text-white truncate max-w-[120px]">{app.fullName}</span>
-                          <span className="text-[8px] font-bold text-slate-500 uppercase truncate">{app.type}</span>
+                          <span className="text-[8px] font-bold text-slate-500 uppercase truncate">{app.email}</span>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell>{getStatusBadge(app.status)}</TableCell>
                     <TableCell>
-                      <div className="w-16 h-1.5 bg-white/5 rounded-full overflow-hidden">
-                        <div className="h-full bg-primary" style={{ width: `${app.trainingProgress || 0}%` }} />
-                      </div>
+                       <div className="flex items-center gap-2">
+                          <UserCheck className="h-3 w-3 text-primary" />
+                          <span className="text-[9px] font-black uppercase text-slate-400">Manage Care Lead</span>
+                       </div>
                     </TableCell>
                     <TableCell className="text-right pr-8">
                       <DropdownMenu>
@@ -291,24 +289,17 @@ export default function VisitorCommand() {
                             <MoreHorizontal className="h-5 w-5 text-slate-500" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48 bg-[#0b0e14] border-white/10 text-white rounded-2xl p-2 shadow-2xl">
+                        <DropdownMenuContent align="end" className="w-56 bg-[#0b0e14] border-white/10 text-white rounded-2xl p-2 shadow-2xl">
+                          <DropdownMenuItem onClick={() => { setSelectedVisitor(app); setIsAssigningLeader(true); }} className="rounded-xl h-10 font-bold text-xs gap-3 text-accent focus:bg-white/5 cursor-pointer uppercase italic">
+                            <Crown className="h-4 w-4" /> Assign Care Lead
+                          </DropdownMenuItem>
                           {app.status === "PENDING" && (
-                            <DropdownMenuItem onClick={() => handleUpdateStatus(app.id, "TRAINING")} className="rounded-xl h-10 font-bold text-xs gap-3 text-emerald-500 focus:bg-white/5 cursor-pointer">
+                            <DropdownMenuItem onClick={() => handleUpdateStatus(app.id, "TRAINING")} className="rounded-xl h-10 font-bold text-xs gap-3 text-emerald-500 focus:bg-white/5 cursor-pointer uppercase italic">
                               <CheckCircle2 className="h-4 w-4" /> Approve Signal
                             </DropdownMenuItem>
                           )}
-                          {app.status === "PENDING" && (
-                            <DropdownMenuItem onClick={() => handleUpdateStatus(app.id, "DENIED")} className="rounded-xl h-10 font-bold text-xs gap-3 text-red-500 focus:bg-white/5 cursor-pointer">
-                              <XCircle className="h-4 w-4" /> Reject Signal
-                            </DropdownMenuItem>
-                          )}
-                          {(app.status === "TRAINING" || app.status === "CERTIFIED") && (
-                            <DropdownMenuItem onClick={() => { setSelectedVisitor(app); setIsManagingTraining(true); }} className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer">
-                              <BookOpen className="h-4 w-4 text-primary" /> Orientation
-                            </DropdownMenuItem>
-                          )}
                           <DropdownMenuSeparator className="bg-white/5 mx-2" />
-                          <DropdownMenuItem onClick={() => setPostToDelete(app.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3">
+                          <DropdownMenuItem onClick={() => setPostToDelete(app.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3 uppercase italic">
                             <Trash2 className="h-4 w-4" /> Terminate Log
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -322,24 +313,44 @@ export default function VisitorCommand() {
         )}
       </div>
 
-      <Dialog open={isManagingTraining} onOpenChange={setIsManagingTraining}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-lg">
+      {/* LEADER ASSIGNMENT DIALOG */}
+      <Dialog open={isAssigningLeader} onOpenChange={setIsAssigningLeader}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black uppercase italic">Orientation Control</DialogTitle>
+            <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] tracking-widest mb-2">
+              <ShieldCheck className="h-4 w-4" /> Assignment Protocol
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic leading-none">Assign Care Lead</DialogTitle>
+            <DialogDescription className="text-slate-500">Designate a verified leader to oversight the journey of <span className="text-white">Saint {selectedVisitor?.fullName}</span>.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-6 pt-6">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black uppercase text-slate-500">Mastery Progress</span>
-              <Badge className="bg-primary/20 text-primary border-none font-black">{selectedVisitor?.trainingProgress || 0}%</Badge>
+
+          <div className="space-y-8 pt-8">
+            <div className="space-y-3">
+               <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Select Authorized Leader</Label>
+               <Select value={selectedLeaderId} onValueChange={setSelectedLeaderId}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-14 rounded-2xl text-white font-bold uppercase text-xs italic">
+                    <SelectValue placeholder="Identify Personnel..." />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] border-white/10 text-white max-h-[300px]">
+                    {leaders?.map(leader => (
+                      <SelectItem key={leader.id} value={leader.id} className="uppercase font-black italic py-4">
+                        <div className="flex items-center gap-3">
+                          <SmartAvatar src={leader.photoURL} fallback={leader.fullName[0]} className="h-6 w-6" />
+                          <span>{leader.fullName} ({leader.roleId})</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+               </Select>
             </div>
-            <div className="grid grid-cols-1 gap-3">
-              <Button onClick={() => handleUpdateTraining(selectedVisitor.id, 100)} className="h-12 bg-primary text-white rounded-xl font-black uppercase text-[10px] shadow-lg">
-                <CheckCircle2 className="h-4 w-4 mr-2" /> Certify Visitor
-              </Button>
-              <Button onClick={() => handleUpdateTraining(selectedVisitor.id, 0)} variant="outline" className="h-12 border-white/10 text-red-500 font-black uppercase text-[10px] hover:bg-red-500/10">
-                <Zap className="h-4 w-4 mr-2" /> Reset Protocol
-              </Button>
-            </div>
+
+            <Button 
+              onClick={handleAssignLeader}
+              disabled={!selectedLeaderId}
+              className="w-full h-16 bg-white text-black font-black uppercase italic text-sm rounded-full shadow-2xl transition-all active:scale-95"
+            >
+              Confirm Assignment
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -347,8 +358,8 @@ export default function VisitorCommand() {
       <AlertDialog open={!!postToDelete} onOpenChange={(open) => !open && setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-2xl font-black uppercase italic">Terminate Signal?</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-400">Permanently remove this visitor application dossier. This action is mathematical and irreversible.</AlertDialogDescription>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400 text-center">Permanently remove this visitor application dossier. This action is irreversible.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="bg-white/5 border-none rounded-full text-slate-400">Cancel</AlertDialogCancel>
@@ -357,5 +368,14 @@ export default function VisitorCommand() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+function SmartAvatar({ src, fallback, className }: { src?: string, fallback: string, className?: string }) {
+  return (
+    <Avatar className={className}>
+      <AvatarImage src={src} className="object-cover" />
+      <AvatarFallback className="bg-primary/20 text-primary font-black">{fallback}</AvatarFallback>
+    </Avatar>
   );
 }
