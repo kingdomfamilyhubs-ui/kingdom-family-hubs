@@ -33,7 +33,10 @@ import {
   Camera,
   ShoppingBag,
   Calendar,
-  Shield
+  Shield,
+  HelpCircle,
+  MessageSquare,
+  Flame
 } from "lucide-react";
 import {
   Dialog,
@@ -153,7 +156,7 @@ export default function VisitorDashboard() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent opacity-60" />
         <div className="absolute bottom-10 left-10 right-10 space-y-4">
-           <Badge className="bg-accent text-white border-none font-black text-[9px] uppercase tracking-[0.4em] px-6 py-2 rounded-full shadow-xl">
+           <Badge className="bg-accent text-primary border-none font-black text-[9px] uppercase tracking-[0.4em] px-6 py-2 rounded-full shadow-xl">
              Welcome Saint
            </Badge>
            <h1 className="text-4xl md:text-7xl font-black uppercase italic leading-none tracking-tighter text-white">Visitor <br /> <span className="text-accent">Centre</span></h1>
@@ -201,20 +204,24 @@ export default function VisitorDashboard() {
               <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Get In Touch</h3>
               <div className="space-y-4">
                  {[
-                   { label: "Request Intercession", href: "/dashboard/prayer-wall" },
-                   { label: "Baptism Authorization", href: "/dashboard/visitor-centre/foundation" },
-                   { label: "Intelligence FAQ", href: "/dashboard/faq" }
+                   { label: "Request Intercession", href: "/dashboard/prayer-wall", icon: Flame },
+                   { label: "Baptism Authorization", href: "/dashboard/visitor-centre/foundation", icon: Zap },
+                   { label: "Intelligence FAQ", href: "/dashboard/faq", icon: HelpCircle },
+                   { label: "I have a question", href: "/support", icon: MessageSquare }
                  ].map((link) => (
                    <div 
                     key={link.label}
                     onClick={() => router.push(link.href)}
                     className="flex items-center justify-between group cursor-pointer"
                    >
-                      <span className="text-[10px] font-bold text-slate-400 group-hover:text-white transition-all italic">{link.label}</span>
-                      <MessageCircle className="h-4 w-4 text-slate-600 group-hover:text-accent transition-colors" />
+                      <div className="flex items-center gap-3">
+                         <link.icon className="h-3.5 w-3.5 text-accent" />
+                         <span className="text-[10px] font-bold text-slate-400 group-hover:text-white transition-all italic">{link.label}</span>
+                      </div>
+                      <ChevronRight className="h-3 w-3 text-slate-600 group-hover:text-accent transition-colors" />
                    </div>
                  ))}
-                 <Button onClick={() => setIsIntroducing(true)} variant="ghost" className="w-full justify-start p-0 text-accent hover:text-white hover:bg-transparent font-black uppercase text-[9px] tracking-widest gap-2">
+                 <Button onClick={() => setIsIntroducing(true)} className="w-full h-11 bg-accent text-primary font-black uppercase text-[9px] tracking-widest rounded-xl gap-2 mt-2">
                     <Plus className="h-3 w-3" /> Identity Handshake
                  </Button>
               </div>
