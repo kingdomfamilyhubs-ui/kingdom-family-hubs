@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
-import { collection, query, where, limit, doc, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, doc } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +27,9 @@ import {
   Heart,
   BookOpen,
   Target,
-  Sparkles
+  Sparkles,
+  Camera,
+  ShoppingBag
 } from "lucide-react";
 import {
   Dialog,
@@ -49,7 +51,7 @@ import { cn } from "@/lib/utils";
 /**
  * HIGH-FIDELITY GRID COMMAND TERMINAL
  * Re-engineered for the institutional 3-column blueprint.
- * THEME: Professional White Background with Navy Blue Command Cards.
+ * THEME: Professional White Background with Navy Blue Command Cards and Gold Buttons.
  */
 export default function VisitorDashboard() {
   const { user } = useUser();
@@ -65,6 +67,7 @@ export default function VisitorDashboard() {
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
   const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
+  const visitorHeroUrl = useResolvedMedia(landingSettings?.visitorHeroImageUrl);
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -101,20 +104,38 @@ export default function VisitorDashboard() {
 
   return (
     <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 min-h-screen bg-white text-slate-900">
+      
+      {/* 16:9 EDGE-TO-EDGE HERO */}
+      <section className="relative aspect-video w-full overflow-hidden shadow-2xl bg-[#020617] mb-10">
+        <img 
+          src={visitorHeroUrl || "https://picsum.photos/seed/visitor_centre/1200/400"} 
+          alt="Visitor Centre" 
+          className="w-full h-full object-cover opacity-80"
+          data-ai-hint="church community"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent opacity-60" />
+        <div className="absolute bottom-10 left-10 right-10 space-y-4">
+           <Badge className="bg-accent text-primary border-none font-black text-[9px] uppercase tracking-[0.4em] px-6 py-2 rounded-full shadow-xl">
+             Welcome Saint
+           </Badge>
+           <h1 className="text-4xl md:text-7xl font-black uppercase italic leading-none tracking-tighter text-white">Visitor <br /> <span className="text-accent">Centre</span></h1>
+        </div>
+      </section>
+
       {/* 3-COLUMN COMMAND GRID */}
-      <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 md:p-10">
+      <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 md:p-10 pt-0">
         
         {/* COLUMN 1: STEWARDSHIP & CONTACT */}
         <div className="lg:col-span-3 space-y-6">
           {/* GIVING CARD */}
-          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
+          <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
-              <h3 className="text-xl font-black uppercase italic tracking-tighter">Giving</h3>
+              <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Giving</h3>
               <div className="space-y-4">
-                 <button className="w-full flex items-center justify-between text-[10px] font-bold uppercase text-slate-400 hover:text-white transition-colors">
+                 <button className="w-full flex items-center justify-between text-[10px] font-bold uppercase text-slate-400 hover:text-accent transition-colors">
                     Current Year Giving <ExternalLink className="h-3 w-3" />
                  </button>
-                 <button className="w-full flex items-center justify-between text-[10px] font-bold uppercase text-slate-400 hover:text-white transition-colors">
+                 <button className="w-full flex items-center justify-between text-[10px] font-bold uppercase text-slate-400 hover:text-accent transition-colors">
                     My Contribution Statements <ExternalLink className="h-3 w-3" />
                  </button>
               </div>
@@ -125,16 +146,16 @@ export default function VisitorDashboard() {
                     <ChevronDown className="h-4 w-4 text-slate-500" />
                  </div>
               </div>
-              <Button onClick={() => router.push('/dashboard/giving')} className="w-full h-12 bg-[#008080] hover:bg-[#006666] text-white rounded-xl font-black uppercase text-[10px] shadow-lg">
+              <Button onClick={() => router.push('/dashboard/giving')} className="w-full h-14 bg-accent hover:brightness-110 text-primary font-black uppercase text-[10px] shadow-lg rounded-2xl">
                 Give Now
               </Button>
             </CardContent>
           </Card>
 
           {/* GET IN TOUCH CARD */}
-          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
+          <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
-              <h3 className="text-xl font-black uppercase italic tracking-tighter">Get In Touch</h3>
+              <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Get In Touch</h3>
               <div className="space-y-4">
                  {[
                    { label: "I have a Prayer Request", href: "/dashboard/prayer-wall" },
@@ -147,10 +168,10 @@ export default function VisitorDashboard() {
                     className="flex items-center justify-between group cursor-pointer"
                    >
                       <span className="text-[10px] font-bold text-slate-400 group-hover:text-white transition-all italic">{link.label}</span>
-                      <MessageCircle className="h-4 w-4 text-slate-600 group-hover:text-[#008080] transition-colors" />
+                      <MessageCircle className="h-4 w-4 text-slate-600 group-hover:text-accent transition-colors" />
                    </div>
                  ))}
-                 <Button onClick={() => setIsIntroducing(true)} variant="ghost" className="w-full justify-start p-0 text-[#008080] hover:text-white hover:bg-transparent font-black uppercase text-[9px] tracking-widest gap-2">
+                 <Button onClick={() => setIsIntroducing(true)} variant="ghost" className="w-full justify-start p-0 text-accent hover:text-white hover:bg-transparent font-black uppercase text-[9px] tracking-widest gap-2">
                     <Plus className="h-3 w-3" /> Introduce Myself
                  </Button>
               </div>
@@ -158,17 +179,17 @@ export default function VisitorDashboard() {
           </Card>
 
           {/* AWARDS CARD */}
-          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
+          <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
-              <h3 className="text-xl font-black uppercase italic tracking-tighter">Awards</h3>
-              <div className="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/5">
-                 <div className="h-10 w-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-500"><ShieldCheck className="h-6 w-6" /></div>
+              <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Awards</h3>
+              <div className="flex items-center gap-4 bg-white/5 p-5 rounded-2xl border border-white/5">
+                 <div className="h-10 w-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent"><ShieldCheck className="h-6 w-6" /></div>
                  <div className="min-w-0">
-                    <p className="text-[10px] font-black uppercase italic leading-none truncate">Small Group Initiate</p>
-                    <p className="text-[8px] font-bold text-slate-500 uppercase mt-1 truncate">Earn the Attend a Small Group Milestone</p>
+                    <p className="text-[10px] font-black uppercase italic leading-none truncate text-white">Small Group Initiate</p>
+                    <p className="text-[8px] font-bold text-slate-500 uppercase mt-1 truncate">Attend a Hub to Unlock</p>
                  </div>
               </div>
-              <Button onClick={() => router.push('/dashboard/growth')} className="w-full h-12 bg-[#008080] hover:bg-[#006666] text-white rounded-xl font-black uppercase text-[10px]">
+              <Button onClick={() => router.push('/dashboard/growth')} className="w-full h-12 bg-accent hover:brightness-110 text-primary rounded-xl font-black uppercase text-[10px]">
                 See All Awards
               </Button>
             </CardContent>
@@ -178,45 +199,45 @@ export default function VisitorDashboard() {
         {/* COLUMN 2: PRIMARY BROADCAST (THE HUB) */}
         <div className="lg:col-span-6 space-y-10">
           {/* BRAND HEADER */}
-          <div className="text-center py-10 space-y-8">
-             <div className="flex flex-col items-center gap-4">
+          <div className="text-center py-10 space-y-8 bg-slate-50 rounded-[3rem] border border-slate-100 shadow-inner">
+             <div className="flex flex-col items-center gap-6">
                 <div className="h-24 w-24 md:h-32 md:w-32 flex items-center justify-center relative">
                    {logoUrl ? (
                      <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
                    ) : (
-                     <Users className="h-6 w-6 md:h-9 md:w-9 text-[#0b0e14] opacity-20" />
+                     <Users className="h-10 w-10 md:h-14 md:w-14 text-primary opacity-20" />
                    )}
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-2">
                    <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter leading-none text-slate-900">COMMUNITY <br /> CHURCH</h1>
                    <p className="text-[9px] md:text-[11px] font-bold text-slate-500 uppercase tracking-[0.4em] italic mt-4 px-10">
                      Register for Events, Join a Group, Volunteer for a Project and more...
                    </p>
                 </div>
              </div>
-             <Button className="h-11 px-8 rounded-xl bg-[#008080] hover:bg-[#006666] text-white font-black uppercase text-[9px] gap-2 mx-auto shadow-xl">
+             <Button className="h-12 px-10 bg-accent hover:brightness-110 text-primary font-black uppercase text-[10px] gap-2 mx-auto shadow-xl rounded-2xl">
                Browse All <Search className="h-3 w-3" />
              </Button>
           </div>
 
           {/* EVENTS SECTOR */}
           <section className="space-y-6">
-            <h3 className="text-xl font-black uppercase italic text-[#008080] px-2 tracking-tighter">Events</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <h3 className="text-xl font-black uppercase italic text-primary px-4 tracking-tighter">Upcoming Events</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {[1, 2].map((i) => (
-                <Card key={i} className="rounded-[1.5rem] border-none bg-[#0b0e14] text-white overflow-hidden group cursor-pointer hover:scale-[1.02] transition-all shadow-xl">
+                <Card key={i} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden group cursor-pointer hover:scale-[1.02] transition-all shadow-xl">
                   <div className="aspect-[16/9] relative overflow-hidden">
                     <img src={`https://picsum.photos/seed/event_${i}/800/450`} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" alt="Event" />
-                    <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest text-white border border-white/10">REGISTERED</div>
+                    <div className="absolute top-4 left-4 bg-accent/90 backdrop-blur-md px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest text-primary border border-white/10 shadow-lg">REGISTERED</div>
                   </div>
-                  <div className="p-6 flex items-start gap-4">
-                     <div className="flex flex-col items-center bg-white/5 rounded-xl px-2 py-1.5 min-w-[45px] border border-white/5">
-                        <span className="text-[7px] font-black uppercase text-slate-500">AUG</span>
-                        <span className="text-lg font-black leading-none text-white">22</span>
+                  <div className="p-8 flex items-start gap-6">
+                     <div className="flex flex-col items-center bg-white/5 rounded-2xl px-3 py-2 min-w-[55px] border border-white/5">
+                        <span className="text-[8px] font-black uppercase text-accent">AUG</span>
+                        <span className="text-xl font-black leading-none text-white">22</span>
                      </div>
                      <div className="min-w-0">
-                        <h4 className="text-sm font-black uppercase italic truncate">Event Title Coordinate</h4>
-                        <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">SAT, AUG 22, 7:30 PM EDT</p>
+                        <h4 className="text-base font-black uppercase italic truncate text-white group-hover:text-accent transition-colors">Event Title Coordinate</h4>
+                        <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">SAT, AUG 22, 7:30 PM EDT</p>
                      </div>
                   </div>
                 </Card>
@@ -226,22 +247,22 @@ export default function VisitorDashboard() {
 
           {/* GATHERINGS SECTOR */}
           <section className="space-y-6">
-            <h3 className="text-xl font-black uppercase italic text-[#008080] px-2 tracking-tighter">Gatherings</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <h3 className="text-xl font-black uppercase italic text-primary px-4 tracking-tighter">Gatherings</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {[3, 4].map((i) => (
-                <Card key={i} className="rounded-[1.5rem] border-none bg-[#0b0e14] text-white overflow-hidden group cursor-pointer hover:scale-[1.02] transition-all shadow-xl">
+                <Card key={i} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden group cursor-pointer hover:scale-[1.02] transition-all shadow-xl">
                   <div className="aspect-[16/9] relative overflow-hidden">
                     <img src={`https://picsum.photos/seed/gathering_${i}/800/450`} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" alt="Gathering" />
-                    <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest text-white border border-white/10">REGISTERED</div>
+                    <div className="absolute top-4 left-4 bg-accent/90 backdrop-blur-md px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest text-primary border border-white/10 shadow-lg">REGISTERED</div>
                   </div>
-                  <div className="p-6 flex items-start gap-4">
-                     <div className="flex flex-col items-center bg-white/5 rounded-xl px-2 py-1.5 min-w-[45px] border border-white/5">
-                        <span className="text-[7px] font-black uppercase text-slate-500">AUG</span>
-                        <span className="text-lg font-black leading-none text-white">22</span>
+                  <div className="p-8 flex items-start gap-6">
+                     <div className="flex flex-col items-center bg-white/5 rounded-2xl px-3 py-2 min-w-[55px] border border-white/5">
+                        <span className="text-[8px] font-black uppercase text-accent">AUG</span>
+                        <span className="text-xl font-black leading-none text-white">22</span>
                      </div>
                      <div className="min-w-0">
-                        <h4 className="text-sm font-black uppercase italic truncate">Gathering Title Brief</h4>
-                        <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">SAT, AUG 22, 7:30 PM EDT</p>
+                        <h4 className="text-base font-black uppercase italic truncate text-white group-hover:text-accent transition-colors">Gathering Title Brief</h4>
+                        <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">SAT, AUG 22, 7:30 PM EDT</p>
                      </div>
                   </div>
                 </Card>
@@ -253,28 +274,28 @@ export default function VisitorDashboard() {
         {/* COLUMN 3: FEATURED & RESOURCES */}
         <div className="lg:col-span-3 space-y-10">
            {/* FEATURED CARD */}
-           <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
+           <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden border-t-4 border-accent">
              <CardHeader className="p-8 pb-4">
-               <CardTitle className="text-xl font-black uppercase italic tracking-tighter">Featured</CardTitle>
+               <CardTitle className="text-xl font-black uppercase italic tracking-tighter text-accent">Featured</CardTitle>
              </CardHeader>
              <CardContent className="p-8 pt-0 space-y-6">
-                <div className="aspect-square rounded-2xl overflow-hidden bg-slate-950 border border-white/5">
+                <div className="aspect-square rounded-[2rem] overflow-hidden bg-slate-950 border border-white/5 shadow-inner">
                    <img src="https://picsum.photos/seed/featured/400/400" className="w-full h-full object-cover opacity-60" alt="Featured" />
                 </div>
                 <div className="space-y-4">
                    <h4 className="text-lg font-black uppercase italic leading-tight">In-Person Sunday Services</h4>
                    <p className="text-[11px] text-slate-400 italic leading-relaxed">Register for a Sunday Service this weekend!</p>
-                   <Button onClick={() => router.push('/dashboard/visitor-centre/events')} className="w-full h-11 bg-[#008080] hover:bg-[#006666] text-white rounded-xl font-black uppercase text-[9px] shadow-lg">
-                     Register
+                   <Button onClick={() => router.push('/dashboard/visitor-centre/events')} className="w-full h-12 bg-accent hover:brightness-110 text-primary rounded-xl font-black uppercase text-[10px] shadow-lg">
+                     Register Now
                    </Button>
                 </div>
              </CardContent>
            </Card>
 
            {/* RESOURCES LIST */}
-           <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
+           <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
              <CardHeader className="p-8 pb-4">
-               <CardTitle className="text-xl font-black uppercase italic tracking-tighter">Resources</CardTitle>
+               <CardTitle className="text-xl font-black uppercase italic tracking-tighter text-accent">Resources</CardTitle>
              </CardHeader>
              <CardContent className="p-8 pt-0">
                 <div className="divide-y divide-white/5">
@@ -287,15 +308,21 @@ export default function VisitorDashboard() {
                      <div 
                       key={item.label}
                       onClick={() => router.push(item.href)}
-                      className="py-4 flex items-center justify-between group cursor-pointer"
+                      className="py-5 flex items-center justify-between group cursor-pointer"
                      >
-                        <span className="text-[10px] font-bold text-slate-400 group-hover:text-white transition-all">{item.label}</span>
-                        <ChevronRight className="h-3.5 w-3.5 text-slate-600 group-hover:text-[#008080] transition-all" />
+                        <span className="text-[10px] font-bold text-slate-400 group-hover:text-accent transition-all uppercase tracking-widest">{item.label}</span>
+                        <ChevronRight className="h-3.5 w-3.5 text-slate-600 group-hover:text-accent transition-all" />
                      </div>
                    ))}
                 </div>
              </CardContent>
            </Card>
+
+           {/* VERIFICATION SIGNAL */}
+           <div className="p-8 rounded-[2.5rem] bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-4">
+              <ShieldCheck className="h-8 w-8 mx-auto text-primary" />
+              <p className="text-[9px] font-black uppercase text-slate-400 tracking-[0.3em]">Grid Connection Active</p>
+           </div>
         </div>
       </div>
 
@@ -303,7 +330,7 @@ export default function VisitorDashboard() {
       <Dialog open={isIntroducing} onOpenChange={setIsIntroducing}>
          <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
             <DialogHeader>
-              <div className="flex items-center gap-3 text-[#008080] font-black uppercase text-[10px] mb-2"><Zap className="h-4 w-4" /> Identity Signal</div>
+              <div className="flex items-center gap-3 text-accent font-black uppercase text-[10px] mb-2"><Zap className="h-4 w-4 fill-accent" /> Identity Signal</div>
               <DialogTitle className="text-3xl font-black uppercase italic text-white">Introduce Yourself</DialogTitle>
               <DialogDescription className="text-slate-500">Your signal will be broadcast to the global feed for community welcome.</DialogDescription>
             </DialogHeader>
@@ -320,7 +347,7 @@ export default function VisitorDashboard() {
               <Button 
                 onClick={handleDispatchIntro}
                 disabled={submittingIntro || !introductionText.trim()}
-                className="w-full h-16 bg-[#008080] hover:bg-[#006666] text-white font-black uppercase rounded-full shadow-2xl transition-all"
+                className="w-full h-16 bg-accent hover:brightness-110 text-primary font-black uppercase rounded-full shadow-2xl transition-all"
               >
                 {submittingIntro ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
                 Broadcast Signal
