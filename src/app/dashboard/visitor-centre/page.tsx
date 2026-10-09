@@ -4,38 +4,30 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
 import { collection, query, where, limit, doc, addDoc, serverTimestamp } from "firebase/firestore";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   Loader2, 
   CheckCircle2, 
   Zap,
-  Radio,
   Megaphone,
   Send,
   ShieldCheck,
-  Target,
-  Calendar,
-  Clock,
-  ArrowRight,
-  Flame,
-  Heart,
-  Globe,
-  Waypoints,
-  BookOpen,
-  Users,
-  User,
-  Plus,
-  ShieldAlert,
-  Crown,
   Search,
   MessageCircle,
   ExternalLink,
+  ChevronDown,
   ChevronRight,
-  Award,
-  Settings,
-  LayoutGrid
+  Plus,
+  Users,
+  Home,
+  Globe,
+  LayoutGrid,
+  Heart,
+  BookOpen,
+  Target,
+  Sparkles
 } from "lucide-react";
 import {
   Dialog,
@@ -47,20 +39,18 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
 import { useResolvedMedia } from "@/lib/media-vault";
-import { calculateDaysElapsed } from "@/lib/visitor-centre";
-import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 /**
  * HIGH-FIDELITY GRID COMMAND TERMINAL
- * Matches the institutional 3-column blueprint.
+ * Re-engineered for the institutional 3-column blueprint.
  */
-export default function VisitorDashboard() {
+export default function VisitorCentreHome() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
@@ -74,13 +64,6 @@ export default function VisitorDashboard() {
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
   const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
-
-  const visitorQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "visitors"), where("userId", "==", user.uid), limit(1)) : null,
-    [firestore, user]
-  );
-  const { data: visitors, isLoading } = useCollection(visitorQuery);
-  const visitor = visitors?.[0];
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -114,12 +97,6 @@ export default function VisitorDashboard() {
       setSubmittingIntro(false);
     }
   };
-
-  if (isLoading) return (
-    <div className="h-full flex flex-col items-center justify-center py-40 gap-4 opacity-20">
-      <Loader2 className="h-12 w-12 animate-spin text-primary" />
-    </div>
-  );
 
   return (
     <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 min-h-screen bg-[#111315] text-white">
@@ -210,7 +187,7 @@ export default function VisitorDashboard() {
                    )}
                 </div>
                 <div className="space-y-1">
-                   <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter leading-none">COMMUNITY <br /> CHURCH</h1>
+                   <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter leading-none text-white">COMMUNITY <br /> CHURCH</h1>
                    <p className="text-[9px] md:text-[11px] font-bold text-slate-400 uppercase tracking-[0.4em] italic mt-4 px-10">
                      Register for Events, Join a Group, Volunteer for a Project and more...
                    </p>
@@ -234,10 +211,10 @@ export default function VisitorDashboard() {
                   <div className="p-6 flex items-start gap-4">
                      <div className="flex flex-col items-center bg-[#0b0e14] rounded-xl px-2 py-1.5 min-w-[45px] border border-white/5">
                         <span className="text-[7px] font-black uppercase text-slate-500">AUG</span>
-                        <span className="text-lg font-black leading-none">22</span>
+                        <span className="text-lg font-black leading-none text-white">22</span>
                      </div>
-                     <div className="min-w-0">
-                        <h4 className="text-sm font-black uppercase italic text-white truncate">Event Title Coordinate</h4>
+                     <div className="min-w-0 text-white">
+                        <h4 className="text-sm font-black uppercase italic truncate">Event Title Coordinate</h4>
                         <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">SAT, AUG 22, 7:30 PM EDT</p>
                      </div>
                   </div>
@@ -259,10 +236,10 @@ export default function VisitorDashboard() {
                   <div className="p-6 flex items-start gap-4">
                      <div className="flex flex-col items-center bg-[#0b0e14] rounded-xl px-2 py-1.5 min-w-[45px] border border-white/5">
                         <span className="text-[7px] font-black uppercase text-slate-500">AUG</span>
-                        <span className="text-lg font-black leading-none">22</span>
+                        <span className="text-lg font-black leading-none text-white">22</span>
                      </div>
-                     <div className="min-w-0">
-                        <h4 className="text-sm font-black uppercase italic text-white truncate">Gathering Title Brief</h4>
+                     <div className="min-w-0 text-white">
+                        <h4 className="text-sm font-black uppercase italic truncate">Gathering Title Brief</h4>
                         <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">SAT, AUG 22, 7:30 PM EDT</p>
                      </div>
                   </div>
