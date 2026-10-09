@@ -50,7 +50,7 @@ import { cn } from "@/lib/utils";
  * HIGH-FIDELITY GRID COMMAND TERMINAL
  * Re-engineered for the institutional 3-column blueprint.
  */
-export default function VisitorCentreHome() {
+export default function VisitorDashboard() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
@@ -183,7 +183,7 @@ export default function VisitorCentreHome() {
                    {logoUrl ? (
                      <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
                    ) : (
-                     <Users className="h-full w-full text-white opacity-20" />
+                     <Users className="h-6 w-6 md:h-9 md:w-9 text-white opacity-20" />
                    )}
                 </div>
                 <div className="space-y-1">

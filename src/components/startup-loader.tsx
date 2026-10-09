@@ -57,7 +57,7 @@ export function StartupLoader() {
     >
       {/* Grid Pattern Background */}
       <div className="absolute inset-0 sidebar-grid-pattern opacity-[0.03] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(30,108,49,0.05)_0%,transparent_70%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.05)_0%,transparent_70%)]" />
 
       <div className="relative flex flex-col items-center z-10 w-full max-w-sm px-10">
         <div className="flex flex-col items-center mb-10">
@@ -71,7 +71,7 @@ export function StartupLoader() {
                    animate={{ opacity: 1, scale: 1 }}
                    exit={{ opacity: 0, scale: 1.2 }}
                    transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                   className="h-full w-full object-contain drop-shadow-[0_0_40px_rgba(30,108,49,0.3)]" 
+                   className="h-full w-full object-contain drop-shadow-[0_0_40px_rgba(250,204,21,0.3)]" 
                    alt="Identity" 
                  />
                ) : (
@@ -81,7 +81,7 @@ export function StartupLoader() {
                    animate={{ opacity: 1 }}
                    className="h-full w-full flex items-center justify-center"
                  >
-                   <Users className="h-full w-full text-primary drop-shadow-[0_0_20px_rgba(30,41,59,0.4)]" strokeWidth={1} />
+                   <Users className="h-full w-full text-accent drop-shadow-[0_0_20px_rgba(250,204,21,0.4)]" strokeWidth={1} />
                  </motion.div>
                )}
              </AnimatePresence>
@@ -105,10 +105,10 @@ export function StartupLoader() {
             </AnimatePresence>
           </div>
 
-          {/* Progress Rail */}
+          {/* Progress Rail - RESTORED GOLD LOADING LINE */}
           <div className="w-64 md:w-80 h-[3px] bg-white/5 rounded-full overflow-hidden relative shadow-inner">
             <motion.div
-              className="h-full bg-primary shadow-[0_0_20px_rgba(30,108,49,0.8)]"
+              className="h-full bg-accent shadow-[0_0_20px_rgba(250,204,21,0.8)]"
               style={{ width: `${progress}%` }}
               transition={{ type: "spring", bounce: 0, duration: 0.5 }}
             />
