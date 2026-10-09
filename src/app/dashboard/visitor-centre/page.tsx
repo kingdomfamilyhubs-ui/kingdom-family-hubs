@@ -1,9 +1,11 @@
+
 "use client";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
 import { collection, addDoc, serverTimestamp, doc } from "firebase/firestore";
+import { registerForService } from "@/lib/visitor-centre";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +31,9 @@ import {
   Target,
   Sparkles,
   Camera,
-  ShoppingBag
+  ShoppingBag,
+  Calendar,
+  Shield
 } from "lucide-react";
 import {
   Dialog,
@@ -49,9 +53,9 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 /**
- * HIGH-FIDELITY GRID COMMAND TERMINAL
- * Re-engineered for the institutional 3-column blueprint.
- * THEME: Professional White Background with Navy Blue Command Cards and Gold Buttons.
+ * HIGH-FIDELITY GRID COMMAND TERMINAL (V4)
+ * THEME: Professional White Background, Navy Command Cards, Gold Buttons.
+ * FEATURE: Sunday Service Registration Protocol.
  */
 export default function VisitorDashboard() {
   const { user } = useUser();
@@ -61,8 +65,16 @@ export default function VisitorDashboard() {
   const { t } = useTranslation();
   
   const [isIntroducing, setIsIntroducing] = useState(false);
+  const [isRegisteringService, setIsRegisteringService] = useState(false);
   const [introductionText, setIntroductionText] = useState("");
   const [submittingIntro, setSubmittingIntro] = useState(false);
+  const [submittingReg, setSubmittingReg] = useState(false);
+
+  const [regForm, setRegForm] = useState({
+    date: "Next Sunday",
+    attendees: "1",
+    needs: ""
+  });
 
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
@@ -102,8 +114,27 @@ export default function VisitorDashboard() {
     }
   };
 
+  const handleServiceRegistration = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setSubmittingReg(true);
+    try {
+      await registerForService(firestore, user.uid, {
+        fullName: profile?.fullName || user.displayName || "Visitor",
+        ...regForm,
+        type: "SUNDAY_SERVICE"
+      });
+      toast({ title: "Registration Verified", description: "Your attendance coordinate is archived." });
+      setIsRegisteringService(false);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Sync Failed" });
+    } finally {
+      setSubmittingReg(false);
+    }
+  };
+
   return (
-    <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 min-h-screen bg-white text-slate-900">
+    <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 min-h-screen bg-white text-slate-900 pb-32">
       
       {/* 16:9 EDGE-TO-EDGE HERO */}
       <section className="relative aspect-video w-full overflow-hidden shadow-2xl bg-[#020617] mb-10">
@@ -111,7 +142,6 @@ export default function VisitorDashboard() {
           src={visitorHeroUrl || "https://picsum.photos/seed/visitor_centre/1200/400"} 
           alt="Visitor Centre" 
           className="w-full h-full object-cover opacity-80"
-          data-ai-hint="church community"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent opacity-60" />
         <div className="absolute bottom-10 left-10 right-10 space-y-4">
@@ -125,9 +155,8 @@ export default function VisitorDashboard() {
       {/* 3-COLUMN COMMAND GRID */}
       <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 md:p-10 pt-0">
         
-        {/* COLUMN 1: STEWARDSHIP & CONTACT */}
+        {/* COLUMN 1: STEWARDSHIP & CARE */}
         <div className="lg:col-span-3 space-y-6">
-          {/* GIVING CARD */}
           <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
               <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Giving</h3>
@@ -152,7 +181,6 @@ export default function VisitorDashboard() {
             </CardContent>
           </Card>
 
-          {/* GET IN TOUCH CARD */}
           <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
               <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Get In Touch</h3>
@@ -178,13 +206,12 @@ export default function VisitorDashboard() {
             </CardContent>
           </Card>
 
-          {/* AWARDS CARD */}
           <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
               <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Awards</h3>
               <div className="flex items-center gap-4 bg-white/5 p-5 rounded-2xl border border-white/5">
                  <div className="h-10 w-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent"><ShieldCheck className="h-6 w-6" /></div>
-                 <div className="min-w-0">
+                 <div className="min-w-0 flex-1">
                     <p className="text-[10px] font-black uppercase italic leading-none truncate text-white">Small Group Initiate</p>
                     <p className="text-[8px] font-bold text-slate-500 uppercase mt-1 truncate">Attend a Hub to Unlock</p>
                  </div>
@@ -198,7 +225,6 @@ export default function VisitorDashboard() {
 
         {/* COLUMN 2: PRIMARY BROADCAST (THE HUB) */}
         <div className="lg:col-span-6 space-y-10">
-          {/* BRAND HEADER */}
           <div className="text-center py-10 space-y-8 bg-slate-50 rounded-[3rem] border border-slate-100 shadow-inner">
              <div className="flex flex-col items-center gap-6">
                 <div className="h-24 w-24 md:h-32 md:w-32 flex items-center justify-center relative">
@@ -220,9 +246,8 @@ export default function VisitorDashboard() {
              </Button>
           </div>
 
-          {/* EVENTS SECTOR */}
           <section className="space-y-6">
-            <h3 className="text-xl font-black uppercase italic text-primary px-4 tracking-tighter">Upcoming Events</h3>
+            <h3 className="text-xl font-black uppercase italic text-slate-900 px-4 tracking-tighter">Upcoming Events</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {[1, 2].map((i) => (
                 <Card key={i} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden group cursor-pointer hover:scale-[1.02] transition-all shadow-xl">
@@ -236,32 +261,7 @@ export default function VisitorDashboard() {
                         <span className="text-xl font-black leading-none text-white">22</span>
                      </div>
                      <div className="min-w-0">
-                        <h4 className="text-base font-black uppercase italic truncate text-white group-hover:text-accent transition-colors">Event Title Coordinate</h4>
-                        <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">SAT, AUG 22, 7:30 PM EDT</p>
-                     </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </section>
-
-          {/* GATHERINGS SECTOR */}
-          <section className="space-y-6">
-            <h3 className="text-xl font-black uppercase italic text-primary px-4 tracking-tighter">Gatherings</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {[3, 4].map((i) => (
-                <Card key={i} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden group cursor-pointer hover:scale-[1.02] transition-all shadow-xl">
-                  <div className="aspect-[16/9] relative overflow-hidden">
-                    <img src={`https://picsum.photos/seed/gathering_${i}/800/450`} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" alt="Gathering" />
-                    <div className="absolute top-4 left-4 bg-accent/90 backdrop-blur-md px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest text-primary border border-white/10 shadow-lg">REGISTERED</div>
-                  </div>
-                  <div className="p-8 flex items-start gap-6">
-                     <div className="flex flex-col items-center bg-white/5 rounded-2xl px-3 py-2 min-w-[55px] border border-white/5">
-                        <span className="text-[8px] font-black uppercase text-accent">AUG</span>
-                        <span className="text-xl font-black leading-none text-white">22</span>
-                     </div>
-                     <div className="min-w-0">
-                        <h4 className="text-base font-black uppercase italic truncate text-white group-hover:text-accent transition-colors">Gathering Title Brief</h4>
+                        <h4 className="text-base font-black uppercase italic truncate text-white group-hover:text-accent transition-colors">Strategic Event Dispatch</h4>
                         <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">SAT, AUG 22, 7:30 PM EDT</p>
                      </div>
                   </div>
@@ -273,7 +273,6 @@ export default function VisitorDashboard() {
 
         {/* COLUMN 3: FEATURED & RESOURCES */}
         <div className="lg:col-span-3 space-y-10">
-           {/* FEATURED CARD */}
            <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden border-t-4 border-accent">
              <CardHeader className="p-8 pb-4">
                <CardTitle className="text-xl font-black uppercase italic tracking-tighter text-accent">Featured</CardTitle>
@@ -285,14 +284,13 @@ export default function VisitorDashboard() {
                 <div className="space-y-4">
                    <h4 className="text-lg font-black uppercase italic leading-tight">In-Person Sunday Services</h4>
                    <p className="text-[11px] text-slate-400 italic leading-relaxed">Register for a Sunday Service this weekend!</p>
-                   <Button onClick={() => router.push('/dashboard/visitor-centre/events')} className="w-full h-12 bg-accent hover:brightness-110 text-primary rounded-xl font-black uppercase text-[10px] shadow-lg">
+                   <Button onClick={() => setIsRegisteringService(true)} className="w-full h-12 bg-accent hover:brightness-110 text-primary rounded-xl font-black uppercase text-[10px] shadow-lg">
                      Register Now
                    </Button>
                 </div>
              </CardContent>
            </Card>
 
-           {/* RESOURCES LIST */}
            <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
              <CardHeader className="p-8 pb-4">
                <CardTitle className="text-xl font-black uppercase italic tracking-tighter text-accent">Resources</CardTitle>
@@ -317,12 +315,6 @@ export default function VisitorDashboard() {
                 </div>
              </CardContent>
            </Card>
-
-           {/* VERIFICATION SIGNAL */}
-           <div className="p-8 rounded-[2.5rem] bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-4">
-              <ShieldCheck className="h-8 w-8 mx-auto text-primary" />
-              <p className="text-[9px] font-black uppercase text-slate-400 tracking-[0.3em]">Grid Connection Active</p>
-           </div>
         </div>
       </div>
 
@@ -354,6 +346,43 @@ export default function VisitorDashboard() {
               </Button>
             </div>
          </DialogContent>
+      </Dialog>
+
+      {/* SUNDAY SERVICE REGISTRATION DIALOG */}
+      <Dialog open={isRegisteringService} onOpenChange={setIsRegisteringService}>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+          <DialogHeader>
+            <div className="flex items-center gap-3 text-accent font-black uppercase text-[10px] mb-2">
+              <Calendar className="h-4 w-4" /> Service Protocol
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic text-white">Sunday Registration</DialogTitle>
+            <DialogDescription className="text-slate-500">Secure your coordinate for the upcoming in-person gathering.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleServiceRegistration} className="space-y-6 pt-6">
+             <div className="space-y-2">
+               <Label className="text-[9px] font-black uppercase text-slate-500">Select Date</Label>
+               <Select value={regForm.date} onValueChange={v => setRegForm({...regForm, date: v})}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white font-bold"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] text-white">
+                    <SelectItem value="Next Sunday">Next Sunday Service</SelectItem>
+                    <SelectItem value="Mid-week">Wednesday Briefing</SelectItem>
+                  </SelectContent>
+               </Select>
+             </div>
+             <div className="space-y-2">
+               <Label className="text-[9px] font-black uppercase text-slate-500">Number of Attendees</Label>
+               <Input type="number" min="1" max="10" value={regForm.attendees} onChange={e => setRegForm({...regForm, attendees: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white" />
+             </div>
+             <div className="space-y-2">
+               <Label className="text-[9px] font-black uppercase text-slate-500">Tactical Notes</Label>
+               <Textarea placeholder="e.g. First time visiting, bringing family..." className="bg-white/5 border-white/10 text-white text-xs h-24" value={regForm.needs} onChange={e => setRegForm({...regForm, needs: e.target.value})} />
+             </div>
+             <Button type="submit" disabled={submittingReg} className="w-full h-16 bg-accent hover:brightness-110 text-primary font-black uppercase rounded-full shadow-2xl">
+               {submittingReg ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
+               Finalize Registration
+             </Button>
+          </form>
+        </DialogContent>
       </Dialog>
     </div>
   );

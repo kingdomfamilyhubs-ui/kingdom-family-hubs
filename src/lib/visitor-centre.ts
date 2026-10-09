@@ -91,6 +91,22 @@ export async function initializeVisitor(firestore: Firestore, visitorData: any) 
 }
 
 /**
+ * Registers a visitor for an in-person church service.
+ */
+export async function registerForService(firestore: Firestore, userId: string, data: any) {
+  const regId = `SR-${userId}-${Date.now()}`;
+  await setDoc(doc(firestore, "service_registrations", regId), {
+    ...data,
+    id: regId,
+    userId,
+    status: "REGISTERED",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+  return regId;
+}
+
+/**
  * Calculates days elapsed since journey start using server timestamp.
  */
 export function calculateDaysElapsed(startedAt: any): number {
