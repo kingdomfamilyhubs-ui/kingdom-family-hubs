@@ -13,11 +13,10 @@ import {
   Loader2, 
   CheckCircle2, 
   Zap,
-  Megaphone,
   Send,
   ShieldCheck,
   Search,
-  MessageCircle,
+  MessageSquare,
   ExternalLink,
   ChevronDown,
   ChevronRight,
@@ -25,7 +24,6 @@ import {
   Users,
   Home,
   Globe,
-  LayoutGrid,
   Heart,
   BookOpen,
   Target,
@@ -35,8 +33,8 @@ import {
   Calendar,
   Shield,
   HelpCircle,
-  MessageSquare,
-  Flame
+  Flame,
+  MessageCircle
 } from "lucide-react";
 import {
   Dialog,
@@ -65,7 +63,6 @@ import { cn } from "@/lib/utils";
 /**
  * HIGH-FIDELITY VISITOR COMMAND TERMINAL
  * THEME: Professional White Background, Navy Command Cards, Gold Buttons.
- * ARCHITECTURE: 3-Column Tactical Grid.
  */
 export default function VisitorDashboard() {
   const { user } = useUser();
@@ -144,6 +141,11 @@ export default function VisitorDashboard() {
     }
   };
 
+  const handleAskQuestion = () => {
+    // TACTICAL REDIRECT: Send to Care Team for direct chat engagement
+    router.push('/dashboard/visitor-centre/care-team');
+  };
+
   return (
     <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 min-h-screen bg-white text-slate-900 pb-32">
       
@@ -175,9 +177,6 @@ export default function VisitorDashboard() {
                  <button className="w-full flex items-center justify-between text-[10px] font-bold uppercase text-slate-400 hover:text-accent transition-colors">
                     Annual Summary <ExternalLink className="h-3 w-3" />
                  </button>
-                 <button className="w-full flex items-center justify-between text-[10px] font-bold uppercase text-slate-400 hover:text-accent transition-colors">
-                    Stewardship Log <ExternalLink className="h-3 w-3" />
-                 </button>
               </div>
               <div className="space-y-2">
                  <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Target Hub</Label>
@@ -206,8 +205,7 @@ export default function VisitorDashboard() {
                  {[
                    { label: "Request Intercession", href: "/dashboard/prayer-wall", icon: Flame },
                    { label: "Baptism Authorization", href: "/dashboard/visitor-centre/foundation", icon: Zap },
-                   { label: "Intelligence FAQ", href: "/dashboard/faq", icon: HelpCircle },
-                   { label: "I have a question", href: "/support", icon: MessageSquare }
+                   { label: "Intelligence FAQ", href: "/dashboard/faq", icon: HelpCircle }
                  ].map((link) => (
                    <div 
                     key={link.label}
@@ -221,6 +219,16 @@ export default function VisitorDashboard() {
                       <ChevronRight className="h-3 w-3 text-slate-600 group-hover:text-accent transition-colors" />
                    </div>
                  ))}
+                 <div 
+                    onClick={handleAskQuestion}
+                    className="flex items-center justify-between group cursor-pointer"
+                   >
+                      <div className="flex items-center gap-3">
+                         <MessageSquare className="h-3.5 w-3.5 text-accent" />
+                         <span className="text-[10px] font-bold text-slate-400 group-hover:text-white transition-all italic">Chat with Leader</span>
+                      </div>
+                      <ChevronRight className="h-3 w-3 text-slate-600 group-hover:text-accent transition-colors" />
+                   </div>
                  <Button onClick={() => setIsIntroducing(true)} className="w-full h-11 bg-accent text-primary font-black uppercase text-[9px] tracking-widest rounded-xl gap-2 mt-2">
                     <Plus className="h-3 w-3" /> Identity Handshake
                  </Button>
@@ -230,7 +238,7 @@ export default function VisitorDashboard() {
 
           <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
-              <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Milestones</h3>
+              <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Awards</h3>
               <div className="flex items-center gap-4 bg-white/5 p-5 rounded-2xl border border-white/5">
                  <div className="h-10 w-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent"><ShieldCheck className="h-6 w-6" /></div>
                  <div className="min-w-0 flex-1">
@@ -245,7 +253,7 @@ export default function VisitorDashboard() {
           </Card>
         </div>
 
-        {/* COLUMN 2: PRIMARY BROADCAST (THE HUB) */}
+        {/* COLUMN 2: PRIMARY BROADCAST */}
         <div className="lg:col-span-6 space-y-10">
           <div className="text-center py-10 space-y-8 bg-slate-50 rounded-[3rem] border border-slate-100 shadow-inner">
              <div className="flex flex-col items-center gap-6">
@@ -264,7 +272,7 @@ export default function VisitorDashboard() {
                 </div>
              </div>
              <Button className="h-12 px-10 bg-accent hover:brightness-110 text-primary font-black uppercase text-[10px] gap-2 mx-auto shadow-xl rounded-2xl">
-               Browse Roster <Search className="h-3 w-3" />
+               Browse All <Search className="h-3 w-3" />
              </Button>
           </div>
 
@@ -304,8 +312,8 @@ export default function VisitorDashboard() {
                    <img src="https://picsum.photos/seed/sunday/400/400" className="w-full h-full object-cover opacity-60" alt="Featured" />
                 </div>
                 <div className="space-y-4">
-                   <h4 className="text-lg font-black uppercase italic leading-tight">In-Person Sunday Briefings</h4>
-                   <p className="text-[11px] text-slate-400 italic leading-relaxed">Register for our corporate gathering at Lusaka HQ.</p>
+                   <h4 className="text-lg font-black uppercase italic leading-tight">Sunday Service Registration</h4>
+                   <p className="text-[11px] text-slate-400 italic leading-relaxed">Register for our in-person gathering at Lusaka HQ.</p>
                    <Button onClick={() => setIsRegisteringService(true)} className="w-full h-12 bg-accent hover:brightness-110 text-primary rounded-xl font-black uppercase text-[10px] shadow-lg">
                      Register Now
                    </Button>
@@ -315,15 +323,15 @@ export default function VisitorDashboard() {
 
            <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
              <CardHeader className="p-8 pb-4">
-               <CardTitle className="text-xl font-black uppercase italic tracking-tighter text-accent">Intelligence</CardTitle>
+               <CardTitle className="text-xl font-black uppercase italic tracking-tighter text-accent">Resources</CardTitle>
              </CardHeader>
              <CardContent className="p-8 pt-0">
                 <div className="divide-y divide-white/5">
                    {[
                      { label: "Mantle Alignment Scan", href: "/dashboard/growth" },
-                     { label: "Strategic Assignments", href: "/dashboard/leadership/programs" },
+                     { label: "Bible Academy Protocols", href: "/dashboard/academy" },
                      { label: "Institutional Guidelines", href: "/dashboard/guidelines" },
-                     { label: "Sector Intelligence", href: "/dashboard/bible-study" }
+                     { label: "Global Repository", href: "/dashboard/library" }
                    ].map((item) => (
                      <div 
                       key={item.label}
@@ -386,7 +394,7 @@ export default function VisitorDashboard() {
                <Select value={regForm.date} onValueChange={v => setRegForm({...regForm, date: v})}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white font-bold"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white">
-                    <SelectItem value="Next Sunday">Next Sunday Briefing</SelectItem>
+                    <SelectItem value="Next Sunday">Next Sunday Service</SelectItem>
                     <SelectItem value="Mid-week">Wednesday Strategy Session</SelectItem>
                   </SelectContent>
                </Select>
