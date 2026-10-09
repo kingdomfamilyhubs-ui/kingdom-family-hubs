@@ -49,6 +49,7 @@ import { cn } from "@/lib/utils";
 /**
  * HIGH-FIDELITY GRID COMMAND TERMINAL
  * Re-engineered for the institutional 3-column blueprint.
+ * THEME: Professional White Background with Navy Blue Command Cards.
  */
 export default function VisitorDashboard() {
   const { user } = useUser();
@@ -99,14 +100,14 @@ export default function VisitorDashboard() {
   };
 
   return (
-    <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 min-h-screen bg-[#111315] text-white">
+    <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 min-h-screen bg-white text-slate-900">
       {/* 3-COLUMN COMMAND GRID */}
       <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 md:p-10">
         
         {/* COLUMN 1: STEWARDSHIP & CONTACT */}
         <div className="lg:col-span-3 space-y-6">
           {/* GIVING CARD */}
-          <Card className="rounded-[2rem] border-none bg-[#1e2124] text-white shadow-xl overflow-hidden">
+          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
               <h3 className="text-xl font-black uppercase italic tracking-tighter">Giving</h3>
               <div className="space-y-4">
@@ -119,7 +120,7 @@ export default function VisitorDashboard() {
               </div>
               <div className="space-y-2">
                  <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Give Now</Label>
-                 <div className="bg-[#282b2e] h-12 rounded-xl flex items-center px-4 justify-between cursor-pointer border border-white/5">
+                 <div className="bg-white/5 h-12 rounded-xl flex items-center px-4 justify-between cursor-pointer border border-white/5">
                     <span className="text-[10px] font-black uppercase">Choose Campus</span>
                     <ChevronDown className="h-4 w-4 text-slate-500" />
                  </div>
@@ -131,7 +132,7 @@ export default function VisitorDashboard() {
           </Card>
 
           {/* GET IN TOUCH CARD */}
-          <Card className="rounded-[2rem] border-none bg-[#1e2124] text-white shadow-xl overflow-hidden">
+          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
               <h3 className="text-xl font-black uppercase italic tracking-tighter">Get In Touch</h3>
               <div className="space-y-4">
@@ -157,7 +158,7 @@ export default function VisitorDashboard() {
           </Card>
 
           {/* AWARDS CARD */}
-          <Card className="rounded-[2rem] border-none bg-[#1e2124] text-white shadow-xl overflow-hidden">
+          <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
               <h3 className="text-xl font-black uppercase italic tracking-tighter">Awards</h3>
               <div className="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/5">
@@ -183,12 +184,12 @@ export default function VisitorDashboard() {
                    {logoUrl ? (
                      <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
                    ) : (
-                     <Users className="h-6 w-6 md:h-9 md:w-9 text-white opacity-20" />
+                     <Users className="h-6 w-6 md:h-9 md:w-9 text-[#0b0e14] opacity-20" />
                    )}
                 </div>
                 <div className="space-y-1">
-                   <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter leading-none text-white">COMMUNITY <br /> CHURCH</h1>
-                   <p className="text-[9px] md:text-[11px] font-bold text-slate-400 uppercase tracking-[0.4em] italic mt-4 px-10">
+                   <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter leading-none text-slate-900">COMMUNITY <br /> CHURCH</h1>
+                   <p className="text-[9px] md:text-[11px] font-bold text-slate-500 uppercase tracking-[0.4em] italic mt-4 px-10">
                      Register for Events, Join a Group, Volunteer for a Project and more...
                    </p>
                 </div>
@@ -203,17 +204,17 @@ export default function VisitorDashboard() {
             <h3 className="text-xl font-black uppercase italic text-[#008080] px-2 tracking-tighter">Events</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[1, 2].map((i) => (
-                <Card key={i} className="rounded-[1.5rem] border-none bg-[#1e2124] overflow-hidden group cursor-pointer hover:scale-[1.02] transition-all">
+                <Card key={i} className="rounded-[1.5rem] border-none bg-[#0b0e14] text-white overflow-hidden group cursor-pointer hover:scale-[1.02] transition-all shadow-xl">
                   <div className="aspect-[16/9] relative overflow-hidden">
                     <img src={`https://picsum.photos/seed/event_${i}/800/450`} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" alt="Event" />
                     <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest text-white border border-white/10">REGISTERED</div>
                   </div>
                   <div className="p-6 flex items-start gap-4">
-                     <div className="flex flex-col items-center bg-[#0b0e14] rounded-xl px-2 py-1.5 min-w-[45px] border border-white/5">
+                     <div className="flex flex-col items-center bg-white/5 rounded-xl px-2 py-1.5 min-w-[45px] border border-white/5">
                         <span className="text-[7px] font-black uppercase text-slate-500">AUG</span>
                         <span className="text-lg font-black leading-none text-white">22</span>
                      </div>
-                     <div className="min-w-0 text-white">
+                     <div className="min-w-0">
                         <h4 className="text-sm font-black uppercase italic truncate">Event Title Coordinate</h4>
                         <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">SAT, AUG 22, 7:30 PM EDT</p>
                      </div>
@@ -228,17 +229,17 @@ export default function VisitorDashboard() {
             <h3 className="text-xl font-black uppercase italic text-[#008080] px-2 tracking-tighter">Gatherings</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[3, 4].map((i) => (
-                <Card key={i} className="rounded-[1.5rem] border-none bg-[#1e2124] overflow-hidden group cursor-pointer hover:scale-[1.02] transition-all">
+                <Card key={i} className="rounded-[1.5rem] border-none bg-[#0b0e14] text-white overflow-hidden group cursor-pointer hover:scale-[1.02] transition-all shadow-xl">
                   <div className="aspect-[16/9] relative overflow-hidden">
                     <img src={`https://picsum.photos/seed/gathering_${i}/800/450`} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" alt="Gathering" />
                     <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest text-white border border-white/10">REGISTERED</div>
                   </div>
                   <div className="p-6 flex items-start gap-4">
-                     <div className="flex flex-col items-center bg-[#0b0e14] rounded-xl px-2 py-1.5 min-w-[45px] border border-white/5">
+                     <div className="flex flex-col items-center bg-white/5 rounded-xl px-2 py-1.5 min-w-[45px] border border-white/5">
                         <span className="text-[7px] font-black uppercase text-slate-500">AUG</span>
                         <span className="text-lg font-black leading-none text-white">22</span>
                      </div>
-                     <div className="min-w-0 text-white">
+                     <div className="min-w-0">
                         <h4 className="text-sm font-black uppercase italic truncate">Gathering Title Brief</h4>
                         <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">SAT, AUG 22, 7:30 PM EDT</p>
                      </div>
@@ -252,7 +253,7 @@ export default function VisitorDashboard() {
         {/* COLUMN 3: FEATURED & RESOURCES */}
         <div className="lg:col-span-3 space-y-10">
            {/* FEATURED CARD */}
-           <Card className="rounded-[2rem] border-none bg-[#1e2124] text-white shadow-xl overflow-hidden">
+           <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
              <CardHeader className="p-8 pb-4">
                <CardTitle className="text-xl font-black uppercase italic tracking-tighter">Featured</CardTitle>
              </CardHeader>
@@ -271,7 +272,7 @@ export default function VisitorDashboard() {
            </Card>
 
            {/* RESOURCES LIST */}
-           <Card className="rounded-[2rem] border-none bg-[#1e2124] text-white shadow-xl overflow-hidden">
+           <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
              <CardHeader className="p-8 pb-4">
                <CardTitle className="text-xl font-black uppercase italic tracking-tighter">Resources</CardTitle>
              </CardHeader>
