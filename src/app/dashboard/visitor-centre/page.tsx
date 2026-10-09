@@ -60,7 +60,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 /**
- * HIGH-FIDELITY GRID COMMAND TERMINAL
+ * HIGH-FIDELITY VISITOR COMMAND TERMINAL
  * THEME: Professional White Background, Navy Command Cards, Gold Buttons.
  * ARCHITECTURE: 3-Column Tactical Grid.
  */
@@ -74,6 +74,7 @@ export default function VisitorDashboard() {
   const [isIntroducing, setIsIntroducing] = useState(false);
   const [isRegisteringService, setIsRegisteringService] = useState(false);
   const [introductionText, setIntroductionText] = useState("");
+  const [selectedCampus, setSelectedCampus] = useState("Lusaka HQ");
   const [submittingIntro, setSubmittingIntro] = useState(false);
   const [submittingReg, setSubmittingReg] = useState(false);
 
@@ -166,24 +167,31 @@ export default function VisitorDashboard() {
         <div className="lg:col-span-3 space-y-6">
           <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
-              <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Giving</h3>
+              <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Stewardship</h3>
               <div className="space-y-4">
                  <button className="w-full flex items-center justify-between text-[10px] font-bold uppercase text-slate-400 hover:text-accent transition-colors">
-                    Current Year Giving <ExternalLink className="h-3 w-3" />
+                    Annual Summary <ExternalLink className="h-3 w-3" />
                  </button>
                  <button className="w-full flex items-center justify-between text-[10px] font-bold uppercase text-slate-400 hover:text-accent transition-colors">
-                    My Contribution Statements <ExternalLink className="h-3 w-3" />
+                    Stewardship Log <ExternalLink className="h-3 w-3" />
                  </button>
               </div>
               <div className="space-y-2">
-                 <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Give Now</Label>
-                 <div className="bg-white/5 h-12 rounded-xl flex items-center px-4 justify-between cursor-pointer border border-white/5">
-                    <span className="text-[10px] font-black uppercase">Choose Campus</span>
-                    <ChevronDown className="h-4 w-4 text-slate-500" />
-                 </div>
+                 <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Target Hub</Label>
+                 <Select value={selectedCampus} onValueChange={setSelectedCampus}>
+                    <SelectTrigger className="bg-white/5 h-12 rounded-xl border-white/10 text-[10px] font-black uppercase text-white">
+                      <SelectValue placeholder="Select Hub" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                      <SelectItem value="Lusaka HQ" className="text-[10px] font-black uppercase">LUSAKA HQ</SelectItem>
+                      <SelectItem value="Copperbelt Hub" className="text-[10px] font-black uppercase">COPPERBELT HUB</SelectItem>
+                      <SelectItem value="Southern Province" className="text-[10px] font-black uppercase">SOUTHERN PROVINCE</SelectItem>
+                      <SelectItem value="International" className="text-[10px] font-black uppercase">INTERNATIONAL SIGNAL</SelectItem>
+                    </SelectContent>
+                 </Select>
               </div>
-              <Button onClick={() => router.push('/dashboard/giving')} className="w-full h-14 bg-accent hover:brightness-110 text-white font-black uppercase text-[10px] shadow-lg rounded-2xl">
-                Give Now
+              <Button onClick={() => router.push('/dashboard/giving')} className="w-full h-14 bg-accent hover:brightness-110 text-primary font-black uppercase text-[10px] shadow-lg rounded-2xl">
+                Initialize Giving
               </Button>
             </CardContent>
           </Card>
@@ -193,9 +201,9 @@ export default function VisitorDashboard() {
               <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Get In Touch</h3>
               <div className="space-y-4">
                  {[
-                   { label: "I have a Prayer Request", href: "/dashboard/prayer-wall" },
-                   { label: "I want to be baptized", href: "/dashboard/visitor-centre/foundation" },
-                   { label: "I have a question", href: "/dashboard/faq" }
+                   { label: "Request Intercession", href: "/dashboard/prayer-wall" },
+                   { label: "Baptism Authorization", href: "/dashboard/visitor-centre/foundation" },
+                   { label: "Intelligence FAQ", href: "/dashboard/faq" }
                  ].map((link) => (
                    <div 
                     key={link.label}
@@ -207,7 +215,7 @@ export default function VisitorDashboard() {
                    </div>
                  ))}
                  <Button onClick={() => setIsIntroducing(true)} variant="ghost" className="w-full justify-start p-0 text-accent hover:text-white hover:bg-transparent font-black uppercase text-[9px] tracking-widest gap-2">
-                    <Plus className="h-3 w-3" /> Introduce Myself
+                    <Plus className="h-3 w-3" /> Identity Handshake
                  </Button>
               </div>
             </CardContent>
@@ -215,16 +223,16 @@ export default function VisitorDashboard() {
 
           <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
             <CardContent className="p-8 space-y-6">
-              <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Awards</h3>
+              <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Milestones</h3>
               <div className="flex items-center gap-4 bg-white/5 p-5 rounded-2xl border border-white/5">
                  <div className="h-10 w-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent"><ShieldCheck className="h-6 w-6" /></div>
                  <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-black uppercase italic leading-none truncate text-white">Small Group Initiate</p>
-                    <p className="text-[8px] font-bold text-slate-500 uppercase mt-1 truncate">Attend a Hub to Unlock</p>
+                    <p className="text-[10px] font-black uppercase italic leading-none truncate text-white">Hub Initiate</p>
+                    <p className="text-[8px] font-bold text-slate-500 uppercase mt-1 truncate">Synchronize to Unlock</p>
                  </div>
               </div>
-              <Button onClick={() => router.push('/dashboard/growth')} className="w-full h-12 bg-accent hover:brightness-110 text-white rounded-xl font-black uppercase text-[10px]">
-                See All Awards
+              <Button onClick={() => router.push('/dashboard/growth')} className="w-full h-12 bg-accent hover:brightness-110 text-primary font-black uppercase text-[10px] rounded-xl">
+                View All Progress
               </Button>
             </CardContent>
           </Card>
@@ -242,25 +250,25 @@ export default function VisitorDashboard() {
                    )}
                 </div>
                 <div className="space-y-2">
-                   <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter leading-none text-slate-900">COMMUNITY <br /> CHURCH</h1>
+                   <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter leading-none text-slate-900">FAMILY <br /> HUB</h1>
                    <p className="text-[9px] md:text-[11px] font-bold text-slate-500 uppercase tracking-[0.4em] italic mt-4 px-10">
-                     Register for Events, Join a Group, Volunteer for a Project and more...
+                     Register for Events, Join a Sector, and Synchronize with the Mandate.
                    </p>
                 </div>
              </div>
-             <Button className="h-12 px-10 bg-accent hover:brightness-110 text-white font-black uppercase text-[10px] gap-2 mx-auto shadow-xl rounded-2xl">
-               Browse All <Search className="h-3 w-3" />
+             <Button className="h-12 px-10 bg-accent hover:brightness-110 text-primary font-black uppercase text-[10px] gap-2 mx-auto shadow-xl rounded-2xl">
+               Browse Roster <Search className="h-3 w-3" />
              </Button>
           </div>
 
           <section className="space-y-6">
-            <h3 className="text-xl font-black uppercase italic text-slate-900 px-4 tracking-tighter">Upcoming Events</h3>
+            <h3 className="text-xl font-black uppercase italic text-slate-900 px-4 tracking-tighter">Strategic Events</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {[1, 2].map((i) => (
                 <Card key={i} className="rounded-[2rem] border-none bg-[#0b0e14] text-white overflow-hidden group cursor-pointer hover:scale-[1.02] transition-all shadow-xl">
                   <div className="aspect-[16/9] relative overflow-hidden">
                     <img src={`https://picsum.photos/seed/event_${i}/800/450`} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" alt="Event" />
-                    <div className="absolute top-4 left-4 bg-accent/90 backdrop-blur-md px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest text-white border border-white/10 shadow-lg">REGISTERED</div>
+                    <div className="absolute top-4 left-4 bg-accent/90 backdrop-blur-md px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest text-primary border border-white/10 shadow-lg">REGISTERED</div>
                   </div>
                   <div className="p-8 flex items-start gap-6">
                      <div className="flex flex-col items-center bg-white/5 rounded-2xl px-3 py-2 min-w-[55px] border border-white/5">
@@ -268,8 +276,8 @@ export default function VisitorDashboard() {
                         <span className="text-xl font-black leading-none text-white">22</span>
                      </div>
                      <div className="min-w-0">
-                        <h4 className="text-base font-black uppercase italic truncate text-white group-hover:text-accent transition-colors">Strategic Event Dispatch</h4>
-                        <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">SAT, AUG 22, 7:30 PM EDT</p>
+                        <h4 className="text-base font-black uppercase italic truncate text-white group-hover:text-accent transition-colors">Strategic Briefing</h4>
+                        <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">SAT, AUG 22, 7:30 PM</p>
                      </div>
                   </div>
                 </Card>
@@ -286,12 +294,12 @@ export default function VisitorDashboard() {
              </CardHeader>
              <CardContent className="p-8 pt-0 space-y-6">
                 <div className="aspect-square rounded-[2rem] overflow-hidden bg-slate-950 border border-white/5 shadow-inner">
-                   <img src="https://picsum.photos/seed/featured/400/400" className="w-full h-full object-cover opacity-60" alt="Featured" />
+                   <img src="https://picsum.photos/seed/sunday/400/400" className="w-full h-full object-cover opacity-60" alt="Featured" />
                 </div>
                 <div className="space-y-4">
-                   <h4 className="text-lg font-black uppercase italic leading-tight">In-Person Sunday Services</h4>
-                   <p className="text-[11px] text-slate-400 italic leading-relaxed">Register for a Sunday Service this weekend!</p>
-                   <Button onClick={() => setIsRegisteringService(true)} className="w-full h-12 bg-accent hover:brightness-110 text-white rounded-xl font-black uppercase text-[10px] shadow-lg">
+                   <h4 className="text-lg font-black uppercase italic leading-tight">In-Person Sunday Briefings</h4>
+                   <p className="text-[11px] text-slate-400 italic leading-relaxed">Register for our corporate gathering at Lusaka HQ.</p>
+                   <Button onClick={() => setIsRegisteringService(true)} className="w-full h-12 bg-accent hover:brightness-110 text-primary rounded-xl font-black uppercase text-[10px] shadow-lg">
                      Register Now
                    </Button>
                 </div>
@@ -300,15 +308,15 @@ export default function VisitorDashboard() {
 
            <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
              <CardHeader className="p-8 pb-4">
-               <CardTitle className="text-xl font-black uppercase italic tracking-tighter text-accent">Resources</CardTitle>
+               <CardTitle className="text-xl font-black uppercase italic tracking-tighter text-accent">Intelligence</CardTitle>
              </CardHeader>
              <CardContent className="p-8 pt-0">
                 <div className="divide-y divide-white/5">
                    {[
-                     { label: "Spiritual Gifts Assessment", href: "/dashboard/growth" },
-                     { label: "Volunteer Opportunities", href: "/dashboard/leadership/programs" },
-                     { label: "Family Code", href: "/dashboard/guidelines" },
-                     { label: "Small Group Resources", href: "/dashboard/bible-study" }
+                     { label: "Mantle Alignment Scan", href: "/dashboard/growth" },
+                     { label: "Strategic Assignments", href: "/dashboard/leadership/programs" },
+                     { label: "Institutional Guidelines", href: "/dashboard/guidelines" },
+                     { label: "Sector Intelligence", href: "/dashboard/bible-study" }
                    ].map((item) => (
                      <div 
                       key={item.label}
@@ -346,10 +354,10 @@ export default function VisitorDashboard() {
               <Button 
                 onClick={handleDispatchIntro}
                 disabled={submittingIntro || !introductionText.trim()}
-                className="w-full h-16 bg-accent hover:brightness-110 text-white font-black uppercase rounded-full shadow-2xl transition-all"
+                className="w-full h-16 bg-accent hover:brightness-110 text-primary font-black uppercase rounded-full shadow-2xl transition-all"
               >
                 {submittingIntro ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
-                Broadcast Signal
+                Dispatch Signal
               </Button>
             </div>
          </DialogContent>
@@ -362,7 +370,7 @@ export default function VisitorDashboard() {
             <div className="flex items-center gap-3 text-accent font-black uppercase text-[10px] mb-2">
               <Calendar className="h-4 w-4" /> Service Protocol
             </div>
-            <DialogTitle className="text-3xl font-black uppercase italic text-white">Sunday Registration</DialogTitle>
+            <DialogTitle className="text-3xl font-black uppercase italic text-white">Briefing Registration</DialogTitle>
             <DialogDescription className="text-slate-500">Secure your coordinate for the upcoming in-person gathering.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleServiceRegistration} className="space-y-6 pt-6">
@@ -371,22 +379,22 @@ export default function VisitorDashboard() {
                <Select value={regForm.date} onValueChange={v => setRegForm({...regForm, date: v})}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white font-bold"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-[#0b0e14] text-white">
-                    <SelectItem value="Next Sunday">Next Sunday Service</SelectItem>
-                    <SelectItem value="Mid-week">Wednesday Briefing</SelectItem>
+                    <SelectItem value="Next Sunday">Next Sunday Briefing</SelectItem>
+                    <SelectItem value="Mid-week">Wednesday Strategy Session</SelectItem>
                   </SelectContent>
                </Select>
              </div>
              <div className="space-y-2">
-               <Label className="text-[9px] font-black uppercase text-slate-500">Number of Attendees</Label>
+               <Label className="text-[9px] font-black uppercase text-slate-500">Personnel Count</Label>
                <Input type="number" min="1" max="10" value={regForm.attendees} onChange={e => setRegForm({...regForm, attendees: e.target.value})} className="bg-white/5 border-white/10 h-12 text-white" />
              </div>
              <div className="space-y-2">
-               <Label className="text-[9px] font-black uppercase text-slate-500">Tactical Notes</Label>
-               <Textarea placeholder="e.g. First time visiting, bringing family..." className="bg-white/5 border-white/10 text-white text-xs h-24" value={regForm.needs} onChange={e => setRegForm({...regForm, needs: e.target.value})} />
+               <Label className="text-[9px] font-black uppercase text-slate-500">Operational Notes</Label>
+               <Textarea placeholder="e.g. Bringing guests, special assistance required..." className="bg-white/5 border-white/10 text-white text-xs h-24" value={regForm.needs} onChange={e => setRegForm({...regForm, needs: e.target.value})} />
              </div>
-             <Button type="submit" disabled={submittingReg} className="w-full h-16 bg-accent hover:brightness-110 text-white font-black uppercase rounded-full shadow-2xl">
+             <Button type="submit" disabled={submittingReg} className="w-full h-16 bg-accent hover:brightness-110 text-primary font-black uppercase rounded-full shadow-2xl">
                {submittingReg ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
-               Finalize Registration
+               Finalize Sync
              </Button>
           </form>
         </DialogContent>
