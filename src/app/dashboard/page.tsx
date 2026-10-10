@@ -42,7 +42,11 @@ import {
   MonitorPlay,
   UserCheck,
   Camera,
-  Settings
+  Settings,
+  Activity,
+  Network,
+  ShieldAlert,
+  Crown
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -109,7 +113,7 @@ const TacticalGridItem = memo(({ item, onClick }: { item: any, onClick: (href: s
 TacticalGridItem.displayName = "TacticalGridItem";
 
 function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile: any, onNavigate: (h: string) => void }) {
-  const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "John";
+  const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Citizen";
   const firestore = useFirestore();
   const router = useRouter();
   const { isAdmin } = usePerspective();
@@ -122,135 +126,181 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
   const coverUrl = useResolvedMedia(landingSettings?.hubHeroImageUrl) || "https://picsum.photos/seed/familyhub_cover/1200/600";
 
   return (
-    <div className="flex flex-col gap-8 pb-10 max-w-2xl mx-auto w-full">
-      {/* 1. COVER PHOTO HEADER BLOCK */}
-      <div className="-mx-6 -mt-6 md:-mx-12 md:-mt-12 lg:-mx-16 lg:-mt-16 min-h-[300px] md:min-h-[350px] p-8 pt-12 md:pt-16 rounded-b-[3.5rem] relative overflow-hidden shadow-2xl flex flex-col justify-between">
+    <div className="flex flex-col gap-10 pb-20 max-w-4xl mx-auto w-full">
+      {/* 1. IMMERSIVE COMMAND HEADER */}
+      <div className="-mx-6 -mt-6 md:-mx-12 md:-mt-12 lg:-mx-16 lg:-mt-16 min-h-[400px] md:min-h-[450px] p-8 md:p-16 rounded-b-[4rem] relative overflow-hidden shadow-2xl flex flex-col justify-between group">
         <div className="absolute inset-0 z-0">
           <img 
             src={coverUrl} 
-            className="w-full h-full object-cover" 
+            className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" 
             alt="Hub Cover"
-            data-ai-hint="family connection"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/40 to-transparent" />
+          <div className="absolute inset-0 sidebar-grid-pattern opacity-10" />
         </div>
         
-        <div className="flex items-center justify-end relative z-20 gap-3">
-           {isAdmin && (
-             <Button 
-               variant="outline" 
-               className="bg-black/40 backdrop-blur-md text-white border-white/20 hover:bg-black/60 font-black uppercase text-[8px] h-9 px-4 rounded-xl gap-2"
-               onClick={() => router.push('/dashboard/admin/security')}
-             >
-                <Camera className="h-3.5 w-3.5 text-primary" /> Edit Cover
-             </Button>
-           )}
-           <Button variant="ghost" size="icon" className="text-white/60 hover:text-white hover:bg-white/10 rounded-full h-10 w-10" onClick={() => onNavigate('/dashboard')}>
-              <X className="h-5 w-5" />
-           </Button>
+        <div className="flex items-center justify-between relative z-20">
+           <div className="flex items-center gap-3 bg-black/40 backdrop-blur-md px-5 py-2 rounded-full border border-white/10">
+              <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white">Sovereign Signal: Active</span>
+           </div>
+           <div className="flex items-center gap-3">
+              {isAdmin && (
+                <Button 
+                  variant="outline" 
+                  className="bg-white/5 backdrop-blur-md text-white border-white/20 hover:bg-primary font-black uppercase text-[8px] h-10 px-5 rounded-2xl gap-2 transition-all"
+                  onClick={() => router.push('/dashboard/admin/security')}
+                >
+                   <Camera className="h-4 w-4 text-primary" /> Edit Grid Aesthetic
+                </Button>
+              )}
+              <Button variant="ghost" size="icon" className="text-white/40 hover:text-white hover:bg-white/10 rounded-full h-11 w-11" onClick={() => onNavigate('/dashboard')}>
+                 <XCircle className="h-6 w-6" />
+              </Button>
+           </div>
         </div>
         
-        <div className="flex items-center gap-5 relative z-20">
-           <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-20 w-20 md:h-24 md:w-24 border-4 border-white/20 shadow-2xl" />
-           <div className="space-y-1">
-              <h3 className="text-white text-xl md:text-2xl font-black uppercase italic leading-none tracking-tight">Family Hubs Account</h3>
-              <Badge className="bg-primary text-white border-none font-black text-[10px] uppercase px-4 py-1 rounded-full shadow-lg">Active</Badge>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 relative z-20">
+           <div className="flex items-center gap-6">
+              <div className="relative">
+                 <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-24 w-24 md:h-32 md:w-32 rounded-[2.5rem] border-4 border-white/10 shadow-2xl ring-4 ring-primary/20" />
+                 <div className="absolute -bottom-2 -right-2 h-10 w-10 bg-emerald-500 rounded-2xl border-4 border-[#0b0e14] flex items-center justify-center shadow-xl">
+                    <ShieldCheck className="h-6 w-6 text-white" />
+                 </div>
+              </div>
+              <div className="space-y-1">
+                 <div className="flex items-center gap-2">
+                    <h3 className="text-white text-2xl md:text-4xl font-black uppercase italic leading-none tracking-tighter">Saint {displayName}</h3>
+                 </div>
+                 <p className="text-primary font-black uppercase text-[10px] md:text-xs tracking-[0.4em] italic">Mantle: Verified Citizen</p>
+              </div>
+           </div>
+
+           <div className="flex items-center gap-4 bg-white/5 backdrop-blur-xl border border-white/10 p-5 rounded-3xl hidden md:flex">
+              <div className="text-right space-y-1">
+                 <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest leading-none">Territorial Unit</span>
+                 <p className="text-sm font-black text-white uppercase italic">{profile?.tribe || "Global Hub"}</p>
+              </div>
+              <div className="h-8 w-px bg-white/10 mx-2" />
+              <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-accent shadow-lg"><Globe className="h-5 w-5" /></div>
            </div>
         </div>
       </div>
 
-      {/* 2. GREETING */}
-      <div className="space-y-1 px-2 animate-in fade-in slide-in-from-left duration-700">
-        <h2 className="text-4xl md:text-5xl font-black text-emerald-600 italic tracking-tighter leading-none">Hello, {displayName}!</h2>
-        <p className="text-slate-500 text-sm md:text-base font-medium">Connect with your family, friends and Christian community.</p>
+      {/* 2. STRATEGIC GREETING */}
+      <div className="px-4 space-y-3 animate-in fade-in slide-in-from-left duration-700">
+        <div className="flex items-center gap-3">
+           <span className="text-[10px] font-black uppercase tracking-[0.6em] text-slate-400">Operational Readiness</span>
+           <div className="h-1 flex-1 bg-slate-100 rounded-full overflow-hidden">
+              <div className="h-full bg-emerald-500 w-3/4 shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
+           </div>
+        </div>
+        <h2 className="text-4xl md:text-6xl font-black text-slate-900 italic tracking-tighter leading-none">Greetings, Warrior.</h2>
+        <p className="text-slate-500 text-sm md:text-lg font-medium italic">"Transforming non-extinct into existence. Your mandate is currently synchronized."</p>
       </div>
 
-      {/* 3. HERO CARD */}
-      <Card className="rounded-[3rem] border-none bg-slate-900 h-56 md:h-64 relative overflow-hidden group cursor-pointer shadow-2xl animate-in zoom-in duration-700" onClick={() => onNavigate('/dashboard/hubs')}>
-        <img src="https://picsum.photos/seed/community2026/1200/600" className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000" alt="Community" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/30 to-transparent" />
-        <div className="absolute inset-0 p-8 md:p-12 flex flex-col justify-center gap-6">
-           <h3 className="text-3xl md:text-5xl font-black text-white uppercase italic leading-[0.9] tracking-tighter max-w-[250px] md:max-w-[400px]">Stronger Together in Christ</h3>
-           <Button className="w-fit h-12 px-8 bg-white text-slate-900 rounded-full font-black uppercase text-[11px] gap-2 shadow-xl hover:bg-emerald-50 transition-all">
-              Explore Communities <ArrowRight className="h-4 w-4" />
-           </Button>
-        </div>
-      </Card>
-
-      {/* 4. CIRCLE ACTIONS */}
-      <div className="grid grid-cols-4 gap-4 px-2 md:gap-8">
+      {/* 3. TACTICAL ACTION GRID */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-2">
          {[
-           { label: "Groups", href: "/dashboard/hubs", icon: Users, color: "bg-blue-500", shadow: "shadow-blue-500/20" },
-           { label: "Messages", href: "/dashboard/communications", icon: MessageSquare, color: "bg-emerald-500", shadow: "shadow-emerald-500/20" },
-           { label: "Bible Study", href: "/dashboard/bible-study", icon: BookOpen, color: "bg-purple-500", shadow: "shadow-purple-500/20" },
-           { label: "Courses", href: "/dashboard/academy", icon: GraduationCap, color: "bg-cyan-500", shadow: "shadow-cyan-500/20" }
+           { label: "Sectors & Hubs", href: "/dashboard/hubs", icon: MapPin, color: "bg-blue-600", desc: "Locate your local command coordinate.", shadow: "shadow-blue-600/20" },
+           { label: "Signal Center", href: "/dashboard/communications", icon: MessageSquare, color: "bg-emerald-600", desc: "Encrypted citizen-to-citizen comms.", shadow: "shadow-emerald-600/20" },
+           { label: "Bible Study", href: "/dashboard/bible-study", icon: BookOpen, color: "bg-purple-600", desc: "Collaborative scriptural intelligence.", shadow: "shadow-purple-600/20" },
+           { label: "Bible Academy", href: "/dashboard/academy", icon: GraduationCap, color: "bg-cyan-600", desc: "Enroll in institutional protocols.", shadow: "shadow-cyan-600/20" }
          ].map((act, idx) => (
-           <motion.div 
-            key={act.label} 
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: idx * 0.1 }}
-            className="flex flex-col items-center gap-4 group cursor-pointer" 
-            onClick={() => onNavigate(act.href)}
+           <Card 
+             key={act.label} 
+             className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 group cursor-pointer hover:bg-[#0b0e14] hover:text-white transition-all duration-500 border border-slate-50"
+             onClick={() => onNavigate(act.href)}
            >
-              <div className={cn(
-                "h-16 w-16 md:h-24 md:w-24 rounded-full flex items-center justify-center text-white shadow-2xl transition-all group-hover:scale-110 active:scale-95 group-hover:rotate-6",
-                act.color,
-                act.shadow
-              )}>
-                 <act.icon className="h-8 w-8 md:h-12 md:w-12" />
+              <div className="flex items-center gap-8">
+                 <div className={cn(
+                   "h-20 w-20 rounded-[2.2rem] flex items-center justify-center text-white shadow-2xl group-hover:scale-110 transition-transform duration-500",
+                   act.color,
+                   act.shadow
+                 )}>
+                    <act.icon className="h-10 w-10" />
+                 </div>
+                 <div className="space-y-2 min-w-0 flex-1">
+                    <h4 className="text-xl font-black uppercase italic leading-none group-hover:text-primary transition-colors">{act.label}</h4>
+                    <p className="text-xs text-slate-400 font-medium italic leading-tight">"{act.desc}"</p>
+                    <div className="pt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                       <span className="text-[8px] font-black uppercase tracking-[0.4em] text-primary">Initialize Protocol</span>
+                    </div>
+                 </div>
               </div>
-              <span className="text-[10px] md:text-xs font-black uppercase text-slate-500 tracking-widest text-center">{act.label}</span>
-           </motion.div>
+           </Card>
          ))}
       </div>
 
-      {/* 5. FEATURED */}
-      <div className="space-y-6 px-2 pt-4">
-        <div className="flex items-center justify-between">
-           <h4 className="text-xl font-black uppercase italic text-slate-900 tracking-tight">Featured</h4>
-           <Button variant="link" className="text-primary font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/academy')}>See All</Button>
+      {/* 4. FRESH INTELLIGENCE (FEATURED) */}
+      <section className="px-2 space-y-8">
+        <div className="flex items-center justify-between px-4">
+           <h4 className="text-2xl font-black uppercase italic text-slate-900 tracking-tight flex items-center gap-3">
+             <Zap className="h-6 w-6 text-primary" /> Fresh Intelligence
+           </h4>
+           <Button variant="link" className="text-primary font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/academy')}>Academy Registry</Button>
         </div>
-        <Card className="rounded-[2rem] border-none shadow-xl bg-white p-5 hover:shadow-2xl transition-all border border-slate-100 group cursor-pointer" onClick={() => onNavigate('/dashboard/academy')}>
-           <div className="flex items-center gap-6">
-              <div className="h-20 w-20 rounded-2xl overflow-hidden shadow-lg shrink-0 border-2 border-slate-50">
-                 <img src="https://picsum.photos/seed/familylife/400/400" className="w-full h-full object-cover" alt="Course" />
+        <Card className="rounded-[3.5rem] border-none shadow-2xl bg-[#0b0e14] text-white overflow-hidden group cursor-pointer border-t-8 border-accent" onClick={() => onNavigate('/dashboard/academy')}>
+           <div className="flex flex-col lg:flex-row">
+              <div className="lg:w-1/2 aspect-square relative overflow-hidden">
+                 <img src="https://picsum.photos/seed/familylife2026/800/800" className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000" alt="Course" />
+                 <div className="absolute inset-0 bg-gradient-to-r from-[#0b0e14] via-transparent to-transparent hidden lg:block" />
               </div>
-              <div className="flex-1 min-w-0">
-                 <h5 className="font-black uppercase italic text-lg text-slate-900 leading-none truncate group-hover:text-primary transition-colors">Family Life Course</h5>
-                 <p className="text-sm text-slate-400 italic mt-1.5 truncate">Build stronger families in Christ.</p>
-              </div>
-              <div className="h-10 w-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-primary group-hover:text-white transition-all shrink-0">
-                 <ChevronRight className="h-5 w-5" />
-              </div>
-           </div>
-        </Card>
-      </div>
-
-      {/* 6. HIGHLIGHTS */}
-      <div className="space-y-6 px-2">
-        <div className="flex items-center justify-between">
-           <h4 className="text-xl font-black uppercase italic text-slate-900 tracking-tight">Community Highlights</h4>
-           <Button variant="link" className="text-primary font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/hubs')}>See All</Button>
-        </div>
-        <Card className="rounded-[2rem] border-none shadow-xl bg-white p-5 hover:shadow-2xl transition-all border border-slate-100 group cursor-pointer" onClick={() => onNavigate('/dashboard/hubs')}>
-           <div className="flex items-center gap-6">
-              <div className="h-16 w-16 rounded-full bg-emerald-500 flex items-center justify-center text-white shrink-0 shadow-lg border-4 border-white">
-                 <Users className="h-8 w-8" />
-              </div>
-              <div className="flex-1 min-w-0">
-                 <div className="flex justify-between items-center mb-1">
-                    <h5 className="font-black uppercase italic text-base text-slate-900 truncate leading-none group-hover:text-primary transition-colors">Faith Together Community</h5>
-                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">2h ago</span>
+              <div className="lg:w-1/2 p-10 md:p-16 flex flex-col justify-center gap-8">
+                 <div className="space-y-4">
+                    <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">New Mandate</Badge>
+                    <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9] tracking-tighter">Family Life <br /> & Excellence</h3>
+                    <p className="text-slate-400 text-sm md:text-lg font-medium italic leading-relaxed">
+                      "Equipping households to operate as high-fidelity Kingdom outposts. Master the foundational protocols of family unity."
+                    </p>
                  </div>
-                 <p className="text-sm text-slate-400 italic truncate">Let's grow together in God's Word.</p>
-              </div>
-              <div className="h-10 w-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-primary group-hover:text-white transition-all shrink-0">
-                 <ChevronRight className="h-5 w-5" />
+                 <Button className="w-full h-16 bg-white text-slate-900 rounded-2xl font-black uppercase italic text-xs gap-3 shadow-xl hover:bg-emerald-50 transition-all active:scale-95">
+                    Start Briefing <PlayCircle className="h-5 w-5 text-primary" />
+                 </Button>
               </div>
            </div>
         </Card>
-      </div>
+      </section>
+
+      {/* 5. GRID PULSE (HIGHLIGHTS) */}
+      <section className="px-2 space-y-8">
+        <div className="flex items-center justify-between px-4">
+           <h4 className="text-2xl font-black uppercase italic text-slate-900 tracking-tight flex items-center gap-3">
+             <Activity className="h-6 w-6 text-primary" /> Grid Pulse
+           </h4>
+           <Button variant="link" className="text-primary font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/feed')}>Signal Feed</Button>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+           {[
+             { title: "Faith Together", sub: "New Community Signal", time: "2h ago", icon: Users, color: "bg-blue-500" },
+             { title: "Dominion Shield", sub: "Prophetic Update Published", time: "5h ago", icon: ShieldAlert, color: "bg-red-500" }
+           ].map((item, i) => (
+             <Card key={i} className="rounded-[2.5rem] border-none shadow-xl bg-white p-6 hover:shadow-2xl transition-all border border-slate-50 group cursor-pointer" onClick={() => onNavigate('/dashboard/feed')}>
+                <div className="flex items-center gap-6">
+                   <div className={cn("h-16 w-16 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg border-4 border-white", item.color)}>
+                      <item.icon className="h-8 w-8" />
+                   </div>
+                   <div className="flex-1 min-w-0">
+                      <div className="flex justify-between items-start mb-1">
+                         <h5 className="font-black uppercase italic text-base text-slate-900 truncate leading-none group-hover:text-primary transition-colors"><AutoTranslate>{item.title}</AutoTranslate></h5>
+                         <span className="text-[8px] font-black text-slate-400 uppercase tracking-tighter shrink-0">{item.time}</span>
+                      </div>
+                      <p className="text-xs text-slate-400 font-medium italic truncate">"<AutoTranslate>{item.sub}</AutoTranslate>"</p>
+                   </div>
+                   <div className="h-10 w-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-primary group-hover:text-white transition-all shrink-0">
+                      <ChevronRight className="h-5 w-5" />
+                   </div>
+                </div>
+             </Card>
+           ))}
+        </div>
+      </section>
+
+      {/* 6. INSTITUTIONAL FOOTER */}
+      <footer className="text-center py-20 opacity-30 space-y-4">
+         <div className="h-px w-24 bg-slate-200 mx-auto" />
+         <p className="text-[9px] font-black uppercase text-slate-500 tracking-[1em]">Growing In Faith Global Church</p>
+      </footer>
     </div>
   );
 }
@@ -306,7 +356,7 @@ export default function Dashboard() {
             <Card className="w-full bg-amber-500/10 border-2 border-dashed border-amber-500/20 p-6 rounded-[2.5rem] animate-in slide-in-from-top duration-700">
                <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                   <div className="flex items-center gap-4 text-left">
-                     <div className="h-12 w-12 rounded-2xl bg-amber-500 flex items-center justify-center text-primary shadow-xl shrink-0">
+                     <div className="h-12 w-12 rounded-2xl bg-amber-50 flex items-center justify-center text-primary shadow-xl shrink-0">
                         <Clock className="h-6 w-6" />
                      </div>
                      <div className="space-y-1">
@@ -345,3 +395,4 @@ export default function Dashboard() {
     </div>
   );
 }
+
