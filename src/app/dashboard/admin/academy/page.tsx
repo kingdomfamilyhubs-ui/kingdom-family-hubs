@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/select";
 import { storeMedia } from "@/lib/media-vault";
 import { AutoTranslate } from "@/components/auto-translate";
+import { cn } from "@/lib/utils";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
