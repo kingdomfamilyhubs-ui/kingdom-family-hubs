@@ -31,7 +31,8 @@ import {
   UserPlus,
   Tv,
   MapPin,
-  Users
+  Users,
+  Building
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -79,6 +80,7 @@ export default function GridSecurityTerminal() {
   const { toast } = useToast();
   const bannerInputRef = useRef<HTMLInputElement>(null);
   const hubBannerInputRef = useRef<HTMLInputElement>(null);
+  const churchBannerInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const loadingLogoInputRef = useRef<HTMLInputElement>(null);
   const visitorBannerInputRef = useRef<HTMLInputElement>(null);
@@ -86,7 +88,7 @@ export default function GridSecurityTerminal() {
   const founder2InputRef = useRef<HTMLInputElement>(null);
   const leaderPhotoInputRef = useRef<HTMLInputElement>(null);
   
-  const [uploadingTarget, setUploadingTarget] = useState<"HERO" | "LOGO" | "LOADING_LOGO" | "VISITOR_HERO" | "HUB_HERO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER" | null>(null);
+  const [uploadingTarget, setUploadingTarget] = useState<"HERO" | "LOGO" | "LOADING_LOGO" | "VISITOR_HERO" | "HUB_HERO" | "CHURCH_HERO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER" | null>(null);
   const [isAddingLeader, setIsAddingLeader] = useState(false);
   const [leaderForm, setLeaderForm] = useState({ name: "", position: "", photoURL: "" });
 
@@ -120,7 +122,7 @@ export default function GridSecurityTerminal() {
     });
   };
 
-  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>, target: "HERO" | "LOGO" | "LOADING_LOGO" | "VISITOR_HERO" | "HUB_HERO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER") => {
+  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>, target: "HERO" | "LOGO" | "LOADING_LOGO" | "VISITOR_HERO" | "HUB_HERO" | "CHURCH_HERO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER") => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -138,6 +140,7 @@ export default function GridSecurityTerminal() {
           target === "LOADING_LOGO" ? "loadingLogoUrl" :
           target === "VISITOR_HERO" ? "visitorHeroImageUrl" :
           target === "HUB_HERO" ? "hubHeroImageUrl" :
+          target === "CHURCH_HERO" ? "churchHeroImageUrl" :
           target === "FOUNDER1" ? "founder1ImageUrl" : 
           "founder2ImageUrl";
           
@@ -274,6 +277,30 @@ export default function GridSecurityTerminal() {
               </div>
             </div>
             <input type="file" ref={bannerInputRef} onChange={e => handleMediaUpload(e, "HERO")} className="hidden" accept="image/*" />
+          </CardContent>
+        </Card>
+
+        {/* CHURCH ACCOUNT HERO */}
+        <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
+          <CardHeader className="p-8 pb-4 border-b border-slate-50 flex flex-row items-center justify-between">
+            <div className="space-y-1">
+              <h3 className="text-xl font-black uppercase italic text-slate-900">Church Account Hero</h3>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Citizenship Perspective Banner</p>
+            </div>
+            <Building className="h-6 w-6 text-primary" />
+          </CardHeader>
+          <CardContent className="p-8">
+            <div 
+              className="aspect-[2.3/1] w-full rounded-2xl bg-slate-100 overflow-hidden relative group cursor-pointer border-2 border-dashed border-slate-200"
+              onClick={() => uploadingTarget !== "CHURCH_HERO" && churchBannerInputRef.current?.click()}
+            >
+              <BannerPreview src={landingSettings?.churchHeroImageUrl} />
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2">
+                  {uploadingTarget === "CHURCH_HERO" ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-10 w-10 text-white" />}
+                  <span className="text-[10px] font-black uppercase text-white tracking-widest">Update Church Hero</span>
+              </div>
+            </div>
+            <input type="file" ref={churchBannerInputRef} onChange={e => handleMediaUpload(e, "CHURCH_HERO")} className="hidden" accept="image/*" />
           </CardContent>
         </Card>
 

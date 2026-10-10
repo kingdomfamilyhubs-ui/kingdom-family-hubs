@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { memo, useCallback, useState, useEffect } from "react";
@@ -141,9 +140,6 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
                    <Camera className="h-4 w-4 text-primary" /> Edit Grid Aesthetic
                 </Button>
               )}
-              <Button variant="ghost" size="icon" className="text-white/40 hover:text-white hover:bg-white/10 rounded-full h-11 w-11" onClick={() => onNavigate('/dashboard')}>
-                 <XCircle className="h-6 w-6" />
-              </Button>
            </div>
         </div>
         
@@ -233,7 +229,7 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
               <div className="lg:w-1/2 p-10 md:p-16 flex flex-col justify-center gap-8">
                  <div className="space-y-4">
                     <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">New Mandate</Badge>
-                    <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-[0.9] tracking-tighter">Family Life <br /> & Excellence</h3>
+                    <h3 className="text-3xl font-black uppercase italic leading-[0.9] tracking-tighter">Family Life <br /> & Excellence</h3>
                     <p className="text-slate-400 text-sm md:text-lg font-medium italic leading-relaxed">
                       "Equipping households to operate as high-fidelity Kingdom outposts. Master the foundational protocols of family unity."
                     </p>
@@ -259,6 +255,13 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
   const firestore = useFirestore();
   const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Citizen";
 
+  const landingSettingsRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "settings", "landing") : null, 
+    [firestore]
+  );
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+  const churchHeroUrl = useResolvedMedia(landingSettings?.churchHeroImageUrl);
+
   const eventsQuery = useMemoFirebase(() => 
     firestore ? query(collection(firestore, "calendar_events"), orderBy("date", "asc"), limit(3)) : null,
     [firestore]
@@ -279,9 +282,6 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
              </div>
              <span className="text-xs md:text-lg font-black uppercase text-white tracking-tighter">Growing In Faith Global Church</span>
           </div>
-          <Button variant="ghost" size="icon" className="text-white/60 hover:text-white transition-all" onClick={() => router.push('/dashboard')}>
-             <X className="h-6 w-6" />
-          </Button>
         </div>
 
         {/* Identity Anchor */}
@@ -304,7 +304,7 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
       <div className="px-6 md:px-12 mb-12">
         <Card className="rounded-[3rem] border-none shadow-2xl relative overflow-hidden h-[240px] md:h-[300px] group border-b-8 border-slate-900">
           <div className="absolute inset-0 z-0">
-             <img src="https://picsum.photos/seed/church-hero/1200/600" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Mission" />
+             <img src={churchHeroUrl || "https://picsum.photos/seed/church-hero/1200/600"} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Mission" />
              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
           </div>
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-10 space-y-4">
