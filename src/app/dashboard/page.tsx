@@ -218,7 +218,7 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
            <h4 className="text-2xl font-black uppercase italic text-slate-900 tracking-tight flex items-center gap-3">
              <Zap className="h-6 w-6 text-primary" /> Fresh Intelligence
            </h4>
-           <Button variant="link" className="text-primary font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/academy')}>Academy Registry</Button>
+           <button className="text-primary font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/academy')}>Academy Registry</button>
         </div>
         <Card className="rounded-[3.5rem] border-none shadow-2xl bg-[#0b0e14] text-white overflow-hidden group cursor-pointer border-t-8 border-accent" onClick={() => onNavigate('/dashboard/academy')}>
            <div className="flex flex-col lg:flex-row">
@@ -251,7 +251,6 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
 }
 
 function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profile: any, onNavigate: (h: string) => void }) {
-  const router = useRouter();
   const firestore = useFirestore();
   const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Citizen";
 
@@ -270,7 +269,7 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
 
   return (
     <div className="flex flex-col pb-20 w-full animate-fade-in -m-6 md:-m-12 lg:-m-16 bg-white min-h-screen">
-      {/* 1. VIBRANT ORANGE HEADER - EDGE TO EDGE NO ROUND CORNERS */}
+      {/* 1. VIBRANT ORANGE HEADER - EDGE TO EDGE */}
       <div className="bg-[#ff8c00] p-6 md:p-10 pt-12 rounded-none relative overflow-hidden shadow-2xl">
         <div className="absolute inset-0 bg-gradient-to-br from-[#ff8c00] to-[#e67e00] opacity-90" />
         
@@ -300,18 +299,15 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
          <p className="text-slate-500 text-sm md:text-lg font-medium italic">You are now a member of Growing In Faith Global Church.</p>
       </div>
 
-      {/* 3. MISSION HERO CARD - EDGE TO EDGE */}
-      <div className="w-full mb-12">
-        <Card className="rounded-none border-none shadow-2xl relative overflow-hidden h-[240px] md:h-[300px] group border-b-8 border-slate-900">
-          <div className="absolute inset-0 z-0">
+      {/* 3. MISSION HERO - EDGE TO EDGE IMAGE WITH TEXT BELOW */}
+      <div className="w-full mb-12 flex flex-col">
+        <div className="w-full h-[240px] md:h-[400px] relative overflow-hidden group">
              <img src={churchHeroUrl || "https://picsum.photos/seed/church-hero/1200/600"} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Mission" />
-             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-          </div>
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-10 space-y-4">
-            <h3 className="text-3xl md:text-5xl font-black text-white uppercase italic tracking-tighter drop-shadow-2xl">Together in His Mission</h3>
-            <p className="text-white/80 font-black uppercase text-[10px] md:text-xs tracking-[0.5em] drop-shadow-lg">Worship • Serve • Grow</p>
-          </div>
-        </Card>
+        </div>
+        <div className="bg-slate-900 py-10 md:py-16 px-6 md:px-12 flex flex-col items-center justify-center text-center space-y-4">
+            <h3 className="text-3xl md:text-5xl font-black text-white uppercase italic tracking-tighter">Together in His Mission</h3>
+            <p className="text-[#ff8c00] font-black uppercase text-[10px] md:text-xs tracking-[0.5em]">Worship • Serve • Grow</p>
+        </div>
       </div>
 
       {/* 4. ADVANCED COMMAND GRID (3x2) */}
@@ -343,7 +339,7 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
       <div className="px-6 md:px-12 py-16 space-y-8">
         <div className="flex items-center justify-between px-2">
            <h3 className="text-2xl md:text-3xl font-black uppercase italic text-slate-900 tracking-tighter">Upcoming Events</h3>
-           <Button variant="link" className="text-blue-600 font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/visitor-centre/events')}>See All</Button>
+           <button className="text-blue-600 font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/visitor-centre/events')}>See All</button>
         </div>
         
         <div className="space-y-6">
@@ -378,16 +374,6 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
     </div>
   );
 }
-
-const itemVariantsForPerspectives = {
-  hidden: { opacity: 0, scale: 0.95, y: 15 },
-  visible: { 
-    opacity: 1, 
-    scale: 1, 
-    y: 0,
-    transition: { type: "spring", damping: 25, stiffness: 300 }
-  }
-};
 
 export default function Dashboard() {
   const router = useRouter();
