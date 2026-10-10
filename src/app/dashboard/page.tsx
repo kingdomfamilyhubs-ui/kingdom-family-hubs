@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { memo, useCallback, useState, useEffect } from "react";
@@ -23,7 +24,6 @@ import {
   Waypoints, 
   Book,
   Wallet,
-  XCircle,
   ArrowRight,
   Heart,
   MonitorPlay,
@@ -300,9 +300,9 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
          <p className="text-slate-500 text-sm md:text-lg font-medium italic">You are now a member of Growing In Faith Global Church.</p>
       </div>
 
-      {/* 3. MISSION HERO CARD */}
-      <div className="px-6 md:px-12 mb-12">
-        <Card className="rounded-[3rem] border-none shadow-2xl relative overflow-hidden h-[240px] md:h-[300px] group border-b-8 border-slate-900">
+      {/* 3. MISSION HERO CARD - EDGE TO EDGE */}
+      <div className="w-full mb-12">
+        <Card className="rounded-none border-none shadow-2xl relative overflow-hidden h-[240px] md:h-[300px] group border-b-8 border-slate-900">
           <div className="absolute inset-0 z-0">
              <img src={churchHeroUrl || "https://picsum.photos/seed/church-hero/1200/600"} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Mission" />
              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
