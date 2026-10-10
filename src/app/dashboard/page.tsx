@@ -175,7 +175,7 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
                  <div className="flex items-center gap-2">
                     <h3 className="text-white text-2xl md:text-4xl font-black uppercase italic leading-none tracking-tighter">Saint {displayName}</h3>
                  </div>
-                 <p className="text-primary font-black uppercase text-[10px] md:text-xs tracking-[0.4em] italic">Mantle: Verified Citizen</p>
+                 <p className="text-primary font-black uppercase text-[10px] md:text-xs tracking-[0.4em] italic">Mantle: {isAdmin ? "High Command" : "Verified Citizen"}</p>
               </div>
            </div>
 
@@ -198,7 +198,7 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
               <div className="h-full bg-emerald-500 w-3/4 shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
            </div>
         </div>
-        <h2 className="text-4xl md:text-6xl font-black text-slate-900 italic tracking-tighter leading-none">Greetings, Warrior.</h2>
+        <h2 className="text-4xl md:text-6xl font-black text-slate-900 italic tracking-tighter leading-none">Greetings, {isAdmin ? 'Commander' : 'Warrior'}.</h2>
         <p className="text-slate-500 text-sm md:text-lg font-medium italic">"Transforming non-extinct into existence. Your mandate is currently synchronized."</p>
       </div>
 
@@ -311,7 +311,7 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
 export default function Dashboard() {
   const router = useRouter();
   const firestore = useFirestore();
-  const { perspective, isSwitching, isEligible, countdownText, eligibilityDate } = usePerspective();
+  const { perspective, isSwitching, isEligible, countdownText, eligibilityDate, isAdmin } = usePerspective();
   const { user } = useUser();
 
   const profileRef = useMemoFirebase(() => 
@@ -330,8 +330,8 @@ export default function Dashboard() {
     return <HubPerspectiveView user={user} profile={profile} onNavigate={handleItemClick} />;
   }
 
-  // Detect Visitor Invitation Opportunity
-  const showInvitation = perspective === 'VISITOR' && isEligible && profile?.accountType === "VISITOR";
+  // Detect Visitor Invitation Opportunity (Admins don't see this)
+  const showInvitation = !isAdmin && perspective === 'VISITOR' && isEligible && profile?.accountType === "VISITOR";
 
   return (
     <div className="min-h-screen bg-[#020617] -m-6 md:-m-12 lg:-m-16 p-6 md:p-12 lg:p-20 flex flex-col items-center pb-48 relative overflow-x-hidden">
@@ -365,7 +365,7 @@ export default function Dashboard() {
                    <div className="space-y-4 text-center md:text-left">
                       <Badge className="bg-white/20 text-white border-none px-6 py-2 rounded-full font-black text-[10px] uppercase tracking-[0.3em]">Protocol Complete</Badge>
                       <h3 className="text-4xl md:text-5xl font-black uppercase italic leading-none tracking-tighter">Synchronized!</h3>
-                      <p className="text-emerald-100 text-lg md:text-xl font-medium italic leading-relaxed max-w-xl">
+                      <p className="text-emerald-100 text-lg md:text-xl font-medium italic leading-relaxed max-xl:max-w-xl">
                         "Your 30-day orientation mandate is complete. You are now authorized to apply for full Kingdom Citizenship."
                       </p>
                    </div>
@@ -377,7 +377,7 @@ export default function Dashboard() {
                    </Button>
                 </div>
              </Card>
-          ) : !isEligible && (
+          ) : (!isEligible && !isAdmin) && (
             <Card className="w-full bg-amber-500/10 border-2 border-dashed border-amber-500/20 p-6 rounded-[2.5rem] animate-in slide-in-from-top duration-700">
                <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                   <div className="flex items-center gap-4 text-left">

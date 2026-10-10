@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -72,18 +73,18 @@ export function AccountSwitcher() {
     {
       id: 'HUB' as Perspective,
       name: 'Family Hubs',
-      desc: isEligible ? 'Community & Social Grid' : 'Locked until 30-day period is complete.',
+      desc: (isEligible || isAdmin) ? 'Community & Social Grid' : 'Locked until 30-day period is complete.',
       icon: Users,
       color: 'text-emerald-500',
-      status: isEligible ? 'Active' : 'Locked'
+      status: (isEligible || isAdmin) ? 'Active' : 'Locked'
     },
     {
       id: 'CHURCH' as Perspective,
       name: 'Kingdom Citizenship',
-      desc: isEligible ? 'Official Digital Church Environment' : 'Available after 30 days, subject to approval.',
+      desc: (isEligible || isAdmin) ? 'Official Digital Church Environment' : 'Available after 30 days, subject to approval.',
       icon: Crown,
       color: 'text-amber-500',
-      status: (availablePerspectives.includes('CHURCH') && isEligible) ? 'Citizen Verified' : 'Locked'
+      status: ((availablePerspectives.includes('CHURCH') && isEligible) || isAdmin) ? 'Citizen Verified' : 'Locked'
     }
   ];
 
@@ -113,12 +114,15 @@ export function AccountSwitcher() {
            <div className="flex items-center gap-4">
               <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-12 w-12 rounded-2xl shadow-md" />
               <div className="min-w-0">
-                 <h4 className="font-black uppercase italic text-sm text-slate-900 truncate">{displayName}</h4>
+                 <div className="flex items-center gap-2">
+                   <h4 className="font-black uppercase italic text-sm text-slate-900 truncate">{displayName}</h4>
+                   {isAdmin && <Badge className="bg-primary text-white border-none text-[6px] px-1 py-0 rounded-full">ADMIN</Badge>}
+                 </div>
                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">{user?.email}</p>
               </div>
            </div>
            
-           {!isEligible && countdownText && (
+           {!isEligible && !isAdmin && countdownText && (
              <div className="mt-4 p-3 bg-amber-50 rounded-xl border border-amber-100 flex items-center gap-3">
                <Clock className="h-4 w-4 text-amber-600 shrink-0" />
                <div className="flex flex-col">
@@ -133,7 +137,7 @@ export function AccountSwitcher() {
           <DropdownMenuLabel className="text-[8px] font-black text-slate-400 uppercase tracking-[0.3em] px-4 py-2">Select Perspective</DropdownMenuLabel>
           {ACCOUNTS.map((acc) => {
             const isActive = perspective === acc.id;
-            const isAuthorized = availablePerspectives.includes(acc.id);
+            const isAuthorized = availablePerspectives.includes(acc.id) || isAdmin;
             const Icon = acc.icon;
 
             return (
@@ -161,9 +165,9 @@ export function AccountSwitcher() {
                   {isActive && <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />}
                 </div>
                 <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest pl-11 leading-tight">
-                  {acc.desc}
+                  {isAdmin ? "Full Command Access" : acc.desc}
                 </p>
-                {!isAuthorized && acc.id !== 'VISITOR' && eligibilityDate && (
+                {!isAuthorized && !isAdmin && acc.id !== 'VISITOR' && eligibilityDate && (
                   <div className="mt-2 pl-11">
                     <Badge variant="outline" className="text-[6px] font-black uppercase border-slate-200 text-slate-400">
                       Available: {eligibilityDate.toLocaleDateString()}

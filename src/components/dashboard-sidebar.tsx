@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -62,6 +63,7 @@ import { useTranslation } from "@/context/LanguageContext";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { usePerspective, Perspective } from "@/context/PerspectiveContext";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
 interface MenuItem {
   name: string;
@@ -241,10 +243,13 @@ export function DashboardSidebar() {
             <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-sidebar-background" />
           </div>
           <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-xs font-black text-white uppercase italic tracking-tight leading-none truncate">
-              {displayName}
-            </span>
-            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.accountType || "Citizen"}</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-black text-white uppercase italic tracking-tight leading-none truncate">
+                {displayName}
+              </span>
+              {isAdmin && <Badge className="bg-primary text-white border-none text-[5px] px-1 py-0 rounded-full shrink-0">HQ</Badge>}
+            </div>
+            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{isAdmin ? "High Command" : (profile?.accountType || "Citizen")}</span>
           </div>
           <button 
             onClick={handleLogout} 

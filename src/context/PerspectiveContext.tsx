@@ -59,30 +59,31 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     
   const eligibilityDate = createdAt ? new Date(createdAt.getTime() + 30 * 24 * 60 * 60 * 1000) : null;
   
-  // If registered as Citizen, bypass orientation
+  // If registered as Citizen or is Admin, bypass orientation
   const isCitizen = userData?.accountType === "CITIZEN" || profile?.accountType === "CITIZEN" || isAdmin;
   const isEligible = isCitizen || (eligibilityDate ? new Date() > eligibilityDate : false);
 
   const availablePerspectives: Perspective[] = ['VISITOR'];
-  if (isEligible) {
-    availablePerspectives.push('HUB');
-    availablePerspectives.push('CHURCH');
+  // Admins always have access to all perspectives
+  if (isEligible || isAdmin) {
+    if (!availablePerspectives.includes('HUB')) availablePerspectives.push('HUB');
+    if (!availablePerspectives.includes('CHURCH')) availablePerspectives.push('CHURCH');
   }
 
   useEffect(() => {
     // Persistent Account Auto-Selection
     const saved = localStorage.getItem('gifgc_perspective') as Perspective;
     
-    if (isCitizen && perspective === 'VISITOR' && !saved) {
+    if ((isCitizen || isAdmin) && perspective === 'VISITOR' && !saved) {
       setPerspectiveState('HUB');
     } else if (saved && availablePerspectives.includes(saved)) {
       setPerspectiveState(saved);
-    } else if (!isEligible && perspective !== 'VISITOR') {
+    } else if (!isEligible && !isAdmin && perspective !== 'VISITOR') {
       setPerspectiveState('VISITOR');
     }
 
     const updateCountdown = () => {
-      if (!eligibilityDate || isEligible) {
+      if (!eligibilityDate || isEligible || isAdmin) {
         setCountdownText("");
         return;
       }
@@ -100,7 +101,7 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     const interval = setInterval(updateCountdown, 60000);
 
     return () => clearInterval(interval);
-  }, [isEligible, eligibilityDate, availablePerspectives, perspective, isCitizen]);
+  }, [isEligible, eligibilityDate, availablePerspectives, perspective, isCitizen, isAdmin]);
 
   const setPerspective = (p: Perspective) => {
     if (!availablePerspectives.includes(p)) return;
