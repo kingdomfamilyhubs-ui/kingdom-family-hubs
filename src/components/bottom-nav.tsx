@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -12,7 +13,10 @@ import {
   LayoutGrid, 
   GraduationCap,
   Users,
-  Package
+  Package,
+  Building,
+  Settings,
+  MessageCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePerspective } from "@/context/PerspectiveContext";
@@ -33,11 +37,11 @@ const hubTabs = [
 ];
 
 const churchTabs = [
-  { label: "MANDATE", href: "/dashboard/mandate", icon: Home },
-  { label: "BIBLE", href: "/dashboard/bible", icon: Book },
-  { label: "PRAYER", href: "/dashboard/prayer-wall", icon: Shield },
-  { label: "ACADEMY", href: "/dashboard/academy", icon: GraduationCap },
-  { label: "PROFILE", href: "/dashboard/profile", icon: User },
+  { label: "Home", href: "/dashboard", icon: Home },
+  { label: "Church", href: "/dashboard/mandate", icon: Building },
+  { label: "Ministries", href: "/dashboard/visitor-centre/ministry", icon: Settings },
+  { label: "Messages", href: "/dashboard/communications", icon: MessageCircle },
+  { label: "Profile", href: "/dashboard/profile", icon: User },
 ];
 
 export function BottomNav() {

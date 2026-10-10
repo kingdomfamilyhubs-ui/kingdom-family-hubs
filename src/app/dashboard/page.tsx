@@ -42,7 +42,10 @@ import {
   X,
   CreditCard,
   Building,
-  Contact2
+  Contact2,
+  Banknote,
+  LayoutGrid,
+  Search
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -257,117 +260,121 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
   const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Citizen";
 
   const eventsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "calendar_events"), orderBy("date", "asc"), limit(3)),
+    firestore ? query(collection(firestore, "calendar_events"), orderBy("date", "asc"), limit(3)) : null,
     [firestore]
   );
   const { data: upcomingEvents } = useCollection(eventsQuery);
 
   return (
-    <div className="flex flex-col gap-10 pb-20 w-full animate-fade-in">
-      {/* 1. MANTLE BANNER - ARC AESTHETIC */}
-      <div className="-mx-6 -mt-6 md:-mx-12 md:-mt-12 lg:-mx-16 lg:-mt-16 bg-[#0b0e14] relative overflow-hidden pt-12">
-        <div className="absolute top-0 left-0 right-0 h-16 px-6 md:px-12 flex items-center justify-between z-30">
+    <div className="flex flex-col pb-20 w-full animate-fade-in -m-6 md:-m-12 lg:-m-16 bg-white min-h-screen">
+      {/* 1. VIBRANT ORANGE HEADER */}
+      <div className="bg-[#ff8c00] p-6 md:p-10 pt-12 rounded-b-[4rem] relative overflow-hidden shadow-2xl">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#ff8c00] to-[#e67e00] opacity-90" />
+        
+        {/* Top Signal Bar */}
+        <div className="flex items-center justify-between mb-10 relative z-10">
           <div className="flex items-center gap-3">
-             <div className="h-8 w-8 bg-white/10 rounded-lg flex items-center justify-center p-1.5"><Users className="h-full w-auto text-primary" /></div>
-             <span className="text-xs md:text-sm font-black uppercase italic text-white tracking-tighter">Growing In Faith Global Church</span>
+             <div className="h-8 w-8 bg-white/20 rounded-lg flex items-center justify-center p-1.5 shadow-inner">
+                <Home className="h-full w-auto text-white" />
+             </div>
+             <span className="text-xs md:text-lg font-black uppercase text-white tracking-tighter">Growing In Faith Global Church</span>
           </div>
-          <Button variant="ghost" size="icon" className="text-white/40 hover:text-white" onClick={() => router.push('/dashboard')}>
+          <Button variant="ghost" size="icon" className="text-white/60 hover:text-white transition-all" onClick={() => router.push('/dashboard')}>
              <X className="h-6 w-6" />
           </Button>
         </div>
 
-        <div className="relative pt-16 pb-20 px-8 md:px-16 z-20 flex flex-col items-center sm:items-start sm:flex-row gap-8">
-           <div className="relative shrink-0">
-              <div className="absolute inset-0 bg-accent/20 rounded-full blur-2xl animate-pulse" />
-              <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-32 w-32 md:h-40 md:w-40 rounded-full border-4 border-white shadow-2xl relative z-10" />
-           </div>
-           <div className="space-y-4 text-center sm:text-left flex-1 min-w-0">
-              <h2 className="text-2xl md:text-4xl font-black uppercase italic text-white leading-none tracking-tight truncate">Kingdom Citizenship Account</h2>
-              <Badge className="bg-accent text-white border-none font-black text-[9px] uppercase tracking-widest px-5 py-1.5 rounded-full shadow-lg">MEMBER</Badge>
+        {/* Identity Anchor */}
+        <div className="flex items-center gap-6 relative z-10">
+           <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-20 w-20 md:h-24 md:w-24 rounded-full border-4 border-white/20 shadow-2xl" />
+           <div className="space-y-1">
+              <h2 className="text-xl md:text-3xl font-black text-white uppercase italic leading-none tracking-tighter">Kingdom Citizenship Account</h2>
+              <Badge className="bg-white/20 text-white border-none font-black text-[9px] px-4 py-1 rounded-full mt-2 uppercase tracking-widest">Member</Badge>
            </div>
         </div>
-
-        {/* ARC OVERLAY */}
-        <div className="absolute bottom-0 left-0 right-0 h-24 bg-white rounded-t-[5rem] z-10" />
       </div>
 
-      {/* 2. GREETING & HERO SECTOR */}
-      <section className="px-2 space-y-10">
-        <div className="space-y-2 px-2">
-           <h3 className="text-3xl md:text-5xl font-black uppercase italic text-slate-900 tracking-tighter">Welcome, {displayName}!</h3>
-           <p className="text-slate-500 text-sm font-medium italic">You are now a member of Growing In Faith Global Church.</p>
-        </div>
+      {/* 2. GREETING & CONFIRMATION */}
+      <div className="px-6 md:px-12 py-10 space-y-2">
+         <h3 className="text-3xl md:text-5xl font-black text-[#ff8c00] italic tracking-tighter leading-none">Welcome, {displayName}!</h3>
+         <p className="text-slate-500 text-sm md:text-lg font-medium italic">You are now a member of Growing In Faith Global Church.</p>
+      </div>
 
-        <Card className="rounded-[3.5rem] border-none bg-slate-950 text-white shadow-2xl relative overflow-hidden group min-h-[300px] flex items-center justify-center border-t-8 border-accent">
-           <div className="absolute inset-0 z-0">
-              <img src="https://picsum.photos/seed/mission_hq/1200/600" className="w-full h-full object-cover opacity-40 transition-transform duration-1000 group-hover:scale-110" alt="Mission" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-           </div>
-           <div className="relative z-10 text-center space-y-4 p-8">
-              <h3 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter leading-none">Together in His Mission</h3>
-              <p className="text-accent font-black uppercase text-[10px] md:text-sm tracking-[0.4em] italic">Worship • Serve • Grow</p>
-           </div>
+      {/* 3. MISSION HERO CARD */}
+      <div className="px-6 md:px-12 mb-12">
+        <Card className="rounded-[3rem] border-none shadow-2xl relative overflow-hidden h-[240px] md:h-[300px] group border-b-8 border-slate-900">
+          <div className="absolute inset-0 z-0">
+             <img src="https://picsum.photos/seed/church-hero/1200/600" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Mission" />
+             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          </div>
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-10 space-y-4">
+            <h3 className="text-3xl md:text-5xl font-black text-white uppercase italic tracking-tighter drop-shadow-2xl">Together in His Mission</h3>
+            <p className="text-white/80 font-black uppercase text-[10px] md:text-xs tracking-[0.5em] drop-shadow-lg">Worship • Serve • Grow</p>
+          </div>
         </Card>
-      </section>
+      </div>
 
-      {/* 3. COMMAND ACTION GRID */}
-      <section className="px-2 grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+      {/* 4. ADVANCED COMMAND GRID (3x2) */}
+      <div className="px-6 md:px-12 grid grid-cols-3 gap-4 md:gap-8">
          {[
-           { id: "M-CARD", label: "Membership Card", icon: Contact2, color: "bg-blue-50", text: "text-blue-600", href: "/dashboard/visitors" },
-           { id: "ATTEND", label: "Attendance", icon: Camera, color: "bg-emerald-50", text: "text-emerald-600", href: "/dashboard/hubs" },
-           { id: "DEPT", label: "Departments", icon: Building, text: "text-rose-600", color: "bg-rose-50", href: "/dashboard/visitor-centre/ministry" },
-           { id: "GROUPS", label: "Life Groups", icon: Users, text: "text-amber-600", color: "bg-amber-50", href: "/dashboard/hubs" },
-           { id: "EVENTS", label: "Events", icon: Calendar, text: "text-red-600", color: "bg-red-50", href: "/dashboard/visitor-centre/events" },
-           { id: "GIVING", label: "Giving", icon: Banknote, text: "text-emerald-700", color: "bg-emerald-100", href: "/dashboard/giving" }
+           { label: "Membership Card", icon: Contact2, bgColor: "bg-blue-50", iconColor: "text-blue-500", href: "/dashboard/visitors" },
+           { label: "Attendance", icon: Camera, bgColor: "bg-teal-50", iconColor: "text-teal-500", href: "/dashboard/hubs" },
+           { label: "Departments", icon: Building, bgColor: "bg-rose-50", iconColor: "text-rose-500", href: "/dashboard/visitor-centre/ministry" },
+           { label: "Life Groups", icon: Users, bgColor: "bg-amber-50", iconColor: "text-amber-500", href: "/dashboard/hubs" },
+           { label: "Events", icon: Calendar, bgColor: "bg-red-50", iconColor: "text-red-500", href: "/dashboard/visitor-centre/events" },
+           { label: "Giving", icon: Banknote, bgColor: "bg-emerald-50", iconColor: "text-emerald-500", href: "/dashboard/giving" }
          ].map((act) => (
            <Card 
-            key={act.id} 
-            className="rounded-[2.5rem] border-none shadow-xl p-6 md:p-8 flex flex-col items-center justify-center text-center gap-4 cursor-pointer hover:scale-[1.02] transition-all border border-slate-50 group bg-white"
+            key={act.label} 
+            className="rounded-[2.5rem] border-none shadow-xl p-6 md:p-10 flex flex-col items-center justify-center text-center gap-4 cursor-pointer hover:shadow-2xl transition-all bg-white hover:scale-[1.02] border border-slate-50"
             onClick={() => onNavigate(act.href)}
            >
-              <div className={cn("h-14 w-14 md:h-20 md:w-20 rounded-[1.8rem] md:rounded-[2.2rem] flex items-center justify-center shadow-lg transition-transform group-hover:rotate-6", act.color, act.text)}>
+              <div className={cn("h-14 w-14 md:h-20 md:w-20 rounded-2xl md:rounded-3xl flex items-center justify-center shadow-lg transition-transform group-hover:rotate-6", act.bgColor, act.iconColor)}>
                  <act.icon className="h-7 w-7 md:h-10 md:w-10" />
               </div>
-              <span className="text-[9px] md:text-[11px] font-black uppercase text-slate-900 tracking-widest italic leading-tight px-1"><AutoTranslate>{act.label}</AutoTranslate></span>
+              <span className="text-[10px] md:text-sm font-black uppercase text-slate-800 tracking-tighter leading-tight italic px-1">
+                <AutoTranslate>{act.label}</AutoTranslate>
+              </span>
            </Card>
          ))}
-      </section>
+      </div>
 
-      {/* 4. UPCOMING EVENTS */}
-      <section className="px-2 space-y-8">
-        <div className="flex items-center justify-between px-4">
-           <h3 className="text-xl md:text-2xl font-black uppercase italic text-slate-900">Upcoming Events</h3>
-           <Button variant="link" className="text-primary font-black uppercase text-[10px] p-0 h-auto" onClick={() => onNavigate('/dashboard/visitor-centre/events')}>See All</Button>
+      {/* 5. UPCOMING EVENTS TICKER */}
+      <div className="px-6 md:px-12 py-16 space-y-8">
+        <div className="flex items-center justify-between px-2">
+           <h3 className="text-2xl md:text-3xl font-black uppercase italic text-slate-900 tracking-tighter">Upcoming Events</h3>
+           <Button variant="link" className="text-blue-600 font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/visitor-centre/events')}>See All</Button>
         </div>
-        <div className="space-y-4">
+        
+        <div className="space-y-6">
            {upcomingEvents?.length === 0 ? (
-             <div className="p-10 text-center bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
-                <p className="text-[10px] font-black uppercase text-slate-400 italic">No scheduled dispatches detected.</p>
+             <div className="p-12 text-center bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100">
+                <p className="text-[10px] font-black uppercase text-slate-400 italic tracking-widest">Awaiting scheduled dispatches.</p>
              </div>
            ) : upcomingEvents?.map((event) => (
              <Card 
               key={event.id} 
-              className="rounded-3xl border-none shadow-md bg-white p-6 flex items-center justify-between group cursor-pointer hover:shadow-xl transition-all border border-slate-50"
+              className="rounded-[2rem] border-none shadow-md bg-white p-6 flex items-center justify-between group cursor-pointer hover:shadow-xl transition-all border border-slate-50"
               onClick={() => onNavigate('/dashboard/visitor-centre/events')}
              >
                 <div className="flex items-center gap-6 flex-1 min-w-0">
-                   <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 border border-slate-100 min-w-[65px] group-hover:bg-primary group-hover:text-white transition-colors">
+                   <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 border border-slate-100 min-w-[70px] group-hover:bg-[#ff8c00] group-hover:text-white transition-colors duration-500">
                       <span className="text-[8px] font-black uppercase opacity-40">SUN</span>
-                      <span className="text-xl font-black leading-none">{event.date?.split('-')[2] || '27'}</span>
+                      <span className="text-2xl font-black leading-none">{event.date?.split('-')[2] || '27'}</span>
                    </div>
                    <div className="min-w-0 flex-1">
-                      <h5 className="text-lg font-black uppercase italic text-slate-900 truncate leading-none"><AutoTranslate>{event.title}</AutoTranslate></h5>
-                      <div className="flex items-center gap-4 text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-2">
-                         <span className="flex items-center gap-1"><Clock className="h-2.5 w-2.5" /> 10:00 AM - 12:00 PM</span>
-                         <span className="flex items-center gap-1"><MapPin className="h-2.5 w-2.5" /> Main Sanctuary</span>
+                      <h5 className="text-xl font-black uppercase italic text-slate-900 truncate leading-none"><AutoTranslate>{event.title}</AutoTranslate></h5>
+                      <div className="flex flex-col gap-1 mt-2">
+                         <div className="flex items-center gap-2 text-[9px] font-bold text-slate-400 uppercase tracking-widest"><Clock className="h-3 w-3 text-[#ff8c00]" /> 10:00 AM - 12:00 PM</div>
+                         <div className="flex items-center gap-2 text-[9px] font-bold text-slate-400 uppercase tracking-widest"><MapPin className="h-3 w-3 text-[#ff8c00]" /> Main Sanctuary</div>
                       </div>
                    </div>
                 </div>
-                <ChevronRight className="h-5 w-5 text-slate-200 group-hover:text-primary transition-colors" />
+                <ChevronRight className="h-6 w-6 text-slate-200 group-hover:text-[#ff8c00] transition-colors" />
              </Card>
            ))}
         </div>
-      </section>
+      </div>
     </div>
   );
 }
@@ -394,7 +401,7 @@ export default function Dashboard() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  const activeGrid = perspective === 'VISITOR' ? VISITOR_GRID : CHURCH_GRID;
+  const activeGrid = perspective === 'VISITOR' ? VISITOR_GRID : [];
 
   const handleItemClick = useCallback((href: string) => {
     router.push(href);
