@@ -33,6 +33,7 @@ import {
   Wallet,
   Banknote,
   X,
+  XCircle,
   Package,
   ArrowRight,
   Headphones,
@@ -46,7 +47,8 @@ import {
   Activity,
   Network,
   ShieldAlert,
-  Crown
+  Crown,
+  PlayCircle
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -395,4 +397,3 @@ export default function Dashboard() {
     </div>
   );
 }
-
