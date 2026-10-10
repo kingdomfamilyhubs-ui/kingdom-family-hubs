@@ -51,7 +51,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
-import { collection, doc, query, orderBy, limit } from "firebase/firestore";
+import { collection, doc, query, where, orderBy, limit } from "firebase/firestore";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePerspective, Perspective } from "@/context/PerspectiveContext";
 import { cn } from "@/lib/utils";
@@ -270,8 +270,8 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
 
   return (
     <div className="flex flex-col pb-20 w-full animate-fade-in -m-6 md:-m-12 lg:-m-16 bg-white min-h-screen">
-      {/* 1. VIBRANT ORANGE HEADER */}
-      <div className="bg-[#ff8c00] p-6 md:p-10 pt-12 rounded-b-[4rem] relative overflow-hidden shadow-2xl">
+      {/* 1. VIBRANT ORANGE HEADER - EDGE TO EDGE NO ROUND CORNERS */}
+      <div className="bg-[#ff8c00] p-6 md:p-10 pt-12 rounded-none relative overflow-hidden shadow-2xl">
         <div className="absolute inset-0 bg-gradient-to-br from-[#ff8c00] to-[#e67e00] opacity-90" />
         
         {/* Top Signal Bar */}
