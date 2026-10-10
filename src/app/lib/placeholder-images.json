@@ -42,6 +42,12 @@
       "description": "A warm, welcoming image of people connecting in a modern community setting.",
       "imageUrl": "https://picsum.photos/seed/visitor_centre/1200/400",
       "imageHint": "church community"
+    },
+    {
+      "id": "family-hub-cover",
+      "description": "A vibrant and warm image of a diverse Christian family connecting in a modern hub setting.",
+      "imageUrl": "https://picsum.photos/seed/hubcover99/1200/600",
+      "imageHint": "family connection"
     }
   ]
 }

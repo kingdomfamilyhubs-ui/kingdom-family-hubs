@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { memo, useCallback } from "react";
@@ -51,6 +52,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePerspective, Perspective } from "@/context/PerspectiveContext";
 import { cn } from "@/lib/utils";
 import { SmartAvatar } from "@/components/smart-avatar";
+import { useResolvedMedia } from "@/lib/media-vault";
 
 const VISITOR_GRID = [
   { label: "VISITOR HOME", href: "/dashboard/visitor-centre", icon: MapPin, trait: "Welcome" },
@@ -106,29 +108,50 @@ TacticalGridItem.displayName = "TacticalGridItem";
 
 function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile: any, onNavigate: (h: string) => void }) {
   const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "John";
-  
+  const firestore = useFirestore();
+
+  const landingSettingsRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "settings", "landing") : null, 
+    [firestore]
+  );
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+  const coverUrl = useResolvedMedia(landingSettings?.visitorHeroImageUrl) || "https://picsum.photos/seed/familyhub_cover/1200/600";
+
   return (
     <div className="flex flex-col gap-8 pb-10 max-w-2xl mx-auto w-full">
-      {/* 1. GREEN HEADER BLOCK */}
-      <div className="-mx-6 -mt-6 md:-mx-12 md:-mt-12 lg:-mx-16 lg:-mt-16 bg-emerald-600 p-8 pt-12 md:pt-16 rounded-b-[3.5rem] relative overflow-hidden shadow-2xl">
-        <div className="absolute top-0 right-0 p-8 opacity-20 pointer-events-none">
+      {/* 1. COVER PHOTO HEADER BLOCK */}
+      <div className="-mx-6 -mt-6 md:-mx-12 md:-mt-12 lg:-mx-16 lg:-mt-16 min-h-[300px] md:min-h-[350px] p-8 pt-12 md:pt-16 rounded-b-[3.5rem] relative overflow-hidden shadow-2xl flex flex-col justify-between">
+        <div className="absolute inset-0 z-0">
+          <img 
+            src={coverUrl} 
+            className="w-full h-full object-cover" 
+            alt="Hub Cover"
+            data-ai-hint="family connection"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/40 to-transparent" />
+        </div>
+        
+        <div className="absolute top-0 right-0 p-8 opacity-20 pointer-events-none z-10">
           <Globe className="h-48 w-48 text-white" />
         </div>
-        <div className="flex items-center justify-between mb-10 relative z-10">
+        
+        <div className="flex items-center justify-between relative z-20">
            <div className="flex items-center gap-3">
-              <Users className="h-6 w-6 text-white" />
+              <div className="h-10 w-10 bg-white/10 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/10 shadow-xl">
+                 <Users className="h-6 w-6 text-white" />
+              </div>
               <span className="font-headline text-xl text-white uppercase italic tracking-tighter">Family Hubs</span>
            </div>
-           <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 rounded-full h-10 w-10">
+           <Button variant="ghost" size="icon" className="text-white/60 hover:text-white hover:bg-white/10 rounded-full h-10 w-10" onClick={() => onNavigate('/dashboard')}>
               <X className="h-5 w-5" />
            </Button>
         </div>
         
-        <div className="flex items-center gap-5 relative z-10">
-           <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-20 w-20 border-4 border-white/20 shadow-2xl" />
+        <div className="flex items-center gap-5 relative z-20">
+           <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-20 w-20 md:h-24 md:w-24 border-4 border-white/20 shadow-2xl" />
            <div className="space-y-1">
-              <h3 className="text-white text-xl font-black uppercase italic leading-none tracking-tight">Family Hubs Account</h3>
-              <Badge className="bg-emerald-400 text-emerald-900 border-none font-black text-[10px] uppercase px-4 py-1 rounded-full">Active</Badge>
+              <h3 className="text-white text-xl md:text-2xl font-black uppercase italic leading-none tracking-tight">Family Hubs Account</h3>
+              <Badge className="bg-primary text-white border-none font-black text-[10px] uppercase px-4 py-1 rounded-full shadow-lg">Active</Badge>
            </div>
         </div>
       </div>
