@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { memo, useCallback } from "react";
+import React, { memo, useCallback, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { 
   Users, 
@@ -131,17 +131,9 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/40 to-transparent" />
         </div>
         
-        <div className="absolute top-0 right-0 p-8 opacity-20 pointer-events-none z-10">
-          <Globe className="h-48 w-48 text-white" />
-        </div>
+        {/* WORLD LOGO REMOVED PER PROTOCOL */}
         
-        <div className="flex items-center justify-between relative z-20">
-           <div className="flex items-center gap-3">
-              <div className="h-10 w-10 bg-white/10 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/10 shadow-xl">
-                 <Users className="h-6 w-6 text-white" />
-              </div>
-              <span className="font-headline text-xl text-white uppercase italic tracking-tighter">Family Hubs</span>
-           </div>
+        <div className="flex items-center justify-end relative z-20">
            <Button variant="ghost" size="icon" className="text-white/60 hover:text-white hover:bg-white/10 rounded-full h-10 w-10" onClick={() => onNavigate('/dashboard')}>
               <X className="h-5 w-5" />
            </Button>
