@@ -4,8 +4,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, limit } from "firebase/firestore";
-import { Card } from "@/components/ui/card";
+import { collection, query, where, limit, Timestamp } from "firebase/firestore";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
   CheckCircle2, 
@@ -22,7 +22,8 @@ import {
   Flame,
   Globe,
   Link as LinkIcon,
-  Crown
+  Crown,
+  Clock
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -116,6 +117,16 @@ export default function VisitorJourneyRoadmap() {
   const completedCount = stages.filter((s: any) => s.status === "COMPLETED").length;
   const progressPercent = Math.round((completedCount / stages.length) * 100);
 
+  // Commitment Tracking Logic
+  const journeyStart = visitor?.journeyStartedAt instanceof Timestamp 
+    ? visitor.journeyStartedAt.toDate() 
+    : visitor?.journeyStartedAt ? new Date(visitor.journeyStartedAt) : null;
+    
+  const diffDays = journeyStart 
+    ? Math.floor((new Date().getTime() - journeyStart.getTime()) / (1000 * 60 * 60 * 24)) 
+    : 0;
+  const commitmentProgress = Math.min(Math.max(0, (diffDays / 30) * 100), 100);
+
   const handleExecuteAction = (id: string) => {
     const href = getStageAction(id);
     router.push(href);
@@ -123,34 +134,51 @@ export default function VisitorJourneyRoadmap() {
 
   return (
     <div className="max-w-xl mx-auto space-y-12 animate-fade-in pb-40 pt-6 px-4">
-      <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-12 shadow-2xl relative overflow-hidden group border-t-8 border-[#ff8c00]">
-         <div className="absolute top-0 right-0 p-10 opacity-10 group-hover:scale-110 transition-transform duration-1000">
-           <Zap className="h-64 w-64 text-[#ff8c00]" />
-         </div>
-         <div className="relative z-10 space-y-10">
-            <div className="space-y-6">
-               <div className="space-y-2">
-                  <span className="text-[10px] font-black uppercase text-[#ff8c00] tracking-[0.6em]">ACTIVE OBJECTIVE</span>
-                  <h3 className="text-4xl font-black uppercase italic leading-none tracking-tighter truncate">
-                    {isEligible && visitor?.accountType === 'VISITOR' ? 'Membership Dispatch' : (stages[currentStageIdx]?.label || "Alignment")}
-                  </h3>
-               </div>
-               <div className="space-y-3">
-                  <div className="flex justify-between items-center text-[9px] font-black uppercase text-slate-500 tracking-widest">
-                     <span>Grid Mastery</span>
-                     <span className="text-primary">{progressPercent}%</span>
-                  </div>
-                  <Progress value={progressPercent} className="h-2 bg-white/5" />
-               </div>
-            </div>
-            <Button 
-              onClick={() => handleExecuteAction(isEligible ? 'MEMBERSHIP' : currentStageId)}
-              className="h-20 px-12 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs shadow-2xl transition-all w-full flex items-center justify-center gap-4 group"
-            >
-              {isEligible ? 'AUTHORIZE MEMBERSHIP' : 'EXECUTE ACTION'} <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-2" />
-            </Button>
-         </div>
-      </Card>
+      <div className="space-y-6">
+        <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 md:p-10 shadow-2xl relative overflow-hidden group border-t-8 border-[#ff8c00]">
+           <div className="absolute top-0 right-0 p-10 opacity-10 group-hover:scale-110 transition-transform duration-1000">
+             <Zap className="h-64 w-64 text-[#ff8c00]" />
+           </div>
+           <div className="relative z-10 space-y-8">
+              <div className="space-y-6">
+                 <div className="space-y-2">
+                    <span className="text-[10px] font-black uppercase text-[#ff8c00] tracking-[0.6em]">ACTIVE OBJECTIVE</span>
+                    <h3 className="text-3xl font-black uppercase italic leading-none tracking-tighter truncate">
+                      {isEligible && visitor?.accountType === 'VISITOR' ? 'Membership Dispatch' : (stages[currentStageIdx]?.label || "Alignment")}
+                    </h3>
+                 </div>
+                 <div className="space-y-3">
+                    <div className="flex justify-between items-center text-[9px] font-bold text-slate-500 uppercase tracking-widest">
+                       <span>Grid Mastery</span>
+                       <span className="text-primary">{progressPercent}%</span>
+                    </div>
+                    <Progress value={progressPercent} className="h-2 bg-white/5" />
+                 </div>
+              </div>
+              <Button 
+                onClick={() => handleExecuteAction(isEligible ? 'MEMBERSHIP' : currentStageId)}
+                className="h-20 px-12 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs shadow-2xl transition-all w-full flex items-center justify-center gap-4 group"
+              >
+                {isEligible ? 'AUTHORIZE MEMBERSHIP' : 'EXECUTE ACTION'} <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-2" />
+              </Button>
+           </div>
+        </Card>
+
+        {/* 30-DAY COMMITMENT TRACKER */}
+        {!isEligible && (
+          <Card className="rounded-[2rem] border-none bg-amber-500/5 border border-amber-500/10 p-6 space-y-4">
+             <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                   <Clock className="h-4 w-4 text-amber-500" />
+                   <span className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Orientation Mandate</span>
+                </div>
+                <span className="text-[10px] font-black text-amber-600">{diffDays} / 30 DAYS</span>
+             </div>
+             <Progress value={commitmentProgress} className="h-1.5 bg-white shadow-inner text-amber-500" />
+             <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest text-center">Maintain signal for {30 - diffDays} more days to unlock full citizenship.</p>
+          </Card>
+        )}
+      </div>
 
       <div className="space-y-4 relative px-4">
         <div className="absolute left-[34px] top-10 bottom-10 w-0.5 bg-slate-100" />

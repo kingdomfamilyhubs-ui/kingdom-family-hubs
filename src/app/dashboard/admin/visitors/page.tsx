@@ -35,7 +35,7 @@ import {
   ChevronDown
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, serverTimestamp, setDoc, updateDoc, where, getDocs } from "firebase/firestore";
+import { collection, query, orderBy, doc, serverTimestamp, setDoc, updateDoc, where, getDocs, Timestamp } from "firebase/firestore";
 import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -80,6 +80,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { Progress } from "@/components/ui/progress";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -107,11 +108,12 @@ export default function VisitorCommand() {
   
   const [moduleForm, setModuleForm] = useState({ title: "", description: "", order: 1 });
 
-  const appsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "visitor_applications"), orderBy("createdAt", "desc")),
+  // 1. Fetch complete Visitor dossiers from the centralized 'visitors' collection
+  const visitorsQuery = useMemoFirebase(() => 
+    firestore ? query(collection(firestore, "visitors"), orderBy("createdAt", "desc")) : null,
     [firestore]
   );
-  const { data: apps, isLoading: appsLoading } = useCollection(appsQuery);
+  const { data: visitors, isLoading: visitorsLoading } = useCollection(visitorsQuery);
 
   const curriculumQuery = useMemoFirebase(() => 
     query(collection(firestore, "visitor_curriculum"), orderBy("order", "asc")),
@@ -128,13 +130,13 @@ export default function VisitorCommand() {
   );
   const { data: leaders } = useCollection(leadersQuery);
 
-  const filteredApps = (apps || []).filter(app => 
-    app.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    app.email?.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredVisitors = (visitors || []).filter(v => 
+    v.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    v.email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleUpdateStatus = (id: string, newStatus: string) => {
-    updateDocumentNonBlocking(doc(firestore, "visitor_applications", id), {
+    updateDocumentNonBlocking(doc(firestore!, "visitors", id), {
       status: newStatus,
       updatedAt: serverTimestamp()
     });
@@ -148,8 +150,7 @@ export default function VisitorCommand() {
     if (!leader) return;
 
     try {
-      // 1. Update the Journey Record (the 'visitors' collection)
-      const visitorRef = doc(firestore, "visitors", selectedVisitor.userId);
+      const visitorRef = doc(firestore!, "visitors", selectedVisitor.id);
       await updateDoc(visitorRef, {
         assignedLeaderId: leader.id,
         assignedLeaderName: leader.fullName,
@@ -158,8 +159,7 @@ export default function VisitorCommand() {
         updatedAt: serverTimestamp()
       });
 
-      // 2. Create a notification for the visitor
-      await addDoc(collection(firestore, "users", selectedVisitor.userId, "notifications"), {
+      await addDoc(collection(firestore!, "users", selectedVisitor.userId, "notifications"), {
         title: "Leader Assigned",
         message: `${leader.fullName} has been assigned as your Care Lead. Visit the Care Team terminal to connect.`,
         type: "SUCCESS",
@@ -178,7 +178,7 @@ export default function VisitorCommand() {
 
   const handleDelete = () => {
     if (!postToDelete) return;
-    deleteDocumentNonBlocking(doc(firestore, "visitor_applications", postToDelete));
+    deleteDocumentNonBlocking(doc(firestore!, "visitors", postToDelete));
     toast({ title: "Signal Terminated" });
     setPostToDelete(null);
   };
@@ -186,16 +186,26 @@ export default function VisitorCommand() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "PENDING": return <Badge className="bg-yellow-500 text-white border-none font-black text-[8px] uppercase">PENDING</Badge>;
-      case "TRAINING": return <Badge className="bg-blue-500 text-white border-none font-black text-[8px] uppercase">TRAINING</Badge>;
+      case "ACTIVE": return <Badge className="bg-blue-500 text-white border-none font-black text-[8px] uppercase">ACTIVE</Badge>;
       case "CERTIFIED": return <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] uppercase">CERTIFIED</Badge>;
       case "DENIED": return <Badge className="bg-red-600 text-white border-none font-black text-[8px] uppercase">REJECTED</Badge>;
       default: return <Badge className="bg-slate-50 text-slate-500 border-none font-black text-[8px] uppercase">{status}</Badge>;
     }
   };
 
+  const calculateCommitment = (start: any) => {
+    if (!start) return { days: 0, percent: 0 };
+    const startDate = start instanceof Timestamp ? start.toDate() : new Date(start);
+    const diff = Math.floor((new Date().getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+    return {
+      days: Math.min(diff, 30),
+      percent: Math.min(Math.max(0, (diff / 30) * 100), 100)
+    };
+  };
+
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden">
-      <header className="space-y-6 px-2">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
+      <header className="space-y-6 px-1">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
@@ -247,66 +257,74 @@ export default function VisitorCommand() {
         </div>
       </header>
 
-      <div className="bg-[#0b0e14] text-white rounded-[2.5rem] shadow-2xl overflow-hidden mx-2 border-none">
-        {appsLoading ? (
+      <div className="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden mx-2 border border-slate-100">
+        {visitorsLoading ? (
           <div className="p-32 text-center flex flex-col items-center gap-4 opacity-30"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
         ) : (
           <div className="overflow-x-auto w-full">
             <Table>
-              <TableHeader className="bg-white/5">
-                <TableRow className="hover:bg-transparent border-white/5">
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500 py-6 pl-8">Visitor Identity</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Status</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest text-slate-500">Assignment</TableHead>
-                  <TableHead className="text-right text-[10px] font-black uppercase tracking-widest text-slate-500 pr-8">Action</TableHead>
+              <TableHeader className="bg-slate-50/50">
+                <TableRow className="hover:bg-transparent border-slate-100">
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest py-6 pl-8">Visitor Identity</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest">Commitment Progress</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest">Status</TableHead>
+                  <TableHead className="text-right text-[10px] font-black uppercase tracking-widest pr-8">HQ Command</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredApps.map((app) => (
-                  <TableRow key={app.id} className="hover:bg-white/[0.02] transition-colors border-white/5">
-                    <TableCell className="py-5 pl-8">
-                      <div className="flex items-center gap-4 min-w-0">
-                        <Avatar className="h-10 w-10 ring-2 ring-primary/20 shrink-0">
-                          <AvatarFallback className="bg-primary text-white font-black text-xs">{app.fullName?.[0]}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex flex-col min-w-0">
-                          <span className="font-black uppercase italic text-xs text-white truncate max-w-[120px]">{app.fullName}</span>
-                          <span className="text-[8px] font-bold text-slate-500 uppercase truncate">{app.email}</span>
+                {filteredVisitors.map((v) => {
+                  const commitment = calculateCommitment(v.journeyStartedAt);
+                  const isReady = commitment.days >= 30;
+
+                  return (
+                    <TableRow key={v.id} className="hover:bg-slate-50 transition-colors border-slate-50">
+                      <TableCell className="py-5 pl-8">
+                        <div className="flex items-center gap-4 min-w-0">
+                          <Avatar className="h-10 w-10 ring-2 ring-slate-100 shrink-0">
+                            <AvatarFallback className="bg-primary text-white font-black text-xs">{v.fullName?.[0]}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col min-w-0">
+                            <span className="font-black uppercase italic text-xs text-slate-900 truncate max-w-[150px]">{v.fullName}</span>
+                            <span className="text-[8px] font-bold text-slate-400 uppercase truncate">{v.email}</span>
+                          </div>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>{getStatusBadge(app.status)}</TableCell>
-                    <TableCell>
-                       <div className="flex items-center gap-2">
-                          <UserCheck className="h-3 w-3 text-primary" />
-                          <span className="text-[9px] font-black uppercase text-slate-400">Manage Care Lead</span>
-                       </div>
-                    </TableCell>
-                    <TableCell className="text-right pr-8">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5 transition-all">
-                            <MoreHorizontal className="h-5 w-5 text-slate-500" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56 bg-[#0b0e14] border-white/10 text-white rounded-2xl p-2 shadow-2xl">
-                          <DropdownMenuItem onClick={() => { setSelectedVisitor(app); setIsAssigningLeader(true); }} className="rounded-xl h-10 font-bold text-xs gap-3 text-accent focus:bg-white/5 cursor-pointer uppercase italic">
-                            <Crown className="h-4 w-4" /> Assign Care Lead
-                          </DropdownMenuItem>
-                          {app.status === "PENDING" && (
-                            <DropdownMenuItem onClick={() => handleUpdateStatus(app.id, "TRAINING")} className="rounded-xl h-10 font-bold text-xs gap-3 text-emerald-500 focus:bg-white/5 cursor-pointer uppercase italic">
+                      </TableCell>
+                      <TableCell>
+                         <div className="space-y-1.5 min-w-[120px]">
+                            <div className="flex justify-between items-center text-[8px] font-black uppercase">
+                               <span className={cn(isReady ? "text-emerald-600" : "text-slate-400")}>
+                                 {isReady ? "COMMITMENT FULFILLED" : `Day ${commitment.days} of 30`}
+                               </span>
+                               <span className="text-primary">{Math.round(commitment.percent)}%</span>
+                            </div>
+                            <Progress value={commitment.percent} className={cn("h-1", isReady ? "bg-emerald-100" : "bg-slate-100")} />
+                         </div>
+                      </TableCell>
+                      <TableCell>{getStatusBadge(v.status)}</TableCell>
+                      <TableCell className="text-right pr-8">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-slate-100 transition-all">
+                              <MoreHorizontal className="h-5 w-5 text-slate-300" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-56 bg-[#0b0e14] border-white/10 text-white rounded-2xl p-2 shadow-2xl">
+                            <DropdownMenuItem onClick={() => { setSelectedVisitor(v); setIsAssigningLeader(true); }} className="rounded-xl h-10 font-bold text-xs gap-3 text-accent focus:bg-white/5 cursor-pointer uppercase italic">
+                              <Crown className="h-4 w-4" /> Assign Care Lead
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleUpdateStatus(v.id, "TRAINING")} className="rounded-xl h-10 font-bold text-xs gap-3 text-emerald-500 focus:bg-white/5 cursor-pointer uppercase italic">
                               <CheckCircle2 className="h-4 w-4" /> Approve Signal
                             </DropdownMenuItem>
-                          )}
-                          <DropdownMenuSeparator className="bg-white/5 mx-2" />
-                          <DropdownMenuItem onClick={() => setPostToDelete(app.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3 uppercase italic">
-                            <Trash2 className="h-4 w-4" /> Terminate Log
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                            <DropdownMenuSeparator className="bg-white/5 mx-2" />
+                            <DropdownMenuItem onClick={() => setPostToDelete(v.id)} className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3 uppercase italic">
+                              <Trash2 className="h-4 w-4" /> Terminate Log
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>
@@ -372,9 +390,10 @@ export default function VisitorCommand() {
 }
 
 function SmartAvatar({ src, fallback, className }: { src?: string, fallback: string, className?: string }) {
+  const resolved = useResolvedMedia(src);
   return (
     <Avatar className={className}>
-      <AvatarImage src={src} className="object-cover" />
+      <AvatarImage src={resolved || src} className="object-cover" />
       <AvatarFallback className="bg-primary/20 text-primary font-black">{fallback}</AvatarFallback>
     </Avatar>
   );
