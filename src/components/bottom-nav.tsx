@@ -10,10 +10,8 @@ import {
   Waypoints, 
   MapPin, 
   LayoutGrid, 
-  MessageSquare, 
   GraduationCap,
   Users,
-  Bell,
   Package
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,7 +29,6 @@ const hubTabs = [
   { label: "Home", href: "/dashboard", icon: Home },
   { label: "Community", href: "/dashboard/feed", icon: Users },
   { label: "Courses", href: "/dashboard/academy", icon: Package },
-  { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
   { label: "Profile", href: "/dashboard/profile", icon: User },
 ];
 
