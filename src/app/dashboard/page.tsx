@@ -51,7 +51,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
-import { collection, doc, query, where, orderBy, limit } from "firebase/firestore";
+import { collection, query, where, orderBy, limit, doc } from "firebase/firestore";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePerspective, Perspective } from "@/context/PerspectiveContext";
 import { cn } from "@/lib/utils";
@@ -99,7 +99,7 @@ const TacticalGridItem = memo(({ item, onClick }: { item: any, onClick: (href: s
 });
 TacticalGridItem.displayName = "TacticalGridItem";
 
-function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile: any, onNavigate: (h: string) => void }) {
+function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile: any, onNavigate: (href: string) => void }) {
   const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Citizen";
   const firestore = useFirestore();
   const router = useRouter();
@@ -187,7 +187,7 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
            { label: "Signal Center", href: "/dashboard/communications", icon: MessageSquare, color: "bg-emerald-600", desc: "Encrypted citizen-to-citizen comms.", shadow: "shadow-emerald-600/20" },
            { label: "Bible Study", href: "/dashboard/bible-study", icon: BookOpen, color: "bg-purple-600", desc: "Collaborative scriptural intelligence.", shadow: "shadow-purple-600/20" },
            { label: "Bible Academy", href: "/dashboard/academy", icon: GraduationCap, color: "bg-cyan-600", desc: "Enroll in institutional protocols.", shadow: "shadow-cyan-600/20" }
-         ].map((act, idx) => (
+         ].map((act) => (
            <Card 
              key={act.label} 
              className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 group cursor-pointer hover:bg-[#0b0e14] hover:text-white transition-all duration-500 border border-slate-50"
@@ -250,7 +250,7 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
   );
 }
 
-function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profile: any, onNavigate: (h: string) => void }) {
+function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profile: any, onNavigate: (href: string) => void }) {
   const firestore = useFirestore();
   const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Citizen";
 
@@ -269,26 +269,31 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
 
   return (
     <div className="flex flex-col pb-20 w-full animate-fade-in -m-6 md:-m-12 lg:-m-16 bg-white min-h-screen">
-      {/* 1. VIBRANT ORANGE HEADER - EDGE TO EDGE */}
-      <div className="bg-[#ff8c00] p-6 md:p-10 pt-12 rounded-none relative overflow-hidden shadow-2xl">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#ff8c00] to-[#e67e00] opacity-90" />
+      {/* 1. PHOTO HEADER - EDGE TO EDGE - REPLACED GOLD SHAPE */}
+      <div className="h-[250px] md:h-[350px] relative overflow-hidden shadow-2xl rounded-none">
+        <img 
+          src={churchHeroUrl || "https://picsum.photos/seed/church-header/1200/600"} 
+          className="w-full h-full object-cover" 
+          alt="Church Header" 
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         
         {/* Top Signal Bar */}
-        <div className="flex items-center justify-between mb-10 relative z-10">
+        <div className="absolute top-8 left-8 right-8 flex items-center justify-between z-10">
           <div className="flex items-center gap-3">
-             <div className="h-8 w-8 bg-white/20 rounded-lg flex items-center justify-center p-1.5 shadow-inner">
+             <div className="h-8 w-8 bg-white/20 backdrop-blur-md rounded-lg flex items-center justify-center p-1.5 shadow-inner border border-white/10">
                 <Home className="h-full w-auto text-white" />
              </div>
-             <span className="text-xs md:text-lg font-black uppercase text-white tracking-tighter">Growing In Faith Global Church</span>
+             <span className="text-xs md:text-lg font-black uppercase text-white tracking-tighter drop-shadow-md">Growing In Faith Global Church</span>
           </div>
         </div>
 
-        {/* Identity Anchor */}
-        <div className="flex items-center gap-6 relative z-10">
-           <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-20 w-20 md:h-24 md:w-24 rounded-full border-4 border-white/20 shadow-2xl" />
+        {/* Identity Anchor OVERLAID ON PHOTO */}
+        <div className="absolute bottom-8 left-8 md:left-12 flex items-center gap-6 z-10">
+           <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-20 w-20 md:h-24 md:w-24 rounded-full border-4 border-white/20 shadow-2xl ring-4 ring-black/5" />
            <div className="space-y-1">
-              <h2 className="text-xl md:text-3xl font-black text-white uppercase italic leading-none tracking-tighter">Kingdom Citizenship Account</h2>
-              <Badge className="bg-white/20 text-white border-none font-black text-[9px] px-4 py-1 rounded-full mt-2 uppercase tracking-widest">Member</Badge>
+              <h2 className="text-xl md:text-3xl font-black text-white uppercase italic leading-none tracking-tighter drop-shadow-lg">Kingdom Citizenship Account</h2>
+              <Badge className="bg-white/20 backdrop-blur-md text-white border-white/20 font-black text-[9px] px-4 py-1 rounded-full mt-2 uppercase tracking-widest shadow-lg">Member</Badge>
            </div>
         </div>
       </div>
@@ -299,7 +304,7 @@ function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profi
          <p className="text-slate-500 text-sm md:text-lg font-medium italic">You are now a member of Growing In Faith Global Church.</p>
       </div>
 
-      {/* 3. MISSION HERO - EDGE TO EDGE IMAGE WITH TEXT BELOW */}
+      {/* 3. MISSION HERO - EDGE TO EDGE WITH TEXT BELOW */}
       <div className="w-full mb-12 flex flex-col">
         <div className="w-full h-[240px] md:h-[400px] relative overflow-hidden group">
              <img src={churchHeroUrl || "https://picsum.photos/seed/church-hero/1200/600"} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Mission" />
