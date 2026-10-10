@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -65,6 +64,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { getConversationId } from "@/lib/chat";
 import { usePerspective } from "@/context/PerspectiveContext";
+import { SmartAvatar } from "@/components/smart-avatar";
 
 /**
  * HIGH-FIDELITY VISITOR COMMAND TERMINAL
@@ -486,4 +486,3 @@ export default function VisitorDashboard() {
     </div>
   );
 }
-
