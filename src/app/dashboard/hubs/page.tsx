@@ -33,7 +33,7 @@ export default function HubDirectory() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const hubsQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "hubs"), orderBy("createdAt", "desc")) : null, 
+    user && firestore ? query(collection(firestore, "hubs"), orderBy("createdAt", "desc")) : null, 
     [firestore, user]
   );
   const { data: hubs, isLoading } = useCollection(hubsQuery);

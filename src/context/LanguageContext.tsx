@@ -76,7 +76,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
    * Optimized for large text blocks and spiritual terminology.
    */
   const translateDynamic = async (text: string, style: 'GENERAL' | 'CHILDREN' = 'GENERAL'): Promise<string> => {
-    if (language === 'en' || !text || text.trim() === '') return text;
+    // GUARD: English signal or missing Firestore coordinate (SSR)
+    if (language === 'en' || !text || text.trim() === '' || !firestore) return text;
 
     try {
       // 1. Check Grid Cache

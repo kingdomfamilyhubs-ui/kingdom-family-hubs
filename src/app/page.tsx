@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -119,21 +120,27 @@ export default function LandingPage() {
   
   const [isInitializing, setIsInitializing] = useState(true);
 
-  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const landingSettingsRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "settings", "landing") : null, 
+    [firestore]
+  );
   const { data: landingSettings } = useDoc(landingSettingsRef);
   const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
 
-  const homePageRef = useMemoFirebase(() => doc(firestore, "pages", "landing"), [firestore]);
+  const homePageRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "pages", "landing") : null, 
+    [firestore]
+  );
   const { data: homePage, isLoading: pageLoading } = useDoc(homePageRef);
 
   const leadersQuery = useMemoFirebase(() => 
-    query(collection(firestore, "profiles"), where("roleId", "in", ["High Command", "Coordinator", "Secretary", "Treasurer"])),
+    firestore ? query(collection(firestore, "profiles"), where("roleId", "in", ["High Command", "Coordinator", "Secretary", "Treasurer"])) : null,
     [firestore]
   );
   const { data: allLeaders } = useCollection(leadersQuery);
 
   const currentUserProfileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    (user && firestore) ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: currentUserProfile } = useDoc(currentUserProfileRef);

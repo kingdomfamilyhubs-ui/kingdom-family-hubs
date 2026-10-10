@@ -6,60 +6,41 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
-  Tv,
-  Network,
-  GraduationCap,
-  MessageSquare,
-  UserPlus,
-  Target,
-  Crown,
-  ShieldCheck,
-  Calendar,
-  LayoutGrid,
-  Wallet,
-  Settings,
-  MonitorPlay,
+  Radio,
   Users,
   ChevronDown,
   LogOut,
-  Radio,
-  TrendingUp,
-  ShieldAlert,
-  UserCheck,
-  BookOpen,
-  PieChart,
-  Shield,
-  MapPin,
-  FileText,
-  Scale,
-  Waypoints,
-  Home,
+  Target,
+  ShieldCheck,
   BookMarked,
-  Sparkles,
-  ShoppingBag,
-  Library,
-  Gamepad2,
-  Book,
-  Swords,
-  HelpCircle,
-  Zap,
-  Headphones,
-  Mic,
-  Mic2,
+  MapPin,
+  UserPlus,
   Heart,
-  Flame,
+  Waypoints,
+  GraduationCap,
   Globe,
-  Activity,
-  Lock,
-  MessageCircle,
-  Database,
+  Home,
   Volume2,
-  User,
-  Layout,
   MicVocal,
-  Compass,
+  Zap,
+  Book,
+  Sparkles,
+  Flame,
+  Shield,
+  MonitorPlay,
+  Library,
+  MessageSquare,
+  Crown,
   ClipboardList,
-  History
+  UserCheck,
+  Settings,
+  Lock,
+  Headphones,
+  Gamepad2,
+  Swords,
+  Wallet,
+  Banknote,
+  User
 } from "lucide-react";
 
 import {
@@ -75,27 +56,28 @@ import {
   SidebarGroupLabel,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { signOut } from "firebase/auth";
-import { doc, query, collection, where, orderBy } from "firebase/firestore";
+import { doc } from "firebase/firestore";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { useTranslation } from "@/context/LanguageContext";
 import { useResolvedMedia } from "@/lib/media-vault";
+import { usePerspective, Perspective } from "@/context/PerspectiveContext";
 import { cn } from "@/lib/utils";
 
-const ADMIN_EMAILS = [
-  "kingdomfamilyhubs@gmail.com", 
-  "josephtryson@gmail.com", 
-  "growinginfaithglobalchurch@gmail.com",
-  "norahtryson0@gmail.com"
-];
+interface MenuItem {
+  name: string;
+  href: string;
+  icon: any;
+  perspectives: Perspective[];
+}
 
-const checkIsAdmin = (email?: string | null, phone?: string | null, roleId?: string) => {
-  if (roleId === "High Command" || roleId === "Admin") return true;
-  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
-  return false;
-};
+interface MenuSection {
+  title: string;
+  perspectives: Perspective[];
+  items: MenuItem[];
+}
 
 export function DashboardSidebar() {
   const pathname = usePathname();
@@ -105,19 +87,20 @@ export function DashboardSidebar() {
   const firestore = useFirestore();
   const { setOpenMobile } = useSidebar();
   const { t } = useTranslation();
+  const { perspective, isAdmin } = usePerspective();
 
-  const userRef = useMemoFirebase(() => 
-    user ? doc(firestore, "users", user.uid) : null,
+  const profileRef = useMemoFirebase(() => 
+    (user && firestore) ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
-  const { data: profile } = useDoc(userRef);
+  const { data: profile } = useDoc(profileRef);
 
-  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const landingSettingsRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "settings", "landing") : null, 
+    [firestore]
+  );
   const { data: landingSettings } = useDoc(landingSettingsRef);
   const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
-
-  const isAdmin = checkIsAdmin(user?.email, null, profile?.roleId);
-  const isVisitor = profile?.accountType === "VISITOR";
 
   const handleLogout = async () => {
     if (!auth) return;
@@ -126,73 +109,73 @@ export function DashboardSidebar() {
     router.push("/");
   };
 
-  const menu = [
+  const MENU: MenuSection[] = [
     {
-      title: "the_mandate",
+      title: "Visitor Centre",
+      perspectives: ["VISITOR"],
       items: [
-        { name: "home_feed", href: "/dashboard/feed", icon: Home },
-        { name: "profile", href: user ? `/dashboard/user/${user.uid}` : "#", icon: User },
-        { name: "dashboard", href: "/dashboard", icon: LayoutDashboard, hideForVisitor: true },
-        { name: "our_vision", href: "/dashboard/mandate", icon: Target },
-        { name: "community_guidelines", href: "/dashboard/guidelines", icon: ShieldCheck },
-        { name: "operations_manual", href: "/dashboard/manual", icon: BookMarked },
-      ],
-    },
-    {
-      title: "visitor_centre",
-      items: [
-        { name: "visitor_home", href: "/dashboard/visitor-centre", icon: MapPin },
-        { name: "register_visitor", href: "/dashboard/visitor-centre/register", icon: UserPlus },
-        { name: "my_care_team", href: "/dashboard/visitor-centre/care-team", icon: Heart },
-        { name: "my_journey", href: "/dashboard/visitor-centre/journey", icon: Waypoints },
-        { name: "foundation_class", href: "/dashboard/visitor-centre/foundation", icon: GraduationCap },
-        { name: "international_visitors", href: "/dashboard/visitor-centre/international", icon: Globe },
+        { name: "visitor_home", href: "/dashboard/visitor-centre", icon: MapPin, perspectives: ["VISITOR"] },
+        { name: "register_visitor", href: "/dashboard/visitor-centre/register", icon: UserPlus, perspectives: ["VISITOR"] },
+        { name: "my_care_team", href: "/dashboard/visitor-centre/care-team", icon: Heart, perspectives: ["VISITOR"] },
+        { name: "my_journey", href: "/dashboard/visitor-centre/journey", icon: Waypoints, perspectives: ["VISITOR"] },
+        { name: "foundation_class", href: "/dashboard/visitor-centre/foundation", icon: GraduationCap, perspectives: ["VISITOR"] },
+        { name: "international_visitors", href: "/dashboard/visitor-centre/international", icon: Globe, perspectives: ["VISITOR"] },
       ]
     },
     {
-      title: "prophetic_frequency",
-      hideForVisitor: true,
+      title: "Mandate",
+      perspectives: ["CHURCH"],
       items: [
-        { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay },
-        { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2 },
-        { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal },
-        { name: "healing_stream", href: "/dashboard/healing", icon: Heart },
-        { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap },
-        { name: "spirit_life_bible", href: "/dashboard/bible", icon: Book },
-        { name: "prophetic_decrees", href: "/dashboard/affirmations", icon: Sparkles },
-        { name: "interactive_prayers", href: "/dashboard/interactive-prayers", icon: Flame },
-        { name: "prayer_wall", href: "/dashboard/prayer-wall", icon: Shield },
-      ],
+        { name: "our_vision", href: "/dashboard/mandate", icon: Target, perspectives: ["CHURCH"] },
+        { name: "community_guidelines", href: "/dashboard/guidelines", icon: ShieldCheck, perspectives: ["CHURCH"] },
+        { name: "operations_manual", href: "/dashboard/manual", icon: BookMarked, perspectives: ["CHURCH"] },
+      ]
     },
     {
-      title: "mastery_alignment",
+      title: "Prophetic Frequency",
+      perspectives: ["CHURCH", "HUB"],
       items: [
-        { name: "visitor_portal", href: "/dashboard/visitors", icon: UserPlus },
-        { name: "academy", href: "/dashboard/academy", icon: GraduationCap, hideForVisitor: true },
-        { name: "global_library", href: "/dashboard/library", icon: Library },
-        { name: "messages", href: "/dashboard/communications", icon: MessageSquare, hideForVisitor: true },
-      ],
+        { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay, perspectives: ["CHURCH", "HUB"] },
+        { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2, perspectives: ["CHURCH", "HUB"] },
+        { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal, perspectives: ["CHURCH", "HUB"] },
+        { name: "healing_stream", href: "/dashboard/healing", icon: Heart, perspectives: ["CHURCH", "HUB"] },
+        { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap, perspectives: ["CHURCH", "HUB"] },
+        { name: "spirit_life_bible", href: "/dashboard/bible", icon: Book, perspectives: ["CHURCH", "HUB"] },
+        { name: "prophetic_decrees", href: "/dashboard/affirmations", icon: Sparkles, perspectives: ["CHURCH", "HUB"] },
+        { name: "interactive_prayers", href: "/dashboard/interactive-prayers", icon: Flame, perspectives: ["CHURCH", "HUB"] },
+        { name: "prayer_wall", href: "/dashboard/prayer-wall", icon: Shield, perspectives: ["CHURCH", "HUB"] },
+      ]
     },
     {
-      title: "high_command",
-      role: "admin",
+      title: "Community",
+      perspectives: ["HUB"],
       items: [
-        { name: "grid_security", href: "/dashboard/admin/security", icon: Lock },
-        { name: "membership_review", href: "/dashboard/admin/membership", icon: Crown },
-        { name: "visitor_management", href: "/dashboard/admin/visitors", icon: ClipboardList },
-        { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck },
-        { name: "academy_admin", href: "/dashboard/admin/academy", icon: Settings },
-        { name: "live_streams_admin", href: "/dashboard/admin/live", icon: Radio },
-      ],
+        { name: "home_feed", href: "/dashboard/feed", icon: Home, perspectives: ["HUB"] },
+        { name: "local_hubs", href: "/dashboard/hubs", icon: MapPin, perspectives: ["HUB"] },
+        { name: "messages", href: "/dashboard/communications", icon: MessageSquare, perspectives: ["HUB"] },
+        { name: "academy", href: "/dashboard/academy", icon: GraduationCap, perspectives: ["HUB"] },
+      ]
     },
+    {
+        title: "Administration",
+        perspectives: ["CHURCH", "HUB"],
+        items: [
+          { name: "grid_security", href: "/dashboard/admin/security", icon: Lock, perspectives: ["CHURCH", "HUB"] },
+          { name: "membership_review", href: "/dashboard/admin/membership", icon: Crown, perspectives: ["CHURCH", "HUB"] },
+          { name: "visitor_management", href: "/dashboard/admin/visitors", icon: ClipboardList, perspectives: ["CHURCH", "HUB"] },
+          { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck, perspectives: ["CHURCH", "HUB"] },
+          { name: "academy_admin", href: "/dashboard/admin/academy", icon: Settings, perspectives: ["CHURCH", "HUB"] },
+          { name: "live_streams_admin", href: "/dashboard/admin/live", icon: Radio, perspectives: ["CHURCH", "HUB"] },
+        ]
+    }
   ];
 
-  const displayName = profile?.displayName || user?.displayName || "Member";
+  const displayName = profile?.fullName || user?.displayName || "Member";
 
   return (
     <Sidebar className="border-r border-white/5 bg-sidebar text-sidebar-foreground sidebar-grid-pattern">
       <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/5 bg-sidebar">
-        <Link href={isVisitor ? "/dashboard/visitor-centre" : "/dashboard"} className="flex items-center gap-3 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
+        <Link href="/dashboard" className="flex items-center gap-3 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
           <div className="w-10 h-10 flex items-center justify-center shrink-0">
             {logoUrl ? (
               <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
@@ -201,39 +184,30 @@ export function DashboardSidebar() {
             )}
           </div>
           <div className="flex flex-col leading-none">
-            <h1 className="text-lg font-headline text-white uppercase leading-none italic font-black">
-              Family Hubs
-            </h1>
+            <h1 className="text-lg font-headline text-white uppercase leading-none italic font-black">Family Hubs</h1>
             <span className="text-[6px] font-bold text-accent uppercase tracking-widest mt-1">Official App</span>
           </div>
         </Link>
       </SidebarHeader>
 
       <SidebarContent className="px-3 pt-6 scrollbar-hide bg-transparent">
-        {menu.map((section, i) => {
-          if (section.role === "admin" && !isAdmin) return null;
-          if (isVisitor && (section as any).hideForVisitor) return null;
-          
-          const filteredItems = section.items.filter(item => {
-            if (isVisitor && (item as any).hideForVisitor) return false;
-            return true;
-          });
-
-          if (filteredItems.length === 0) return null;
+        {MENU.map((section, i) => {
+          if (!section.perspectives.includes(perspective)) return null;
+          if (section.title === "Administration" && !isAdmin) return null;
 
           return (
             <Collapsible key={i} defaultOpen className="group/collapsible mb-4">
               <SidebarGroup className="p-0">
                 <CollapsibleTrigger asChild>
                   <SidebarGroupLabel className="flex w-full items-center justify-between text-[9px] font-black tracking-[0.3em] text-white/40 uppercase cursor-pointer hover:text-accent transition-colors px-4 mb-2">
-                    {t(section.title)}
+                    {section.title}
                     <ChevronDown className="h-2.5 w-2.5 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                   </SidebarGroupLabel>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <SidebarGroupContent className="pt-1">
                     <SidebarMenu>
-                      {filteredItems.map((item) => {
+                      {section.items.map((item) => {
                         const isActive = pathname === item.href;
                         return (
                           <SidebarMenuItem key={item.name} className="px-1 mb-0.5">
@@ -265,15 +239,15 @@ export function DashboardSidebar() {
 
       <SidebarFooter className="border-t border-white/5 p-5 bg-black/20">
         <div className="flex items-center gap-3">
-          <div className="relative cursor-pointer group" onClick={() => router.push(isVisitor ? '/dashboard/profile' : `/dashboard/user/${user?.uid}`)}>
-            <SmartAvatar src={profile?.profilePhotoUrl} fallback={displayName[0]?.toUpperCase()} className="h-9 w-9 rounded-xl ring-1 ring-white/10 group-hover:ring-accent transition-all" />
+          <div className="relative cursor-pointer group" onClick={() => router.push(`/dashboard/user/${user?.uid}`)}>
+            <SmartAvatar src={profile?.photoURL} fallback={displayName[0]?.toUpperCase()} className="h-9 w-9 rounded-xl ring-1 ring-white/10 group-hover:ring-accent transition-all" />
             <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-sidebar-background" />
           </div>
           <div className="flex flex-col min-w-0 flex-1">
             <span className="text-xs font-black text-white uppercase italic tracking-tight leading-none truncate">
               {displayName}
             </span>
-            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.accountType === 'VISITOR' ? "Visitor" : (profile?.category || "Member")}</span>
+            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{profile?.accountType || "Citizen"}</span>
           </div>
           <button 
             onClick={handleLogout} 

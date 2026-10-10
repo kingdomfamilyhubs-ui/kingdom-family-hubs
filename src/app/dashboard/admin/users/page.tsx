@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -149,7 +148,10 @@ const formatDate = (date: any) => {
 
 function MemberGiftsList({ userId }: { userId: string }) {
   const firestore = useFirestore();
-  const txQuery = useMemoFirebase(() => query(collection(firestore, "transactions"), where("userId", "==", userId), orderBy("createdAt", "desc")), [firestore, userId]);
+  const txQuery = useMemoFirebase(() => {
+    if (!firestore || !userId) return null;
+    return query(collection(firestore, "transactions"), where("userId", "==", userId), orderBy("createdAt", "desc"));
+  }, [firestore, userId]);
   const { data: transactions, isLoading } = useCollection(txQuery);
 
   if (isLoading) return <div className="h-20 animate-pulse bg-slate-50 rounded-xl" />;
@@ -190,10 +192,10 @@ export default function MemberRegistry() {
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [submittingAuth, setSubmittingAuth] = useState(false);
 
-  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const profileRef = useMemoFirebase(() => user && firestore ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
 
-  const profilesQuery = useMemoFirebase(() => query(collection(firestore, "profiles")), [firestore]);
+  const profilesQuery = useMemoFirebase(() => firestore ? query(collection(firestore, "profiles")) : null, [firestore]);
   const { data: rawProfiles, isLoading: profilesLoading } = useCollection(profilesQuery);
 
   const sortedProfiles = React.useMemo(() => {
@@ -252,6 +254,7 @@ export default function MemberRegistry() {
   };
 
   const handleBootstrapGrid = async () => {
+    if (!firestore) return;
     setSubmittingAuth(true);
     try {
       const foundationalRecruits = [
@@ -317,7 +320,7 @@ export default function MemberRegistry() {
   };
 
   const handleDeleteRecord = () => {
-    if (!recordToDelete) return;
+    if (!recordToDelete || !firestore) return;
     deleteDocumentNonBlocking(doc(firestore, "profiles", recordToDelete.id));
     toast({ title: "Signal Terminated" });
     setRecordToDelete(null);

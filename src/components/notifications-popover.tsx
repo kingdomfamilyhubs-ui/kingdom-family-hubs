@@ -29,7 +29,7 @@ export function NotificationsPopover() {
   const [selectedNotification, setSelectedNotification] = useState<any>(null);
 
   const notificationsQuery = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user || !firestore) return null;
     return query(
       collection(firestore, "users", user.uid, "notifications"),
       orderBy("createdAt", "desc"),
@@ -42,7 +42,7 @@ export function NotificationsPopover() {
   const unreadCount = notifications?.filter((n) => !n.read).length || 0;
 
   const markAsRead = async (id: string) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
     await updateDoc(notificationRef, { read: true });
   };
@@ -56,7 +56,7 @@ export function NotificationsPopover() {
 
   const deleteNotification = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!user) return;
+    if (!user || !firestore) return;
     const notificationRef = doc(firestore, "users", user.uid, "notifications", id);
     await deleteDoc(notificationRef);
     if (selectedNotification?.id === id) {
@@ -64,12 +64,8 @@ export function NotificationsPopover() {
     }
   };
 
-  /**
-   * CLEAR ALL SIGNALS PROTOCOL
-   * Terminates all notification coordinates for the user grid.
-   */
   const clearAllNotifications = async () => {
-    if (!user || !notifications || notifications.length === 0) return;
+    if (!user || !notifications || notifications.length === 0 || !firestore) return;
 
     try {
       const batch = writeBatch(firestore);

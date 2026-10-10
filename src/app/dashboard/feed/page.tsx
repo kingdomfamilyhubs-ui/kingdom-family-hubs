@@ -64,7 +64,6 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -103,7 +102,7 @@ const formatDate = (date: any) => {
   try {
     const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
     if (isNaN(d.getTime())) return "Just now";
-    return d.toLocaleString('en-GB', { 
+    return d.toLocaleDateString('en-GB', { 
       day: 'numeric', 
       month: 'short', 
       year: 'numeric' 
@@ -139,7 +138,7 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
 
   const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newComment.trim() || !user || !postId) return;
+    if (!newComment.trim() || !user || !postId || !firestore) return;
     try {
       const payload = {
         userId: user.uid,
@@ -263,19 +262,19 @@ export default function CommunityFeed() {
   const [selectedPostForComments, setSelectedPostForComments] = useState<any>(null);
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    user && firestore ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
 
   const postsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "posts"), orderBy("createdAt", "desc")), 
+    firestore ? query(collection(firestore, "posts"), orderBy("createdAt", "desc")) : null, 
     [firestore]
   );
   const { data: posts, isLoading: postsLoading } = useCollection(postsQuery);
 
   const followingQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "users", user.uid, "following")) : null,
+    user && firestore ? query(collection(firestore, "users", user.uid, "following")) : null,
     [firestore, user]
   );
   const { data: followingList } = useCollection(followingQuery);
@@ -296,7 +295,7 @@ export default function CommunityFeed() {
   };
 
   const submitPost = async () => {
-    if (!newPostContent.trim() || !user) return;
+    if (!newPostContent.trim() || !user || !firestore) return;
     setIsSubmitting(true);
     let mediaId = "";
 
@@ -339,7 +338,7 @@ export default function CommunityFeed() {
   };
 
   const handleLikePost = (post: any) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     const isLiked = (post.likes || []).includes(user.uid);
     const postRef = doc(firestore, "posts", post.id);
 
@@ -349,7 +348,7 @@ export default function CommunityFeed() {
   };
 
   const handleWelcome = async (post: any) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     const hasWelcomed = (post.welcomes || []).includes(user.uid);
     const postRef = doc(firestore, "posts", post.id);
     
@@ -367,7 +366,7 @@ export default function CommunityFeed() {
   };
 
   const handleToggleFollow = async (targetId: string, isFollowing: boolean) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     try {
       await toggleFollow(firestore, user.uid, targetId, isFollowing);
       toast({ title: isFollowing ? "Signal Rescinded" : "Mantle Aligned" });
@@ -383,7 +382,7 @@ export default function CommunityFeed() {
   };
 
   const handleUpdatePost = () => {
-    if (!editingPost || !editContent.trim()) return;
+    if (!editingPost || !editContent.trim() || !firestore) return;
     updateDocumentNonBlocking(doc(firestore, "posts", editingPost.id), {
       title: editTitle,
       content: editContent,
@@ -394,7 +393,7 @@ export default function CommunityFeed() {
   };
 
   const handleDeletePost = () => {
-    if (!postToDelete) return;
+    if (!postToDelete || !firestore) return;
     deleteDocumentNonBlocking(doc(firestore, "posts", postToDelete));
     setPostToDelete(null);
     toast({ title: "Signal Terminated" });

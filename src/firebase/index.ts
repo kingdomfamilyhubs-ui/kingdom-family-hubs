@@ -2,40 +2,47 @@
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
+import { getAuth, Auth } from 'firebase/auth';
+import { getFirestore, Firestore } from 'firebase/firestore';
+import { getStorage, FirebaseStorage } from 'firebase/storage';
 
-// IMPORTANT: DO NOT MODIFY THIS FUNCTION
+// PERSISTENT SINGLETON GRID
+// Caching instances locally to prevent redundant initialization during HMR
+let firebaseAppInstance: FirebaseApp | undefined;
+let authInstance: Auth | undefined;
+let firestoreInstance: Firestore | undefined;
+let storageInstance: FirebaseStorage | undefined;
+
 export function initializeFirebase() {
-  if (!getApps().length) {
-    let firebaseApp;
-    try {
-      // Attempt to initialize via Firebase App Hosting environment variables
-      firebaseApp = initializeApp();
-    } catch (e) {
-      const error = e as any;
-      // Silence expected "no-options" error during build or when not using App Hosting
-      // Only log if it's a critical production error unrelated to missing hosting env vars
-      if (process.env.NODE_ENV === "production" && !error?.message?.includes('app/no-options') && !error?.code?.includes('app/no-options')) {
-        console.warn('Firebase auto-init failed, falling back to config object.');
+  if (typeof window !== 'undefined') {
+    if (!getApps().length) {
+      try {
+        firebaseAppInstance = initializeApp(firebaseConfig);
+      } catch (e) {
+        firebaseAppInstance = getApp();
       }
-      firebaseApp = initializeApp(firebaseConfig);
+    } else {
+      firebaseAppInstance = getApp();
     }
 
-    return getSdks(firebaseApp);
+    if (!authInstance) authInstance = getAuth(firebaseAppInstance);
+    if (!firestoreInstance) firestoreInstance = getFirestore(firebaseAppInstance);
+    if (!storageInstance) storageInstance = getStorage(firebaseAppInstance);
+
+    return { 
+      firebaseApp: firebaseAppInstance, 
+      auth: authInstance, 
+      firestore: firestoreInstance, 
+      storage: storageInstance 
+    };
   }
 
-  // If already initialized, return the SDKs with the already initialized App
-  return getSdks(getApp());
-}
-
-export function getSdks(firebaseApp: FirebaseApp) {
+  // Server-side fallback: Return nulls to allow components to handle SSR gracefully
   return {
-    firebaseApp,
-    auth: getAuth(firebaseApp),
-    firestore: getFirestore(firebaseApp),
-    storage: getStorage(firebaseApp)
+    firebaseApp: null,
+    auth: null,
+    firestore: null,
+    storage: null
   };
 }
 

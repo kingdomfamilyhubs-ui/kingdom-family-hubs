@@ -29,10 +29,10 @@ function MediaImage({ src, alt, className }: { src?: string, alt: string, classN
 }
 
 function CourseModulePreview({ courseId, firestore }: { courseId: string, firestore: any }) {
-  const lessonsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "courses", courseId, "lessons")),
-    [firestore, courseId]
-  );
+  const lessonsQuery = useMemoFirebase(() => {
+    if (!firestore || !courseId) return null;
+    return query(collection(firestore, "courses", courseId, "lessons"));
+  }, [firestore, courseId]);
   const { data: rawLessons, isLoading } = useCollection(lessonsQuery);
 
   if (isLoading) return <div className="h-40 flex items-center justify-center opacity-40"><Loader2 className="h-6 w-6 animate-spin text-accent" /></div>;
@@ -74,17 +74,17 @@ export default function AcademyBrowser() {
   const firestore = useFirestore();
   const router = useRouter();
 
-  const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "system"), [firestore]);
+  const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, "settings", "system") : null, [firestore]);
   const { data: settings } = useDoc(settingsRef);
 
   const coursesQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
+    user && firestore ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
     [firestore, user]
   );
   const { data: courses, isLoading } = useCollection(coursesQuery);
 
   const progressQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "progress"), where("userId", "==", user.uid)) : null,
+    user && firestore ? query(collection(firestore, "progress"), where("userId", "==", user.uid)) : null,
     [firestore, user]
   );
   const { data: userProgress } = useCollection(progressQuery);
