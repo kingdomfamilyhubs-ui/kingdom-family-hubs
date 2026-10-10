@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
@@ -51,23 +52,32 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     (user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase()))
   );
 
-  // ELIGIBILITY CALCULATION: Mandatory 30-Day Period
+  // ELIGIBILITY CALCULATION: Mandatory 30-Day Period (Only for Visitors)
   const createdAt = userData?.createdAt instanceof Timestamp 
     ? userData.createdAt.toDate() 
     : userData?.createdAt ? new Date(userData.createdAt) : null;
     
   const eligibilityDate = createdAt ? new Date(createdAt.getTime() + 30 * 24 * 60 * 60 * 1000) : null;
-  const isEligible = isAdmin || (eligibilityDate ? new Date() > eligibilityDate : false);
-
-  const isCitizen = profile?.accountType === "CITIZEN" || isAdmin;
+  
+  // If registered as Citizen, bypass orientation
+  const isCitizen = userData?.accountType === "CITIZEN" || profile?.accountType === "CITIZEN" || isAdmin;
+  const isEligible = isCitizen || (eligibilityDate ? new Date() > eligibilityDate : false);
 
   const availablePerspectives: Perspective[] = ['VISITOR'];
-  if (isEligible) availablePerspectives.push('HUB');
-  if (isCitizen && isEligible) availablePerspectives.push('CHURCH');
+  if (isEligible) {
+    availablePerspectives.push('HUB');
+    availablePerspectives.push('CHURCH');
+  }
 
   useEffect(() => {
-    // LOCKDOWN PROTOCOL: If not eligible, force visitor perspective
-    if (!isEligible && perspective !== 'VISITOR') {
+    // Persistent Account Auto-Selection
+    const saved = localStorage.getItem('gifgc_perspective') as Perspective;
+    
+    if (isCitizen && perspective === 'VISITOR' && !saved) {
+      setPerspectiveState('HUB');
+    } else if (saved && availablePerspectives.includes(saved)) {
+      setPerspectiveState(saved);
+    } else if (!isEligible && perspective !== 'VISITOR') {
       setPerspectiveState('VISITOR');
     }
 
@@ -89,14 +99,8 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     updateCountdown();
     const interval = setInterval(updateCountdown, 60000);
 
-    // Persistence Protocol
-    const saved = localStorage.getItem('gifgc_perspective') as Perspective;
-    if (saved && availablePerspectives.includes(saved)) {
-      setPerspectiveState(saved);
-    }
-
     return () => clearInterval(interval);
-  }, [isEligible, eligibilityDate, availablePerspectives, perspective]);
+  }, [isEligible, eligibilityDate, availablePerspectives, perspective, isCitizen]);
 
   const setPerspective = (p: Perspective) => {
     if (!availablePerspectives.includes(p)) return;

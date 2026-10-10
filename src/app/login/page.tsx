@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Loader2, Camera, CheckCircle2, Zap, ShieldCheck, UserPlus, Globe } from "lucide-react";
+import { Users, Loader2, Camera, CheckCircle2, Zap, ShieldCheck, UserPlus, Globe, Crown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -94,10 +94,10 @@ export default function LoginPage() {
     setLoading(true);
     try {
       if (isSignUp) {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const userCredential = await createUserWithEmailAndPassword(auth!, email, password);
         await handleAuthSuccess(userCredential.user.uid);
       } else {
-        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const userCredential = await signInWithEmailAndPassword(auth!, email, password);
         await handleAuthSuccess(userCredential.user.uid);
       }
     } catch (error: any) { 
@@ -127,17 +127,17 @@ export default function LoginPage() {
         profilePhotoUrl: photoId,
         coverPhotoUrl: "",
         bio: formData.bio,
-        accountType: "VISITOR", // FORCED BY PROTOCOL
-        membershipStatus: "GUEST",
+        accountType: accountType, 
+        membershipStatus: accountType === "CITIZEN" ? "APPROVED" : "GUEST",
         location: formData.location,
         website: formData.website,
         followersCount: 0,
         followingCount: 0,
         postsCount: 0,
-        isVerified: false,
+        isVerified: accountType === "CITIZEN",
         isOnline: true,
         lastSeen: serverTimestamp(),
-        createdAt: serverTimestamp(), // TRUSTED SERVER ANCHOR
+        createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
         privacy: {
           profileVisibility: "PUBLIC",
@@ -147,24 +147,42 @@ export default function LoginPage() {
 
       await setDoc(doc(firestore, "users", userId), userData);
       
-      // Initialize Visitor Dossier
-      const visitorId = `VC-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
-      await setDoc(doc(firestore, "visitors", userId), {
-        id: visitorId,
-        userId: userId,
-        firstName: formData.fullName.split(' ')[0],
-        lastName: formData.fullName.split(' ').slice(1).join(' '),
-        fullName: formData.fullName,
-        email: userData.email,
-        phone: formData.phoneNumber,
-        status: "ACTIVE",
-        currentJourneyStage: "REGISTERED",
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
+      // Initialize Identity Records
+      if (accountType === "VISITOR") {
+        const visitorId = `VC-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
+        await setDoc(doc(firestore, "visitors", userId), {
+          id: visitorId,
+          userId: userId,
+          firstName: formData.fullName.split(' ')[0],
+          lastName: formData.fullName.split(' ').slice(1).join(' '),
+          fullName: formData.fullName,
+          email: userData.email,
+          phone: formData.phoneNumber,
+          status: "ACTIVE",
+          currentJourneyStage: "REGISTERED",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      } else {
+        // Initialize Citizen Profile
+        await setDoc(doc(firestore, "profiles", userId), {
+          id: userId,
+          fullName: formData.fullName,
+          email: userData.email,
+          photoURL: photoId,
+          roleId: "Member",
+          status: "Active",
+          accountType: "CITIZEN",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
 
       setStep("COMPLETE");
-      setTimeout(() => router.push("/dashboard/visitor-centre"), 1500);
+      setTimeout(() => {
+        if (accountType === "VISITOR") router.push("/dashboard/visitor-centre");
+        else router.push("/dashboard");
+      }, 1500);
     } catch (error: any) { 
       toast({ variant: "destructive", title: "Sync Error", description: error.message }); 
     } finally { 
@@ -205,20 +223,44 @@ export default function LoginPage() {
         return (
           <div className="space-y-8 animate-fade-in text-center">
             <div className="space-y-2">
-              <h2 className="text-2xl md:text-3xl font-black uppercase italic leading-none">Mandatory Orientation</h2>
-              <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">30-Day synchronization path</p>
+              <h2 className="text-2xl md:text-3xl font-black uppercase italic leading-none">Select Mantle</h2>
+              <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Choose your identity coordinate</p>
             </div>
-            <Card className="p-10 rounded-[3rem] bg-primary/10 border-2 border-primary flex flex-col items-center gap-6">
-               <div className="h-20 w-20 rounded-[2.2rem] bg-primary flex items-center justify-center text-white shadow-2xl">
-                  <Globe className="h-10 w-10" />
-               </div>
-               <div className="space-y-4">
-                  <h4 className="font-black uppercase italic text-lg text-white">Visitor Induction</h4>
-                  <p className="text-xs text-slate-400 italic leading-relaxed">
-                    "All new grid recruits enter the 30-day Visitor Orientation cycle. This ensures alignment with our global vision and spiritual frequency before full deployment."
-                  </p>
-               </div>
-            </Card>
+            
+            <div className="grid grid-cols-1 gap-4">
+              <Card 
+                className={cn(
+                  "p-8 rounded-[2.5rem] border-2 cursor-pointer transition-all flex flex-col items-center gap-4",
+                  accountType === "CITIZEN" ? "bg-primary/20 border-primary shadow-xl" : "bg-white/5 border-white/10 hover:bg-white/10"
+                )}
+                onClick={() => setAccountType("CITIZEN")}
+              >
+                <div className="h-14 w-14 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg">
+                  <Crown className="h-8 w-8" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-black uppercase italic text-lg">Kingdom Citizen</h4>
+                  <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed">Full Hub & Church Alignment</p>
+                </div>
+              </Card>
+
+              <Card 
+                className={cn(
+                  "p-8 rounded-[2.5rem] border-2 cursor-pointer transition-all flex flex-col items-center gap-4",
+                  accountType === "VISITOR" ? "bg-primary/20 border-primary shadow-xl" : "bg-white/5 border-white/10 hover:bg-white/10"
+                )}
+                onClick={() => setAccountType("VISITOR")}
+              >
+                <div className="h-14 w-14 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg">
+                  <Globe className="h-8 w-8" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-black uppercase italic text-lg">Visitor / Guest</h4>
+                  <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed">30-Day Orientation Path</p>
+                </div>
+              </Card>
+            </div>
+
             <Button onClick={() => setStep("INFO")} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">Start Induction</Button>
           </div>
         );
@@ -226,7 +268,7 @@ export default function LoginPage() {
         return (
           <div className="space-y-6 animate-fade-in">
              <div className="text-center space-y-1">
-                <h2 className="text-2xl font-black uppercase italic leading-none">Visitor Dossier</h2>
+                <h2 className="text-2xl font-black uppercase italic leading-none">{accountType === 'CITIZEN' ? 'Citizen' : 'Visitor'} Dossier</h2>
                 <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Personal Identification</p>
              </div>
              <div className="space-y-4">
@@ -240,6 +282,7 @@ export default function LoginPage() {
                       <SelectItem value="Visitor">General Visit</SelectItem>
                       <SelectItem value="Prayer">Prayer & Deliverance</SelectItem>
                       <SelectItem value="Training">Bible Training</SelectItem>
+                      <SelectItem value="Leadership">Leadership Path</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -277,7 +320,7 @@ export default function LoginPage() {
                <CheckCircle2 className="h-10 w-10 text-white" />
             </div>
             <h2 className="text-3xl font-black uppercase italic text-white">Identity Established</h2>
-            <p className="text-slate-400 text-sm italic">Synchronizing 30-day orientation coordinates...</p>
+            <p className="text-slate-400 text-sm italic">Synchronizing {accountType === 'CITIZEN' ? 'Mantle' : 'Orientation'} coordinates...</p>
           </div>
         );
     }
