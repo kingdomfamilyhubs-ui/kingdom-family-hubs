@@ -1,18 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Shield, Loader2, UserCheck, PlayCircle, Lock, Calendar, Radio, Wifi, ShieldAlert } from "lucide-react";
+import { Search, BookOpen, Clock, ChevronRight, GraduationCap, Loader2, PlayCircle, Lock, Calendar, Heart, Shield, Zap, Globe, Sparkles } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
-import { collection, query, orderBy, where, limit, doc } from "firebase/firestore";
+import { collection, query, orderBy, where, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useResolvedMedia } from "@/lib/media-vault";
+import { usePerspective } from "@/context/PerspectiveContext";
 import { cn } from "@/lib/utils";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const ADMIN_EMAILS = [
   "kingdomfamilyhubs@gmail.com", 
@@ -48,16 +50,17 @@ function CourseModulePreview({ courseId, firestore }: { courseId: string, firest
   return (
     <div className="space-y-3 mt-6">
       <div className="flex items-center justify-between px-1">
-        <span className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-500">Course Lessons</span>
-        <span className="text-[8px] font-black text-accent px-2 py-0.5 bg-accent/10 rounded-full shrink-0">{lessons.length} Lessons</span>
+        <span className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-500">Briefing Roster</span>
+        <span className="text-[8px] font-black text-accent px-2 py-0.5 bg-accent/10 rounded-full shrink-0">{lessons.length} Segments</span>
       </div>
-      <ScrollArea className="h-40 pr-3 border-t border-white/5 pt-4">
+      <ScrollArea className="h-32 pr-3 border-t border-white/5 pt-4">
         <div className="space-y-2 pb-4">
           {lessons.map((l, idx) => (
             <div key={l.id} className="p-3 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-between group/item hover:bg-white/10 transition-all gap-3">
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-[10px] font-black uppercase italic truncate text-white/90">{l.title}</span>
-                <span className="text-[7px] font-bold uppercase text-slate-500">Lesson {l.order || idx + 1}</span>
+                <span className="text-[10px] font-black uppercase italic truncate text-white/90">
+                  <AutoTranslate>{l.title}</AutoTranslate>
+                </span>
               </div>
               <Badge className="bg-accent/20 text-accent border-none text-[7px] font-black h-4 shrink-0 px-2">{l.duration || '15m'}</Badge>
             </div>
@@ -73,13 +76,19 @@ export default function AcademyBrowser() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const { perspective } = usePerspective();
 
   const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, "settings", "system") : null, [firestore]);
   const { data: settings } = useDoc(settingsRef);
 
+  // Filter courses based on active perspective
   const coursesQuery = useMemoFirebase(() => 
-    user && firestore ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
-    [firestore, user]
+    user && firestore ? query(
+      collection(firestore, "courses"), 
+      where("targetAccount", "==", perspective),
+      orderBy("createdAt", "desc")
+    ) : null, 
+    [firestore, user, perspective]
   );
   const { data: courses, isLoading } = useCollection(coursesQuery);
 
@@ -116,17 +125,26 @@ export default function AcademyBrowser() {
     );
   }
 
+  // Perspective-specific content mapping
+  const isChurch = perspective === 'CHURCH';
+  const themeTitle = isChurch ? "Global Bible Institute" : "Life & Community Academy";
+  const themeDesc = isChurch ? "Equipping members for leadership and spiritual warfare." : "Mastering family life, relationships, and community growth.";
+  const themeColor = isChurch ? "text-slate-900" : "text-emerald-600";
+  const themeIcon = isChurch ? <Shield className="h-4 w-4 text-accent" /> : <Heart className="h-4 w-4 text-emerald-500" />;
+
   return (
-    <div className="max-w-full space-y-10 animate-fade-in pb-20">
+    <div className="max-w-full space-y-10 animate-fade-in pb-24">
       <header className="flex flex-col gap-6 px-1">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-accent font-black uppercase tracking-widest text-[10px]">
               <GraduationCap className="h-4 w-4" />
-              Bible Academy
+              {isChurch ? "Apostolic Training" : "Family Excellence"}
             </div>
-            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Course Library</h2>
-            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">Equipping members for leadership and spiritual growth.</p>
+            <h2 className={cn("text-3xl md:text-5xl font-black italic uppercase leading-none", themeColor)}>
+              {themeTitle}
+            </h2>
+            <p className="text-muted-foreground text-xs font-medium leading-relaxed max-w-2xl">{themeDesc}</p>
           </div>
           
           <div className="flex items-center gap-3">
@@ -134,8 +152,8 @@ export default function AcademyBrowser() {
               onClick={() => router.push('/dashboard/academy/reading-plan')}
               className="h-12 px-8 bg-[#0b0e14] text-white font-black uppercase rounded-xl tracking-widest text-[9px] shadow-xl hover:bg-black transition-all shrink-0"
             >
-              <Calendar className="h-4 w-4 mr-2 text-primary" />
-              Bible Reading Plan
+              <BookOpen className="h-4 w-4 mr-2 text-primary" />
+              Bible Plan
             </Button>
           </div>
         </div>
@@ -143,7 +161,7 @@ export default function AcademyBrowser() {
         <div className="relative group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-accent transition-colors" />
           <Input 
-            placeholder="Search for courses..." 
+            placeholder={isChurch ? "Search doctrinal courses..." : "Search life skills modules..."} 
             className="pl-12 h-12 rounded-2xl border-none ring-1 ring-slate-200 focus-visible:ring-accent shadow-sm bg-white"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -152,15 +170,18 @@ export default function AcademyBrowser() {
       </header>
 
       {activeEnrollment && (
-        <Card className="rounded-[2.5rem] border-none bg-primary text-white p-8 shadow-xl relative overflow-hidden group mx-1 border-l-4 border-accent">
+        <Card className={cn(
+          "rounded-[2.5rem] border-none text-white p-8 shadow-xl relative overflow-hidden group mx-1 border-l-4",
+          isChurch ? "bg-[#0b0e14] border-accent" : "bg-emerald-600 border-white/20"
+        )}>
           <div className="absolute top-0 right-0 p-6 opacity-10"><PlayCircle className="h-20 w-20" /></div>
           <div className="relative z-10 space-y-6">
             <div className="space-y-1">
-              <Badge className="bg-accent text-white border-none font-black text-[8px] uppercase tracking-widest px-3 py-1 mb-2">Continue Learning</Badge>
+              <Badge className="bg-accent text-primary border-none font-black text-[8px] uppercase tracking-widest px-3 py-1 mb-2">Continue Briefing</Badge>
               <h3 className="text-2xl md:text-4xl font-black uppercase italic leading-none">{activeEnrollment.courseTitle}</h3>
             </div>
             <Button 
-              className="h-11 px-8 bg-white text-primary font-black uppercase text-[10px] rounded-xl shadow-xl hover:bg-accent hover:text-white transition-all"
+              className="h-11 px-8 bg-white text-slate-900 font-black uppercase text-[10px] rounded-xl shadow-xl hover:brightness-110 transition-all"
               onClick={() => router.push(`/dashboard/academy/${activeEnrollment.courseId}`)}
             >
               Resume Lesson <ChevronRight className="ml-1.5 h-4 w-4" />
@@ -172,21 +193,24 @@ export default function AcademyBrowser() {
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
           <Loader2 className="h-10 w-10 animate-spin text-accent" />
-          <p className="text-[9px] font-black uppercase text-slate-400 tracking-[0.3em]">Loading Library...</p>
+          <p className="text-[9px] font-black uppercase text-slate-400 tracking-[0.3em]">Syncing Academy...</p>
+        </div>
+      ) : filteredCourses.length === 0 ? (
+        <div className="text-center py-20 space-y-6">
+           <div className="h-20 w-20 rounded-[2.5rem] bg-slate-50 border-2 border-dashed border-slate-100 flex items-center justify-center mx-auto">
+              <GraduationCap className="h-8 w-8 text-slate-200" />
+           </div>
+           <p className="text-[10px] font-black uppercase text-slate-400 italic">No modules dispatched to this sector yet.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 px-1">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 px-1">
           {filteredCourses.map((course) => {
             const isCurrentActive = activeEnrollment?.courseId === course.id;
-            const isBlocked = activeEnrollment && !isCurrentActive;
             const progress = userProgress?.find(p => p.courseId === course.id);
             const isCompleted = progress?.isCompleted;
 
             return (
-              <Card key={course.id} className={cn(
-                "group overflow-hidden border-none shadow-xl bg-[#0b0e14] text-white rounded-[2.5rem] flex flex-col relative transition-all hover:scale-[1.01] h-full",
-                isBlocked && "opacity-60 grayscale"
-              )}>
+              <Card key={course.id} className="group overflow-hidden border-none shadow-xl bg-[#0b0e14] text-white rounded-[2.5rem] flex flex-col relative transition-all hover:scale-[1.01] h-full">
                 <div className="aspect-video relative overflow-hidden z-10 bg-slate-950 shrink-0">
                   <MediaImage 
                     src={course.thumbnailUrl} 
@@ -195,9 +219,9 @@ export default function AcademyBrowser() {
                   />
                   <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
                     {isCompleted ? (
-                      <Badge className="bg-emerald-500 text-white border-none px-3 py-1 font-black text-[8px] uppercase">COMPLETED</Badge>
+                      <Badge className="bg-emerald-500 text-white border-none px-3 py-1 font-black text-[8px] uppercase">CERTIFIED</Badge>
                     ) : (
-                      <Badge className="bg-accent text-white border-none px-3 py-1 font-black text-[8px] uppercase">{course.level || "LEVEL 1"}</Badge>
+                      <Badge className="bg-accent text-primary border-none font-black text-[8px] uppercase px-3 py-1 rounded-full">{course.level || "LVL 1"}</Badge>
                     )}
                   </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
@@ -205,27 +229,28 @@ export default function AcademyBrowser() {
 
                 <div className="flex flex-col flex-1 relative z-10 p-8">
                   <div className="space-y-4 flex-1">
-                    <CardTitle className="text-xl font-black leading-tight uppercase italic truncate">{course.title}</CardTitle>
-                    <p className="line-clamp-2 text-slate-400 text-xs font-medium italic leading-relaxed">"{course.description}"</p>
+                    <CardTitle className="text-2xl font-black leading-tight uppercase italic truncate">
+                      <AutoTranslate>{course.title}</AutoTranslate>
+                    </CardTitle>
+                    <p className="line-clamp-2 text-slate-400 text-xs font-medium italic leading-relaxed">
+                      "<AutoTranslate>{course.description}</AutoTranslate>"
+                    </p>
                     <CourseModulePreview courseId={course.id} firestore={firestore} />
                   </div>
 
                   <div className="mt-8 pt-6 border-t border-white/5 flex flex-col gap-4">
                     <div className="flex items-center justify-between text-[8px] font-black uppercase text-slate-500 tracking-widest px-1">
                       <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-accent" /> {course.duration || "6 Weeks"}</span>
-                      <span className="flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5 text-accent" /> {isCompleted ? "Completed" : "Active Study"}</span>
+                      <span className="flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5 text-accent" /> {isCompleted ? "Protocol Mastered" : "Active Mandate"}</span>
                     </div>
                     <Button 
-                      className="w-full h-11 bg-white text-black hover:bg-accent hover:text-white rounded-xl font-black uppercase text-[10px] transition-all"
-                      disabled={isBlocked && !isCurrentActive}
+                      className="w-full h-11 bg-white text-slate-900 hover:bg-accent hover:text-white rounded-xl font-black uppercase text-[10px] transition-all shadow-xl"
                       onClick={() => router.push(`/dashboard/academy/${course.id}`)}
                     >
                       {isCurrentActive ? (
-                        <><PlayCircle className="h-4 w-4 mr-2" /> Resume Course</>
-                      ) : isBlocked ? (
-                        <><Lock className="h-4 w-4 mr-2" /> Course Locked</>
+                        <><PlayCircle className="h-4 w-4 mr-2" /> Resume Protocol</>
                       ) : (
-                        <>Start Course <ChevronRight className="h-4 w-4 ml-1.5" /></>
+                        <>Start Module <ChevronRight className="h-4 w-4 ml-1.5" /></>
                       )}
                     </Button>
                   </div>
