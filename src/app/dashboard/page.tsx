@@ -9,12 +9,8 @@ import {
   BookOpen, 
   GraduationCap, 
   Home, 
-  Bell, 
   User, 
   ChevronRight, 
-  Play, 
-  Search, 
-  Plus, 
   Zap, 
   Globe, 
   Flame, 
@@ -22,41 +18,38 @@ import {
   Sparkles, 
   Clock, 
   ShieldCheck, 
-  MicVocal, 
   Loader2, 
   MapPin, 
   UserPlus, 
   Waypoints, 
-  Volume2, 
-  Smartphone,
   Book,
   Wallet,
-  Banknote,
-  X,
   XCircle,
-  Package,
   ArrowRight,
-  Headphones,
-  Gamepad2,
-  Swords,
   Heart,
   MonitorPlay,
   UserCheck,
   Camera,
   Settings,
   Activity,
-  Network,
   ShieldAlert,
   Crown,
   PlayCircle,
-  Award
+  Award,
+  Calendar,
+  Image as ImageIcon,
+  CheckCircle2,
+  X,
+  CreditCard,
+  Building,
+  Contact2
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AutoTranslate } from "@/components/auto-translate";
-import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc, Timestamp } from "firebase/firestore";
+import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { collection, doc, query, orderBy, limit } from "firebase/firestore";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePerspective, Perspective } from "@/context/PerspectiveContext";
 import { cn } from "@/lib/utils";
@@ -72,17 +65,6 @@ const VISITOR_GRID = [
   { label: "EVENTS", href: "/dashboard/visitor-centre/events", icon: Globe, trait: "Presence" },
   { label: "BIBLE", href: "/dashboard/bible", icon: Book, trait: "Word" },
   { label: "SUPPORT", href: "/support", icon: Zap, trait: "Help" },
-];
-
-const CHURCH_GRID = [
-  { label: "MANDATE", href: "/dashboard/mandate", icon: Target, trait: "Vision" },
-  { label: "PRAYERS", href: "/dashboard/interactive-prayers", icon: Flame, trait: "Warfare" },
-  { label: "BRIEFING ROOM", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay, trait: "Strategy" },
-  { label: "SERMONS", href: "/dashboard/preachings", icon: MicVocal, trait: "Wisdom" },
-  { label: "TREASURY", href: "/dashboard/treasury", icon: Wallet, trait: "Stewardship" },
-  { label: "MENTORSHIP", href: "/dashboard/mentorship", icon: UserCheck, trait: "Gifting" },
-  { label: "AFFIRMATIONS", href: "/dashboard/affirmations", icon: Sparkles, trait: "Identity" },
-  { label: "GUIDELINES", href: "/dashboard/guidelines", icon: ShieldCheck, trait: "Order" },
 ];
 
 const itemVariants = {
@@ -130,7 +112,6 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
 
   return (
     <div className="flex flex-col gap-10 pb-20 max-w-4xl mx-auto w-full">
-      {/* 1. IMMERSIVE COMMAND HEADER */}
       <div className="-mx-6 -mt-6 md:-mx-12 md:-mt-12 lg:-mx-16 lg:-mt-16 min-h-[400px] md:min-h-[450px] p-8 md:p-16 rounded-b-[4rem] relative overflow-hidden shadow-2xl flex flex-col justify-between group">
         <div className="absolute inset-0 z-0">
           <img 
@@ -190,7 +171,6 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
         </div>
       </div>
 
-      {/* 2. STRATEGIC GREETING */}
       <div className="px-4 space-y-3 animate-in fade-in slide-in-from-left duration-700">
         <div className="flex items-center gap-3">
            <span className="text-[10px] font-black uppercase tracking-[0.6em] text-slate-400">Operational Readiness</span>
@@ -202,7 +182,6 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
         <p className="text-slate-500 text-sm md:text-lg font-medium italic">"Transforming non-extinct into existence. Your mandate is currently synchronized."</p>
       </div>
 
-      {/* 3. TACTICAL ACTION GRID */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-2">
          {[
            { label: "Sectors & Hubs", href: "/dashboard/hubs", icon: MapPin, color: "bg-blue-600", desc: "Locate your local command coordinate.", shadow: "shadow-blue-600/20" },
@@ -235,7 +214,6 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
          ))}
       </div>
 
-      {/* 4. FRESH INTELLIGENCE (FEATURED) */}
       <section className="px-2 space-y-8">
         <div className="flex items-center justify-between px-4">
            <h4 className="text-2xl font-black uppercase italic text-slate-900 tracking-tight flex items-center gap-3">
@@ -265,41 +243,6 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
         </Card>
       </section>
 
-      {/* 5. GRID PULSE (HIGHLIGHTS) */}
-      <section className="px-2 space-y-8">
-        <div className="flex items-center justify-between px-4">
-           <h4 className="text-2xl font-black uppercase italic text-slate-900 tracking-tight flex items-center gap-3">
-             <Activity className="h-6 w-6 text-primary" /> Grid Pulse
-           </h4>
-           <Button variant="link" className="text-primary font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/feed')}>Signal Feed</Button>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-           {[
-             { title: "Faith Together", sub: "New Community Signal", time: "2h ago", icon: Users, color: "bg-blue-500" },
-             { title: "Dominion Shield", sub: "Prophetic Update Published", time: "5h ago", icon: ShieldAlert, color: "bg-red-500" }
-           ].map((item, i) => (
-             <Card key={i} className="rounded-[2.5rem] border-none shadow-xl bg-white p-6 hover:shadow-2xl transition-all border border-slate-50 group cursor-pointer" onClick={() => onNavigate('/dashboard/feed')}>
-                <div className="flex items-center gap-6">
-                   <div className={cn("h-16 w-16 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg border-4 border-white", item.color)}>
-                      <item.icon className="h-8 w-8" />
-                   </div>
-                   <div className="flex-1 min-w-0">
-                      <div className="flex justify-between items-start mb-1">
-                         <h5 className="font-black uppercase italic text-base text-slate-900 truncate leading-none group-hover:text-primary transition-colors"><AutoTranslate>{item.title}</AutoTranslate></h5>
-                         <span className="text-[8px] font-black text-slate-400 uppercase tracking-tighter shrink-0">{item.time}</span>
-                      </div>
-                      <p className="text-xs text-slate-400 font-medium italic truncate">"<AutoTranslate>{item.sub}</AutoTranslate>"</p>
-                   </div>
-                   <div className="h-10 w-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-primary group-hover:text-white transition-all shrink-0">
-                      <ChevronRight className="h-5 w-5" />
-                   </div>
-                </div>
-             </Card>
-           ))}
-        </div>
-      </section>
-
-      {/* 6. INSTITUTIONAL FOOTER */}
       <footer className="text-center py-20 opacity-30 space-y-4">
          <div className="h-px w-24 bg-slate-200 mx-auto" />
          <p className="text-[9px] font-black uppercase text-slate-500 tracking-[1em]">Growing In Faith Global Church</p>
@@ -307,6 +250,137 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
     </div>
   );
 }
+
+function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profile: any, onNavigate: (h: string) => void }) {
+  const router = useRouter();
+  const firestore = useFirestore();
+  const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Citizen";
+
+  const eventsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "calendar_events"), orderBy("date", "asc"), limit(3)),
+    [firestore]
+  );
+  const { data: upcomingEvents } = useCollection(eventsQuery);
+
+  return (
+    <div className="flex flex-col gap-10 pb-20 w-full animate-fade-in">
+      {/* 1. MANTLE BANNER - ARC AESTHETIC */}
+      <div className="-mx-6 -mt-6 md:-mx-12 md:-mt-12 lg:-mx-16 lg:-mt-16 bg-[#0b0e14] relative overflow-hidden pt-12">
+        <div className="absolute top-0 left-0 right-0 h-16 px-6 md:px-12 flex items-center justify-between z-30">
+          <div className="flex items-center gap-3">
+             <div className="h-8 w-8 bg-white/10 rounded-lg flex items-center justify-center p-1.5"><Users className="h-full w-auto text-primary" /></div>
+             <span className="text-xs md:text-sm font-black uppercase italic text-white tracking-tighter">Growing In Faith Global Church</span>
+          </div>
+          <Button variant="ghost" size="icon" className="text-white/40 hover:text-white" onClick={() => router.push('/dashboard')}>
+             <X className="h-6 w-6" />
+          </Button>
+        </div>
+
+        <div className="relative pt-16 pb-20 px-8 md:px-16 z-20 flex flex-col items-center sm:items-start sm:flex-row gap-8">
+           <div className="relative shrink-0">
+              <div className="absolute inset-0 bg-accent/20 rounded-full blur-2xl animate-pulse" />
+              <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-32 w-32 md:h-40 md:w-40 rounded-full border-4 border-white shadow-2xl relative z-10" />
+           </div>
+           <div className="space-y-4 text-center sm:text-left flex-1 min-w-0">
+              <h2 className="text-2xl md:text-4xl font-black uppercase italic text-white leading-none tracking-tight truncate">Kingdom Citizenship Account</h2>
+              <Badge className="bg-accent text-white border-none font-black text-[9px] uppercase tracking-widest px-5 py-1.5 rounded-full shadow-lg">MEMBER</Badge>
+           </div>
+        </div>
+
+        {/* ARC OVERLAY */}
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-white rounded-t-[5rem] z-10" />
+      </div>
+
+      {/* 2. GREETING & HERO SECTOR */}
+      <section className="px-2 space-y-10">
+        <div className="space-y-2 px-2">
+           <h3 className="text-3xl md:text-5xl font-black uppercase italic text-slate-900 tracking-tighter">Welcome, {displayName}!</h3>
+           <p className="text-slate-500 text-sm font-medium italic">You are now a member of Growing In Faith Global Church.</p>
+        </div>
+
+        <Card className="rounded-[3.5rem] border-none bg-slate-950 text-white shadow-2xl relative overflow-hidden group min-h-[300px] flex items-center justify-center border-t-8 border-accent">
+           <div className="absolute inset-0 z-0">
+              <img src="https://picsum.photos/seed/mission_hq/1200/600" className="w-full h-full object-cover opacity-40 transition-transform duration-1000 group-hover:scale-110" alt="Mission" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+           </div>
+           <div className="relative z-10 text-center space-y-4 p-8">
+              <h3 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter leading-none">Together in His Mission</h3>
+              <p className="text-accent font-black uppercase text-[10px] md:text-sm tracking-[0.4em] italic">Worship • Serve • Grow</p>
+           </div>
+        </Card>
+      </section>
+
+      {/* 3. COMMAND ACTION GRID */}
+      <section className="px-2 grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+         {[
+           { id: "M-CARD", label: "Membership Card", icon: Contact2, color: "bg-blue-50", text: "text-blue-600", href: "/dashboard/visitors" },
+           { id: "ATTEND", label: "Attendance", icon: Camera, color: "bg-emerald-50", text: "text-emerald-600", href: "/dashboard/hubs" },
+           { id: "DEPT", label: "Departments", icon: Building, text: "text-rose-600", color: "bg-rose-50", href: "/dashboard/visitor-centre/ministry" },
+           { id: "GROUPS", label: "Life Groups", icon: Users, text: "text-amber-600", color: "bg-amber-50", href: "/dashboard/hubs" },
+           { id: "EVENTS", label: "Events", icon: Calendar, text: "text-red-600", color: "bg-red-50", href: "/dashboard/visitor-centre/events" },
+           { id: "GIVING", label: "Giving", icon: Banknote, text: "text-emerald-700", color: "bg-emerald-100", href: "/dashboard/giving" }
+         ].map((act) => (
+           <Card 
+            key={act.id} 
+            className="rounded-[2.5rem] border-none shadow-xl p-6 md:p-8 flex flex-col items-center justify-center text-center gap-4 cursor-pointer hover:scale-[1.02] transition-all border border-slate-50 group bg-white"
+            onClick={() => onNavigate(act.href)}
+           >
+              <div className={cn("h-14 w-14 md:h-20 md:w-20 rounded-[1.8rem] md:rounded-[2.2rem] flex items-center justify-center shadow-lg transition-transform group-hover:rotate-6", act.color, act.text)}>
+                 <act.icon className="h-7 w-7 md:h-10 md:w-10" />
+              </div>
+              <span className="text-[9px] md:text-[11px] font-black uppercase text-slate-900 tracking-widest italic leading-tight px-1"><AutoTranslate>{act.label}</AutoTranslate></span>
+           </Card>
+         ))}
+      </section>
+
+      {/* 4. UPCOMING EVENTS */}
+      <section className="px-2 space-y-8">
+        <div className="flex items-center justify-between px-4">
+           <h3 className="text-xl md:text-2xl font-black uppercase italic text-slate-900">Upcoming Events</h3>
+           <Button variant="link" className="text-primary font-black uppercase text-[10px] p-0 h-auto" onClick={() => onNavigate('/dashboard/visitor-centre/events')}>See All</Button>
+        </div>
+        <div className="space-y-4">
+           {upcomingEvents?.length === 0 ? (
+             <div className="p-10 text-center bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+                <p className="text-[10px] font-black uppercase text-slate-400 italic">No scheduled dispatches detected.</p>
+             </div>
+           ) : upcomingEvents?.map((event) => (
+             <Card 
+              key={event.id} 
+              className="rounded-3xl border-none shadow-md bg-white p-6 flex items-center justify-between group cursor-pointer hover:shadow-xl transition-all border border-slate-50"
+              onClick={() => onNavigate('/dashboard/visitor-centre/events')}
+             >
+                <div className="flex items-center gap-6 flex-1 min-w-0">
+                   <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 border border-slate-100 min-w-[65px] group-hover:bg-primary group-hover:text-white transition-colors">
+                      <span className="text-[8px] font-black uppercase opacity-40">SUN</span>
+                      <span className="text-xl font-black leading-none">{event.date?.split('-')[2] || '27'}</span>
+                   </div>
+                   <div className="min-w-0 flex-1">
+                      <h5 className="text-lg font-black uppercase italic text-slate-900 truncate leading-none"><AutoTranslate>{event.title}</AutoTranslate></h5>
+                      <div className="flex items-center gap-4 text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-2">
+                         <span className="flex items-center gap-1"><Clock className="h-2.5 w-2.5" /> 10:00 AM - 12:00 PM</span>
+                         <span className="flex items-center gap-1"><MapPin className="h-2.5 w-2.5" /> Main Sanctuary</span>
+                      </div>
+                   </div>
+                </div>
+                <ChevronRight className="h-5 w-5 text-slate-200 group-hover:text-primary transition-colors" />
+             </Card>
+           ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+const itemVariantsForPerspectives = {
+  hidden: { opacity: 0, scale: 0.95, y: 15 },
+  visible: { 
+    opacity: 1, 
+    scale: 1, 
+    y: 0,
+    transition: { type: "spring", damping: 25, stiffness: 300 }
+  }
+};
 
 export default function Dashboard() {
   const router = useRouter();
@@ -326,8 +400,13 @@ export default function Dashboard() {
     router.push(href);
   }, [router]);
 
+  // SPECIAL PERSPECTIVE VIEWS
   if (perspective === 'HUB' && user) {
     return <HubPerspectiveView user={user} profile={profile} onNavigate={handleItemClick} />;
+  }
+
+  if (perspective === 'CHURCH' && user) {
+    return <ChurchCitizenshipView user={user} profile={profile} onNavigate={handleItemClick} />;
   }
 
   // Detect Visitor Invitation Opportunity (Admins don't see this)
