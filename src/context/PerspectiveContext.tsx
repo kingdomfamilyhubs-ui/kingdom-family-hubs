@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
@@ -52,7 +51,7 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     (user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase()))
   );
 
-  // ELIGIBILITY CALCULATION
+  // ELIGIBILITY CALCULATION: Mandatory 30-Day Period
   const createdAt = userData?.createdAt instanceof Timestamp 
     ? userData.createdAt.toDate() 
     : userData?.createdAt ? new Date(userData.createdAt) : null;
@@ -88,7 +87,7 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     };
 
     updateCountdown();
-    const interval = setInterval(updateCountdown, 60000); // Update every minute
+    const interval = setInterval(updateCountdown, 60000);
 
     // Persistence Protocol
     const saved = localStorage.getItem('gifgc_perspective') as Perspective;
@@ -97,7 +96,7 @@ export function PerspectiveProvider({ children }: { children: ReactNode }) {
     }
 
     return () => clearInterval(interval);
-  }, [isEligible, eligibilityDate]);
+  }, [isEligible, eligibilityDate, availablePerspectives, perspective]);
 
   const setPerspective = (p: Perspective) => {
     if (!availablePerspectives.includes(p)) return;

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { memo, useCallback } from "react";
@@ -6,54 +5,37 @@ import { useRouter } from "next/navigation";
 import { 
   BookOpen, 
   GraduationCap, 
-  Radio, 
   Users, 
   UserCheck, 
   Globe, 
   Heart, 
   MessageSquare, 
-  Video, 
-  Phone, 
-  Mic, 
-  Headphones, 
   MonitorPlay, 
   ShoppingBag, 
-  Library, 
-  Gamepad2, 
   Zap, 
-  Flame,
-  Volume2,
-  ChevronRight,
-  ShieldCheck,
-  MicVocal,
-  Loader2,
-  MapPin,
-  UserPlus,
-  Waypoints,
-  Target,
-  Sparkles,
-  Lock,
-  ArrowRight,
-  ShieldAlert,
-  Edit3,
-  TrendingUp,
-  Sword,
-  Home,
-  BookMarked,
-  Book,
-  Wallet,
+  Flame, 
+  ChevronRight, 
+  ShieldCheck, 
+  MicVocal, 
+  Loader2, 
+  MapPin, 
+  UserPlus, 
+  Waypoints, 
+  Target, 
+  Sparkles, 
+  Clock, 
+  Book, 
+  Wallet, 
   Banknote,
-  Clock,
-  Shield
+  Home
 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AutoTranslate } from "@/components/auto-translate";
-import { useUser, useFirestore, useMemoFirebase } from "@/firebase";
-import { doc } from "firebase/firestore";
+import { useUser } from "@/firebase";
 import { motion, AnimatePresence } from "framer-motion";
-import { usePerspective, Perspective } from "@/context/PerspectiveContext";
+import { usePerspective } from "@/context/PerspectiveContext";
 import { cn } from "@/lib/utils";
 
 const VISITOR_GRID = [
@@ -89,6 +71,11 @@ const CHURCH_GRID = [
   { label: "GUIDELINES", href: "/dashboard/guidelines", icon: ShieldCheck, trait: "Order" },
 ];
 
+// Helper icons for dynamic grid mapping
+function Radio({ className }: { className?: string }) { return <MonitorPlay className={className} />; }
+function Headphones({ className }: { className?: string }) { return <Volume2 className={className} />; }
+function Gamepad2({ className }: { className?: string }) { return <Zap className={className} />; }
+
 const itemVariants = {
   hidden: { opacity: 0, scale: 0.95, y: 15 },
   visible: { 
@@ -122,7 +109,6 @@ TacticalGridItem.displayName = "TacticalGridItem";
 export default function Dashboard() {
   const router = useRouter();
   const { perspective, isSwitching, isEligible, countdownText, eligibilityDate } = usePerspective();
-  const firestore = useFirestore();
   const { user } = useUser();
 
   const activeGrid = perspective === 'VISITOR' ? VISITOR_GRID : perspective === 'CHURCH' ? CHURCH_GRID : HUB_GRID;

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -57,7 +56,7 @@ export function AccountSwitcher() {
   const { data: profile } = useDoc(profileRef);
 
   const handleLogout = async () => {
-    await signOut(auth);
+    await signOut(auth!);
     router.push('/');
   };
 
@@ -164,10 +163,10 @@ export function AccountSwitcher() {
                 <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest pl-11 leading-tight">
                   {acc.desc}
                 </p>
-                {!isAuthorized && acc.id !== 'VISITOR' && (
+                {!isAuthorized && acc.id !== 'VISITOR' && eligibilityDate && (
                   <div className="mt-2 pl-11">
                     <Badge variant="outline" className="text-[6px] font-black uppercase border-slate-200 text-slate-400">
-                      Available: {eligibilityDate?.toLocaleDateString()}
+                      Available: {eligibilityDate.toLocaleDateString()}
                     </Badge>
                   </div>
                 )}

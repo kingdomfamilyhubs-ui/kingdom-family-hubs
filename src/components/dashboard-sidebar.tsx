@@ -1,12 +1,9 @@
-
 "use client";
 
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
-  Radio,
   Users,
   ChevronDown,
   LogOut,
@@ -39,8 +36,7 @@ import {
   Gamepad2,
   Swords,
   Wallet,
-  Banknote,
-  User
+  Banknote
 } from "lucide-react";
 
 import {

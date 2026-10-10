@@ -27,9 +27,7 @@ import {
   Download,
   CheckCircle2,
   X,
-  Quote,
-  UserPlus,
-  ShieldCheck
+  UserPlus
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -64,6 +62,7 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -173,12 +172,12 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
               <p className="text-[10px] font-black uppercase text-slate-400">{t('reflections')} - Empty</p>
             </div>
           ) : comments.map((c) => (
-            <div key={c.id} className="bg-white/5 p-4 rounded-xl border border-white/5">
+            <div key={c.id} className="bg-white/5 p-4 rounded-xl border border-slate-100">
               <div className="flex justify-between items-center mb-1">
                 <span className="text-[9px] font-black uppercase text-accent">{c.userName}</span>
-                <span className="text-[8px] text-slate-500">{formatMsgTime(c.createdAt)}</span>
+                <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
               </div>
-              <div className="text-xs text-slate-300 font-medium italic leading-relaxed">
+              <div className="text-xs text-slate-600 font-medium italic leading-relaxed">
                 <AutoTranslate>{c.text}</AutoTranslate>
               </div>
             </div>
@@ -224,7 +223,7 @@ function MessageMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VID
       ) : (
         <img src={url} className="w-full h-full object-cover" alt="Post media" />
       )}
-      <div className="absolute top-4 right-4 flex gap-2 z-20">
+      <div className="absolute top-4 right-4 z-20">
         <Button 
           size="icon" 
           variant="secondary" 
@@ -415,7 +414,6 @@ export default function CommunityFeed() {
         <h2 className={cn("font-black italic uppercase leading-none text-slate-900", isMobile ? "text-2xl" : "text-4xl")}>{t('home_feed')}</h2>
       </header>
 
-      {/* SOVEREIGN STORY STRIP */}
       <StoryStrip />
 
       <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2">
@@ -430,7 +428,7 @@ export default function CommunityFeed() {
                     <TabsTrigger value="NEWS" className="rounded-lg h-9 w-9 p-0"><Megaphone className="h-4 w-4" /></TabsTrigger>
                     <TabsTrigger value="TEACHING" className="rounded-lg h-9 w-9 p-0"><BookOpen className="h-4 w-4" /></TabsTrigger>
                     <TabsTrigger value="DECLARATION" className="rounded-lg h-9 w-9 p-0"><Flame className="h-4 w-4" /></TabsTrigger>
-                    <TabsTrigger value="QUOTE" className="rounded-lg h-9 w-9 p-0"><Quote className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="QUOTE" className="rounded-lg h-9 w-9 p-0"><Zap className="h-4 w-4" /></TabsTrigger>
                   </TabsList>
                 </Tabs>
               </div>
@@ -535,7 +533,7 @@ export default function CommunityFeed() {
               <CardContent className="px-8 md:px-16 py-8 relative">
                 {post.type === 'VISITOR_INTRO' ? (
                   <div className="bg-primary/10 border border-primary/20 p-8 rounded-3xl relative overflow-hidden group/intro shadow-inner">
-                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover/intro:opacity-10 transition-opacity"><UserPlus className="h-24 w-24 text-primary" /></div>
+                    <div className="absolute top-0 right-0 p-4 opacity-5 group/intro:opacity-10 transition-opacity"><UserPlus className="h-24 w-24 text-primary" /></div>
                     <div className="space-y-4 relative z-10">
                        <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1.5 rounded-full mb-2 shadow-lg">New Member Identity Signal</Badge>
                        <div className="text-lg md:text-2xl text-white font-black italic leading-relaxed">

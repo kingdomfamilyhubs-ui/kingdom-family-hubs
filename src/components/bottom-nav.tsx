@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -7,7 +6,6 @@ import {
   Home, 
   Shield, 
   User, 
-  BookOpen, 
   Book, 
   Waypoints, 
   MapPin, 

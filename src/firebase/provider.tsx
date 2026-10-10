@@ -41,11 +41,11 @@ export interface FirebaseContextState {
 export interface FirebaseServicesAndUser {
   firebaseApp: FirebaseApp | null;
   firestore: Firestore | null;
-  auth: Auth | null;
+  auth: Auth | null; 
   storage: FirebaseStorage | null;
   user: User | null;
-  isUserLoading: boolean;
-  userError: Error | null;
+  isUserLoading: boolean; 
+  userError: Error | null; 
 }
 
 export interface UserHookResult { 
@@ -117,7 +117,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
     throw new Error('useFirebase must be used within a FirebaseProvider.');
   }
 
-  // DO NOT throw here. Let components handle null services during SSR/Hydration.
+  // Handle nullable services gracefully for components during sync
   return context;
 };
 
