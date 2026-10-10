@@ -78,6 +78,7 @@ export default function GridSecurityTerminal() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const bannerInputRef = useRef<HTMLInputElement>(null);
+  const hubBannerInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const loadingLogoInputRef = useRef<HTMLInputElement>(null);
   const visitorBannerInputRef = useRef<HTMLInputElement>(null);
@@ -85,12 +86,12 @@ export default function GridSecurityTerminal() {
   const founder2InputRef = useRef<HTMLInputElement>(null);
   const leaderPhotoInputRef = useRef<HTMLInputElement>(null);
   
-  const [uploadingTarget, setUploadingTarget] = useState<"HERO" | "LOGO" | "LOADING_LOGO" | "VISITOR_HERO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER" | null>(null);
+  const [uploadingTarget, setUploadingTarget] = useState<"HERO" | "LOGO" | "LOADING_LOGO" | "VISITOR_HERO" | "HUB_HERO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER" | null>(null);
   const [isAddingLeader, setIsAddingLeader] = useState(false);
   const [leaderForm, setLeaderForm] = useState({ name: "", position: "", photoURL: "" });
 
   const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, "settings", "system") : null, [firestore]);
-  const { data: settings, isLoading } = useDoc(settingsRef);
+  const { data: settings } = useDoc(settingsRef);
 
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
@@ -106,6 +107,7 @@ export default function GridSecurityTerminal() {
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Security Access</div>;
 
   const toggleLock = (sector: string, currentStatus: boolean) => {
+    if (!settingsRef) return;
     setDocumentNonBlocking(settingsRef, {
       [`${sector}Locked`]: !currentStatus,
       updatedAt: serverTimestamp(),
@@ -118,7 +120,7 @@ export default function GridSecurityTerminal() {
     });
   };
 
-  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>, target: "HERO" | "LOGO" | "LOADING_LOGO" | "VISITOR_HERO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER") => {
+  const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>, target: "HERO" | "LOGO" | "LOADING_LOGO" | "VISITOR_HERO" | "HUB_HERO" | "FOUNDER1" | "FOUNDER2" | "NEW_LEADER") => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -135,10 +137,11 @@ export default function GridSecurityTerminal() {
           target === "LOGO" ? "logoImageUrl" :
           target === "LOADING_LOGO" ? "loadingLogoUrl" :
           target === "VISITOR_HERO" ? "visitorHeroImageUrl" :
+          target === "HUB_HERO" ? "hubHeroImageUrl" :
           target === "FOUNDER1" ? "founder1ImageUrl" : 
           "founder2ImageUrl";
           
-        await setDoc(landingSettingsRef, {
+        await setDoc(landingSettingsRef!, {
           [fieldName]: signalId,
           updatedAt: serverTimestamp(),
           updatedBy: user.uid
@@ -158,7 +161,7 @@ export default function GridSecurityTerminal() {
     if (!leaderForm.name || !leaderForm.position || !leaderForm.photoURL) return;
 
     try {
-      await addDoc(collection(firestore, "leadership_registry"), {
+      await addDoc(collection(firestore!, "leadership_registry"), {
         ...leaderForm,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
@@ -172,6 +175,7 @@ export default function GridSecurityTerminal() {
   };
 
   const handleDeleteLeader = (id: string) => {
+    if (!firestore) return;
     if (!confirm("Terminate this leadership signal?")) return;
     deleteDocumentNonBlocking(doc(firestore, "leadership_registry", id));
     toast({ title: "Signal Terminated" });
@@ -273,12 +277,36 @@ export default function GridSecurityTerminal() {
           </CardContent>
         </Card>
 
-        {/* FAMILY HUB / VISITOR COVER */}
+        {/* FAMILY HUB COVER */}
         <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
           <CardHeader className="p-8 pb-4 border-b border-slate-50 flex flex-row items-center justify-between">
             <div className="space-y-1">
-              <h3 className="text-xl font-black uppercase italic text-slate-900">Family Hub & Visitor Cover</h3>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Internal Perspective Signal</p>
+              <h3 className="text-xl font-black uppercase italic text-slate-900">Family Hub Account Cover</h3>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Community Perspective Header</p>
+            </div>
+            <Users className="h-6 w-6 text-primary" />
+          </CardHeader>
+          <CardContent className="p-8">
+            <div 
+              className="aspect-[2.3/1] w-full rounded-2xl bg-slate-100 overflow-hidden relative group cursor-pointer border-2 border-dashed border-slate-200"
+              onClick={() => uploadingTarget !== "HUB_HERO" && hubBannerInputRef.current?.click()}
+            >
+              <BannerPreview src={landingSettings?.hubHeroImageUrl} />
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2">
+                  {uploadingTarget === "HUB_HERO" ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-10 w-10 text-white" />}
+                  <span className="text-[10px] font-black uppercase text-white tracking-widest">Update Hub Cover</span>
+              </div>
+            </div>
+            <input type="file" ref={hubBannerInputRef} onChange={e => handleMediaUpload(e, "HUB_HERO")} className="hidden" accept="image/*" />
+          </CardContent>
+        </Card>
+
+        {/* VISITOR CENTRE HEADER */}
+        <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
+          <CardHeader className="p-8 pb-4 border-b border-slate-50 flex flex-row items-center justify-between">
+            <div className="space-y-1">
+              <h3 className="text-xl font-black uppercase italic text-slate-900">Visitor Centre Header</h3>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Orientation Section Visual</p>
             </div>
             <UserPlus className="h-6 w-6 text-primary" />
           </CardHeader>
@@ -290,7 +318,7 @@ export default function GridSecurityTerminal() {
               <BannerPreview src={landingSettings?.visitorHeroImageUrl} />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2">
                   {uploadingTarget === "VISITOR_HERO" ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-10 w-10 text-white" />}
-                  <span className="text-[10px] font-black uppercase text-white tracking-widest">Update Cover Signal</span>
+                  <span className="text-[10px] font-black uppercase text-white tracking-widest">Update Visitor Header</span>
               </div>
             </div>
             <input type="file" ref={visitorBannerInputRef} onChange={e => handleMediaUpload(e, "VISITOR_HERO")} className="hidden" accept="image/*" />

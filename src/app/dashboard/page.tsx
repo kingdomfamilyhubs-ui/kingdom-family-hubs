@@ -119,7 +119,7 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
     [firestore]
   );
   const { data: landingSettings } = useDoc(landingSettingsRef);
-  const coverUrl = useResolvedMedia(landingSettings?.visitorHeroImageUrl) || "https://picsum.photos/seed/familyhub_cover/1200/600";
+  const coverUrl = useResolvedMedia(landingSettings?.hubHeroImageUrl) || "https://picsum.photos/seed/familyhub_cover/1200/600";
 
   return (
     <div className="flex flex-col gap-8 pb-10 max-w-2xl mx-auto w-full">
