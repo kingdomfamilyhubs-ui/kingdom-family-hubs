@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Visitor Centre Intelligence Engine
  * Handles the complete digital journey for Kingdom citizens and guests.
@@ -75,7 +74,7 @@ export async function initializeVisitor(firestore: Firestore, visitorData: any) 
 
   await setDoc(visitorRef, payload);
   
-  // 1. Create first task: Welcome Message
+  // 1. Create first task: Make Contact
   await addDoc(collection(firestore, "followup_tasks"), {
     visitorId: userId,
     visitorName: visitorData.fullName,
@@ -90,7 +89,7 @@ export async function initializeVisitor(firestore: Firestore, visitorData: any) 
   // 2. Dispatch First Handshake Notification to User
   await addDoc(collection(firestore, "users", userId, "notifications"), {
     title: "Welcome to the Hub",
-    message: "Your identity has been archived in the Kingdom Family Hub grid. We are excited to walk this journey with you. Check your 'My Journey' tab to begin orientation.",
+    message: `Greetings saint, Saint ${visitorData.fullName}! Your identity has been archived in the Kingdom Family Hub grid. We are excited to walk this journey with you. Check your 'My Journey' tab to begin orientation.`,
     type: "SUCCESS",
     read: false,
     createdAt: serverTimestamp()

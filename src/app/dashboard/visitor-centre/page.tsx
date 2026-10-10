@@ -195,7 +195,7 @@ export default function VisitorDashboard() {
                 <div className="space-y-4 text-center md:text-left">
                    <div className="flex items-center gap-3 justify-center md:justify-start">
                       <div className="h-3 w-3 bg-white rounded-full animate-ping" />
-                      <Badge className="bg-white/20 text-white border-none font-black text-[9px] uppercase tracking-[0.4em] px-4 py-1.5 rounded-full">Strategic Opportunity</Badge>
+                      <Badge className="bg-white/20 text-white border-none font-black text-[9px] uppercase tracking-[0.3em] px-4 py-1.5 rounded-full">Strategic Opportunity</Badge>
                    </div>
                    <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter">Become a Member</h3>
                    <p className="text-emerald-100 text-sm md:text-lg font-medium italic leading-relaxed max-w-2xl">
@@ -224,7 +224,7 @@ export default function VisitorDashboard() {
                     <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Institutional Greeting</span>
                  </div>
                  <p className="text-xl md:text-2xl font-black italic text-slate-900 leading-tight">
-                    "Greetings and welcome to Growing In Faith Global Church! We are delighted that you have chosen to walk with us. Our mandate is to help you discover your identity and deploy you into your divine purpose."
+                    "Greetings saint, Saint {profile?.fullName || user?.displayName || "Citizen"}! We are delighted that you have chosen to walk with us. Our mandate is to help you discover your identity and deploy you into your divine purpose."
                  </p>
                  <div className="flex items-center gap-4">
                     <SmartAvatar fallback="JT" className="h-12 w-12 border-2 border-white shadow-md" />
@@ -305,7 +305,7 @@ export default function VisitorDashboard() {
                          <link.icon className="h-3.5 w-3.5 text-accent" />
                          <span className="text-[10px] font-bold text-slate-400 group-hover:text-white transition-all italic">{link.label}</span>
                       </div>
-                      <ChevronRight className="h-3 w-3 text-slate-600 group-hover:text-accent transition-colors" />
+                      <ChevronRight className="h-3.5 w-3.5 text-slate-600 group-hover:text-accent transition-colors" />
                    </div>
                  ))}
                  <div 
@@ -316,7 +316,7 @@ export default function VisitorDashboard() {
                          <MessageSquare className="h-3.5 w-3.5 text-accent" />
                          <span className="text-[10px] font-bold text-slate-400 group-hover:text-white transition-all italic">Chat with Leader</span>
                       </div>
-                      <ChevronRight className="h-3 w-3 text-slate-600 group-hover:text-accent transition-colors" />
+                      <ChevronRight className="h-3.5 w-3.5 text-slate-600 group-hover:text-accent transition-colors" />
                    </div>
                  <Button onClick={() => setIsIntroducing(true)} className="w-full h-11 bg-accent text-primary font-black uppercase text-[9px] tracking-widest rounded-xl gap-2 mt-2">
                     <Plus className="h-3" /> Identity Handshake
