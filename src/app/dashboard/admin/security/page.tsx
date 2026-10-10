@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -31,7 +30,8 @@ import {
   Trash2,
   UserPlus,
   Tv,
-  MapPin
+  MapPin,
+  Users
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
