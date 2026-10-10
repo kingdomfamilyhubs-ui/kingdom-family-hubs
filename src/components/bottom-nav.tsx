@@ -11,7 +11,10 @@ import {
   MapPin, 
   LayoutGrid, 
   MessageSquare, 
-  GraduationCap 
+  GraduationCap,
+  Users,
+  Bell,
+  Package
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePerspective } from "@/context/PerspectiveContext";
@@ -25,11 +28,11 @@ const visitorTabs = [
 ];
 
 const hubTabs = [
-  { label: "HOME", href: "/dashboard/feed", icon: Home },
-  { label: "HUBS", href: "/dashboard/hubs", icon: MapPin },
-  { label: "MESSAGES", href: "/dashboard/communications", icon: MessageSquare },
-  { label: "ACADEMY", href: "/dashboard/academy", icon: GraduationCap },
-  { label: "PROFILE", href: "/dashboard/profile", icon: User },
+  { label: "Home", href: "/dashboard", icon: Home },
+  { label: "Community", href: "/dashboard/feed", icon: Users },
+  { label: "Courses", href: "/dashboard/academy", icon: Package },
+  { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
+  { label: "Profile", href: "/dashboard/profile", icon: User },
 ];
 
 const churchTabs = [
