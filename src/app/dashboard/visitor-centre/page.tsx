@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -85,19 +84,22 @@ export default function VisitorDashboard() {
     needs: ""
   });
 
-  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const landingSettingsRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "settings", "landing") : null, 
+    [firestore]
+  );
   const { data: landingSettings } = useDoc(landingSettingsRef);
   const visitorHeroUrl = useResolvedMedia(landingSettings?.visitorHeroImageUrl);
 
   const visitorQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "visitors"), where("userId", "==", user.uid), limit(1)) : null,
+    user ? query(collection(firestore!, "visitors"), where("userId", "==", user.uid), limit(1)) : null,
     [firestore, user]
   );
   const { data: visitors } = useCollection(visitorQuery);
   const visitor = visitors?.[0];
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    user ? doc(firestore!, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
@@ -107,7 +109,7 @@ export default function VisitorDashboard() {
     setSubmittingIntro(true);
     try {
       const authorName = profile?.fullName || user.displayName || "New Visitor";
-      await addDoc(collection(firestore, "posts"), {
+      await addDoc(collection(firestore!, "posts"), {
         userId: user.uid,
         author: authorName,
         avatar: profile?.photoURL || user.photoURL || "",
@@ -134,7 +136,7 @@ export default function VisitorDashboard() {
     if (!user) return;
     setSubmittingReg(true);
     try {
-      await registerForService(firestore, user.uid, {
+      await registerForService(firestore!, user.uid, {
         fullName: profile?.fullName || user.displayName || "Visitor",
         ...regForm,
         type: "SUNDAY_SERVICE"
@@ -401,7 +403,7 @@ export default function VisitorDashboard() {
                <Label className="text-[9px] font-black uppercase text-slate-500">Select Date</Label>
                <Select value={regForm.date} onValueChange={v => setRegForm({...regForm, date: v})}>
                   <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white font-bold"><SelectValue /></SelectTrigger>
-                  <SelectContent className="bg-[#0b0e14] text-white">
+                  <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
                     <SelectItem value="Next Sunday">Next Sunday Service</SelectItem>
                     <SelectItem value="Mid-week">Wednesday Strategy Session</SelectItem>
                   </SelectContent>

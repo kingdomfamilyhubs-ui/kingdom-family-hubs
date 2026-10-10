@@ -91,13 +91,13 @@ export default function GridSecurityTerminal() {
   const [leaderForm, setLeaderForm] = useState({ name: "", position: "", photoURL: "" });
 
   const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, "settings", "system") : null, [firestore]);
-  const { data: settings } = useDoc(settingsRef);
+  const { data: settings, isLoading } = useDoc(settingsRef);
 
-  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const landingSettingsRef = useMemoFirebase(() => firestore ? doc(firestore, "settings", "landing") : null, [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
 
   const leadersQuery = useMemoFirebase(() => 
-    query(collection(firestore, "leadership_registry"), orderBy("createdAt", "asc")),
+    firestore ? query(collection(firestore, "leadership_registry"), orderBy("createdAt", "asc")) : null,
     [firestore]
   );
   const { data: leaders } = useCollection(leadersQuery);
@@ -364,7 +364,7 @@ export default function GridSecurityTerminal() {
               >
                 <FounderPreview src={landingSettings?.founder2ImageUrl} />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2 text-center p-4">
-                   {uploadingTarget === "FOUNDER2" ? <Loader2 className="h-6 w-6 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
+                   {uploadingTarget === "FOUNDER2" ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
                    <span className="text-[9px] font-black uppercase text-white">Update Photo</span>
                 </div>
               </div>
