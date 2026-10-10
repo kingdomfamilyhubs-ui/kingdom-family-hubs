@@ -48,7 +48,8 @@ import {
   Network,
   ShieldAlert,
   Crown,
-  PlayCircle
+  PlayCircle,
+  Award
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -329,6 +330,9 @@ export default function Dashboard() {
     return <HubPerspectiveView user={user} profile={profile} onNavigate={handleItemClick} />;
   }
 
+  // Detect Visitor Invitation Opportunity
+  const showInvitation = perspective === 'VISITOR' && isEligible && profile?.accountType === "VISITOR";
+
   return (
     <div className="min-h-screen bg-[#020617] -m-6 md:-m-12 lg:-m-16 p-6 md:p-12 lg:p-20 flex flex-col items-center pb-48 relative overflow-x-hidden">
       <AnimatePresence>
@@ -354,7 +358,26 @@ export default function Dashboard() {
             <span className="text-[9px] font-black uppercase tracking-[0.6em] text-white/80">{perspective.replace('_', ' ')} SECTOR</span>
           </div>
 
-          {!isEligible && (
+          {showInvitation ? (
+             <Card className="w-full bg-emerald-500 text-white p-10 rounded-[3rem] shadow-2xl relative overflow-hidden group border-b-8 border-emerald-700 animate-in zoom-in duration-700">
+                <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-125 transition-transform duration-1000"><Award className="h-48 w-48" /></div>
+                <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
+                   <div className="space-y-4 text-center md:text-left">
+                      <Badge className="bg-white/20 text-white border-none px-6 py-2 rounded-full font-black text-[10px] uppercase tracking-[0.3em]">Protocol Complete</Badge>
+                      <h3 className="text-4xl md:text-5xl font-black uppercase italic leading-none tracking-tighter">Synchronized!</h3>
+                      <p className="text-emerald-100 text-lg md:text-xl font-medium italic leading-relaxed max-w-xl">
+                        "Your 30-day orientation mandate is complete. You are now authorized to apply for full Kingdom Citizenship."
+                      </p>
+                   </div>
+                   <Button 
+                    onClick={() => router.push('/dashboard/visitor-centre/apply')}
+                    className="h-20 px-16 bg-white text-emerald-700 hover:bg-slate-50 rounded-[2rem] font-black uppercase italic text-sm shadow-2xl transition-all hover:scale-105"
+                   >
+                     Become a Member <ArrowRight className="ml-3 h-6 w-6" />
+                   </Button>
+                </div>
+             </Card>
+          ) : !isEligible && (
             <Card className="w-full bg-amber-500/10 border-2 border-dashed border-amber-500/20 p-6 rounded-[2.5rem] animate-in slide-in-from-top duration-700">
                <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                   <div className="flex items-center gap-4 text-left">

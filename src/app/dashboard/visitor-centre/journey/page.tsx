@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -20,12 +21,14 @@ import {
   Sparkles,
   Flame,
   Globe,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Crown
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
+import { usePerspective } from "@/context/PerspectiveContext";
 
 const JOURNEY_STAGES = [
   { id: "REGISTERED", label: "Registered", icon: User },
@@ -36,7 +39,7 @@ const JOURNEY_STAGES = [
   { id: "MENTORED", label: "Mentor Assigned", icon: ShieldCheck },
   { id: "FOUNDATION", label: "Foundation Class", icon: Target },
   { id: "HUB_JOINED", label: "Family Hub", icon: Home },
-  { id: "MEMBERSHIP", label: "Membership", icon: CheckCircle2 },
+  { id: "MEMBERSHIP", label: "Membership", icon: Crown },
   { id: "SERVING", label: "Serving", icon: Zap },
   { id: "DEPLOYED", label: "Deployment", icon: Globe }
 ];
@@ -50,7 +53,7 @@ const STAGE_DETAILS: Record<string, { description: string }> = {
   "MENTORED": { description: "Aligned with an authorized mentor for mantle transfer." },
   "FOUNDATION": { description: "Enroll in and master the foundations curriculum." },
   "HUB_JOINED": { description: "Locate and join a Family Hub in your territory." },
-  "MEMBERSHIP": { description: "Finalize your membership induction at HQ." },
+  "MEMBERSHIP": { description: "Authorize your permanent alignment with the Kingdom mandate." },
   "SERVING": { description: "Deploy your giftings within a church department." },
   "DEPLOYED": { description: "Operate as a fully deployed Kingdom Representative." }
 };
@@ -64,8 +67,8 @@ const getStageAction = (id: string) => {
     case "PRAYED": return "/dashboard/mentorship";
     case "MENTORED": return "/dashboard/visitor-centre/foundation";
     case "FOUNDATION": return "/dashboard/hubs";
-    case "HUB_JOINED": return "/dashboard/giving";
-    case "MEMBERSHIP": return "/dashboard/leadership";
+    case "HUB_JOINED": return "/dashboard/visitor-centre/apply";
+    case "MEMBERSHIP": return "/dashboard/visitor-centre/apply";
     case "SERVING": return "/dashboard/growth";
     case "DEPLOYED": return "/dashboard/growth";
     default: return "/dashboard";
@@ -76,6 +79,7 @@ export default function VisitorJourneyRoadmap() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
+  const { isEligible } = usePerspective();
   const [expandedStage, setExpandedStage] = useState<string | null>(null);
 
   const visitorQuery = useMemoFirebase(() => 
@@ -94,9 +98,16 @@ export default function VisitorJourneyRoadmap() {
   const currentStageId = visitor?.currentJourneyStage || "REGISTERED";
   const stages = JOURNEY_STAGES.map(s => {
     const visitorStage = visitor?.journey?.find((vs: any) => vs.id === s.id);
+    let status = visitorStage?.status || "PENDING";
+    
+    // Force specific logic for Membership Stage
+    if (s.id === "MEMBERSHIP" && isEligible && status === "PENDING") {
+      status = "ACTIVE";
+    }
+
     return {
       ...s,
-      status: visitorStage?.status || "PENDING",
+      status,
       completedAt: visitorStage?.completedAt
     };
   });
@@ -121,7 +132,7 @@ export default function VisitorJourneyRoadmap() {
                <div className="space-y-2">
                   <span className="text-[10px] font-black uppercase text-[#ff8c00] tracking-[0.6em]">ACTIVE OBJECTIVE</span>
                   <h3 className="text-4xl font-black uppercase italic leading-none tracking-tighter truncate">
-                    {stages[currentStageIdx]?.label || "Alignment"}
+                    {isEligible && visitor?.accountType === 'VISITOR' ? 'Membership Dispatch' : (stages[currentStageIdx]?.label || "Alignment")}
                   </h3>
                </div>
                <div className="space-y-3">
@@ -133,10 +144,10 @@ export default function VisitorJourneyRoadmap() {
                </div>
             </div>
             <Button 
-              onClick={() => handleExecuteAction(currentStageId)}
+              onClick={() => handleExecuteAction(isEligible ? 'MEMBERSHIP' : currentStageId)}
               className="h-20 px-12 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs shadow-2xl transition-all w-full flex items-center justify-center gap-4 group"
             >
-              EXECUTE ACTION <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-2" />
+              {isEligible ? 'AUTHORIZE MEMBERSHIP' : 'EXECUTE ACTION'} <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-2" />
             </Button>
          </div>
       </Card>
@@ -146,7 +157,7 @@ export default function VisitorJourneyRoadmap() {
         
         {stages.map((stage: any, idx: number) => {
           const isDone = stage.status === "COMPLETED";
-          const isCurrent = stage.id === currentStageId;
+          const isCurrent = stage.id === currentStageId || (stage.id === "MEMBERSHIP" && isEligible);
           const isExpanded = expandedStage === stage.id;
           const Icon = stage.icon;
 
@@ -178,6 +189,11 @@ export default function VisitorJourneyRoadmap() {
                         <ShieldCheck className="h-3 w-3" /> Mastered
                       </span>
                    )}
+                   {stage.id === "MEMBERSHIP" && isEligible && !isDone && (
+                     <span className="text-[8px] font-black text-amber-500 uppercase tracking-widest mt-1.5 flex items-center gap-1.5 animate-pulse">
+                        <Zap className="h-3 w-3" /> Invitation Active
+                     </span>
+                   )}
                 </div>
                 <ChevronDown className={cn("h-5 w-5 text-slate-300 transition-transform duration-500", isExpanded && "rotate-180")} />
               </div>
@@ -192,7 +208,7 @@ export default function VisitorJourneyRoadmap() {
                        <p className="text-xs text-slate-500 italic leading-relaxed font-medium">
                           <AutoTranslate>{STAGE_DETAILS[stage.id]?.description || "Coordinate with your care team to complete this segment."}</AutoTranslate>
                        </p>
-                       {isCurrent && (
+                       {(isCurrent || (stage.id === "MEMBERSHIP" && isEligible)) && (
                           <Button onClick={() => handleExecuteAction(stage.id)} className="h-11 px-8 rounded-xl bg-[#0047ab] text-white font-black uppercase italic text-[10px] shadow-lg">
                              Process Coordinate
                           </Button>

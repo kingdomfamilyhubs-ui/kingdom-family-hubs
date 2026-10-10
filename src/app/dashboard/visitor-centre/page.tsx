@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -33,7 +34,9 @@ import {
   Shield,
   HelpCircle,
   Flame,
-  MessageCircle
+  MessageCircle,
+  Award,
+  Crown
 } from "lucide-react";
 import {
   Dialog,
@@ -59,6 +62,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { getConversationId } from "@/lib/chat";
+import { usePerspective } from "@/context/PerspectiveContext";
 
 /**
  * HIGH-FIDELITY VISITOR COMMAND TERMINAL
@@ -70,6 +74,7 @@ export default function VisitorDashboard() {
   const router = useRouter();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const { isEligible } = usePerspective();
   
   const [isIntroducing, setIsIntroducing] = useState(false);
   const [isRegisteringService, setIsRegisteringService] = useState(false);
@@ -178,6 +183,33 @@ export default function VisitorDashboard() {
            <h1 className="text-4xl md:text-7xl font-black uppercase italic leading-none tracking-tighter text-white">Visitor <br /> <span className="text-accent">Centre</span></h1>
         </div>
       </section>
+
+      {/* MANTLE ADVANCEMENT INVITATION (Conditional) */}
+      {isEligible && profile?.accountType === "VISITOR" && (
+        <section className="max-w-[1600px] mx-auto px-6 md:px-10 mb-12">
+          <Card className="rounded-[3rem] border-none bg-emerald-600 text-white p-8 md:p-12 shadow-2xl relative overflow-hidden group border-b-8 border-emerald-800">
+             <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-125 transition-transform duration-1000"><Crown className="h-48 w-48" /></div>
+             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
+                <div className="space-y-4 text-center md:text-left">
+                   <div className="flex items-center gap-3 justify-center md:justify-start">
+                      <div className="h-3 w-3 bg-white rounded-full animate-ping" />
+                      <Badge className="bg-white/20 text-white border-none font-black text-[9px] uppercase tracking-[0.4em] px-4 py-1.5 rounded-full">Strategic Opportunity</Badge>
+                   </div>
+                   <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter">Become a Member</h3>
+                   <p className="text-emerald-100 text-sm md:text-lg font-medium italic leading-relaxed max-w-2xl">
+                     "Your 30-day orientation coordinate is now archived. You have fulfilled the requirements to apply for Kingdom Citizenship and full Hub alignment."
+                   </p>
+                </div>
+                <Button 
+                  onClick={() => router.push('/dashboard/visitor-centre/apply')}
+                  className="h-20 px-12 bg-white text-emerald-800 hover:bg-slate-50 rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 shrink-0 w-full md:w-auto"
+                >
+                  Dispatch Membership Application <ArrowRight className="ml-3 h-5 w-5" />
+                </Button>
+             </div>
+          </Card>
+        </section>
+      )}
 
       {/* 3-COLUMN COMMAND GRID */}
       <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 md:p-10 pt-0">
