@@ -69,7 +69,7 @@ export default function SignalHub() {
 
   // ABSOLUTE ACCESS: Fetch all conversations involving current user.
   const conversationsQuery = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user || !firestore) return null;
     return query(
       collection(firestore, "conversations"),
       where("participantIds", "array-contains", user.uid)
@@ -79,7 +79,7 @@ export default function SignalHub() {
   const { data: rawConversations, isLoading: chatsLoading } = useCollection(conversationsQuery);
 
   const requestsQuery = useMemoFirebase(() => 
-    user?.uid ? query(
+    (user?.uid && firestore) ? query(
       collection(firestore, "friend_requests"),
       where("toUserId", "==", user.uid),
       where("status", "==", "PENDING")
@@ -89,14 +89,14 @@ export default function SignalHub() {
   const { data: friendRequests } = useCollection(requestsQuery);
 
   const profilesQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "profiles")) : null, 
+    (user && firestore) ? query(collection(firestore, "profiles")) : null, 
     [firestore, user]
   );
   
   const { data: allProfiles } = useCollection(profilesQuery);
 
   const followingQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "users", user.uid, "following")) : null,
+    (user && firestore) ? query(collection(firestore, "users", user.uid, "following")) : null,
     [firestore, user]
   );
   const { data: followingList } = useCollection(followingQuery);
@@ -133,7 +133,7 @@ export default function SignalHub() {
   );
 
   const handleSendRequest = async (targetUserId: string) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     try {
       const requestId = `${user.uid}_${targetUserId}`;
       await setDoc(doc(firestore, "friend_requests", requestId), {
@@ -149,7 +149,7 @@ export default function SignalHub() {
   };
 
   const handleToggleFollow = async (targetId: string, isFollowing: boolean) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     try {
       await toggleFollow(firestore, user.uid, targetId, isFollowing);
       toast({ title: isFollowing ? "Signal Rescinded" : "Mantle Aligned" });
@@ -159,7 +159,7 @@ export default function SignalHub() {
   };
 
   const handleAcceptRequest = async (requestId: string, fromUserId: string) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     try {
       const convoId = getConversationId(user.uid, fromUserId);
       await setDoc(doc(firestore, "conversations", convoId), {
@@ -181,7 +181,7 @@ export default function SignalHub() {
   };
 
   const handleTerminateLink = async () => {
-    if (!user || !terminatingConvo) return;
+    if (!user || !terminatingConvo || !firestore) return;
     try {
       const friendId = terminatingConvo.participantIds.find((id: string) => id !== user.uid);
       

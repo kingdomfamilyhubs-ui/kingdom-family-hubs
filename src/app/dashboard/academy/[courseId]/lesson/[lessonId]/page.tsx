@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useUser, useCollection } from "@/firebase";
-import { doc, arrayUnion, setDoc, serverTimestamp, collection, query } from "firebase/firestore";
+import { doc, arrayUnion, setDoc, serverTimestamp, collection, query, orderBy } from "firebase/firestore";
 import { updateDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ import { useMemoFirebase } from "@/firebase/provider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Input as ShadInput } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
@@ -57,23 +58,26 @@ export default function LessonPlayer() {
   const [hasCommitted, setHasCommitted] = useState(false);
   const [isQuizCollapsed, setIsQuizCollapsed] = useState(false);
 
-  const lessonRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string, "lessons", lessonId as string), [firestore, courseId, lessonId]);
+  const lessonRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "courses", courseId as string, "lessons", lessonId as string) : null, 
+    [firestore, courseId, lessonId]
+  );
   const { data: lesson, isLoading } = useDoc(lessonRef);
 
   const allLessonsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "courses", courseId as string, "lessons")),
+    firestore ? query(collection(firestore, "courses", courseId as string, "lessons"), orderBy("order", "asc")) : null,
     [firestore, courseId]
   );
   const { data: allLessons } = useCollection(allLessonsQuery);
 
   const progressRef = useMemoFirebase(() => 
-    user ? doc(firestore, "progress", `${user.uid}_${courseId}`) : null,
+    (user && firestore) ? doc(firestore, "progress", `${user.uid}_${courseId}`) : null,
     [firestore, user, courseId]
   );
   const { data: progress, isLoading: progressLoading } = useDoc(progressRef);
 
   const submissionRef = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user || !firestore) return null;
     return doc(firestore, "submissions", `${user.uid}_${lessonId}`);
   }, [firestore, user, lessonId]);
   const { data: submission } = useDoc(submissionRef);
@@ -127,7 +131,7 @@ export default function LessonPlayer() {
                 className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px] md:text-xs px-4" 
                 disabled={!hasCommitted || enrolling}
                 onClick={async () => {
-                  if (!user) return;
+                  if (!user || !firestore) return;
                   setEnrolling(true);
                   try {
                     await setDoc(doc(firestore, "progress", `${user.uid}_${courseId}`), {
@@ -176,7 +180,7 @@ export default function LessonPlayer() {
   }
 
   const handleCompleteLesson = () => {
-    if (!user || !progressRef) return;
+    if (!user || !progressRef || !firestore) return;
     
     const isNewCompletion = !progress?.completedLessons?.includes(lessonId);
     const now = new Date();
@@ -225,7 +229,7 @@ export default function LessonPlayer() {
   };
 
   const handleSubmitQuiz = () => {
-    if (!user || !lesson.quizQuestions) return;
+    if (!user || !lesson.quizQuestions || !firestore) return;
     setSubmitting(true);
     
     const quizResults = lesson.quizQuestions.map((q: any, idx: number) => {
@@ -380,7 +384,7 @@ export default function LessonPlayer() {
                               ))}
                             </RadioGroup>
                           ) : q.type === "SHORT_ANSWER" ? (
-                            <Input 
+                            <ShadInput 
                               className="bg-white/5 border-white/10 h-14 rounded-2xl text-white focus:ring-primary text-sm p-4"
                               placeholder="Type your tactical response..."
                               value={answers[qIdx] || ""}

@@ -62,7 +62,7 @@ function StudentCountBadge({ courseId, firestore }: { courseId: string, firestor
   const [count, setCount] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!courseId) return;
+    if (!courseId || !firestore) return;
     const fetchCount = async () => {
       try {
         const q = query(collection(firestore, "progress"), where("courseId", "==", courseId));
@@ -86,7 +86,7 @@ function StudentCountBadge({ courseId, firestore }: { courseId: string, firestor
 
 function CourseLessonsPreview({ courseId, firestore }: { courseId: string, firestore: any }) {
   const lessonsQuery = useMemoFirebase(() => {
-    if (!courseId) return null;
+    if (!courseId || !firestore) return null;
     return query(collection(firestore, "courses", courseId, "lessons"));
   }, [firestore, courseId]);
   const { data: rawLessons, isLoading } = useCollection(lessonsQuery);
@@ -167,23 +167,23 @@ export default function AdminAcademyManager() {
   });
   const [sectionForm, setSectionForm] = useState({ title: "", order: 1 });
 
-  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const profileRef = useMemoFirebase(() => user && firestore ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
 
   const coursesQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
+    (user && firestore) ? query(collection(firestore, "courses"), orderBy("createdAt", "desc")) : null, 
     [firestore, user]
   );
   const { data: courses } = useCollection(coursesQuery);
 
   const submissionsQuery = useMemoFirebase(() => {
-    return query(collection(firestore, "submissions"), where("status", "==", "PENDING"));
+    return firestore ? query(collection(firestore, "submissions"), where("status", "==", "PENDING")) : null;
   }, [firestore]);
   const { data: pendingSubmissions } = useCollection(submissionsQuery);
 
   useEffect(() => {
     const fetchNames = async () => {
-      if (!pendingSubmissions || pendingSubmissions.length === 0) {
+      if (!pendingSubmissions || pendingSubmissions.length === 0 || !firestore) {
         setGradedSubmissions([]);
         return;
       }
@@ -227,6 +227,7 @@ export default function AdminAcademyManager() {
 
   const handleCreateCourse = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!firestore) return;
     const courseId = selectedCourse ? selectedCourse.id : doc(collection(firestore, "courses")).id;
     const courseData = {
       ...newCourse,
@@ -246,7 +247,7 @@ export default function AdminAcademyManager() {
 
   const handleSaveSection = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedCourse) return;
+    if (!selectedCourse || !firestore) return;
     const actualSectionId = doc(collection(firestore, "courses", selectedCourse.id, "sections")).id;
     setDocumentNonBlocking(doc(firestore, "courses", selectedCourse.id, "sections", actualSectionId), {
       ...sectionForm,
@@ -259,7 +260,7 @@ export default function AdminAcademyManager() {
 
   const handleSaveLesson = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedCourse) return;
+    if (!selectedCourse || !firestore) return;
     const lessonId = selectedLesson ? selectedLesson.id : doc(collection(firestore, "courses", selectedCourse.id, "lessons")).id;
     const lessonRef = doc(firestore, "courses", selectedCourse.id, "lessons", lessonId);
     updateDocumentNonBlocking(lessonRef, {
@@ -274,7 +275,7 @@ export default function AdminAcademyManager() {
   };
 
   const loadStudents = async (courseId: string) => {
-    if (!courseId) return;
+    if (!courseId || !firestore) return;
     setStudentsLoading(true);
     setStudents([]);
     try {
@@ -300,6 +301,7 @@ export default function AdminAcademyManager() {
   };
 
   const finalizeGrading = (sub: any) => {
+    if (!firestore) return;
     setIsFinalizingGrading(sub.id);
     const finalScore = sub.quizResults.filter((r: any) => r.isCorrect).length;
     updateDocumentNonBlocking(doc(firestore, "submissions", sub.id), { 

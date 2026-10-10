@@ -19,7 +19,10 @@ export function StartupLoader() {
 
   const words = ["Connect", "Grow", "Lead", "Together", "Welcome Saint"];
 
-  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const landingSettingsRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "settings", "landing") : null, 
+    [firestore]
+  );
   const { data: landingSettings } = useDoc(landingSettingsRef);
   
   const loadingLogoUrl = useResolvedMedia(landingSettings?.loadingLogoUrl);

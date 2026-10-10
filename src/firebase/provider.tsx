@@ -117,8 +117,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
     throw new Error('useFirebase must be used within a FirebaseProvider.');
   }
 
-  // Removed the throw-if-missing-services check to prevent SSR crashes.
-  // Downstream components should guard their usage of firestore/auth if needed.
+  // DO NOT throw here. Let components handle null services during SSR/Hydration.
   return context;
 };
 

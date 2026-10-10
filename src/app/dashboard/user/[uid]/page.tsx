@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -147,14 +148,14 @@ export default function UserProfileHub() {
 
   const isMe = currentUser?.uid === uid;
 
-  const userRef = useMemoFirebase(() => doc(firestore, "users", uid as string), [firestore, uid]);
+  const userRef = useMemoFirebase(() => (uid && firestore) ? doc(firestore, "users", uid as string) : null, [firestore, uid]);
   const { data: targetUser, isLoading: userLoading } = useDoc(userRef);
 
-  const legacyProfileRef = useMemoFirebase(() => doc(firestore, "profiles", uid as string), [firestore, uid]);
+  const legacyProfileRef = useMemoFirebase(() => (uid && firestore) ? doc(firestore, "profiles", uid as string) : null, [firestore, uid]);
   const { data: legacyProfile } = useDoc(legacyProfileRef);
 
   const postsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "posts"), where("userId", "==", uid), orderBy("createdAt", "desc"), limit(50)),
+    (uid && firestore) ? query(collection(firestore, "posts"), where("userId", "==", uid), orderBy("createdAt", "desc"), limit(50)) : null,
     [firestore, uid]
   );
   const { data: posts } = useCollection(postsQuery);
@@ -163,18 +164,18 @@ export default function UserProfileHub() {
   const [queryTime] = useState(() => new Date().toISOString());
   
   const storiesQuery = useMemoFirebase(() => 
-    query(
+    (uid && firestore) ? query(
       collection(firestore, "stories"), 
       where("userId", "==", uid),
       where("expiresAt", ">", queryTime),
       orderBy("expiresAt", "desc")
-    ),
+    ) : null,
     [firestore, uid, queryTime]
   );
   const { data: userStories } = useCollection(storiesQuery);
 
   const followCheckRef = useMemoFirebase(() => 
-    currentUser ? doc(firestore, "users", currentUser.uid, "following", uid as string) : null,
+    (currentUser && uid && firestore) ? doc(firestore, "users", currentUser.uid, "following", uid as string) : null,
     [firestore, currentUser, uid]
   );
   const { data: followDoc } = useDoc(followCheckRef);
@@ -184,7 +185,7 @@ export default function UserProfileHub() {
   }, [followDoc]);
 
   const handleFollow = async () => {
-    if (!currentUser || isSyncing) return;
+    if (!currentUser || !firestore || isSyncing) return;
     setIsSyncing(true);
     try {
       await toggleFollow(firestore, currentUser.uid, uid as string, isFollowing);
@@ -198,7 +199,7 @@ export default function UserProfileHub() {
   };
 
   const handleLikePost = (post: any) => {
-    if (!currentUser) return;
+    if (!currentUser || !firestore) return;
     const isLiked = (post.likes || []).includes(currentUser.uid);
     const postRef = doc(firestore, "posts", post.id);
     updateDocumentNonBlocking(postRef, {

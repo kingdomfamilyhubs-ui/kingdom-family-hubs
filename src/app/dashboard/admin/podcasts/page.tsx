@@ -104,19 +104,20 @@ export default function PodcastStudioAdmin() {
   const [episodeForm, setEpisodeForm] = useState({ title: "", description: "", audioUrl: "", duration: "15:00", order: 1 });
 
   const seriesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "podcasts"), orderBy("createdAt", "desc")),
+    firestore ? query(collection(firestore, "podcasts"), orderBy("createdAt", "desc")) : null,
     [firestore]
   );
   const { data: allSeries } = useCollection(seriesQuery);
 
   const episodesQuery = useMemoFirebase(() => 
-    selectedSeries ? query(collection(firestore, "podcasts", selectedSeries.id, "episodes"), orderBy("order", "asc")) : null,
+    (selectedSeries && firestore) ? query(collection(firestore, "podcasts", selectedSeries.id, "episodes"), orderBy("order", "asc")) : null,
     [firestore, selectedSeries]
   );
   const { data: currentEpisodes } = useCollection(episodesQuery);
 
   const handleSaveSeries = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!firestore) return;
     const id = editingItem ? editingItem.id : doc(collection(firestore, "podcasts")).id;
     setDocumentNonBlocking(doc(firestore, "podcasts", id), {
       ...seriesForm,
@@ -147,6 +148,7 @@ export default function PodcastStudioAdmin() {
 
   const handleDeleteSeries = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!firestore) return;
     if (!confirm("Confirm termination of this series and all associated signals?")) return;
     deleteDocumentNonBlocking(doc(firestore, "podcasts", id));
     if (selectedSeries?.id === id) setSelectedSeries(null);
@@ -155,7 +157,7 @@ export default function PodcastStudioAdmin() {
 
   const handleSaveEpisode = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedSeries) return;
+    if (!selectedSeries || !firestore) return;
     const id = doc(collection(firestore, "podcasts", selectedSeries.id, "episodes")).id;
     setDocumentNonBlocking(doc(firestore, "podcasts", selectedSeries.id, "episodes", id), {
       ...episodeForm,

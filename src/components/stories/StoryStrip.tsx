@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -26,11 +27,11 @@ export function StoryStrip() {
 
   // Grid Query: Fetch active stories that haven't expired (24h)
   const storiesQuery = useMemoFirebase(() => 
-    query(
+    firestore ? query(
       collection(firestore, "stories"), 
       where("expiresAt", ">", queryTime),
       orderBy("expiresAt", "desc")
-    ),
+    ) : null,
     [firestore, queryTime]
   );
   const { data: rawStories, isLoading } = useCollection(storiesQuery);

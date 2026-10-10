@@ -86,7 +86,7 @@ export default function DynamicPageRenderer() {
   const firestore = useFirestore();
 
   const pagesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "pages"), where("slug", "==", slug), limit(1)),
+    firestore ? query(collection(firestore, "pages"), where("slug", "==", slug), limit(1)) : null,
     [firestore, slug]
   );
   const { data: pages, isLoading } = useCollection(pagesQuery);
@@ -148,23 +148,26 @@ export function BlockRenderer({ block, pageTitle }: { block: any, pageTitle: str
   const firestore = useFirestore();
 
   // THEME Metadata Sync
-  const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
+  const landingSettingsRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "settings", "landing") : null, 
+    [firestore]
+  );
   const { data: landingSettings } = useDoc(landingSettingsRef);
 
   const leadersQuery = useMemoFirebase(() => 
-    query(collection(firestore, "leadership_registry"), orderBy("createdAt", "asc")),
+    firestore ? query(collection(firestore, "leadership_registry"), orderBy("createdAt", "asc")) : null,
     [firestore]
   );
   const { data: executiveRoster } = useCollection(leadersQuery);
 
   const latestPostsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "posts"), orderBy("createdAt", "desc"), limit(3)),
+    firestore ? query(collection(firestore, "posts"), orderBy("createdAt", "desc"), limit(3)) : null,
     [firestore]
   );
   const { data: latestPosts } = useCollection(latestPostsQuery);
 
   const latestPagesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "pages"), where("status", "==", "PUBLISHED"), orderBy("updatedAt", "desc"), limit(5)),
+    firestore ? query(collection(firestore, "pages"), where("status", "==", "PUBLISHED"), orderBy("updatedAt", "desc"), limit(5)) : null,
     [firestore]
   );
   const { data: latestPages } = useCollection(latestPagesQuery);
@@ -182,7 +185,7 @@ export function BlockRenderer({ block, pageTitle }: { block: any, pageTitle: str
               <div className="relative flex flex-col items-center">
                 <div className="h-[280px] w-[280px] md:h-[350px] md:w-[450px] rounded-[3.5rem] overflow-hidden border-8 border-slate-50 shadow-2xl relative z-10 transition-transform group-hover:scale-105">
                   <SmartAvatar src={founder.image} fallback={founder.name[0]} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-10 transition-opacity" />
                 </div>
                 <div className="-mt-8 bg-white text-slate-900 border border-slate-100 px-8 py-2.5 rounded-full shadow-2xl z-20 flex items-center gap-3">
                    <ShieldCheck className="h-5 w-5 text-primary" />

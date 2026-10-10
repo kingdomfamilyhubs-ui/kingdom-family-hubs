@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -68,13 +69,14 @@ export default function AudioVaultAdmin() {
   });
 
   const audioQuery = useMemoFirebase(() => 
-    query(collection(firestore, "audio_vault"), orderBy("createdAt", "desc")),
+    firestore ? query(collection(firestore, "audio_vault"), orderBy("createdAt", "desc")) : null,
     [firestore]
   );
   const { data: audioItems, isLoading } = useCollection(audioQuery);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!firestore) return;
     if (!form.audioUrl) {
       toast({ variant: "destructive", title: "Audio Signal Missing" });
       return;
@@ -183,6 +185,7 @@ export default function AudioVaultAdmin() {
   };
 
   const handleDelete = (id: string) => {
+    if (!firestore) return;
     if (!confirm("Confirm termination of this acoustic coordinate?")) return;
     deleteDocumentNonBlocking(doc(firestore, "audio_vault", id));
     toast({ title: "Signal Terminated" });

@@ -77,35 +77,38 @@ export default function CourseOverview() {
     setIsMounted(true);
   }, []);
 
-  const courseRef = useMemoFirebase(() => doc(firestore, "courses", courseId as string), [firestore, courseId]);
+  const courseRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "courses", courseId as string) : null, 
+    [firestore, courseId]
+  );
   const { data: course, isLoading: courseLoading } = useDoc(courseRef);
 
   const sectionsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "courses", courseId as string, "sections")), 
+    firestore ? query(collection(firestore, "courses", courseId as string, "sections"), orderBy("order", "asc")) : null, 
     [firestore, courseId]
   );
   const { data: rawSections } = useCollection(sectionsQuery);
 
   const lessonsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "courses", courseId as string, "lessons")), 
+    firestore ? query(collection(firestore, "courses", courseId as string, "lessons"), orderBy("order", "asc")) : null, 
     [firestore, courseId]
   );
   const { data: rawLessons } = useCollection(lessonsQuery);
 
   const progressRef = useMemoFirebase(() => 
-    user ? doc(firestore, "progress", `${user.uid}_${courseId}`) : null, 
+    (user && firestore) ? doc(firestore, "progress", `${user.uid}_${courseId}`) : null, 
     [firestore, user, courseId]
   );
   const { data: progress, isLoading: progressLoading } = useDoc(progressRef);
 
   const allUserProgressQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "progress"), where("userId", "==", user.uid)) : null,
+    (user && firestore) ? query(collection(firestore, "progress"), where("userId", "==", user.uid)) : null,
     [firestore, user]
   );
   const { data: allUserProgress } = useCollection(allUserProgressQuery);
 
   const txQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "transactions"), where("userId", "==", user.uid), where("status", "==", "VERIFIED")) : null,
+    (user && firestore) ? query(collection(firestore, "transactions"), where("userId", "==", user.uid), where("status", "==", "VERIFIED")) : null,
     [firestore, user]
   );
   const { data: userTransactions } = useCollection(txQuery);
@@ -129,7 +132,7 @@ export default function CourseOverview() {
   const isPaid = !course.price || (progress?.isPaid);
 
   const handleEnroll = async () => {
-    if (!user || !courseId || !hasCommitted) return;
+    if (!user || !courseId || !hasCommitted || !firestore) return;
     if (isBlockedByOther) {
       toast({ 
         variant: "destructive", 
@@ -188,8 +191,8 @@ export default function CourseOverview() {
     );
   }
 
-  const sections = (rawSections || []).sort((a, b) => (a.order || 0) - (b.order || 0));
-  const lessons = (rawLessons || []).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const sections = (rawSections || []);
+  const lessons = (rawLessons || []);
 
   const isLessonUnlocked = (lessonIdx: number) => {
     if (!isPaid) return false;

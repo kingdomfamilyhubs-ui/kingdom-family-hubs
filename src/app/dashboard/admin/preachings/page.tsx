@@ -98,13 +98,14 @@ export default function PreachingAdminTerminal() {
   });
 
   const preachingQuery = useMemoFirebase(() => 
-    query(collection(firestore, "preachings"), orderBy("date", "desc")),
+    firestore ? query(collection(firestore, "preachings"), orderBy("date", "desc")) : null,
     [firestore]
   );
   const { data: preachings, isLoading } = useCollection(preachingQuery);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!firestore) return;
     const id = editingItem ? editingItem.id : doc(collection(firestore, "preachings")).id;
     try {
       await setDoc(doc(firestore, "preachings", id), {
@@ -190,6 +191,7 @@ export default function PreachingAdminTerminal() {
   };
 
   const handleDelete = (id: string) => {
+    if (!firestore) return;
     if (!confirm("Confirm termination of this preaching coordinate?")) return;
     deleteDocumentNonBlocking(doc(firestore, "preachings", id));
     toast({ title: "Signal Removed" });
@@ -212,106 +214,108 @@ export default function PreachingAdminTerminal() {
             <h2 className="text-4xl font-black italic uppercase leading-none text-slate-900">Preaching Admin</h2>
           </div>
           
-          <Dialog open={isEditing} onOpenChange={(v) => { setIsEditing(v); if(!v) resetForm(); }}>
-            <DialogTrigger asChild>
-              <Button onClick={() => { resetForm(); setIsEditing(true); }} className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
-                <Plus className="h-4 w-4 mr-2 text-primary" /> Dispatch New Preaching
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-4xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle className="text-3xl font-black uppercase italic">Preaching Archive</DialogTitle>
-                <DialogDescription className="text-slate-500">Log Sunday, Wednesday, or Friday service impartations with audio, video, or article text.</DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleSave} className="space-y-6 pt-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Preaching Title</Label>
-                  <Input required value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" />
-                </div>
-                
-                <div className="grid grid-cols-2 gap-4">
+          <div className="flex gap-3 flex-wrap">
+            <Dialog open={isEditing} onOpenChange={(v) => { setIsEditing(v); if(!v) resetForm(); }}>
+              <DialogTrigger asChild>
+                <Button onClick={() => { resetForm(); setIsEditing(true); }} className="h-14 px-8 rounded-2xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-2xl">
+                  <Plus className="h-4 w-4 mr-2 text-primary" /> Dispatch New Preaching
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-4xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="text-3xl font-black uppercase italic">Preaching Archive</DialogTitle>
+                  <DialogDescription className="text-slate-500">Log Sunday, Wednesday, or Friday service impartations with audio, video, or article text.</DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleSave} className="space-y-6 pt-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Service Type</Label>
-                    <Select value={form.serviceType} onValueChange={v => setForm({...form, serviceType: v})}>
-                      <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] uppercase font-bold"><SelectValue /></SelectTrigger>
-                      <SelectContent className="bg-[#0b0e14] text-white">
-                        {SERVICE_TYPES.map(s => <SelectItem key={s.id} value={s.id} className="text-[10px] font-black uppercase">{s.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Preaching Title</Label>
+                    <Input required value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" />
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Date</Label>
-                    <Input type="date" value={form.date} onChange={e => setForm({...form, date: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs h-11" required />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Banner (Cover Photo)</Label>
-                   <div 
-                    className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
-                    onClick={() => !isUploadingThumb && thumbInputRef.current?.click()}
-                   >
-                     <PreachingThumbPreview src={form.imageUrl} />
-                     {isUploadingThumb && (
-                       <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                         <Loader2 className="h-6 w-6 animate-spin text-accent" />
-                       </div>
-                     )}
-                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                        <Camera className="h-8 w-8 text-white" />
-                     </div>
-                   </div>
-                   <input type="file" ref={thumbInputRef} className="hidden" accept="image/*" onChange={handleThumbnailUpload} />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Audio Signal (MP3)</Label>
-                    <div className="flex gap-2">
-                       <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={isUploading} className="flex-1 h-12 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
-                         {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Upload className="h-4 w-4 mr-2" />} {form.audioUrl ? "Capturing..." : "Upload MP3"}
-                       </Button>
-                       <input type="file" ref={audioInputRef} className="hidden" accept="audio/*" onChange={handleAudioUpload} />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Service Type</Label>
+                      <Select value={form.serviceType} onValueChange={v => setForm({...form, serviceType: v})}>
+                        <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] uppercase font-bold"><SelectValue /></SelectTrigger>
+                        <SelectContent className="bg-[#0b0e14] text-white">
+                          {SERVICE_TYPES.map(s => <SelectItem key={s.id} value={s.id} className="text-[10px] font-black uppercase">{s.label}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Date</Label>
+                      <Input type="date" value={form.date} onChange={e => setForm({...form, date: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs h-11" required />
                     </div>
                   </div>
+
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Video Signal (URL)</Label>
-                    <Input value={form.videoUrl} onChange={e => setForm({...form, videoUrl: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs h-12" placeholder="YouTube/Vimeo Link" />
+                     <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Banner (Cover Photo)</Label>
+                     <div 
+                      className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
+                      onClick={() => !isUploadingThumb && thumbInputRef.current?.click()}
+                     >
+                       <PreachingThumbPreview src={form.imageUrl} />
+                       {isUploadingThumb && (
+                         <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                           <Loader2 className="h-6 w-6 animate-spin text-accent" />
+                         </div>
+                       )}
+                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                          <Camera className="h-8 w-8 text-white" />
+                       </div>
+                     </div>
+                     <input type="file" ref={thumbInputRef} className="hidden" accept="image/*" onChange={handleThumbnailUpload} />
                   </div>
-                </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Audio Signal (MP3)</Label>
+                      <div className="flex gap-2">
+                         <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={isUploading} className="flex-1 h-12 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
+                           {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Upload className="h-4 w-4 mr-2" />} {form.audioUrl ? "Capturing..." : "Upload MP3"}
+                         </Button>
+                         <input type="file" ref={audioInputRef} className="hidden" accept="audio/*" onChange={handleAudioUpload} />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Video Signal (URL)</Label>
+                      <Input value={form.videoUrl} onChange={e => setForm({...form, videoUrl: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs h-12" placeholder="YouTube/Vimeo Link" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Mantle (Preacher)</Label>
+                      <Input value={form.author} onChange={e => setForm({...form, author: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" required />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Scriptural Anchor</Label>
+                      <Input value={form.reference} onChange={e => setForm({...form, reference: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" placeholder="e.g. John 3:16" />
+                    </div>
+                  </div>
+
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Mantle (Preacher)</Label>
-                    <Input value={form.author} onChange={e => setForm({...form, author: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" required />
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Short Summary</Label>
+                    <Textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[80px] text-xs" />
                   </div>
+
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500">Scriptural Anchor</Label>
-                    <Input value={form.reference} onChange={e => setForm({...form, reference: e.target.value})} className="bg-white/5 border-white/10 text-white h-12" placeholder="e.g. John 3:16" />
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Article Content (Optional)</Label>
+                    <Textarea value={form.articleContent} onChange={e => setForm({...form, articleContent: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[250px] text-sm p-4 leading-relaxed" placeholder="Type the full message text here..." />
                   </div>
-                </div>
 
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Short Summary</Label>
-                  <Textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[80px] text-xs" />
-                </div>
+                  <Button type="submit" disabled={isUploading || isUploadingThumb} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                     <ShieldCheck className="h-5 w-5 text-primary mr-2" /> {editingItem ? 'Authorize Adjustment' : 'Archive Impartation'}
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
 
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Article Content (Optional)</Label>
-                  <Textarea value={form.articleContent} onChange={e => setForm({...form, articleContent: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[250px] text-sm p-4 leading-relaxed" placeholder="Type the full message text here..." />
-                </div>
-
-                <Button type="submit" disabled={isUploading || isUploadingThumb} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                   <ShieldCheck className="h-5 w-5 text-primary mr-2" /> {editingItem ? 'Authorize Adjustment' : 'Archive Impartation'}
-                </Button>
-              </form>
-            </DialogContent>
-          </Dialog>
-        </div>
-
-        <div className="relative group pt-4">
-          <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input placeholder="Scan archive roster..." className="h-12 bg-white border-slate-100 rounded-xl pl-12 text-xs" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+          <div className="relative group pt-4">
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Input placeholder="Scan archive roster..." className="h-12 bg-white border-slate-100 rounded-xl pl-12 text-xs" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+          </div>
         </div>
       </header>
 

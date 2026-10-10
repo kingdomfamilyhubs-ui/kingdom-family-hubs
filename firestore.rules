@@ -14,11 +14,23 @@ service cloud.firestore {
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
     
     function isAdmin() {
       return isSignedIn() && (
         get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId in ['High Command', 'Admin', 'Coordinator'] ||
-        request.auth.token.email in ['kingdomfamilyhubs@gmail.com', 'josephtryson@gmail.com']
+        request.auth.token.email in ['kingdomfamilyhubs@gmail.com', 'josephtryson@gmail.com', 'norahtryson0@gmail.com', 'growinginfaithglobalchurch@gmail.com']
+      );
+    }
+
+    // MANDATORY 30-DAY PROTOCOL
+    function isEligible() {
+      return isSignedIn() && (
+        request.time > getUserData().createdAt + duration.value(30, 'd') ||
+        isAdmin()
       );
     }
 
@@ -61,7 +73,8 @@ service cloud.firestore {
     }
 
     match /progress/{id} {
-      allow read, write: if isSignedIn();
+      allow read: if isSignedIn();
+      allow write: if isEligible();
     }
 
     match /followup_tasks/{taskId} {
@@ -74,21 +87,31 @@ service cloud.firestore {
 
     match /posts/{postId} {
       allow read: if true;
-      allow create: if isSignedIn();
+      allow create: if isEligible();
       allow update, delete: if isOwner(resource.data.userId) || isAdmin();
-      match /comments/{id} { allow read: if true; allow write: if isSignedIn(); }
+      match /comments/{id} { allow read: if true; allow write: if isEligible(); }
     }
 
     match /conversations/{convoId} {
       allow read: if isSignedIn() && request.auth.uid in resource.data.participantIds;
-      allow write: if isSignedIn();
+      allow write: if isEligible();
     }
 
     match /friend_requests/{reqId} {
-      allow read, write: if isSignedIn();
+      allow read: if isSignedIn();
+      allow write: if isEligible();
     }
     
     match /media_signals/{id} { allow read: if true; allow write: if isSignedIn(); }
     match /support_signals/{id} { allow read: if isAdmin(); allow create: if true; }
+
+    // TREASURY & LOGS
+    match /transactions/{id} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isSignedIn();
+    }
+    match /expenditures/{id} {
+      allow read, write: if isAdmin();
+    }
   }
 }

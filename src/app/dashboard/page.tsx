@@ -42,9 +42,11 @@ import {
   BookMarked,
   Book,
   Wallet,
-  Banknote
+  Banknote,
+  Clock,
+  Shield
 } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -119,7 +121,7 @@ TacticalGridItem.displayName = "TacticalGridItem";
 
 export default function Dashboard() {
   const router = useRouter();
-  const { perspective, isSwitching } = usePerspective();
+  const { perspective, isSwitching, isEligible, countdownText, eligibilityDate } = usePerspective();
   const firestore = useFirestore();
   const { user } = useUser();
 
@@ -146,13 +148,37 @@ export default function Dashboard() {
       <motion.header 
         key={perspective}
         initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}
-        className="text-center space-y-4 mb-12 md:mb-16 relative z-20 pt-8"
+        className="text-center space-y-4 mb-12 md:mb-16 relative z-20 pt-8 w-full max-w-4xl"
       >
-        <div className="inline-flex items-center gap-4 bg-white/5 backdrop-blur-2xl border border-white/10 px-8 py-2 rounded-full shadow-2xl">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#facc15]" />
-          <span className="text-[9px] font-black uppercase tracking-[0.6em] text-white/80">{perspective.replace('_', ' ')} SECTOR</span>
+        <div className="flex flex-col items-center gap-6">
+          <div className="inline-flex items-center gap-4 bg-white/5 backdrop-blur-2xl border border-white/10 px-8 py-2 rounded-full shadow-2xl">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#facc15]" />
+            <span className="text-[9px] font-black uppercase tracking-[0.6em] text-white/80">{perspective.replace('_', ' ')} SECTOR</span>
+          </div>
+
+          {!isEligible && (
+            <Card className="w-full bg-amber-500/10 border-2 border-dashed border-amber-500/20 p-6 rounded-[2.5rem] animate-in slide-in-from-top duration-700">
+               <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                  <div className="flex items-center gap-4 text-left">
+                     <div className="h-12 w-12 rounded-2xl bg-amber-500 flex items-center justify-center text-primary shadow-xl shrink-0">
+                        <Clock className="h-6 w-6" />
+                     </div>
+                     <div className="space-y-1">
+                        <h4 className="text-sm font-black uppercase italic text-amber-500 leading-none">Orientation Mandate Active</h4>
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed">
+                          Standard 30-day synchronization period. Access full grid in {countdownText}.
+                        </p>
+                     </div>
+                  </div>
+                  <Badge variant="outline" className="border-amber-500/20 text-amber-500 font-black text-[9px] px-6 py-2 rounded-full">
+                    ELIGIBLE: {eligibilityDate?.toLocaleDateString()}
+                  </Badge>
+               </div>
+            </Card>
+          )}
         </div>
-        <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[10rem] font-headline font-black text-white tracking-tighter leading-none italic uppercase">
+
+        <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[10rem] font-headline font-black text-white tracking-tighter leading-none italic uppercase mt-12">
           {perspective === 'VISITOR' ? 'VISITOR' : perspective === 'CHURCH' ? 'COMMAND' : 'FAMILY HUB'}
         </h1>
       </motion.header>

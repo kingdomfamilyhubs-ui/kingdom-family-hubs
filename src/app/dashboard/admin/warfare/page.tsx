@@ -1,8 +1,9 @@
+
 "use client";
 
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, doc, serverTimestamp, query, orderBy, where, deleteDoc } from "firebase/firestore";
+import { collection, query, doc, serverTimestamp, orderBy, where, deleteDoc } from "firebase/firestore";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -87,11 +88,11 @@ export default function WarfareAdminTerminal() {
     author: "High Command"
   });
 
-  const profileRef = useMemoFirebase(() => user ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
+  const profileRef = useMemoFirebase(() => (user && firestore) ? doc(firestore, "profiles", user.uid) : null, [firestore, user]);
   const { data: profile } = useDoc(profileRef);
 
   const briefingsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "warfare_briefings"), orderBy("createdAt", "desc")),
+    firestore ? query(collection(firestore, "warfare_briefings"), orderBy("createdAt", "desc")) : null,
     [firestore]
   );
   const { data: briefings, isLoading } = useCollection(briefingsQuery);
@@ -101,6 +102,7 @@ export default function WarfareAdminTerminal() {
 
   const handleDispatch = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!firestore) return;
     setLoading(true);
     
     const id = editingItem ? editingItem.id : doc(collection(firestore, "warfare_briefings")).id;
@@ -138,6 +140,7 @@ export default function WarfareAdminTerminal() {
   };
 
   const handleDelete = (id: string) => {
+    if (!firestore) return;
     deleteDocumentNonBlocking(doc(firestore, "warfare_briefings", id));
     toast({ title: "Signal Terminated" });
   };
