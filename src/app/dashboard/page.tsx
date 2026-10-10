@@ -37,7 +37,9 @@ import {
   Headphones,
   Gamepad2,
   Swords,
-  Heart
+  Heart,
+  MonitorPlay,
+  UserCheck
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -234,7 +236,7 @@ export default function Dashboard() {
   const { user } = useUser();
 
   const profileRef = useMemoFirebase(() => 
-    user && firestore ? doc(firestore, "profiles", user.uid) : null,
+    (user && firestore) ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
