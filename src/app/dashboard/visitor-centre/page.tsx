@@ -36,7 +36,9 @@ import {
   Flame,
   MessageCircle,
   Award,
-  Crown
+  Crown,
+  ArrowRight,
+  Quote
 } from "lucide-react";
 import {
   Dialog,
@@ -97,24 +99,24 @@ export default function VisitorDashboard() {
   const visitorHeroUrl = useResolvedMedia(landingSettings?.visitorHeroImageUrl);
 
   const visitorQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore!, "visitors"), where("userId", "==", user.uid), limit(1)) : null,
+    user && firestore ? query(collection(firestore, "visitors"), where("userId", "==", user.uid), limit(1)) : null,
     [firestore, user]
   );
   const { data: visitors } = useCollection(visitorQuery);
   const visitor = visitors?.[0];
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore!, "profiles", user.uid) : null,
+    user && firestore ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
 
   const handleDispatchIntro = async () => {
-    if (!user || !introductionText.trim()) return;
+    if (!user || !introductionText.trim() || !firestore) return;
     setSubmittingIntro(true);
     try {
       const authorName = profile?.fullName || user.displayName || "New Visitor";
-      await addDoc(collection(firestore!, "posts"), {
+      await addDoc(collection(firestore, "posts"), {
         userId: user.uid,
         author: authorName,
         avatar: profile?.photoURL || user.photoURL || "",
@@ -138,10 +140,10 @@ export default function VisitorDashboard() {
 
   const handleServiceRegistration = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || !firestore) return;
     setSubmittingReg(true);
     try {
-      await registerForService(firestore!, user.uid, {
+      await registerForService(firestore, user.uid, {
         fullName: profile?.fullName || user.displayName || "Visitor",
         ...regForm,
         type: "SUNDAY_SERVICE"
@@ -211,6 +213,47 @@ export default function VisitorDashboard() {
         </section>
       )}
 
+      {/* WELCOME BRIEFING SECTOR */}
+      <section className="max-w-[1600px] mx-auto px-6 md:px-10 mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+           <Card className="rounded-[3rem] border-none bg-slate-50 p-10 border border-slate-100 flex flex-col justify-center shadow-inner relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-6 opacity-5"><Quote className="h-32 w-32" /></div>
+              <div className="space-y-6 relative z-10">
+                 <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-white"><ShieldCheck className="h-6 w-6" /></div>
+                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Institutional Greeting</span>
+                 </div>
+                 <p className="text-xl md:text-2xl font-black italic text-slate-900 leading-tight">
+                    "Greetings and welcome to Growing In Faith Global Church! We are delighted that you have chosen to walk with us. Our mandate is to help you discover your identity and deploy you into your divine purpose."
+                 </p>
+                 <div className="flex items-center gap-4">
+                    <SmartAvatar fallback="JT" className="h-12 w-12 border-2 border-white shadow-md" />
+                    <div className="flex flex-col">
+                       <span className="text-xs font-black uppercase text-slate-900 leading-none">Apostle Joseph Tryson</span>
+                       <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-1">High Command</span>
+                    </div>
+                 </div>
+              </div>
+           </Card>
+
+           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 shadow-2xl relative overflow-hidden flex flex-col justify-center border-t-4 border-accent">
+              <div className="absolute top-0 right-0 p-8 opacity-5"><Zap className="h-48 w-48 text-primary" /></div>
+              <div className="space-y-6 relative z-10">
+                 <div className="space-y-2">
+                    <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1.5 rounded-full mb-2">New Alignment</Badge>
+                    <h3 className="text-3xl font-black uppercase italic leading-none">Step Into <br /> Your Journey</h3>
+                 </div>
+                 <p className="text-slate-400 text-sm italic font-medium max-w-sm">
+                   "We have structured a 30-day orientation path to stabilize your foundation and prepare you for territorial deployment."
+                 </p>
+                 <Button onClick={() => router.push('/dashboard/visitor-centre/journey')} className="h-14 px-8 bg-white text-black font-black uppercase rounded-2xl shadow-xl hover:bg-accent hover:text-white transition-all w-fit">
+                    Open Journey Roadmap <ChevronRight className="ml-2 h-4 w-4" />
+                 </Button>
+              </div>
+           </Card>
+        </div>
+      </section>
+
       {/* 3-COLUMN COMMAND GRID */}
       <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 md:p-10 pt-0">
         
@@ -276,25 +319,9 @@ export default function VisitorDashboard() {
                       <ChevronRight className="h-3 w-3 text-slate-600 group-hover:text-accent transition-colors" />
                    </div>
                  <Button onClick={() => setIsIntroducing(true)} className="w-full h-11 bg-accent text-primary font-black uppercase text-[9px] tracking-widest rounded-xl gap-2 mt-2">
-                    <Plus className="h-3 w-3" /> Identity Handshake
+                    <Plus className="h-3" /> Identity Handshake
                  </Button>
               </div>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden">
-            <CardContent className="p-8 space-y-6">
-              <h3 className="text-xl font-black uppercase italic tracking-tighter text-accent">Awards</h3>
-              <div className="flex items-center gap-4 bg-white/5 p-5 rounded-2xl border border-white/5">
-                 <div className="h-10 w-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent"><ShieldCheck className="h-6 w-6" /></div>
-                 <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-black uppercase italic leading-none truncate text-white">Hub Initiate</p>
-                    <p className="text-[8px] font-bold text-slate-500 uppercase mt-1 truncate">Synchronize to Unlock</p>
-                 </div>
-              </div>
-              <Button onClick={() => router.push('/dashboard/growth')} className="w-full h-12 bg-accent hover:brightness-110 text-primary font-black uppercase text-[10px] rounded-xl">
-                View All Progress
-              </Button>
             </CardContent>
           </Card>
         </div>
@@ -459,3 +486,4 @@ export default function VisitorDashboard() {
     </div>
   );
 }
+
