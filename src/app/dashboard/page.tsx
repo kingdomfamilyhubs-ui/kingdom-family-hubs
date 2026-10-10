@@ -40,7 +40,9 @@ import {
   Swords,
   Heart,
   MonitorPlay,
-  UserCheck
+  UserCheck,
+  Camera,
+  Settings
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -109,6 +111,8 @@ TacticalGridItem.displayName = "TacticalGridItem";
 function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile: any, onNavigate: (h: string) => void }) {
   const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "John";
   const firestore = useFirestore();
+  const router = useRouter();
+  const { isAdmin } = usePerspective();
 
   const landingSettingsRef = useMemoFirebase(() => 
     firestore ? doc(firestore, "settings", "landing") : null, 
@@ -131,9 +135,16 @@ function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile:
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/40 to-transparent" />
         </div>
         
-        {/* WORLD LOGO REMOVED PER PROTOCOL */}
-        
-        <div className="flex items-center justify-end relative z-20">
+        <div className="flex items-center justify-end relative z-20 gap-3">
+           {isAdmin && (
+             <Button 
+               variant="outline" 
+               className="bg-black/40 backdrop-blur-md text-white border-white/20 hover:bg-black/60 font-black uppercase text-[8px] h-9 px-4 rounded-xl gap-2"
+               onClick={() => router.push('/dashboard/admin/security')}
+             >
+                <Camera className="h-3.5 w-3.5 text-primary" /> Edit Cover
+             </Button>
+           )}
            <Button variant="ghost" size="icon" className="text-white/60 hover:text-white hover:bg-white/10 rounded-full h-10 w-10" onClick={() => onNavigate('/dashboard')}>
               <X className="h-5 w-5" />
            </Button>

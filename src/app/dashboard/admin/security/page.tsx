@@ -89,7 +89,7 @@ export default function GridSecurityTerminal() {
   const [isAddingLeader, setIsAddingLeader] = useState(false);
   const [leaderForm, setLeaderForm] = useState({ name: "", position: "", photoURL: "" });
 
-  const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "system"), [firestore]);
+  const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, "settings", "system") : null, [firestore]);
   const { data: settings, isLoading } = useDoc(settingsRef);
 
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
@@ -273,12 +273,12 @@ export default function GridSecurityTerminal() {
           </CardContent>
         </Card>
 
-        {/* VISITOR CENTRE BANNER */}
+        {/* FAMILY HUB / VISITOR COVER */}
         <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
           <CardHeader className="p-8 pb-4 border-b border-slate-50 flex flex-row items-center justify-between">
             <div className="space-y-1">
-              <h3 className="text-xl font-black uppercase italic text-slate-900">Visitor Centre Banner</h3>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Visitor Home & Portal Visual</p>
+              <h3 className="text-xl font-black uppercase italic text-slate-900">Family Hub & Visitor Cover</h3>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Internal Perspective Signal</p>
             </div>
             <UserPlus className="h-6 w-6 text-primary" />
           </CardHeader>
@@ -290,7 +290,7 @@ export default function GridSecurityTerminal() {
               <BannerPreview src={landingSettings?.visitorHeroImageUrl} />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2">
                   {uploadingTarget === "VISITOR_HERO" ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-10 w-10 text-white" />}
-                  <span className="text-[10px] font-black uppercase text-white tracking-widest">Update Visitor Banner</span>
+                  <span className="text-[10px] font-black uppercase text-white tracking-widest">Update Cover Signal</span>
               </div>
             </div>
             <input type="file" ref={visitorBannerInputRef} onChange={e => handleMediaUpload(e, "VISITOR_HERO")} className="hidden" accept="image/*" />
@@ -336,7 +336,7 @@ export default function GridSecurityTerminal() {
               >
                 <FounderPreview src={landingSettings?.founder2ImageUrl} />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2 text-center p-4">
-                   {uploadingTarget === "FOUNDER2" ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
+                   {uploadingTarget === "FOUNDER2" ? <Loader2 className="h-6 w-6 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
                    <span className="text-[9px] font-black uppercase text-white">Update Photo</span>
                 </div>
               </div>
