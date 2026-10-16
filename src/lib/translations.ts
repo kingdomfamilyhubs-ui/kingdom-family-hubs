@@ -77,6 +77,7 @@ export const translations = {
     treasury: "Treasury",
     
     high_command: "Administration",
+    command_center: "Command Center",
     grid_security: "Security",
     citizenship_registry: "Member Directory",
     support_signals: "Support Requests",
@@ -221,6 +222,7 @@ export const translations = {
     treasury: "Chuma",
     
     high_command: "Lamulo Lalikulu",
+    command_center: "Command Center",
     grid_security: "Chitetezo cha Grid",
     citizenship_registry: "Registry ya Nzika",
     support_signals: "Mauthenga a Thandizo",

@@ -1,8 +1,7 @@
-
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import Link from "next/navigation";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Users,
@@ -38,7 +37,8 @@ import {
   Swords,
   Wallet,
   Banknote,
-  Radio
+  Radio,
+  Layout
 } from "lucide-react";
 
 import {
@@ -159,6 +159,7 @@ export function DashboardSidebar() {
         title: "Administration",
         perspectives: ["CHURCH", "HUB"],
         items: [
+          { name: "command_center", href: "/dashboard/admin/command-center", icon: Layout, perspectives: ["CHURCH", "HUB"] },
           { name: "grid_security", href: "/dashboard/admin/security", icon: Lock, perspectives: ["CHURCH", "HUB"] },
           { name: "membership_review", href: "/dashboard/admin/membership", icon: Crown, perspectives: ["CHURCH", "HUB"] },
           { name: "visitor_management", href: "/dashboard/admin/visitors", icon: ClipboardList, perspectives: ["CHURCH", "HUB"] },
