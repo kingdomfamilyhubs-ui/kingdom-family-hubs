@@ -1,22 +1,20 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, Zap, ShieldCheck } from "lucide-react";
-import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { Users } from "lucide-react";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
-import { cn } from "@/lib/utils";
 
 /**
  * Sovereign Grid Initialization Terminal
  * Re-engineered for high-impact international standard.
- * Focuses strictly on the institutional logo with a 5-second cycle.
+ * Focuses exclusively on the institutional logo.
  */
 export function StartupLoader() {
   const firestore = useFirestore();
-  const [progress, setProgress] = useState(0);
 
   const landingSettingsRef = useMemoFirebase(() => 
     firestore ? doc(firestore, "settings", "landing") : null, 
@@ -27,22 +25,6 @@ export function StartupLoader() {
   const loadingLogoUrl = useResolvedMedia(landingSettings?.loadingLogoUrl);
   const primaryLogoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
   const activeLogo = loadingLogoUrl || primaryLogoUrl;
-
-  useEffect(() => {
-    const duration = 5000; // Calibrated 5-second cycle
-    const interval = 50;
-    const increment = (interval / duration) * 100;
-
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        const next = prev + increment;
-        if (next >= 100) return 100;
-        return next;
-      });
-    }, interval);
-
-    return () => clearInterval(timer);
-  }, []);
 
   return (
     <motion.div 
@@ -56,7 +38,7 @@ export function StartupLoader() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.05)_0%,transparent_70%)]" />
 
       <div className="relative flex flex-col items-center z-10 w-full max-w-sm px-10">
-        <div className="flex flex-col items-center mb-10">
+        <div className="flex flex-col items-center">
            <div className="h-32 w-32 md:h-48 md:w-48 flex items-center justify-center relative">
              <AnimatePresence mode="wait">
                {activeLogo ? (
@@ -84,38 +66,7 @@ export function StartupLoader() {
              <div className="absolute inset-[-20px] border border-white/5 rounded-full animate-ping opacity-20" />
            </div>
         </div>
-
-        <div className="space-y-4 w-full flex flex-col items-center">
-          {/* Progress Rail - subtle gold loading line */}
-          <div className="w-64 md:w-80 h-[2px] bg-white/5 rounded-full overflow-hidden relative shadow-inner">
-            <motion.div
-              className="h-full bg-accent shadow-[0_0_20px_rgba(250,204,21,0.8)]"
-              style={{ width: `${progress}%` }}
-              transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-            />
-          </div>
-          
-          <div className="flex items-center gap-3 text-[10px] font-black uppercase text-slate-600 tracking-[0.4em] pt-4">
-             <ShieldCheck className="h-4 w-4 animate-pulse" />
-             <span>Syncing Grid</span>
-          </div>
-        </div>
       </div>
-
-      <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.3 }}
-        transition={{ delay: 1, duration: 2 }}
-        className="absolute bottom-16 flex flex-col items-center gap-3 text-center"
-      >
-        <span className="text-[9px] font-black text-white uppercase tracking-[0.8em]">
-          SOVEREIGN ACCESS GRANTED
-        </span>
-        <div className="h-px w-32 bg-white/10" />
-        <span className="text-[8px] font-bold text-white uppercase tracking-[0.4em] opacity-60">
-          Growing In Faith Global Church • 2026
-        </span>
-      </motion.div>
     </motion.div>
   );
 }
