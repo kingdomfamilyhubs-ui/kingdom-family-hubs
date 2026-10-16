@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -45,6 +46,7 @@ import { useTranslation } from "@/context/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { getEmbedUrl } from "@/lib/live";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { usePerspective } from "@/context/PerspectiveContext";
 
 const CATEGORIES = ["ALL", "SUNDAY", "WEDNESDAY", "FRIDAY", "SPECIAL"];
 
@@ -66,6 +68,7 @@ export default function PreachingArchiveTerminal() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const { perspective } = usePerspective();
   
   const [searchTerm, setSearchTerm] = useState("");
   const [activeCategory, setActiveCategory] = useState("ALL");
@@ -74,9 +77,14 @@ export default function PreachingArchiveTerminal() {
 
   const { activeSignal, isPlaying, playSignal } = usePersistentSignal();
 
+  // SECTOR SEGMENTATION: Filter preachings by the active mantle
   const preachingQuery = useMemoFirebase(() => 
-    query(collection(firestore, "preachings"), orderBy("date", "desc")),
-    [firestore]
+    firestore ? query(
+      collection(firestore, "preachings"), 
+      where("targetAccount", "==", perspective),
+      orderBy("date", "desc")
+    ) : null,
+    [firestore, perspective]
   );
   const { data: items, isLoading } = useCollection(preachingQuery);
 
@@ -135,7 +143,7 @@ export default function PreachingArchiveTerminal() {
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <MicVocal className="h-4 w-4 text-accent" />
-              Preaching Archive
+              {perspective} Archive
             </div>
             <h2 className="text-4xl md:text-7xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Impartation signals</h2>
             <p className="text-muted-foreground text-sm font-medium italic max-w-2xl leading-relaxed">
@@ -194,7 +202,7 @@ export default function PreachingArchiveTerminal() {
         ) : filteredItems.length === 0 ? (
           <div className="text-center py-32 bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
             <MicVocal className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-            <h3 className="text-lg font-black uppercase italic text-slate-300">No signals recorded at these coordinates.</h3>
+            <h3 className="text-lg font-black uppercase italic text-slate-300">No signals recorded for this sector.</h3>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

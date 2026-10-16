@@ -3,7 +3,7 @@
 
 import React, { useState, useRef } from "react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, doc, serverTimestamp, setDoc, deleteDoc } from "firebase/firestore";
+import { collection, doc, serverTimestamp, query, orderBy, setDoc, deleteDoc } from "firebase/firestore";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,7 @@ import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
+import { usePerspective } from "@/context/PerspectiveContext";
 
 const SERVICE_TYPES = [
   { id: "SUNDAY", label: "Sunday Main Service" },
@@ -60,10 +61,6 @@ function PreachingThumbPreview({ src }: { src?: string }) {
   return <img src={resolved} className="w-full h-full object-cover rounded-xl" alt="Thumbnail Preview" />;
 }
 
-/**
- * Institutional Roster Thumbnail Component
- * Properly encapsulates the useResolvedMedia hook for use in maps.
- */
 function PreachingRosterThumb({ src }: { src?: string }) {
   const resolved = useResolvedMedia(src);
   if (!src) return null;
@@ -77,6 +74,7 @@ export default function PreachingAdminTerminal() {
   const router = useRouter();
   const audioInputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
+  const { perspective } = usePerspective();
   
   const [isEditing, setIsEditing] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
@@ -94,7 +92,8 @@ export default function PreachingAdminTerminal() {
     imageUrl: "",
     description: "",
     reference: "",
-    articleContent: ""
+    articleContent: "",
+    targetAccount: perspective
   });
 
   const preachingQuery = useMemoFirebase(() => 
@@ -134,7 +133,8 @@ export default function PreachingAdminTerminal() {
       imageUrl: "",
       description: "",
       reference: "",
-      articleContent: ""
+      articleContent: "",
+      targetAccount: perspective
     });
     setEditingItem(null);
   };
@@ -151,7 +151,8 @@ export default function PreachingAdminTerminal() {
       imageUrl: item.imageUrl || "",
       description: item.description || "",
       reference: item.reference || "",
-      articleContent: item.articleContent || ""
+      articleContent: item.articleContent || "",
+      targetAccount: item.targetAccount || perspective
     });
     setIsEditing(true);
   };
@@ -227,6 +228,18 @@ export default function PreachingAdminTerminal() {
                   <DialogDescription className="text-slate-500">Log Sunday, Wednesday, or Friday service impartations with audio, video, or article text.</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSave} className="space-y-6 pt-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase text-slate-500">Target Perspective</Label>
+                    <Select value={form.targetAccount} onValueChange={(v) => setForm({...form, targetAccount: v})}>
+                      <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] font-bold uppercase"><SelectValue /></SelectTrigger>
+                      <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                        <SelectItem value="VISITOR" className="text-[10px] font-black uppercase">VISITOR CENTRE</SelectItem>
+                        <SelectItem value="HUB" className="text-[10px] font-black uppercase">FAMILY HUB</SelectItem>
+                        <SelectItem value="CHURCH" className="text-[10px] font-black uppercase">CHURCH CITIZENSHIP</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase text-slate-500">Preaching Title</Label>
                     <Input required value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="bg-white/5 border-white/10 text-white h-12 rounded-xl" />
@@ -337,6 +350,7 @@ export default function PreachingAdminTerminal() {
                         <AutoTranslate>{item.title}</AutoTranslate>
                       </h4>
                       <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase">{item.serviceType}</Badge>
+                      <Badge variant="outline" className="text-[6px] font-black uppercase text-slate-400">{item.targetAccount || 'HUB'}</Badge>
                     </div>
                     <div className="flex items-center gap-3 text-[8px] font-bold text-slate-400 uppercase tracking-widest">
                       <span className="flex items-center gap-1"><Calendar className="h-2.5 w-2.5" /> {item.date}</span>

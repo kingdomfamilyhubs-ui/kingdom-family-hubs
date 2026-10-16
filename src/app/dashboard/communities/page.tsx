@@ -32,7 +32,7 @@ import {
   ImageIcon
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc, setDoc, arrayUnion, updateDoc, deleteDoc } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, doc, setDoc, arrayUnion, updateDoc, deleteDoc, where } from "firebase/firestore";
 import { setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
@@ -69,6 +69,7 @@ import { useResponsive } from "@/hooks/use-responsive";
 import { cn } from "@/lib/utils";
 import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { AutoTranslate } from "@/components/auto-translate";
+import { usePerspective } from "@/context/PerspectiveContext";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com", "growinginfaithglobalchurch@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -105,6 +106,7 @@ export default function CommunitiesDiscovery() {
   const { toast } = useToast();
   const { isMobile } = useResponsive();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { perspective } = usePerspective();
   
   const [searchTerm, setSearchTerm] = useState("");
   const [isCreating, setIsCreating] = useState(false);
@@ -117,7 +119,8 @@ export default function CommunitiesDiscovery() {
     name: "",
     description: "",
     type: "GLOBAL",
-    headerURL: ""
+    headerURL: "",
+    targetAccount: perspective
   });
 
   const profileRef = useMemoFirebase(() => 
@@ -126,9 +129,14 @@ export default function CommunitiesDiscovery() {
   );
   const { data: profile } = useDoc(profileRef);
 
+  // SECTOR SEGMENTATION: Filter communities by the active mantle
   const communitiesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "communities"), orderBy("createdAt", "desc")),
-    [firestore]
+    firestore ? query(
+      collection(firestore, "communities"), 
+      where("targetAccount", "==", perspective),
+      orderBy("createdAt", "desc")
+    ) : null,
+    [firestore, perspective]
   );
   const { data: communities, isLoading } = useCollection(communitiesQuery);
 
@@ -155,13 +163,14 @@ export default function CommunitiesDiscovery() {
     e.preventDefault();
     if (!user || !form.name.trim()) return;
 
-    const groupId = doc(collection(firestore, "communities")).id;
+    const groupId = doc(collection(firestore!, "communities")).id;
     const groupData = {
       id: groupId,
       name: form.name,
       description: form.description,
       type: form.type,
       headerURL: form.headerURL,
+      targetAccount: form.targetAccount,
       creatorId: user.uid,
       memberIds: [user.uid],
       lastMessage: "Community established.",
@@ -170,7 +179,7 @@ export default function CommunitiesDiscovery() {
       updatedAt: serverTimestamp()
     };
 
-    setDocumentNonBlocking(doc(firestore, "communities", groupId), groupData, { merge: true });
+    setDocumentNonBlocking(doc(firestore!, "communities", groupId), groupData, { merge: true });
     
     toast({ title: "Community Established", description: `${form.name} signal is now active.` });
     setIsCreating(false);
@@ -182,11 +191,12 @@ export default function CommunitiesDiscovery() {
     e.preventDefault();
     if (!selectedCommunity) return;
 
-    updateDocumentNonBlocking(doc(firestore, "communities", selectedCommunity.id), {
+    updateDocumentNonBlocking(doc(firestore!, "communities", selectedCommunity.id), {
       name: form.name,
       description: form.description,
       type: form.type,
       headerURL: form.headerURL,
+      targetAccount: form.targetAccount,
       updatedAt: serverTimestamp()
     });
     
@@ -197,13 +207,13 @@ export default function CommunitiesDiscovery() {
 
   const handleDelete = () => {
     if (!communityToDelete) return;
-    deleteDocumentNonBlocking(doc(firestore, "communities", communityToDelete.id));
+    deleteDocumentNonBlocking(doc(firestore!, "communities", communityToDelete.id));
     toast({ title: "Signal Terminated", description: "Community removed from the grid." });
     setCommunityToDelete(null);
   };
 
   const resetForm = () => {
-    setForm({ name: "", description: "", type: "GLOBAL", headerURL: "" });
+    setForm({ name: "", description: "", type: "GLOBAL", headerURL: "", targetAccount: perspective });
     setSelectedCommunity(null);
   };
 
@@ -213,14 +223,15 @@ export default function CommunitiesDiscovery() {
       name: community.name,
       description: community.description,
       type: community.type,
-      headerURL: community.headerURL || ""
+      headerURL: community.headerURL || "",
+      targetAccount: community.targetAccount || perspective
     });
     setIsEditing(true);
   };
 
   const handleJoin = (community: any) => {
     if (!user) return;
-    updateDocumentNonBlocking(doc(firestore, "communities", community.id), {
+    updateDocumentNonBlocking(doc(firestore!, "communities", community.id), {
       memberIds: arrayUnion(user.uid)
     });
     toast({ title: "Signal Joined", description: `You are now part of ${community.name}.` });
@@ -239,7 +250,7 @@ export default function CommunitiesDiscovery() {
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <Network className="h-4 w-4" />
-              Community Sectors
+              {perspective} Sector Communities
             </div>
             <h2 className={cn("font-black italic uppercase leading-none text-slate-900 truncate", isMobile ? "text-3xl" : "text-5xl")}>Connect Groups</h2>
             <p className="text-muted-foreground text-sm font-medium leading-relaxed max-w-2xl">Neighborhood hubs, ministry teams, and leadership strategy circles.</p>
@@ -260,6 +271,20 @@ export default function CommunitiesDiscovery() {
                 <DialogDescription className="text-slate-400 font-medium pt-2">Establish a specialized coordinate for your community sector.</DialogDescription>
               </DialogHeader>
               <form onSubmit={handleCreate} className="space-y-6 pt-6">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Target Perspective</Label>
+                  <Select value={form.targetAccount} onValueChange={(v) => setForm({...form, targetAccount: v})}>
+                    <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-bold uppercase">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                      <SelectItem value="VISITOR" className="text-[10px] font-bold uppercase">VISITOR CENTRE</SelectItem>
+                      <SelectItem value="HUB" className="text-[10px] font-bold uppercase">FAMILY HUB</SelectItem>
+                      <SelectItem value="CHURCH" className="text-[10px] font-bold uppercase">CHURCH CITIZENSHIP</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Sector Category</Label>
                   <Select value={form.type} onValueChange={(v) => setForm({...form, type: v})}>
@@ -333,7 +358,7 @@ export default function CommunitiesDiscovery() {
       ) : filteredCommunities.length === 0 ? (
         <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-2">
           <Network className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-          <h3 className="text-lg font-black uppercase italic text-slate-300">No matching signals found.</h3>
+          <h3 className="text-lg font-black uppercase italic text-slate-300">No matching signals found for this sector.</h3>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-2">
@@ -343,7 +368,7 @@ export default function CommunitiesDiscovery() {
             const canManage = isAdmin || community.creatorId === user?.uid;
 
             return (
-              <Card key={community.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100">
+              <Card key={community.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100 relative">
                 <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
                   <CommunityCover src={community.headerURL} communityId={community.id} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
@@ -421,10 +446,24 @@ export default function CommunitiesDiscovery() {
           </DialogHeader>
           <form onSubmit={handleUpdate} className="space-y-6 pt-6">
             <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Target Perspective</Label>
+              <Select value={form.targetAccount} onValueChange={(v) => setForm({...form, targetAccount: v})}>
+                <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-bold uppercase">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                  <SelectItem value="VISITOR" className="text-[10px] font-bold uppercase">VISITOR CENTRE</SelectItem>
+                  <SelectItem value="HUB" className="text-[10px] font-bold uppercase">FAMILY HUB</SelectItem>
+                  <SelectItem value="CHURCH" className="text-[10px] font-bold uppercase">CHURCH CITIZENSHIP</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Sector Category</Label>
               <Select value={form.type} onValueChange={(v) => setForm({...form, type: v})}>
                 <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-bold uppercase">
-                  <SelectValue />
+                  <SelectValue placeholder="Select Category" />
                 </SelectTrigger>
                 <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
                   {COMMUNITY_TYPES.map(t => (

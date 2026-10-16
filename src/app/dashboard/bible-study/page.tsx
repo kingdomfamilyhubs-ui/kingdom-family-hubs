@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -22,14 +23,15 @@ import {
   ImageIcon,
   Camera,
   Globe,
-  Home
+  Home,
+  Shield
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, doc, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, where } from "firebase/firestore";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -60,9 +62,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { AutoTranslate } from "@/components/auto-translate";
+import { usePerspective } from "@/context/PerspectiveContext";
 
 function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
   const resolved = useResolvedMedia(src);
@@ -76,6 +86,7 @@ export default function BibleStudyHub() {
   const { toast } = useToast();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { perspective } = usePerspective();
   
   const [searchTerm, setSearchTerm] = useState("");
   const [isEditing, setIsEditing] = useState(false);
@@ -91,7 +102,8 @@ export default function BibleStudyHub() {
     time: "18:00",
     location: "Online",
     meetingUrl: "",
-    headerURL: ""
+    headerURL: "",
+    targetAccount: perspective // Default to current perspective
   });
 
   const profileRef = useMemoFirebase(() => 
@@ -100,9 +112,14 @@ export default function BibleStudyHub() {
   );
   const { data: profile } = useDoc(profileRef);
 
+  // SECTOR SEGMENTATION: Filter studies by the active mantle
   const studiesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "bible_studies"), orderBy("createdAt", "desc")),
-    [firestore]
+    firestore ? query(
+      collection(firestore, "bible_studies"), 
+      where("targetAccount", "==", perspective),
+      orderBy("createdAt", "desc")
+    ) : null,
+    [firestore, perspective]
   );
   const { data: studies, isLoading } = useCollection(studiesQuery);
 
@@ -147,7 +164,7 @@ export default function BibleStudyHub() {
 
   const handleDeleteStudy = () => {
     if (!studyToDelete) return;
-    deleteDocumentNonBlocking(doc(firestore, "bible_studies", studyToDelete));
+    deleteDocumentNonBlocking(doc(firestore!, "bible_studies", studyToDelete));
     toast({ title: "Study Removed" });
     setStudyToDelete(null);
   };
@@ -155,7 +172,7 @@ export default function BibleStudyHub() {
   const handleJoinLeave = (study: any) => {
     if (!user) return;
     const isMember = study.memberIds?.includes(user.uid);
-    const studyRef = doc(firestore, "bible_studies", study.id);
+    const studyRef = doc(firestore!, "bible_studies", study.id);
 
     updateDocumentNonBlocking(studyRef, {
       memberIds: isMember ? arrayRemove(user.uid) : arrayUnion(user.uid)
@@ -176,7 +193,8 @@ export default function BibleStudyHub() {
       time: "18:00",
       location: "Online",
       meetingUrl: "",
-      headerURL: ""
+      headerURL: "",
+      targetAccount: perspective
     });
   };
 
@@ -190,7 +208,8 @@ export default function BibleStudyHub() {
       time: study.time,
       location: study.location,
       meetingUrl: study.meetingUrl || "",
-      headerURL: study.headerURL || ""
+      headerURL: study.headerURL || "",
+      targetAccount: study.targetAccount || perspective
     });
     setIsEditing(true);
   };
@@ -207,7 +226,7 @@ export default function BibleStudyHub() {
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <BookMarked className="h-4 w-4" />
-              Bible Study Hub
+              {perspective} Sector Hub
             </div>
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Scripture Groups</h2>
             <p className="text-muted-foreground text-xs font-medium max-w-xl">Join a community group to study God's Word together.</p>
@@ -227,6 +246,20 @@ export default function BibleStudyHub() {
                     <DialogDescription className="text-slate-400">Set the details for your new study group.</DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleSaveStudy} className="space-y-6 pt-6">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Target Perspective</Label>
+                      <Select value={form.targetAccount} onValueChange={(v) => setForm({...form, targetAccount: v})}>
+                        <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-black uppercase">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                          <SelectItem value="VISITOR" className="text-[10px] font-black uppercase">VISITOR CENTRE</SelectItem>
+                          <SelectItem value="HUB" className="text-[10px] font-black uppercase">FAMILY HUB</SelectItem>
+                          <SelectItem value="CHURCH" className="text-[10px] font-black uppercase">CHURCH CITIZENSHIP</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Group Title</Label>
                       <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={e => setForm({...form, title: e.target.value})} />
@@ -307,7 +340,7 @@ export default function BibleStudyHub() {
       ) : filteredStudies.length === 0 ? (
         <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-2">
           <BookOpen className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-          <h3 className="text-lg font-black uppercase italic text-slate-300">No study groups found.</h3>
+          <h3 className="text-lg font-black uppercase italic text-slate-300">No study groups found for this sector.</h3>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-2">
@@ -359,7 +392,7 @@ export default function BibleStudyHub() {
                       <User className="h-4 w-4 text-primary" />
                       Leader: {study.leaderName}
                     </div>
-                    <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
+                    <div className="flex items-center gap-3 font-black uppercase text-slate-400 text-[9px]">
                       <Calendar className="h-4 w-4 text-primary" />
                       {study.day} @ {study.time}
                     </div>

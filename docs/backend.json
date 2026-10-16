@@ -49,6 +49,46 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "Course": {
+      "title": "Academy Course",
+      "description": "Structured instructional protocol for a specific sector.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "targetAccount": { "type": "string", "enum": ["VISITOR", "HUB", "CHURCH"] },
+        "level": { "type": "string" },
+        "price": { "type": "number" },
+        "thumbnailUrl": { "type": "string" }
+      },
+      "required": ["id", "title", "targetAccount"]
+    },
+    "Community": {
+      "title": "Community Group",
+      "description": "Localized or sectoral fellowship coordinate.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string" },
+        "targetAccount": { "type": "string", "enum": ["VISITOR", "HUB", "CHURCH"] },
+        "memberIds": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "BibleStudy": {
+      "title": "Bible Study Group",
+      "description": "Specialized scriptural exploration group.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "targetAccount": { "type": "string", "enum": ["VISITOR", "HUB", "CHURCH"] },
+        "leaderName": { "type": "string" }
+      }
     }
   },
   "auth": {
@@ -59,6 +99,9 @@
     "/visitors/{userId}": { "schema": { "type": "object" }, "description": "Visitor journey and progress tracking." },
     "/membership_applications/{appId}": { "schema": { "$ref": "#/entities/MembershipApplication" }, "description": "Formal citizenship requests." },
     "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Public member identity." },
-    "/followup_tasks/{taskId}": { "schema": { "type": "object" }, "description": "Administrative follow-up queue." }
+    "/followup_tasks/{taskId}": { "schema": { "type": "object" }, "description": "Administrative follow-up queue." },
+    "/courses/{courseId}": { "schema": { "$ref": "#/entities/Course" }, "description": "Academy modules." },
+    "/communities/{commId}": { "schema": { "$ref": "#/entities/Community" }, "description": "Community sectors." },
+    "/bible_studies/{studyId}": { "schema": { "$ref": "#/entities/BibleStudy" }, "description": "Bible study portals." }
   }
 }
