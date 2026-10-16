@@ -3,7 +3,6 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users } from "lucide-react";
 import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
@@ -11,7 +10,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 /**
  * Sovereign Grid Initialization Terminal
  * Re-engineered for high-impact institutional standard.
- * Focuses on the institutional logo with a high-fidelity progress track.
+ * Exclusively displays the uploaded logo with a high-fidelity progress track.
  */
 export function StartupLoader() {
   const firestore = useFirestore();
@@ -57,10 +56,11 @@ export function StartupLoader() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.05)_0%,transparent_70%)]" />
 
       <div className="relative flex flex-col items-center z-10 w-full max-w-sm px-10">
-        <div className="flex flex-col items-center space-y-12">
+        <div className="flex flex-col items-center space-y-12 w-full">
+           {/* LOGO SECTOR */}
            <div className="h-32 w-32 md:h-48 md:w-48 flex items-center justify-center relative">
              <AnimatePresence mode="wait">
-               {activeLogo ? (
+               {activeLogo && (
                  <motion.img 
                    key="logo-active"
                    src={activeLogo} 
@@ -71,20 +71,12 @@ export function StartupLoader() {
                    className="h-full w-full object-contain drop-shadow-[0_0_40px_rgba(250,204,21,0.3)]" 
                    alt="Identity" 
                  />
-               ) : (
-                 <motion.div
-                   key="logo-fallback"
-                   initial={{ opacity: 0 }}
-                   animate={{ opacity: 1 }}
-                   className="h-full w-full flex items-center justify-center"
-                 >
-                   <Users className="h-full w-full text-accent drop-shadow-[0_0_20px_rgba(250,204,21,0.4)]" strokeWidth={1} />
-                 </motion.div>
                )}
              </AnimatePresence>
              <div className="absolute inset-[-20px] border border-white/5 rounded-full animate-ping opacity-20" />
            </div>
 
+           {/* PROGRESS TRACKER */}
            <div className="w-full space-y-4">
               <div className="flex justify-between items-end px-1">
                  <span className="text-[8px] font-black uppercase text-slate-500 tracking-[0.4em]">Grid Sync</span>
