@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -11,13 +12,11 @@ import { cn } from "@/lib/utils";
 /**
  * Sovereign Grid Initialization Terminal
  * Re-engineered for high-impact international standard.
+ * Focuses strictly on the institutional logo with a 5-second cycle.
  */
 export function StartupLoader() {
   const firestore = useFirestore();
   const [progress, setProgress] = useState(0);
-  const [wordIndex, setWordIndex] = useState(0);
-
-  const words = ["Connect", "Grow", "Lead", "Together", "Welcome Saint"];
 
   const landingSettingsRef = useMemoFirebase(() => 
     firestore ? doc(firestore, "settings", "landing") : null, 
@@ -30,7 +29,7 @@ export function StartupLoader() {
   const activeLogo = loadingLogoUrl || primaryLogoUrl;
 
   useEffect(() => {
-    const duration = 12000; // Optimized 12-second cycle
+    const duration = 5000; // Calibrated 5-second cycle
     const interval = 50;
     const increment = (interval / duration) * 100;
 
@@ -44,12 +43,6 @@ export function StartupLoader() {
 
     return () => clearInterval(timer);
   }, []);
-
-  useEffect(() => {
-    const segment = 100 / words.length;
-    const index = Math.min(Math.floor(progress / segment), words.length - 1);
-    setWordIndex(index);
-  }, [progress, words.length]);
 
   return (
     <motion.div 
@@ -93,23 +86,8 @@ export function StartupLoader() {
         </div>
 
         <div className="space-y-4 w-full flex flex-col items-center">
-          <div className="h-12 md:h-16 flex items-center justify-center overflow-hidden w-full">
-            <AnimatePresence mode="wait">
-              <motion.h1 
-                key={words[wordIndex]}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                className="text-3xl md:text-5xl font-headline font-black uppercase italic tracking-tighter text-white text-center whitespace-nowrap drop-shadow-xl"
-              >
-                {words[wordIndex]}
-              </motion.h1>
-            </AnimatePresence>
-          </div>
-
-          {/* Progress Rail - RESTORED GOLD LOADING LINE */}
-          <div className="w-64 md:w-80 h-[3px] bg-white/5 rounded-full overflow-hidden relative shadow-inner">
+          {/* Progress Rail - subtle gold loading line */}
+          <div className="w-64 md:w-80 h-[2px] bg-white/5 rounded-full overflow-hidden relative shadow-inner">
             <motion.div
               className="h-full bg-accent shadow-[0_0_20px_rgba(250,204,21,0.8)]"
               style={{ width: `${progress}%` }}

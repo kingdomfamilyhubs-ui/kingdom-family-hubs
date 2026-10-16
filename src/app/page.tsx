@@ -146,7 +146,8 @@ export default function LandingPage() {
   const { data: currentUserProfile } = useDoc(currentUserProfileRef);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsInitializing(false), 15000);
+    // Calibrated 5-second initialization cycle
+    const timer = setTimeout(() => setIsInitializing(false), 5000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -197,7 +198,7 @@ export default function LandingPage() {
                   {logoUrl ? (
                     <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
                   ) : (
-                    <Users className="h-6 w-6 md:h-9 md:w-9 text-primary" />
+                    <Users className="h-6 w-6 text-primary" />
                   )}
                 </div>
                 <div className="flex flex-col leading-none">
