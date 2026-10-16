@@ -2,8 +2,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { motion } from "framer-motion";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
 
@@ -48,7 +48,7 @@ export function StartupLoader() {
     <motion.div 
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 1.5, ease: "easeInOut" }}
+      transition={{ duration: 1, ease: "easeInOut" }}
       className="fixed inset-0 z-[1000] bg-[#020617] flex flex-col items-center justify-center overflow-hidden"
     >
       {/* Grid Pattern Background */}
@@ -59,20 +59,20 @@ export function StartupLoader() {
         <div className="flex flex-col items-center space-y-12 w-full">
            {/* LOGO SECTOR */}
            <div className="h-32 w-32 md:h-48 md:w-48 flex items-center justify-center relative">
-             <AnimatePresence mode="wait">
-               {activeLogo && (
-                 <motion.img 
-                   key="logo-active"
-                   src={activeLogo} 
-                   initial={{ opacity: 0, scale: 0.8 }}
-                   animate={{ opacity: 1, scale: 1 }}
-                   exit={{ opacity: 0, scale: 1.2 }}
-                   transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                   className="h-full w-full object-contain drop-shadow-[0_0_40px_rgba(250,204,21,0.3)]" 
-                   alt="Identity" 
-                 />
-               )}
-             </AnimatePresence>
+             {activeLogo ? (
+               <motion.img 
+                 key="logo-active"
+                 src={activeLogo} 
+                 initial={{ opacity: 0, scale: 0.9 }}
+                 animate={{ opacity: 1, scale: 1 }}
+                 transition={{ duration: 0.8, ease: "easeOut" }}
+                 className="h-full w-full object-contain drop-shadow-[0_0_40px_rgba(250,204,21,0.3)]" 
+                 alt="Identity" 
+               />
+             ) : (
+               /* Hidden spacer to maintain layout while signal resolves */
+               <div className="h-full w-full" />
+             )}
              <div className="absolute inset-[-20px] border border-white/5 rounded-full animate-ping opacity-20" />
            </div>
 
@@ -86,6 +86,7 @@ export function StartupLoader() {
                  <motion.div 
                     className="h-full bg-primary shadow-[0_0_15px_rgba(250,204,21,0.5)]"
                     style={{ width: `${progress}%` }}
+                    transition={{ ease: "linear" }}
                  />
               </div>
               <p className="text-[7px] font-black uppercase tracking-[0.6em] text-slate-600 text-center">Establishing Secure Handshake</p>
