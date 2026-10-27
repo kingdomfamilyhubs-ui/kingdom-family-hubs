@@ -6,22 +6,22 @@
   :root {
     --background: 240 10% 4%; /* #0a0a0c - Deep Obsidian */
     --foreground: 0 0% 100%;
-    --card: 222 21% 11%; /* #161b22 - Professional Deep Navy */
-    --card-foreground: 0 0% 100%;
+    --card: 0 0% 100%; /* #ffffff - Pure White Cards */
+    --card-foreground: 222 47% 11%; /* #0f172a - Deep Slate for readability on white */
     --popover: 222 21% 11%;
     --popover-foreground: 0 0% 100%;
     --primary: 29 100% 50%; /* #ff7a00 - Apostolic Orange */
     --primary-foreground: 0 0% 100%;
-    --secondary: 222 21% 15%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 222 21% 15%;
-    --muted-foreground: 215 20% 65%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
     --accent: 29 100% 50%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 217 19% 27%; /* #21262d - Luminous Navy Border */
-    --input: 217 19% 27%;
+    --border: 240 6% 90%; /* Luminous border for white cards */
+    --input: 240 6% 90%;
     --ring: 29 100% 50%;
     --radius: 2.5rem;
     --sidebar-background: 240 10% 4%;
