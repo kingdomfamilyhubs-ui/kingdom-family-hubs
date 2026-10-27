@@ -1,8 +1,7 @@
-
 "use client";
 
 import React from "react";
-import { Users, RotateCcw } from "lucide-react";
+import { Users, RotateCcw, Bell, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
@@ -20,7 +19,7 @@ import {
 
 /**
  * High-Fidelity App Header
- * Integrated with the Triple Account Switcher.
+ * Integrated with the Triple Account Switcher and Premium Styling.
  */
 export function AppHeader() {
   const { user } = useUser();
@@ -39,30 +38,30 @@ export function AppHeader() {
   };
 
   return (
-    <header className="h-16 md:h-20 w-full flex items-center justify-between px-4 md:px-8 bg-white/80 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
-      <div className="flex items-center gap-2 md:gap-4">
-        <SidebarTrigger className="h-9 w-9 md:h-10 md:w-10 rounded-xl hover:bg-slate-50 transition-colors" />
+    <header className="h-16 md:h-24 w-full flex items-center justify-between px-6 md:px-12 bg-white/80 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
+      <div className="flex items-center gap-4">
+        <SidebarTrigger className="h-11 w-11 rounded-2xl bg-slate-50 hover:bg-primary hover:text-white transition-all shadow-sm" />
         
-        <div className="flex items-center gap-3 border-l border-slate-100 pl-3 md:pl-4 ml-1 md:ml-2">
-          <div className="shrink-0 flex items-center justify-center h-8 w-8 md:h-10 md:w-10">
+        <div className="flex items-center gap-4 border-l border-slate-100 pl-4 md:pl-6 ml-2 md:ml-4">
+          <div className="shrink-0 flex items-center justify-center h-10 w-10 md:h-12 md:w-12">
             {logoUrl ? (
               <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
             ) : (
-              <Users className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+              <Users className="h-7 w-7 text-primary" />
             )}
           </div>
           <div className="flex flex-col leading-none">
-            <h1 className="text-xs md:text-lg font-headline font-black italic tracking-tighter text-slate-900 uppercase leading-none">
+            <h1 className="text-sm md:text-xl font-headline font-black italic tracking-tighter text-slate-900 uppercase leading-none">
               Family Hubs
             </h1>
-            <p className="text-[7px] md:text-[8px] font-bold text-primary uppercase tracking-[0.3em] mt-0.5 hidden sm:block">
-              {language === 'ny' ? 'Lumikizani. Kukula. Atsogolere. Pamodzi.' : 'Connect. Grow. Lead. Together.'}
+            <p className="text-[7px] md:text-[9px] font-black text-primary uppercase tracking-[0.4em] mt-1 hidden sm:block">
+              {language === 'ny' ? 'Lumikizani. Kukula. Atsogolere.' : 'Connect. Grow. Lead.'}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 md:gap-4">
+      <div className="flex items-center gap-4">
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -70,13 +69,13 @@ export function AppHeader() {
                 variant="ghost" 
                 size="icon" 
                 onClick={handleRefresh}
-                className="h-10 w-10 rounded-xl text-slate-400 hover:text-primary transition-all hidden md:flex"
+                className="h-11 w-11 rounded-2xl text-slate-300 hover:text-primary transition-all hidden md:flex"
               >
-                <RotateCcw className="h-4 w-4" />
+                <RotateCcw className="h-4.5 w-4.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent className="bg-[#0b0e14] text-white border-white/10">
-              <p className="text-[9px] font-black uppercase">Refresh Signal</p>
+            <TooltipContent className="bg-primary text-white border-none rounded-xl">
+              <p className="text-[9px] font-black uppercase">Refresh Grid</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

@@ -38,7 +38,8 @@ import {
   Wallet,
   Banknote,
   Radio,
-  Layout
+  Layout,
+  ArrowRight
 } from "lucide-react";
 
 import {
@@ -173,56 +174,57 @@ export function DashboardSidebar() {
   const displayName = profile?.fullName || user?.displayName || "Member";
 
   return (
-    <Sidebar className="border-r border-white/5 bg-sidebar text-sidebar-foreground sidebar-grid-pattern">
-      <SidebarHeader className="h-20 flex items-center px-6 border-b border-white/5 bg-sidebar">
-        <Link href="/dashboard" className="flex items-center gap-3 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
-          <div className="w-10 h-10 flex items-center justify-center shrink-0">
+    <Sidebar className="border-r border-white/5 bg-sidebar text-sidebar-foreground sidebar-grid-pattern shadow-2xl">
+      <SidebarHeader className="h-24 flex items-center px-8 border-b border-white/5 bg-sidebar">
+        <Link href="/dashboard" className="flex items-center gap-4 hover:opacity-80 transition-all" onClick={() => setOpenMobile(false)}>
+          <div className="w-12 h-12 flex items-center justify-center shrink-0">
             {logoUrl ? (
-              <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
+              <img src={logoUrl} className="h-full w-auto object-contain drop-shadow-xl" alt="Logo" />
             ) : (
-              <Users className="h-6 w-6 text-accent" />
+              <Users className="h-8 w-8 text-accent" />
             )}
           </div>
           <div className="flex flex-col leading-none">
-            <h1 className="text-lg font-headline text-white uppercase leading-none italic font-black">Family Hubs</h1>
-            <span className="text-[6px] font-bold text-accent uppercase tracking-widest mt-1">Official App</span>
+            <h1 className="text-xl font-headline text-white uppercase leading-none italic font-black tracking-tighter">Family Hubs</h1>
+            <span className="text-[7px] font-black text-accent uppercase tracking-[0.4em] mt-1.5">Sovereign Protocol</span>
           </div>
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="px-3 pt-6 scrollbar-hide bg-transparent">
+      <SidebarContent className="px-4 pt-8 scrollbar-hide bg-transparent">
         {MENU.map((section, i) => {
           if (!section.perspectives.includes(perspective)) return null;
           if (section.title === "Administration" && !isAdmin) return null;
 
           return (
-            <Collapsible key={i} defaultOpen className="group/collapsible mb-4">
+            <Collapsible key={i} defaultOpen className="group/collapsible mb-6">
               <SidebarGroup className="p-0">
                 <CollapsibleTrigger asChild>
-                  <SidebarGroupLabel className="flex w-full items-center justify-between text-[9px] font-black tracking-[0.3em] text-white/40 uppercase cursor-pointer hover:text-accent transition-colors px-4 mb-2">
+                  <SidebarGroupLabel className="flex w-full items-center justify-between text-[10px] font-black tracking-[0.4em] text-white/40 uppercase cursor-pointer hover:text-accent transition-colors px-4 mb-4">
                     {section.title}
-                    <ChevronDown className="h-2.5 w-2.5 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                    <ChevronDown className="h-3 w-3 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                   </SidebarGroupLabel>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
-                  <SidebarGroupContent className="pt-1">
+                  <SidebarGroupContent className="pt-2">
                     <SidebarMenu>
                       {section.items.map((item) => {
                         const isActive = pathname === item.href;
                         return (
-                          <SidebarMenuItem key={item.name} className="px-1 mb-0.5">
+                          <SidebarMenuItem key={item.name} className="px-1 mb-1">
                             <SidebarMenuButton
                               asChild
                               isActive={isActive}
                               className={cn(
-                                "h-10 rounded-lg px-4 transition-all duration-300 group relative bg-transparent",
-                                "hover:bg-white/5 text-white/60 hover:text-accent",
-                                isActive ? "bg-accent/10 text-accent font-bold" : ""
+                                "h-11 rounded-xl px-4 transition-all duration-500 group relative bg-transparent border border-transparent",
+                                "hover:bg-white/5 text-white/60 hover:text-white hover:border-white/5",
+                                isActive ? "bg-primary text-white font-bold border-primary shadow-xl" : ""
                               )}
                             >
-                                <Link href={item.href} className="flex items-center gap-3" onClick={() => setOpenMobile(false)}>
-                                  <item.icon className={cn("h-4 w-4 transition-transform group-hover:scale-110", isActive ? "opacity-100" : "opacity-30 group-hover:opacity-100")} />
-                                  <span className="text-xs tracking-tight truncate uppercase italic flex-1">{t(item.name)}</span>
+                                <Link href={item.href} className="flex items-center gap-4" onClick={() => setOpenMobile(false)}>
+                                  <item.icon className={cn("h-4.5 w-4.5 transition-transform duration-500 group-hover:scale-110", isActive ? "text-accent" : "opacity-30 group-hover:opacity-100")} />
+                                  <span className="text-xs font-medium tracking-tight truncate uppercase italic flex-1">{t(item.name)}</span>
+                                  {isActive && <div className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse shadow-[0_0_10px_#ff8c00]" />}
                                 </Link>
                             </SidebarMenuButton>
                           </SidebarMenuItem>
@@ -237,26 +239,25 @@ export function DashboardSidebar() {
         })}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-white/5 p-5 bg-black/20">
-        <div className="flex items-center gap-3">
+      <SidebarFooter className="border-t border-white/5 p-6 bg-black/20">
+        <div className="flex items-center gap-4">
           <div className="relative cursor-pointer group" onClick={() => router.push(`/dashboard/user/${user?.uid}`)}>
-            <SmartAvatar src={profile?.photoURL} fallback={displayName[0]?.toUpperCase()} className="h-9 w-9 rounded-xl ring-1 ring-white/10 group-hover:ring-accent transition-all" />
-            <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-sidebar-background" />
+            <SmartAvatar src={profile?.photoURL} fallback={displayName[0]?.toUpperCase()} className="h-11 w-11 rounded-2xl ring-2 ring-white/10 group-hover:ring-accent transition-all shadow-xl" />
+            <div className="absolute -bottom-1 -right-1 h-3.5 w-3.5 bg-emerald-500 rounded-full border-4 border-sidebar-background shadow-lg" />
           </div>
           <div className="flex flex-col min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <span className="text-xs font-black text-white uppercase italic tracking-tight leading-none truncate">
                 {displayName}
               </span>
-              {isAdmin && <Badge className="bg-primary text-white border-none text-[5px] px-1 py-0 rounded-full shrink-0">HQ</Badge>}
             </div>
-            <span className="text-[7px] font-black text-accent/60 truncate uppercase mt-1 tracking-widest">{isAdmin ? "High Command" : (profile?.accountType || "Citizen")}</span>
+            <span className="text-[8px] font-black text-accent/60 truncate uppercase mt-1.5 tracking-widest">{isAdmin ? "High Command" : (profile?.accountType || "Citizen")}</span>
           </div>
           <button 
             onClick={handleLogout} 
-            className="p-2 bg-white/5 hover:bg-red-500/20 rounded-lg transition-all text-white/20 hover:text-red-500"
+            className="p-2.5 bg-white/5 hover:bg-red-500/20 rounded-xl transition-all text-white/20 hover:text-red-500 shadow-inner"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut className="h-4 w-4" />
           </button>
         </div>
       </SidebarFooter>

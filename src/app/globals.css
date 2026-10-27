@@ -10,28 +10,28 @@
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 222 47% 11%; /* Sovereign Navy */
+    --primary: 222 84% 15%; /* Deep Royal Blue */
     --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96%;
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96%;
     --muted-foreground: 215 16% 47%;
-    --accent: 45 90% 45%; /* Professional Gold */
+    --accent: 24 95% 53%; /* Apostolic Orange */
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
     --border: 214 32% 91%;
     --input: 214 32% 91%;
-    --ring: 45 90% 45%;
-    --radius: 1rem;
-    --sidebar-background: 222 47% 4%; /* Deep Navy Blue */
+    --ring: 24 95% 53%;
+    --radius: 2.5rem;
+    --sidebar-background: 222 84% 5%; /* Ultra Deep Royal */
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 45 90% 45%;
+    --sidebar-primary: 24 95% 53%;
     --sidebar-primary-foreground: 222 47% 11%;
-    --sidebar-accent: 222 47% 15%;
+    --sidebar-accent: 222 84% 12%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 222 47% 15%;
-    --sidebar-ring: 45 90% 45%;
+    --sidebar-border: 222 84% 12%;
+    --sidebar-ring: 24 95% 53%;
   }
 }
 
@@ -48,31 +48,10 @@
   h4 { @apply font-headline font-black tracking-tighter uppercase italic text-base md:text-lg leading-tight; }
 }
 
-/* LITE MODE PROTOCOL */
-.lite-mode .backdrop-blur-xl,
-.lite-mode .backdrop-blur-2xl,
-.lite-mode .backdrop-blur-3xl,
-.lite-mode .backdrop-blur-md {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-.lite-mode .bg-white\/80,
-.lite-mode .bg-white\/50 {
-  @apply bg-white !important;
-}
-
-.lite-mode .bg-black\/40,
-.lite-mode .bg-black\/60,
-.lite-mode .bg-black\/80 {
-  @apply bg-black !important;
-}
-
 .bg-gold-gradient {
-  background: linear-gradient(135deg, #d4af37 0%, #f9e27d 50%, #b8860b 100%);
+  background: linear-gradient(135deg, #ff8c00 0%, #ffae42 50%, #e67e00 100%);
 }
 
-/* ADVANCED KINGDOM MOTION PROTOCOLS */
 .animate-fade-in {
   animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -80,64 +59,6 @@
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(20px); filter: blur(10px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0px); }
-}
-
-.light-sweep {
-  position: relative;
-  overflow: hidden;
-}
-
-.light-sweep::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-    45deg,
-    transparent 45%,
-    rgba(255, 255, 255, 0.08) 50%,
-    transparent 55%
-  );
-  animation: sweep 6s infinite linear;
-  pointer-events: none;
-}
-
-@keyframes sweep {
-  0% { transform: translate(-100%, -100%); }
-  100% { transform: translate(100%, 100%); }
-}
-
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
-}
-
-.animate-float {
-  animation: float 5s ease-in-out infinite;
-}
-
-@keyframes pulse-signal {
-  0% { box-shadow: 0 0 0 0 rgba(45, 137, 74, 0.2); }
-  70% { box-shadow: 0 0 0 20px rgba(45, 137, 74, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(45, 137, 74, 0); }
-}
-
-.signal-pulse {
-  animation: pulse-signal 3s infinite;
-}
-
-.aura-glow {
-  will-change: opacity, transform;
-  filter: blur(60px);
-  animation: holiness-glow 8s ease-in-out infinite;
-}
-
-@keyframes holiness-glow {
-  0%, 100% { opacity: 0.3; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(1.1); }
 }
 
 .scrollbar-hide::-webkit-scrollbar {
