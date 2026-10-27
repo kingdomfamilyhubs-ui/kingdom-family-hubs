@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -19,7 +18,9 @@ import {
   FileText,
   TrendingUp,
   Settings,
-  MoreHorizontal
+  MoreHorizontal,
+  Edit3,
+  Star
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
