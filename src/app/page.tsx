@@ -54,7 +54,7 @@ export default function LandingPage() {
             transition={{ duration: 1, delay: 0.2 }}
             className="text-6xl md:text-8xl font-headline font-black text-white leading-[0.85] tracking-tighter"
           >
-            Achieve more <br /> every day
+            Welcome to <br /> Family Hubs
           </motion.h1>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}
