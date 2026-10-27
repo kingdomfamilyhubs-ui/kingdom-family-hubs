@@ -49,10 +49,8 @@ export default function Dashboard() {
     </div>
   );
 
-  const displayName = profile?.fullName || user?.displayName || "Admin User";
-  const rawRole = profile?.roleId || "Kingdom Citizen";
-  // MAP HIGH COMMAND TO ADMIN FOR DISPLAY
-  const role = rawRole === "High Command" ? "Admin" : rawRole;
+  const displayName = profile?.fullName || user?.displayName || "Member";
+  const role = profile?.roleId === "High Command" ? "Admin" : (profile?.roleId || "Kingdom Citizen");
 
   return (
     <div className="max-w-6xl mx-auto space-y-10 animate-fade-in pb-32 px-4 md:px-10">
@@ -70,52 +68,48 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
         {/* 2. PRIMARY PROGRESS (TASKS) */}
         <div className="lg:col-span-8">
-          <Card className="h-full rounded-[2.5rem] border-none bg-card text-white p-8 md:p-12 relative overflow-hidden group shadow-2xl border-t-2 border-white/5">
+          <Card className="h-full rounded-[2.5rem] border-none bg-white p-8 md:p-12 relative overflow-hidden group shadow-2xl">
              <div className="flex justify-between items-start mb-10 relative z-10">
                 <div className="flex items-center gap-4">
-                   <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center border border-white/10">
-                      <FileText className="h-6 w-6 text-white" />
+                   <div className="h-12 w-12 rounded-xl bg-slate-100 flex items-center justify-center border border-slate-200">
+                      <FileText className="h-6 w-6 text-slate-900" />
                    </div>
-                   <h4 className="text-lg font-black uppercase italic">Tasks</h4>
+                   <h4 className="text-lg font-black uppercase italic text-slate-900">Tasks</h4>
                 </div>
-                <MoreHorizontal className="h-6 w-6 text-slate-600" />
+                <MoreHorizontal className="h-6 w-6 text-slate-300" />
              </div>
 
              <div className="space-y-6 relative z-10">
                 <div className="flex items-end justify-between">
-                   <h3 className="text-6xl md:text-8xl font-black italic tracking-tighter leading-none">72%</h3>
+                   <h3 className="text-6xl md:text-8xl font-black italic tracking-tighter leading-none text-slate-900">72%</h3>
                    <div className="flex items-center gap-1.5 text-[10px] font-black text-primary mb-3">
                       <TrendingUp className="h-3 w-3" /> ↑ +5%
                    </div>
                 </div>
                 
-                <div className="h-6 w-full bg-white/5 rounded-full overflow-hidden p-1 border border-white/5">
+                <div className="h-6 w-full bg-slate-100 rounded-full overflow-hidden p-1 border border-slate-100 shadow-inner">
                    <div 
-                     className="h-full bg-primary rounded-full transition-all duration-1000 ease-out relative overflow-hidden striped-progress" 
+                     className="h-full bg-primary rounded-full transition-all duration-1000 ease-out relative overflow-hidden striped-progress shadow-lg" 
                      style={{ width: '72%' }}
                    />
                 </div>
-             </div>
-             
-             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.01] pointer-events-none group-hover:scale-110 transition-transform duration-1000">
-               <Zap className="h-[500px] w-[500px] text-primary" />
              </div>
           </Card>
         </div>
 
         {/* 3. BIFURCATED METRICS */}
         <div className="lg:col-span-4 flex flex-col gap-6 md:gap-8">
-           <Card className="flex-1 rounded-[2.5rem] border-none bg-card p-8 space-y-8 shadow-xl relative overflow-hidden group border border-white/5">
+           <Card className="flex-1 rounded-[2.5rem] border-none bg-white p-8 space-y-8 shadow-xl relative overflow-hidden group">
               <div className="flex justify-between items-start">
-                 <div className="h-10 w-10 rounded-xl bg-white/5 flex items-center justify-center text-slate-400 group-hover:text-primary transition-colors border border-white/5">
+                 <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-primary transition-colors border border-slate-100">
                     <Clock className="h-5 w-5" />
                  </div>
-                 <MoreHorizontal className="h-5 w-5 text-slate-600" />
+                 <MoreHorizontal className="h-5 w-5 text-slate-200" />
               </div>
               <div className="space-y-1">
-                 <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Hours</span>
+                 <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Hours</span>
                  <div className="flex items-end justify-between">
-                    <h4 className="text-5xl font-black italic leading-none text-white">29</h4>
+                    <h4 className="text-5xl font-black italic leading-none text-slate-900">29</h4>
                     <div className="flex items-center gap-0.5 text-[10px] font-black text-red-500 mb-1">
                       <ChevronDown className="h-3 w-3" /> -2%
                     </div>
@@ -123,17 +117,17 @@ export default function Dashboard() {
               </div>
            </Card>
 
-           <Card className="flex-1 rounded-[2.5rem] border-none bg-card p-8 space-y-8 shadow-xl relative overflow-hidden group border border-white/5">
+           <Card className="flex-1 rounded-[2.5rem] border-none bg-white p-8 space-y-8 shadow-xl relative overflow-hidden group">
               <div className="flex justify-between items-start">
-                 <div className="h-10 w-10 rounded-xl bg-white/5 flex items-center justify-center text-slate-400 group-hover:text-primary transition-colors border border-white/5">
+                 <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-primary transition-colors border border-slate-100">
                     <Users className="h-5 w-5" />
                  </div>
-                 <MoreHorizontal className="h-5 w-5 text-slate-600" />
+                 <MoreHorizontal className="h-5 w-5 text-slate-200" />
               </div>
               <div className="space-y-1">
-                 <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Members</span>
+                 <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Members</span>
                  <div className="flex items-end justify-between">
-                    <h4 className="text-5xl font-black italic leading-none text-white">7</h4>
+                    <h4 className="text-5xl font-black italic leading-none text-slate-900">142</h4>
                     <div className="flex items-center gap-0.5 text-[10px] font-black text-emerald-500 mb-1">
                       <TrendingUp className="h-3 w-3" /> +10%
                     </div>
@@ -157,17 +151,17 @@ export default function Dashboard() {
                 { title: "Workforce Summit", date: "21 Aug, 5.00–7.00 PM", icon: Star, color: "text-amber-500" },
                 { title: "Monthly meeting", date: "21 Aug, 9.00 AM", icon: ClipboardList, color: "text-emerald-500" }
               ].map((event, i) => (
-                <Card key={i} className="rounded-[1.8rem] border-none bg-card p-5 flex items-center justify-between shadow-lg group hover:bg-white/5 transition-all border border-white/5">
+                <Card key={i} className="rounded-[1.8rem] border-none bg-white p-5 flex items-center justify-between shadow-lg group hover:bg-slate-50 transition-all border border-slate-100">
                    <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center text-slate-400 border border-white/10 group-hover:bg-primary group-hover:text-white transition-colors">
+                      <div className="h-12 w-12 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-100 group-hover:bg-primary group-hover:text-white transition-colors">
                          <event.icon className={cn("h-5 w-5", event.color)} />
                       </div>
                       <div className="space-y-1">
-                         <h4 className="text-sm font-black uppercase italic text-white truncate max-w-[200px]"><AutoTranslate>{event.title}</AutoTranslate></h4>
-                         <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">{event.date}</p>
+                         <h4 className="text-sm font-black uppercase italic text-slate-900 truncate max-w-[200px]"><AutoTranslate>{event.title}</AutoTranslate></h4>
+                         <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{event.date}</p>
                       </div>
                    </div>
-                   <MoreHorizontal className="h-5 w-5 text-slate-700" />
+                   <MoreHorizontal className="h-5 w-5 text-slate-200" />
                 </Card>
               ))}
            </div>
@@ -186,11 +180,11 @@ export default function Dashboard() {
                 { label: "Bible", icon: Book, href: "/dashboard/bible", color: "text-blue-500" },
                 { label: "Learn", icon: GraduationCap, href: "/dashboard/academy", color: "text-primary" }
               ].map((action) => (
-                <Card key={action.label} className="rounded-[2.5rem] border-none bg-card p-8 flex flex-col items-center justify-center gap-4 group cursor-pointer hover:bg-white/5 transition-all shadow-xl border border-white/5" onClick={() => router.push(action.href)}>
-                   <div className="h-16 w-16 rounded-2xl bg-white/5 flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 border border-white/10">
+                <Card key={action.label} className="rounded-[2.5rem] border-none bg-white p-8 flex flex-col items-center justify-center gap-4 group cursor-pointer hover:shadow-2xl transition-all shadow-xl border border-slate-100" onClick={() => router.push(action.href)}>
+                   <div className="h-16 w-16 rounded-2xl bg-slate-50 flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 border border-slate-100">
                       <action.icon className={cn("h-7 w-7", action.color)} />
                    </div>
-                   <span className="text-[10px] font-black uppercase italic tracking-widest text-slate-500 group-hover:text-white transition-colors">{action.label}</span>
+                   <span className="text-[10px] font-black uppercase italic tracking-widest text-slate-500 group-hover:text-primary transition-colors">{action.label}</span>
                 </Card>
               ))}
            </div>

@@ -6,22 +6,22 @@
   :root {
     --background: 0 0% 0%; /* #000000 - Pure Black */
     --foreground: 0 0% 100%;
-    --card: 240 10% 10%; /* #1c1c1e - Professional Dark Charcoal */
-    --card-foreground: 0 0% 100%;
-    --popover: 240 10% 10%;
-    --popover-foreground: 0 0% 100%;
+    --card: 0 0% 100%; /* Pure White */
+    --card-foreground: 222.2 84% 4.9%; /* Slate 900 */
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
     --primary: 29 100% 50%; /* #ff7a00 - Apostolic Orange */
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 15%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 240 5% 15%;
-    --muted-foreground: 240 5% 65%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
     --accent: 29 100% 50%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 5% 20%;
-    --input: 240 5% 20%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
     --ring: 29 100% 50%;
     --radius: 2.5rem;
     --sidebar-background: 0 0% 5%;
@@ -49,15 +49,15 @@
 .striped-progress {
   background-image: linear-gradient(
     45deg,
-    rgba(255, 255, 255, 0.15) 25%,
+    rgba(255, 255, 255, 0.3) 25%,
     transparent 25%,
     transparent 50%,
-    rgba(255, 255, 255, 0.15) 50%,
-    rgba(255, 255, 255, 0.15) 75%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0.3) 75%,
     transparent 75%,
     transparent
   );
-  background-size: 1rem 1rem;
+  background-size: 0.75rem 0.75rem;
 }
 
 .animate-fade-in {
