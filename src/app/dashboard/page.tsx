@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { memo, useCallback, useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { 
   Users, 
@@ -44,455 +44,321 @@ import {
   Contact2,
   Banknote,
   LayoutGrid,
-  Search
+  Search,
+  Bell,
+  MoreVertical,
+  TrendingUp,
+  Mic2
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { collection, query, where, orderBy, limit, doc } from "firebase/firestore";
 import { motion, AnimatePresence } from "framer-motion";
-import { usePerspective, Perspective } from "@/context/PerspectiveContext";
+import { usePerspective } from "@/context/PerspectiveContext";
 import { cn } from "@/lib/utils";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { useResolvedMedia } from "@/lib/media-vault";
+import { useTranslation } from "@/context/LanguageContext";
+import { calculateGrowth } from "@/lib/growth";
 
-const VISITOR_GRID = [
-  { label: "VISITOR HOME", href: "/dashboard/visitor-centre", icon: MapPin, trait: "Welcome" },
-  { label: "REGISTER VISIT", href: "/dashboard/visitor-centre/register", icon: UserPlus, trait: "Identity" },
-  { label: "CARE TEAM", href: "/dashboard/visitor-centre/care-team", icon: Heart, trait: "Support" },
-  { label: "MY JOURNEY", href: "/dashboard/visitor-centre/journey", icon: Waypoints, trait: "Progress" },
-  { label: "FOUNDATIONS", href: "/dashboard/visitor-centre/foundation", icon: GraduationCap, trait: "Doctrine" },
-  { label: "EVENTS", href: "/dashboard/visitor-centre/events", icon: Globe, trait: "Presence" },
-  { label: "BIBLE", href: "/dashboard/bible", icon: Book, trait: "Word" },
-  { label: "SUPPORT", href: "/support", icon: Zap, trait: "Help" },
-];
-
-const itemVariants = {
-  hidden: { opacity: 0, scale: 0.95, y: 15 },
-  visible: { 
-    opacity: 1, 
-    scale: 1, 
-    y: 0,
-    transition: { type: "spring", damping: 25, stiffness: 300 }
-  }
-};
-
-const TacticalGridItem = memo(({ item, onClick }: { item: any, onClick: (href: string) => void }) => {
-  return (
-    <motion.div variants={itemVariants} className="h-full">
-      <Card 
-        className="aspect-square bg-[#0a1120]/40 backdrop-blur-xl border border-white/5 rounded-3xl md:rounded-[4rem] flex flex-col items-center justify-center p-4 md:p-12 cursor-pointer relative group overflow-hidden shadow-2xl hover:bg-[#111a2e]/80 hover:border-[#facc15]/30 transition-all duration-300"
-        onClick={() => onClick(item.href)}
-      >
-        <div className="absolute top-6 right-8 opacity-0 group-hover:opacity-20 transition-opacity hidden md:block">
-           <span className="text-[10px] font-black uppercase tracking-widest text-[#facc15]">{item.trait}</span>
-        </div>
-        <item.icon className="h-10 w-10 md:h-20 md:w-20 text-[#facc15] relative z-10 transition-transform group-hover:scale-110" strokeWidth={1.5} />
-        <span className="text-[8px] md:text-[14px] font-black text-white/80 text-center uppercase tracking-[0.2em] mt-4 italic">
-          <AutoTranslate>{item.label}</AutoTranslate>
-        </span>
-      </Card>
-    </motion.div>
-  );
-});
-TacticalGridItem.displayName = "TacticalGridItem";
-
-function HubPerspectiveView({ user, profile, onNavigate }: { user: any, profile: any, onNavigate: (href: string) => void }) {
-  const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Citizen";
-  const firestore = useFirestore();
-  const router = useRouter();
-  const { isAdmin } = usePerspective();
-
-  const landingSettingsRef = useMemoFirebase(() => 
-    firestore ? doc(firestore, "settings", "landing") : null, 
-    [firestore]
-  );
-  const { data: landingSettings } = useDoc(landingSettingsRef);
-  const coverUrl = useResolvedMedia(landingSettings?.hubHeroImageUrl) || "https://picsum.photos/seed/familyhub_cover/1200/600";
-
-  return (
-    <div className="flex flex-col gap-10 pb-20 max-w-4xl mx-auto w-full">
-      <div className="-mx-6 -mt-6 md:-mx-12 md:-mt-12 lg:-mx-16 lg:-mt-16 min-h-[400px] md:min-h-[450px] p-8 md:p-16 rounded-b-[4rem] relative overflow-hidden shadow-2xl flex flex-col justify-between group">
-        <div className="absolute inset-0 z-0">
-          <img 
-            src={coverUrl} 
-            className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" 
-            alt="Hub Cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/40 to-transparent" />
-          <div className="absolute inset-0 sidebar-grid-pattern opacity-10" />
-        </div>
-        
-        <div className="flex items-center justify-between relative z-20">
-           <div className="flex items-center gap-3 bg-black/40 backdrop-blur-md px-5 py-2 rounded-full border border-white/10">
-              <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white">Sovereign Signal: Active</span>
-           </div>
-           <div className="flex items-center gap-3">
-              {isAdmin && (
-                <Button 
-                  variant="outline" 
-                  className="bg-white/5 backdrop-blur-md text-white border-white/20 hover:bg-primary font-black uppercase text-[8px] h-10 px-5 rounded-2xl gap-2 transition-all"
-                  onClick={() => router.push('/dashboard/admin/security')}
-                >
-                   <Camera className="h-4 w-4 text-primary" /> Edit Grid Aesthetic
-                </Button>
-              )}
-           </div>
-        </div>
-        
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 relative z-20">
-           <div className="flex items-center gap-6">
-              <div className="relative">
-                 <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-24 w-24 md:h-32 md:w-32 rounded-[2.5rem] border-4 border-white/10 shadow-2xl ring-4 ring-primary/20" />
-                 <div className="absolute -bottom-2 -right-2 h-10 w-10 bg-emerald-500 rounded-2xl border-4 border-[#0b0e14] flex items-center justify-center shadow-xl">
-                    <ShieldCheck className="h-6 w-6 text-white" />
-                 </div>
-              </div>
-              <div className="space-y-1">
-                 <div className="flex items-center gap-2">
-                    <h3 className="text-white text-2xl md:text-4xl font-black uppercase italic leading-none tracking-tighter">Saint {displayName}</h3>
-                 </div>
-                 <p className="text-primary font-black uppercase text-[10px] md:text-xs tracking-[0.4em] italic">Mantle: {isAdmin ? "High Command" : "Verified Citizen"}</p>
-              </div>
-           </div>
-
-           <div className="flex items-center gap-4 bg-white/5 backdrop-blur-xl border border-white/10 p-5 rounded-3xl hidden md:flex">
-              <div className="text-right space-y-1">
-                 <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest leading-none">Territorial Unit</span>
-                 <p className="text-sm font-black text-white uppercase italic">{profile?.tribe || "Global Hub"}</p>
-              </div>
-              <div className="h-8 w-px bg-white/10 mx-2" />
-              <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-accent shadow-lg"><Globe className="h-5 w-5" /></div>
-           </div>
-        </div>
-      </div>
-
-      <div className="px-4 space-y-3 animate-in fade-in slide-in-from-left duration-700">
-        <div className="flex items-center gap-3">
-           <span className="text-[10px] font-black uppercase tracking-[0.6em] text-slate-400">Operational Readiness</span>
-           <div className="h-1 flex-1 bg-slate-100 rounded-full overflow-hidden">
-              <div className="h-full bg-emerald-500 w-3/4 shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
-           </div>
-        </div>
-        <h2 className="text-4xl md:text-6xl font-black text-slate-900 italic tracking-tighter leading-none">Greetings, {isAdmin ? 'Commander' : 'Warrior'}.</h2>
-        <p className="text-slate-500 text-sm md:text-lg font-medium italic">"Transforming non-extinct into existence. Your mandate is currently synchronized."</p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-2">
-         {[
-           { label: "Sectors & Hubs", href: "/dashboard/hubs", icon: MapPin, color: "bg-blue-600", desc: "Locate your local command coordinate.", shadow: "shadow-blue-600/20" },
-           { label: "Signal Center", href: "/dashboard/communications", icon: MessageSquare, color: "bg-emerald-600", desc: "Encrypted citizen-to-citizen comms.", shadow: "shadow-emerald-600/20" },
-           { label: "Bible Study", href: "/dashboard/bible-study", icon: BookOpen, color: "bg-purple-600", desc: "Collaborative scriptural intelligence.", shadow: "shadow-purple-600/20" },
-           { label: "Bible Academy", href: "/dashboard/academy", icon: GraduationCap, color: "bg-cyan-600", desc: "Enroll in institutional protocols.", shadow: "shadow-cyan-600/20" }
-         ].map((act) => (
-           <Card 
-             key={act.label} 
-             className="rounded-[2.5rem] border-none shadow-xl bg-white p-8 group cursor-pointer hover:bg-[#0b0e14] hover:text-white transition-all duration-500 border border-slate-50"
-             onClick={() => onNavigate(act.href)}
-           >
-              <div className="flex items-center gap-8">
-                 <div className={cn(
-                   "h-20 w-20 rounded-[2.2rem] flex items-center justify-center text-white shadow-2xl group-hover:scale-110 transition-transform duration-500",
-                   act.color,
-                   act.shadow
-                 )}>
-                    <act.icon className="h-10 w-10" />
-                 </div>
-                 <div className="space-y-2 min-w-0 flex-1">
-                    <h4 className="text-xl font-black uppercase italic leading-none group-hover:text-primary transition-colors">{act.label}</h4>
-                    <p className="text-xs text-slate-400 font-medium italic leading-tight">"{act.desc}"</p>
-                    <div className="pt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                       <span className="text-[8px] font-black uppercase tracking-[0.4em] text-primary">Initialize Protocol</span>
-                    </div>
-                 </div>
-              </div>
-           </Card>
-         ))}
-      </div>
-
-      <section className="px-2 space-y-8">
-        <div className="flex items-center justify-between px-4">
-           <h4 className="text-2xl font-black uppercase italic text-slate-900 tracking-tight flex items-center gap-3">
-             <Zap className="h-6 w-6 text-primary" /> Fresh Intelligence
-           </h4>
-           <button className="text-primary font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/academy')}>Academy Registry</button>
-        </div>
-        <Card className="rounded-[3.5rem] border-none shadow-2xl bg-[#0b0e14] text-white overflow-hidden group cursor-pointer border-t-8 border-accent" onClick={() => onNavigate('/dashboard/academy')}>
-           <div className="flex flex-col lg:flex-row">
-              <div className="lg:w-1/2 aspect-square relative overflow-hidden">
-                 <img src="https://picsum.photos/seed/familylife2026/800/800" className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000" alt="Course" />
-                 <div className="absolute inset-0 bg-gradient-to-r from-[#0b0e14] via-transparent to-transparent hidden lg:block" />
-              </div>
-              <div className="lg:w-1/2 p-10 md:p-16 flex flex-col justify-center gap-8">
-                 <div className="space-y-4">
-                    <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">New Mandate</Badge>
-                    <h3 className="text-3xl font-black uppercase italic leading-[0.9] tracking-tighter">Family Life <br /> & Excellence</h3>
-                    <p className="text-slate-400 text-sm md:text-lg font-medium italic leading-relaxed">
-                      "Equipping households to operate as high-fidelity Kingdom outposts. Master the foundational protocols of family unity."
-                    </p>
-                 </div>
-                 <Button className="w-full h-16 bg-white text-slate-900 rounded-2xl font-black uppercase italic text-xs gap-3 shadow-xl hover:bg-emerald-50 transition-all active:scale-95">
-                    Start Briefing <PlayCircle className="h-5 w-5 text-primary" />
-                 </Button>
-              </div>
-           </div>
-        </Card>
-      </section>
-
-      <footer className="text-center py-20 opacity-30 space-y-4">
-         <div className="h-px w-24 bg-slate-200 mx-auto" />
-         <p className="text-[9px] font-black uppercase text-slate-500 tracking-[1em]">Growing In Faith Global Church</p>
-      </footer>
-    </div>
-  );
-}
-
-function ChurchCitizenshipView({ user, profile, onNavigate }: { user: any, profile: any, onNavigate: (href: string) => void }) {
-  const firestore = useFirestore();
-  const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Citizen";
-
-  const landingSettingsRef = useMemoFirebase(() => 
-    firestore ? doc(firestore, "settings", "landing") : null, 
-    [firestore]
-  );
-  const { data: landingSettings } = useDoc(landingSettingsRef);
-  const churchHeroUrl = useResolvedMedia(landingSettings?.churchHeroImageUrl);
-
-  const eventsQuery = useMemoFirebase(() => 
-    firestore ? query(collection(firestore, "calendar_events"), orderBy("date", "asc"), limit(3)) : null,
-    [firestore]
-  );
-  const { data: upcomingEvents } = useCollection(eventsQuery);
-
-  return (
-    <div className="flex flex-col pb-20 w-full animate-fade-in -m-6 md:-m-12 lg:-m-16 bg-white min-h-screen">
-      {/* 1. PHOTO HEADER - EDGE TO EDGE - REPLACED GOLD SHAPE */}
-      <div className="h-[250px] md:h-[350px] relative overflow-hidden shadow-2xl rounded-none">
-        <img 
-          src={churchHeroUrl || "https://picsum.photos/seed/church-header/1200/600"} 
-          className="w-full h-full object-cover" 
-          alt="Church Header" 
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-        
-        {/* Top Signal Bar */}
-        <div className="absolute top-8 left-8 right-8 flex items-center justify-between z-10">
-          <div className="flex items-center gap-3">
-             <div className="h-8 w-8 bg-white/20 backdrop-blur-md rounded-lg flex items-center justify-center p-1.5 shadow-inner border border-white/10">
-                <Home className="h-full w-auto text-white" />
-             </div>
-             <span className="text-xs md:text-lg font-black uppercase text-white tracking-tighter drop-shadow-md">Growing In Faith Global Church</span>
-          </div>
-        </div>
-
-        {/* Identity Anchor OVERLAID ON PHOTO */}
-        <div className="absolute bottom-8 left-8 md:left-12 flex items-center gap-6 z-10">
-           <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-20 w-20 md:h-24 md:w-24 rounded-full border-4 border-white/20 shadow-2xl ring-4 ring-black/5" />
-           <div className="space-y-1">
-              <h2 className="text-xl md:text-3xl font-black text-white uppercase italic leading-none tracking-tighter drop-shadow-lg">Kingdom Citizenship Account</h2>
-              <Badge className="bg-white/20 backdrop-blur-md text-white border-white/20 font-black text-[9px] px-4 py-1 rounded-full mt-2 uppercase tracking-widest shadow-lg">Member</Badge>
-           </div>
-        </div>
-      </div>
-
-      {/* 2. GREETING & CONFIRMATION */}
-      <div className="px-6 md:px-12 py-10 space-y-2">
-         <h3 className="text-3xl md:text-5xl font-black text-[#ff8c00] italic tracking-tighter leading-none">Welcome, {displayName}!</h3>
-         <p className="text-slate-500 text-sm md:text-lg font-medium italic">You are now a member of Growing In Faith Global Church.</p>
-      </div>
-
-      {/* 3. MISSION HERO - EDGE TO EDGE WITH TEXT BELOW */}
-      <div className="w-full mb-12 flex flex-col">
-        <div className="w-full h-[240px] md:h-[400px] relative overflow-hidden group">
-             <img src={churchHeroUrl || "https://picsum.photos/seed/church-hero/1200/600"} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Mission" />
-        </div>
-        <div className="bg-slate-900 py-10 md:py-16 px-6 md:px-12 flex flex-col items-center justify-center text-center space-y-4">
-            <h3 className="text-3xl md:text-5xl font-black text-white uppercase italic tracking-tighter">Together in His Mission</h3>
-            <p className="text-[#ff8c00] font-black uppercase text-[10px] md:text-xs tracking-[0.5em]">Worship • Serve • Grow</p>
-        </div>
-      </div>
-
-      {/* 4. ADVANCED COMMAND GRID (3x2) */}
-      <div className="px-6 md:px-12 grid grid-cols-3 gap-4 md:gap-8">
-         {[
-           { label: "Membership Card", icon: Contact2, bgColor: "bg-blue-50", iconColor: "text-blue-500", href: "/dashboard/visitors" },
-           { label: "Attendance", icon: Camera, bgColor: "bg-teal-50", iconColor: "text-teal-500", href: "/dashboard/hubs" },
-           { label: "Departments", icon: Building, bgColor: "bg-rose-50", iconColor: "text-rose-500", href: "/dashboard/visitor-centre/ministry" },
-           { label: "Life Groups", icon: Users, bgColor: "bg-amber-50", iconColor: "text-amber-500", href: "/dashboard/hubs" },
-           { label: "Events", icon: Calendar, bgColor: "bg-red-50", iconColor: "text-red-500", href: "/dashboard/visitor-centre/events" },
-           { label: "Giving", icon: Banknote, bgColor: "bg-emerald-50", iconColor: "text-emerald-500", href: "/dashboard/giving" }
-         ].map((act) => (
-           <Card 
-            key={act.label} 
-            className="rounded-[2.5rem] border-none shadow-xl p-6 md:p-10 flex flex-col items-center justify-center text-center gap-4 cursor-pointer hover:shadow-2xl transition-all bg-white hover:scale-[1.02] border border-slate-50"
-            onClick={() => onNavigate(act.href)}
-           >
-              <div className={cn("h-14 w-14 md:h-20 md:w-20 rounded-2xl md:rounded-3xl flex items-center justify-center shadow-lg transition-transform group-hover:rotate-6", act.bgColor, act.iconColor)}>
-                 <act.icon className="h-7 w-7 md:h-10 md:w-10" />
-              </div>
-              <span className="text-[10px] md:text-sm font-black uppercase text-slate-800 tracking-tighter leading-tight italic px-1">
-                <AutoTranslate>{act.label}</AutoTranslate>
-              </span>
-           </Card>
-         ))}
-      </div>
-
-      {/* 5. UPCOMING EVENTS TICKER */}
-      <div className="px-6 md:px-12 py-16 space-y-8">
-        <div className="flex items-center justify-between px-2">
-           <h3 className="text-2xl md:text-3xl font-black uppercase italic text-slate-900 tracking-tighter">Upcoming Events</h3>
-           <button className="text-blue-600 font-black uppercase text-[10px] tracking-widest p-0 h-auto" onClick={() => onNavigate('/dashboard/visitor-centre/events')}>See All</button>
-        </div>
-        
-        <div className="space-y-6">
-           {upcomingEvents?.length === 0 ? (
-             <div className="p-12 text-center bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100">
-                <p className="text-[10px] font-black uppercase text-slate-400 italic tracking-widest">Awaiting scheduled dispatches.</p>
-             </div>
-           ) : upcomingEvents?.map((event) => (
-             <Card 
-              key={event.id} 
-              className="rounded-[2rem] border-none shadow-md bg-white p-6 flex items-center justify-between group cursor-pointer hover:shadow-xl transition-all border border-slate-50"
-              onClick={() => onNavigate('/dashboard/visitor-centre/events')}
-             >
-                <div className="flex items-center gap-6 flex-1 min-w-0">
-                   <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 border border-slate-100 min-w-[70px] group-hover:bg-[#ff8c00] group-hover:text-white transition-colors duration-500">
-                      <span className="text-[8px] font-black uppercase opacity-40">SUN</span>
-                      <span className="text-2xl font-black leading-none">{event.date?.split('-')[2] || '27'}</span>
-                   </div>
-                   <div className="min-w-0 flex-1">
-                      <h5 className="text-xl font-black uppercase italic text-slate-900 truncate leading-none"><AutoTranslate>{event.title}</AutoTranslate></h5>
-                      <div className="flex flex-col gap-1 mt-2">
-                         <div className="flex items-center gap-2 text-[9px] font-bold text-slate-400 uppercase tracking-widest"><Clock className="h-3 w-3 text-[#ff8c00]" /> 10:00 AM - 12:00 PM</div>
-                         <div className="flex items-center gap-2 text-[9px] font-bold text-slate-400 uppercase tracking-widest"><MapPin className="h-3 w-3 text-[#ff8c00]" /> Main Sanctuary</div>
-                      </div>
-                   </div>
-                </div>
-                <ChevronRight className="h-6 w-6 text-slate-200 group-hover:text-[#ff8c00] transition-colors" />
-             </Card>
-           ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
+/**
+ * MODERN DASHBOARD TERMINAL
+ * High-fidelity architecture matching the provided mobile reference.
+ * Optimized for Sovereign Navy, White, and Apostolic Orange branding.
+ */
 export default function Dashboard() {
   const router = useRouter();
   const firestore = useFirestore();
-  const { perspective, isSwitching, isEligible, countdownText, eligibilityDate, isAdmin } = usePerspective();
   const { user } = useUser();
+  const { t } = useTranslation();
+  const { perspective, isAdmin } = usePerspective();
 
+  // 1. DATA SYNCHRONIZATION
   const profileRef = useMemoFirebase(() => 
-    (user && firestore) ? doc(firestore, "profiles", user.uid) : null,
+    user ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
-  const { data: profile } = useDoc(profileRef);
+  const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
 
-  const activeGrid = perspective === 'VISITOR' ? VISITOR_GRID : [];
+  const eventsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "calendar_events"), orderBy("date", "asc"), limit(3)),
+    [firestore]
+  );
+  const { data: events } = useCollection(eventsQuery);
 
-  const handleItemClick = useCallback((href: string) => {
-    router.push(href);
-  }, [router]);
+  const messagesQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "conversations"), where("participantIds", "array-contains", user.uid), orderBy("updatedAt", "desc"), limit(3)) : null,
+    [firestore, user]
+  );
+  const { data: conversations } = useCollection(messagesQuery);
 
-  // SPECIAL PERSPECTIVE VIEWS
-  if (perspective === 'HUB' && user) {
-    return <HubPerspectiveView user={user} profile={profile} onNavigate={handleItemClick} />;
-  }
+  const coursesQuery = useMemoFirebase(() => 
+    user ? query(collection(firestore, "progress"), where("userId", "==", user.uid), limit(2)) : null,
+    [firestore, user]
+  );
+  const { data: progressItems } = useCollection(coursesQuery);
 
-  if (perspective === 'CHURCH' && user) {
-    return <ChurchCitizenshipView user={user} profile={profile} onNavigate={handleItemClick} />;
-  }
+  const devotionQuery = useMemoFirebase(() => 
+    query(collection(firestore, "devotionals"), orderBy("id", "desc"), limit(1)),
+    [firestore]
+  );
+  const { data: dailyDevs } = useCollection(devotionQuery);
 
-  // Detect Visitor Invitation Opportunity (Admins don't see this)
-  const showInvitation = !isAdmin && perspective === 'VISITOR' && isEligible && profile?.accountType === "VISITOR";
+  // 2. METRICS CALCULATION
+  const growthMetrics = calculateGrowth({
+    completedCoursesCount: (profile as any)?.completedCoursesCount || 0,
+    prayerRequestsCount: 0, 
+    intercessionCount: (profile as any)?.intercessionCount || 0,
+    transactionsCount: 1, 
+    attendanceCount: (profile as any)?.attendanceCount || 0,
+    postsCount: 0,
+    kidsAdventuresCount: 0,
+    completedDevotionsCount: (profile as any)?.completedDevotionsCount || 0,
+    bibleReadingCount: 0
+  });
+
+  const handleNavigate = (href: string) => router.push(href);
+
+  if (profileLoading) return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#0b0e14] text-white">
+      <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
+      <p className="text-[10px] font-black uppercase tracking-[0.5em] mt-6 text-slate-500">Initializing Grid...</p>
+    </div>
+  );
+
+  const displayName = profile?.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Citizen";
 
   return (
-    <div className="min-h-screen bg-[#020617] -m-6 md:-m-12 lg:-m-16 p-6 md:p-12 lg:p-20 flex flex-col items-center pb-48 relative overflow-x-hidden">
-      <AnimatePresence>
-        {isSwitching && (
-          <motion.div 
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-[#020617] flex flex-col items-center justify-center"
-          >
-            <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
-            <p className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500 mt-6">Switching Mantle...</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <motion.header 
-        key={perspective}
-        initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}
-        className="text-center space-y-4 mb-12 md:mb-16 relative z-20 pt-8 w-full max-w-4xl"
-      >
-        <div className="flex flex-col items-center gap-6">
-          <div className="inline-flex items-center gap-4 bg-white/5 backdrop-blur-2xl border border-white/10 px-8 py-2 rounded-full shadow-2xl">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#facc15]" />
-            <span className="text-[9px] font-black uppercase tracking-[0.6em] text-white/80">{perspective.replace('_', ' ')} SECTOR</span>
+    <div className="flex flex-col min-h-screen bg-white -m-6 md:-m-12 lg:-m-16 animate-fade-in pb-32">
+      
+      {/* SECTION 1: WELCOME HEADER */}
+      <header className="p-8 md:p-12 space-y-8 bg-white shrink-0">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+             <div className="relative cursor-pointer" onClick={() => handleNavigate('/dashboard/profile')}>
+                <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-12 w-12 rounded-2xl ring-2 ring-slate-100 shadow-lg" />
+                <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-emerald-500 rounded-full border-2 border-white" />
+             </div>
+             <div className="flex flex-col">
+                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Good Morning,</span>
+                <h2 className="text-xl font-black text-slate-900 leading-none">Saint {displayName}</h2>
+             </div>
           </div>
-
-          {showInvitation ? (
-             <Card className="w-full bg-emerald-500 text-white p-10 rounded-[3rem] shadow-2xl relative overflow-hidden group border-b-8 border-emerald-700 animate-in zoom-in duration-700">
-                <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-125 transition-transform duration-1000"><Award className="h-48 w-48" /></div>
-                <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
-                   <div className="space-y-4 text-center md:text-left">
-                      <Badge className="bg-white/20 text-white border-none px-6 py-2 rounded-full font-black text-[10px] uppercase tracking-[0.3em]">Protocol Complete</Badge>
-                      <h3 className="text-4xl md:text-5xl font-black uppercase italic leading-none tracking-tighter">Synchronized!</h3>
-                      <p className="text-emerald-100 text-lg md:text-xl font-medium italic leading-relaxed max-xl:max-w-xl">
-                        "Your 30-day orientation mandate is complete. You are now authorized to apply for full Kingdom Citizenship."
-                      </p>
-                   </div>
-                   <Button 
-                    onClick={() => router.push('/dashboard/visitor-centre/apply')}
-                    className="h-20 px-16 bg-white text-emerald-700 hover:bg-slate-50 rounded-[2rem] font-black uppercase italic text-sm shadow-2xl transition-all hover:scale-105"
-                   >
-                     Become a Member <ArrowRight className="ml-3 h-6 w-6" />
-                   </Button>
-                </div>
-             </Card>
-          ) : (!isEligible && !isAdmin) && (
-            <Card className="w-full bg-amber-500/10 border-2 border-dashed border-amber-500/20 p-6 rounded-[2.5rem] animate-in slide-in-from-top duration-700">
-               <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                  <div className="flex items-center gap-4 text-left">
-                     <div className="h-12 w-12 rounded-2xl bg-amber-50 flex items-center justify-center text-primary shadow-xl shrink-0">
-                        <Clock className="h-6 w-6" />
-                     </div>
-                     <div className="space-y-1">
-                        <h4 className="text-sm font-black uppercase italic text-amber-500 leading-none">Orientation Mandate Active</h4>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed">
-                          Standard 30-day synchronization period. Access full grid in {countdownText}.
-                        </p>
-                     </div>
-                  </div>
-                  <Badge variant="outline" className="border-amber-500/20 text-amber-500 font-black text-[9px] px-6 py-2 rounded-full">
-                    ELIGIBLE: {eligibilityDate?.toLocaleDateString()}
-                  </Badge>
-               </div>
-            </Card>
-          )}
+          <div className="flex items-center gap-3">
+             <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl bg-slate-50 text-slate-400"><Bell className="h-5 w-5" /></Button>
+             <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl bg-slate-50 text-slate-400"><MoreVertical className="h-5 w-5" /></Button>
+          </div>
         </div>
 
-        <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[10rem] font-headline font-black text-white tracking-tighter leading-none italic uppercase mt-12">
-          {perspective === 'VISITOR' ? 'VISITOR' : 'COMMAND'}
-        </h1>
-      </motion.header>
+        <div className="relative group">
+           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+           <Input placeholder="Search Grid intelligence..." className="h-14 pl-12 rounded-2xl bg-slate-50 border-none shadow-inner text-sm" />
+        </div>
+      </header>
 
-      <motion.div 
-        variants={{ visible: { transition: { staggerChildren: 0.04, delayChildren: 0.2 } } }}
-        initial="hidden" animate="visible"
-        className="w-full max-w-6xl grid grid-cols-3 gap-3 md:gap-10 relative z-20"
-      >
-        {activeGrid.map((gridItem) => (
-          <TacticalGridItem key={gridItem.label} item={gridItem} onClick={handleItemClick} />
-        ))}
-      </motion.div>
+      {/* SECTION 2: GROWTH MASTERY (AS SEEN IN REFERENCE) */}
+      <section className="px-6 md:px-12 space-y-6">
+        <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 shadow-2xl relative overflow-hidden group border-t-8 border-accent">
+           <div className="absolute top-0 right-0 p-10 opacity-10 group-hover:scale-110 transition-transform duration-1000">
+             <Target className="h-48 w-48 text-accent" />
+           </div>
+           <CardHeader className="p-0 mb-6 flex flex-row items-center justify-between relative z-10">
+              <div className="flex items-center gap-3">
+                 <div className="h-10 w-10 rounded-xl bg-white/5 flex items-center justify-center"><FileText className="h-5 w-5 text-primary" /></div>
+                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/60">Spiritual Alignment</span>
+              </div>
+              <Button variant="ghost" size="icon" className="text-white/20"><MoreVertical className="h-4 w-4" /></Button>
+           </CardHeader>
+           <CardContent className="p-0 space-y-6 relative z-10">
+              <div className="flex items-end justify-between">
+                 <h3 className="text-5xl md:text-7xl font-black italic uppercase leading-none">{growthMetrics.totalScore}%</h3>
+                 <div className="flex items-center gap-2 text-emerald-500 text-[10px] font-black uppercase mb-1">
+                    <TrendingUp className="h-3 w-3" /> +5% Signal Strength
+                 </div>
+              </div>
+              <div className="space-y-2">
+                 <Progress value={growthMetrics.totalScore} className="h-2 bg-white/5" />
+                 <div className="flex justify-between items-center opacity-30">
+                   {[...Array(12)].map((_, i) => <div key={i} className="w-1 h-2 bg-white/40 rounded-full" />)}
+                 </div>
+              </div>
+           </CardContent>
+        </Card>
 
-      <footer className="mt-32 text-center opacity-20 relative z-20 pb-10">
-        <p className="text-[9px] font-black text-white uppercase tracking-[1em]">Growing In Faith Global Church</p>
+        {/* SECONDARY STATS (AS SEEN IN REFERENCE) */}
+        <div className="grid grid-cols-2 gap-4">
+           <Card className="rounded-[2.5rem] border-none bg-slate-50 p-6 flex flex-col gap-4 group hover:bg-slate-100 transition-all shadow-sm">
+              <div className="flex justify-between items-start">
+                 <div className="h-10 w-10 rounded-xl bg-white flex items-center justify-center text-slate-900 shadow-md group-hover:rotate-12 transition-transform"><Clock className="h-5 w-5" /></div>
+                 <Button variant="ghost" size="icon" className="h-6 w-6 p-0 text-slate-300"><MoreVertical className="h-3.5 w-3.5" /></Button>
+              </div>
+              <div className="space-y-1">
+                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Briefings</span>
+                 <div className="flex items-baseline gap-2">
+                    <h4 className="text-2xl font-black text-slate-900">{profile?.completedDevotionsCount || 0}</h4>
+                    <span className="text-[9px] font-bold text-red-500">-2% Weekly</span>
+                 </div>
+              </div>
+           </Card>
+           <Card className="rounded-[2.5rem] border-none bg-slate-50 p-6 flex flex-col gap-4 group hover:bg-slate-100 transition-all shadow-sm">
+              <div className="flex justify-between items-start">
+                 <div className="h-10 w-10 rounded-xl bg-white flex items-center justify-center text-slate-900 shadow-md group-hover:rotate-12 transition-transform"><Users className="h-5 w-5" /></div>
+                 <Button variant="ghost" size="icon" className="h-6 w-6 p-0 text-slate-300"><MoreVertical className="h-3.5 w-3.5" /></Button>
+              </div>
+              <div className="space-y-1">
+                 <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Mastery Points</span>
+                 <div className="flex items-baseline gap-2">
+                    <h4 className="text-2xl font-black text-slate-900">{profile?.growthPoints || 0}</h4>
+                    <span className="text-[9px] font-bold text-emerald-500">+10% Signal</span>
+                 </div>
+              </div>
+           </Card>
+        </div>
+      </section>
+
+      {/* SECTION 3: QUICK ACTIONS */}
+      <section className="px-6 md:px-12 pt-10 space-y-6">
+        <h3 className="text-xl font-black uppercase italic text-slate-900 tracking-tighter">Command Grid</h3>
+        <div className="grid grid-cols-4 gap-4">
+           {[
+             { label: "Give", icon: Banknote, href: "/dashboard/giving", color: "bg-emerald-50 text-emerald-600" },
+             { label: "Pray", icon: Flame, href: "/dashboard/interactive-prayers", color: "bg-red-50 text-red-500" },
+             { label: "Bible", icon: Book, href: "/dashboard/bible", color: "bg-blue-50 text-blue-600" },
+             { label: "TV", icon: MonitorPlay, href: "/dashboard/tv", color: "bg-amber-50 text-amber-600" }
+           ].map((act) => (
+             <div 
+              key={act.label} 
+              className="flex flex-col items-center gap-2 cursor-pointer group"
+              onClick={() => handleNavigate(act.href)}
+             >
+                <div className={cn("h-16 w-16 md:h-20 md:w-20 rounded-2xl flex items-center justify-center transition-all group-hover:scale-110 shadow-sm border border-slate-50", act.color)}>
+                   <act.icon className="h-7 w-7 md:h-8 md:w-8" />
+                </div>
+                <span className="text-[9px] font-black uppercase tracking-widest text-slate-500"><AutoTranslate>{act.label}</AutoTranslate></span>
+             </div>
+           ))}
+        </div>
+      </section>
+
+      {/* SECTION 4: UPCOMING EVENTS (AS SEEN IN REFERENCE) */}
+      <section className="px-6 md:px-12 pt-12 space-y-8">
+        <div className="flex items-center justify-between">
+           <h3 className="text-xl font-black uppercase italic text-slate-900 tracking-tighter">Upcoming Signals</h3>
+           <button className="text-accent font-black uppercase text-[10px] tracking-widest" onClick={() => handleNavigate('/dashboard/leadership/calendar')}>See all</button>
+        </div>
+        
+        <div className="space-y-4">
+           {events?.length === 0 ? (
+             <p className="text-[10px] text-slate-400 font-bold uppercase text-center py-10 border-2 border-dashed border-slate-100 rounded-3xl">No scheduled dispatches.</p>
+           ) : events?.map((event) => (
+             <Card 
+              key={event.id} 
+              className="rounded-[2rem] border-none shadow-md bg-white p-5 flex items-center justify-between group cursor-pointer hover:shadow-xl transition-all border border-slate-50"
+              onClick={() => handleNavigate('/dashboard/leadership/calendar')}
+             >
+                <div className="flex items-center gap-6">
+                   <div className="h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-primary group-hover:text-white transition-all duration-500 shadow-inner">
+                      {event.type === 'GLOBAL' ? <Globe className="h-6 w-6" /> : <Calendar className="h-6 w-6" />}
+                   </div>
+                   <div className="min-w-0">
+                      <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate"><AutoTranslate>{event.title}</AutoTranslate></h4>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1.5">{event.date} • {event.location || 'Online HQ'}</p>
+                   </div>
+                </div>
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-200 group-hover:text-primary"><MoreVertical className="h-4 w-4" /></Button>
+             </Card>
+           ))}
+        </div>
+      </section>
+
+      {/* SECTION 5: DAILY MANDATE (DEVOTION) */}
+      <section className="px-6 md:px-12 pt-12 space-y-6">
+         <h3 className="text-xl font-black uppercase italic text-slate-900 tracking-tighter">Sovereign Dispatch</h3>
+         {dailyDevs?.[0] ? (
+            <Card className="rounded-[3rem] border-none bg-primary text-white p-10 relative overflow-hidden group shadow-2xl border-l-8 border-accent" onClick={() => handleNavigate('/dashboard/devotional')}>
+               <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform"><Zap className="h-48 w-48 text-accent" /></div>
+               <div className="relative z-10 space-y-6">
+                  <div className="space-y-1">
+                     <Badge className="bg-accent text-white border-none font-black text-[8px] uppercase tracking-widest px-3 py-1 mb-2">Today's Decree</Badge>
+                     <h4 className="text-2xl md:text-4xl font-black uppercase italic leading-none">{dailyDevs[0].title}</h4>
+                  </div>
+                  <p className="text-white/60 text-sm italic font-medium line-clamp-2">"<AutoTranslate>{dailyDevs[0].verse}</AutoTranslate>"</p>
+                  <Button className="h-12 px-8 bg-white text-primary rounded-xl font-black uppercase text-[10px] shadow-xl group-hover:bg-accent group-hover:text-white transition-all">Engage Mandate</Button>
+               </div>
+            </Card>
+         ) : (
+           <div className="p-20 text-center bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100">
+              <Mic2 className="h-10 w-10 mx-auto text-slate-200 mb-4" />
+              <p className="text-[10px] font-black uppercase text-slate-400">Awaiting Prophetic Impartation...</p>
+           </div>
+         )}
+      </section>
+
+      {/* SECTION 6: RECENT SIGNALS (CHATS) */}
+      <section className="px-6 md:px-12 pt-12 space-y-8">
+        <h3 className="text-xl font-black uppercase italic text-slate-900 tracking-tighter">Active Coordinates</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+           {conversations?.length === 0 ? (
+             <p className="col-span-full text-[10px] text-slate-400 font-bold uppercase text-center py-10 border-2 border-dashed border-slate-100 rounded-3xl">Link Registry Clear.</p>
+           ) : conversations?.map((convo) => (
+             <Card 
+              key={convo.id} 
+              className="rounded-3xl border-none shadow-md bg-white p-5 hover:bg-slate-50 transition-all cursor-pointer border border-slate-50"
+              onClick={() => handleNavigate(`/dashboard/communications/chat/${convo.id}`)}
+             >
+                <div className="flex items-center gap-4">
+                   <SmartAvatar fallback="C" className="h-10 w-10 rounded-xl" />
+                   <div className="min-w-0 flex-1">
+                      <h5 className="text-xs font-black uppercase italic text-slate-900 truncate">Signal Stream</h5>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">{convo.lastMessage || 'Establishing link...'}</p>
+                   </div>
+                   <ChevronRight className="h-4 w-4 text-slate-200" />
+                </div>
+             </Card>
+           ))}
+        </div>
+      </section>
+
+      {/* SECTION 7: ACADEMY PROGRESS */}
+      <section className="px-6 md:px-12 pt-12 space-y-8">
+        <h3 className="text-xl font-black uppercase italic text-slate-900 tracking-tighter">Active Protocols</h3>
+        <div className="grid grid-cols-1 gap-6">
+           {progressItems?.length === 0 ? (
+              <Card className="rounded-[3rem] border-none bg-slate-50 p-12 text-center group cursor-pointer hover:border-primary border-2 border-dashed border-slate-100" onClick={() => handleNavigate('/dashboard/academy')}>
+                 <GraduationCap className="h-10 w-10 mx-auto text-slate-200 mb-4" />
+                 <p className="text-[10px] font-black uppercase text-slate-400">Enroll in your first Bible Academy protocol.</p>
+              </Card>
+           ) : progressItems?.map((item) => (
+             <Card key={item.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white p-8 group hover:scale-[1.01] transition-all cursor-pointer shadow-xl" onClick={() => handleNavigate(`/dashboard/academy/${item.courseId}`)}>
+                <div className="flex items-center justify-between gap-6">
+                   <div className="space-y-4 flex-1">
+                      <div className="space-y-1">
+                         <Badge className="bg-primary text-accent border-none font-black text-[7px] uppercase px-3 py-0.5 rounded-full mb-2">Protocol: Active</Badge>
+                         <h4 className="text-2xl font-black uppercase italic leading-none">{item.courseTitle}</h4>
+                      </div>
+                      <div className="space-y-2">
+                         <div className="flex justify-between text-[8px] font-black uppercase text-slate-500">
+                            <span>Mastery Sync</span>
+                            <span>{Math.round((item.completedLessons?.length / 10) * 100)}%</span>
+                         </div>
+                         <Progress value={(item.completedLessons?.length / 10) * 100} className="h-1.5 bg-white/5" />
+                      </div>
+                   </div>
+                   <div className="h-16 w-16 rounded-[1.8rem] bg-white/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner shrink-0">
+                      <PlayCircle className="h-8 w-8" />
+                   </div>
+                </div>
+             </Card>
+           ))}
+        </div>
+      </section>
+
+      <footer className="mt-20 text-center opacity-30 pb-10">
+         <p className="text-[9px] font-black text-slate-900 uppercase tracking-[1em]">Growing In Faith Global Church</p>
       </footer>
     </div>
   );
