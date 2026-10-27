@@ -6,6 +6,8 @@ import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { createLiveSession, endLiveSession } from "@/lib/live";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { 
   Play, 
@@ -42,7 +44,7 @@ export default function LiveStudioTerminal() {
   const [isVideoOff, setIsVideoOff] = useState(false);
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    user && firestore ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
@@ -50,7 +52,7 @@ export default function LiveStudioTerminal() {
   const isAdmin = profile?.roleId === "Admin" || profile?.roleId === "High Command";
 
   const handleGoLive = async () => {
-    if (!user || !title.trim()) return;
+    if (!user || !title.trim() || !firestore) return;
     setStarting(true);
     try {
       const id = doc(collection(firestore, "liveSessions")).id;
@@ -72,7 +74,7 @@ export default function LiveStudioTerminal() {
   };
 
   const handleEnd = async () => {
-    if (sessionId) {
+    if (sessionId && firestore) {
       await endLiveSession(firestore, sessionId);
       setIsLive(false);
       setSessionId(null);
