@@ -2,47 +2,76 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { useUser } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { useResolvedMedia } from "@/lib/media-vault";
 
 export default function LandingPage() {
   const { user } = useUser();
+  const firestore = useFirestore();
+
+  // Fetch institutional landing settings
+  const landingSettingsRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "settings", "landing") : null, 
+    [firestore]
+  );
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+  
+  // Resolve the Hero Banner coordinate
+  const heroUrl = useResolvedMedia(landingSettings?.heroImageUrl);
 
   return (
     <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center relative overflow-hidden font-body text-white">
-      {/* 3D METALLIC GEOMETRY - ABSOLUTE FIDELITY */}
+      
+      {/* BACKGROUND SECTOR */}
       <div className="absolute inset-0 pointer-events-none z-0">
-        {/* Primary Top Shape (Orange Metallic) */}
-        <motion.div 
-          animate={{ 
-            y: [0, -30, 0],
-            rotate: [15, 20, 15],
-            scale: [1, 1.05, 1]
-          }}
-          transition={{ repeat: Infinity, duration: 12, ease: "easeInOut" }}
-          className="absolute top-[10%] right-[10%] w-[350px] h-[400px] bg-gradient-to-br from-[#ff7a00] via-[#8a4a00] to-[#201000] rounded-[4.5rem] shadow-[0_50px_100px_rgba(255,122,0,0.3)] rotate-[15deg] opacity-90 border-t border-white/20" 
-        />
-        
-        {/* Secondary Left Shape (Navy Metallic) */}
-        <motion.div 
-          animate={{ 
-            y: [0, 40, 0],
-            rotate: [-25, -20, -25],
-            scale: [0.8, 0.9, 0.8]
-          }}
-          transition={{ repeat: Infinity, duration: 15, ease: "easeInOut", delay: 2 }}
-          className="absolute top-[40%] left-[-5%] w-72 h-72 bg-gradient-to-br from-[#161b22] to-[#0a0a0c] rounded-[3.5rem] shadow-2xl opacity-90 border-t border-white/5" 
-        />
+        {heroUrl ? (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.6 }}
+            transition={{ duration: 1.5 }}
+            className="relative w-full h-full"
+          >
+            <Image 
+              src={heroUrl} 
+              alt="Background" 
+              fill 
+              className="object-cover"
+              priority
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent" />
+          </motion.div>
+        ) : (
+          /* 3D METALLIC GEOMETRY FALLBACK */
+          <>
+            {/* Primary Top Shape (Orange Metallic) */}
+            <motion.div 
+              animate={{ 
+                y: [0, -30, 0],
+                rotate: [15, 20, 15],
+                scale: [1, 1.05, 1]
+              }}
+              transition={{ repeat: Infinity, duration: 12, ease: "easeInOut" }}
+              className="absolute top-[10%] right-[10%] w-[350px] h-[400px] bg-gradient-to-br from-[#ff7a00] via-[#8a4a00] to-[#201000] rounded-[4.5rem] shadow-[0_50px_100px_rgba(255,122,0,0.3)] rotate-[15deg] opacity-90 border-t border-white/20" 
+            />
+            
+            {/* Secondary Left Shape (Navy Metallic) */}
+            <motion.div 
+              animate={{ 
+                y: [0, 40, 0],
+                rotate: [-25, -20, -25],
+                scale: [0.8, 0.9, 0.8]
+              }}
+              transition={{ repeat: Infinity, duration: 15, ease: "easeInOut", delay: 2 }}
+              className="absolute top-[40%] left-[-5%] w-72 h-72 bg-gradient-to-br from-[#161b22] to-[#0a0a0c] rounded-[3.5rem] shadow-2xl opacity-90 border-t border-white/5" 
+            />
 
-        {/* Small Accent Nodes */}
-        <motion.div 
-          animate={{ x: [0, 20, 0], y: [0, -20, 0] }}
-          transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
-          className="absolute bottom-[30%] right-[15%] w-32 h-32 bg-gradient-to-tr from-[#ff7a00]/30 to-transparent rounded-[2.5rem] blur-2xl opacity-20"
-        />
-
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,122,0,0.08)_0%,transparent_70%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,122,0,0.08)_0%,transparent_70%)]" />
+          </>
+        )}
       </div>
 
       {/* CONTENT SECTOR */}
@@ -60,7 +89,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.5 }}
-            className="text-slate-400 text-lg md:text-xl font-medium leading-relaxed max-w-[360px] mx-auto italic"
+            className="text-slate-100 text-lg md:text-xl font-medium leading-relaxed max-w-[360px] mx-auto italic drop-shadow-lg"
           >
             Connect, Learn, Grow, Lead together.
           </motion.p>
