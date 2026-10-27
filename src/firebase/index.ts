@@ -6,8 +6,11 @@ import { getAuth, Auth } from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore';
 import { getStorage, FirebaseStorage } from 'firebase/storage';
 
-// PERSISTENT SINGLETON GRID
-// Caching instances locally to prevent redundant initialization during HMR
+/**
+ * SOVEREIGN SINGLETON GRID
+ * Hardened instance management to prevent redundant initialization and internal state conflicts.
+ * Ensures only one authoritative signal exists per browser terminal.
+ */
 let firebaseAppInstance: FirebaseApp | undefined;
 let authInstance: Auth | undefined;
 let firestoreInstance: Firestore | undefined;
@@ -15,6 +18,7 @@ let storageInstance: FirebaseStorage | undefined;
 
 export function initializeFirebase() {
   if (typeof window !== 'undefined') {
+    // 1. APP AUTHENTICATION
     if (!getApps().length) {
       try {
         firebaseAppInstance = initializeApp(firebaseConfig);
@@ -25,9 +29,18 @@ export function initializeFirebase() {
       firebaseAppInstance = getApp();
     }
 
-    if (!authInstance) authInstance = getAuth(firebaseAppInstance);
-    if (!firestoreInstance) firestoreInstance = getFirestore(firebaseAppInstance);
-    if (!storageInstance) storageInstance = getStorage(firebaseAppInstance);
+    // 2. SERVICE SYNCHRONIZATION
+    if (!authInstance) {
+      authInstance = getAuth(firebaseAppInstance);
+    }
+    
+    if (!firestoreInstance) {
+      firestoreInstance = getFirestore(firebaseAppInstance);
+    }
+    
+    if (!storageInstance) {
+      storageInstance = getStorage(firebaseAppInstance);
+    }
 
     return { 
       firebaseApp: firebaseAppInstance, 
@@ -37,7 +50,7 @@ export function initializeFirebase() {
     };
   }
 
-  // Server-side fallback: Return nulls to allow components to handle SSR gracefully
+  // SSR FALLBACK
   return {
     firebaseApp: null,
     auth: null,

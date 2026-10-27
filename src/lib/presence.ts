@@ -1,11 +1,21 @@
-import { doc, setDoc, onSnapshot, collection, query, where, type Firestore } from "firebase/firestore";
+import { doc, onSnapshot, collection, query, where, type Firestore } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+
+/**
+ * @fileOverview Institutional Presence Synchronization
+ * Logic for maintaining citizen online signals and typing indicators.
+ * Re-engineered for non-blocking execution to prevent grid-lock.
+ */
 
 /**
  * Synchronizes citizen online status with the grid.
+ * Optimized with the non-blocking pattern to prevent internal assertion failures.
  */
-export const setUserOnline = async (firestore: Firestore, userId: string) => {
+export const setUserOnline = (firestore: Firestore, userId: string) => {
   if (!firestore || !userId) return;
-  await setDoc(doc(firestore, "presence", userId), {
+  const presenceRef = doc(firestore, "presence", userId);
+  
+  setDocumentNonBlocking(presenceRef, {
     status: "online",
     lastSeen: new Date().toISOString()
   }, { merge: true });
@@ -14,9 +24,11 @@ export const setUserOnline = async (firestore: Firestore, userId: string) => {
 /**
  * Sets the typing signal for a specific coordinate.
  */
-export const setTyping = async (firestore: Firestore, chatId: string, userId: string, isTyping: boolean, userName: string = "Citizen") => {
+export const setTyping = (firestore: Firestore, chatId: string, userId: string, isTyping: boolean, userName: string = "Citizen") => {
   if (!firestore || !chatId || !userId) return;
-  await setDoc(doc(firestore, "typing", `${chatId}_${userId}`), {
+  const typingRef = doc(firestore, "typing", `${chatId}_${userId}`);
+  
+  setDocumentNonBlocking(typingRef, {
     chatId,
     userId,
     userName,
