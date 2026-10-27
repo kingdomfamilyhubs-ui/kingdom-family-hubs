@@ -3,13 +3,13 @@
  * @fileOverview Church Mandate Page
  * Authoritative vision and foundational structure.
  * Fully synchronized with the AI Translation Protocol.
- * UPDATED: Added dedicated Bible Study Mastery sector.
+ * UPDATED: Integrated Bible Study groups and Strategic Briefings directly into the view.
  */
 
 "use client";
 
-import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import React, { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   Shield, 
@@ -35,17 +35,25 @@ import {
   Flame,
   LayoutGrid,
   Edit3,
-  BookMarked
+  BookMarked,
+  MessageCircle,
+  FileText,
+  Clock,
+  Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useDoc, useFirestore, useCollection } from "@/firebase";
-import { collection, query, where, doc } from "firebase/firestore";
+import { collection, query, where, doc, orderBy, limit } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
+import { useResolvedMedia } from "@/lib/media-vault";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import ReactMarkdown from 'react-markdown';
 
 const DEFAULT_FOUNDERS = [
   {
@@ -87,11 +95,24 @@ const CORE_VALUES = [
   { title: "Inheritance", desc: "Securing generational spiritual wealth.", icon: Crown }
 ];
 
+function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><BookMarked className="h-10 w-10 text-white/5" /></div>;
+  return <img src={resolved || src} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+}
+
+function ArticleHeaderImage({ src, category, id }: { src?: string, category?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  if (resolved) return <img src={resolved} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+  return <img src={`https://picsum.photos/seed/brief_${id}/800/400`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+}
+
 export default function ChurchMandatePage() {
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
   const { t } = useTranslation();
+  const [selectedArticle, setSelectedArticle] = useState<any>(null);
 
   const landingSettingsRef = useMemoFirebase(() => doc(firestore, "settings", "landing"), [firestore]);
   const { data: landingSettings } = useDoc(landingSettingsRef);
@@ -101,6 +122,18 @@ export default function ChurchMandatePage() {
     [firestore]
   );
   const { data: allLeaders, isLoading: leadersLoading } = useCollection(leadersQuery);
+
+  const studiesQuery = useMemoFirebase(() => 
+    firestore ? query(collection(firestore, "bible_studies"), where("targetAccount", "==", "CHURCH"), orderBy("createdAt", "desc"), limit(6)) : null, 
+    [firestore]
+  );
+  const { data: studies, isLoading: studiesLoading } = useCollection(studiesQuery);
+
+  const articlesQuery = useMemoFirebase(() => 
+    firestore ? query(collection(firestore, "leadership_articles"), orderBy("createdAt", "desc"), limit(6)) : null, 
+    [firestore]
+  );
+  const { data: articles, isLoading: articlesLoading } = useCollection(articlesQuery);
 
   const currentUserProfileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -128,10 +161,6 @@ export default function ChurchMandatePage() {
     }
   ];
 
-  const handleEditVision = () => {
-    router.push('/dashboard/admin/pages/landing');
-  };
-
   return (
     <div className="max-w-full space-y-16 animate-fade-in pb-24 overflow-x-hidden">
       <header className="space-y-4 px-2">
@@ -145,7 +174,7 @@ export default function ChurchMandatePage() {
               <AutoTranslate>{t('our_vision')}</AutoTranslate>
             </h2>
             <div className="flex items-center gap-3 flex-wrap">
-              <Badge className="bg-primary text-white border-none px-4 py-1 font-black text-[10px] uppercase tracking-widest rounded-full">
+              <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[10px] uppercase tracking-widest rounded-full">
                 <AutoTranslate>Church Vision</AutoTranslate>
               </Badge>
               <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Official Handbook • 2026</span>
@@ -153,24 +182,14 @@ export default function ChurchMandatePage() {
           </div>
           <div className="flex gap-3">
             {isAdmin && (
-              <>
-                <Button 
-                  onClick={handleEditVision}
-                  variant="outline"
-                  className="rounded-xl h-11 px-6 border-2 font-black uppercase text-[9px] gap-2 hover:bg-accent hover:text-white hover:border-accent transition-all"
-                >
-                  <Edit3 className="h-4 w-4" />
-                  Adjust Vision
-                </Button>
-                <Button 
-                  onClick={() => router.push('/dashboard/admin/users')}
-                  variant="outline"
-                  className="rounded-xl h-11 px-6 border-2 font-black uppercase text-[9px] gap-2 hover:bg-primary hover:text-white transition-all"
-                >
-                  <Settings className="h-4 w-4" />
-                  <AutoTranslate>Manage Members</AutoTranslate>
-                </Button>
-              </>
+              <Button 
+                onClick={() => router.push('/dashboard/admin/pages/landing')}
+                variant="outline"
+                className="rounded-xl h-11 px-6 border-2 font-black uppercase text-[9px] gap-2 hover:bg-accent hover:text-white hover:border-accent transition-all"
+              >
+                <Edit3 className="h-4 w-4" />
+                Adjust Vision
+              </Button>
             )}
           </div>
         </div>
@@ -197,6 +216,86 @@ export default function ChurchMandatePage() {
         </Card>
       </section>
 
+      {/* SCRIPTURE MASTERY SECTOR */}
+      <section className="px-2 space-y-10">
+        <div className="flex items-center justify-between px-2">
+           <div className="flex items-center gap-3">
+             <BookMarked className="h-6 w-6 text-primary" />
+             <h3 className="text-2xl font-black uppercase italic text-slate-900 tracking-tighter"><AutoTranslate>Bible Study Groups</AutoTranslate></h3>
+           </div>
+           <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">
+              <AutoTranslate>View All Groups</AutoTranslate> <ChevronRight className="h-3 w-3 ml-1" />
+           </Button>
+        </div>
+
+        {studiesLoading ? (
+          <div className="flex justify-center py-10 opacity-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
+        ) : (studies && studies.length > 0) ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {studies.map((study) => (
+              <Card key={study.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col h-full border border-slate-100 group cursor-pointer" onClick={() => router.push(`/dashboard/bible-study/${study.id}`)}>
+                <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
+                  <StudyImage src={study.headerURL} studyId={study.id} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                  <div className="absolute top-4 right-4"><Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">STUDY</Badge></div>
+                  <div className="absolute bottom-4 left-6 right-6">
+                    <h4 className="text-white font-black uppercase italic text-lg leading-none truncate drop-shadow-xl"><AutoTranslate>{study.title}</AutoTranslate></h4>
+                  </div>
+                </div>
+                <CardContent className="p-6 space-y-4">
+                  <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400"><User className="h-3.5 w-3.5 text-primary" /> {study.leaderName}</div>
+                  <p className="text-xs text-slate-500 italic line-clamp-2 leading-relaxed">"<AutoTranslate>{study.description}</AutoTranslate>"</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="p-10 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100 text-slate-400 font-bold uppercase text-[10px]">No study groups archived for this sector.</div>
+        )}
+      </section>
+
+      {/* STRATEGIC BRIEFINGS SECTOR */}
+      <section className="px-2 space-y-10">
+        <div className="flex items-center justify-between px-2">
+           <div className="flex items-center gap-3">
+             <Megaphone className="h-6 w-6 text-primary" />
+             <h3 className="text-2xl font-black uppercase italic text-slate-900 tracking-tighter"><AutoTranslate>Strategic Briefings</AutoTranslate></h3>
+           </div>
+           <Button onClick={() => router.push('/dashboard/leadership')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">
+              <AutoTranslate>View All Briefings</AutoTranslate> <ChevronRight className="h-3 w-3 ml-1" />
+           </Button>
+        </div>
+
+        {articlesLoading ? (
+          <div className="flex justify-center py-10 opacity-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
+        ) : (articles && articles.length > 0) ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {articles.map((article) => (
+              <Card key={article.id} className="rounded-[2.5rem] border-none shadow-md bg-white overflow-hidden group hover:shadow-xl transition-all border border-slate-100 flex flex-col h-full cursor-pointer" onClick={() => setSelectedArticle(article)}>
+                <div className="aspect-video relative overflow-hidden bg-slate-100 shrink-0">
+                  <ArticleHeaderImage src={article.imageUrl} category={article.category} id={article.id} />
+                  <div className="absolute top-4 right-4">
+                    <Badge className="bg-[#0b0e14] text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category || 'Vision'}</Badge>
+                  </div>
+                </div>
+                <CardContent className="p-8 space-y-4 flex-1">
+                   <div className="flex items-center gap-3 text-[8px] font-bold text-slate-400 uppercase tracking-widest">
+                     <Clock className="h-3 w-3 text-accent" /> {calculateReadingTime(article.content)}
+                   </div>
+                   <h4 className="text-xl font-headline font-black uppercase italic text-slate-900 leading-[0.9] tracking-tighter line-clamp-2"><AutoTranslate>{article.title}</AutoTranslate></h4>
+                   <p className="text-xs text-slate-500 italic line-clamp-3 leading-relaxed">"<AutoTranslate>{article.content}</AutoTranslate>"</p>
+                </CardContent>
+                <CardFooter className="p-8 pt-0 mt-auto">
+                   <Button variant="outline" className="w-full h-11 border-slate-100 text-[#0b0e14] rounded-xl font-black uppercase text-[9px] hover:bg-slate-50">Read Briefing</Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="p-10 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100 text-slate-400 font-bold uppercase text-[10px]">No strategic briefings dispatched yet.</div>
+        )}
+      </section>
+
       <section className="px-2 space-y-10">
         <div className="flex items-center gap-3 px-2">
           <Sparkles className="h-6 w-6 text-primary" />
@@ -217,39 +316,6 @@ export default function ChurchMandatePage() {
             </Card>
           ))}
         </div>
-      </section>
-
-      {/* SCRIPTURE MASTERY SECTOR */}
-      <section className="px-2 space-y-10">
-        <div className="flex items-center justify-between px-2">
-           <div className="flex items-center gap-3">
-             <BookMarked className="h-6 w-6 text-primary" />
-             <h3 className="text-xl font-black uppercase italic text-slate-900"><AutoTranslate>Scripture Mastery</AutoTranslate></h3>
-           </div>
-           <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">
-              <AutoTranslate>View All Groups</AutoTranslate> <ChevronRight className="h-3 w-3 ml-1" />
-           </Button>
-        </div>
-        <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 shadow-2xl relative overflow-hidden group border-t-2 border-primary">
-           <div className="absolute top-0 right-0 p-10 opacity-5 group-hover:scale-110 transition-transform duration-1000">
-             <BookOpen className="h-64 w-64 text-primary" />
-           </div>
-           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
-              <div className="space-y-4">
-                 <Badge className="bg-primary/20 text-primary border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full">Church Curriculum</Badge>
-                 <h3 className="text-3xl font-black uppercase italic leading-none tracking-tighter">Bible Study <br /> Portal</h3>
-                 <p className="text-slate-400 text-sm md:text-lg font-medium italic leading-relaxed max-w-xl">
-                   "Master the Word of God through our structured church curriculum and localized study groups."
-                 </p>
-              </div>
-              <Button 
-                onClick={() => router.push('/dashboard/bible-study')}
-                className="h-16 px-10 bg-primary text-white hover:bg-accent rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 shrink-0"
-              >
-                Access Studies <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-           </div>
-        </Card>
       </section>
 
       <section className="px-2 space-y-10">
@@ -363,6 +429,63 @@ export default function ChurchMandatePage() {
           Growing In Faith Global Church © 2026 • All Rights Reserved
         </p>
       </footer>
+
+      {/* BRIEFING MODAL */}
+      <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
+        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-7xl h-[95vh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
+            <div className="absolute inset-0 z-0">
+               <ArticleHeaderImage src={selectedArticle?.imageUrl} category={selectedArticle?.category} id={selectedArticle?.id || 'briefing'} />
+               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
+            </div>
+            <div className="relative z-10 space-y-4">
+              <div className="flex items-center gap-3">
+                <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">
+                  {selectedArticle?.category || 'Vision'}
+                </Badge>
+                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Growing In Faith Global Church</span>
+              </div>
+              <DialogTitle className="text-3xl md:text-6xl font-headline font-black uppercase italic leading-[0.9] tracking-tighter">
+                <AutoTranslate>{selectedArticle?.title}</AutoTranslate>
+              </DialogTitle>
+              <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
+                <span className="flex items-center gap-2"><User className="h-4 w-4 text-accent" /> {selectedArticle?.author}</span>
+                <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-accent" /> {selectedArticle?.content ? calculateReadingTime(selectedArticle.content) : '15 min read'}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex-1 overflow-hidden min-h-0">
+            <div className="grid grid-cols-1 lg:grid-cols-12 h-full min-h-0">
+              <div className="lg:col-span-8 border-r border-slate-100 h-full flex flex-col min-h-0">
+                <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
+                  <div className="max-w-4xl mx-auto">
+                    <div className="text-xl md:text-3xl lg:text-4xl text-slate-900 font-bold leading-relaxed italic border-l-8 border-accent/20 pl-8 md:pl-12 whitespace-pre-wrap break-words">
+                      <AutoTranslate>{selectedArticle?.content}</AutoTranslate>
+                    </div>
+                  </div>
+                </ScrollArea>
+              </div>
+
+              <div className="lg:col-span-4 h-full flex flex-col bg-slate-50/50 overflow-hidden min-h-0">
+                <div className="p-8 border-b border-slate-100 bg-white/50 shrink-0">
+                  <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
+                    <MessageCircle className="h-6 w-6 text-accent" /> reflections
+                  </h4>
+                </div>
+                <div className="flex-1 p-6 md:p-8 overflow-hidden min-h-0">
+                   <ArticleComments 
+                    articleId={selectedArticle?.id} 
+                    authorId={selectedArticle?.authorId}
+                    articleTitle={selectedArticle?.title}
+                   />
+                </div>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
+
