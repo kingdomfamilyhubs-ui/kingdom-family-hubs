@@ -30,19 +30,19 @@ export default function LandingPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1.5, ease: "easeInOut" }}
-          className="min-h-screen bg-[#020617] flex flex-col items-center justify-center relative overflow-hidden"
+          className="min-h-screen bg-[#0b0e14] flex flex-col items-center justify-center relative overflow-hidden"
         >
           {/* FLOATING 3D OBJECTS - MATCHING REFERENCE */}
           <div className="absolute inset-0 pointer-events-none z-0">
             {/* Top Right Orange Shape */}
             <motion.div 
               animate={{ 
-                y: [0, -20, 0],
+                y: [0, -40, 0],
                 rotate: [45, 50, 45],
-                scale: [1, 1.1, 1]
+                scale: [1, 1.05, 1]
               }}
               transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
-              className="absolute top-[15%] right-[15%] w-48 h-64 md:w-64 md:h-80 bg-gradient-to-br from-[#ff7a00] to-[#8a4a00] rounded-[3rem] shadow-[0_0_80px_rgba(255,122,0,0.3)] rotate-45" 
+              className="absolute top-[10%] right-[10%] w-64 h-80 bg-gradient-to-br from-[#ff7a00] to-[#8a4a00] rounded-[3.5rem] shadow-[0_30px_100px_rgba(255,122,0,0.4)] rotate-45" 
             />
             
             {/* Mid Left Dark Shape */}
@@ -53,7 +53,17 @@ export default function LandingPage() {
                 scale: [0.9, 1, 0.9]
               }}
               transition={{ repeat: Infinity, duration: 10, ease: "easeInOut", delay: 1 }}
-              className="absolute top-[40%] left-[10%] w-32 h-32 bg-gradient-to-br from-[#1c1c1e] to-[#0b0e14] opacity-80 rotate-[30deg] rounded-[2rem] shadow-2xl" 
+              className="absolute top-[35%] left-[5%] w-48 h-48 bg-gradient-to-br from-[#2c2c2e] to-[#0b0e14] opacity-90 rotate-[30deg] rounded-[2.5rem] shadow-2xl" 
+            />
+
+            {/* Bottom Mid Shape */}
+            <motion.div 
+              animate={{ 
+                y: [0, -20, 0],
+                rotate: [15, 20, 15]
+              }}
+              transition={{ repeat: Infinity, duration: 7, ease: "easeInOut", delay: 2 }}
+              className="absolute bottom-[20%] right-[20%] w-32 h-32 bg-[#ff7a00]/20 blur-xl rounded-full" 
             />
 
             {/* Subtle Middle Glow */}
@@ -75,7 +85,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.8 }}
-                className="text-slate-400 text-base md:text-xl font-medium leading-relaxed max-w-[280px] mx-auto italic"
+                className="text-slate-400 text-base md:text-xl font-medium leading-relaxed max-w-[320px] mx-auto italic"
               >
                 Plan smarter, work faster, and keep everything under control.
               </motion.p>
@@ -88,7 +98,7 @@ export default function LandingPage() {
               transition={{ duration: 0.8, delay: 1.2 }}
               className="w-full max-w-sm"
             >
-              <Button asChild className="w-full h-16 md:h-20 bg-[#ff7a00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs md:text-sm shadow-[0_20px_50px_rgba(255,122,0,0.3)] transition-all hover:scale-105 active:scale-95 border-none">
+              <Button asChild className="w-full h-16 md:h-20 bg-[#ff7a00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs md:text-sm shadow-[0_20px_60px_rgba(255,122,0,0.4)] transition-all hover:scale-105 active:scale-95 border-none">
                 <Link href={user ? "/dashboard" : "/login"}>
                   Let's begin
                 </Link>
