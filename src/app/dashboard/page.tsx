@@ -27,7 +27,11 @@ import {
   MonitorPlay,
   CheckCircle2,
   Calendar,
-  PlayCircle
+  PlayCircle,
+  Settings,
+  ArrowRight,
+  Book,
+  Crown
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
