@@ -95,6 +95,16 @@ export const listenLiveMessages = (firestore: Firestore, sessionId: string, call
   });
 };
 
+export const raiseHandSignal = async (firestore: Firestore, sessionId: string, userId: string, isRaised: boolean) => {
+  const participantRef = doc(firestore, "liveSessions", sessionId, "participants", userId);
+  await updateDoc(participantRef, { handRaised: isRaised });
+};
+
+export const approveToSpeak = async (firestore: Firestore, sessionId: string, userId: string, isApproved: boolean) => {
+  const participantRef = doc(firestore, "liveSessions", sessionId, "participants", userId);
+  await updateDoc(participantRef, { isApproved });
+};
+
 /**
  * Parses external video signals for embed compatibility.
  * Enhanced with Sovereign Stealth Parameters to hide YouTube UI/Branding.

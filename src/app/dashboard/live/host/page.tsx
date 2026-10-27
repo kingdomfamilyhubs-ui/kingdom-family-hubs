@@ -1,9 +1,9 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { createLiveSession, endLiveSession } from "@/lib/live";
+import { createLiveSession, endLiveSession, getEmbedUrl } from "@/lib/live";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,16 +19,27 @@ import {
   Video as VideoIcon, 
   VideoOff, 
   PhoneOff,
-  ShieldCheck
+  ShieldCheck,
+  Radio,
+  ChevronLeft,
+  Users,
+  MessageSquare,
+  Zap,
+  Globe
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { collection, doc, serverTimestamp } from "firebase/firestore";
 import { cn } from "@/lib/utils";
+import { LiveChat } from "@/components/live/LiveChat";
+import { Participants } from "@/components/live/Participants";
+import { Reactions } from "@/components/live/Reactions";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /**
  * Institutional Live Studio Terminal
  * Authorized environment for high-fidelity broadcasts.
+ * UPDATED: Integrated Phase 3 Interaction Layers.
  */
 export default function LiveStudioTerminal() {
   const { user } = useUser();
@@ -40,6 +51,7 @@ export default function LiveStudioTerminal() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [title, setTitle] = useState("Corporate Briefing");
   const [starting, setStarting] = useState(false);
+  const [activeTab, setActiveTab] = useState("chat");
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
 
@@ -49,7 +61,7 @@ export default function LiveStudioTerminal() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  const isAdmin = profile?.roleId === "Admin" || profile?.roleId === "High Command";
+  const isAdmin = profile?.roleId === "Admin" || profile?.roleId === "High Command" || user?.email?.toLowerCase() === "kingdomfamilyhubs@gmail.com";
 
   const handleGoLive = async () => {
     if (!user || !title.trim() || !firestore) return;
@@ -85,77 +97,131 @@ export default function LiveStudioTerminal() {
   if (!isAdmin) return <div className="p-20 text-center uppercase font-black opacity-20">Unauthorized Access</div>;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-12 animate-fade-in pb-24">
-      <header className="space-y-4 px-2">
-        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
-          <MonitorPlay className="h-4 w-4" />
-          Broadcast Studio
-        </div>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2">
-            <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Live Command</h2>
-            <p className="text-muted-foreground text-sm font-medium italic max-w-xl">"Initialize high-fidelity signals to the global hub network."</p>
-          </div>
-          {!isLive && (
-             <Button onClick={handleGoLive} disabled={starting} className="h-16 px-12 bg-primary text-white rounded-2xl font-black uppercase italic text-xs shadow-xl transition-all hover:scale-105">
-                {starting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5 mr-3" />}
-                Dispatch Signal
-             </Button>
-          )}
-        </div>
-      </header>
-
-      <section className="px-2">
-        <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 shadow-2xl relative overflow-hidden group border-t-8 border-primary">
-          <div className="absolute top-0 right-0 p-12 opacity-5"><Signal className="h-48 w-48 text-primary animate-pulse" /></div>
-          <CardContent className="p-0 space-y-10 relative z-10">
-            {!isLive ? (
-              <div className="space-y-8 py-10">
-                <div className="space-y-4">
-                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.4em]">Briefing Title</Label>
-                   <Input 
-                    value={title} 
-                    onChange={e => setTitle(e.target.value)}
-                    className="h-20 bg-white/5 border-none text-3xl md:text-5xl font-black uppercase italic text-white placeholder:text-white/10"
-                    placeholder="Enter Title..."
-                   />
-                </div>
-                <div className="flex items-center gap-6 p-6 bg-white/5 rounded-3xl border border-white/10">
-                   <ShieldCheck className="h-6 w-6 text-emerald-500" />
-                   <span className="text-xs font-medium italic text-slate-400">"Your identity as a verified Admin is required to initiate this broadcast."</span>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-10 text-center py-20 animate-in zoom-in duration-500">
-                <div className="relative inline-block">
-                   <div className="absolute inset-0 bg-red-600 rounded-full blur-3xl opacity-20 animate-pulse" />
-                   <div className="h-32 w-32 rounded-full border-4 border-red-600 flex items-center justify-center relative z-10">
-                      <div className="h-4 w-4 bg-red-600 rounded-full animate-ping" />
-                   </div>
-                </div>
-                <div className="space-y-2">
-                   <h3 className="text-4xl md:text-7xl font-black uppercase italic leading-none">{title}</h3>
-                   <Badge className="bg-red-600 text-white font-black px-6 py-2 rounded-full shadow-xl">ON AIR: LIVE SIGNAL ACTIVE</Badge>
-                </div>
-                <div className="pt-10">
-                   <Button onClick={handleEnd} className="h-16 px-16 bg-white text-black hover:bg-red-600 hover:text-white rounded-full font-black uppercase italic text-xs shadow-2xl transition-all active:scale-95">
-                      <PhoneOff className="h-5 w-5 mr-3" /> Terminate Signal
-                   </Button>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </section>
-
-      <footer className="px-4 text-center">
-         <div className="inline-flex flex-col items-center gap-4 px-10 py-6 bg-slate-100 rounded-[2.5rem] border border-slate-200">
-            <div className="flex items-center gap-4">
-              <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
-              <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">Authorized Admin Terminal</span>
+    <div className="flex flex-col lg:flex-row bg-white -m-6 md:-m-12 lg:-m-16 h-[calc(100vh-64px)] md:h-[calc(94vh-80px)] animate-fade-in overflow-hidden relative z-10">
+      
+      {/* PRIMARY BROADCAST SECTOR */}
+      <div className="flex-1 flex flex-col bg-[#0b0e14] text-white overflow-hidden relative border-r border-white/5">
+        
+        {/* TOP COMMAND BAR */}
+        <div className="h-16 flex items-center justify-between px-6 border-b border-white/5 shrink-0 bg-black/40 backdrop-blur-md z-30">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full text-white/60 hover:text-white">
+              <ChevronLeft className="h-5 w-5" />
+            </Button>
+            <div className="flex flex-col">
+               <h2 className="text-sm font-black uppercase italic tracking-tighter text-white">Broadcast Studio</h2>
+               <span className="text-[7px] font-black text-primary uppercase tracking-[0.4em]">ADMIN TERMINAL</span>
             </div>
           </div>
-      </footer>
+          {isLive && (
+            <div className="flex items-center gap-3">
+              <Badge className="bg-red-600 text-white border-none text-[8px] font-black uppercase animate-pulse px-3 py-1 rounded-full shadow-lg">ON AIR</Badge>
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/10 text-[9px] font-black">
+                <Wifi className="h-3 w-3 text-emerald-500" />
+                SIGNAL ACTIVE
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* PRODUCTION SURFACE */}
+        <div className="flex-1 bg-black relative flex items-center justify-center overflow-hidden">
+          <div className="w-full aspect-video relative z-10">
+            {isLive && sessionId && <Reactions sessionId={sessionId} />}
+            
+            {!isLive ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-12 text-center space-y-8 z-30">
+                 <div className="h-24 w-24 rounded-[2.5rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl relative">
+                    <MonitorPlay className="h-10 w-10 text-primary" />
+                 </div>
+                 <div className="space-y-4 max-w-sm">
+                    <h3 className="text-3xl font-black uppercase italic leading-none">Initialize <br /> Briefing</h3>
+                    <Input 
+                      value={title} 
+                      onChange={e => setTitle(e.target.value)}
+                      className="h-14 bg-white/5 border-white/10 text-center font-black uppercase italic text-lg rounded-2xl"
+                      placeholder="Briefing Title..."
+                    />
+                    <Button 
+                      onClick={handleGoLive} 
+                      disabled={starting}
+                      className="w-full h-16 bg-primary text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105"
+                    >
+                      {starting ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : <Play className="h-5 w-5 mr-3" />}
+                      Ignite Global Signal
+                    </Button>
+                 </div>
+              </div>
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40">
+                 <div className="text-center space-y-4">
+                    <p className="text-[10px] font-black uppercase text-primary tracking-[0.6em] animate-pulse">Broadcasting Impartation</p>
+                    <h4 className="text-2xl font-black uppercase italic">{title}</h4>
+                 </div>
+              </div>
+            )}
+          </div>
+          
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.05)_0%,transparent_70%)] pointer-events-none" />
+        </div>
+
+        {/* BOTTOM QUICK CONTROLS */}
+        <div className="h-20 flex items-center justify-center px-6 bg-black/40 backdrop-blur-md border-t border-white/5 shrink-0 z-30 gap-6">
+          <Button variant="ghost" size="icon" onClick={() => setIsMuted(!isMuted)} className={cn("h-12 w-12 rounded-2xl transition-all", isMuted ? "bg-red-500/20 text-red-500" : "bg-white/5 text-white")}>
+             {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+          </Button>
+          <Button variant="ghost" size="icon" onClick={() => setIsVideoOff(!isVideoOff)} className={cn("h-12 w-12 rounded-2xl transition-all", isVideoOff ? "bg-red-500/20 text-red-500" : "bg-white/5 text-white")}>
+             {isVideoOff ? <VideoOff className="h-5 w-5" /> : <VideoIcon className="h-5 w-5" />}
+          </Button>
+          
+          {isLive && (
+            <Button 
+              onClick={handleEnd}
+              className="h-14 px-10 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all active:scale-95"
+            >
+              <PhoneOff className="h-5 w-5 mr-3" /> Terminate Signal
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* INTERACTION SIDEBAR */}
+      <div className="w-full lg:w-[400px] flex flex-col bg-white shrink-0 relative z-40 shadow-2xl">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
+          <TabsList className="h-16 bg-slate-50 w-full rounded-none p-1 flex border-b border-slate-100 shrink-0">
+            <TabsTrigger value="chat" className="flex-1 rounded-xl h-full data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-primary text-[10px] font-black uppercase text-slate-400 gap-2">
+              <MessageSquare className="h-4 w-4" /> Chat
+            </TabsTrigger>
+            <TabsTrigger value="presence" className="flex-1 rounded-xl h-full data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-primary text-[10px] font-black uppercase text-slate-400 gap-2">
+              <Users className="h-4 w-4" /> Personnel
+            </TabsTrigger>
+          </TabsList>
+
+          <div className="flex-1 overflow-hidden relative">
+            <TabsContent value="chat" className="m-0 h-full">
+              {isLive && sessionId ? (
+                <LiveChat sessionId={sessionId} />
+              ) : (
+                <div className="flex flex-col items-center justify-center h-full p-10 text-center opacity-20">
+                   <MessageSquare className="h-12 w-12 mb-4" />
+                   <p className="text-[10px] font-black uppercase tracking-widest leading-relaxed">Intelligence signal idle. Start broadcast to initialize chat.</p>
+                </div>
+              )}
+            </TabsContent>
+            <TabsContent value="presence" className="m-0 h-full">
+              {isLive && sessionId ? (
+                <Participants sessionId={sessionId} hostId={user?.uid || ""} />
+              ) : (
+                <div className="flex flex-col items-center justify-center h-full p-10 text-center opacity-20">
+                   <Users className="h-12 w-12 mb-4" />
+                   <p className="text-[10px] font-black uppercase tracking-widest leading-relaxed">Personnel roster clear. Initialize signal to detect citizens.</p>
+                </div>
+              )}
+            </TabsContent>
+          </div>
+        </Tabs>
+      </div>
+
     </div>
   );
 }
