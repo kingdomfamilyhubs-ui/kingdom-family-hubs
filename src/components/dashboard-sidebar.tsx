@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import Link from "next/navigation";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Users,
@@ -41,7 +41,8 @@ import {
   Radio,
   Layout,
   ArrowRight,
-  Wifi
+  Wifi,
+  Tv
 } from "lucide-react";
 
 import {
@@ -137,11 +138,12 @@ export function DashboardSidebar() {
       title: "Prophetic Frequency",
       perspectives: ["CHURCH", "HUB"],
       items: [
-        { name: "live_streams", href: "/dashboard/live", icon: Wifi, perspectives: ["CHURCH", "HUB"] },
+        { name: "live_streams", href: "/dashboard/live", icon: Wifi, perspectives: ["CHURCH"] },
+        { name: "royal_life_tv", href: "/dashboard/tv", icon: Tv, perspectives: ["CHURCH"] },
         { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay, perspectives: ["CHURCH", "HUB"] },
         { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2, perspectives: ["CHURCH", "HUB"] },
         { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal, perspectives: ["CHURCH", "HUB"] },
-        { name: "healing_stream", href: "/dashboard/healing", icon: Heart, perspectives: ["CHURCH", "HUB"] },
+        { name: "healing_stream", href: "/dashboard/healing", icon: Heart, perspectives: ["CHURCH"] },
         { name: "daily_devotional", href: "/dashboard/devotional", icon: Zap, perspectives: ["CHURCH", "HUB"] },
         { name: "spirit_life_bible", href: "/dashboard/bible", icon: Book, perspectives: ["CHURCH", "HUB"] },
         { name: "prophetic_decrees", href: "/dashboard/affirmations", icon: Sparkles, perspectives: ["CHURCH", "HUB"] },
@@ -169,7 +171,8 @@ export function DashboardSidebar() {
           { name: "visitor_management", href: "/dashboard/admin/visitors", icon: ClipboardList, perspectives: ["CHURCH", "HUB"] },
           { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck, perspectives: ["CHURCH", "HUB"] },
           { name: "academy_admin", href: "/dashboard/admin/academy", icon: Settings, perspectives: ["CHURCH", "HUB"] },
-          { name: "live_streams_admin", href: "/dashboard/live/host", icon: Radio, perspectives: ["CHURCH", "HUB"] },
+          { name: "live_streams_admin", href: "/dashboard/live/host", icon: Radio, perspectives: ["CHURCH"] },
+          { name: "broadcasting_admin", href: "/dashboard/admin/broadcasting", icon: Tv, perspectives: ["CHURCH"] },
         ]
     }
   ];
@@ -213,6 +216,9 @@ export function DashboardSidebar() {
                     <SidebarMenu>
                       {section.items.map((item) => {
                         const isActive = pathname === item.href;
+                        // Sub-filter items within a permitted section based on perspective
+                        if (!item.perspectives.includes(perspective)) return null;
+
                         return (
                           <SidebarMenuItem key={item.name} className="px-1 mb-1">
                             <SidebarMenuButton
