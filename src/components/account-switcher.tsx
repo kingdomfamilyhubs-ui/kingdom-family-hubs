@@ -92,10 +92,10 @@ export function AccountSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <div className="flex items-center gap-3 pl-2 md:pl-4 border-l border-white/5 cursor-pointer group">
+        <div className="flex items-center gap-3 pl-2 md:pl-4 border-l border-slate-100 cursor-pointer group">
           <div className="flex flex-col items-end text-right hidden md:flex">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-black uppercase italic text-white group-hover:text-primary transition-colors leading-none">
+              <span className="text-xs font-black uppercase italic text-slate-900 group-hover:text-primary transition-colors leading-none">
                 {displayName}
               </span>
               {isAdmin && <Badge className="bg-primary text-white border-none text-[6px] px-1 py-0 rounded-full animate-pulse">ADMIN</Badge>}
@@ -104,7 +104,7 @@ export function AccountSwitcher() {
               {perspective.replace('_', ' ')} MANTLE
             </span>
           </div>
-          <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-9 w-9 md:h-10 md:w-10 ring-2 ring-white shadow-sm group-hover:ring-primary/20 transition-all" />
+          <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-9 w-9 md:h-10 md:w-10 ring-2 ring-slate-100 shadow-sm group-hover:ring-primary/20 transition-all" />
         </div>
       </DropdownMenuTrigger>
       
