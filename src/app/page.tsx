@@ -3,17 +3,16 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUser } from "@/firebase";
 import { StartupLoader } from "@/components/startup-loader";
 import { cn } from "@/lib/utils";
-import { Zap, ArrowRight, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 /**
  * ELITE PERSONALIZED LANDING PAGE
- * Architected to match the high-fidelity reference image.
+ * Architected to match the high-fidelity reference image exactly.
  * Uses Deep Blue (#020617), White, and Apostolic Orange (#ff8c00).
  */
 export default function LandingPage() {
@@ -38,7 +37,7 @@ export default function LandingPage() {
           transition={{ duration: 1.5, ease: "easeInOut" }}
           className="min-h-screen bg-[#020617] flex flex-col items-center justify-center relative overflow-hidden"
         >
-          {/* FLOATING 3D SHAPES (Abstract Representation as per reference) */}
+          {/* FLOATING 3D SHAPES */}
           <div className="absolute inset-0 pointer-events-none z-0">
             {/* Top Right Orange Shape */}
             <motion.div 
@@ -73,7 +72,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.5 }}
-                className="text-5xl md:text-7xl font-headline font-black text-white leading-[0.9] tracking-tighter"
+                className="text-5xl md:text-8xl font-headline font-black text-white leading-[0.85] tracking-tighter"
               >
                 Achieve more <br /> every day
               </motion.h1>

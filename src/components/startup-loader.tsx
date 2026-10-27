@@ -59,7 +59,7 @@ export function StartupLoader() {
         <div className="flex flex-col items-center space-y-12 w-full">
            {/* LOGO SECTOR */}
            <div className="h-32 w-32 md:h-48 md:w-48 flex items-center justify-center relative">
-             {activeLogo ? (
+             {activeLogo && (
                <motion.img 
                  key="logo-active"
                  src={activeLogo} 
@@ -69,9 +69,6 @@ export function StartupLoader() {
                  className="h-full w-full object-contain drop-shadow-[0_0_40px_rgba(250,204,21,0.3)]" 
                  alt="Identity" 
                />
-             ) : (
-               /* Hidden spacer to maintain layout while signal resolves */
-               <div className="h-full w-full" />
              )}
              <div className="absolute inset-[-20px] border border-white/5 rounded-full animate-ping opacity-20" />
            </div>
