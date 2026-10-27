@@ -48,11 +48,13 @@ import {
   Bell,
   MoreVertical,
   TrendingUp,
-  Mic2
+  Mic2,
+  FileText
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -183,7 +185,7 @@ export default function Dashboard() {
               <div className="space-y-2">
                  <Progress value={growthMetrics.totalScore} className="h-2 bg-white/5" />
                  <div className="flex justify-between items-center opacity-30">
-                   {[...Array(12)].map((_, i) => <div key={i} className="w-1 h-2 bg-white/40 rounded-full" />)}
+                   {[...Array(12)].map((_, i) => <div key={i} className="w-1 h-2 bg-white/40 rounded-full" />) || null}
                  </div>
               </div>
            </CardContent>
