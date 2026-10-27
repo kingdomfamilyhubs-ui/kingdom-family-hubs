@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -93,15 +92,15 @@ export function AccountSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <div className="flex items-center gap-3 pl-2 md:pl-4 border-l border-slate-100 cursor-pointer group">
+        <div className="flex items-center gap-3 pl-2 md:pl-4 border-l border-white/5 cursor-pointer group">
           <div className="flex flex-col items-end text-right hidden md:flex">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-black uppercase italic text-slate-900 group-hover:text-primary transition-colors leading-none">
+              <span className="text-xs font-black uppercase italic text-white group-hover:text-primary transition-colors leading-none">
                 {displayName}
               </span>
-              {isAdmin && <Badge className="bg-primary text-white border-none text-[6px] px-1 py-0 rounded-full animate-pulse">HIGH COMMAND</Badge>}
+              {isAdmin && <Badge className="bg-primary text-white border-none text-[6px] px-1 py-0 rounded-full animate-pulse">ADMIN</Badge>}
             </div>
-            <span className="text-[7px] font-black text-slate-400 uppercase tracking-widest mt-1">
+            <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest mt-1">
               {perspective.replace('_', ' ')} MANTLE
             </span>
           </div>

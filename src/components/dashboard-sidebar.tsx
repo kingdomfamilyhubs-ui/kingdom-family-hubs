@@ -251,7 +251,7 @@ export function DashboardSidebar() {
                 {displayName}
               </span>
             </div>
-            <span className="text-[8px] font-black text-accent/60 truncate uppercase mt-1.5 tracking-widest">{isAdmin ? "High Command" : (profile?.accountType || "Citizen")}</span>
+            <span className="text-[8px] font-black text-accent/60 truncate uppercase mt-1.5 tracking-widest">{isAdmin ? "Admin" : (profile?.accountType || "Citizen")}</span>
           </div>
           <button 
             onClick={handleLogout} 

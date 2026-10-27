@@ -49,8 +49,10 @@ export default function Dashboard() {
     </div>
   );
 
-  const displayName = profile?.fullName || user?.displayName || "Joseph Tryson";
-  const role = profile?.roleId || "Kingdom Citizen";
+  const displayName = profile?.fullName || user?.displayName || "Admin User";
+  const rawRole = profile?.roleId || "Kingdom Citizen";
+  // MAP HIGH COMMAND TO ADMIN FOR DISPLAY
+  const role = rawRole === "High Command" ? "Admin" : rawRole;
 
   return (
     <div className="max-w-6xl mx-auto space-y-10 animate-fade-in pb-32 px-4 md:px-10">
@@ -149,7 +151,7 @@ export default function Dashboard() {
         <section className="lg:col-span-7 space-y-8 px-2">
            <div className="flex items-center justify-between px-2">
               <h3 className="text-3xl font-black uppercase italic text-white tracking-tighter">Upcoming events</h3>
-              <button className="text-[11px] font-black text-primary uppercase tracking-widest hover:underline">Review all</button>
+              <button className="text-[11px] font-black text-primary uppercase tracking-widest hover:underline" onClick={() => router.push('/dashboard/leadership/calendar')}>Review all</button>
            </div>
 
            <div className="space-y-4">

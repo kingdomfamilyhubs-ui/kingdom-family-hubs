@@ -409,7 +409,7 @@ export default function MemberRegistry() {
                         "border-none text-[8px] font-black uppercase px-3 py-1 rounded-full shrink-0",
                         p.roleId === 'High Command' ? "bg-accent text-white" : "bg-primary/5 text-primary"
                       )}>
-                        {p.roleId || 'Member'}
+                        {p.roleId === "High Command" ? "Admin" : (p.roleId || 'Member')}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right pr-12">
@@ -440,7 +440,9 @@ export default function MemberRegistry() {
              <SmartAvatar src={selectedMember?.photoURL} fallback={selectedMember?.fullName?.[0]} className="h-32 w-32 rounded-[2.5rem] border-4 border-white/10 relative z-10 shadow-2xl shrink-0" />
              <div className="relative z-10 space-y-4 text-center sm:text-left min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                  <Badge className="bg-primary text-accent border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">{selectedMember?.roleId || 'Citizen'}</Badge>
+                  <Badge className="bg-primary text-accent border-none font-black text-[9px] uppercase tracking-widest px-4 py-1">
+                    {selectedMember?.roleId === "High Command" ? "Admin" : (selectedMember?.roleId || 'Citizen')}
+                  </Badge>
                   {selectedMember?.isVerified && <Badge className="bg-blue-500 text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1 flex items-center gap-1.5"><ShieldCheck className="h-3 w-3" /> VERIFIED</Badge>}
                 </div>
                 <DialogTitle className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter truncate">
@@ -597,7 +599,7 @@ export default function MemberRegistry() {
                   <div className="flex items-center space-x-3 p-4 bg-white/5 rounded-xl border border-white/10"><Checkbox id="e-student" checked={editForm.isStudent} onCheckedChange={v => setEditForm({...editForm, isStudent: !!v})} className="border-white" /><Label htmlFor="e-student" className="text-[10px] font-black uppercase">Is Student?</Label></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">School/College Name</Label><Input value={editForm.schoolName || ""} onChange={e => setEditForm({...editForm, schoolName: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mobile Number</Label><Input value={editForm.mobileNumber || ""} onChange={e => setEditForm({...editForm, mobileNumber: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mantle Role</Label><Select value={editForm.roleId || "Member"} onValueChange={v => setEditForm({...editForm, roleId: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="Member">Member</SelectItem><SelectItem value="Coordinator">Coordinator</SelectItem><SelectItem value="Secretary">Secretary</SelectItem><SelectItem value="Treasurer">Treasurer</SelectItem><SelectItem value="High Command">High Command</SelectItem></SelectContent></Select></div>
+                  <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Mantle Role</Label><Select value={editForm.roleId || "Member"} onValueChange={v => setEditForm({...editForm, roleId: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="Member">Member</SelectItem><SelectItem value="Coordinator">Coordinator</SelectItem><SelectItem value="Secretary">Secretary</SelectItem><SelectItem value="Treasurer">Treasurer</SelectItem><SelectItem value="High Command">Admin</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Tribe</Label><Select value={editForm.tribe || "All Tribes"} onValueChange={v => setEditForm({...editForm, tribe: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white"><SelectItem value="Eagles">Eagles</SelectItem><SelectItem value="Lions">Lions</SelectItem><SelectItem value="Authorities">Authorities</SelectItem><SelectItem value="All Tribes">All Tribes</SelectItem></SelectContent></Select></div>
                   <div className="space-y-2"><Label className="text-[9px] font-black uppercase text-slate-500">Residence Country</Label><Select value={editForm.countryOfResidence || "Zambia"} onValueChange={v => setEditForm({...editForm, countryOfResidence: v})}><SelectTrigger className="bg-white/5 border-white/10 h-11"><SelectValue /></SelectTrigger><SelectContent className="bg-slate-900 text-white h-60 overflow-y-auto">{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
                   <div className="space-y-2 md:col-span-2"><Label className="text-[9px] font-black uppercase text-slate-500">Residential Address</Label><Textarea value={editForm.residentialAddress || ""} onChange={e => setEditForm({...editForm, residentialAddress: e.target.value})} className="bg-white/5 border-white/10" /></div>

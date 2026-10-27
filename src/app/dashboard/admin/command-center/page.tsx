@@ -40,8 +40,7 @@ import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 
 /**
- * HIGH COMMAND COMMAND CENTER
- * Elite administrative portal matching provided institutional reference.
+ * ADMINISTRATIVE COMMAND CENTER
  */
 export default function CommandCenterTerminal() {
   const { user } = useUser();
@@ -110,7 +109,7 @@ export default function CommandCenterTerminal() {
         </div>
         <div className="relative z-10 space-y-6">
            <div className="space-y-1">
-              <span className="text-[10px] md:text-xs font-black uppercase text-accent tracking-[0.6em]">High Command</span>
+              <span className="text-[10px] md:text-xs font-black uppercase text-accent tracking-[0.6em]">Admin Command</span>
               <h1 className="text-4xl md:text-6xl font-black uppercase italic leading-none tracking-tighter text-white">
                 Command <br /> Center
               </h1>
