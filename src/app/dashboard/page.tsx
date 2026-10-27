@@ -28,7 +28,9 @@ import {
   LayoutGrid,
   Target,
   Banknote,
-  GraduationCap
+  GraduationCap,
+  ChevronRight,
+  Home
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
