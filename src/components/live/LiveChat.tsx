@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -5,19 +6,21 @@ import { useUser, useFirestore } from "@/firebase";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Send, MessageSquare } from "lucide-react";
+import { Send, MessageSquare, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { sendLiveMessage, listenLiveMessages } from "@/lib/live";
+import { Badge } from "@/components/ui/badge";
+import { sendLiveMessage, listenLiveMessages, deleteLiveMessage } from "@/lib/live";
 import { motion, AnimatePresence } from "framer-motion";
 import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 
 interface LiveChatProps {
   sessionId: string;
+  isHost?: boolean;
   className?: string;
 }
 
-export function LiveChat({ sessionId, className }: LiveChatProps) {
+export function LiveChat({ sessionId, isHost = false, className }: LiveChatProps) {
   const { user } = useUser();
   const firestore = useFirestore();
   const [text, setText] = useState("");
@@ -55,6 +58,15 @@ export function LiveChat({ sessionId, className }: LiveChatProps) {
     }
   };
 
+  const handleDelete = async (msgId: string) => {
+    if (!isHost || !sessionId) return;
+    try {
+      await deleteLiveMessage(firestore, sessionId, msgId);
+    } catch (e) {
+      console.error("Moderation error:", e);
+    }
+  };
+
   return (
     <div className={cn("flex flex-col h-full bg-[#0b0e14]/95 backdrop-blur-xl overflow-hidden", className)}>
       <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02] shrink-0">
@@ -75,13 +87,25 @@ export function LiveChat({ sessionId, className }: LiveChatProps) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ type: "spring", damping: 20, stiffness: 300 }}
-                className="flex gap-3 group"
+                className="flex gap-3 group relative"
               >
                 <Avatar className="h-8 w-8 shrink-0 ring-1 ring-white/10">
                   <AvatarFallback className="bg-primary/20 text-primary text-[8px] font-black">{msg.sender?.[0] || '?'}</AvatarFallback>
                 </Avatar>
                 <div className="space-y-1 min-w-0 flex-1">
-                  <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{msg.sender}</p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{msg.sender}</p>
+                    {isHost && (
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={() => handleDelete(msg.id)}
+                        className="h-6 w-6 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity text-red-500 hover:bg-red-500/10"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    )}
+                  </div>
                   <div className="text-sm text-slate-200 leading-relaxed italic break-words">
                     "<AutoTranslate>{msg.text}</AutoTranslate>"
                   </div>
@@ -91,7 +115,7 @@ export function LiveChat({ sessionId, className }: LiveChatProps) {
           </AnimatePresence>
           {messages.length === 0 && (
             <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 opacity-20">
-               <MessageSquare className="h-10 w-10 text-white" />
+               <MessageSquare className="h-12 w-12 text-white" />
                <p className="text-[9px] font-black uppercase tracking-widest text-white">Awaiting reflections...</p>
             </div>
           )}
@@ -114,8 +138,4 @@ export function LiveChat({ sessionId, className }: LiveChatProps) {
       </form>
     </div>
   );
-}
-
-function Badge({ children, className }: { children: React.ReactNode, className?: string }) {
-  return <div className={cn("px-2 py-0.5 rounded text-[10px] font-bold", className)}>{children}</div>;
 }

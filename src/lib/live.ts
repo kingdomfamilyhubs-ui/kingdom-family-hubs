@@ -85,6 +85,10 @@ export const sendLiveMessage = async (firestore: Firestore, sessionId: string, t
   });
 };
 
+export const deleteLiveMessage = async (firestore: Firestore, sessionId: string, messageId: string) => {
+  await deleteDoc(doc(firestore, "liveSessions", sessionId, "messages", messageId));
+};
+
 export const listenLiveMessages = (firestore: Firestore, sessionId: string, callback: (msgs: any[]) => void) => {
   const q = query(
     collection(firestore, "liveSessions", sessionId, "messages"),

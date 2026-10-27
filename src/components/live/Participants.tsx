@@ -5,7 +5,7 @@ import React from "react";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Users, Hand, Shield, CheckCircle2, XCircle, Signal } from "lucide-react";
+import { Users, Hand, Shield, CheckCircle2, XCircle, Signal, ShieldCheck, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ export function Participants({ sessionId, hostId }: ParticipantsProps) {
   const isHost = user?.uid === hostId;
 
   const handleToggleApproval = async (userId: string, currentStatus: boolean) => {
+    if (!firestore || !sessionId) return;
     await approveToSpeak(firestore, sessionId, userId, !currentStatus);
   };
 
@@ -48,7 +49,9 @@ export function Participants({ sessionId, hostId }: ParticipantsProps) {
       <ScrollArea className="flex-1 p-4">
         <div className="space-y-3">
           {isLoading ? (
-            <div className="py-10 text-center opacity-20"><Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" /></div>
+            <div className="py-10 text-center flex flex-col items-center gap-4 opacity-20">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
           ) : participants?.map((p) => (
             <div key={p.userId} className="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] border border-white/5 group hover:bg-white/5 transition-all">
               <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -89,7 +92,7 @@ export function Participants({ sessionId, hostId }: ParticipantsProps) {
             </div>
           ))}
           
-          {participants?.length === 0 && (
+          {participants?.length === 0 && !isLoading && (
             <div className="py-20 text-center opacity-10">
                <Signal className="h-10 w-10 mx-auto mb-4" />
                <p className="text-[8px] font-black uppercase tracking-widest text-white">No personnel detected</p>
@@ -99,8 +102,4 @@ export function Participants({ sessionId, hostId }: ParticipantsProps) {
       </ScrollArea>
     </div>
   );
-}
-
-function Loader2({ className }: { className?: string }) {
-  return <Signal className={cn("animate-pulse", className)} />;
 }

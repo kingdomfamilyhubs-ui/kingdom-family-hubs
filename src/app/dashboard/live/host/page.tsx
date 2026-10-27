@@ -1,8 +1,9 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { createLiveSession, endLiveSession, getEmbedUrl } from "@/lib/live";
+import { createLiveSession, endLiveSession, getEmbedUrl, sendLiveReaction } from "@/lib/live";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,7 +40,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 /**
  * Institutional Live Studio Terminal
  * Authorized environment for high-fidelity broadcasts.
- * UPDATED: Integrated Phase 3 Interaction Layers.
  */
 export default function LiveStudioTerminal() {
   const { user } = useUser();
@@ -92,6 +92,10 @@ export default function LiveStudioTerminal() {
       setSessionId(null);
       toast({ title: "Signal Terminated" });
     }
+  };
+
+  const dispatchReaction = (emoji: string) => {
+    if (sessionId && firestore) sendLiveReaction(firestore, sessionId, emoji);
   };
 
   if (!isAdmin) return <div className="p-20 text-center uppercase font-black opacity-20">Unauthorized Access</div>;
@@ -169,22 +173,37 @@ export default function LiveStudioTerminal() {
         </div>
 
         {/* BOTTOM QUICK CONTROLS */}
-        <div className="h-20 flex items-center justify-center px-6 bg-black/40 backdrop-blur-md border-t border-white/5 shrink-0 z-30 gap-6">
-          <Button variant="ghost" size="icon" onClick={() => setIsMuted(!isMuted)} className={cn("h-12 w-12 rounded-2xl transition-all", isMuted ? "bg-red-500/20 text-red-500" : "bg-white/5 text-white")}>
-             {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setIsVideoOff(!isVideoOff)} className={cn("h-12 w-12 rounded-2xl transition-all", isVideoOff ? "bg-red-500/20 text-red-500" : "bg-white/5 text-white")}>
-             {isVideoOff ? <VideoOff className="h-5 w-5" /> : <VideoIcon className="h-5 w-5" />}
-          </Button>
+        <div className="h-20 flex items-center justify-between px-6 bg-black/40 backdrop-blur-md border-t border-white/5 shrink-0 z-30">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" onClick={() => setIsMuted(!isMuted)} className={cn("h-12 w-12 rounded-2xl transition-all", isMuted ? "bg-red-500/20 text-red-500" : "bg-white/5 text-white")}>
+              {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => setIsVideoOff(!isVideoOff)} className={cn("h-12 w-12 rounded-2xl transition-all", isVideoOff ? "bg-red-500/20 text-red-500" : "bg-white/5 text-white")}>
+              {isVideoOff ? <VideoOff className="h-5 w-5" /> : <VideoIcon className="h-5 w-5" />}
+            </Button>
+          </div>
+
+          {/* REACTION DOCK */}
+          <div className="flex items-center gap-2 bg-white/5 p-1 rounded-2xl border border-white/10">
+             {["❤️", "🔥", "🙌", "🙏", "😮"].map(emoji => (
+               <button 
+                key={emoji} 
+                onClick={() => dispatchReaction(emoji)}
+                className="h-10 w-10 rounded-xl hover:bg-white/10 transition-all text-xl active:scale-125"
+               >
+                 {emoji}
+               </button>
+             ))}
+          </div>
           
-          {isLive && (
+          {isLive ? (
             <Button 
               onClick={handleEnd}
               className="h-14 px-10 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all active:scale-95"
             >
               <PhoneOff className="h-5 w-5 mr-3" /> Terminate Signal
             </Button>
-          )}
+          ) : <div className="w-[180px]" />}
         </div>
       </div>
 
@@ -203,7 +222,7 @@ export default function LiveStudioTerminal() {
           <div className="flex-1 overflow-hidden relative">
             <TabsContent value="chat" className="m-0 h-full">
               {isLive && sessionId ? (
-                <LiveChat sessionId={sessionId} />
+                <LiveChat sessionId={sessionId} isHost={true} />
               ) : (
                 <div className="flex flex-col items-center justify-center h-full p-10 text-center opacity-20">
                    <MessageSquare className="h-12 w-12 mb-4" />
