@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -51,7 +50,7 @@ export function BottomNav() {
   const tabs = perspective === 'VISITOR' ? visitorTabs : perspective === 'CHURCH' ? churchTabs : hubTabs;
 
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl bg-white border-t border-primary/10 h-20 flex items-center justify-around px-2 z-50 shadow-[0_-4px_10px_-1px_rgba(0,0,0,0.05)]">
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl bg-[#0b0e14]/90 backdrop-blur-2xl border-t border-white/5 h-20 flex items-center justify-around px-2 z-50 shadow-2xl">
       {tabs.map((tab) => {
         const isActive = pathname === tab.href;
         return (
@@ -62,19 +61,19 @@ export function BottomNav() {
           >
             <div className="relative flex flex-col items-center">
               {isActive && (
-                <div className="absolute -top-1 w-12 h-10 bg-accent/10 rounded-2xl -z-10 transition-all duration-300" />
+                <div className="absolute -top-1 w-12 h-10 bg-primary/20 rounded-2xl -z-10 transition-all duration-300" />
               )}
               <tab.icon
                 className={cn(
                   "h-6 w-6 transition-colors duration-200",
-                  isActive ? "text-accent" : "text-muted-foreground/60"
+                  isActive ? "text-primary" : "text-slate-500"
                 )}
               />
             </div>
             <span
               className={cn(
                 "text-[9px] font-black tracking-widest transition-colors duration-200 mt-1 uppercase",
-                isActive ? "text-accent" : "text-muted-foreground/60"
+                isActive ? "text-primary" : "text-slate-500"
               )}
             >
               {tab.label}

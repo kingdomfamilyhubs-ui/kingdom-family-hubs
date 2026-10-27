@@ -22,7 +22,10 @@ import {
   Book,
   GraduationCap,
   Flame,
-  Banknote
+  Banknote,
+  Target,
+  Crown,
+  Loader2
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -51,27 +54,37 @@ export default function Dashboard() {
     </div>
   );
 
-  const displayName = profile?.fullName || user?.displayName || "Member";
-  const role = profile?.roleId || "Member";
+  const displayName = profile?.fullName || user?.displayName || "Daniel Carter";
+  const role = profile?.roleId || "Kingdom Citizen";
 
   return (
     <div className="max-w-xl mx-auto space-y-8 animate-fade-in pb-32">
       {/* 1. TOP COMMAND BAR */}
-      <header className="flex items-center justify-between px-2">
-        <div className="flex items-center gap-4">
-           <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-12 w-12 rounded-2xl shadow-xl border border-white/5" />
-           <div className="flex flex-col">
-              <h2 className="text-sm font-black text-white italic uppercase leading-none">{displayName}</h2>
-              <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">{role}</p>
-           </div>
+      <header className="space-y-8 px-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+             <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-14 w-14 rounded-2xl shadow-2xl border border-white/5" />
+             <div className="flex flex-col">
+                <h2 className="text-base font-black text-white italic uppercase leading-none">{displayName}</h2>
+                <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">{role}</p>
+             </div>
+          </div>
+          <div className="flex items-center gap-2">
+             <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl bg-white/5 text-white/40 hover:text-white">
+                <Bell className="h-4 w-4" />
+             </Button>
+             <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl bg-white/5 text-white/40 hover:text-white">
+                <Settings className="h-4 w-4" />
+             </Button>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-           <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl bg-white/5 text-white/40 hover:text-white">
-              <Bell className="h-4 w-4" />
-           </Button>
-           <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl bg-white/5 text-white/40 hover:text-white">
-              <Menu className="h-4 w-4" />
-           </Button>
+
+        <div className="relative group">
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-600" />
+          <Input 
+            placeholder="Search Grid Intelligence..." 
+            className="h-14 pl-14 rounded-2xl border-none ring-1 ring-white/5 bg-white/5 text-white text-sm shadow-inner"
+          />
         </div>
       </header>
 
@@ -82,7 +95,7 @@ export default function Dashboard() {
                <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
                   <FileText className="h-5 w-5 text-white" />
                </div>
-               <span className="text-xs font-black uppercase tracking-widest italic">Tasks</span>
+               <span className="text-xs font-black uppercase tracking-widest italic">Alignment Index</span>
             </div>
             <MoreHorizontal className="h-4 w-4 text-white/20" />
          </div>
@@ -95,7 +108,6 @@ export default function Dashboard() {
                </div>
             </div>
             
-            {/* STRIPED PROGRESS RAIL - EXACT MOCKUP STYLE */}
             <div className="h-6 w-full bg-white/5 rounded-full overflow-hidden p-1">
                <div 
                  className="h-full bg-primary rounded-full transition-all duration-1000 ease-out relative overflow-hidden" 
@@ -117,7 +129,7 @@ export default function Dashboard() {
                <MoreHorizontal className="h-4 w-4 text-white/20" />
             </div>
             <div className="space-y-1">
-               <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Hours</span>
+               <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Intercession</span>
                <div className="flex items-end gap-3">
                   <h4 className="text-4xl font-black italic leading-none">29</h4>
                   <div className="flex items-center gap-0.5 text-[8px] font-black text-slate-600 mb-1.5">
@@ -135,9 +147,9 @@ export default function Dashboard() {
                <MoreHorizontal className="h-4 w-4 text-white/20" />
             </div>
             <div className="space-y-1">
-               <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Members</span>
+               <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Mastery</span>
                <div className="flex items-end gap-3">
-                  <h4 className="text-4xl font-black italic leading-none">7</h4>
+                  <h4 className="text-4xl font-black italic leading-none">142</h4>
                   <div className="flex items-center gap-0.5 text-[8px] font-black text-primary mb-1.5">
                     <TrendingUp className="h-2 w-2" /> +10%
                   </div>
@@ -149,7 +161,7 @@ export default function Dashboard() {
       {/* 4. UPCOMING EVENTS */}
       <section className="space-y-6 px-1">
          <div className="flex items-center justify-between px-1">
-            <h3 className="text-xl font-black uppercase italic text-white tracking-tight">Upcoming events</h3>
+            <h3 className="text-xl font-black uppercase italic text-white tracking-tight">Mission Roster</h3>
             <button className="text-[10px] font-black text-primary uppercase tracking-widest">See all</button>
          </div>
 
@@ -170,7 +182,7 @@ export default function Dashboard() {
                     </div>
                  </div>
                  <div className="flex items-center gap-4">
-                    <MoreHorizontal className="h-4 w-4 text-white/20 group-hover:text-white transition-colors" />
+                    <ChevronRight className="h-4 w-4 text-white/20 group-hover:text-white transition-colors" />
                  </div>
               </Card>
             ))}
@@ -201,8 +213,4 @@ export default function Dashboard() {
       </section>
     </div>
   );
-}
-
-function Loader2({ className }: { className?: string }) {
-  return <div className={cn("h-4 w-4 rounded-full border-2 border-white/20 border-t-white animate-spin", className)} />;
 }
