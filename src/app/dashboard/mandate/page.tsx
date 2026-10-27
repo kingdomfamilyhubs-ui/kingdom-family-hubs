@@ -1,11 +1,3 @@
-
-/**
- * @fileOverview Church Mandate Page
- * Authoritative vision and foundational structure.
- * Fully synchronized with the AI Translation Protocol.
- * UPDATED: Integrated Bible Study groups and Strategic Briefings directly into the view.
- */
-
 "use client";
 
 import React, { useState } from "react";
@@ -39,7 +31,8 @@ import {
   MessageCircle,
   FileText,
   Clock,
-  Activity
+  Activity,
+  Megaphone
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -123,8 +116,9 @@ export default function ChurchMandatePage() {
   );
   const { data: allLeaders, isLoading: leadersLoading } = useCollection(leadersQuery);
 
+  // SECTOR SYNCHRONIZATION: Pull ALL active groups for the mandate overview
   const studiesQuery = useMemoFirebase(() => 
-    firestore ? query(collection(firestore, "bible_studies"), where("targetAccount", "==", "CHURCH"), orderBy("createdAt", "desc"), limit(6)) : null, 
+    firestore ? query(collection(firestore, "bible_studies"), orderBy("createdAt", "desc"), limit(6)) : null, 
     [firestore]
   );
   const { data: studies, isLoading: studiesLoading } = useCollection(studiesQuery);
@@ -160,6 +154,13 @@ export default function ChurchMandatePage() {
       bio: norah?.spiritualInfo || DEFAULT_FOUNDERS[1].bio
     }
   ];
+
+  const calculateReadingTime = (content: string) => {
+    const wordsPerMinute = 200;
+    const words = content?.split(/\s+/).length || 0;
+    const minutes = Math.ceil(words / wordsPerMinute);
+    return `${minutes} min read`;
+  };
 
   return (
     <div className="max-w-full space-y-16 animate-fade-in pb-24 overflow-x-hidden">
@@ -488,4 +489,3 @@ export default function ChurchMandatePage() {
     </div>
   );
 }
-

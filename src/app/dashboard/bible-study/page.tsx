@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -112,18 +111,17 @@ export default function BibleStudyHub() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  // SECTOR SEGMENTATION: Filter studies by the active mantle
+  // SECTOR SYNCHRONIZATION: Fetch ALL active study groups globally
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
-      where("targetAccount", "==", perspective),
       orderBy("createdAt", "desc")
     ) : null,
-    [firestore, perspective]
+    [firestore]
   );
   const { data: studies, isLoading } = useCollection(studiesQuery);
 
-  const isAdmin = ["High Command", "Coordinator", "Secretary"].includes(profile?.roleId || "");
+  const isAdmin = ["High Command", "Coordinator", "Secretary", "Admin"].includes(profile?.roleId || "");
 
   const handleHeaderUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -226,10 +224,10 @@ export default function BibleStudyHub() {
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <BookMarked className="h-4 w-4" />
-              {perspective} Sector Hub
+              Global Study Network
             </div>
-            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Scripture Groups</h2>
-            <p className="text-muted-foreground text-xs font-medium max-w-xl">Join a community group to study God's Word together.</p>
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Scripture Hub</h2>
+            <p className="text-muted-foreground text-xs font-medium max-w-xl">Join a community group to study God's Word together across all sectors.</p>
           </div>
           
           {isAdmin && (
@@ -311,7 +309,7 @@ export default function BibleStudyHub() {
                       <Textarea className="bg-white/5 border-white/10 rounded-xl text-white text-xs min-h-[100px]" value={form.description} onChange={e => setForm({...form, description: e.target.value})} />
                     </div>
                     <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                      {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2 text-accent" />}
+                      {isUploading ? <Loader2 className="h-6 w-6 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2 text-accent" />}
                       Finalize Group
                     </Button>
                   </form>
@@ -335,12 +333,12 @@ export default function BibleStudyHub() {
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Searching Hub...</p>
+          <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Searching Grid...</p>
         </div>
       ) : filteredStudies.length === 0 ? (
         <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-2">
           <BookOpen className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-          <h3 className="text-lg font-black uppercase italic text-slate-300">No study groups found for this sector.</h3>
+          <h3 className="text-lg font-black uppercase italic text-slate-300">No matching study signals.</h3>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-2">
@@ -349,7 +347,7 @@ export default function BibleStudyHub() {
             const isOnline = study.location?.toLowerCase().includes("online");
             
             return (
-              <Card key={study.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100">
+              <Card key={study.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col h-full border border-slate-100 relative">
                 <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
                   <StudyImage src={study.headerURL} studyId={study.id} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
@@ -446,26 +444,6 @@ export default function BibleStudyHub() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      <Card className="rounded-[3rem] border-none bg-white shadow-xl p-12 overflow-hidden relative mx-1 border border-slate-50">
-        <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
-          <Globe className="h-40 w-40 text-primary" />
-        </div>
-        <div className="max-w-2xl space-y-8 relative z-10">
-          <div className="space-y-4">
-            <h3 className="text-3xl font-black uppercase italic text-slate-900 leading-none">Propose a Hub</h3>
-            <p className="text-slate-500 text-base font-medium italic leading-relaxed">
-              "Establish a new coordinate in the Global Hub Network. High Command will vet your proposal and dispatch alignment instructions."
-            </p>
-          </div>
-          <Button 
-            className="h-14 px-10 bg-primary text-white rounded-2xl font-black uppercase text-[10px] shadow-2xl"
-            onClick={() => router.push('/support')}
-          >
-            Dispatch Proposal
-          </Button>
-        </div>
-      </Card>
     </div>
   );
 }
