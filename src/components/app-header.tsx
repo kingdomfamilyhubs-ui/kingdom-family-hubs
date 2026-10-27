@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Users, RotateCcw, Bell, Settings } from "lucide-react";
+import { Users, RotateCcw, Bell, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
@@ -19,70 +19,47 @@ import {
 
 /**
  * High-Fidelity App Header
- * Integrated with the Triple Account Switcher and Premium Styling.
+ * Calibrated to match the dark theme and minimal dashboard header.
  */
 export function AppHeader() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { language } = useTranslation();
 
-  const landingSettingsRef = useMemoFirebase(() => 
-    firestore ? doc(firestore, "settings", "landing") : null, 
-    [firestore]
+  const profileRef = useMemoFirebase(() => 
+    user && firestore ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
   );
-  const { data: landingSettings } = useDoc(landingSettingsRef);
-  const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
+  const { data: profile } = useDoc(profileRef);
 
   const handleRefresh = () => {
     window.location.reload();
   };
 
+  const displayName = profile?.fullName || user?.displayName || "Citizen";
+
   return (
-    <header className="h-16 md:h-24 w-full flex items-center justify-between px-6 md:px-12 bg-white/80 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-100 shrink-0">
+    <header className="h-16 md:h-20 w-full flex items-center justify-between px-6 md:px-12 bg-transparent sticky top-0 z-40 shrink-0">
       <div className="flex items-center gap-4">
-        <SidebarTrigger className="h-11 w-11 rounded-2xl bg-slate-50 hover:bg-primary hover:text-white transition-all shadow-sm" />
+        <SidebarTrigger className="h-10 w-10 rounded-full bg-white/5 text-white/40 hover:text-white hover:bg-white/10 transition-all" />
         
-        <div className="flex items-center gap-4 border-l border-slate-100 pl-4 md:pl-6 ml-2 md:ml-4">
-          <div className="shrink-0 flex items-center justify-center h-10 w-10 md:h-12 md:w-12">
-            {logoUrl ? (
-              <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
-            ) : (
-              <Users className="h-7 w-7 text-primary" />
-            )}
-          </div>
+        <div className="flex items-center gap-4 border-l border-white/5 pl-4 md:pl-6 ml-2 md:ml-4">
           <div className="flex flex-col leading-none">
-            <h1 className="text-sm md:text-xl font-headline font-black italic tracking-tighter text-slate-900 uppercase leading-none">
+            <h1 className="text-sm font-black italic text-white uppercase leading-none">
               Family Hubs
             </h1>
-            <p className="text-[7px] md:text-[9px] font-black text-primary uppercase tracking-[0.4em] mt-1 hidden sm:block">
-              {language === 'ny' ? 'Lumikizani. Kukula. Atsogolere.' : 'Connect. Grow. Lead.'}
-            </p>
+            <span className="text-[7px] font-black text-primary uppercase tracking-[0.4em] mt-1 hidden sm:block">
+              Sovereign Grid
+            </span>
           </div>
         </div>
       </div>
 
       <div className="flex items-center gap-4">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={handleRefresh}
-                className="h-11 w-11 rounded-2xl text-slate-300 hover:text-primary transition-all hidden md:flex"
-              >
-                <RotateCcw className="h-4.5 w-4.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent className="bg-primary text-white border-none rounded-xl">
-              <p className="text-[9px] font-black uppercase">Refresh Grid</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-
-        <NotificationsPopover />
-        
-        <AccountSwitcher />
+        <div className="flex items-center gap-2">
+           <NotificationsPopover />
+           <AccountSwitcher />
+        </div>
       </div>
     </header>
   );

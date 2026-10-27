@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -7,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUser } from "@/firebase";
 import { StartupLoader } from "@/components/startup-loader";
-import { ShieldCheck } from "lucide-react";
 
 /**
  * ELITE LANDING TERMINAL
@@ -44,7 +42,7 @@ export default function LandingPage() {
                 scale: [1, 1.1, 1]
               }}
               transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
-              className="absolute top-[15%] right-[15%] w-48 h-64 md:w-64 md:h-80 bg-gradient-to-br from-[#ff8c00] to-[#8a4a00] rounded-[3rem] shadow-[0_0_80px_rgba(255,140,0,0.3)] rotate-45" 
+              className="absolute top-[15%] right-[15%] w-48 h-64 md:w-64 md:h-80 bg-gradient-to-br from-[#ff7a00] to-[#8a4a00] rounded-[3rem] shadow-[0_0_80px_rgba(255,122,0,0.3)] rotate-45" 
             />
             
             {/* Mid Left Dark Shape */}
@@ -59,7 +57,7 @@ export default function LandingPage() {
             />
 
             {/* Subtle Middle Glow */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,140,0,0.03)_0%,transparent_70%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,122,0,0.03)_0%,transparent_70%)]" />
           </div>
 
           <div className="max-w-xl w-full px-10 flex flex-col items-center text-center space-y-16 relative z-10">
@@ -90,7 +88,7 @@ export default function LandingPage() {
               transition={{ duration: 0.8, delay: 1.2 }}
               className="w-full max-w-sm"
             >
-              <Button asChild className="w-full h-16 md:h-20 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs md:text-sm shadow-[0_20px_50px_rgba(255,140,0,0.3)] transition-all hover:scale-105 active:scale-95 border-none">
+              <Button asChild className="w-full h-16 md:h-20 bg-[#ff7a00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs md:text-sm shadow-[0_20px_50px_rgba(255,122,0,0.3)] transition-all hover:scale-105 active:scale-95 border-none">
                 <Link href={user ? "/dashboard" : "/login"}>
                   Let's begin
                 </Link>
