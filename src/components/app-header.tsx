@@ -1,9 +1,8 @@
 "use client";
 
 import React from "react";
-import { Users, RotateCcw, Bell, Menu, Settings } from "lucide-react";
+import { Users, RotateCcw, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { NotificationsPopover } from "@/components/notifications-popover";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -52,13 +51,7 @@ export function AppHeader() {
       </div>
 
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
-           <NotificationsPopover />
-           <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl text-slate-400 hover:text-primary hover:bg-primary/5 transition-all">
-              <Settings className="h-5 w-5" />
-           </Button>
-           <AccountSwitcher />
-        </div>
+        <AccountSwitcher />
       </div>
     </header>
   );

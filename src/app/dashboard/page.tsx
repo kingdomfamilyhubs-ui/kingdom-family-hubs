@@ -4,7 +4,6 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { 
   Users, 
-  Bell, 
   MoreHorizontal,
   TrendingUp,
   FileText,
@@ -14,7 +13,6 @@ import {
   Edit3,
   Star,
   ChevronRight,
-  Settings,
   Book,
   GraduationCap,
   Flame,
@@ -63,15 +61,6 @@ export default function Dashboard() {
            <div className="flex flex-col">
               <h2 className="text-2xl md:text-3xl font-black text-white italic uppercase leading-none tracking-tighter">Saint {displayName}</h2>
               <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-2">{role}</p>
-           </div>
-        </div>
-        <div className="flex items-center gap-3">
-           <div className="h-12 w-12 rounded-2xl bg-white/5 flex items-center justify-center text-white/40 border border-white/5 relative cursor-pointer hover:text-white transition-colors">
-              <Bell className="h-5 w-5" />
-              <div className="absolute top-3.5 right-3.5 h-1.5 w-1.5 bg-primary rounded-full" />
-           </div>
-           <div className="h-12 w-12 rounded-2xl bg-white/5 flex items-center justify-center text-white/40 border border-white/5 cursor-pointer hover:text-white transition-colors">
-              <Settings className="h-5 w-5" />
            </div>
         </div>
       </header>
