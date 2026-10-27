@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
 import { AppHeader } from "@/components/app-header";
 import { useUser, useFirestore } from "@/firebase";
-import { Users, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { IncomingCallOverlay } from "@/components/incoming-call-overlay";
 import { PersistentSignalProvider } from "@/lib/persistent-signal";
 import { GlobalSignalPlayer } from "@/components/global-signal-player";
@@ -16,7 +16,6 @@ import { PerspectiveProvider } from "@/context/PerspectiveContext";
 import { cn } from "@/lib/utils";
 import { setUserOnline } from "@/lib/presence";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
-import { motion } from "framer-motion";
 
 export default function DashboardLayout({
   children,
@@ -34,7 +33,6 @@ export default function DashboardLayout({
     }
     
     if (user && firestore) {
-      // IDENTITY HANDSHAKE: Ensure core profile exists
       const uRef = doc(firestore, "users", user.uid);
       getDoc(uRef).then((snap) => {
         if (!snap.exists()) {
@@ -68,13 +66,13 @@ export default function DashboardLayout({
       <PerspectiveProvider>
         <SidebarProvider>
           <div className={cn(
-            "flex min-h-screen w-full bg-background justify-center overflow-x-hidden md:p-6 lg:p-8 relative",
+            "flex min-h-screen w-full bg-[#0b0e14] justify-center overflow-x-hidden md:p-6 lg:p-8 relative",
             (isDesktop || isTablet) && "grid-mode"
           )}>
             <DashboardSidebar />
 
             <SidebarInset className={cn(
-              "flex flex-col w-full bg-background md:rounded-[3.5rem] shadow-2xl relative overflow-hidden border border-white/5 h-screen md:h-[94vh] md:my-auto transition-all duration-1000 ease-in-out mx-auto z-10",
+              "flex flex-col w-full bg-[#0b0e14] md:rounded-[3.5rem] shadow-2xl relative overflow-hidden border border-white/5 h-screen md:h-[94vh] md:my-auto transition-all duration-1000 ease-in-out mx-auto z-10",
               isMobile ? "max-w-full" : isTablet ? "max-w-3xl" : "max-w-[1400px]"
             )}>
               <IncomingCallOverlay />
@@ -89,7 +87,7 @@ export default function DashboardLayout({
               <GlobalSignalPlayer />
 
               {(isMobile || isTablet) && (
-                <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-background/80 backdrop-blur-xl border-t border-white/5">
+                <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-[#0b0e14]/80 backdrop-blur-xl border-t border-white/5">
                   <BottomNav />
                 </div>
               )}
