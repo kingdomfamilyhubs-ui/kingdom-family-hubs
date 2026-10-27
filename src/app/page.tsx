@@ -62,7 +62,7 @@ export default function LandingPage() {
             transition={{ duration: 1, delay: 0.5 }}
             className="text-slate-400 text-lg md:text-xl font-medium leading-relaxed max-w-[360px] mx-auto italic"
           >
-            Plan smarter, work faster, and keep everything under control.
+            Connect, Learn, Grow, Lead together.
           </motion.p>
         </div>
 
