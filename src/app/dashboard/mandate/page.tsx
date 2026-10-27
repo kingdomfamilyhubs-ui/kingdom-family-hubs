@@ -3,7 +3,7 @@
  * @fileOverview Church Mandate Page
  * Authoritative vision and foundational structure.
  * Fully synchronized with the AI Translation Protocol.
- * UPDATED: Added direct administrative link to Page Builder for vision adjustments.
+ * UPDATED: Added dedicated Bible Study Mastery sector.
  */
 
 "use client";
@@ -34,7 +34,8 @@ import {
   User,
   Flame,
   LayoutGrid,
-  Edit3
+  Edit3,
+  BookMarked
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -218,6 +219,39 @@ export default function ChurchMandatePage() {
         </div>
       </section>
 
+      {/* SCRIPTURE MASTERY SECTOR */}
+      <section className="px-2 space-y-10">
+        <div className="flex items-center justify-between px-2">
+           <div className="flex items-center gap-3">
+             <BookMarked className="h-6 w-6 text-primary" />
+             <h3 className="text-xl font-black uppercase italic text-slate-900"><AutoTranslate>Scripture Mastery</AutoTranslate></h3>
+           </div>
+           <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">
+              <AutoTranslate>View All Groups</AutoTranslate> <ChevronRight className="h-3 w-3 ml-1" />
+           </Button>
+        </div>
+        <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 shadow-2xl relative overflow-hidden group border-t-2 border-primary">
+           <div className="absolute top-0 right-0 p-10 opacity-5 group-hover:scale-110 transition-transform duration-1000">
+             <BookOpen className="h-64 w-64 text-primary" />
+           </div>
+           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
+              <div className="space-y-4">
+                 <Badge className="bg-primary/20 text-primary border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full">Church Curriculum</Badge>
+                 <h3 className="text-3xl font-black uppercase italic leading-none tracking-tighter">Bible Study <br /> Portal</h3>
+                 <p className="text-slate-400 text-sm md:text-lg font-medium italic leading-relaxed max-w-xl">
+                   "Master the Word of God through our structured church curriculum and localized study groups."
+                 </p>
+              </div>
+              <Button 
+                onClick={() => router.push('/dashboard/bible-study')}
+                className="h-16 px-10 bg-primary text-white hover:bg-accent rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 shrink-0"
+              >
+                Access Studies <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+           </div>
+        </Card>
+      </section>
+
       <section className="px-2 space-y-10">
         <div className="flex items-center gap-3 px-2">
           <LayoutGrid className="h-6 w-6 text-primary" />
@@ -290,7 +324,7 @@ export default function ChurchMandatePage() {
           ) : foundersToDisplay.map((founder, idx) => (
             <Card key={founder.name} className="rounded-[3.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden group border-t-4 border-accent relative h-full">
               <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
-                <ShieldCheck className="h-48 w-48 text-accent" />
+                <ShieldCheck className="h-4 w-48 text-accent" />
               </div>
               <CardContent className="p-8 md:p-12 space-y-8 relative z-10">
                 <div className="flex flex-col items-center gap-8 text-center sm:text-left">

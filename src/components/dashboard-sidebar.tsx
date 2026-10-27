@@ -153,11 +153,12 @@ export function DashboardSidebar() {
     },
     {
       title: "Community",
-      perspectives: ["HUB"],
+      perspectives: ["CHURCH", "HUB"],
       items: [
         { name: "home_feed", href: "/dashboard/feed", icon: Home, perspectives: ["HUB"] },
         { name: "local_hubs", href: "/dashboard/hubs", icon: MapPin, perspectives: ["HUB"] },
-        { name: "messages", href: "/dashboard/communications", icon: MessageSquare, perspectives: ["HUB"] },
+        { name: "bible_study", href: "/dashboard/bible-study", icon: BookMarked, perspectives: ["CHURCH", "HUB"] },
+        { name: "messages", href: "/dashboard/communications", icon: MessageSquare, perspectives: ["CHURCH", "HUB"] },
         { name: "academy", href: "/dashboard/academy", icon: GraduationCap, perspectives: ["HUB"] },
       ]
     },
