@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -25,7 +24,8 @@ import {
   Users,
   MessageSquare,
   Zap,
-  Globe
+  Globe,
+  Wifi
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -136,12 +136,15 @@ export default function LiveStudioTerminal() {
                  </div>
                  <div className="space-y-4 max-w-sm">
                     <h3 className="text-3xl font-black uppercase italic leading-none">Initialize <br /> Briefing</h3>
-                    <Input 
-                      value={title} 
-                      onChange={e => setTitle(e.target.value)}
-                      className="h-14 bg-white/5 border-white/10 text-center font-black uppercase italic text-lg rounded-2xl"
-                      placeholder="Briefing Title..."
-                    />
+                    <div className="space-y-2 text-left">
+                       <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Briefing Title</Label>
+                       <Input 
+                        value={title} 
+                        onChange={e => setTitle(e.target.value)}
+                        className="h-14 bg-white/5 border-white/10 text-center font-black uppercase italic text-lg rounded-2xl"
+                        placeholder="Briefing Title..."
+                      />
+                    </div>
                     <Button 
                       onClick={handleGoLive} 
                       disabled={starting}
