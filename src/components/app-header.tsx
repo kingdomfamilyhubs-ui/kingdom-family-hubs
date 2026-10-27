@@ -1,37 +1,25 @@
 "use client";
 
 import React from "react";
-import { Users, RotateCcw, Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { useTranslation } from "@/context/LanguageContext";
-import { useResolvedMedia } from "@/lib/media-vault";
 import { AccountSwitcher } from "@/components/account-switcher";
-import { 
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 /**
  * High-Fidelity App Header
  * Calibrated to match the deep dark theme of the provided reference.
+ * Refined to focus strictly on mantle navigation and identity.
  */
 export function AppHeader() {
   const { user } = useUser();
   const firestore = useFirestore();
-  const { language } = useTranslation();
 
   const profileRef = useMemoFirebase(() => 
     user && firestore ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
-
-  const displayName = profile?.fullName || user?.displayName || "Member";
 
   return (
     <header className="h-16 md:h-20 w-full flex items-center justify-between px-6 md:px-12 bg-transparent sticky top-0 z-40 shrink-0 border-b border-white/5">

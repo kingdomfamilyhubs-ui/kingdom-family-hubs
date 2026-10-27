@@ -49,7 +49,7 @@ export default function Dashboard() {
     </div>
   );
 
-  const displayName = profile?.fullName || "Joseph Tryson";
+  const displayName = profile?.fullName || user?.displayName || "Joseph Tryson";
   const role = profile?.roleId || "Kingdom Citizen";
 
   return (
@@ -59,7 +59,7 @@ export default function Dashboard() {
         <div className="flex items-center gap-6">
            <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-16 w-16 md:h-20 md:w-20 rounded-[2rem] border-4 border-white/5 shadow-2xl" />
            <div className="flex flex-col">
-              <h2 className="text-2xl md:text-3xl font-black text-white italic uppercase leading-none tracking-tighter">Saint {displayName}</h2>
+              <h2 className="text-2xl md:text-3xl font-black text-white italic uppercase leading-none tracking-tighter">Welcome Saint {displayName}</h2>
               <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-2">{role}</p>
            </div>
         </div>
