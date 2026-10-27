@@ -13,11 +13,9 @@ import {
   Zap, 
   ArrowUpRight, 
   Loader2, 
-  Menu,
   FileText,
   TrendingUp,
   Settings,
-  MoreHorizontal,
   Edit3,
   Star,
   ArrowRight,
@@ -25,17 +23,16 @@ import {
   Crown,
   Sparkles,
   Flame,
-  LayoutGrid,
   Target,
   Banknote,
   GraduationCap,
   ChevronRight,
-  Home
+  Home,
+  ClipboardList
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
@@ -61,12 +58,12 @@ export default function Dashboard() {
     </div>
   );
 
-  const displayName = profile?.fullName || user?.displayName || "Kingdom Saint";
+  const displayName = profile?.fullName || user?.displayName || "Kingdom Member";
   const role = profile?.roleId || "Member";
 
   return (
     <div className="max-w-7xl mx-auto space-y-12 animate-fade-in pb-32">
-      {/* 1. PREMIUM HEADER */}
+      {/* 1. HIGH-FIDELITY IDENTITY HEADER */}
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-2">
         <div className="flex items-center gap-6">
            <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-16 w-16 rounded-[1.5rem] ring-4 ring-white shadow-xl" />
@@ -82,18 +79,22 @@ export default function Dashboard() {
         <div className="flex items-center gap-4">
            <div className="relative group hidden sm:block">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-              <input placeholder="Scan Grid..." className="h-11 pl-12 rounded-xl bg-slate-50 border-none w-64 shadow-inner text-sm focus:ring-1 focus:ring-primary outline-none" />
+              <input placeholder="Search Grid Intelligence..." className="h-11 pl-12 rounded-xl bg-slate-100/50 border-none w-64 shadow-inner text-sm focus:ring-1 focus:ring-primary outline-none" />
            </div>
-           <Button variant="ghost" size="icon" className="h-11 w-11 rounded-xl bg-slate-100/50 relative">
+           <Button variant="ghost" size="icon" className="h-11 w-11 rounded-xl bg-slate-100/50">
               <Bell className="h-5 w-5 text-slate-900" />
-              <div className="absolute top-2.5 right-2.5 h-2 w-2 bg-accent rounded-full border-2 border-white animate-pulse" />
+           </Button>
+           <Button variant="ghost" size="icon" className="h-11 w-11 rounded-xl bg-slate-100/50">
+              <Settings className="h-5 w-5 text-slate-900" />
            </Button>
         </div>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-2">
-        {/* 2. PROGRESS & ANALYTICS SECTOR */}
-        <div className="lg:col-span-8 space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-2">
+        {/* 2. PROGRESS & ANALYTICS SECTOR (LEFT COLUMN) */}
+        <div className="lg:col-span-8 space-y-10">
+           
+           {/* MASTERY PROGRESS CARD - MATCHING MOCKUP */}
            <Card className="rounded-[3rem] border-none bg-primary text-white p-10 shadow-2xl relative overflow-hidden group">
               <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform">
                  <Sparkles className="h-32 w-32 text-accent" />
@@ -120,12 +121,14 @@ export default function Dashboard() {
                           ↑ +5% Efficiency
                        </div>
                     </div>
-                    <div className="h-3 w-full bg-white/10 rounded-full overflow-hidden">
+                    
+                    {/* STRIPED PROGRESS RAIL - EXACT MOCKUP STYLE */}
+                    <div className="h-4 w-full bg-white/10 rounded-full overflow-hidden">
                        <div 
-                         className="h-full bg-accent rounded-full shadow-[0_0_30px_rgba(255,140,0,0.4)] transition-all duration-1000 ease-out" 
+                         className="h-full bg-accent rounded-full transition-all duration-1000 ease-out" 
                          style={{ 
                            width: '72%',
-                           backgroundImage: 'linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.1) 75%, transparent 75%, transparent)',
+                           backgroundImage: 'linear-gradient(45deg, rgba(255,255,255,0.2) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.2) 75%, transparent 75%, transparent)',
                            backgroundSize: '20px 20px'
                          }} 
                        />
@@ -133,51 +136,58 @@ export default function Dashboard() {
                  </div>
 
                  <div className="pt-6 border-t border-white/5 flex gap-4">
-                    <Button onClick={() => router.push('/dashboard/growth')} className="h-12 px-8 bg-white text-primary rounded-xl font-black uppercase text-[10px] shadow-lg">
-                       Full Analytics <ArrowRight className="ml-2 h-4 w-4" />
+                    <Button onClick={() => router.push('/dashboard/growth')} className="h-12 px-8 bg-white text-primary rounded-xl font-black uppercase text-[10px] shadow-lg group/btn">
+                       Full Analytics <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
                     </Button>
                  </div>
               </div>
            </Card>
 
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <Card className="rounded-[3rem] border-none bg-white p-8 shadow-xl border border-slate-50 space-y-8 group hover:shadow-2xl transition-all">
+           {/* STAT NODES */}
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              <Card className="rounded-[3rem] border-none bg-white p-10 shadow-xl border border-slate-50 space-y-8 group hover:shadow-2xl transition-all">
                  <div className="flex items-center justify-between">
                     <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary shadow-sm group-hover:bg-primary group-hover:text-white transition-all">
                        <Flame className="h-7 w-7" />
                     </div>
-                    <Badge variant="ghost" className="text-[10px] font-black uppercase text-slate-300">WATCHMAN</Badge>
+                    <Badge variant="ghost" className="text-[10px] font-black uppercase text-slate-300">INTERCESSION</Badge>
                  </div>
                  <div className="space-y-1">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Intercession Hours</span>
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Hours</span>
                     <div className="flex items-end gap-3">
-                       <h4 className="text-4xl font-black italic text-slate-900">29</h4>
-                       <span className="text-xs font-black text-red-500 mb-2">↓ -2% Sync</span>
+                       <h4 className="text-5xl font-black italic text-slate-900 tracking-tighter">29</h4>
+                       <span className="text-xs font-black text-red-500 mb-2 flex items-center gap-1">
+                         <TrendingUp className="h-3 w-3 rotate-180" /> -2% Sync
+                       </span>
                     </div>
                  </div>
               </Card>
 
-              <Card className="rounded-[3rem] border-none bg-white p-8 shadow-xl border border-slate-50 space-y-8 group hover:shadow-2xl transition-all">
+              <Card className="rounded-[3rem] border-none bg-white p-10 shadow-xl border border-slate-50 space-y-8 group hover:shadow-2xl transition-all">
                  <div className="flex items-center justify-between">
                     <div className="h-14 w-14 rounded-2xl bg-primary/5 flex items-center justify-center text-primary shadow-sm group-hover:bg-primary group-hover:text-white transition-all">
                        <Crown className="h-7 w-7" />
                     </div>
-                    <Badge variant="ghost" className="text-[10px] font-black uppercase text-slate-300">STEWARD</Badge>
+                    <Badge variant="ghost" className="text-[10px] font-black uppercase text-slate-300">CITIZENSHIP</Badge>
                  </div>
                  <div className="space-y-1">
                     <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Growth Points</span>
                     <div className="flex items-end gap-3">
-                       <h4 className="text-4xl font-black italic text-slate-900">142</h4>
-                       <span className="text-xs font-black text-accent mb-2">↑ +10% Yield</span>
+                       <h4 className="text-5xl font-black italic text-slate-900 tracking-tighter">142</h4>
+                       <span className="text-xs font-black text-emerald-500 mb-2 flex items-center gap-1">
+                         <TrendingUp className="h-3 w-3" /> +10% Yield
+                       </span>
                     </div>
                  </div>
               </Card>
            </div>
         </div>
 
-        {/* 3. QUICK ACTIONS & SIDEBAR */}
-        <div className="lg:col-span-4 space-y-8">
-           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 space-y-10 shadow-2xl relative overflow-hidden">
+        {/* 3. TACTICAL SIDEBAR (RIGHT COLUMN) */}
+        <div className="lg:col-span-4 space-y-10">
+           
+           {/* COMMAND GRID (QUICK ACTIONS) */}
+           <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white p-10 space-y-10 shadow-2xl relative overflow-hidden border-t-2 border-primary/20">
               <div className="absolute top-0 right-0 p-6 opacity-5"><Zap className="h-24 w-24 text-accent" /></div>
               <h3 className="text-xl font-black uppercase italic tracking-tight text-white relative z-10">Command Grid</h3>
               <div className="grid grid-cols-2 gap-4 relative z-10">
@@ -191,44 +201,46 @@ export default function Dashboard() {
                     key={action.label}
                     onClick={() => router.push(action.href)}
                     variant="ghost" 
-                    className="flex flex-col items-center justify-center gap-3 h-28 rounded-[2rem] bg-white/5 hover:bg-white/10 transition-all border border-white/5"
+                    className="flex flex-col items-center justify-center gap-3 h-32 rounded-[2.5rem] bg-white/5 hover:bg-white/10 transition-all border border-white/5"
                    >
-                      <action.icon className={cn("h-6 w-6", action.color)} />
+                      <action.icon className={cn("h-8 w-8", action.color)} />
                       <span className="text-[10px] font-black uppercase tracking-widest">{action.label}</span>
                    </Button>
                  ))}
               </div>
-              <Button className="w-full h-14 bg-white text-black font-black uppercase rounded-2xl shadow-xl hover:bg-accent hover:text-white transition-all">
-                 <Zap className="h-4 w-4 mr-2" /> Global Broadcast
-              </Button>
            </Card>
 
-           <Card className="rounded-[3rem] border-none bg-white p-8 shadow-xl border border-slate-50 space-y-8">
+           {/* MISSION ROSTER (UPCOMING EVENTS) - EXACT MOCKUP STYLE */}
+           <Card className="rounded-[3rem] border-none bg-white p-10 shadow-xl border border-slate-50 space-y-10">
               <div className="flex items-center justify-between">
-                 <h3 className="text-xl font-black uppercase italic text-slate-900 tracking-tighter">Mission Roster</h3>
-                 <button className="text-[10px] font-black text-accent uppercase tracking-widest hover:underline">See all</button>
+                 <h3 className="text-2xl font-black uppercase italic text-slate-900 tracking-tighter leading-none">Upcoming events</h3>
+                 <button className="text-[9px] font-black text-accent uppercase tracking-widest hover:underline">See all</button>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-6">
                  {[
                    { title: "Project Review", date: "19 Aug, 2:30 PM", icon: Edit3, color: "bg-blue-50 text-blue-600" },
-                   { title: "Workforce Summit", date: "21 Aug, 5:00 PM", icon: Star, color: "bg-amber-50 text-amber-600" },
-                   { title: "Monthly briefing", date: "21 Aug, 9:00 AM", icon: FileText, color: "bg-emerald-600 text-emerald-600" }
+                   { title: "Workforce Summit", date: "21 Aug, 5:00-7:00 PM", icon: Star, color: "bg-amber-50 text-amber-600" },
+                   { title: "Monthly meeting", date: "21 Aug, 9:00 AM", icon: ClipboardList, color: "bg-emerald-50 text-emerald-600" }
                  ].map((event, i) => (
-                   <div key={i} className="flex items-center justify-between p-4 rounded-[1.5rem] bg-slate-50/50 border border-slate-100 hover:bg-white hover:shadow-md transition-all group">
-                      <div className="flex items-center gap-5">
-                         <div className={cn("h-11 w-11 rounded-xl flex items-center justify-center shadow-inner", event.color)}>
-                            <event.icon className="h-5 w-5" />
+                   <div key={i} className="flex items-center justify-between p-5 rounded-[2rem] bg-slate-50/50 border border-slate-100 hover:bg-white hover:shadow-md transition-all group cursor-pointer">
+                      <div className="flex items-center gap-6">
+                         <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center shadow-inner", event.color)}>
+                            <event.icon className="h-6 w-6" />
                          </div>
                          <div className="space-y-0.5">
-                            <h4 className="text-sm font-black uppercase italic text-slate-900 truncate max-w-[120px]">{event.title}</h4>
-                            <p className="text-[9px] font-bold text-slate-400 uppercase">{event.date}</p>
+                            <h4 className="text-sm font-black uppercase italic text-slate-900 truncate max-w-[140px]">{event.title}</h4>
+                            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{event.date}</p>
                          </div>
                       </div>
                       <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-primary transition-colors" />
                    </div>
                  ))}
               </div>
+
+              <Button className="w-full h-14 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px] shadow-xl hover:bg-black transition-all">
+                 <Zap className="h-4 w-4 mr-2 text-primary" /> Global Broadcast
+              </Button>
            </Card>
         </div>
       </div>
