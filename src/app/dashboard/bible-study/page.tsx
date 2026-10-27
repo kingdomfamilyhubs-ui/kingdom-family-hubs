@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -102,7 +103,7 @@ export default function BibleStudyHub() {
     location: "Online",
     meetingUrl: "",
     headerURL: "",
-    targetAccount: perspective // Default to current perspective
+    targetAccount: "HUB"
   });
 
   const profileRef = useMemoFirebase(() => 
@@ -192,7 +193,7 @@ export default function BibleStudyHub() {
       location: "Online",
       meetingUrl: "",
       headerURL: "",
-      targetAccount: perspective
+      targetAccount: perspective === 'VISITOR' ? 'VISITOR' : perspective === 'CHURCH' ? 'CHURCH' : 'HUB'
     });
   };
 
@@ -207,7 +208,7 @@ export default function BibleStudyHub() {
       location: study.location,
       meetingUrl: study.meetingUrl || "",
       headerURL: study.headerURL || "",
-      targetAccount: study.targetAccount || perspective
+      targetAccount: study.targetAccount || 'HUB'
     });
     setIsEditing(true);
   };
@@ -351,34 +352,39 @@ export default function BibleStudyHub() {
                 <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
                   <StudyImage src={study.headerURL} studyId={study.id} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  <div className="absolute top-4 right-4 flex items-center gap-2">
-                    {isOnline ? (
-                      <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">Online</Badge>
-                    ) : (
-                      <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">In-Person</Badge>
-                    )}
-                    {isAdmin && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/10">
-                            <ChevronDown className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
-                          <DropdownMenuItem onClick={() => openEdit(study)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
-                            <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setStudyToDelete(study.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer focus:bg-red-500/10 py-2 px-3">
-                            <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
+                  <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
+                    <div className="flex items-center gap-2">
+                      {isOnline ? (
+                        <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">Online</Badge>
+                      ) : (
+                        <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">In-Person</Badge>
+                      )}
+                      {isAdmin && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/10">
+                              <ChevronDown className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                            <DropdownMenuItem onClick={() => openEdit(study)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
+                              <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setStudyToDelete(study.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer focus:bg-red-500/10 py-2 px-3">
+                              <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </div>
+                    <Badge variant="outline" className="bg-white/10 backdrop-blur-md text-white border-white/20 text-[6px] font-black uppercase px-2">
+                      {study.targetAccount || 'HUB'} SECTOR
+                    </Badge>
                   </div>
                   <div className="absolute bottom-4 left-6 right-6">
-                     <h4 className="text-white font-black uppercase italic text-xl leading-none truncate drop-shadow-xl">
-                       <AutoTranslate>{study.title}</AutoTranslate>
-                     </h4>
+                    <h4 className="text-white font-black uppercase italic text-xl leading-none truncate drop-shadow-xl">
+                      <AutoTranslate>{study.title}</AutoTranslate>
+                    </h4>
                   </div>
                 </div>
 

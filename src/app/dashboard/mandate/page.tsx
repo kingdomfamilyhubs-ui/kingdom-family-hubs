@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -99,6 +100,76 @@ function ArticleHeaderImage({ src, category, id }: { src?: string, category?: st
   if (resolved) return <img src={resolved} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
   return <img src={`https://picsum.photos/seed/brief_${id}/800/400`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
 }
+
+function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: string, authorId?: string, articleTitle?: string }) {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [newComment, setNewMessage] = useState("");
+  
+  const commentsQuery = useMemoFirebase(() => {
+    if (!firestore || !articleId) return null;
+    return query(collection(firestore, "leadership_articles", articleId, "comments"), orderBy("createdAt", "asc"));
+  }, [firestore, articleId]);
+  
+  const { data: comments } = useCollection(commentsQuery);
+
+  const handlePostComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newComment.trim() || !user || !articleId) return;
+    try {
+      await addDoc(collection(firestore, "leadership_articles", articleId, "comments"), {
+        userId: user.uid,
+        userName: user.displayName || "Leader",
+        text: newComment,
+        createdAt: serverTimestamp()
+      });
+      if (authorId && authorId !== user.uid) {
+        sendNotification(firestore, authorId, { title: "New Reflection Received", message: `${user.displayName || 'A leader'} shared a reflection on your briefing: ${articleTitle}`, type: "MESSAGE" });
+      }
+      setNewMessage("");
+    } catch (e) {
+      toast({ variant: "destructive", title: "Failed to post comment" });
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full gap-4 overflow-hidden min-h-0">
+      <ScrollArea className="flex-1 pr-4">
+        <div className="space-y-4">
+          {(!comments || comments.length === 0) ? (
+            <div className="text-center py-10 opacity-30">
+              <MessageCircle className="h-8 w-8 mx-auto mb-2" />
+              <p className="text-[10px] font-black uppercase text-slate-400">No reflections yet</p>
+            </div>
+          ) : comments.map((c) => (
+            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
+                <span className="text-[8px] text-slate-400">{formatDate(c.createdAt)}</span>
+              </div>
+              <div className="text-xs text-slate-600 font-medium italic">
+                <AutoTranslate>{c.text}</AutoTranslate>
+              </div>
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+      <form onSubmit={handlePostComment} className="relative mt-2 shrink-0">
+        <Input placeholder="Share your reflection..." className="h-12 rounded-xl bg-white border-slate-200 text-xs pr-12" value={newComment} onChange={e => setNewMessage(e.target.value)} />
+        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary"><Send className="h-4 w-4" /></Button>
+      </form>
+    </div>
+  );
+}
+
+const formatDate = (date: any) => {
+  if (!date) return "Just now";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  } catch (e) { return "Recently"; }
+};
 
 export default function ChurchMandatePage() {
   const router = useRouter();
@@ -238,7 +309,12 @@ export default function ChurchMandatePage() {
                 <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
                   <StudyImage src={study.headerURL} studyId={study.id} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  <div className="absolute top-4 right-4"><Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">STUDY</Badge></div>
+                  <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
+                    <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">STUDY</Badge>
+                    <Badge variant="outline" className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none font-black text-[6px] px-2 py-0.5 rounded-sm uppercase">
+                      {study.targetAccount || 'HUB'} SECTOR
+                    </Badge>
+                  </div>
                   <div className="absolute bottom-4 left-6 right-6">
                     <h4 className="text-white font-black uppercase italic text-lg leading-none truncate drop-shadow-xl"><AutoTranslate>{study.title}</AutoTranslate></h4>
                   </div>
@@ -275,8 +351,11 @@ export default function ChurchMandatePage() {
               <Card key={article.id} className="rounded-[2.5rem] border-none shadow-md bg-white overflow-hidden group hover:shadow-xl transition-all border border-slate-100 flex flex-col h-full cursor-pointer" onClick={() => setSelectedArticle(article)}>
                 <div className="aspect-video relative overflow-hidden bg-slate-100 shrink-0">
                   <ArticleHeaderImage src={article.imageUrl} category={article.category} id={article.id} />
-                  <div className="absolute top-4 right-4">
+                  <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
                     <Badge className="bg-[#0b0e14] text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category || 'Vision'}</Badge>
+                    <Badge variant="outline" className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none font-black text-[6px] px-2 py-0.5 rounded-sm uppercase">
+                      {article.targetAccount || 'CHURCH'} SECTOR
+                    </Badge>
                   </div>
                 </div>
                 <CardContent className="p-8 space-y-4 flex-1">

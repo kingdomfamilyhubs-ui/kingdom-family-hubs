@@ -207,7 +207,7 @@ export default function LeadershipHub() {
   const [isAddingArticle, setIsAddingArticle] = useState(false);
   const [editingArticle, setEditingArticle] = useState<any>(null);
   const [selectedArticle, setSelectedArticle] = useState<any>(null);
-  const [articleForm, setArticleForm] = useState({ title: "", content: "", category: "Strategy", imageUrl: "" });
+  const [articleForm, setArticleForm] = useState({ title: "", content: "", category: "Strategy", imageUrl: "", targetAccount: "CHURCH" });
   
   const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const [pollForm, setPollForm] = useState({ question: "", options: ["", ""] });
@@ -298,7 +298,7 @@ export default function LeadershipHub() {
       }
       setIsAddingArticle(false);
       setEditingArticle(null);
-      setArticleForm({ title: "", content: "", category: "Strategy", imageUrl: "" });
+      setArticleForm({ title: "", content: "", category: "Strategy", imageUrl: "", targetAccount: "CHURCH" });
     } catch (e) { toast({ variant: "destructive", title: "Operation failed" }); }
     finally { setSubmitting(false); }
   };
@@ -433,7 +433,7 @@ export default function LeadershipHub() {
              <div className="flex justify-between items-center px-2">
                 <h3 className="text-xl font-black uppercase italic">Strategic Briefings</h3>
                 {isAdmin && (
-                  <Button onClick={() => { setEditingArticle(null); setArticleForm({ title: "", content: "", category: "Strategy", imageUrl: "" }); setIsAddingArticle(true); }} className="h-10 px-6 rounded-xl bg-accent text-white font-black uppercase text-[10px] shadow-lg">New Briefing</Button>
+                  <Button onClick={() => { setEditingArticle(null); setArticleForm({ title: "", content: "", category: "Strategy", imageUrl: "", targetAccount: "CHURCH" }); setIsAddingArticle(true); }} className="h-10 px-6 rounded-xl bg-accent text-white font-black uppercase text-[10px] shadow-lg">New Briefing</Button>
                 )}
              </div>
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -441,8 +441,11 @@ export default function LeadershipHub() {
                   <Card key={article.id} className="rounded-[2rem] border-none shadow-md bg-white overflow-hidden border border-slate-100 group transition-all hover:shadow-xl flex flex-col h-full">
                     <div className="aspect-video relative overflow-hidden bg-slate-100 shrink-0">
                       <ArticleHeaderImage src={article.imageUrl} category={article.category} id={article.id} />
-                      <div className="absolute top-4 right-4">
+                      <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
                         <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category}</Badge>
+                        <Badge variant="outline" className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none font-black text-[6px] px-2 py-0.5 rounded-sm">
+                          {article.targetAccount || 'CHURCH'} SECTOR
+                        </Badge>
                       </div>
                     </div>
                     <CardHeader className="p-6 pb-2">
@@ -679,6 +682,20 @@ export default function LeadershipHub() {
              </div>
 
              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase text-slate-500">Target Perspective</Label>
+                <Select value={articleForm.targetAccount} onValueChange={(v) => setArticleForm({...articleForm, targetAccount: v})}>
+                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-black uppercase">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                    <SelectItem value="VISITOR" className="text-[10px] font-black uppercase">VISITOR CENTRE</SelectItem>
+                    <SelectItem value="HUB" className="text-[10px] font-black uppercase">FAMILY HUB</SelectItem>
+                    <SelectItem value="CHURCH" className="text-[10px] font-black uppercase">CHURCH CITIZENSHIP</SelectItem>
+                  </SelectContent>
+                </Select>
+             </div>
+
+             <div className="space-y-2">
                <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Cover</Label>
                <div 
                  className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
@@ -722,7 +739,7 @@ export default function LeadershipHub() {
             <Button onClick={async () => {
               setSubmitting(true);
               try {
-                await updateDoc(doc(firestore, "leadership_qa", answeringItem.id), { answer: answerText, status: "ANSWERED", answeredAt: serverTimestamp(), answeredBy: user?.uid });
+                await updateDoc(doc(firestore, "mentorship_qa", answeringItem.id), { answer: answerText, status: "ANSWERED", answeredAt: serverTimestamp(), answeredBy: user?.uid });
                 toast({ title: "Response Synchronized" });
                 setAnsweringItem(null);
                 setAnswerText("");
