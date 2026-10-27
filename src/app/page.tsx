@@ -7,20 +7,17 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUser } from "@/firebase";
 import { StartupLoader } from "@/components/startup-loader";
-import { cn } from "@/lib/utils";
 import { ShieldCheck } from "lucide-react";
 
 /**
- * ELITE PERSONALIZED LANDING PAGE
- * Architected to match the high-fidelity reference image exactly.
- * Uses Deep Blue (#020617), White, and Apostolic Orange (#ff8c00).
+ * ELITE LANDING TERMINAL
+ * Matches the reference image exactly.
  */
 export default function LandingPage() {
   const { user } = useUser();
   const [isInitializing, setIsInitializing] = useState(true);
 
   useEffect(() => {
-    // Calibrated 5-second initialization cycle
     const timer = setTimeout(() => setIsInitializing(false), 5000);
     return () => clearTimeout(timer);
   }, []);
@@ -37,7 +34,7 @@ export default function LandingPage() {
           transition={{ duration: 1.5, ease: "easeInOut" }}
           className="min-h-screen bg-[#020617] flex flex-col items-center justify-center relative overflow-hidden"
         >
-          {/* FLOATING 3D SHAPES */}
+          {/* FLOATING 3D OBJECTS - MATCHING REFERENCE */}
           <div className="absolute inset-0 pointer-events-none z-0">
             {/* Top Right Orange Shape */}
             <motion.div 
@@ -47,10 +44,10 @@ export default function LandingPage() {
                 scale: [1, 1.1, 1]
               }}
               transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
-              className="absolute top-[10%] right-[15%] w-48 h-64 md:w-64 md:h-80 bg-gradient-to-br from-[#ff8c00] to-[#b8860b] opacity-60 rounded-[3rem] shadow-[0_0_80px_rgba(255,140,0,0.3)] rotate-45" 
+              className="absolute top-[15%] right-[15%] w-48 h-64 md:w-64 md:h-80 bg-gradient-to-br from-[#ff8c00] to-[#8a4a00] rounded-[3rem] shadow-[0_0_80px_rgba(255,140,0,0.3)] rotate-45" 
             />
             
-            {/* Bottom Left Small Shape */}
+            {/* Mid Left Dark Shape */}
             <motion.div 
               animate={{ 
                 y: [0, 30, 0],
@@ -58,14 +55,14 @@ export default function LandingPage() {
                 scale: [0.9, 1, 0.9]
               }}
               transition={{ repeat: Infinity, duration: 10, ease: "easeInOut", delay: 1 }}
-              className="absolute bottom-[20%] left-[10%] w-32 h-32 bg-[#ff8c00] opacity-40 blur-md rotate-[30deg] rounded-[2rem]" 
+              className="absolute top-[40%] left-[10%] w-32 h-32 bg-gradient-to-br from-[#1c1c1e] to-[#0b0e14] opacity-80 rotate-[30deg] rounded-[2rem] shadow-2xl" 
             />
 
             {/* Subtle Middle Glow */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,140,0,0.05)_0%,transparent_70%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,140,0,0.03)_0%,transparent_70%)]" />
           </div>
 
-          <div className="max-w-xl w-full px-8 flex flex-col items-center text-center space-y-16 relative z-10">
+          <div className="max-w-xl w-full px-10 flex flex-col items-center text-center space-y-16 relative z-10">
             {/* HERO TEXT SECTOR */}
             <div className="space-y-6">
               <motion.h1 
@@ -80,9 +77,9 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.8 }}
-                className="text-slate-400 text-base md:text-xl font-medium leading-relaxed max-w-xs mx-auto italic"
+                className="text-slate-400 text-base md:text-xl font-medium leading-relaxed max-w-[280px] mx-auto italic"
               >
-                "Plan smarter, work faster, and keep everything under control."
+                Plan smarter, work faster, and keep everything under control.
               </motion.p>
             </div>
 
@@ -91,23 +88,13 @@ export default function LandingPage() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, delay: 1.2 }}
-              className="w-full"
+              className="w-full max-w-sm"
             >
-              <Button asChild className="w-full h-16 md:h-20 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs md:text-sm shadow-[0_25px_60px_rgba(255,140,0,0.25)] transition-all hover:scale-105 active:scale-95 border-none">
+              <Button asChild className="w-full h-16 md:h-20 bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-xs md:text-sm shadow-[0_20px_50px_rgba(255,140,0,0.3)] transition-all hover:scale-105 active:scale-95 border-none">
                 <Link href={user ? "/dashboard" : "/login"}>
                   Let's begin
                 </Link>
               </Button>
-            </motion.div>
-            
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.2 }}
-              transition={{ delay: 2 }}
-              className="flex items-center gap-2 text-white font-black uppercase text-[8px] tracking-[0.6em]"
-            >
-              <ShieldCheck className="h-3 w-3" />
-              Institutional Protocol Active
             </motion.div>
           </div>
 
