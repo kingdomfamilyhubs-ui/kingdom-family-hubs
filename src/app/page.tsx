@@ -24,7 +24,7 @@ export default function LandingPage() {
           className="absolute top-[10%] right-[10%] w-[350px] h-[400px] bg-gradient-to-br from-[#ff7a00] via-[#8a4a00] to-[#201000] rounded-[4.5rem] shadow-[0_50px_100px_rgba(255,122,0,0.3)] rotate-[15deg] opacity-90 border-t border-white/20" 
         />
         
-        {/* Secondary Left Shape (Dark Metallic) */}
+        {/* Secondary Left Shape (Navy Metallic) */}
         <motion.div 
           animate={{ 
             y: [0, 40, 0],
@@ -32,7 +32,7 @@ export default function LandingPage() {
             scale: [0.8, 0.9, 0.8]
           }}
           transition={{ repeat: Infinity, duration: 15, ease: "easeInOut", delay: 2 }}
-          className="absolute top-[40%] left-[-5%] w-72 h-72 bg-gradient-to-br from-[#2c2c2e] to-[#0a0a0c] rounded-[3.5rem] shadow-2xl opacity-90 border-t border-white/5" 
+          className="absolute top-[40%] left-[-5%] w-72 h-72 bg-gradient-to-br from-[#161b22] to-[#0a0a0c] rounded-[3.5rem] shadow-2xl opacity-90 border-t border-white/5" 
         />
 
         {/* Small Accent Nodes */}
