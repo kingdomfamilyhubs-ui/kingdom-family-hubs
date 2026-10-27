@@ -4,31 +4,31 @@
 
 @layer base {
   :root {
-    --background: 240 10% 4%; /* #0a0a0c - Deep Obsidian */
+    --background: 0 0% 0%; /* #000000 - Pure Black */
     --foreground: 0 0% 100%;
-    --card: 0 0% 100%; /* #ffffff - Pure White Cards */
-    --card-foreground: 222 47% 11%; /* #0f172a - Deep Slate for readability on white */
-    --popover: 222 21% 11%;
+    --card: 240 10% 10%; /* #1c1c1e - Professional Dark Charcoal */
+    --card-foreground: 0 0% 100%;
+    --popover: 240 10% 10%;
     --popover-foreground: 0 0% 100%;
     --primary: 29 100% 50%; /* #ff7a00 - Apostolic Orange */
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 240 6% 10%;
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;
+    --secondary: 240 5% 15%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 240 5% 15%;
+    --muted-foreground: 240 5% 65%;
     --accent: 29 100% 50%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 6% 90%; /* Luminous border for white cards */
-    --input: 240 6% 90%;
+    --border: 240 5% 20%;
+    --input: 240 5% 20%;
     --ring: 29 100% 50%;
     --radius: 2.5rem;
-    --sidebar-background: 240 10% 4%;
+    --sidebar-background: 0 0% 5%;
     --sidebar-foreground: 0 0% 100%;
     --sidebar-primary: 29 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 21% 11%;
+    --sidebar-accent: 240 10% 12%;
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 240 5% 15%;
     --sidebar-ring: 29 100% 50%;
@@ -49,11 +49,11 @@
 .striped-progress {
   background-image: linear-gradient(
     45deg,
-    rgba(255, 255, 255, 0.4) 25%,
+    rgba(255, 255, 255, 0.15) 25%,
     transparent 25%,
     transparent 50%,
-    rgba(255, 255, 255, 0.4) 50%,
-    rgba(255, 255, 255, 0.4) 75%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.15) 75%,
     transparent 75%,
     transparent
   );
