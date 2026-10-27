@@ -30,18 +30,21 @@ export default function LandingPage() {
       <div className="absolute inset-0 pointer-events-none z-0">
         {heroUrl ? (
           <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.6 }}
-            transition={{ duration: 1.5 }}
+            initial={{ opacity: 0, filter: "blur(10px)" }}
+            animate={{ opacity: 1, filter: "blur(0px)" }}
+            transition={{ duration: 1.5, ease: "easeOut" }}
             className="relative w-full h-full"
           >
             <Image 
               src={heroUrl} 
               alt="Background" 
               fill 
-              className="object-cover"
+              className="object-cover object-center"
               priority
             />
+            {/* Professional Grid Overlays */}
+            <div className="absolute inset-0 bg-[#020617]/50" /> 
+            <div className="absolute inset-0 bg-gradient-to-b from-[#020617]/40 via-transparent to-[#020617]" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent" />
           </motion.div>
         ) : (
@@ -81,7 +84,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.2 }}
-            className="text-6xl md:text-8xl font-headline font-black text-white leading-[0.85] tracking-tighter"
+            className="text-6xl md:text-8xl font-headline font-black text-white leading-[0.85] tracking-tighter drop-shadow-2xl"
           >
             Welcome to <br /> Family Hubs
           </motion.h1>
