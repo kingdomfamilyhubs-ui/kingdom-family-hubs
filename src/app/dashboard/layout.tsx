@@ -66,13 +66,13 @@ export default function DashboardLayout({
       <PerspectiveProvider>
         <SidebarProvider>
           <div className={cn(
-            "flex min-h-screen w-full bg-[#0b0e14] justify-center overflow-x-hidden md:p-6 lg:p-8 relative",
+            "flex min-h-screen w-full bg-[#0a0a0c] justify-center overflow-x-hidden md:p-6 lg:p-8 relative",
             (isDesktop || isTablet) && "grid-mode"
           )}>
             <DashboardSidebar />
 
             <SidebarInset className={cn(
-              "flex flex-col w-full bg-[#0b0e14] md:rounded-[3.5rem] shadow-2xl relative overflow-hidden border border-white/5 h-screen md:h-[94vh] md:my-auto transition-all duration-1000 ease-in-out mx-auto z-10",
+              "flex flex-col w-full bg-[#0a0a0c] md:rounded-[3.5rem] shadow-2xl relative overflow-hidden border border-white/5 h-screen md:h-[94vh] md:my-auto transition-all duration-1000 ease-in-out mx-auto z-10",
               isMobile ? "max-w-full" : isTablet ? "max-w-3xl" : "max-w-[1400px]"
             )}>
               <IncomingCallOverlay />
@@ -87,7 +87,7 @@ export default function DashboardLayout({
               <GlobalSignalPlayer />
 
               {(isMobile || isTablet) && (
-                <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-[#0b0e14]/80 backdrop-blur-xl border-t border-white/5">
+                <div className="sticky bottom-0 left-0 right-0 z-50 shrink-0 bg-[#0a0a0c]/80 backdrop-blur-xl border-t border-white/5">
                   <BottomNav />
                 </div>
               )}

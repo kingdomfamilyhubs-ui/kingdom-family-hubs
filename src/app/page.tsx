@@ -10,10 +10,10 @@ export default function LandingPage() {
   const { user } = useUser();
 
   return (
-    <div className="min-h-screen bg-[#0b0e14] flex flex-col items-center justify-center relative overflow-hidden font-body text-white">
-      {/* 3D METALLIC GEOMETRY - REPLICATING MOCKUP */}
+    <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center relative overflow-hidden font-body text-white">
+      {/* 3D METALLIC GEOMETRY - ABSOLUTE FIDELITY */}
       <div className="absolute inset-0 pointer-events-none z-0">
-        {/* Primary Top Shape */}
+        {/* Primary Top Shape (Orange Metallic) */}
         <motion.div 
           animate={{ 
             y: [0, -30, 0],
@@ -21,10 +21,10 @@ export default function LandingPage() {
             scale: [1, 1.05, 1]
           }}
           transition={{ repeat: Infinity, duration: 12, ease: "easeInOut" }}
-          className="absolute top-[10%] right-[10%] w-[350px] h-[400px] bg-gradient-to-br from-[#ff7a00] via-[#8a4a00] to-black rounded-[4rem] shadow-[0_50px_100px_rgba(255,122,0,0.3)] rotate-[15deg] opacity-90" 
+          className="absolute top-[10%] right-[10%] w-[350px] h-[400px] bg-gradient-to-br from-[#ff7a00] via-[#8a4a00] to-[#201000] rounded-[4.5rem] shadow-[0_50px_100px_rgba(255,122,0,0.3)] rotate-[15deg] opacity-90 border-t border-white/20" 
         />
         
-        {/* Secondary Left Shape */}
+        {/* Secondary Left Shape (Dark Metallic) */}
         <motion.div 
           animate={{ 
             y: [0, 40, 0],
@@ -32,22 +32,22 @@ export default function LandingPage() {
             scale: [0.8, 0.9, 0.8]
           }}
           transition={{ repeat: Infinity, duration: 15, ease: "easeInOut", delay: 2 }}
-          className="absolute top-[40%] left-[-5%] w-64 h-64 bg-gradient-to-br from-[#2c2c2e] to-[#0b0e14] rounded-[3rem] shadow-2xl opacity-80" 
+          className="absolute top-[40%] left-[-5%] w-72 h-72 bg-gradient-to-br from-[#2c2c2e] to-[#0a0a0c] rounded-[3.5rem] shadow-2xl opacity-90 border-t border-white/5" 
         />
 
-        {/* Floating Accent Shapes */}
+        {/* Small Accent Nodes */}
         <motion.div 
           animate={{ x: [0, 20, 0], y: [0, -20, 0] }}
           transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
-          className="absolute bottom-[30%] right-[15%] w-24 h-24 bg-gradient-to-tr from-[#ff7a00] to-transparent rounded-[2rem] blur-xl opacity-20"
+          className="absolute bottom-[30%] right-[15%] w-32 h-32 bg-gradient-to-tr from-[#ff7a00]/30 to-transparent rounded-[2.5rem] blur-2xl opacity-20"
         />
 
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,122,0,0.05)_0%,transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,122,0,0.08)_0%,transparent_70%)]" />
       </div>
 
       {/* CONTENT SECTOR */}
       <div className="max-w-xl w-full px-10 flex flex-col items-center text-center space-y-16 relative z-10">
-        <div className="space-y-6">
+        <div className="space-y-8">
           <motion.h1 
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
@@ -60,7 +60,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.5 }}
-            className="text-slate-400 text-lg md:text-xl font-medium leading-relaxed max-w-[340px] mx-auto italic"
+            className="text-slate-400 text-lg md:text-xl font-medium leading-relaxed max-w-[360px] mx-auto italic"
           >
             Plan smarter, work faster, and keep everything under control.
           </motion.p>
@@ -80,7 +80,7 @@ export default function LandingPage() {
         </motion.div>
       </div>
 
-      <div className="absolute inset-0 sidebar-grid-pattern opacity-[0.03] pointer-events-none" />
+      <div className="absolute inset-0 sidebar-grid-pattern opacity-[0.05] pointer-events-none" />
     </div>
   );
 }
