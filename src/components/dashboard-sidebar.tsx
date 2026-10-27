@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -39,7 +40,8 @@ import {
   Banknote,
   Radio,
   Layout,
-  ArrowRight
+  ArrowRight,
+  Wifi
 } from "lucide-react";
 
 import {
@@ -135,6 +137,7 @@ export function DashboardSidebar() {
       title: "Prophetic Frequency",
       perspectives: ["CHURCH", "HUB"],
       items: [
+        { name: "live_streams", href: "/dashboard/live", icon: Wifi, perspectives: ["CHURCH", "HUB"] },
         { name: "briefing_room", href: "/dashboard/meetings/global-briefing", icon: MonitorPlay, perspectives: ["CHURCH", "HUB"] },
         { name: "acoustic_vault", href: "/dashboard/audio-vault", icon: Volume2, perspectives: ["CHURCH", "HUB"] },
         { name: "preaching_archive", href: "/dashboard/preachings", icon: MicVocal, perspectives: ["CHURCH", "HUB"] },
@@ -166,7 +169,7 @@ export function DashboardSidebar() {
           { name: "visitor_management", href: "/dashboard/admin/visitors", icon: ClipboardList, perspectives: ["CHURCH", "HUB"] },
           { name: "citizenship_registry", href: "/dashboard/admin/users", icon: UserCheck, perspectives: ["CHURCH", "HUB"] },
           { name: "academy_admin", href: "/dashboard/admin/academy", icon: Settings, perspectives: ["CHURCH", "HUB"] },
-          { name: "live_streams_admin", href: "/dashboard/admin/live", icon: Radio, perspectives: ["CHURCH", "HUB"] },
+          { name: "live_streams_admin", href: "/dashboard/live/host", icon: Radio, perspectives: ["CHURCH", "HUB"] },
         ]
     }
   ];

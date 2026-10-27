@@ -1,3 +1,4 @@
+
 import { 
   collection, 
   doc, 
@@ -16,8 +17,8 @@ import {
 } from "firebase/firestore";
 
 /**
- * Tactical logic for GIFGC Live Broadcast synchronization.
- * Updated to align with 'liveSessions' protocol and external media.
+ * @fileOverview Institutional Live Broadcast Synchronization
+ * Logic for initializing, watching, and reacting to real-time signals.
  */
 
 export const createLiveSession = async (firestore: Firestore, id: string, data: any) => {
@@ -58,35 +59,14 @@ export const leaveLiveSession = async (firestore: Firestore, sessionId: string, 
       viewerCount: increment(-1)
     });
   } catch (e) {
-    console.error("Signal termination error:", e);
+    console.warn("[LIVE] Signal termination error:", e);
   }
-};
-
-export const toggleLikeBroadcast = async (firestore: Firestore, sessionId: string, userId: string, hasLiked: boolean) => {
-  const sessionRef = doc(firestore, "liveSessions", sessionId);
-  await updateDoc(sessionRef, {
-    likes: hasLiked ? arrayRemove(userId) : arrayUnion(userId)
-  });
 };
 
 export const sendLiveReaction = async (firestore: Firestore, sessionId: string, emoji: string) => {
   await addDoc(collection(firestore, "liveSessions", sessionId, "reactions"), {
     emoji,
     createdAt: serverTimestamp()
-  });
-};
-
-export const raiseHandSignal = async (firestore: Firestore, sessionId: string, userId: string, status: boolean) => {
-  await updateDoc(doc(firestore, "liveSessions", sessionId, "participants", userId), {
-    handRaised: status,
-    updatedAt: serverTimestamp()
-  });
-};
-
-export const approveToSpeak = async (firestore: Firestore, sessionId: string, userId: string, status: boolean) => {
-  await updateDoc(doc(firestore, "liveSessions", sessionId, "participants", userId), {
-    isApproved: status,
-    updatedAt: serverTimestamp()
   });
 };
 
@@ -122,27 +102,15 @@ export const listenLiveMessages = (firestore: Firestore, sessionId: string, call
 export const getEmbedUrl = (url: string) => {
   if (!url) return "";
   
-  // YouTube Stealth Protocol
-  // controls=0: Hide play/seek bar
-  // modestbranding=1: Hide YouTube logo
-  // rel=0: No related videos
-  // iv_load_policy=3: Hide annotations
-  // fs=0: Hide full screen (we use our own)
   const ytRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=|shorts\/|live\/)|youtu\.be\/|m\.youtube\.com\/watch\?v=)([^"&?\/\s]{11})/;
   const ytMatch = url.match(ytRegex);
   if (ytMatch && ytMatch[1]) {
     return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&iv_load_policy=3&showinfo=0&fs=0&enablejsapi=1&disablekb=1`;
   }
 
-  // Vimeo Stealth Protocol
   if (url.includes("vimeo.com/")) {
     const id = url.split("/").pop()?.split("?")[0];
     return `https://player.vimeo.com/video/${id}?autoplay=1&muted=0&badge=0&autopause=0&title=0&byline=0&portrait=0&controls=0`;
-  }
-  
-  // Facebook Stealth Signal
-  if (url.includes("facebook.com/")) {
-    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&t=0&autoplay=true&controls=false`;
   }
   
   return url;

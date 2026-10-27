@@ -1,36 +1,34 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useUser, useFirestore } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { createLiveSession, endLiveSession } from "@/lib/live";
-import { startLocalStream } from "@/lib/webrtc";
-import { LivePlayer } from "@/components/live/LivePlayer";
-import { LiveChat } from "@/components/live/LiveChat";
-import { Participants } from "@/components/live/Participants";
-import { Reactions } from "@/components/live/Reactions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import { 
+  Play, 
+  Loader2, 
+  MonitorPlay, 
+  Signal, 
   Mic, 
   MicOff, 
   Video as VideoIcon, 
   VideoOff, 
-  PhoneOff, 
-  Play, 
-  Loader2, 
-  Settings,
-  Shield,
-  MonitorPlay,
-  Signal
+  PhoneOff,
+  ShieldCheck
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { collection, doc, serverTimestamp } from "firebase/firestore";
 import { cn } from "@/lib/utils";
-import { collection, doc, getDocs } from "firebase/firestore";
-import { sendNotification } from "@/lib/notifications";
-import { motion } from "framer-motion";
 
-export default function HostControlPanel() {
+/**
+ * Institutional Live Studio Terminal
+ * Authorized environment for high-fidelity broadcasts.
+ */
+export default function LiveStudioTerminal() {
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
@@ -38,31 +36,18 @@ export default function HostControlPanel() {
   
   const [isLive, setIsLive] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [title, setTitle] = useState("Instructional Webinar");
-  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [title, setTitle] = useState("Corporate Briefing");
+  const [starting, setStarting] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
-  const [starting, setStarting] = useState(false);
 
-  const initHost = async () => {
-    try {
-      const localStream = await startLocalStream();
-      setStream(localStream);
-    } catch (e) {
-      toast({ 
-        variant: "destructive", 
-        title: "Hardware Error", 
-        description: "Camera and Microphone access are mandatory for institutional broadcasts." 
-      });
-    }
-  };
+  const profileRef = useMemoFirebase(() => 
+    user ? doc(firestore, "profiles", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: profile } = useDoc(profileRef);
 
-  useEffect(() => {
-    initHost();
-    return () => {
-      if (stream) stream.getTracks().forEach(t => t.stop());
-    };
-  }, []);
+  const isAdmin = profile?.roleId === "Admin" || profile?.roleId === "High Command";
 
   const handleGoLive = async () => {
     if (!user || !title.trim()) return;
@@ -71,23 +56,14 @@ export default function HostControlPanel() {
       const id = doc(collection(firestore, "liveSessions")).id;
       await createLiveSession(firestore, id, {
         hostId: user.uid,
-        hostName: user.displayName || "Joseph Tryson",
-        title: title
+        hostName: profile?.fullName || user.displayName || "Admin",
+        title: title,
+        status: "LIVE",
+        targetNetwork: "GLOBAL"
       });
       setSessionId(id);
       setIsLive(true);
-
-      // Notify all citizens about the new live teaching signal
-      const profilesSnap = await getDocs(collection(firestore, "profiles"));
-      profilesSnap.forEach(profileDoc => {
-        sendNotification(firestore, profileDoc.id, {
-          title: "Live Teaching Started",
-          message: `${user.displayName || 'A leader'} is now live: ${title}. Join the webinar terminal to receive impartation.`,
-          type: "ANNOUNCEMENT"
-        });
-      });
-
-      toast({ title: "Broadcast Active", description: "Your signal is now live on the global grid." });
+      toast({ title: "Broadcast Active" });
     } catch (e) {
       toast({ variant: "destructive", title: "Launch Failed" });
     } finally {
@@ -95,136 +71,89 @@ export default function HostControlPanel() {
     }
   };
 
-  const handleEndSession = async () => {
+  const handleEnd = async () => {
     if (sessionId) {
       await endLiveSession(firestore, sessionId);
+      setIsLive(false);
+      setSessionId(null);
       toast({ title: "Signal Terminated" });
-      router.push("/dashboard");
     }
   };
 
-  const toggleMic = () => {
-    if (stream) {
-      const track = stream.getAudioTracks()[0];
-      if (track) {
-        track.enabled = !track.enabled;
-        setIsMuted(!track.enabled);
-      }
-    }
-  };
-
-  const toggleVideo = () => {
-    if (stream) {
-      const track = stream.getVideoTracks()[0];
-      if (track) {
-        track.enabled = !track.enabled;
-        setIsVideoOff(!track.enabled);
-      }
-    }
-  };
+  if (!isAdmin) return <div className="p-20 text-center uppercase font-black opacity-20">Unauthorized Access</div>;
 
   return (
-    <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="max-w-full h-[calc(100vh-140px)] flex flex-col gap-8 animate-fade-in"
-    >
-      <header className="shrink-0 space-y-4 px-2">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg shrink-0">
-              <MonitorPlay className="h-6 w-6" />
-            </div>
-            <div className="space-y-1 min-w-0">
-              <h2 className="text-3xl font-black uppercase italic tracking-tighter truncate">Webinar Terminal</h2>
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Institutional Teaching Oversight</p>
-            </div>
+    <div className="max-w-4xl mx-auto space-y-12 animate-fade-in pb-24">
+      <header className="space-y-4 px-2">
+        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
+          <MonitorPlay className="h-4 w-4" />
+          Broadcast Studio
+        </div>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-2">
+            <h2 className="text-4xl md:text-6xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Live Command</h2>
+            <p className="text-muted-foreground text-sm font-medium italic max-w-xl">"Initialize high-fidelity signals to the global hub network."</p>
           </div>
-
-          {!isLive ? (
-            <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
-              <Input 
-                value={title} 
-                onChange={e => setTitle(e.target.value)} 
-                placeholder="Session Title..." 
-                className="h-14 w-full md:w-80 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm"
-              />
-              <Button 
-                onClick={handleGoLive} 
-                disabled={starting}
-                className="h-14 px-10 bg-primary text-white font-black uppercase text-xs rounded-2xl shadow-2xl w-full sm:w-auto"
-              >
-                {starting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Play className="h-4 w-4 mr-2" />}
-                Dispatch Live Teaching
-              </Button>
-            </div>
-          ) : (
-            <Button 
-              onClick={handleEndSession}
-              className="h-14 px-10 bg-red-600 hover:bg-red-700 text-white font-black uppercase text-xs rounded-2xl shadow-2xl w-full md:w-auto"
-            >
-              <PhoneOff className="h-4 w-4 mr-2" />
-              Terminate Signal
-            </Button>
+          {!isLive && (
+             <Button onClick={handleGoLive} disabled={starting} className="h-16 px-12 bg-primary text-white rounded-2xl font-black uppercase italic text-xs shadow-xl transition-all hover:scale-105">
+                {starting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5 mr-3" />}
+                Dispatch Signal
+             </Button>
           )}
         </div>
       </header>
 
-      <div className="flex-1 flex flex-col lg:flex-row gap-8 overflow-hidden px-2">
-        <div className="flex-1 relative min-h-[300px]">
-          <LivePlayer stream={stream} isMuted={true} isMirror={true} className="h-full" />
-          {isLive && sessionId && <Reactions sessionId={sessionId} />}
-          
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 md:left-auto md:right-10 md:translate-x-0 flex items-center gap-3 bg-black/40 backdrop-blur-2xl p-2 rounded-2xl border border-white/10 pointer-events-auto z-30">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={toggleMic}
-              className={cn("h-12 w-12 md:h-14 md:w-14 rounded-xl", isMuted ? 'bg-red-500/20 text-red-500' : 'bg-white/5 text-white')}
-            >
-              {isMuted ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
-            </Button>
-            <Button 
-              variant="ghost" size="icon" 
-              onClick={toggleVideo}
-              className={cn("h-12 w-12 md:h-14 md:w-14 rounded-xl", isVideoOff ? 'bg-red-500/20 text-red-500' : 'bg-white/5 text-white')}
-            >
-              {isVideoOff ? <VideoOff className="h-6 w-6" /> : <VideoIcon className="h-6 w-6" />}
-            </Button>
-            <Button variant="ghost" size="icon" className="h-12 w-12 md:h-14 md:w-14 rounded-xl bg-white/5 text-white">
-              <Settings className="h-6 w-6" />
-            </Button>
-          </div>
-
-          <div className="absolute top-6 left-6 flex items-center gap-3 px-4 md:px-6 py-2 md:py-3 bg-black/40 backdrop-blur-xl border border-white/10 rounded-full z-30">
-            <Shield className="h-4 w-4 md:h-5 md:w-5 text-primary" />
-            <span className="text-[9px] md:text-[11px] font-black uppercase text-white tracking-[0.3em] truncate">Command Authorization: ACTIVE</span>
-          </div>
-        </div>
-
-        <div className="w-full lg:w-[400px] flex flex-col gap-8 h-full overflow-hidden">
-          <div className="flex-1 min-h-[300px] overflow-hidden">
-            {isLive && sessionId ? (
-              <LiveChat sessionId={sessionId} />
+      <section className="px-2">
+        <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white p-8 md:p-12 shadow-2xl relative overflow-hidden group border-t-8 border-primary">
+          <div className="absolute top-0 right-0 p-12 opacity-5"><Signal className="h-48 w-48 text-primary animate-pulse" /></div>
+          <CardContent className="p-0 space-y-10 relative z-10">
+            {!isLive ? (
+              <div className="space-y-8 py-10">
+                <div className="space-y-4">
+                   <Label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.4em]">Briefing Title</Label>
+                   <Input 
+                    value={title} 
+                    onChange={e => setTitle(e.target.value)}
+                    className="h-20 bg-white/5 border-none text-3xl md:text-5xl font-black uppercase italic text-white placeholder:text-white/10"
+                    placeholder="Enter Title..."
+                   />
+                </div>
+                <div className="flex items-center gap-6 p-6 bg-white/5 rounded-3xl border border-white/10">
+                   <ShieldCheck className="h-6 w-6 text-emerald-500" />
+                   <span className="text-xs font-medium italic text-slate-400">"Your identity as a verified Admin is required to initiate this broadcast."</span>
+                </div>
+              </div>
             ) : (
-              <div className="h-full bg-slate-100 rounded-[2rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center p-10 text-center gap-4">
-                <Signal className="h-8 w-8 text-slate-300 animate-pulse" />
-                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Awaiting Signal Activation</p>
+              <div className="space-y-10 text-center py-20 animate-in zoom-in duration-500">
+                <div className="relative inline-block">
+                   <div className="absolute inset-0 bg-red-600 rounded-full blur-3xl opacity-20 animate-pulse" />
+                   <div className="h-32 w-32 rounded-full border-4 border-red-600 flex items-center justify-center relative z-10">
+                      <div className="h-4 w-4 bg-red-600 rounded-full animate-ping" />
+                   </div>
+                </div>
+                <div className="space-y-2">
+                   <h3 className="text-4xl md:text-7xl font-black uppercase italic leading-none">{title}</h3>
+                   <Badge className="bg-red-600 text-white font-black px-6 py-2 rounded-full shadow-xl">ON AIR: LIVE SIGNAL ACTIVE</Badge>
+                </div>
+                <div className="pt-10">
+                   <Button onClick={handleEnd} className="h-16 px-16 bg-white text-black hover:bg-red-600 hover:text-white rounded-full font-black uppercase italic text-xs shadow-2xl transition-all active:scale-95">
+                      <PhoneOff className="h-5 w-5 mr-3" /> Terminate Signal
+                   </Button>
+                </div>
               </div>
             )}
+          </CardContent>
+        </Card>
+      </section>
+
+      <footer className="px-4 text-center">
+         <div className="inline-flex flex-col items-center gap-4 px-10 py-6 bg-slate-100 rounded-[2.5rem] border border-slate-200">
+            <div className="flex items-center gap-4">
+              <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
+              <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">Authorized Admin Terminal</span>
+            </div>
           </div>
-          <div className="h-[250px] shrink-0">
-            {isLive && sessionId ? (
-              <Participants sessionId={sessionId} hostId={user?.uid || ""} />
-            ) : (
-              <div className="h-full bg-slate-100 rounded-[2rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center p-10 text-center gap-4">
-                <Shield className="h-8 w-8 text-slate-300" />
-                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Personnel Scan Off-line</p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </motion.div>
+      </footer>
+    </div>
   );
 }

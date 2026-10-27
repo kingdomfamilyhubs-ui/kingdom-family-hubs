@@ -15,10 +15,6 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function getUserData() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-    }
-    
     function isAdmin() {
       return isSignedIn() && (
         get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId in ['High Command', 'Admin', 'Coordinator'] ||
@@ -26,33 +22,36 @@ service cloud.firestore {
       );
     }
 
-    // MANDATORY 30-DAY PROTOCOL
-    function isEligible() {
-      return isSignedIn() && (
-        request.time > getUserData().createdAt + duration.value(30, 'd') ||
-        isAdmin()
-      );
+    // ======================================================
+    // LIVE BROADCAST PROTOCOLS
+    // ======================================================
+
+    match /liveSessions/{sessionId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isSignedIn(); // Allow viewer count and likes updates
+      allow delete: if isAdmin();
+
+      match /messages/{msgId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn();
+      }
+
+      match /reactions/{reactId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn();
+      }
+
+      match /participants/{userId} {
+        allow read: if isSignedIn();
+        allow write: if isOwner(userId) || isAdmin();
+      }
     }
 
-    // ======================================================
-    // VISITOR & MEMBERSHIP PROTOCOLS
-    // ======================================================
-
+    // Existing rules...
     match /users/{userId} {
       allow read: if isSignedIn();
       allow write: if isOwner(userId) || isAdmin();
-    }
-
-    match /visitors/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId) || isAdmin();
-    }
-
-    match /membership_applications/{id} {
-      allow read: if isOwner(resource.data.userId) || isAdmin();
-      allow create: if isSignedIn();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
     }
 
     match /profiles/{userId} {
@@ -64,54 +63,6 @@ service cloud.firestore {
     match /hubs/{hubId} {
       allow read: if true;
       allow write: if isAdmin();
-    }
-
-    match /courses/{courseId} {
-      allow read: if true;
-      allow write: if isAdmin();
-      match /lessons/{id} { allow read: if true; }
-    }
-
-    match /progress/{id} {
-      allow read: if isSignedIn();
-      allow write: if isEligible();
-    }
-
-    match /followup_tasks/{taskId} {
-      allow read, write: if isAdmin();
-    }
-
-    // ======================================================
-    // CORE COMMUNICATION & SOCIAL
-    // ======================================================
-
-    match /posts/{postId} {
-      allow read: if true;
-      allow create: if isEligible();
-      allow update, delete: if isOwner(resource.data.userId) || isAdmin();
-      match /comments/{id} { allow read: if true; allow write: if isEligible(); }
-    }
-
-    match /conversations/{convoId} {
-      allow read: if isSignedIn() && request.auth.uid in resource.data.participantIds;
-      allow write: if isEligible();
-    }
-
-    match /friend_requests/{reqId} {
-      allow read: if isSignedIn();
-      allow write: if isEligible();
-    }
-    
-    match /media_signals/{id} { allow read: if true; allow write: if isSignedIn(); }
-    match /support_signals/{id} { allow read: if isAdmin(); allow create: if true; }
-
-    // TREASURY & LOGS
-    match /transactions/{id} {
-      allow read: if isOwner(resource.data.userId) || isAdmin();
-      allow create: if isSignedIn();
-    }
-    match /expenditures/{id} {
-      allow read, write: if isAdmin();
     }
   }
 }

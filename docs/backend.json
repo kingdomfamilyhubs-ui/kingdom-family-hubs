@@ -33,61 +33,24 @@
       },
       "required": ["id", "fullName", "accountType", "createdAt", "updatedAt"]
     },
-    "MembershipApplication": {
-      "title": "Membership Application",
-      "description": "Formal request from a visitor to join the Kingdom Family Hub network.",
+    "LiveSession": {
+      "title": "Live Session",
+      "description": "Metadata for a real-time broadcast signal within the hub grid.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "userName": { "type": "string" },
-        "intent": { "type": "string" },
-        "commitmentSigned": { "type": "boolean" },
-        "status": { "type": "string", "enum": ["PENDING", "MORE_INFO", "APPROVED", "REJECTED"] },
-        "adminNotes": { "type": "string" },
-        "approvedBy": { "type": "string" },
+        "hostId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["SCHEDULED", "LIVE", "ENDED"] },
+        "type": { "type": "string", "enum": ["WEBRTC", "EXTERNAL"] },
+        "targetNetwork": { "type": "string", "enum": ["GLOBAL", "KIDS", "ROYAL_TV", "TRAINING", "PODCAST", "HEALING", "AUDIO_IMPARTATION"] },
+        "externalUrl": { "type": "string" },
+        "viewerCount": { "type": "number" },
+        "likes": { "type": "array", "items": { "type": "string" } },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "Course": {
-      "title": "Academy Course",
-      "description": "Structured instructional protocol for a specific sector.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "targetAccount": { "type": "string", "enum": ["VISITOR", "HUB", "CHURCH"] },
-        "level": { "type": "string" },
-        "price": { "type": "number" },
-        "thumbnailUrl": { "type": "string" }
-      },
-      "required": ["id", "title", "targetAccount"]
-    },
-    "Community": {
-      "title": "Community Group",
-      "description": "Localized or sectoral fellowship coordinate.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "description": { "type": "string" },
-        "type": { "type": "string" },
-        "targetAccount": { "type": "string", "enum": ["VISITOR", "HUB", "CHURCH"] },
-        "memberIds": { "type": "array", "items": { "type": "string" } }
-      }
-    },
-    "BibleStudy": {
-      "title": "Bible Study Group",
-      "description": "Specialized scriptural exploration group.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "targetAccount": { "type": "string", "enum": ["VISITOR", "HUB", "CHURCH"] },
-        "leaderName": { "type": "string" }
       }
     }
   },
@@ -96,12 +59,9 @@
   },
   "firestore": {
     "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Core identity and account status." },
-    "/visitors/{userId}": { "schema": { "type": "object" }, "description": "Visitor journey and progress tracking." },
-    "/membership_applications/{appId}": { "schema": { "$ref": "#/entities/MembershipApplication" }, "description": "Formal citizenship requests." },
-    "/profiles/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Public member identity." },
-    "/followup_tasks/{taskId}": { "schema": { "type": "object" }, "description": "Administrative follow-up queue." },
-    "/courses/{courseId}": { "schema": { "$ref": "#/entities/Course" }, "description": "Academy modules." },
-    "/communities/{commId}": { "schema": { "$ref": "#/entities/Community" }, "description": "Community sectors." },
-    "/bible_studies/{studyId}": { "schema": { "$ref": "#/entities/BibleStudy" }, "description": "Bible study portals." }
+    "/liveSessions/{sessionId}": { "schema": { "$ref": "#/entities/LiveSession" }, "description": "Active and scheduled broadcast signals." },
+    "/liveSessions/{sessionId}/messages/{msgId}": { "schema": { "type": "object" }, "description": "Live chat signals." },
+    "/liveSessions/{sessionId}/reactions/{reactId}": { "schema": { "type": "object" }, "description": "Real-time floating reactions." },
+    "/liveSessions/{sessionId}/participants/{userId}": { "schema": { "type": "object" }, "description": "Presence tracking for broadcasts." }
   }
 }
