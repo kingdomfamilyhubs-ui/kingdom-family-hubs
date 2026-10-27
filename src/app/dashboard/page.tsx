@@ -26,7 +26,9 @@ import {
   Sparkles,
   Flame,
   LayoutGrid,
-  Target
+  Target,
+  Banknote,
+  GraduationCap
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -78,7 +80,7 @@ export default function Dashboard() {
         <div className="flex items-center gap-4">
            <div className="relative group hidden sm:block">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-              <Input placeholder="Scan Grid..." className="h-11 pl-12 rounded-xl bg-slate-50 border-none w-64 shadow-inner" />
+              <input placeholder="Scan Grid..." className="h-11 pl-12 rounded-xl bg-slate-50 border-none w-64 shadow-inner text-sm focus:ring-1 focus:ring-primary outline-none" />
            </div>
            <Button variant="ghost" size="icon" className="h-11 w-11 rounded-xl bg-slate-100/50 relative">
               <Bell className="h-5 w-5 text-slate-900" />
@@ -209,7 +211,7 @@ export default function Dashboard() {
                  {[
                    { title: "Project Review", date: "19 Aug, 2:30 PM", icon: Edit3, color: "bg-blue-50 text-blue-600" },
                    { title: "Workforce Summit", date: "21 Aug, 5:00 PM", icon: Star, color: "bg-amber-50 text-amber-600" },
-                   { title: "Monthly briefing", date: "21 Aug, 9:00 AM", icon: ClipboardList, color: "bg-emerald-600 text-emerald-600" }
+                   { title: "Monthly briefing", date: "21 Aug, 9:00 AM", icon: FileText, color: "bg-emerald-600 text-emerald-600" }
                  ].map((event, i) => (
                    <div key={i} className="flex items-center justify-between p-4 rounded-[1.5rem] bg-slate-50/50 border border-slate-100 hover:bg-white hover:shadow-md transition-all group">
                       <div className="flex items-center gap-5">
@@ -230,12 +232,4 @@ export default function Dashboard() {
       </div>
     </div>
   );
-}
-
-function ClipboardList({ className }: { className?: string }) {
-  return <Badge variant="ghost" className="p-0"><FileText className={className} /></Badge>;
-}
-
-function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn("flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm", className)} {...props} />;
 }
