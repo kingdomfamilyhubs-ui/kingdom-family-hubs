@@ -25,7 +25,8 @@ import {
   Crown,
   Sparkles,
   Flame,
-  LayoutGrid
+  LayoutGrid,
+  Target
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -208,7 +209,7 @@ export default function Dashboard() {
                  {[
                    { title: "Project Review", date: "19 Aug, 2:30 PM", icon: Edit3, color: "bg-blue-50 text-blue-600" },
                    { title: "Workforce Summit", date: "21 Aug, 5:00 PM", icon: Star, color: "bg-amber-50 text-amber-600" },
-                   { title: "Monthly briefing", date: "21 Aug, 9:00 AM", icon: ClipboardList, color: "bg-emerald-50 text-emerald-600" }
+                   { title: "Monthly briefing", date: "21 Aug, 9:00 AM", icon: ClipboardList, color: "bg-emerald-600 text-emerald-600" }
                  ].map((event, i) => (
                    <div key={i} className="flex items-center justify-between p-4 rounded-[1.5rem] bg-slate-50/50 border border-slate-100 hover:bg-white hover:shadow-md transition-all group">
                       <div className="flex items-center gap-5">
