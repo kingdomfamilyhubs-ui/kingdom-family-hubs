@@ -3,7 +3,7 @@
 import React, { useState, useRef } from "react";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { doc, setDoc, serverTimestamp, collection, query, orderBy, addDoc } from "firebase/firestore";
-import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -144,7 +144,7 @@ export default function GridSecurityTerminal() {
           target === "FOUNDER1" ? "founder1ImageUrl" : 
           "founder2ImageUrl";
           
-        await setDoc(landingSettingsRef!, {
+        setDocumentNonBlocking(landingSettingsRef!, {
           [fieldName]: signalId,
           updatedAt: serverTimestamp(),
           updatedBy: user.uid
@@ -159,12 +159,12 @@ export default function GridSecurityTerminal() {
     }
   };
 
-  const handleAddLeader = async (e: React.FormEvent) => {
+  const handleAddLeader = (e: React.FormEvent) => {
     e.preventDefault();
     if (!leaderForm.name || !leaderForm.position || !leaderForm.photoURL) return;
 
     try {
-      await addDoc(collection(firestore!, "leadership_registry"), {
+      addDocumentNonBlocking(collection(firestore!, "leadership_registry"), {
         ...leaderForm,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
@@ -391,7 +391,7 @@ export default function GridSecurityTerminal() {
               >
                 <FounderPreview src={landingSettings?.founder2ImageUrl} />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity gap-2 text-center p-4">
-                   {uploadingTarget === "FOUNDER2" ? <Loader2 className="h-8 w-8 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
+                   {uploadingTarget === "FOUNDER2" ? <Loader2 className="h-6 w-6 animate-spin text-white" /> : <Camera className="h-8 w-8 text-white" />}
                    <span className="text-[9px] font-black uppercase text-white">Update Photo</span>
                 </div>
               </div>

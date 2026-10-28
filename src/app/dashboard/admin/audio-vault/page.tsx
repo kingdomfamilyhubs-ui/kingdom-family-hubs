@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -74,7 +73,7 @@ export default function AudioVaultAdmin() {
   );
   const { data: audioItems, isLoading } = useCollection(audioQuery);
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!firestore) return;
     if (!form.audioUrl) {
@@ -84,7 +83,7 @@ export default function AudioVaultAdmin() {
 
     const id = editingItem ? editingItem.id : doc(collection(firestore, "audio_vault")).id;
     try {
-      await setDoc(doc(firestore, "audio_vault", id), {
+      setDocumentNonBlocking(doc(firestore, "audio_vault", id), {
         ...form,
         id,
         updatedAt: serverTimestamp(),

@@ -86,7 +86,7 @@ export default function LiveBroadcastAdmin() {
 
   if (!user || !checkIsAdmin(user.email)) return <div className="p-20 text-center font-black uppercase text-slate-400 tracking-[0.4em]">Unauthorized Access</div>;
 
-  const handleDispatch = async (e: React.FormEvent) => {
+  const handleDispatch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
     
@@ -101,7 +101,7 @@ export default function LiveBroadcastAdmin() {
     }
 
     try {
-      await setDoc(doc(firestore, "liveSessions", id), {
+      setDocumentNonBlocking(doc(firestore, "liveSessions", id), {
         ...form,
         id,
         scheduledAt: form.scheduledAt ? new Date(form.scheduledAt).toISOString() : null,
@@ -113,13 +113,15 @@ export default function LiveBroadcastAdmin() {
         viewerCount: editingSession ? (editingSession.viewerCount || 0) : 0
       }, { merge: true });
 
+      // Handle async side effects like notifications without blocking
       if (form.status === "LIVE" && !editingSession) {
-        const profilesSnap = await getDocs(collection(firestore, "profiles"));
-        profilesSnap.forEach(profileDoc => {
-          sendNotification(firestore, profileDoc.id, {
-            title: form.targetNetwork === 'AUDIO_IMPARTATION' ? "Live Audio Prayer" : "Live Signal Detected",
-            message: `A new broadcast has started: ${form.title}. Tune in now.`,
-            type: "ANNOUNCEMENT"
+        getDocs(collection(firestore, "profiles")).then(profilesSnap => {
+          profilesSnap.forEach(profileDoc => {
+            sendNotification(firestore, profileDoc.id, {
+              title: form.targetNetwork === 'AUDIO_IMPARTATION' ? "Live Audio Prayer" : "Live Signal Detected",
+              message: `A new broadcast has started: ${form.title}. Tune in now.`,
+              type: "ANNOUNCEMENT"
+            });
           });
         });
       }
@@ -159,6 +161,7 @@ export default function LiveBroadcastAdmin() {
   };
 
   const handleDelete = (id: string) => {
+    if (!firestore) return;
     if (!confirm("Terminate this broadcast signal? This cannot be undone.")) return;
     deleteDocumentNonBlocking(doc(firestore, "liveSessions", id));
     toast({ title: "Broadcast Removed" });

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -102,12 +101,12 @@ export default function PreachingAdminTerminal() {
   );
   const { data: preachings, isLoading } = useCollection(preachingQuery);
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!firestore) return;
     const id = editingItem ? editingItem.id : doc(collection(firestore, "preachings")).id;
     try {
-      await setDoc(doc(firestore, "preachings", id), {
+      setDocumentNonBlocking(doc(firestore, "preachings", id), {
         ...form,
         id,
         updatedAt: serverTimestamp(),

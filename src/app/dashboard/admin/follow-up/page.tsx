@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, query, where, orderBy, doc, serverTimestamp, setDoc, addDoc } from "firebase/firestore";
-import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -67,12 +67,12 @@ export default function FollowUpManagement() {
     return matchesFilter && matchesSearch;
   });
 
-  const handleMarkComplete = async () => {
+  const handleMarkComplete = () => {
     if (!completingTask || !followupNote.trim() || !user) return;
     setSubmitting(true);
     try {
-      // 1. Archive the Log
-      await addDoc(collection(firestore, "followup_logs"), {
+      // 1. Archive the Log (Non-Blocking)
+      addDocumentNonBlocking(collection(firestore, "followup_logs"), {
         visitorId: completingTask.visitorId,
         visitorName: completingTask.visitorName,
         note: followupNote,
@@ -82,7 +82,7 @@ export default function FollowUpManagement() {
         createdAt: serverTimestamp()
       });
 
-      // 2. Update Task Status
+      // 2. Update Task Status (Non-Blocking)
       updateDocumentNonBlocking(doc(firestore, "followup_tasks", completingTask.id), {
         status: "COMPLETED",
         completedAt: serverTimestamp(),

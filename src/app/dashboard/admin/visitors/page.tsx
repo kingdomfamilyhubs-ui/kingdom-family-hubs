@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -35,8 +34,8 @@ import {
   ChevronDown
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, doc, serverTimestamp, setDoc, updateDoc, where, getDocs, Timestamp } from "firebase/firestore";
-import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, query, orderBy, deleteDoc, doc, serverTimestamp, setDoc, updateDoc, where, getDocs, Timestamp, addDoc } from "firebase/firestore";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -143,7 +142,7 @@ export default function VisitorCommand() {
     toast({ title: `Signal ${newStatus}`, description: `Visitor status updated to ${newStatus}.` });
   };
 
-  const handleAssignLeader = async () => {
+  const handleAssignLeader = () => {
     if (!selectedVisitor || !selectedLeaderId) return;
     
     const leader = leaders?.find(l => l.id === selectedLeaderId);
@@ -151,7 +150,7 @@ export default function VisitorCommand() {
 
     try {
       const visitorRef = doc(firestore!, "visitors", selectedVisitor.id);
-      await updateDoc(visitorRef, {
+      updateDocumentNonBlocking(visitorRef, {
         assignedLeaderId: leader.id,
         assignedLeaderName: leader.fullName,
         assignedLeaderRole: leader.roleId,
@@ -159,7 +158,7 @@ export default function VisitorCommand() {
         updatedAt: serverTimestamp()
       });
 
-      await addDoc(collection(firestore!, "users", selectedVisitor.userId, "notifications"), {
+      addDocumentNonBlocking(collection(firestore!, "users", selectedVisitor.userId, "notifications"), {
         title: "Leader Assigned",
         message: `${leader.fullName} has been assigned as your Care Lead. Visit the Care Team terminal to connect.`,
         type: "SUCCESS",

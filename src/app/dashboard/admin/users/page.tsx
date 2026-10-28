@@ -232,7 +232,7 @@ export default function MemberRegistry() {
       const newId = authResult.uid || `MEMBER-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
       const { password, ...sanitizedData } = editForm;
 
-      await setDoc(doc(firestore, "profiles", newId), {
+      setDocumentNonBlocking(doc(firestore, "profiles", newId), {
         ...sanitizedData,
         id: newId,
         roleId: editForm.roleId || "Member",
@@ -241,7 +241,7 @@ export default function MemberRegistry() {
         attendanceCount: 0,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
-      });
+      }, { merge: true });
       
       toast({ title: "Citizen Enrolled", description: "Identity established in grid." });
       setIsEnrolling(false);
@@ -269,7 +269,7 @@ export default function MemberRegistry() {
         const authResult = await adminCreateCitizenAuthAction(recruit.email, "Kingdom123!", recruit.name);
         const uid = authResult.uid || `BOOT-${Math.random().toString(36).substring(7).toUpperCase()}`;
         
-        await setDoc(doc(firestore, "profiles", uid), {
+        setDocumentNonBlocking(doc(firestore, "profiles", uid), {
           id: uid,
           fullName: recruit.name,
           email: recruit.email,

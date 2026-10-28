@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, doc, deleteDoc } from "firebase/firestore";
+import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,7 @@ export default function PageManager() {
   );
   const { data: pages, isLoading } = useCollection(pagesQuery);
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
+  const handleDelete = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     if (id === 'landing') {
       toast({ variant: "destructive", title: "Termination Denied", description: "The Primary Landing Grid cannot be removed." });
@@ -50,7 +51,7 @@ export default function PageManager() {
     }
     if (!confirm("Confirm termination of this page coordinate? All content will be lost.")) return;
     try {
-      await deleteDoc(doc(firestore, "pages", id));
+      deleteDocumentNonBlocking(doc(firestore, "pages", id));
       toast({ title: "Page Signal Terminated" });
     } catch (err) {
       toast({ variant: "destructive", title: "Termination Failed" });
@@ -102,7 +103,7 @@ export default function PageManager() {
             <div className="flex gap-4">
               <Button 
                 onClick={() => router.push('/dashboard/admin/pages/landing')}
-                className="h-16 px-10 bg-white text-primary hover:bg-accent hover:text-white rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all"
+                className="h-16 px-10 bg-white text-primary font-black uppercase italic text-xs shadow-2xl transition-all"
               >
                 <Edit3 className="h-4 w-4 mr-2" /> Edit Home Architecture
               </Button>

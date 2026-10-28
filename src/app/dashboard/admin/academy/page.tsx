@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, doc, serverTimestamp, query, orderBy, where, getDocs, getDoc, setDoc } from "firebase/firestore";
-import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -98,7 +98,7 @@ export default function AdminAcademyManager() {
   const isAdmin = checkIsAdmin(user?.email, profile?.roleId);
   if (!user || !isAdmin) return <div className="p-20 text-center font-black uppercase text-slate-400">Unauthorized Access</div>;
 
-  const handleCreateCourse = async (e: React.FormEvent) => {
+  const handleCreateCourse = (e: React.FormEvent) => {
     e.preventDefault();
     if (!firestore) return;
     const courseId = selectedCourse ? selectedCourse.id : doc(collection(firestore, "courses")).id;
@@ -113,7 +113,7 @@ export default function AdminAcademyManager() {
     };
 
     try {
-      await setDoc(doc(firestore, "courses", courseId), courseData, { merge: true });
+      setDocumentNonBlocking(doc(firestore, "courses", courseId), courseData, { merge: true });
       setIsAddingCourse(false);
       setIsEditingCourse(false);
       setSelectedCourse(null);
@@ -161,7 +161,7 @@ export default function AdminAcademyManager() {
             <Dialog open={isAddingCourse || isEditingCourse} onOpenChange={(v) => { if(!v) { setIsAddingCourse(false); setIsEditingCourse(false); setSelectedCourse(null); } }}>
               <DialogTrigger asChild>
                 <Button onClick={() => setIsAddingCourse(true)} className="w-full h-16 rounded-2xl bg-[#0b0e14] text-white font-black uppercase tracking-widest text-[10px] shadow-2xl">
-                  <Plus className="h-4 w-4 mr-2" /> Establish New Module
+                  <Plus className="h-4 w-4 mr-2 text-primary" /> Establish New Module
                 </Button>
               </DialogTrigger>
               <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg max-h-[90vh] overflow-y-auto">

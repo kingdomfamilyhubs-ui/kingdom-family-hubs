@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, doc, serverTimestamp, updateDoc, where } from "firebase/firestore";
+import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -102,9 +103,9 @@ export default function AdminMinistryRequests() {
     return matchesFilter && matchesSearch;
   });
 
-  const handleUpdateStatus = async (id: string, status: string) => {
+  const handleUpdateStatus = (id: string, status: string) => {
     try {
-      await updateDoc(doc(firestore, "ministry_requests", id), {
+      updateDocumentNonBlocking(doc(firestore, "ministry_requests", id), {
         status,
         updatedAt: serverTimestamp()
       });
@@ -114,10 +115,10 @@ export default function AdminMinistryRequests() {
     }
   };
 
-  const handleAssign = async () => {
+  const handleAssign = () => {
     if (!assigningRequest || !workerName.trim()) return;
     try {
-      await updateDoc(doc(firestore, "ministry_requests", assigningRequest.id), {
+      updateDocumentNonBlocking(doc(firestore, "ministry_requests", assigningRequest.id), {
         assignedWorkerName: workerName,
         status: "ASSIGNED",
         updatedAt: serverTimestamp()

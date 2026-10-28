@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -66,11 +65,11 @@ export default function MembershipAdmin() {
     try {
       const membershipId = `GIFGC-${Math.random().toString(36).substring(7).toUpperCase()}`;
       
-      // 1. Process Conversion
+      // 1. Process Conversion (Internal logic already uses non-blocking helpers mostly)
       await convertVisitorToCitizen(firestore, app.userId, user.uid, membershipId);
       
-      // 2. Update Application Status
-      await updateDocumentNonBlocking(doc(firestore, "membership_applications", app.id), {
+      // 2. Update Application Status (Non-Blocking)
+      updateDocumentNonBlocking(doc(firestore, "membership_applications", app.id), {
         status: "APPROVED",
         approvedBy: user.uid,
         updatedAt: serverTimestamp()
@@ -84,8 +83,8 @@ export default function MembershipAdmin() {
     }
   };
 
-  const handleReject = async (id: string) => {
-    await updateDocumentNonBlocking(doc(firestore, "membership_applications", id), {
+  const handleReject = (id: string) => {
+    updateDocumentNonBlocking(doc(firestore, "membership_applications", id), {
       status: "REJECTED",
       updatedAt: serverTimestamp()
     });
@@ -96,7 +95,7 @@ export default function MembershipAdmin() {
     <div className="max-w-full space-y-10 animate-fade-in pb-24 px-1">
       <header className="space-y-4 px-1">
         <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
-          <Crown className="h-5 w-5 text-accent" />
+          <Crown className="h-5 w-5" />
           Mantle Authorization Terminal
         </div>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -130,7 +129,7 @@ export default function MembershipAdmin() {
           <div className="py-20 text-center opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
         ) : filteredApps.length === 0 ? (
           <Card className="rounded-[3rem] border-none bg-slate-50 p-24 text-center space-y-4 border-2 border-dashed border-slate-100">
-             <UserCheck className="h-12 w-12 mx-auto text-slate-200" />
+             <UserCheck className="h-12 w-12 mx-auto text-slate-200 mb-4" />
              <p className="text-[10px] font-black uppercase text-slate-400">Application Queue Clear</p>
           </Card>
         ) : (
