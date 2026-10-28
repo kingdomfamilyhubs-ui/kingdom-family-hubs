@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -103,7 +102,7 @@ export default function BibleStudyHub() {
     location: "Online",
     meetingUrl: "",
     headerURL: "",
-    targetAccount: "HUB"
+    targetAccount: perspective
   });
 
   const profileRef = useMemoFirebase(() => 
@@ -112,13 +111,14 @@ export default function BibleStudyHub() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  // SECTOR SYNCHRONIZATION: Fetch ALL active study groups globally
+  // SECTOR SYNCHRONIZATION: Filter bible study groups by the active perspective/mantle
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
+      where("targetAccount", "==", perspective),
       orderBy("createdAt", "desc")
     ) : null,
-    [firestore]
+    [firestore, perspective]
   );
   const { data: studies, isLoading } = useCollection(studiesQuery);
 
@@ -193,7 +193,7 @@ export default function BibleStudyHub() {
       location: "Online",
       meetingUrl: "",
       headerURL: "",
-      targetAccount: perspective === 'VISITOR' ? 'VISITOR' : perspective === 'CHURCH' ? 'CHURCH' : 'HUB'
+      targetAccount: perspective
     });
   };
 
@@ -208,7 +208,7 @@ export default function BibleStudyHub() {
       location: study.location,
       meetingUrl: study.meetingUrl || "",
       headerURL: study.headerURL || "",
-      targetAccount: study.targetAccount || 'HUB'
+      targetAccount: study.targetAccount || perspective
     });
     setIsEditing(true);
   };
@@ -225,10 +225,10 @@ export default function BibleStudyHub() {
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <BookMarked className="h-4 w-4" />
-              Global Study Network
+              {perspective} Sector Network
             </div>
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Scripture Hub</h2>
-            <p className="text-muted-foreground text-xs font-medium max-w-xl">Join a community group to study God's Word together across all sectors.</p>
+            <p className="text-muted-foreground text-xs font-medium max-w-xl">Join a community group to study God's Word together in the {perspective} sector.</p>
           </div>
           
           {isAdmin && (
@@ -339,7 +339,7 @@ export default function BibleStudyHub() {
       ) : filteredStudies.length === 0 ? (
         <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-2">
           <BookOpen className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-          <h3 className="text-lg font-black uppercase italic text-slate-300">No matching study signals.</h3>
+          <h3 className="text-lg font-black uppercase italic text-slate-300">No matching study signals in this sector.</h3>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-2">
@@ -378,7 +378,7 @@ export default function BibleStudyHub() {
                       )}
                     </div>
                     <Badge variant="outline" className="bg-white/10 backdrop-blur-md text-white border-white/20 text-[6px] font-black uppercase px-2">
-                      {study.targetAccount || 'HUB'} SECTOR
+                      {study.targetAccount || perspective} SECTOR
                     </Badge>
                   </div>
                   <div className="absolute bottom-4 left-6 right-6">
@@ -389,7 +389,7 @@ export default function BibleStudyHub() {
                 </div>
 
                 <CardContent className="px-8 py-6 flex-1 space-y-6">
-                  <p className="text-xs text-slate-500 leading-relaxed italic line-clamp-2">"{study.description || 'Join us for an in-depth exploration of scriptural truths.'}"</p>
+                  <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-2">"{study.description || 'Join us for an in-depth exploration of scriptural truths.'}"</p>
                   
                   <div className="space-y-3 border-t border-slate-50 pt-6">
                     <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">

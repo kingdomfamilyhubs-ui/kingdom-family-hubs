@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useMemoFirebase, useDoc, useCollection } from "@/firebase";
-import { collection, addDoc, serverTimestamp, doc, query, where, limit } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, doc, query, where, limit, orderBy } from "firebase/firestore";
 import { registerForService } from "@/lib/visitor-centre";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -37,7 +37,8 @@ import {
   Award,
   Crown,
   ArrowRight,
-  Quote
+  Quote,
+  BookMarked
 } from "lucide-react";
 import {
   Dialog,
@@ -65,6 +66,12 @@ import { cn } from "@/lib/utils";
 import { getConversationId } from "@/lib/chat";
 import { usePerspective } from "@/context/PerspectiveContext";
 import { SmartAvatar } from "@/components/smart-avatar";
+
+function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><BookMarked className="h-10 w-10 text-white/5" /></div>;
+  return <img src={resolved || src} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+}
 
 /**
  * HIGH-FIDELITY VISITOR COMMAND TERMINAL
@@ -110,6 +117,18 @@ export default function VisitorDashboard() {
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
+
+  // SECTOR SYNCHRONIZATION: Pull active VISITOR groups for the orientation hub
+  const studiesQuery = useMemoFirebase(() => 
+    firestore ? query(
+      collection(firestore, "bible_studies"), 
+      where("targetAccount", "==", "VISITOR"),
+      orderBy("createdAt", "desc"), 
+      limit(3)
+    ) : null, 
+    [firestore]
+  );
+  const { data: visitorStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
 
   const handleDispatchIntro = async () => {
     if (!user || !introductionText.trim() || !firestore) return;
@@ -243,7 +262,7 @@ export default function VisitorDashboard() {
                     <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1.5 rounded-full mb-2">New Alignment</Badge>
                     <h3 className="text-3xl font-black uppercase italic leading-none">Step Into <br /> Your Journey</h3>
                  </div>
-                 <p className="text-slate-400 text-sm italic font-medium max-w-sm">
+                 <p className="text-slate-400 text-sm italic font-medium max-sm">
                    "We have structured a 30-day orientation path to stabilize your foundation and prepare you for territorial deployment."
                  </p>
                  <Button onClick={() => router.push('/dashboard/visitor-centre/journey')} className="h-14 px-8 bg-white text-black font-black uppercase rounded-2xl shadow-xl hover:bg-accent hover:text-white transition-all w-fit">
@@ -326,7 +345,7 @@ export default function VisitorDashboard() {
           </Card>
         </div>
 
-        {/* COLUMN 2: PRIMARY BROADCAST */}
+        {/* COLUMN 2: PRIMARY BROADCAST & STUDIES */}
         <div className="lg:col-span-6 space-y-10">
           <div className="text-center py-10 space-y-8 bg-slate-50 rounded-[3rem] border border-slate-100 shadow-inner">
              <div className="flex flex-col items-center gap-6">
@@ -344,6 +363,30 @@ export default function VisitorDashboard() {
                Browse All <Search className="h-3 w-3" />
              </Button>
           </div>
+
+          <section className="space-y-6">
+             <div className="flex items-center justify-between px-4">
+                <h3 className="text-xl font-black uppercase italic text-slate-900 tracking-tighter">Visitor Bible Studies</h3>
+                <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View All <ChevronRight className="h-3 w-3 ml-1" /></Button>
+             </div>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {studiesLoading ? (
+                  <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></div>
+                ) : (visitorStudies && visitorStudies.length > 0) ? visitorStudies.map(study => (
+                  <Card key={study.id} className="rounded-[2rem] border-none shadow-xl bg-white overflow-hidden group cursor-pointer border border-slate-100" onClick={() => router.push(`/dashboard/bible-study/${study.id}`)}>
+                    <div className="aspect-video relative overflow-hidden bg-slate-900">
+                      <StudyImage src={study.headerURL} studyId={study.id} />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                      <div className="absolute bottom-3 left-4 right-4">
+                        <h4 className="text-white font-black uppercase italic text-xs truncate drop-shadow-lg"><AutoTranslate>{study.title}</AutoTranslate></h4>
+                      </div>
+                    </div>
+                  </Card>
+                )) : (
+                  <div className="col-span-full p-10 text-center bg-slate-50 border border-dashed border-slate-200 rounded-[2rem]"><p className="text-[10px] font-black uppercase text-slate-400">No visitor studies found</p></div>
+                )}
+             </div>
+          </section>
 
           <section className="space-y-6">
             <h3 className="text-xl font-black uppercase italic text-slate-900 px-4 tracking-tighter">Strategic Events</h3>

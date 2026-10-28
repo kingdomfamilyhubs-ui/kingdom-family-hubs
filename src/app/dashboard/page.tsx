@@ -22,18 +22,25 @@ import {
   Loader2,
   ChevronDown,
   ClipboardList,
-  Building
+  Building,
+  BookMarked
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SmartAvatar } from "@/components/smart-avatar";
-import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc } from "firebase/firestore";
+import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { doc, query, collection, where, orderBy, limit } from "firebase/firestore";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { usePerspective } from "@/context/PerspectiveContext";
 import { useResolvedMedia } from "@/lib/media-vault";
+
+function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><BookMarked className="h-10 w-10 text-white/5" /></div>;
+  return <img src={resolved || src} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+}
 
 export default function Dashboard() {
   const router = useRouter();
@@ -54,6 +61,18 @@ export default function Dashboard() {
   const { data: landingSettings } = useDoc(landingSettingsRef);
   
   const churchHeroUrl = useResolvedMedia(landingSettings?.churchHeroImageUrl);
+
+  // SECTOR SYNCHRONIZATION: Pull active HUB groups for the family hub dashboard
+  const studiesQuery = useMemoFirebase(() => 
+    firestore ? query(
+      collection(firestore, "bible_studies"), 
+      where("targetAccount", "==", "HUB"),
+      orderBy("createdAt", "desc"), 
+      limit(3)
+    ) : null, 
+    [firestore]
+  );
+  const { data: hubStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
 
   if (profileLoading) return (
     <div className="h-full flex flex-col items-center justify-center py-40">
@@ -181,32 +200,59 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-10 px-2">
-        {/* 4. UPCOMING EVENTS */}
-        <section className="lg:col-span-7 space-y-8">
-           <div className="flex items-center justify-between px-4">
-              <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white tracking-tighter">Upcoming Events</h3>
-              <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/calendar')} className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline">See Roster <ChevronRight className="h-3 w-3 ml-1" /></Button>
+        {/* 4. UPCOMING EVENTS & HUB STUDIES */}
+        <section className="lg:col-span-7 space-y-12">
+           <div className="space-y-8">
+              <div className="flex items-center justify-between px-4">
+                 <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white tracking-tighter">Upcoming Events</h3>
+                 <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/calendar')} className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline">See Roster <ChevronRight className="ml-3 h-3 w-3 ml-1" /></Button>
+              </div>
+
+              <div className="space-y-4">
+                 {[
+                   { title: "Project Review", date: "19 Aug, 2.30 PM", icon: Edit3, color: "text-blue-500", bg: "bg-blue-50/10" },
+                   { title: "Workforce Summit", date: "21 Aug, 5.00–7.00 PM", icon: Star, color: "text-amber-500", bg: "bg-amber-50/10" },
+                   { title: "Monthly Meeting", date: "21 Aug, 9.00 AM", icon: ClipboardList, color: "text-emerald-500", bg: "bg-emerald-50/10" }
+                 ].map((event, i) => (
+                   <Card key={i} className="rounded-[2.5rem] border-none bg-white p-6 flex items-center justify-between shadow-xl group hover:bg-slate-50 transition-all border border-slate-50">
+                      <div className="flex items-center gap-6">
+                         <div className={cn("h-16 w-16 rounded-[1.5rem] flex items-center justify-center border-2 border-slate-100 group-hover:bg-primary group-hover:text-white transition-all", event.bg)}>
+                            <event.icon className={cn("h-7 w-7", event.color, "group-hover:text-white")} />
+                         </div>
+                         <div className="space-y-1">
+                            <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate max-w-[200px]"><AutoTranslate>{event.title}</AutoTranslate></h4>
+                            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{event.date}</p>
+                         </div>
+                      </div>
+                      <Button variant="ghost" size="icon" className="text-slate-200"><MoreHorizontal /></Button>
+                   </Card>
+                 ))}
+              </div>
            </div>
 
-           <div className="space-y-4">
-              {[
-                { title: "Project Review", date: "19 Aug, 2.30 PM", icon: Edit3, color: "text-blue-500", bg: "bg-blue-50/10" },
-                { title: "Workforce Summit", date: "21 Aug, 5.00–7.00 PM", icon: Star, color: "text-amber-500", bg: "bg-amber-50/10" },
-                { title: "Monthly Meeting", date: "21 Aug, 9.00 AM", icon: ClipboardList, color: "text-emerald-500", bg: "bg-emerald-50/10" }
-              ].map((event, i) => (
-                <Card key={i} className="rounded-[2.5rem] border-none bg-white p-6 flex items-center justify-between shadow-xl group hover:bg-slate-50 transition-all border border-slate-50">
-                   <div className="flex items-center gap-6">
-                      <div className={cn("h-16 w-16 rounded-[1.5rem] flex items-center justify-center border-2 border-slate-100 group-hover:bg-primary group-hover:text-white transition-all", event.bg)}>
-                         <event.icon className={cn("h-7 w-7", event.color, "group-hover:text-white")} />
+           {/* HUB STUDIES SECTION */}
+           <div className="space-y-8">
+              <div className="flex items-center justify-between px-4">
+                 <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white tracking-tighter">Hub Studies</h3>
+                 <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View Hub Hub <ChevronRight className="h-3 w-3 ml-1" /></Button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                 {studiesLoading ? (
+                   <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></div>
+                 ) : (hubStudies && hubStudies.length > 0) ? hubStudies.map(study => (
+                   <Card key={study.id} className="rounded-3xl border-none shadow-xl bg-white overflow-hidden group cursor-pointer border border-slate-100" onClick={() => router.push(`/dashboard/bible-study/${study.id}`)}>
+                      <div className="aspect-video relative overflow-hidden bg-slate-900">
+                         <StudyImage src={study.headerURL} studyId={study.id} />
                       </div>
-                      <div className="space-y-1">
-                         <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate max-w-[200px]"><AutoTranslate>{event.title}</AutoTranslate></h4>
-                         <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{event.date}</p>
+                      <div className="p-4 space-y-2">
+                         <h4 className="text-xs font-black uppercase italic text-slate-900 truncate leading-tight"><AutoTranslate>{study.title}</AutoTranslate></h4>
+                         <p className="text-[8px] font-bold text-slate-400 uppercase truncate">BY {study.leaderName}</p>
                       </div>
-                   </div>
-                   <Button variant="ghost" size="icon" className="text-slate-200"><MoreHorizontal /></Button>
-                </Card>
-              ))}
+                   </Card>
+                 )) : (
+                   <div className="col-span-full p-10 text-center bg-white/5 border border-dashed border-white/10 rounded-[2rem]"><p className="text-[10px] font-black uppercase text-slate-500">No hub studies archived</p></div>
+                 )}
+              </div>
            </div>
         </section>
 

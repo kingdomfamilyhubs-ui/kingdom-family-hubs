@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -39,7 +38,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useDoc, useFirestore, useCollection } from "@/firebase";
-import { collection, query, where, doc, orderBy, limit } from "firebase/firestore";
+import { collection, query, where, doc, orderBy, limit, serverTimestamp, addDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { AutoTranslate } from "@/components/auto-translate";
@@ -47,6 +46,7 @@ import { useTranslation } from "@/context/LanguageContext";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
 import ReactMarkdown from 'react-markdown';
 
 const DEFAULT_FOUNDERS = [
@@ -187,15 +187,26 @@ export default function ChurchMandatePage() {
   );
   const { data: allLeaders, isLoading: leadersLoading } = useCollection(leadersQuery);
 
-  // SECTOR SYNCHRONIZATION: Pull ALL active groups for the mandate overview
+  // SECTOR SYNCHRONIZATION: Pull active CHURCH groups for the mandate overview
   const studiesQuery = useMemoFirebase(() => 
-    firestore ? query(collection(firestore, "bible_studies"), orderBy("createdAt", "desc"), limit(6)) : null, 
+    firestore ? query(
+      collection(firestore, "bible_studies"), 
+      where("targetAccount", "==", "CHURCH"),
+      orderBy("createdAt", "desc"), 
+      limit(6)
+    ) : null, 
     [firestore]
   );
   const { data: studies, isLoading: studiesLoading } = useCollection(studiesQuery);
 
+  // SECTOR SYNCHRONIZATION: Pull active CHURCH articles
   const articlesQuery = useMemoFirebase(() => 
-    firestore ? query(collection(firestore, "leadership_articles"), orderBy("createdAt", "desc"), limit(6)) : null, 
+    firestore ? query(
+      collection(firestore, "leadership_articles"), 
+      where("targetAccount", "==", "CHURCH"),
+      orderBy("createdAt", "desc"), 
+      limit(6)
+    ) : null, 
     [firestore]
   );
   const { data: articles, isLoading: articlesLoading } = useCollection(articlesQuery);
@@ -312,7 +323,7 @@ export default function ChurchMandatePage() {
                   <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
                     <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">STUDY</Badge>
                     <Badge variant="outline" className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none font-black text-[6px] px-2 py-0.5 rounded-sm uppercase">
-                      {study.targetAccount || 'HUB'} SECTOR
+                      CHURCH SECTOR
                     </Badge>
                   </div>
                   <div className="absolute bottom-4 left-6 right-6">
@@ -327,7 +338,7 @@ export default function ChurchMandatePage() {
             ))}
           </div>
         ) : (
-          <div className="p-10 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100 text-slate-400 font-bold uppercase text-[10px]">No study groups archived for this sector.</div>
+          <div className="p-10 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100 text-slate-400 font-bold uppercase text-[10px]">No church study groups archived yet.</div>
         )}
       </section>
 
@@ -354,7 +365,7 @@ export default function ChurchMandatePage() {
                   <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
                     <Badge className="bg-[#0b0e14] text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category || 'Vision'}</Badge>
                     <Badge variant="outline" className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none font-black text-[6px] px-2 py-0.5 rounded-sm uppercase">
-                      {article.targetAccount || 'CHURCH'} SECTOR
+                      CHURCH SECTOR
                     </Badge>
                   </div>
                 </div>
@@ -372,7 +383,7 @@ export default function ChurchMandatePage() {
             ))}
           </div>
         ) : (
-          <div className="p-10 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100 text-slate-400 font-bold uppercase text-[10px]">No strategic briefings dispatched yet.</div>
+          <div className="p-10 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100 text-slate-400 font-bold uppercase text-[10px]">No church strategic briefings dispatched yet.</div>
         )}
       </section>
 
