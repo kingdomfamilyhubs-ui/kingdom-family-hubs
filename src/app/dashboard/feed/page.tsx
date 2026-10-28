@@ -121,7 +121,7 @@ const formatMsgTime = (date: any) => {
   }
 };
 
-function PostComments({ postId, authorId }: { postId?: string, authorId?: string }) {
+function PostComments({ postId, authorId, isUserAdmin }: { postId?: string, authorId?: string, isUserAdmin?: boolean }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -162,6 +162,12 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
     }
   };
 
+  const handleDeleteComment = (commentId: string) => {
+    if (!postId) return;
+    deleteDocumentNonBlocking(doc(firestore, "posts", postId, "comments", commentId));
+    toast({ title: "Reflection removed" });
+  };
+
   return (
     <div className="flex flex-col h-[500px] gap-4">
       <ScrollArea className="flex-1 pr-4">
@@ -172,10 +178,17 @@ function PostComments({ postId, authorId }: { postId?: string, authorId?: string
               <p className="text-[10px] font-black uppercase text-slate-400">{t('reflections')} - Empty</p>
             </div>
           ) : comments.map((c) => (
-            <div key={c.id} className="bg-white/5 p-4 rounded-xl border border-slate-100">
+            <div key={c.id} className="bg-white/5 p-4 rounded-xl border border-slate-100 group">
               <div className="flex justify-between items-center mb-1">
                 <span className="text-[9px] font-black uppercase text-accent">{c.userName}</span>
-                <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
+                  {(c.userId === user?.uid || isUserAdmin) && (
+                    <Button variant="ghost" size="icon" className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity text-red-500" onClick={() => handleDeleteComment(c.id)}>
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  )}
+                </div>
               </div>
               <div className="text-xs text-slate-600 font-medium italic leading-relaxed">
                 <AutoTranslate>{c.text}</AutoTranslate>
@@ -520,7 +533,7 @@ export default function CommunityFeed() {
                           <DropdownMenuItem onClick={() => startEdit(post)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
                             <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Update
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer focus:bg-red-500/10 py-2 px-3">
+                          <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
                             <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -602,7 +615,15 @@ export default function CommunityFeed() {
       <Dialog open={!!selectedPostForComments} onOpenChange={(v) => !v && setSelectedPostForComments(null)}>
         <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white p-10 max-w-2xl h-[85vh] flex flex-col">
           <DialogHeader className="text-center"><DialogTitle className="text-2xl font-black uppercase italic">{t('reflections')}</DialogTitle></DialogHeader>
-          <ScrollArea className="flex-1 pr-4 mb-8"><div className="space-y-10"><PostComments postId={selectedPostForComments?.id} authorId={selectedPostForComments?.userId} /></div></ScrollArea>
+          <ScrollArea className="flex-1 pr-4 mb-8">
+            <div className="space-y-10">
+              <PostComments 
+                postId={selectedPostForComments?.id} 
+                authorId={selectedPostForComments?.userId} 
+                isUserAdmin={isUserAdmin}
+              />
+            </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
 

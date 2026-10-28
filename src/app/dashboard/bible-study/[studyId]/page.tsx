@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -43,6 +42,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -113,7 +113,7 @@ function getCategoryPhoto(category: string, id: string) {
   return `https://picsum.photos/seed/${id}/800/400`;
 }
 
-function ArticleComments({ studyId, articleId, authorId, articleTitle }: { studyId: string, articleId?: string, authorId?: string, articleTitle?: string }) {
+function ArticleComments({ studyId, articleId, authorId, articleTitle, isAdmin }: { studyId: string, articleId?: string, authorId?: string, articleTitle?: string, isAdmin?: boolean }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -151,6 +151,12 @@ function ArticleComments({ studyId, articleId, authorId, articleTitle }: { study
     }
   };
 
+  const handleDeleteComment = (commentId: string) => {
+    if (!articleId) return;
+    deleteDocumentNonBlocking(doc(firestore, "bible_studies", studyId, "articles", articleId, "comments", commentId));
+    toast({ title: "Reflection removed" });
+  };
+
   return (
     <div className="flex flex-col h-full gap-4 overflow-hidden min-h-0">
       <ScrollArea className="flex-1 pr-4">
@@ -161,10 +167,17 @@ function ArticleComments({ studyId, articleId, authorId, articleTitle }: { study
               <p className="text-[10px] font-black uppercase text-slate-400">No reflections shared yet</p>
             </div>
           ) : comments.map((c) => (
-            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100 group">
               <div className="flex justify-between items-center mb-1">
                 <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
-                <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
+                  {(c.userId === user?.uid || isAdmin) && (
+                    <Button variant="ghost" size="icon" className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity text-red-500" onClick={() => handleDeleteComment(c.id)}>
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  )}
+                </div>
               </div>
               <div className="text-xs text-slate-600 font-medium italic">
                 <AutoTranslate>{c.text}</AutoTranslate>
@@ -377,6 +390,11 @@ export default function BibleStudyPortal() {
   const handleAttend = () => {
     if (study?.meetingUrl) window.open(study.meetingUrl, "_blank");
     else router.push(`/dashboard/meetings/${studyId}?title=${encodeURIComponent(study?.title + ' Study')}`, { scroll: false });
+  };
+
+  const handleDeleteQuestion = (qId: string) => {
+    deleteDocumentNonBlocking(doc(firestore, "bible_studies", studyId as string, "qa", qId));
+    toast({ title: "Question removed" });
   };
 
   if (studyLoading) return <div className="p-32 text-center"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary opacity-20" /></div>;
@@ -685,7 +703,7 @@ export default function BibleStudyPortal() {
 
           <div className="space-y-4">
             {qaItems?.map((item) => (
-              <Card key={item.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100">
+              <Card key={item.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100 group">
                 <div className="p-6 space-y-4">
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-3">
@@ -695,7 +713,14 @@ export default function BibleStudyPortal() {
                         <span className="text-[7px] font-bold text-slate-400 uppercase">{formatMsgTime(item.createdAt)}</span>
                       </div>
                     </div>
-                    {item.answer && <Badge className="bg-emerald-100 text-emerald-600 border-none text-[7px] font-black px-2">ANSWERED</Badge>}
+                    <div className="flex items-center gap-2">
+                       {item.answer && <Badge className="bg-emerald-100 text-emerald-600 border-none text-[7px] font-black px-2">ANSWERED</Badge>}
+                       {(item.userId === user?.uid || isAdmin) && (
+                         <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity text-red-500" onClick={() => handleDeleteQuestion(item.id)}>
+                            <Trash2 className="h-4 w-4" />
+                         </Button>
+                       )}
+                    </div>
                   </div>
                   <div className="text-sm font-bold text-slate-900 leading-relaxed italic border-l-2 border-accent/20 pl-4">
                     Q: <AutoTranslate>{item.question}</AutoTranslate>
@@ -830,6 +855,7 @@ export default function BibleStudyPortal() {
                     articleId={selectedArticle?.id} 
                     authorId={selectedArticle?.authorId}
                     articleTitle={selectedArticle?.title}
+                    isAdmin={isAdmin}
                   />
                 </div>
               </div>

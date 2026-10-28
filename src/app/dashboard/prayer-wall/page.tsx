@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -180,7 +179,7 @@ function DailyPrayerMeeting({ tribe }: { tribe?: string }) {
   );
 }
 
-function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: string, authorId?: string, victoryTitle?: string }) {
+function VictoryComments({ requestId, authorId, victoryTitle, isAdmin }: { requestId?: string, authorId?: string, victoryTitle?: string, isAdmin?: boolean }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -215,8 +214,14 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
     setNewMessage("");
   };
 
+  const handleDeleteComment = (commentId: string) => {
+    if (!requestId) return;
+    deleteDocumentNonBlocking(doc(firestore, "prayer_requests", requestId, "comments", commentId));
+    toast({ title: "Reflection removed" });
+  };
+
   return (
-    <div className="flex flex-col h-[500px] gap-4">
+    <div className="flex flex-col h-full gap-4 overflow-hidden min-h-0">
       <ScrollArea className="flex-1 pr-4">
         <div className="space-y-4">
           {(!comments || comments.length === 0) ? (
@@ -225,10 +230,17 @@ function VictoryComments({ requestId, authorId, victoryTitle }: { requestId?: st
               <p className="text-[10px] font-black uppercase text-slate-400">No reflections yet</p>
             </div>
           ) : comments.map((c) => (
-            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100 group">
               <div className="flex justify-between items-center mb-1">
                 <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
-                <span className="text-[8px] text-slate-400">{formatDate(c.createdAt)}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[8px] text-slate-400">{formatDate(c.createdAt)}</span>
+                  {(c.userId === user?.uid || isAdmin) && (
+                    <Button variant="ghost" size="icon" className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity text-red-500" onClick={() => handleDeleteComment(c.id)}>
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  )}
+                </div>
               </div>
               <div className="text-xs text-slate-600 font-medium italic">
                 <AutoTranslate>{c.text}</AutoTranslate>
@@ -285,11 +297,6 @@ export default function PrayerWall() {
     if (filter === "ALL") return true;
     return req.type === filter;
   });
-
-  const handleMediaAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) setAttachedMedia(file);
-  };
 
   const handlePray = (requestId: string, currentIntercessors: string[], reqUserId: string, reqTitle: string) => {
     if (!user) return;
@@ -393,6 +400,8 @@ export default function PrayerWall() {
     setRequestToDelete(null);
     toast({ title: "Post Removed" });
   };
+
+  const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
   return (
     <div className="max-w-full space-y-12 animate-fade-in pb-24 overflow-x-hidden">
@@ -561,7 +570,7 @@ export default function PrayerWall() {
                     )}>
                       <AutoTranslate>{req.title}</AutoTranslate>
                     </h3>
-                    <div className="text-slate-400 font-medium leading-relaxed italic text-sm md:text-base whitespace-pre-wrap break-words">
+                    <div className="text-slate-400 font-medium italic text-sm md:text-base whitespace-pre-wrap break-words">
                       "<AutoTranslate>{req.content}</AutoTranslate>"
                     </div>
                     
@@ -695,6 +704,7 @@ export default function PrayerWall() {
                     requestId={selectedVictory?.id} 
                     authorId={selectedVictory?.userId}
                     victoryTitle={selectedVictory?.title}
+                    isAdmin={isAdmin}
                   />
                 </div>
               </div>

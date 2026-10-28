@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -36,6 +35,7 @@ import {
 } from "lucide-react";
 import { useUser, useAuth, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc, serverTimestamp, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, setDoc } from "firebase/firestore";
+import { deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
@@ -111,7 +111,7 @@ const calculateReadingTime = (content: string) => {
   return `${minutes} min read`;
 };
 
-function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: string, authorId?: string, articleTitle?: string }) {
+function ArticleComments({ articleId, authorId, articleTitle, isAdmin }: { articleId?: string, authorId?: string, articleTitle?: string, isAdmin?: boolean }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -148,6 +148,12 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
     }
   };
 
+  const handleDeleteComment = (commentId: string) => {
+    if (!articleId) return;
+    deleteDocumentNonBlocking(doc(firestore, "mentorship_articles", articleId, "comments", commentId));
+    toast({ title: "Reflection removed" });
+  };
+
   return (
     <div className="flex flex-col h-[500px] gap-4">
       <ScrollArea className="flex-1 pr-4">
@@ -158,10 +164,17 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
               <p className="text-[10px] font-black uppercase text-slate-400">No reflections yet</p>
             </div>
           ) : comments.map((c) => (
-            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100 group">
               <div className="flex justify-between items-center mb-1">
                 <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
-                <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
+                  {(c.userId === user?.uid || isAdmin) && (
+                    <Button variant="ghost" size="icon" className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity text-red-500" onClick={() => handleDeleteComment(c.id)}>
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  )}
+                </div>
               </div>
               <div className="text-xs text-slate-600 font-medium italic">
                 <AutoTranslate>{c.text}</AutoTranslate>
@@ -384,6 +397,11 @@ export default function MentorshipHub() {
     finally { setSubmitting(false); }
   };
 
+  const handleDeleteQuestion = (qId: string) => {
+    deleteDocumentNonBlocking(doc(firestore, "mentorship_qa", qId));
+    toast({ title: "Question removed" });
+  };
+
   if (isLocked) {
     return (
       <div className="max-w-5xl mx-auto p-4 md:p-8 flex flex-col items-center justify-center min-h-[60vh] space-y-8 animate-fade-in text-center">
@@ -570,8 +588,18 @@ export default function MentorshipHub() {
             </Card>
             <div className="space-y-4">
               {qaItems?.map((item) => (
-                <Card key={item.id} className="rounded-3xl border-none bg-white p-6 space-y-4 shadow-sm border border-slate-100">
-                  <div className="flex justify-between items-start"><span className="text-xs font-black uppercase italic">{item.userName}</span>{item.answer && <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black px-2 rounded-full">ANSWERED</Badge>}</div>
+                <Card key={item.id} className="rounded-3xl border-none bg-white p-6 space-y-4 shadow-sm border border-slate-100 group">
+                  <div className="flex justify-between items-start">
+                    <span className="text-xs font-black uppercase italic">{item.userName}</span>
+                    <div className="flex items-center gap-2">
+                       {item.answer && <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black px-2 rounded-full">ANSWERED</Badge>}
+                       {(item.userId === user?.uid || isFullAdmin) && (
+                         <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity text-red-500" onClick={() => handleDeleteQuestion(item.id)}>
+                            <Trash2 className="h-4 w-4" />
+                         </Button>
+                       )}
+                    </div>
+                  </div>
                   <div className="text-sm font-bold text-slate-900 italic border-l-2 border-accent pl-4">Q: <AutoTranslate>{item.question}</AutoTranslate></div>
                   {item.answer && <div className="text-xs text-slate-600 font-medium bg-slate-50 p-4 rounded-xl italic">Ans: <AutoTranslate>{item.answer}</AutoTranslate></div>}
                   {isFullAdmin && !item.answer && (
@@ -601,7 +629,7 @@ export default function MentorshipHub() {
                 <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
                   <MessageCircle className="h-6 w-6 text-accent" /> Reflections
                 </h4>
-                <ArticleComments articleId={selectedArticle?.id} authorId={selectedArticle?.authorId} articleTitle={selectedArticle?.title} />
+                <ArticleComments articleId={selectedArticle?.id} authorId={selectedArticle?.authorId} articleTitle={selectedArticle?.title} isAdmin={isFullAdmin} />
               </div>
             </div>
           </ScrollArea>
@@ -632,7 +660,7 @@ export default function MentorshipHub() {
                <Textarea required className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} />
              </div>
              <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
-               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Publish Briefing"}
+               {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Publish Briefing"}
              </Button>
           </form>
         </DialogContent>

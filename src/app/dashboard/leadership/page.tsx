@@ -72,6 +72,7 @@ import {
 } from "@/components/ui/select";
 import { useUser, useAuth, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, addDoc, updateDoc, where, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
@@ -128,7 +129,7 @@ const calculateReadingTime = (content: string) => {
   return `${minutes} min read`;
 };
 
-function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: string, authorId?: string, articleTitle?: string }) {
+function ArticleComments({ articleId, authorId, articleTitle, isAdmin }: { articleId?: string, authorId?: string, articleTitle?: string, isAdmin?: boolean }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -160,6 +161,12 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
     }
   };
 
+  const handleDeleteComment = (commentId: string) => {
+    if (!articleId) return;
+    deleteDocumentNonBlocking(doc(firestore, "leadership_articles", articleId, "comments", commentId));
+    toast({ title: "Reflection removed" });
+  };
+
   return (
     <div className="flex flex-col h-full gap-4 overflow-hidden min-h-0">
       <ScrollArea className="flex-1 pr-4">
@@ -170,10 +177,17 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
               <p className="text-[10px] font-black uppercase text-slate-400">No reflections yet</p>
             </div>
           ) : comments.map((c) => (
-            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <div key={c.id} className="bg-slate-50 p-4 rounded-xl border border-slate-100 group">
               <div className="flex justify-between items-center mb-1">
                 <span className="text-[9px] font-black uppercase text-slate-900">{c.userName}</span>
-                <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
+                  {(c.userId === user?.uid || isAdmin) && (
+                    <Button variant="ghost" size="icon" className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity text-red-500" onClick={() => handleDeleteComment(c.id)}>
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  )}
+                </div>
               </div>
               <div className="text-xs text-slate-600 font-medium italic">
                 <AutoTranslate>{c.text}</AutoTranslate>
@@ -189,6 +203,14 @@ function ArticleComments({ articleId, authorId, articleTitle }: { articleId?: st
     </div>
   );
 }
+
+const formatDate = (date: any) => {
+  if (!date) return "Just now";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  } catch (e) { return "Recently"; }
+};
 
 export default function LeadershipHub() {
   const router = useRouter();
@@ -361,6 +383,11 @@ export default function LeadershipHub() {
     } catch (e) { toast({ variant: "destructive", title: "Vote Error" }); }
   };
 
+  const handleDeleteQuestion = (qId: string) => {
+    deleteDocumentNonBlocking(doc(firestore, "leadership_qa", qId));
+    toast({ title: "Question removed" });
+  };
+
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-20">
       <header className="space-y-4 px-2">
@@ -489,10 +516,17 @@ export default function LeadershipHub() {
           <TabsContent value="qa" className="animate-fade-in">
              <div className="space-y-4">
                 {qaItems?.map((item) => (
-                  <Card key={item.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100 p-6 space-y-4">
+                  <Card key={item.id} className="rounded-3xl border-none shadow-sm bg-white overflow-hidden border border-slate-100 p-6 space-y-4 group">
                     <div className="flex justify-between items-start">
                        <span className="text-xs font-black uppercase italic">{item.userName}</span>
-                       {item.answer && <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black px-2 py-0.5 rounded-full">ANSWERED</Badge>}
+                       <div className="flex items-center gap-2">
+                         {item.answer && <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black px-2 py-0.5 rounded-full">ANSWERED</Badge>}
+                         {(item.userId === user?.uid || isAdmin) && (
+                           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity text-red-500" onClick={() => handleDeleteQuestion(item.id)}>
+                              <Trash2 className="h-4 w-4" />
+                           </Button>
+                         )}
+                       </div>
                     </div>
                     <div className="text-sm font-bold text-slate-900 leading-relaxed italic border-l-2 border-accent/20 pl-4">Q: <AutoTranslate>{item.question}</AutoTranslate></div>
                     {item.answer && <div className="text-xs text-slate-600 italic leading-relaxed font-medium bg-slate-50 p-4 rounded-xl">Ans: <AutoTranslate>{item.answer}</AutoTranslate></div>}
@@ -618,122 +652,54 @@ export default function LeadershipHub() {
       </div>
 
       <Dialog open={!!selectedArticle} onOpenChange={(v) => !v && setSelectedArticle(null)}>
-        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-7xl h-[95vh] flex flex-col overflow-hidden shadow-2xl">
-          <div className="p-8 md:p-12 bg-[#0b0e14] text-white shrink-0 relative overflow-hidden">
-            <div className="absolute inset-0 z-0">
-               <ArticleHeaderImage src={selectedArticle?.imageUrl} category={selectedArticle?.category} id={selectedArticle?.id || 'reading'} />
-               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/60 to-transparent" />
-            </div>
-            <div className="relative z-10 space-y-4">
-              <div className="flex items-center gap-3">
-                <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full">{selectedArticle?.category}</Badge>
-                <span className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Growing In Faith Global Church</span>
-              </div>
-              <DialogTitle className="text-3xl md:text-6xl font-headline font-black uppercase italic leading-[0.9] tracking-tighter"><AutoTranslate>{selectedArticle?.title}</AutoTranslate></DialogTitle>
-              <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
+        <DialogContent className="rounded-[2.5rem] bg-white border-none p-0 max-w-4xl h-[90vh] flex flex-col overflow-hidden">
+          <div className="p-10 bg-[#0b0e14] text-white shrink-0">
+             <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest mb-4">{selectedArticle?.category}</Badge>
+             <DialogTitle className="text-2xl md:text-4xl font-black uppercase italic"><AutoTranslate>{selectedArticle?.title}</AutoTranslate></DialogTitle>
+             <div className="flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-4">
                 <span className="flex items-center gap-2"><User className="h-4 w-4 text-accent" /> {selectedArticle?.author}</span>
                 <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-accent" /> {selectedArticle?.content ? calculateReadingTime(selectedArticle.content) : '15 min read'}</span>
               </div>
-            </div>
           </div>
-          
-          <div className="flex-1 overflow-hidden min-h-0">
-            <div className="grid grid-cols-1 lg:grid-cols-12 h-full min-h-0">
-              <div className="lg:col-span-8 border-r border-slate-100 h-full flex flex-col min-h-0">
-                <ScrollArea className="flex-1 p-8 md:p-20 bg-white">
-                  <div className="max-w-4xl mx-auto">
-                    <div className="text-xl md:text-3xl lg:text-4xl text-slate-900 font-bold leading-relaxed italic border-l-8 border-accent/20 pl-8 md:pl-12 whitespace-pre-wrap break-words">
-                      <AutoTranslate>{selectedArticle?.content}</AutoTranslate>
-                    </div>
-                  </div>
-                </ScrollArea>
-              </div>
-
-              <div className="lg:col-span-4 h-full flex flex-col bg-slate-50/50 overflow-hidden min-h-0">
-                <div className="p-8 border-b border-slate-100 bg-white/50 shrink-0">
-                  <h4 className="text-xl font-black uppercase italic text-slate-900 flex items-center gap-3">
-                    <MessageCircle className="h-6 w-6 text-accent" /> Reflections
-                  </h4>
-                </div>
-                <div className="flex-1 p-6 md:p-8 overflow-hidden min-h-0">
-                  <ArticleComments 
-                    articleId={selectedArticle?.id} 
-                    authorId={selectedArticle?.authorId} 
-                    articleTitle={selectedArticle?.title} 
-                  />
-                </div>
+          <ScrollArea className="flex-1 p-8 md:p-12">
+            <div className="space-y-12">
+              <div className="text-lg text-slate-700 font-medium leading-relaxed italic border-l-4 border-accent/20 pl-8 whitespace-pre-wrap"><AutoTranslate>{selectedArticle?.content}</AutoTranslate></div>
+              <div className="pt-12 border-t border-slate-100">
+                <h4 className="text-xl font-black uppercase italic text-slate-900 mb-8 flex items-center gap-3">
+                  <MessageCircle className="h-6 w-6 text-accent" /> Reflections
+                </h4>
+                <ArticleComments articleId={selectedArticle?.id} authorId={selectedArticle?.authorId} articleTitle={selectedArticle?.title} isAdmin={isAdmin} />
               </div>
             </div>
-          </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
 
       <Dialog open={isAddingArticle} onOpenChange={setIsAddingArticle}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl overflow-y-auto max-h-[90vh]">
-          <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">New Strategic Briefing</DialogTitle></DialogHeader>
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-2xl">
+          <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Add Briefing</DialogTitle></DialogHeader>
           <form onSubmit={handleSaveArticle} className="space-y-6 pt-4">
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
-                  <Select onValueChange={(v) => setArticleForm({...articleForm, category: v})} value={articleForm.category}>
-                    <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-[#0b0e14] text-white">
-                      {CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-slate-500">Title</Label>
-                  <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} />
-                </div>
-             </div>
-
              <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase text-slate-500">Target Perspective</Label>
-                <Select value={articleForm.targetAccount} onValueChange={(v) => setArticleForm({...articleForm, targetAccount: v})}>
-                  <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-black uppercase">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                    <SelectItem value="VISITOR" className="text-[10px] font-black uppercase">VISITOR CENTRE</SelectItem>
-                    <SelectItem value="HUB" className="text-[10px] font-black uppercase">FAMILY HUB</SelectItem>
-                    <SelectItem value="CHURCH" className="text-[10px] font-black uppercase">CHURCH CITIZENSHIP</SelectItem>
-                  </SelectContent>
-                </Select>
+               <Label className="text-[10px] font-black uppercase text-slate-500">Category</Label>
+               <Select onValueChange={(v) => setArticleForm({...articleForm, category: v})} value={articleForm.category}>
+                 <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
+                   <SelectValue placeholder="Select" />
+                 </SelectTrigger>
+                 <SelectContent className="bg-[#0b0e14] text-white">
+                   {["Mantle", "Character", "Prophetic", "Vision"].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                 </SelectContent>
+               </Select>
              </div>
-
              <div className="space-y-2">
-               <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Cover</Label>
-               <div 
-                 className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
-                 onClick={() => fileInputRef.current?.click()}
-               >
-                 {articleForm.imageUrl ? (
-                   <ArticleHeaderImage src={articleForm.imageUrl} id="form" />
-                 ) : (
-                   <>
-                     <ImageIcon className="h-8 w-8 text-slate-600 group-hover:text-primary transition-colors" />
-                     <span className="text-[9px] font-black uppercase text-slate-500">Dispatch Photo Cover</span>
-                   </>
-                 )}
-                 {isUploading && (
-                   <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                     <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                   </div>
-                 )}
-               </div>
-               <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handlePhotoUpload} />
+               <Label className="text-[10px] font-black uppercase text-slate-500">Title</Label>
+               <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={articleForm.title} onChange={e => setArticleForm({...articleForm, title: e.target.value})} />
              </div>
-
              <div className="space-y-2">
-               <Label className="text-[10px] font-black uppercase text-slate-500">Content / Intelligence</Label>
-               <Textarea required className="bg-white/5 border-white/10 min-h-[250px] rounded-xl text-white" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} />
+               <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
+               <Textarea required className="bg-white/5 border-white/10 min-h-[200px] rounded-xl text-white" value={articleForm.content} onChange={e => setArticleForm({...articleForm, content: e.target.value})} />
              </div>
-             <Button type="submit" disabled={submitting || isUploading} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
-               {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2" />}
-               Publish Briefing
+             <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">
+               {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Publish Briefing"}
              </Button>
           </form>
         </DialogContent>
