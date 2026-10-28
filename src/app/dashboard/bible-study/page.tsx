@@ -30,7 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, where } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, doc, setDoc, arrayUnion, arrayRemove, where } from "firebase/firestore";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
@@ -85,7 +85,7 @@ export default function BibleStudyHub() {
   const { toast } = useToast();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { perspective } = usePerspective();
+  const { perspective, isAdmin: isPerspectiveAdmin } = usePerspective();
   
   const [searchTerm, setSearchTerm] = useState("");
   const [isEditing, setIsEditing] = useState(false);
@@ -112,14 +112,24 @@ export default function BibleStudyHub() {
   const { data: profile } = useDoc(profileRef);
 
   // SECTOR SYNCHRONIZATION: Filter bible study groups by the active perspective/mantle
-  const studiesQuery = useMemoFirebase(() => 
-    firestore ? query(
+  // ADMIN BYPASS: High Command sees all signals to manage them and re-direct to correct accounts
+  const studiesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    
+    // Check if user is an authorized administrator
+    const isGlobalAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
+    
+    if (isGlobalAdmin) {
+      return query(collection(firestore, "bible_studies"), orderBy("createdAt", "desc"));
+    }
+    
+    return query(
       collection(firestore, "bible_studies"), 
       where("targetAccount", "==", perspective),
       orderBy("createdAt", "desc")
-    ) : null,
-    [firestore, perspective]
-  );
+    );
+  }, [firestore, perspective, profile?.roleId]);
+
   const { data: studies, isLoading } = useCollection(studiesQuery);
 
   const isAdmin = ["High Command", "Coordinator", "Secretary", "Admin"].includes(profile?.roleId || "");
@@ -225,10 +235,15 @@ export default function BibleStudyHub() {
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <BookMarked className="h-4 w-4" />
-              {perspective} Sector Network
+              {isAdmin ? "Global Command Overview" : `${perspective} Sector Network`}
             </div>
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Scripture Hub</h2>
-            <p className="text-muted-foreground text-xs font-medium max-w-xl">Join a community group to study God's Word together in the {perspective} sector.</p>
+            <p className="text-muted-foreground text-xs font-medium max-w-xl">
+              {isAdmin 
+                ? "Manage and direct study groups to their authorized sector coordinates."
+                : `Join a community group to study God's Word together in the ${perspective} sector.`
+              }
+            </p>
           </div>
           
           {isAdmin && (
@@ -346,6 +361,7 @@ export default function BibleStudyHub() {
           {filteredStudies.map((study) => {
             const isMember = study.memberIds?.includes(user?.uid);
             const isOnline = study.location?.toLowerCase().includes("online");
+            const canManage = isAdmin;
             
             return (
               <Card key={study.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col h-full border border-slate-100 relative">
@@ -359,7 +375,7 @@ export default function BibleStudyHub() {
                       ) : (
                         <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">In-Person</Badge>
                       )}
-                      {isAdmin && (
+                      {canManage && (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/10">
@@ -377,8 +393,8 @@ export default function BibleStudyHub() {
                         </DropdownMenu>
                       )}
                     </div>
-                    <Badge variant="outline" className="bg-white/10 backdrop-blur-md text-white border-white/20 text-[6px] font-black uppercase px-2">
-                      {study.targetAccount || perspective} SECTOR
+                    <Badge className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none text-[6px] font-black uppercase px-2 py-0.5 rounded-sm">
+                      {study.targetAccount || 'HUB'} SECTOR
                     </Badge>
                   </div>
                   <div className="absolute bottom-4 left-6 right-6">
@@ -445,8 +461,8 @@ export default function BibleStudyHub() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex flex-col sm:flex-row gap-4">
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-14 flex-1 text-slate-400 font-black uppercase text-[10px] tracking-widest">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteStudy} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-14 flex-1 font-black uppercase text-[10px] tracking-widest shadow-xl shadow-red-600/20">Delete Group</AlertDialogAction>
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full h-14 flex-1 px-8 text-slate-400 font-black uppercase text-[10px] tracking-widest">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteStudy} className="bg-red-600 hover:bg-red-700 text-white rounded-full h-14 flex-1 px-10 font-black uppercase text-[10px] tracking-widest shadow-xl shadow-red-600/20">Delete Group</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

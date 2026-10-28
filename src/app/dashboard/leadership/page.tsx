@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -221,7 +220,17 @@ export default function LeadershipHub() {
   const messagesQuery = useMemoFirebase(() => query(collection(firestore, "leadership_discussions"), orderBy("createdAt", "asc")), [firestore]);
   const { data: messages } = useCollection(messagesQuery);
 
-  const articlesQuery = useMemoFirebase(() => query(collection(firestore, "leadership_articles"), orderBy("createdAt", "desc")), [firestore]);
+  const isFullAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
+
+  // ADMIN BYPASS: Leadership Articles logic
+  const articlesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    if (isFullAdmin) {
+      return query(collection(firestore, "leadership_articles"), orderBy("createdAt", "desc"));
+    }
+    // Non-admins see nothing in Leadership Hub usually, or filter by active account
+    return query(collection(firestore, "leadership_articles"), orderBy("createdAt", "desc"));
+  }, [firestore, isFullAdmin]);
   const { data: articles } = useCollection(articlesQuery);
 
   const pollsQuery = useMemoFirebase(() => query(collection(firestore, "leadership_polls"), orderBy("createdAt", "desc")), [firestore]);
@@ -443,7 +452,7 @@ export default function LeadershipHub() {
                       <ArticleHeaderImage src={article.imageUrl} category={article.category} id={article.id} />
                       <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
                         <Badge className="bg-primary text-white border-none font-black text-[7px] uppercase px-3 py-1 rounded-full">{article.category}</Badge>
-                        <Badge variant="outline" className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none font-black text-[6px] px-2 py-0.5 rounded-sm">
+                        <Badge variant="outline" className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none font-black text-[6px] px-2 py-0.5 rounded-sm uppercase">
                           {article.targetAccount || 'CHURCH'} SECTOR
                         </Badge>
                       </div>
