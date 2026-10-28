@@ -21,6 +21,7 @@ import {
   Timestamp,
   increment
 } from "firebase/firestore";
+import { setDocumentNonBlocking, updateDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 export type VisitorType = "LOCAL" | "INTERNATIONAL" | "ONLINE" | "EVENT" | "RETURNING";
 
@@ -47,9 +48,9 @@ export const JOURNEY_STAGES: VisitorJourneyStage[] = [
 ];
 
 /**
- * Initializes a new visitor record in the grid.
+ * Initializes a new visitor record in the grid (Non-Blocking).
  */
-export async function initializeVisitor(firestore: Firestore, visitorData: any) {
+export function initializeVisitor(firestore: Firestore, visitorData: any) {
   const userId = visitorData.userId;
   const visitorRef = doc(firestore, "visitors", userId);
 
@@ -72,10 +73,10 @@ export async function initializeVisitor(firestore: Firestore, visitorData: any) 
     nextFollowUpAt: null
   };
 
-  await setDoc(visitorRef, payload);
+  setDocumentNonBlocking(visitorRef, payload, { merge: true });
   
-  // 1. Create first task: Make Contact
-  await addDoc(collection(firestore, "followup_tasks"), {
+  // 1. Create first task
+  addDocumentNonBlocking(collection(firestore, "followup_tasks"), {
     visitorId: userId,
     visitorName: visitorData.fullName,
     task: "Make first contact & Welcome",
@@ -86,10 +87,10 @@ export async function initializeVisitor(firestore: Firestore, visitorData: any) 
     createdAt: serverTimestamp()
   });
 
-  // 2. Dispatch First Handshake Notification to User
-  await addDoc(collection(firestore, "users", userId, "notifications"), {
+  // 2. Dispatch First Handshake Notification
+  addDocumentNonBlocking(collection(firestore, "users", userId, "notifications"), {
     title: "Welcome to the Hub",
-    message: `Greetings saint, Saint ${visitorData.fullName}! Your identity has been archived in the Kingdom Family Hub grid. We are excited to walk this journey with you. Check your 'My Journey' tab to begin orientation.`,
+    message: `Greetings saint, Saint ${visitorData.fullName}! Your identity has been archived in the Kingdom Family Hub grid.`,
     type: "SUCCESS",
     read: false,
     createdAt: serverTimestamp()
@@ -99,57 +100,23 @@ export async function initializeVisitor(firestore: Firestore, visitorData: any) 
 }
 
 /**
- * Registers a visitor for an in-person church service.
+ * Registers a visitor for an in-person church service (Non-Blocking).
  */
-export async function registerForService(firestore: Firestore, userId: string, data: any) {
+export function registerForService(firestore: Firestore, userId: string, data: any) {
   const regId = `SR-${userId}-${Date.now()}`;
-  await setDoc(doc(firestore, "service_registrations", regId), {
+  setDocumentNonBlocking(doc(firestore, "service_registrations", regId), {
     ...data,
     id: regId,
     userId,
     status: "REGISTERED",
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
-  });
+  }, { merge: true });
   return regId;
 }
 
 /**
- * Calculates days elapsed since journey start using server timestamp.
- */
-export function calculateDaysElapsed(startedAt: any): number {
-  if (!startedAt) return 0;
-  const start = startedAt instanceof Timestamp ? startedAt.toDate() : new Date(startedAt);
-  const now = new Date();
-  const diff = now.getTime() - start.getTime();
-  return Math.floor(diff / (1000 * 60 * 60 * 24));
-}
-
-/**
- * Dispatches a membership application signal.
- */
-export async function submitMembershipApplication(firestore: Firestore, userId: string, data: any) {
-  const appId = `APP-${userId}-${Date.now()}`;
-  await setDoc(doc(firestore, "membership_applications", appId), {
-    ...data,
-    id: appId,
-    userId,
-    status: "PENDING",
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp()
-  });
-  
-  // Update User state
-  await updateDoc(doc(firestore, "users", userId), {
-    membershipStatus: "APPLIED",
-    updatedAt: serverTimestamp()
-  });
-
-  return appId;
-}
-
-/**
- * Core Conversion Logic: Visitor to Citizen.
+ * Core Conversion Logic: Visitor to Citizen (Async as it involves read-then-write).
  */
 export async function convertVisitorToCitizen(firestore: Firestore, userId: string, adminId: string, membershipId: string) {
   const userRef = doc(firestore, "users", userId);
@@ -159,7 +126,7 @@ export async function convertVisitorToCitizen(firestore: Firestore, userId: stri
   const userData = userSnap.data();
 
   // 1. Update Core User Record
-  await updateDoc(userRef, {
+  updateDocumentNonBlocking(userRef, {
     accountType: "CITIZEN",
     membershipStatus: "APPROVED",
     membershipId,
@@ -169,7 +136,7 @@ export async function convertVisitorToCitizen(firestore: Firestore, userId: stri
   });
 
   // 2. Synchronize Public Profile
-  await setDoc(doc(firestore, "profiles", userId), {
+  setDocumentNonBlocking(doc(firestore, "profiles", userId), {
     id: userId,
     fullName: userData.displayName || userData.fullName,
     email: userData.email,
@@ -185,7 +152,7 @@ export async function convertVisitorToCitizen(firestore: Firestore, userId: stri
   }, { merge: true });
 
   // 3. Audit Log
-  await addDoc(collection(firestore, "membership_audit_logs"), {
+  addDocumentNonBlocking(collection(firestore, "membership_audit_logs"), {
     userId,
     action: "CONVERSION_APPROVED",
     adminId,

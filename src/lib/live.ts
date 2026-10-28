@@ -1,4 +1,3 @@
-
 import { 
   collection, 
   doc, 
@@ -15,14 +14,17 @@ import {
   arrayUnion,
   arrayRemove
 } from "firebase/firestore";
+import { setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 /**
  * @fileOverview Institutional Live Broadcast Synchronization
  * Logic for initializing, watching, and reacting to real-time signals.
+ * Hardened with non-blocking updates to ensure grid stability.
  */
 
 export const createLiveSession = async (firestore: Firestore, id: string, data: any) => {
   const sessionRef = doc(firestore, "liveSessions", id);
+  // We keep this as async since it's an admin initialization step
   await setDoc(sessionRef, {
     ...data,
     id,
@@ -36,26 +38,26 @@ export const createLiveSession = async (firestore: Firestore, id: string, data: 
   return id;
 };
 
-export const joinLiveSession = async (firestore: Firestore, sessionId: string, userId: string, userName: string) => {
+export const joinLiveSession = (firestore: Firestore, sessionId: string, userId: string, userName: string) => {
   const participantRef = doc(firestore, "liveSessions", sessionId, "participants", userId);
-  await setDoc(participantRef, {
+  setDocumentNonBlocking(participantRef, {
     userId,
     userName,
     joinedAt: serverTimestamp(),
     handRaised: false,
     isApproved: false
-  });
+  }, { merge: true });
   
-  await updateDoc(doc(firestore, "liveSessions", sessionId), {
+  updateDocumentNonBlocking(doc(firestore, "liveSessions", sessionId), {
     viewerCount: increment(1)
   });
 };
 
-export const leaveLiveSession = async (firestore: Firestore, sessionId: string, userId: string) => {
+export const leaveLiveSession = (firestore: Firestore, sessionId: string, userId: string) => {
   try {
     const sessionRef = doc(firestore, "liveSessions", sessionId);
-    await deleteDoc(doc(sessionRef, "participants", userId));
-    await updateDoc(sessionRef, {
+    deleteDocumentNonBlocking(doc(sessionRef, "participants", userId));
+    updateDocumentNonBlocking(sessionRef, {
       viewerCount: increment(-1)
     });
   } catch (e) {
@@ -63,30 +65,30 @@ export const leaveLiveSession = async (firestore: Firestore, sessionId: string, 
   }
 };
 
-export const sendLiveReaction = async (firestore: Firestore, sessionId: string, emoji: string) => {
-  await addDoc(collection(firestore, "liveSessions", sessionId, "reactions"), {
+export const sendLiveReaction = (firestore: Firestore, sessionId: string, emoji: string) => {
+  addDocumentNonBlocking(collection(firestore, "liveSessions", sessionId, "reactions"), {
     emoji,
     createdAt: serverTimestamp()
   });
 };
 
-export const endLiveSession = async (firestore: Firestore, sessionId: string) => {
-  await updateDoc(doc(firestore, "liveSessions", sessionId), {
+export const endLiveSession = (firestore: Firestore, sessionId: string) => {
+  updateDocumentNonBlocking(doc(firestore, "liveSessions", sessionId), {
     status: "ENDED",
     endedAt: serverTimestamp()
   });
 };
 
-export const sendLiveMessage = async (firestore: Firestore, sessionId: string, text: string, sender: string) => {
-  await addDoc(collection(firestore, "liveSessions", sessionId, "messages"), {
+export const sendLiveMessage = (firestore: Firestore, sessionId: string, text: string, sender: string) => {
+  addDocumentNonBlocking(collection(firestore, "liveSessions", sessionId, "messages"), {
     text,
     sender,
     createdAt: serverTimestamp(),
   });
 };
 
-export const deleteLiveMessage = async (firestore: Firestore, sessionId: string, messageId: string) => {
-  await deleteDoc(doc(firestore, "liveSessions", sessionId, "messages", messageId));
+export const deleteLiveMessage = (firestore: Firestore, sessionId: string, messageId: string) => {
+  deleteDocumentNonBlocking(doc(firestore, "liveSessions", sessionId, "messages", messageId));
 };
 
 export const listenLiveMessages = (firestore: Firestore, sessionId: string, callback: (msgs: any[]) => void) => {
@@ -99,19 +101,18 @@ export const listenLiveMessages = (firestore: Firestore, sessionId: string, call
   });
 };
 
-export const raiseHandSignal = async (firestore: Firestore, sessionId: string, userId: string, isRaised: boolean) => {
+export const raiseHandSignal = (firestore: Firestore, sessionId: string, userId: string, isRaised: boolean) => {
   const participantRef = doc(firestore, "liveSessions", sessionId, "participants", userId);
-  await updateDoc(participantRef, { handRaised: isRaised });
+  updateDocumentNonBlocking(participantRef, { handRaised: isRaised });
 };
 
-export const approveToSpeak = async (firestore: Firestore, sessionId: string, userId: string, isApproved: boolean) => {
+export const approveToSpeak = (firestore: Firestore, sessionId: string, userId: string, isApproved: boolean) => {
   const participantRef = doc(firestore, "liveSessions", sessionId, "participants", userId);
-  await updateDoc(participantRef, { isApproved });
+  updateDocumentNonBlocking(participantRef, { isApproved });
 };
 
 /**
  * Parses external video signals for embed compatibility.
- * Enhanced with Sovereign Stealth Parameters to hide YouTube UI/Branding.
  */
 export const getEmbedUrl = (url: string) => {
   if (!url) return "";

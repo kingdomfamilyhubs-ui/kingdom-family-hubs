@@ -1,7 +1,7 @@
 /**
  * @fileOverview Spirit Life Bible Terminal
  * Optimized with Native Chichewa Support and AI Fallback.
- * UPDATED: Added Bible Reading tracking logic.
+ * UPDATED: Re-engineered with Non-Blocking Mastery Protocol.
  */
 
 "use client";
@@ -37,7 +37,8 @@ import { useTranslation } from "@/context/LanguageContext";
 import { fetchVersesAction, searchVersesAction } from "@/app/actions/bible";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc, setDoc, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "firebase/firestore";
+import { doc, arrayUnion, arrayRemove, serverTimestamp } from "firebase/firestore";
+import { setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const SIGNAL_CACHE = new Map<string, any[]>();
 
@@ -63,7 +64,7 @@ export default function SpiritLifeBible() {
   const topRef = useRef<HTMLDivElement>(null);
 
   const progressRef = useMemoFirebase(() => 
-    user ? doc(firestore, "reading_progress", user.uid) : null,
+    user ? doc(firestore!, "reading_progress", user.uid) : null,
     [firestore, user]
   );
   const { data: progress } = useDoc(progressRef);
@@ -118,28 +119,23 @@ export default function SpiritLifeBible() {
     }
   };
 
-  const handleToggleRead = async () => {
-    if (!user || !progressRef) return;
-    setSyncingReading(true);
-    try {
-      if (isRead) {
-        await updateDoc(progressRef, {
-          completedReadings: arrayRemove(currentReadingKey),
-          updatedAt: serverTimestamp()
-        });
-        toast({ title: "Signal Rescinded", description: "Chapter marked as unread." });
-      } else {
-        await setDoc(progressRef, {
-          userId: user.uid,
-          completedReadings: arrayUnion(currentReadingKey),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        toast({ title: "Mastery Recorded", description: "This chapter has been archived in your reading plan." });
-      }
-    } catch (e) {
-      toast({ variant: "destructive", title: "Sync Failed" });
-    } finally {
-      setSyncingReading(false);
+  const handleToggleRead = () => {
+    if (!user || !progressRef || !firestore) return;
+    
+    // NON-BLOCKING MASTERY SIGNAL
+    if (isRead) {
+      updateDocumentNonBlocking(progressRef, {
+        completedReadings: arrayRemove(currentReadingKey),
+        updatedAt: serverTimestamp()
+      });
+      toast({ title: "Signal Rescinded", description: "Chapter marked as unread." });
+    } else {
+      setDocumentNonBlocking(progressRef, {
+        userId: user.uid,
+        completedReadings: arrayUnion(currentReadingKey),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      toast({ title: "Mastery Recorded", description: "This chapter has been archived in your reading plan." });
     }
   };
 
@@ -309,7 +305,7 @@ export default function SpiritLifeBible() {
              </div>
              <div className="space-y-10 pb-20">
                {searchResults.length > 0 ? searchResults.map((res, i) => (
-                 <div key={`${res.book_id}_${res.chapter}_${res.verse}_${i}`} className="group relative bg-slate-50/50 p-6 rounded-[2rem] border border-slate-100 hover:bg-white hover:shadow-xl transition-all">
+                 <div key={`${res.book_id}_${res.chapter}_${res.verse}_${i}`} className="group relative bg-slate-50/50 p-6 rounded-[2.5rem] border border-slate-100 hover:bg-white hover:shadow-xl transition-all">
                     <div className="flex flex-col gap-4">
                        <div className="flex items-center justify-between">
                           <Badge className="bg-primary/5 text-primary border-none font-black text-[9px] uppercase italic">{res.book_name} {res.chapter}:{res.verse}</Badge>
@@ -349,13 +345,12 @@ export default function SpiritLifeBible() {
                  <p className="text-xs text-slate-500 italic max-w-sm mx-auto">"Log this chapter as completed to maintain your yearly reading plan signal and earn growth points."</p>
                  <Button 
                    onClick={handleToggleRead} 
-                   disabled={syncingReading}
                    className={cn(
                      "h-16 px-12 rounded-2xl font-black uppercase italic text-xs shadow-2xl transition-all hover:scale-105 active:scale-95",
                      isRead ? "bg-slate-100 text-slate-400" : "bg-[#0b0e14] text-white"
                    )}
                  >
-                   {syncingReading ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : isRead ? <CheckCircle2 className="h-5 w-5 mr-3 text-emerald-500" /> : <Zap className="h-5 w-5 mr-3 text-primary" />}
+                   {isRead ? <CheckCircle2 className="h-5 w-5 mr-3 text-emerald-500" /> : <Zap className="h-5 w-5 mr-3 text-primary" />}
                    {isRead ? "Sync Established" : "Mark as Mastered"}
                  </Button>
                </div>

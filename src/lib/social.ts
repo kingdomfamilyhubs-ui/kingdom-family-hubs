@@ -13,6 +13,7 @@ import {
   setDoc,
   addDoc
 } from "firebase/firestore";
+import { setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 /**
  * @fileOverview Sovereign Social Relationship Engine
@@ -21,8 +22,6 @@ import {
 
 /**
  * Toggles a social alignment between two citizens.
- * Uses atomic increments to ensure 100% counter integrity.
- * Hardened with setDoc(merge) to ensure stat document existence.
  */
 export const toggleFollow = async (firestore: Firestore, currentUserId: string, targetUserId: string, isFollowing: boolean) => {
   if (currentUserId === targetUserId) return;
@@ -36,13 +35,11 @@ export const toggleFollow = async (firestore: Firestore, currentUserId: string, 
   const targetUserRef = doc(firestore, "users", targetUserId);
 
   if (isFollowing) {
-    // TERMINATE ALIGNMENT (Unfollow)
     batch.delete(followingRef);
     batch.delete(followerRef);
     batch.set(currentUserRef, { followingCount: increment(-1) }, { merge: true });
     batch.set(targetUserRef, { followersCount: increment(-1) }, { merge: true });
   } else {
-    // ESTABLISH ALIGNMENT (Follow)
     batch.set(followingRef, { createdAt: serverTimestamp() });
     batch.set(followerRef, { createdAt: serverTimestamp() });
     batch.set(currentUserRef, { followingCount: increment(1) }, { merge: true });
@@ -64,42 +61,41 @@ export const checkUsernameUnique = async (firestore: Firestore, username: string
 };
 
 /**
- * Archives a post signal in the global content repository.
+ * Archives a post signal in the global content repository (Non-Blocking).
  */
-export const createPost = async (firestore: Firestore, postData: any) => {
+export const createPost = (firestore: Firestore, postData: any) => {
   const postRef = doc(collection(firestore, "posts"));
   const postId = postRef.id;
   
-  await setDoc(postRef, {
+  setDocumentNonBlocking(postRef, {
     ...postData,
-    postId,
+    id: postId,
     likesCount: 0,
     commentsCount: 0,
     sharesCount: 0,
     createdAt: serverTimestamp()
-  });
+  }, { merge: true });
 
-  const userRef = doc(firestore, "users", postData.authorId);
-  await updateDoc(userRef, { postsCount: increment(1) });
+  const userRef = doc(firestore, "users", postData.userId);
+  updateDocumentNonBlocking(userRef, { postsCount: increment(1) });
   
   return postId;
 };
 
 /**
- * Archives a story signal in the global repository.
- * Stories are programmed to be ignored by the grid after 24 hours.
+ * Archives a story signal in the global repository (Non-Blocking).
  */
-export const createStory = async (firestore: Firestore, storyData: any) => {
+export const createStory = (firestore: Firestore, storyData: any) => {
   const storyRef = doc(collection(firestore, "stories"));
   const expiresAt = new Date();
   expiresAt.setHours(expiresAt.getHours() + 24);
 
-  await setDoc(storyRef, {
+  setDocumentNonBlocking(storyRef, {
     ...storyData,
     id: storyRef.id,
     expiresAt: expiresAt.toISOString(),
     createdAt: serverTimestamp()
-  });
+  }, { merge: true });
 
   return storyRef.id;
 };

@@ -9,6 +9,7 @@ import {
   updateDoc,
   type Firestore
 } from "firebase/firestore";
+import { addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 /**
  * Generates a deterministic conversation coordinate for two citizens.
@@ -19,9 +20,9 @@ export const getConversationId = (uid1: string, uid2: string) => {
 };
 
 /**
- * Dispatches a direct message between two citizens.
+ * Dispatches a direct message between two citizens (Non-Blocking).
  */
-export const sendMessage = async (firestore: Firestore, text: string, senderId: string, receiverId: string, type: "TEXT" | "VOICE" | "POLL" = "TEXT") => {
+export const sendMessage = (firestore: Firestore, text: string, senderId: string, receiverId: string, type: "TEXT" | "VOICE" | "POLL" = "TEXT") => {
   if (!firestore || !senderId || !receiverId) return;
   const chatId = getConversationId(senderId, receiverId);
   const msgData = {
@@ -31,21 +32,21 @@ export const sendMessage = async (firestore: Firestore, text: string, senderId: 
     createdAt: serverTimestamp()
   };
   
-  await addDoc(collection(firestore, "conversations", chatId, "messages"), msgData);
-  await updateDoc(doc(firestore, "conversations", chatId), {
+  addDocumentNonBlocking(collection(firestore, "conversations", chatId, "messages"), msgData);
+  updateDocumentNonBlocking(doc(firestore, "conversations", chatId), {
     lastMessage: text,
     updatedAt: serverTimestamp(),
-    [`unreadCount.${receiverId}`]: serverTimestamp() // Mark as unread for receiver
+    [`unreadCount.${receiverId}`]: serverTimestamp() 
   });
 };
 
 /**
- * Synchronizes the 'read' status for a conversation coordinate.
+ * Synchronizes the 'read' status for a conversation coordinate (Non-Blocking).
  */
-export const markConversationRead = async (firestore: Firestore, chatId: string, userId: string) => {
+export const markConversationRead = (firestore: Firestore, chatId: string, userId: string) => {
   if (!firestore || !chatId || !userId) return;
   const convoRef = doc(firestore, "conversations", chatId);
-  await updateDoc(convoRef, {
+  updateDocumentNonBlocking(convoRef, {
     [`lastRead.${userId}`]: serverTimestamp()
   });
 };
@@ -75,18 +76,18 @@ export const listenGroupMessages = (firestore: Firestore, communityId: string, c
 };
 
 /**
- * Dispatches a message to a community sector.
+ * Dispatches a message to a community sector (Non-Blocking).
  */
-export const sendGroupMessage = async (firestore: Firestore, text: string, senderId: string, communityId: string, type: "TEXT" | "VOICE" | "POLL" = "TEXT", senderName: string = "Citizen") => {
+export const sendGroupMessage = (firestore: Firestore, text: string, senderId: string, communityId: string, type: "TEXT" | "VOICE" | "POLL" = "TEXT", senderName: string = "Citizen") => {
   if (!firestore || !communityId) return;
-  await addDoc(collection(firestore, "communities", communityId, "messages"), {
+  addDocumentNonBlocking(collection(firestore, "communities", communityId, "messages"), {
     senderId,
     senderName,
     text,
     type,
     createdAt: serverTimestamp()
   });
-  await updateDoc(doc(firestore, "communities", communityId), {
+  updateDocumentNonBlocking(doc(firestore, "communities", communityId), {
     lastMessage: text,
     lastMessageAt: serverTimestamp()
   });
