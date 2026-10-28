@@ -140,11 +140,13 @@ export default function GridSecurityTerminal() {
         updateTheme({ backgroundImageUrl: signalId, mode: 'PHOTO' });
       } else {
         const fieldName = target === "HERO" ? "heroImageUrl" : "logoImageUrl";
-        setDocumentNonBlocking(landingSettingsRef!, {
-          [fieldName]: signalId,
-          updatedAt: serverTimestamp(),
-          updatedBy: user.uid
-        }, { merge: true });
+        if (landingSettingsRef) {
+          setDocumentNonBlocking(landingSettingsRef, {
+            [fieldName]: signalId,
+            updatedAt: serverTimestamp(),
+            updatedBy: user.uid
+          }, { merge: true });
+        }
       }
 
       toast({ title: "Visual Signal Updated" });
@@ -201,7 +203,7 @@ export default function GridSecurityTerminal() {
                     <CardContent className="p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-8">
                       <div className="flex items-center gap-6 flex-1 min-w-0">
                         <div className={cn(
-                          "h-16 w-16 rounded-[1.8rem] flex items-center justify-center shadow-lg shrink-0 transition-all",
+                          "h-16 w-16 rounded-1.8rem flex items-center justify-center shadow-lg shrink-0 transition-all",
                           isLocked ? "bg-red-600 text-white" : "bg-slate-100 text-slate-400"
                         )}>
                           <sector.icon className="h-8 w-8" />

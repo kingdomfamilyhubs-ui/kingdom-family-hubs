@@ -7,8 +7,8 @@ import { useResolvedMedia } from '@/lib/media-vault';
 
 /**
  * Institutional Theme Synchronizer
- * Injects administrative visual coordinates directly into the DOM.
- * Handles Photo, Gradient, and Primary Color overrides.
+ * Injects administrative visual coordinates directly into the DOM instantly.
+ * Handles Photo, Gradient, and Primary Color overrides with zero-latency synchronization.
  */
 export function ThemeSynchronizer() {
   const firestore = useFirestore();
@@ -16,6 +16,7 @@ export function ThemeSynchronizer() {
     firestore ? doc(firestore, "settings", "theme") : null,
     [firestore]
   );
+  // Real-time listener via onSnapshot inside useDoc ensures immediate updates
   const { data: theme } = useDoc(themeRef);
   const resolvedBgUrl = useResolvedMedia(theme?.backgroundImageUrl);
 
@@ -26,7 +27,6 @@ export function ThemeSynchronizer() {
 
     // 1. PRIMARY BRAND COLOR SYNC
     if (theme.primaryColor) {
-      // Assuming primaryColor is a HEX string from the picker
       const hexToHsl = (hex: string) => {
         let r = 0, g = 0, b = 0;
         if (hex.length === 4) {
@@ -54,32 +54,37 @@ export function ThemeSynchronizer() {
         }
         return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
       };
-      root.style.setProperty('--primary', hexToHsl(theme.primaryColor));
-      root.style.setProperty('--ring', hexToHsl(theme.primaryColor));
+      
+      const hslValue = hexToHsl(theme.primaryColor);
+      root.style.setProperty('--primary', hslValue);
+      root.style.setProperty('--ring', hslValue);
+      root.style.setProperty('--sidebar-primary', hslValue);
+      root.style.setProperty('--sidebar-ring', hslValue);
     }
 
     // 2. BACKGROUND ATMOSPHERE SYNC
     if (theme.mode === 'PHOTO' && resolvedBgUrl) {
-      root.style.setProperty('--background', '0 0% 0%'); // Force black base
       document.body.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url(${resolvedBgUrl})`;
       document.body.style.backgroundSize = 'cover';
       document.body.style.backgroundAttachment = 'fixed';
       document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundColor = '#000'; // Force solid base
     } else if (theme.mode === 'GRADIENT') {
       const g1 = theme.gradientStart || '#0b0e14';
       const g2 = theme.gradientEnd || '#020617';
       const angle = theme.gradientAngle || '135deg';
       document.body.style.backgroundImage = `linear-gradient(${angle}, ${g1}, ${g2})`;
       document.body.style.backgroundAttachment = 'fixed';
+      document.body.style.backgroundSize = '100% 100%';
     } else {
-      // Default Obsidian Grid
+      // Default Obsidian Signal
       document.body.style.backgroundImage = '';
-      root.style.setProperty('--background', '0 0% 0%');
+      document.body.style.backgroundColor = '#000';
     }
 
-    return () => {
-      // Cleanup is handled by the next effect run
-    };
+    // DISPATCH FEEDBACK
+    console.log(`[THEME_SYNC] Visual grid re-calibrated. Mode: ${theme.mode}`);
+
   }, [theme, resolvedBgUrl]);
 
   return null;
