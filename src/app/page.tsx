@@ -97,7 +97,7 @@ export default function LandingPage() {
           >
             <Button asChild className="w-full max-w-[320px] h-16 md:h-20 bg-[#ff7a00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-sm md:text-base shadow-[0_20px_50px_rgba(255,122,0,0.3)] transition-all hover:scale-105 active:scale-95 border-none">
               <Link href={user ? "/dashboard" : "/login"}>
-                Let's begin
+                Connect
               </Link>
             </Button>
           </motion.div>
