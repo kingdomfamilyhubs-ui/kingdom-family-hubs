@@ -300,7 +300,7 @@ export default function SpiritLifeBible() {
         ) : viewMode === "SEARCH" ? (
           <div className="space-y-12 max-w-4xl mx-auto">
              <div className="text-center space-y-4">
-                <h3 className="text-3xl font-black italic uppercase text-slate-900 tracking-tighter"><AutoTranslate>Search Results</AutoTranslate></h3>
+                <h3 className="text-3xl font-black italic uppercase text-white tracking-tighter"><AutoTranslate>Search Results</AutoTranslate></h3>
                 <Badge variant="outline" className="border-primary/20 text-primary font-black uppercase text-[8px] tracking-widest px-4 py-1">Query: "{searchQuery}" • {searchResults.length} Points Detected</Badge>
              </div>
              <div className="space-y-10 pb-20">
@@ -311,7 +311,7 @@ export default function SpiritLifeBible() {
                           <Badge className="bg-primary/5 text-primary border-none font-black text-[9px] uppercase italic">{res.book_name} {res.chapter}:{res.verse}</Badge>
                           <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => { navigator.clipboard.writeText(`${res.text} (${res.book_name} ${res.chapter}:${res.verse})`); toast({ title: "Signal Captured" }); }}><Copy className="h-3.5 w-3.5" /></Button>
                        </div>
-                       <div className="text-base md:text-xl text-slate-700 font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6"><AutoTranslate targetLang={selectedTranslation === 'ny' || selectedTranslation === 'kids-ny' ? 'ny' : undefined} style={selectedTranslation === 'kids-ny' ? 'CHILDREN' : 'GENERAL'}>{res.text}</AutoTranslate></div>
+                       <div className="text-base md:text-xl text-white font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6"><AutoTranslate targetLang={selectedTranslation === 'ny' || selectedTranslation === 'kids-ny' ? 'ny' : undefined} style={selectedTranslation === 'kids-ny' ? 'CHILDREN' : 'GENERAL'}>{res.text}</AutoTranslate></div>
                     </div>
                  </div>
                )) : <div className="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100"><p className="text-[10px] font-black uppercase text-slate-400">No verses found.</p></div>}
@@ -320,7 +320,7 @@ export default function SpiritLifeBible() {
         ) : (
           <div className="space-y-12 max-w-4xl mx-auto">
             <div className="text-center space-y-4">
-               <h3 className="text-3xl md:text-5xl font-black italic uppercase text-slate-900 tracking-tighter">{selectedBook.name} {selectedChapter}</h3>
+               <h3 className="text-3xl md:text-5xl font-black italic uppercase text-white tracking-tighter">{selectedBook.name} {selectedChapter}</h3>
                <div className="flex items-center justify-center gap-3">
                  <Badge variant="outline" className="border-slate-200 text-primary font-black uppercase text-[8px] tracking-widest px-4 py-1.5 rounded-full">{TRANSLATIONS.find(t => t.id === selectedTranslation)?.label}</Badge>
                  {isRead && <Badge className="bg-emerald-500 text-white border-none font-black text-[8px] px-3 py-1.5 rounded-full flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3" /> MASTERED</Badge>}
@@ -331,7 +331,7 @@ export default function SpiritLifeBible() {
                 <div key={`${v.book_id}_${v.chapter}_${v.verse}_${i}`} className="group relative">
                   <div className="flex gap-6 md:gap-10">
                     <span className="text-xs md:sm font-black text-primary/20 group-hover:text-primary transition-colors shrink-0 pt-1">{v.verse}</span>
-                    <div className="text-base md:text-lg text-slate-700 font-medium leading-relaxed italic hover:text-black transition-colors">
+                    <div className="text-base md:text-lg text-white font-medium leading-relaxed italic transition-colors">
                       <AutoTranslate targetLang={selectedTranslation === 'ny' || selectedTranslation === 'kids-ny' ? 'ny' : undefined} style={selectedTranslation === 'kids-ny' ? 'CHILDREN' : 'GENERAL'}>{v.text}</AutoTranslate>
                     </div>
                   </div>
@@ -341,8 +341,8 @@ export default function SpiritLifeBible() {
 
             <div className="flex flex-col items-center gap-8 py-12 border-y border-slate-100">
                <div className="space-y-4 text-center">
-                 <h4 className="text-xl font-black uppercase italic text-slate-900">Chapter Synchronization</h4>
-                 <p className="text-xs text-slate-500 italic max-w-sm mx-auto">"Log this chapter as completed to maintain your yearly reading plan signal and earn growth points."</p>
+                 <h4 className="text-xl font-black uppercase italic text-white">Chapter Synchronization</h4>
+                 <p className="text-xs text-slate-400 italic max-w-sm mx-auto">"Log this chapter as completed to maintain your yearly reading plan signal and earn growth points."</p>
                  <Button 
                    onClick={handleToggleRead} 
                    className={cn(
