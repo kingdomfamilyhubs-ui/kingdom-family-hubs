@@ -21,7 +21,8 @@ import {
   Crown,
   Loader2,
   ChevronDown,
-  ClipboardList
+  ClipboardList,
+  Building
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,17 +32,28 @@ import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
+import { usePerspective } from "@/context/PerspectiveContext";
+import { useResolvedMedia } from "@/lib/media-vault";
 
 export default function Dashboard() {
   const router = useRouter();
   const firestore = useFirestore();
   const { user } = useUser();
+  const { perspective } = usePerspective();
 
   const profileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile, isLoading: profileLoading } = useDoc(profileRef);
+
+  const landingSettingsRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "settings", "landing") : null, 
+    [firestore]
+  );
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+  
+  const churchHeroUrl = useResolvedMedia(landingSettings?.churchHeroImageUrl);
 
   if (profileLoading) return (
     <div className="h-full flex flex-col items-center justify-center py-40">
@@ -54,6 +66,34 @@ export default function Dashboard() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-10 animate-fade-in pb-32 px-4 md:px-10">
+      
+      {/* HERO SECTOR (CHURCH ONLY) */}
+      {perspective === 'CHURCH' && (
+        <section className="px-2">
+          <Card className="rounded-[3rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative group border-t-4 border-primary aspect-video w-full">
+            <div className="absolute inset-0 z-0">
+               {churchHeroUrl ? (
+                 <img src={churchHeroUrl} className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-1000" alt="Church Hero" />
+               ) : (
+                 <div className="w-full h-full bg-gradient-to-br from-slate-900 to-black flex items-center justify-center">
+                    <Building className="h-20 w-20 text-white/5" />
+                 </div>
+               )}
+               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent opacity-60" />
+            </div>
+            
+            <div className="absolute bottom-8 left-8 right-8 z-10 space-y-2">
+               <Badge className="bg-primary text-white border-none font-black text-[9px] uppercase tracking-[0.4em] px-3 py-1 rounded-full w-fit">
+                  Citizen Terminal
+               </Badge>
+               <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter drop-shadow-xl">
+                  Kingdom <br /> <span className="text-primary">Citizenship</span>
+               </h3>
+            </div>
+          </Card>
+        </section>
+      )}
+
       {/* 1. IDENTITY HEADER */}
       <header className="flex items-center justify-between px-2 pt-6">
         <div className="flex items-center gap-4 md:gap-6">
