@@ -11,6 +11,7 @@ import { Loader2 } from "lucide-react";
 import { IncomingCallOverlay } from "@/components/incoming-call-overlay";
 import { PersistentSignalProvider } from "@/lib/persistent-signal";
 import { GlobalSignalPlayer } from "@/components/global-signal-player";
+import { ThemeSynchronizer } from "@/components/ThemeSynchronizer";
 import { useResponsive } from "@/hooks/use-responsive";
 import { PerspectiveProvider } from "@/context/PerspectiveContext";
 import { cn } from "@/lib/utils";
@@ -88,6 +89,7 @@ export default function DashboardLayout({
             "flex min-h-screen w-full bg-[#0a0a0c] justify-center overflow-x-hidden md:p-6 lg:p-8 relative",
             (isDesktop || isTablet) && "grid-mode"
           )}>
+            <ThemeSynchronizer />
             <DashboardSidebar />
 
             <SidebarInset className={cn(
