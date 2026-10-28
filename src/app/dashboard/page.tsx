@@ -69,32 +69,35 @@ export default function Dashboard() {
       
       {/* HERO SECTOR (CHURCH ONLY) - EDGE TO EDGE */}
       {perspective === 'CHURCH' && (
-        <section className="-mx-6 md:-mx-12 lg:-mx-16 -mt-6 md:-mt-12 lg:-mt-16 mb-10 overflow-hidden shadow-2xl relative aspect-video bg-[#0b0e14]">
-          <div className="absolute inset-0 z-0">
-             {churchHeroUrl ? (
-               <img src={churchHeroUrl} className="w-full h-full object-cover opacity-60" alt="Church Hero" />
-             ) : (
-               <div className="w-full h-full bg-gradient-to-br from-slate-900 to-black flex items-center justify-center">
-                  <Building className="h-20 w-20 text-white/5" />
-               </div>
-             )}
-             <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/40 to-transparent" />
-          </div>
-          
-          <div className="absolute bottom-12 left-12 right-12 z-10 space-y-4">
+        <>
+          <section className="-mx-6 md:-mx-12 lg:-mx-16 -mt-6 md:-mt-12 lg:-mt-16 mb-10 overflow-hidden shadow-2xl relative aspect-video bg-[#0b0e14]">
+            <div className="absolute inset-0 z-0">
+               {churchHeroUrl ? (
+                 <img src={churchHeroUrl} className="w-full h-full object-cover opacity-80" alt="Church Hero" />
+               ) : (
+                 <div className="w-full h-full bg-gradient-to-br from-slate-900 to-black flex items-center justify-center">
+                    <Building className="h-20 w-20 text-white/5" />
+                 </div>
+               )}
+               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14]/40 via-transparent to-transparent" />
+            </div>
+          </section>
+
+          {/* MANTLE TITLE - POSITIONED BELOW HERO */}
+          <div className="space-y-4 px-2 mb-12">
              <Badge className="bg-primary text-white border-none font-black text-[10px] uppercase tracking-[0.5em] px-4 py-2 rounded-full w-fit shadow-xl">
                 CITIZEN TERMINAL
              </Badge>
-             <h3 className="text-4xl md:text-7xl font-black uppercase italic leading-[0.8] tracking-tighter text-white drop-shadow-2xl">
+             <h3 className="text-4xl md:text-8xl font-black uppercase italic leading-[0.8] tracking-tighter text-white drop-shadow-2xl">
                 KINGDOM <br /> <span className="text-primary">CITIZENSHIP</span>
              </h3>
              <p className="text-primary font-black uppercase text-xs tracking-[0.6em] italic">SOVEREIGN PROTOCOL • 2026</p>
           </div>
-        </section>
+        </>
       )}
 
       {/* 1. IDENTITY HEADER */}
-      <header className="flex items-center justify-between px-2 pt-6">
+      <header className="flex items-center justify-between px-2">
         <div className="flex items-center gap-6">
            <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-16 w-16 md:h-20 md:w-20 rounded-[1.8rem] border-4 border-white/5 shadow-2xl" />
            <div className="flex flex-col">
@@ -222,7 +225,7 @@ export default function Dashboard() {
               ].map((action) => (
                 <Card 
                   key={action.label} 
-                  className="rounded-[3rem] border-none bg-white p-10 flex flex-col items-center justify-center gap-5 group cursor-pointer hover:shadow-2xl transition-all shadow-xl border border-slate-50" 
+                  className="rounded-[3rem] border-none bg-white p-10 flex flex-col items-center justify-center gap-5 group cursor-pointer hover:shadow-2xl transition-all shadow-xl border border-slate-100" 
                   onClick={() => router.push(action.href)}
                 >
                    <div className={cn("h-20 w-20 rounded-[2rem] flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 border-2 border-white", action.bg)}>
