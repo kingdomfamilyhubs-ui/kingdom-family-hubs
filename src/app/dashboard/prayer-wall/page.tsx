@@ -298,6 +298,11 @@ export default function PrayerWall() {
     return req.type === filter;
   });
 
+  const handleMediaAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setAttachedMedia(file);
+  };
+
   const handlePray = (requestId: string, currentIntercessors: string[], reqUserId: string, reqTitle: string) => {
     if (!user) return;
     const hasPrayed = (currentIntercessors || []).includes(user.uid);
@@ -498,7 +503,7 @@ export default function PrayerWall() {
         </div>
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex items-center justify-center py-20">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <p className="text-[10px] font-black uppercase text-slate-400 mt-4">Loading...</p>
           </div>
