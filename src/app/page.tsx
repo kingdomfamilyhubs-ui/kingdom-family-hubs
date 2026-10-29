@@ -8,10 +8,12 @@ import { motion } from "framer-motion";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
+import { Users, Zap } from "lucide-react";
 
 /**
  * SOVEREIGN LANDING GRID
  * Re-engineered for professional vertical centering and high-impact identity.
+ * UPDATED: Centered Logo Overlay in Hero Sector.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -24,8 +26,9 @@ export default function LandingPage() {
   );
   const { data: landingSettings } = useDoc(landingSettingsRef);
   
-  // Resolve the Hero Banner coordinate
+  // Resolve the Hero Banner and Logo coordinates
   const heroUrl = useResolvedMedia(landingSettings?.heroImageUrl);
+  const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
 
   return (
     <div className="min-h-screen bg-black flex flex-col relative overflow-hidden font-body text-white">
@@ -68,6 +71,30 @@ export default function LandingPage() {
             />
           </div>
         )}
+
+        {/* LOGO OVERLAY - CENTERED GRID SIGNAL */}
+        <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.5, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="relative"
+          >
+            {/* Halo Glow */}
+            <div className="absolute inset-0 bg-primary/20 blur-[60px] rounded-full animate-pulse" />
+            
+            <div className="relative h-32 w-32 md:h-48 md:w-48 flex items-center justify-center bg-black/20 backdrop-blur-md rounded-[3rem] border border-white/10 shadow-2xl overflow-hidden group animate-float">
+               {logoUrl ? (
+                 <img src={logoUrl} className="h-2/3 w-auto object-contain drop-shadow-[0_0_20px_rgba(255,122,0,0.5)]" alt="Institutional Logo" />
+               ) : (
+                 <Users className="h-16 w-16 md:h-24 md:w-24 text-primary drop-shadow-[0_0_15px_rgba(255,122,0,0.5)]" />
+               )}
+               {/* Signal Sweep Animation */}
+               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+            </div>
+          </motion.div>
+        </div>
+
         {/* Cinematic Fade Transition */}
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black" />
       </section>
