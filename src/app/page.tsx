@@ -14,7 +14,7 @@ import { Users, Zap } from "lucide-react";
  * SOVEREIGN LANDING GRID
  * Re-engineered for professional vertical centering and high-impact identity.
  * UPDATED: Large Unbound Logo Overlay in Hero Sector with Golden Ratio Aspect Guards.
- * REFINED: object-contain protocol to ensure full banner visibility without cropping.
+ * REFINED: object-cover protocol to ensure full left-to-right horizontal fit.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -47,7 +47,7 @@ export default function LandingPage() {
               src={heroUrl} 
               alt="Hero" 
               fill 
-              className="object-contain object-center"
+              className="object-cover object-center"
               priority
             />
           </motion.div>

@@ -197,7 +197,7 @@ export default function Dashboard() {
           >
             <div className="absolute inset-0 z-0">
                {churchHeroUrl ? (
-                 <img src={churchHeroUrl} className="w-full h-full object-contain object-center opacity-80" alt="Church Hero" />
+                 <img src={churchHeroUrl} className="w-full h-full object-cover object-center opacity-80" alt="Church Hero" />
                ) : (
                  <div className="w-full h-full bg-gradient-to-br from-slate-900 to-black flex items-center justify-center">
                     <Building className="h-20 w-20 text-white/5" />
@@ -227,7 +227,7 @@ export default function Dashboard() {
           >
             <div className="absolute inset-0 z-0">
                {hubHeroUrl ? (
-                 <img src={hubHeroUrl} className="w-full h-full object-contain object-center opacity-80" alt="Hub Hero" />
+                 <img src={hubHeroUrl} className="w-full h-full object-cover object-center opacity-80" alt="Hub Hero" />
                ) : (
                  <div className="w-full h-full bg-gradient-to-br from-emerald-900 to-black flex items-center justify-center">
                     <Users className="h-20 w-20 text-white/5" />
@@ -408,16 +408,16 @@ export default function Dashboard() {
                  <div className="flex items-center gap-3">
                     <BookMarked className="h-6 w-6 text-primary" />
                     <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white tracking-tighter">Hub Bible Studies</h3>
-                 </div>
-                 <div className="flex items-center gap-3">
-                    {isAdmin && (
-                      <Button onClick={() => router.push('/dashboard/bible-study')} className="h-8 px-4 bg-primary text-primary-foreground font-black uppercase text-[8px] rounded-xl shadow-lg">
-                        <Plus className="h-3 w-3 mr-1" /> Add Hub Study
-                      </Button>
-                    )}
-                    <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View All <ChevronRight className="ml-3 h-3 w-3" /></Button>
-                 </div>
               </div>
+              <div className="flex items-center gap-3">
+                 {isAdmin && (
+                   <Button onClick={() => router.push('/dashboard/bible-study')} className="h-8 px-4 bg-primary text-primary-foreground font-black uppercase text-[8px] rounded-xl shadow-lg">
+                     <Plus className="h-3 w-3 mr-1" /> Add Hub Study
+                   </Button>
+                 )}
+                 <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View All <ChevronRight className="ml-3 h-3 w-3" /></Button>
+              </div>
+           </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                  {studiesLoading ? (
                    <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></div>
