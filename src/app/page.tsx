@@ -11,7 +11,7 @@ import { useResolvedMedia } from "@/lib/media-vault";
 
 /**
  * SOVEREIGN LANDING GRID
- * Optimized vertical alignment for high-impact identity visibility.
+ * Re-engineered for professional vertical centering and high-impact identity.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -30,8 +30,8 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-black flex flex-col relative overflow-hidden font-body text-white">
       
-      {/* TOP SECTOR: HERO IMAGE - REDUCED HEIGHT FOR BETTER CONTENT POSITIONING */}
-      <section className="relative h-[35vh] md:h-[40vh] w-full overflow-hidden shrink-0">
+      {/* TOP SECTOR: HERO IMAGE - PROFESSIONAL PROPORTIONS */}
+      <section className="relative h-[45vh] md:h-[55vh] w-full overflow-hidden shrink-0">
         {heroUrl ? (
           <motion.div 
             initial={{ opacity: 0, scale: 1.1 }}
@@ -72,10 +72,10 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black" />
       </section>
 
-      {/* BOTTOM SECTOR: COMMAND CONTENT - RE-ALIGNED HIGHER */}
-      <section className="flex-1 bg-black p-8 md:p-12 flex flex-col items-center justify-start pt-12 md:pt-16 text-center relative z-10">
-        <div className="max-w-2xl w-full space-y-10 md:space-y-12">
-          <div className="space-y-6">
+      {/* BOTTOM SECTOR: COMMAND CONTENT - CENTERED FOR PROFESSIONAL BALANCE */}
+      <section className="flex-1 bg-black p-8 md:p-12 flex flex-col items-center justify-center text-center relative z-10">
+        <div className="max-w-3xl w-full space-y-12 md:space-y-16">
+          <div className="space-y-8">
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -88,7 +88,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
-              className="text-4xl md:text-8xl font-headline font-black text-white leading-[0.9] tracking-tighter"
+              className="text-5xl md:text-8xl font-headline font-black text-white leading-[0.9] tracking-tighter"
             >
               Welcome to <br /> Family Hubs
             </motion.h1>
@@ -96,7 +96,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.5 }}
-              className="text-slate-400 text-sm md:text-xl font-medium italic max-w-lg mx-auto leading-relaxed"
+              className="text-slate-400 text-base md:text-xl font-medium italic max-w-xl mx-auto leading-relaxed"
             >
               "Connect, Learn, Grow, Lead together. Your journey into the Kingdom mandate begins here."
             </motion.p>
@@ -108,7 +108,7 @@ export default function LandingPage() {
             transition={{ duration: 0.8, delay: 0.7 }}
             className="pt-4"
           >
-            <Button asChild className="w-full max-w-[320px] h-16 md:h-24 bg-[#ff7a00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-sm md:text-lg shadow-[0_20px_50px_rgba(255,122,0,0.3)] transition-all hover:scale-105 active:scale-95 border-none">
+            <Button asChild className="w-full max-w-[340px] h-16 md:h-24 bg-[#ff7a00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-sm md:text-lg shadow-[0_20px_60px_rgba(255,122,0,0.3)] transition-all hover:scale-105 active:scale-95 border-none">
               <Link href={user ? "/dashboard" : "/login"}>
                 Authorize Connection
               </Link>
