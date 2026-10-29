@@ -14,6 +14,7 @@ import {
   Star,
   ChevronRight,
   Book,
+  BookOpen,
   GraduationCap,
   Flame,
   Banknote,
@@ -358,7 +359,7 @@ export default function Dashboard() {
                    <Card key={prog.id} className="rounded-3xl border-none shadow-xl bg-white overflow-hidden group cursor-pointer border border-slate-100 hover:scale-[1.05] transition-transform" onClick={() => router.push(`/dashboard/leadership/programs`)}>
                       <div className="aspect-video relative overflow-hidden bg-slate-900">
                          <ProgramBanner src={prog.image} id={prog.id} />
-                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-10 transition-opacity" />
                       </div>
                       <div className="p-4 space-y-2">
                          <h4 className="text-xs font-black uppercase italic text-slate-900 truncate leading-tight"><AutoTranslate>{prog.title}</AutoTranslate></h4>
