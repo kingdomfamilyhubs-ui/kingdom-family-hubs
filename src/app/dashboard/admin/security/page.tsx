@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -85,6 +86,9 @@ export default function GridSecurityTerminal() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const bannerInputRef = useRef<HTMLInputElement>(null);
+  const churchHeroInputRef = useRef<HTMLInputElement>(null);
+  const hubHeroInputRef = useRef<HTMLInputElement>(null);
+  const visitorHeroInputRef = useRef<HTMLInputElement>(null);
   const themeBgInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   
@@ -139,7 +143,12 @@ export default function GridSecurityTerminal() {
       if (target === "THEME_BG") {
         updateTheme({ backgroundImageUrl: signalId, mode: 'PHOTO' });
       } else {
-        const fieldName = target === "HERO" ? "heroImageUrl" : "logoImageUrl";
+        let fieldName = "heroImageUrl";
+        if (target === "LOGO") fieldName = "logoImageUrl";
+        if (target === "CHURCH_HERO") fieldName = "churchHeroImageUrl";
+        if (target === "HUB_HERO") fieldName = "hubHeroImageUrl";
+        if (target === "VISITOR_HERO") fieldName = "visitorHeroImageUrl";
+
         if (landingSettingsRef) {
           setDocumentNonBlocking(landingSettingsRef, {
             [fieldName]: signalId,
@@ -236,7 +245,7 @@ export default function GridSecurityTerminal() {
            </div>
         </TabsContent>
 
-        <TabsContent value="branding" className="animate-fade-in space-y-8">
+        <TabsContent value="branding" className="animate-fade-in space-y-12">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
               <CardHeader className="p-8 pb-4 border-b border-slate-50">
@@ -254,7 +263,7 @@ export default function GridSecurityTerminal() {
 
             <Card className="rounded-[2.5rem] border-none bg-white shadow-xl overflow-hidden border border-slate-50">
               <CardHeader className="p-8 pb-4 border-b border-slate-50 flex flex-row items-center justify-between">
-                <CardTitle className="text-xl font-black uppercase italic text-slate-900">Hero Banner</CardTitle>
+                <CardTitle className="text-xl font-black uppercase italic text-slate-900">Landing Hero</CardTitle>
                 <Globe className="h-6 w-6 text-primary" />
               </CardHeader>
               <CardContent className="p-8">
@@ -265,6 +274,38 @@ export default function GridSecurityTerminal() {
                 <input type="file" ref={bannerInputRef} onChange={e => handleMediaUpload(e, "HERO")} className="hidden" accept="image/*" />
               </CardContent>
             </Card>
+          </div>
+
+          <div className="space-y-6">
+            <h3 className="text-sm font-black uppercase italic text-slate-400 px-4">Dashboard Hero Signals</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+               <div className="space-y-3">
+                  <Label className="text-[9px] font-black uppercase text-slate-500 ml-1">Church Hero</Label>
+                  <div className="aspect-video rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 overflow-hidden relative cursor-pointer group" onClick={() => churchHeroInputRef.current?.click()}>
+                     <BannerPreview src={landingSettings?.churchHeroImageUrl} />
+                     {uploadingTarget === "CHURCH_HERO" && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-white" /></div>}
+                  </div>
+                  <input type="file" ref={churchHeroInputRef} onChange={e => handleMediaUpload(e, "CHURCH_HERO")} className="hidden" accept="image/*" />
+               </div>
+
+               <div className="space-y-3">
+                  <Label className="text-[9px] font-black uppercase text-slate-500 ml-1">Hub Hero</Label>
+                  <div className="aspect-video rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 overflow-hidden relative cursor-pointer group" onClick={() => hubHeroInputRef.current?.click()}>
+                     <BannerPreview src={landingSettings?.hubHeroImageUrl} />
+                     {uploadingTarget === "HUB_HERO" && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-white" /></div>}
+                  </div>
+                  <input type="file" ref={hubHeroInputRef} onChange={e => handleMediaUpload(e, "HUB_HERO")} className="hidden" accept="image/*" />
+               </div>
+
+               <div className="space-y-3">
+                  <Label className="text-[9px] font-black uppercase text-slate-500 ml-1">Visitor Hero</Label>
+                  <div className="aspect-video rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 overflow-hidden relative cursor-pointer group" onClick={() => visitorHeroInputRef.current?.click()}>
+                     <BannerPreview src={landingSettings?.visitorHeroImageUrl} />
+                     {uploadingTarget === "VISITOR_HERO" && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-white" /></div>}
+                  </div>
+                  <input type="file" ref={visitorHeroInputRef} onChange={e => handleMediaUpload(e, "VISITOR_HERO")} className="hidden" accept="image/*" />
+               </div>
+            </div>
           </div>
         </TabsContent>
 

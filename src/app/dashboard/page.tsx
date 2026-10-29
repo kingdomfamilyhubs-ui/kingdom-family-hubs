@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -80,6 +81,7 @@ export default function Dashboard() {
   const { data: landingSettings } = useDoc(landingSettingsRef);
   
   const churchHeroUrl = useResolvedMedia(landingSettings?.churchHeroImageUrl);
+  const hubHeroUrl = useResolvedMedia(landingSettings?.hubHeroImageUrl);
 
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
@@ -140,6 +142,36 @@ export default function Dashboard() {
                 KINGDOM <br /> <span className="text-primary">CITIZENSHIP</span>
              </h3>
              <p className="text-primary font-black uppercase text-xs tracking-[0.6em] italic">SOVEREIGN PROTOCOL • 2026</p>
+          </motion.div>
+        </>
+      )}
+
+      {perspective === 'HUB' && (
+        <>
+          <motion.section 
+            variants={itemVariants}
+            className="-mx-6 md:-mx-12 lg:-mx-16 -mt-6 md:-mt-12 lg:-mt-16 mb-10 overflow-hidden shadow-2xl relative aspect-video bg-[#051a14] rounded-none"
+          >
+            <div className="absolute inset-0 z-0">
+               {hubHeroUrl ? (
+                 <img src={hubHeroUrl} className="w-full h-full object-cover opacity-80" alt="Hub Hero" />
+               ) : (
+                 <div className="w-full h-full bg-gradient-to-br from-emerald-900 to-black flex items-center justify-center">
+                    <Users className="h-20 w-20 text-white/5" />
+                 </div>
+               )}
+               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14]/40 via-transparent to-transparent" />
+            </div>
+          </motion.section>
+
+          <motion.div variants={itemVariants} className="space-y-4 px-2 mb-12">
+             <Badge className="bg-emerald-600 text-white border-none font-black text-[10px] uppercase tracking-[0.5em] px-4 py-2 rounded-full w-fit shadow-xl">
+                COMMUNITY TERMINAL
+             </Badge>
+             <h3 className="text-4xl md:text-8xl font-black uppercase italic leading-[0.8] tracking-tighter text-white drop-shadow-2xl">
+                FAMILY <br /> <span className="text-emerald-500">FELLOWSHIP</span>
+             </h3>
+             <p className="text-emerald-500 font-black uppercase text-xs tracking-[0.6em] italic">COMMUNITY PROTOCOL • 2026</p>
           </motion.div>
         </>
       )}
@@ -245,7 +277,7 @@ export default function Dashboard() {
                    { title: "Workforce Summit", date: "21 Aug, 5.00–7.00 PM", icon: Star, color: "text-amber-500", bg: "bg-amber-50/10" },
                    { title: "Monthly Meeting", date: "21 Aug, 9.00 AM", icon: ClipboardList, color: "text-emerald-500", bg: "bg-emerald-50/10" }
                  ].map((event, i) => (
-                   <Card key={i} className="rounded-[2.5rem] border-none bg-white p-6 flex items-center justify-between shadow-xl group hover:bg-slate-50 transition-all border border-slate-50">
+                   <Card key={i} className="rounded-[2.5rem] border-none bg-white p-6 flex items-center justify-between shadow-xl group hover:bg-slate-50 transition-all border border-slate-100">
                       <div className="flex items-center gap-6">
                          <div className={cn("h-16 w-16 rounded-[1.5rem] flex items-center justify-center border-2 border-slate-100 group-hover:bg-primary group-hover:text-white transition-all", event.bg)}>
                             <event.icon className={cn("h-7 w-7", event.color, "group-hover:text-white")} />

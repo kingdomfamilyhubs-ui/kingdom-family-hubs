@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -5,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useMemoFirebase, useDoc, useCollection } from "@/firebase";
 import { collection, addDoc, serverTimestamp, doc, query, where, limit, orderBy } from "firebase/firestore";
 import { registerForService } from "@/lib/visitor-centre";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -66,12 +67,18 @@ import { cn } from "@/lib/utils";
 import { getConversationId } from "@/lib/chat";
 import { usePerspective } from "@/context/PerspectiveContext";
 import { SmartAvatar } from "@/components/smart-avatar";
+import { motion } from "framer-motion";
 
 function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
   const resolved = useResolvedMedia(src);
   if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><BookMarked className="h-10 w-10 text-white/5" /></div>;
   return <img src={resolved || src} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
 }
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }
+};
 
 /**
  * HIGH-FIDELITY VISITOR COMMAND TERMINAL
@@ -194,21 +201,34 @@ export default function VisitorDashboard() {
   return (
     <div className="animate-fade-in -m-6 md:-m-12 lg:-m-16 min-h-screen bg-white text-slate-900 pb-32">
       
-      {/* 16:9 EDGE-TO-EDGE HERO */}
-      <section className="relative aspect-video w-full overflow-hidden shadow-2xl bg-[#020617] mb-10">
-        <img 
-          src={visitorHeroUrl || "https://picsum.photos/seed/visitor_centre/1200/400"} 
-          alt="Visitor Centre" 
-          className="w-full h-full object-cover opacity-80"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent opacity-60" />
-        <div className="absolute bottom-10 left-10 right-10 space-y-4">
-           <Badge className="bg-accent text-primary border-none font-black text-[9px] uppercase tracking-[0.4em] px-6 py-2 rounded-full shadow-xl">
-             Welcome Saint
-           </Badge>
-           <h1 className="text-4xl md:text-7xl font-black uppercase italic leading-none tracking-tighter text-white">Visitor <br /> <span className="text-accent">Centre</span></h1>
+      {/* IMMERSIVE 16:9 HERO SECTOR */}
+      <motion.section 
+        variants={itemVariants}
+        initial="hidden"
+        animate="visible"
+        className="relative aspect-video w-full overflow-hidden shadow-2xl bg-[#0b0e14] rounded-none mb-12"
+      >
+        <div className="absolute inset-0 z-0">
+           {visitorHeroUrl ? (
+             <img src={visitorHeroUrl} className="w-full h-full object-cover opacity-80" alt="Visitor Hero" />
+           ) : (
+             <div className="w-full h-full bg-gradient-to-br from-blue-900 to-black flex items-center justify-center">
+                <Users className="h-20 w-20 text-white/5" />
+             </div>
+           )}
+           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14]/40 via-transparent to-transparent" />
         </div>
-      </section>
+        
+        <div className="absolute bottom-10 left-10 right-10 space-y-4 z-10">
+           <Badge className="bg-primary text-white border-none font-black text-[10px] uppercase tracking-[0.5em] px-4 py-2 rounded-full w-fit shadow-xl">
+              VISITOR CENTRE
+           </Badge>
+           <h3 className="text-4xl md:text-8xl font-black uppercase italic leading-[0.8] tracking-tighter text-white drop-shadow-2xl">
+              NEW <br /> <span className="text-primary">ALIGNMENT</span>
+           </h3>
+           <p className="text-primary font-black uppercase text-xs tracking-[0.6em] italic">ORIENTATION PROTOCOL • 2026</p>
+        </div>
+      </motion.section>
 
       {/* MANTLE ADVANCEMENT INVITATION (Conditional) */}
       {isEligible && profile?.accountType === "VISITOR" && (
@@ -323,7 +343,7 @@ export default function VisitorDashboard() {
                    <div 
                     key={link.label}
                     onClick={() => router.push(link.href)}
-                    className="flex items-center justify-between group cursor-pointer"
+                    className="py-5 flex items-center justify-between group cursor-pointer"
                    >
                       <div className="flex items-center gap-3">
                          <link.icon className="h-3.5 w-3.5 text-accent" />
