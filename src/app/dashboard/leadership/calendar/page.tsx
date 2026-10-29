@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -26,10 +25,12 @@ import {
   RotateCcw,
   ImageIcon,
   Camera,
-  ShieldCheck
+  ShieldCheck,
+  Zap
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, doc, serverTimestamp, deleteDoc, setDoc } from "firebase/firestore";
+import { collection, query, orderBy, doc, serverTimestamp } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -120,13 +121,13 @@ export default function GlobalCalendar() {
   }, []);
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    user && firestore ? doc(firestore, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
 
   const eventsQuery = useMemoFirebase(() => 
-    query(collection(firestore, "calendar_events"), orderBy("date", "asc")),
+    firestore ? query(collection(firestore, "calendar_events"), orderBy("date", "asc")) : null,
     [firestore]
   );
   const { data: events, isLoading } = useCollection(eventsQuery);
@@ -149,50 +150,42 @@ export default function GlobalCalendar() {
     }
   };
 
-  const handleSaveEvent = async (e: React.FormEvent) => {
+  const handleSaveEvent = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAdmin) return;
+    if (!isAdmin || !firestore) return;
 
-    try {
-      const eventId = selectedEvent ? selectedEvent.id : doc(collection(firestore, "calendar_events")).id;
-      const eventRef = doc(firestore, "calendar_events", eventId);
-      
-      await setDoc(eventRef, {
-        ...form,
-        id: eventId,
-        createdAt: selectedEvent ? selectedEvent.createdAt : serverTimestamp(),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+    const eventId = selectedEvent ? selectedEvent.id : doc(collection(firestore, "calendar_events")).id;
+    const eventRef = doc(firestore, "calendar_events", eventId);
+    
+    setDocumentNonBlocking(eventRef, {
+      ...form,
+      id: eventId,
+      createdAt: selectedEvent ? selectedEvent.createdAt : serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
 
-      toast({ title: selectedEvent ? "Event Updated" : "Event Added" });
-      setIsEditing(false);
-      setSelectedEvent(null);
-      setForm({
-        title: "",
-        date: new Date().toISOString().split('T')[0],
-        type: "GLOBAL",
-        description: "",
-        location: "Online",
-        imageUrl: ""
-      });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Save Failed" });
-    }
+    toast({ title: selectedEvent ? "Event Updated" : "Event Added" });
+    setIsEditing(false);
+    setSelectedEvent(null);
+    setForm({
+      title: "",
+      date: new Date().toISOString().split('T')[0],
+      type: "GLOBAL",
+      description: "",
+      location: "Online",
+      imageUrl: ""
+    });
   };
 
-  const handleDeleteEvent = async () => {
-    if (!eventToDelete) return;
-    try {
-      await deleteDoc(doc(firestore, "calendar_events", eventToDelete));
-      toast({ title: "Event Deleted" });
-      setEventToDelete(null);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Failed to delete" });
-    }
+  const handleDeleteEvent = () => {
+    if (!eventToDelete || !firestore) return;
+    deleteDocumentNonBlocking(doc(firestore, "calendar_events", eventToDelete));
+    toast({ title: "Event Deleted" });
+    setEventToDelete(null);
   };
 
-  const handleClearPastEvents = async () => {
-    if (!isAdmin || !events) return;
+  const handleClearPastEvents = () => {
+    if (!isAdmin || !events || !firestore) return;
     const today = new Date().toISOString().split('T')[0];
     const pastEvents = events.filter(e => e.date < today);
     
@@ -201,16 +194,8 @@ export default function GlobalCalendar() {
       return;
     }
 
-    setLoading(true);
-    try {
-      const promises = pastEvents.map(e => deleteDoc(doc(firestore, "calendar_events", e.id)));
-      await Promise.all(promises);
-      toast({ title: "Clean Up Complete", description: `Removed ${pastEvents.length} past events.` });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Clean Up Failed" });
-    } finally {
-      setLoading(false);
-    }
+    pastEvents.forEach(e => deleteDocumentNonBlocking(doc(firestore, "calendar_events", e.id)));
+    toast({ title: "Clean Up Dispatched", description: `Terminating ${pastEvents.length} past events.` });
   };
 
   const openEdit = (event: any) => {
@@ -376,7 +361,7 @@ export default function GlobalCalendar() {
                     </div>
 
                     <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px]">
-                      {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-primary" />}
+                      {isUploading ? <Loader2 className="h-6 w-6 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-primary" />}
                       {selectedEvent ? 'Update Event' : 'Dispatch Event'}
                     </Button>
                   </form>
@@ -435,7 +420,7 @@ export default function GlobalCalendar() {
                       )}
 
                       <div className="absolute top-4 right-4">
-                        <Badge className="bg-accent text-white border-none font-black text-[7px] uppercase tracking-widest px-3 py-1 rounded-full shadow-lg">{event.type}</Badge>
+                        <Badge className="bg-accent text-white border-none font-black text-[7px] uppercase tracking-widest px-4 py-1 rounded-full shadow-lg">{event.type}</Badge>
                       </div>
 
                       <div className="absolute bottom-6 left-8 right-8">
@@ -512,4 +497,3 @@ export default function GlobalCalendar() {
     </div>
   );
 }
-

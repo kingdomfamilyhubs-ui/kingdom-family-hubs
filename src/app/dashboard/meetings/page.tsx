@@ -1,9 +1,7 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { 
   Calendar as CalendarIcon, 
   Clock, 
@@ -30,9 +28,9 @@ import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc, setDoc } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, doc } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
-import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import {
   Dialog,
   DialogContent,
@@ -67,7 +65,6 @@ export default function MeetingsHub() {
   
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [isCreating, setIsCreating] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   
@@ -110,32 +107,27 @@ export default function MeetingsHub() {
     }
   };
 
-  const handleCreateRoom = async (e: React.FormEvent) => {
+  const handleCreateRoom = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !form.title.trim()) return;
+    if (!user || !form.title.trim() || !firestore) return;
 
-    setSubmitting(true);
-    try {
-      const roomId = `room_${Date.now()}`;
-      await setDoc(doc(firestore, "meetings", roomId), {
-        ...form,
-        id: roomId,
-        creatorId: user.uid,
-        creatorName: profile?.fullName || user.displayName || "Leader",
-        date: date?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0],
-        status: "ACTIVE",
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
+    const roomId = `room_${Date.now()}`;
+    const roomRef = doc(firestore, "meetings", roomId);
+    
+    setDocumentNonBlocking(roomRef, {
+      ...form,
+      id: roomId,
+      creatorId: user.uid,
+      creatorName: profile?.fullName || user.displayName || "Leader",
+      date: date?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0],
+      status: "ACTIVE",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
 
-      toast({ title: "Meeting established", description: "Signal coordinate active." });
-      setIsCreating(false);
-      setForm({ title: "", type: "VIRTUAL", startTime: "09:00", endTime: "10:30", host: profile?.fullName || "Global HQ", headerURL: "" });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Dispatch failed" });
-    } finally {
-      setSubmitting(false);
-    }
+    toast({ title: "Meeting established", description: "Signal coordinate active." });
+    setIsCreating(false);
+    setForm({ title: "", type: "VIRTUAL", startTime: "09:00", endTime: "10:30", host: profile?.fullName || "Global HQ", headerURL: "" });
   };
 
   const handleEnterRoom = (meetingId: string, title: string) => {
@@ -145,6 +137,7 @@ export default function MeetingsHub() {
 
   const handleDeleteMeeting = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!firestore) return;
     deleteDocumentNonBlocking(doc(firestore, "meetings", id));
     toast({ title: "Signal terminated" });
   };
@@ -224,8 +217,8 @@ export default function MeetingsHub() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">Meeting Host</Label>
                       <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.host} onChange={e => setForm({...form, host: e.target.value})} />
                     </div>
-                    <Button type="submit" disabled={submitting || isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                      {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 text-primary mr-2" />}
+                    <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                      {isUploading ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 text-primary mr-2" />}
                       Authorize Room
                     </Button>
                   </form>
@@ -254,7 +247,7 @@ export default function MeetingsHub() {
             </div>
             <div className="relative z-10 space-y-8">
               <div className="space-y-4">
-                <Badge className="bg-accent text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full">HQ Primary</Badge>
+                <Badge className="bg-white/20 text-white border-none px-4 py-1.5 font-black text-[9px] uppercase tracking-widest rounded-full">HQ Primary</Badge>
                 <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none">Global Meeting Room</h3>
                 <p className="text-white/60 text-base md:text-lg font-medium italic max-w-xl leading-relaxed">
                   "Enter the authorized corporate boardroom. This coordinate is reserved for large-scale alignments and global briefings."
@@ -361,4 +354,3 @@ export default function MeetingsHub() {
     </div>
   );
 }
-
