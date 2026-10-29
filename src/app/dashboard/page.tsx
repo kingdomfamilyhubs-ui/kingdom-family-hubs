@@ -66,17 +66,20 @@ export default function Dashboard() {
 
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
-  // SECTOR SYNCHRONIZATION: Pull active HUB groups for the family hub dashboard
+  // SECTOR SYNCHRONIZATION: Pull global signals to filter for HUB only
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
-      where("targetAccount", "==", "HUB"),
       orderBy("createdAt", "desc"), 
-      limit(3)
+      limit(20)
     ) : null, 
     [firestore]
   );
-  const { data: hubStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
+  const { data: rawStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
+
+  const hubStudies = React.useMemo(() => {
+    return (rawStudies || []).filter(s => s.targetAccount === 'HUB').slice(0, 3);
+  }, [rawStudies]);
 
   if (profileLoading) return (
     <div className="h-full flex flex-col items-center justify-center py-40">

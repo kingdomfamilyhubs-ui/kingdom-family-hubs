@@ -188,29 +188,36 @@ export default function ChurchMandatePage() {
   );
   const { data: allLeaders, isLoading: leadersLoading } = useCollection(leadersQuery);
 
-  // SECTOR SYNCHRONIZATION: Pull active CHURCH groups for the mandate overview
+  // SECTOR SYNCHRONIZATION: Pull global signals to handle legacy data (untagged -> CHURCH)
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
-      where("targetAccount", "==", "CHURCH"),
       orderBy("createdAt", "desc"), 
-      limit(6)
+      limit(20)
     ) : null, 
     [firestore]
   );
-  const { data: studies, isLoading: studiesLoading } = useCollection(studiesQuery);
+  const { data: rawStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
 
-  // SECTOR SYNCHRONIZATION: Pull active CHURCH articles
+  // Filter: Legacy (untagged) groups default to CHURCH
+  const churchStudies = React.useMemo(() => {
+    return (rawStudies || []).filter(s => !s.targetAccount || s.targetAccount === 'CHURCH').slice(0, 6);
+  }, [rawStudies]);
+
+  // SECTOR SYNCHRONIZATION: Pull active CHURCH articles (Legacy -> CHURCH)
   const articlesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "leadership_articles"), 
-      where("targetAccount", "==", "CHURCH"),
       orderBy("createdAt", "desc"), 
-      limit(6)
+      limit(20)
     ) : null, 
     [firestore]
   );
-  const { data: articles, isLoading: articlesLoading } = useCollection(articlesQuery);
+  const { data: rawArticles, isLoading: articlesLoading } = useCollection(articlesQuery);
+
+  const churchArticles = React.useMemo(() => {
+    return (rawArticles || []).filter(a => !a.targetAccount || a.targetAccount === 'CHURCH').slice(0, 6);
+  }, [rawArticles]);
 
   const currentUserProfileRef = useMemoFirebase(() => 
     user ? doc(firestore, "profiles", user.uid) : null,
@@ -305,7 +312,7 @@ export default function ChurchMandatePage() {
         <div className="flex items-center justify-between px-2">
            <div className="flex items-center gap-3">
              <BookMarked className="h-6 w-6 text-primary" />
-             <h3 className="text-2xl font-black uppercase italic text-slate-900 tracking-tighter"><AutoTranslate>Bible Study Groups</AutoTranslate></h3>
+             <h3 className="text-2xl font-black uppercase italic text-slate-900 tracking-tighter"><AutoTranslate>Church Bible Studies</AutoTranslate></h3>
            </div>
            <div className="flex items-center gap-3">
              {isAdmin && (
@@ -321,9 +328,9 @@ export default function ChurchMandatePage() {
 
         {studiesLoading ? (
           <div className="flex justify-center py-10 opacity-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
-        ) : (studies && studies.length > 0) ? (
+        ) : (churchStudies && churchStudies.length > 0) ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {studies.map((study) => (
+            {churchStudies.map((study) => (
               <Card key={study.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col h-full border border-slate-100 group cursor-pointer" onClick={() => router.push(`/dashboard/bible-study/${study.id}`)}>
                 <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
                   <StudyImage src={study.headerURL} studyId={study.id} />
@@ -364,9 +371,9 @@ export default function ChurchMandatePage() {
 
         {articlesLoading ? (
           <div className="flex justify-center py-10 opacity-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
-        ) : (articles && articles.length > 0) ? (
+        ) : (churchArticles && churchArticles.length > 0) ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {articles.map((article) => (
+            {churchArticles.map((article) => (
               <Card key={article.id} className="rounded-[2.5rem] border-none shadow-md bg-white overflow-hidden group hover:shadow-xl transition-all border border-slate-100 flex flex-col h-full cursor-pointer" onClick={() => setSelectedArticle(article)}>
                 <div className="aspect-video relative overflow-hidden bg-slate-100 shrink-0">
                   <ArticleHeaderImage src={article.imageUrl} category={article.category} id={article.id} />

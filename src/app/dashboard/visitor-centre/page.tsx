@@ -120,17 +120,20 @@ export default function VisitorDashboard() {
 
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
-  // SECTOR SYNCHRONIZATION: Pull active VISITOR groups for the orientation hub
+  // SECTOR SYNCHRONIZATION: Pull global signals to filter for VISITOR only
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
-      where("targetAccount", "==", "VISITOR"),
       orderBy("createdAt", "desc"), 
-      limit(3)
+      limit(20)
     ) : null, 
     [firestore]
   );
-  const { data: visitorStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
+  const { data: rawStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
+
+  const visitorStudies = React.useMemo(() => {
+    return (rawStudies || []).filter(s => s.targetAccount === 'VISITOR').slice(0, 3);
+  }, [rawStudies]);
 
   const handleDispatchIntro = async () => {
     if (!user || !introductionText.trim() || !firestore) return;

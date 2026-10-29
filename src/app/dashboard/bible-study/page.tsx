@@ -116,21 +116,29 @@ export default function BibleStudyHub() {
 
   const studiesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    
-    // ADMIN BYPASS: High Command sees all signals to manage/redirect them
-    if (isAdmin) {
-      return query(collection(firestore, "bible_studies"), orderBy("createdAt", "desc"));
-    }
-    
-    // SECTOR SYNCHRONIZATION: Users only see studies for their active mantle
-    return query(
-      collection(firestore, "bible_studies"), 
-      where("targetAccount", "==", perspective),
-      orderBy("createdAt", "desc")
-    );
-  }, [firestore, perspective, isAdmin]);
+    // TACTICAL SYNC: Fetch all global signals to handle local filtering
+    return query(collection(firestore, "bible_studies"), orderBy("createdAt", "desc"));
+  }, [firestore]);
 
-  const { data: studies, isLoading } = useCollection(studiesQuery);
+  const { data: rawStudies, isLoading } = useCollection(studiesQuery);
+
+  // SECTOR & LEGACY ALIGNMENT LOGIC
+  const filteredStudies = React.useMemo(() => {
+    const all = (rawStudies || []).filter(s => 
+      s.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      s.description?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    if (isAdmin) return all; // High Command sees everything
+
+    // CITIZEN LOGIC: Legacy (untagged) defaults to CHURCH
+    return all.filter(s => {
+      if (perspective === 'CHURCH') {
+        return !s.targetAccount || s.targetAccount === 'CHURCH';
+      }
+      return s.targetAccount === perspective;
+    });
+  }, [rawStudies, searchTerm, perspective, isAdmin]);
 
   const handleHeaderUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -220,11 +228,6 @@ export default function BibleStudyHub() {
     });
     setIsEditing(true);
   };
-
-  const filteredStudies = (studies || []).filter(s => 
-    s.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    s.description?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   const getPathLabel = () => {
     if (isAdmin) return "Global Repository Overview";
@@ -333,7 +336,7 @@ export default function BibleStudyHub() {
                       <Textarea className="bg-white/5 border-white/10 rounded-xl text-white text-xs min-h-[100px]" value={form.description} onChange={e => setForm({...form, description: e.target.value})} />
                     </div>
                     <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                      {isUploading ? <Loader2 className="h-6 w-6 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2 text-accent" />}
+                      {isUploading ? <Loader2 className="h-6 w-6 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-accent" />}
                       {selectedStudy ? 'Synchronize Record' : 'Dispatch Group'}
                     </Button>
                   </form>
@@ -401,7 +404,7 @@ export default function BibleStudyHub() {
                       )}
                     </div>
                     <Badge className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none text-[6px] font-black uppercase px-2 py-0.5 rounded-sm">
-                      {study.targetAccount || 'HUB'} SECTOR
+                      {study.targetAccount || 'CHURCH'} SECTOR
                     </Badge>
                   </div>
                   <div className="absolute bottom-4 left-6 right-6">
@@ -444,7 +447,7 @@ export default function BibleStudyHub() {
                   ) : (
                     <Button 
                       onClick={() => handleJoinLeave(study)} 
-                      className="w-full h-14 bg-primary text-white hover:bg-accent rounded-2xl font-black uppercase text-[10px] shadow-lg transition-all"
+                      className="w-full h-14 bg-primary text-white rounded-2xl font-black uppercase text-[10px] shadow-lg transition-all"
                     >
                       Join Bible Study
                     </Button>
@@ -476,4 +479,3 @@ export default function BibleStudyHub() {
     </div>
   );
 }
-
