@@ -382,8 +382,7 @@ export default function BibleStudyHub() {
                 >
                   <Card 
                     className={cn(
-                      "rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col h-full border border-slate-100 relative group cursor-pointer",
-                      isActive && "ring-2 ring-primary bg-primary/[0.01]"
+                      "rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col h-full border border-slate-100 relative group cursor-pointer"
                     )}
                     onClick={() => router.push(`/dashboard/bible-study/${study.id}`)}
                   >
