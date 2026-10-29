@@ -73,6 +73,7 @@ import { cn } from "@/lib/utils";
 import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { AutoTranslate } from "@/components/auto-translate";
 import { usePerspective } from "@/context/PerspectiveContext";
+import { motion, AnimatePresence } from "framer-motion";
 
 function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
   const resolved = useResolvedMedia(src);
@@ -116,22 +117,19 @@ export default function BibleStudyHub() {
 
   const studiesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    // TACTICAL SYNC: Fetch all global signals to handle local filtering
     return query(collection(firestore, "bible_studies"), orderBy("createdAt", "desc"));
   }, [firestore]);
 
   const { data: rawStudies, isLoading } = useCollection(studiesQuery);
 
-  // SECTOR & LEGACY ALIGNMENT LOGIC
   const filteredStudies = React.useMemo(() => {
     const all = (rawStudies || []).filter(s => 
       s.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       s.description?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    if (isAdmin) return all; // High Command sees everything
+    if (isAdmin) return all;
 
-    // CITIZEN LOGIC: Legacy (untagged) defaults to CHURCH
     return all.filter(s => {
       if (perspective === 'CHURCH') {
         return !s.targetAccount || s.targetAccount === 'CHURCH';
@@ -261,13 +259,13 @@ export default function BibleStudyHub() {
             <div className="flex gap-3">
               <Dialog open={isEditing} onOpenChange={(v) => { setIsEditing(v); if (!v) setSelectedStudy(null); }}>
                 <DialogTrigger asChild>
-                  <Button onClick={() => { resetForm(); setSelectedStudy(null); }} className="h-11 px-8 bg-primary text-white font-black uppercase rounded-xl text-[10px] shadow-lg">
+                  <Button onClick={() => { resetForm(); setSelectedStudy(null); }} className="h-11 px-8 bg-primary text-white font-black uppercase rounded-xl text-[10px] shadow-lg transition-all hover:scale-105 active:scale-95">
                     <Plus className="h-4 w-4 mr-2 text-accent" /> Dispatch New Group
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg overflow-y-auto max-h-[90vh]">
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg overflow-y-auto max-h-[90vh] shadow-2xl">
                   <DialogHeader>
-                    <DialogTitle className="text-3xl font-black uppercase italic">{selectedStudy ? 'Edit Study Group' : 'New Bible Study'}</DialogTitle>
+                    <DialogTitle className="text-3xl font-black uppercase italic">New Bible Study</DialogTitle>
                     <DialogDescription className="text-slate-400">Set the details for your new study group.</DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleSaveStudy} className="space-y-6 pt-6">
@@ -287,7 +285,7 @@ export default function BibleStudyHub() {
 
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Group Title</Label>
-                      <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={e => setForm({...form, title: e.target.value})} />
+                      <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white focus:ring-primary" value={form.title} onChange={e => setForm({...form, title: e.target.value})} />
                     </div>
 
                     <div className="space-y-2">
@@ -333,10 +331,10 @@ export default function BibleStudyHub() {
                     </div>
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Description</Label>
-                      <Textarea className="bg-white/5 border-white/10 rounded-xl text-white text-xs min-h-[100px]" value={form.description} onChange={e => setForm({...form, description: e.target.value})} />
+                      <Textarea className="bg-white/5 border-white/10 rounded-xl text-white text-xs min-h-[100px] focus:ring-primary" value={form.description} onChange={e => setForm({...form, description: e.target.value})} />
                     </div>
-                    <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                      {isUploading ? <Loader2 className="h-6 w-6 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-accent" />}
+                    <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all hover:scale-105">
+                      {isUploading ? <Loader2 className="h-6 w-6 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-primary" />}
                       {selectedStudy ? 'Synchronize Record' : 'Dispatch Group'}
                     </Button>
                   </form>
@@ -350,114 +348,130 @@ export default function BibleStudyHub() {
           <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
           <Input 
             placeholder="Search by topic, book, or leader..." 
-            className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm pl-12 text-sm focus-visible:ring-primary"
+            className="h-14 rounded-2xl border-none ring-1 ring-slate-200 bg-white shadow-sm pl-12 text-sm focus-visible:ring-primary fluid-transition"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
       </header>
 
-      {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-20 gap-4">
-          <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Searching Grid...</p>
-        </div>
-      ) : filteredStudies.length === 0 ? (
-        <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-2">
-          <BookOpen className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-          <h3 className="text-lg font-black uppercase italic text-slate-300">No active signals found for this path.</h3>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-2">
-          {filteredStudies.map((study) => {
-            const isMember = study.memberIds?.includes(user?.uid);
-            const isOnline = study.location?.toLowerCase().includes("online");
-            
-            return (
-              <Card key={study.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col h-full border border-slate-100 relative">
-                <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
-                  <StudyImage src={study.headerURL} studyId={study.id} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
-                    <div className="flex items-center gap-2">
-                      {isOnline ? (
-                        <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">Online</Badge>
-                      ) : (
-                        <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">In-Person</Badge>
-                      )}
-                      {isAdmin && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/10">
-                              <ChevronDown className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
-                            <DropdownMenuItem onClick={() => openEdit(study)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
-                              <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setStudyToDelete(study.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer focus:bg-red-500/10 py-2 px-3">
-                              <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      )}
+      <AnimatePresence mode="popLayout">
+        {isLoading ? (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center justify-center py-20 gap-4">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Searching Grid...</p>
+          </motion.div>
+        ) : filteredStudies.length === 0 ? (
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-2">
+            <BookOpen className="h-12 w-12 mx-auto text-slate-200 mb-4" />
+            <h3 className="text-lg font-black uppercase italic text-slate-300">No active signals found for this path.</h3>
+          </motion.div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-2">
+            {filteredStudies.map((study) => {
+              const isMember = study.memberIds?.includes(user?.uid);
+              const isOnline = study.location?.toLowerCase().includes("online");
+              
+              return (
+                <motion.div 
+                  key={study.id} 
+                  initial={{ opacity: 0, y: 20 }} 
+                  animate={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  layout
+                >
+                  <Card 
+                    className={cn(
+                      "rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col h-full border border-slate-100 relative group cursor-pointer",
+                      isActive && "ring-2 ring-primary bg-primary/[0.01]"
+                    )}
+                    onClick={() => router.push(`/dashboard/bible-study/${study.id}`)}
+                  >
+                    <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
+                      <StudyImage src={study.headerURL} studyId={study.id} />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                      <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
+                        <div className="flex items-center gap-2">
+                          {isOnline ? (
+                            <Badge className="bg-emerald-500 text-white border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">Online</Badge>
+                          ) : (
+                            <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">In-Person</Badge>
+                          )}
+                          {isAdmin && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/10">
+                                  <ChevronDown className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                                <DropdownMenuItem onClick={() => openEdit(study)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
+                                  <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => setStudyToDelete(study.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer focus:bg-red-500/10 py-2 px-3">
+                                  <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
+                        </div>
+                        <Badge className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none text-[6px] font-black uppercase px-2 py-0.5 rounded-sm">
+                          {study.targetAccount || 'CHURCH'} SECTOR
+                        </Badge>
+                      </div>
+                      <div className="absolute bottom-4 left-6 right-6">
+                        <h4 className="text-white font-black uppercase italic text-xl leading-none truncate drop-shadow-xl">
+                          <AutoTranslate>{study.title}</AutoTranslate>
+                        </h4>
+                      </div>
                     </div>
-                    <Badge className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none text-[6px] font-black uppercase px-2 py-0.5 rounded-sm">
-                      {study.targetAccount || 'CHURCH'} SECTOR
-                    </Badge>
-                  </div>
-                  <div className="absolute bottom-4 left-6 right-6">
-                    <h4 className="text-white font-black uppercase italic text-xl leading-none truncate drop-shadow-xl">
-                      <AutoTranslate>{study.title}</AutoTranslate>
-                    </h4>
-                  </div>
-                </div>
 
-                <CardContent className="px-8 py-6 flex-1 space-y-6">
-                  <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-2">"{study.description || 'Join us for an in-depth exploration of scriptural truths.'}"</p>
-                  
-                  <div className="space-y-3 border-t border-slate-50 pt-6">
-                    <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
-                      <User className="h-4 w-4 text-primary" />
-                      Leader: {study.leaderName}
-                    </div>
-                    <div className="flex items-center gap-3 font-black uppercase text-slate-400 text-[9px]">
-                      <Calendar className="h-4 w-4 text-primary" />
-                      {study.day} @ {study.time}
-                    </div>
-                  </div>
-                </CardContent>
-                <CardFooter className="p-8 pt-0 flex flex-col gap-3">
-                  <div className="flex items-center justify-between w-full mb-2">
-                    <div className="flex items-center gap-2 text-[9px] font-black uppercase text-slate-400">
-                      <Users className="h-4 w-4 text-primary" />
-                      {study.memberIds?.length || 0} Members
-                    </div>
-                    {isMember && <Badge className="bg-emerald-500/10 text-emerald-600 border-none px-3 py-1 font-black text-[7px] uppercase rounded-full">ALIGNED</Badge>}
-                  </div>
-                  
-                  {isMember ? (
-                    <Button 
-                      onClick={() => router.push(`/dashboard/bible-study/${study.id}`)} 
-                      className="w-full h-14 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px] shadow-lg hover:bg-black transition-all"
-                    >
-                      <Layout className="h-4 w-4 mr-2 text-primary" /> Open Study Portal
-                    </Button>
-                  ) : (
-                    <Button 
-                      onClick={() => handleJoinLeave(study)} 
-                      className="w-full h-14 bg-primary text-white rounded-2xl font-black uppercase text-[10px] shadow-lg transition-all"
-                    >
-                      Join Bible Study
-                    </Button>
-                  )}
-                </CardFooter>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+                    <CardContent className="px-8 py-6 flex-1 space-y-6">
+                      <p className="text-xs text-slate-500 italic leading-relaxed line-clamp-2">"{study.description || 'Join us for an in-depth exploration of scriptural truths.'}"</p>
+                      
+                      <div className="space-y-3 border-t border-slate-50 pt-6">
+                        <div className="flex items-center gap-3 text-[9px] font-black uppercase text-slate-400">
+                          <User className="h-4 w-4 text-primary" />
+                          Leader: {study.leaderName}
+                        </div>
+                        <div className="flex items-center gap-3 font-black uppercase text-slate-400 text-[9px]">
+                          <Calendar className="h-4 w-4 text-primary" />
+                          {study.day} @ {study.time}
+                        </div>
+                      </div>
+                    </CardContent>
+                    <CardFooter className="p-8 pt-0 flex flex-col gap-3">
+                      <div className="flex items-center justify-between w-full mb-2">
+                        <div className="flex items-center gap-2 text-[9px] font-black uppercase text-slate-400">
+                          <Users className="h-4 w-4 text-primary" />
+                          {study.memberIds?.length || 0} Members
+                        </div>
+                        {isMember && <Badge className="bg-emerald-500/10 text-emerald-600 border-none px-3 py-1 font-black text-[7px] uppercase rounded-full">ALIGNED</Badge>}
+                      </div>
+                      
+                      {isMember ? (
+                        <Button 
+                          onClick={() => router.push(`/dashboard/bible-study/${study.id}`)} 
+                          className="w-full h-14 bg-[#0b0e14] text-white rounded-2xl font-black uppercase text-[10px] shadow-lg hover:bg-black transition-all hover:scale-[1.02] active:scale-95"
+                        >
+                          <Layout className="h-4 w-4 mr-2 text-primary" /> Open Study Portal
+                        </Button>
+                      ) : (
+                        <Button 
+                          onClick={() => handleJoinLeave(study)} 
+                          className="w-full h-14 bg-primary text-white rounded-2xl font-black uppercase text-[10px] shadow-lg transition-all hover:scale-[1.02] active:scale-95"
+                        >
+                          Join Bible Study
+                        </Button>
+                      )}
+                    </CardFooter>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+      </AnimatePresence>
 
       <AlertDialog open={!!studyToDelete} onOpenChange={(v) => !v && setStudyToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">

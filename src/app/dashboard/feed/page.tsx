@@ -77,6 +77,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 import { cn } from "@/lib/utils";
 import { toggleFollow } from "@/lib/social";
 import { StoryStrip } from "@/components/stories/StoryStrip";
+import { motion, AnimatePresence } from "framer-motion";
 
 const CATEGORIES = [
   { id: "GLOBAL", label: "GLOBAL HUB", color: "text-accent" },
@@ -172,29 +173,37 @@ function PostComments({ postId, authorId, isUserAdmin }: { postId?: string, auth
     <div className="flex flex-col h-[500px] gap-4">
       <ScrollArea className="flex-1 pr-4">
         <div className="space-y-4">
-          {(!comments || comments.length === 0) ? (
-            <div className="text-center py-10 opacity-30">
-              <MessageCircle className="h-8 w-8 mx-auto mb-2" />
-              <p className="text-[10px] font-black uppercase text-slate-400">{t('reflections')} - Empty</p>
-            </div>
-          ) : comments.map((c) => (
-            <div key={c.id} className="bg-white/5 p-4 rounded-xl border border-slate-100 group">
-              <div className="flex justify-between items-center mb-1">
-                <span className="text-[9px] font-black uppercase text-accent">{c.userName}</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
-                  {(c.userId === user?.uid || isUserAdmin) && (
-                    <Button variant="ghost" size="icon" className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity text-red-500" onClick={() => handleDeleteComment(c.id)}>
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
-                  )}
+          <AnimatePresence mode="popLayout">
+            {(!comments || comments.length === 0) ? (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-10 opacity-30">
+                <MessageCircle className="h-8 w-8 mx-auto mb-2" />
+                <p className="text-[10px] font-black uppercase text-slate-400">{t('reflections')} - Empty</p>
+              </motion.div>
+            ) : comments.map((c) => (
+              <motion.div 
+                key={c.id} 
+                initial={{ opacity: 0, x: -10 }} 
+                animate={{ opacity: 1, x: 0 }} 
+                exit={{ opacity: 0, x: 10 }}
+                className="bg-white/5 p-4 rounded-xl border border-white/10 group"
+              >
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-[9px] font-black uppercase text-accent">{c.userName}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[8px] text-slate-400">{formatMsgTime(c.createdAt)}</span>
+                    {(c.userId === user?.uid || isUserAdmin) && (
+                      <Button variant="ghost" size="icon" className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity text-red-500" onClick={() => handleDeleteComment(c.id)}>
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <div className="text-xs text-slate-600 font-medium italic leading-relaxed">
-                <AutoTranslate>{c.text}</AutoTranslate>
-              </div>
-            </div>
-          ))}
+                <div className="text-xs text-slate-200 font-medium italic leading-relaxed">
+                  <AutoTranslate>{c.text}</AutoTranslate>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       </ScrollArea>
       <form onSubmit={handlePostComment} className="relative mt-2 shrink-0">
@@ -417,7 +426,7 @@ export default function CommunityFeed() {
     <div className="max-w-4xl mx-auto space-y-10 animate-fade-in pb-20">
       <header className="flex flex-col gap-6 px-2">
         <div className="flex items-center justify-between">
-          <Button variant="ghost" onClick={() => router.push('/dashboard')} className="rounded-full h-10 px-6 text-[10px] font-black uppercase bg-slate-50">
+          <Button variant="ghost" onClick={() => router.push('/dashboard')} className="rounded-full h-10 px-6 text-[10px] font-black uppercase bg-slate-50 border border-slate-100">
             <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
           </Button>
           <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px]">
@@ -429,7 +438,7 @@ export default function CommunityFeed() {
 
       <StoryStrip />
 
-      <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2">
+      <Card className="rounded-[2rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden mx-2 transition-all hover:shadow-primary/5">
         <CardContent className="p-8 md:p-10">
           <div className="flex flex-col md:flex-row gap-8">
             <SmartAvatar src={profile?.photoURL} fallback={currentDisplayName[0]} className="h-14 w-14 shrink-0 ring-2 ring-primary/20" />
@@ -437,11 +446,11 @@ export default function CommunityFeed() {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                 <Tabs value={postType} onValueChange={(v: any) => setPostType(v)} className="w-full sm:w-auto">
                   <TabsList className="bg-white/5 p-1 rounded-xl h-11 grid grid-cols-5 gap-1">
-                    <TabsTrigger value="NORMAL" className="rounded-lg h-9 w-9 p-0"><Type className="h-4 w-4" /></TabsTrigger>
-                    <TabsTrigger value="NEWS" className="rounded-lg h-9 w-9 p-0"><Megaphone className="h-4 w-4" /></TabsTrigger>
-                    <TabsTrigger value="TEACHING" className="rounded-lg h-9 w-9 p-0"><BookOpen className="h-4 w-4" /></TabsTrigger>
-                    <TabsTrigger value="DECLARATION" className="rounded-lg h-9 w-9 p-0"><Flame className="h-4 w-4" /></TabsTrigger>
-                    <TabsTrigger value="QUOTE" className="rounded-lg h-9 w-9 p-0"><Zap className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="NORMAL" className="rounded-lg h-9 w-9 p-0 data-[state=active]:bg-primary transition-all"><Type className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="NEWS" className="rounded-lg h-9 w-9 p-0 data-[state=active]:bg-primary transition-all"><Megaphone className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="TEACHING" className="rounded-lg h-9 w-9 p-0 data-[state=active]:bg-primary transition-all"><BookOpen className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="DECLARATION" className="rounded-lg h-9 w-9 p-0 data-[state=active]:bg-primary transition-all"><Flame className="h-4 w-4" /></TabsTrigger>
+                    <TabsTrigger value="QUOTE" className="rounded-lg h-9 w-9 p-0 data-[state=active]:bg-primary transition-all"><Zap className="h-4 w-4" /></TabsTrigger>
                   </TabsList>
                 </Tabs>
               </div>
@@ -450,29 +459,34 @@ export default function CommunityFeed() {
                 {(postType === 'NEWS' || postType === 'TEACHING' || postType === 'DECLARATION') && (
                   <Input 
                     placeholder="Title..." 
-                    className="bg-white/5 border-white/10 h-14 rounded-xl text-white font-black uppercase text-lg"
+                    className="bg-white/5 border-white/10 h-14 rounded-xl text-white font-black uppercase text-lg focus-visible:ring-primary"
                     value={newPostTitle}
                     onChange={e => setNewPostTitle(e.target.value)}
                   />
                 )}
                 <Textarea 
                   placeholder={t('share')} 
-                  className="resize-none min-h-[160px] bg-white/5 border-none text-white rounded-2xl p-6"
+                  className="resize-none min-h-[160px] bg-white/5 border-none text-white rounded-2xl p-6 focus-visible:ring-primary fluid-transition"
                   value={newPostContent}
                   onChange={(e) => setNewPostContent(e.target.value)}
                 />
                 <div className="flex items-center gap-3">
-                  <Button type="button" variant="ghost" onClick={() => mediaInputRef.current?.click()} className="h-10 rounded-xl bg-white/5 text-[10px] font-black uppercase gap-2">
+                  <Button type="button" variant="ghost" onClick={() => mediaInputRef.current?.click()} className="h-10 rounded-xl bg-white/5 text-[10px] font-black uppercase gap-2 hover:bg-white/10">
                     {attachedMedia?.type === 'VIDEO' ? <Video className="h-4 w-4" /> : <Camera className="h-4 w-4" />}
                     {attachedMedia ? "Change" : "Attach Media"}
                   </Button>
-                  {attachedMedia && <Button variant="ghost" size="icon" onClick={handleRemoveMedia} className="h-6 w-6 rounded-full bg-red-500/20 text-red-500"><X className="h-3 w-3" /></Button>}
+                  {attachedMedia && (
+                    <Badge variant="outline" className="h-10 rounded-xl px-4 border-emerald-500/20 text-emerald-500 bg-emerald-500/5 flex items-center gap-2">
+                       <CheckCircle2 className="h-3.5 w-3.5" /> File Selected
+                       <button onClick={handleRemoveMedia} className="ml-2 hover:text-red-500"><X className="h-3.5 w-3.5" /></button>
+                    </Badge>
+                  )}
                   <input ref={mediaInputRef} type="file" className="hidden" accept="image/*,video/*" onChange={handleMediaAttach} />
                 </div>
               </div>
 
               <div className="flex justify-end pt-8 border-t border-white/10">
-                <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-14 rounded-full font-black uppercase text-[11px]">
+                <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-14 rounded-full font-black uppercase text-[11px] shadow-2xl transition-all hover:scale-105 active:scale-95">
                   {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : t('publish')}
                 </Button>
               </div>
@@ -482,119 +496,129 @@ export default function CommunityFeed() {
       </Card>
 
       <div className="space-y-8 px-2">
-        {postsLoading ? (
-          <div className="flex flex-col items-center justify-center py-40">
-            <Loader2 className="h-10 w-10 animate-spin text-primary opacity-30" />
-          </div>
-        ) : (posts || []).map((post) => {
-          const isLiked = user && (post.likes || []).includes(user.uid);
-          const isWelcomed = user && (post.welcomes || []).includes(user.uid);
-          const catInfo = CATEGORIES.find(c => c.id === (post.category || "GLOBAL"));
-          const canManage = isUserAdmin || post.userId === user?.uid;
-          const isFollowing = followingIds.has(post.userId);
-          const isAuthorMe = post.userId === user?.uid;
-          
-          return (
-            <Card key={post.id} className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden border border-white/5">
-              <CardHeader className="flex flex-row items-center gap-6 p-6 md:p-8 pb-4">
-                <div className="cursor-pointer" onClick={() => router.push(`/dashboard/user/${post.userId}`)}>
-                  <SmartAvatar src={post.avatar} fallback={post.author?.[0]} className="h-14 w-14 ring-4 ring-white/5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex flex-col min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-black text-base uppercase italic text-white truncate max-w-[150px] cursor-pointer" onClick={() => router.push(`/dashboard/user/${post.userId}`)}>{post.author}</span>
-                        {post.isVerified && <div className="h-4 w-4 bg-blue-500 rounded-full flex items-center justify-center shrink-0"><CheckCircle2 className="h-2.5 w-2.5 text-white" /></div>}
-                        {!isAuthorMe && !isFollowing && (
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-6 rounded-full text-[7px] font-black uppercase text-primary hover:bg-primary/5 px-2 border border-primary/20 shrink-0 ml-1"
-                            onClick={() => handleToggleFollow(post.userId, false)}
-                          >
-                            Follow
-                          </Button>
+        <AnimatePresence mode="popLayout">
+          {postsLoading ? (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center justify-center py-40">
+              <Loader2 className="h-10 w-10 animate-spin text-primary opacity-30" />
+            </motion.div>
+          ) : (posts || []).map((post) => {
+            const isLiked = user && (post.likes || []).includes(user.uid);
+            const isWelcomed = user && (post.welcomes || []).includes(user.uid);
+            const catInfo = CATEGORIES.find(c => c.id === (post.category || "GLOBAL"));
+            const canManage = isUserAdmin || post.userId === user?.uid;
+            const isFollowing = followingIds.has(post.userId);
+            const isAuthorMe = post.userId === user?.uid;
+            
+            return (
+              <motion.div 
+                key={post.id} 
+                initial={{ opacity: 0, y: 30 }} 
+                animate={{ opacity: 1, y: 0 }} 
+                viewport={{ once: true }}
+                layout
+              >
+                <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden border border-white/5 hover:border-white/10 transition-all">
+                  <CardHeader className="flex flex-row items-center gap-6 p-6 md:p-8 pb-4">
+                    <div className="cursor-pointer transition-transform hover:scale-110" onClick={() => router.push(`/dashboard/user/${post.userId}`)}>
+                      <SmartAvatar src={post.avatar} fallback={post.author?.[0]} className="h-14 w-14 ring-4 ring-white/5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex flex-col min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-black text-base uppercase italic text-white truncate max-w-[150px] cursor-pointer hover:text-primary transition-colors" onClick={() => router.push(`/dashboard/user/${post.userId}`)}>{post.author}</span>
+                            {post.isVerified && <div className="h-4 w-4 bg-blue-500 rounded-full flex items-center justify-center shrink-0"><CheckCircle2 className="h-2.5 w-2.5 text-white" /></div>}
+                            {!isAuthorMe && !isFollowing && (
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-6 rounded-full text-[7px] font-black uppercase text-primary hover:bg-primary/10 px-2 border border-primary/20 shrink-0 ml-1"
+                                onClick={() => handleToggleFollow(post.userId, false)}
+                              >
+                                Follow
+                              </Button>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-3 text-slate-400 font-black text-[9px] uppercase">
+                            <Tag className={cn("h-3 w-3", catInfo?.color)} /> <span>{catInfo?.label}</span>
+                            <Clock className="h-3 w-3" /> <span>{formatDate(post.createdAt)}</span>
+                          </div>
+                        </div>
+                        {canManage && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5">
+                                <MoreHorizontal className="h-5 w-5 text-slate-500" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                              <DropdownMenuItem onClick={() => startEdit(post)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
+                                <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
+                                <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 text-slate-400 font-black text-[9px] uppercase">
-                        <Tag className={cn("h-3 w-3", catInfo?.color)} /> <span>{catInfo?.label}</span>
-                        <Clock className="h-3 w-3" /> <span>{formatDate(post.createdAt)}</span>
+                    </div>
+                  </CardHeader>
+
+                  <CardContent className="px-8 md:px-16 py-8 relative">
+                    {post.type === 'VISITOR_INTRO' ? (
+                      <div className="bg-primary/10 border border-primary/20 p-8 rounded-3xl relative overflow-hidden group/intro shadow-inner">
+                        <div className="absolute top-0 right-0 p-4 opacity-5 group/intro:opacity-10 transition-opacity"><UserPlus className="h-24 w-24 text-primary" /></div>
+                        <div className="space-y-4 relative z-10">
+                           <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1.5 rounded-full mb-2 shadow-lg">New Member Identity Signal</Badge>
+                           <div className="text-lg md:text-2xl text-white font-black italic leading-relaxed">
+                              <AutoTranslate>{post.content}</AutoTranslate>
+                           </div>
+                        </div>
                       </div>
-                    </div>
-                    {canManage && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5">
-                            <MoreHorizontal className="h-5 w-5 text-slate-500" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
-                          <DropdownMenuItem onClick={() => startEdit(post)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
-                            <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Update
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
-                            <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                    ) : (
+                      <>
+                        {post.title && <h3 className="text-xl font-black uppercase italic mb-4"><AutoTranslate>{post.title}</AutoTranslate></h3>}
+                        <div className="text-sm md:text-base text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-6 break-words">
+                          <AutoTranslate>"{post.content}"</AutoTranslate>
+                        </div>
+                      </>
                     )}
-                  </div>
-                </div>
-              </CardHeader>
+                    {post.mediaId && <MessageMedia mediaId={post.mediaId} type={post.mediaType} />}
+                  </CardContent>
 
-              <CardContent className="px-8 md:px-16 py-8 relative">
-                {post.type === 'VISITOR_INTRO' ? (
-                  <div className="bg-primary/10 border border-primary/20 p-8 rounded-3xl relative overflow-hidden group/intro shadow-inner">
-                    <div className="absolute top-0 right-0 p-4 opacity-5 group/intro:opacity-10 transition-opacity"><UserPlus className="h-24 w-24 text-primary" /></div>
-                    <div className="space-y-4 relative z-10">
-                       <Badge className="bg-primary text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1.5 rounded-full mb-2 shadow-lg">New Member Identity Signal</Badge>
-                       <div className="text-lg md:text-2xl text-white font-black italic leading-relaxed">
-                          <AutoTranslate>{post.content}</AutoTranslate>
-                       </div>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    {post.title && <h3 className="text-xl font-black uppercase italic mb-4"><AutoTranslate>{post.title}</AutoTranslate></h3>}
-                    <div className="text-sm md:text-base text-slate-300 leading-relaxed italic border-l-4 border-accent/20 pl-6 break-words">
-                      <AutoTranslate>"{post.content}"</AutoTranslate>
-                    </div>
-                  </>
-                )}
-                {post.mediaId && <MessageMedia mediaId={post.mediaId} type={post.mediaType} />}
-              </CardContent>
-
-              <CardFooter className="px-6 md:px-10 py-6 border-t border-white/5 flex items-center gap-4">
-                {post.type === 'VISITOR_INTRO' ? (
-                   <Button 
-                    variant="ghost" 
-                    className={cn(
-                      "flex-1 rounded-full h-12 font-black text-[10px] uppercase gap-3 shadow-xl transition-all", 
-                      isWelcomed ? "bg-emerald-500 text-white" : "bg-white/5 hover:bg-white/10 text-emerald-500 border border-emerald-500/20"
-                    )} 
-                    onClick={() => handleWelcome(post)}
-                   >
-                    <Heart className={cn("h-4 w-4", isWelcomed && "fill-current")} /> 
-                    {isWelcomed ? "Identity Verified" : "Welcome to the Family"}
-                    <span className="ml-1 opacity-50">({post.welcomes?.length || 0})</span>
-                  </Button>
-                ) : (
-                  <Button variant="ghost" className={cn("flex-1 rounded-full h-11 font-black text-[10px] uppercase", isLiked ? "bg-accent text-primary" : "bg-white/5")} onClick={() => handleLikePost(post)}>
-                    <Heart className={cn("h-4 w-4 mr-2", isLiked && "fill-current")} /> {post.likes?.length || 0}
-                  </Button>
-                )}
-                <Button variant="ghost" className="flex-1 rounded-full h-11 font-black text-[10px] uppercase bg-white/5" onClick={() => setSelectedPostForComments(post)}>
-                  <MessageCircle className="h-4 w-4 mr-2" /> {t('reflections')}
-                </Button>
-              </CardFooter>
-            </Card>
-          );
-        })}
+                  <CardFooter className="px-6 md:px-10 py-6 border-t border-white/5 flex items-center gap-4">
+                    {post.type === 'VISITOR_INTRO' ? (
+                       <Button 
+                        variant="ghost" 
+                        className={cn(
+                          "flex-1 rounded-full h-12 font-black text-[10px] uppercase gap-3 shadow-xl transition-all hover:scale-[1.02]", 
+                          isWelcomed ? "bg-emerald-500 text-white" : "bg-white/5 hover:bg-white/10 text-emerald-500 border border-emerald-500/20"
+                        )} 
+                        onClick={() => handleWelcome(post)}
+                       >
+                        <Heart className={cn("h-4 w-4", isWelcomed && "fill-current")} /> 
+                        {isWelcomed ? "Identity Verified" : "Welcome to the Family"}
+                        <span className="ml-1 opacity-50">({post.welcomes?.length || 0})</span>
+                      </Button>
+                    ) : (
+                      <Button variant="ghost" className={cn("flex-1 rounded-full h-11 font-black text-[10px] uppercase transition-all hover:scale-105 active:scale-95", isLiked ? "bg-accent text-primary" : "bg-white/5")} onClick={() => handleLikePost(post)}>
+                        <Heart className={cn("h-4 w-4 mr-2", isLiked && "fill-current")} /> {post.likes?.length || 0}
+                      </Button>
+                    )}
+                    <Button variant="ghost" className="flex-1 rounded-full h-11 font-black text-[10px] uppercase bg-white/5 transition-all hover:scale-105 active:scale-95" onClick={() => setSelectedPostForComments(post)}>
+                      <MessageCircle className="h-4 w-4 mr-2" /> {t('reflections')}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
       </div>
 
       <Dialog open={!!editingPost} onOpenChange={(v) => !v && setEditingPost(null)}>
-        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-12 max-w-2xl">
+        <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white p-12 max-w-2xl border-white/10 shadow-2xl">
           <DialogHeader><DialogTitle className="text-2xl font-black uppercase italic">Edit Update</DialogTitle></DialogHeader>
           <div className="space-y-8 pt-6">
             <div className="space-y-2">
@@ -603,9 +627,9 @@ export default function CommunityFeed() {
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-black uppercase text-slate-500">Content</Label>
-              <Textarea className="bg-white/5 border-white/10 min-h-[200px] rounded-[2rem] text-white" value={editContent} onChange={e => setEditContent(e.target.value)} />
+              <Textarea className="bg-white/5 border-white/10 min-h-[200px] rounded-[2rem] text-white focus-visible:ring-primary" value={editContent} onChange={e => setEditContent(e.target.value)} />
             </div>
-            <Button onClick={handleUpdatePost} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+            <Button onClick={handleUpdatePost} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl transition-all hover:scale-105 active:scale-95">
               Sync Changes
             </Button>
           </div>
@@ -613,7 +637,7 @@ export default function CommunityFeed() {
       </Dialog>
 
       <Dialog open={!!selectedPostForComments} onOpenChange={(v) => !v && setSelectedPostForComments(null)}>
-        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white p-10 max-w-2xl h-[85vh] flex flex-col">
+        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white p-10 max-w-2xl h-[85vh] flex flex-col border-white/10 shadow-2xl">
           <DialogHeader className="text-center"><DialogTitle className="text-2xl font-black uppercase italic">{t('reflections')}</DialogTitle></DialogHeader>
           <ScrollArea className="flex-1 pr-4 mb-8">
             <div className="space-y-10">
@@ -628,7 +652,7 @@ export default function CommunityFeed() {
       </Dialog>
 
       <AlertDialog open={!!postToDelete} onOpenChange={(v) => !v && setPostToDelete(null)}>
-        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-2xl font-black uppercase italic text-center text-red-500">Terminate Signal?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-center pt-4">

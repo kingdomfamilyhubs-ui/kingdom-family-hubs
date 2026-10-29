@@ -37,12 +37,29 @@ import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { usePerspective } from "@/context/PerspectiveContext";
 import { useResolvedMedia } from "@/lib/media-vault";
+import { motion } from "framer-motion";
 
 function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
   const resolved = useResolvedMedia(src);
   if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><BookMarked className="h-10 w-10 text-white/5" /></div>;
   return <img src={resolved || src} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
 }
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.3
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }
+};
 
 export default function Dashboard() {
   const router = useRouter();
@@ -66,7 +83,6 @@ export default function Dashboard() {
 
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
-  // SECTOR SYNCHRONIZATION: Pull global signals to filter for HUB only
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
@@ -91,12 +107,19 @@ export default function Dashboard() {
   const role = profile?.roleId === "High Command" ? "Admin" : (profile?.roleId || "Kingdom Citizen");
 
   return (
-    <div className="max-w-6xl mx-auto space-y-10 animate-fade-in pb-32">
+    <motion.div 
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+      className="max-w-6xl mx-auto space-y-10 pb-32"
+    >
       
-      {/* HERO SECTOR (CHURCH ONLY) - EDGE TO EDGE */}
       {perspective === 'CHURCH' && (
         <>
-          <section className="-mx-6 md:-mx-12 lg:-mx-16 -mt-6 md:-mt-12 lg:-mt-16 mb-10 overflow-hidden shadow-2xl relative aspect-video bg-[#0b0e14]">
+          <motion.section 
+            variants={itemVariants}
+            className="-mx-6 md:-mx-12 lg:-mx-16 -mt-6 md:-mt-12 lg:-mt-16 mb-10 overflow-hidden shadow-2xl relative aspect-video bg-[#0b0e14] rounded-none"
+          >
             <div className="absolute inset-0 z-0">
                {churchHeroUrl ? (
                  <img src={churchHeroUrl} className="w-full h-full object-cover opacity-80" alt="Church Hero" />
@@ -107,10 +130,9 @@ export default function Dashboard() {
                )}
                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14]/40 via-transparent to-transparent" />
             </div>
-          </section>
+          </motion.section>
 
-          {/* MANTLE TITLE - POSITIONED BELOW HERO */}
-          <div className="space-y-4 px-2 mb-12">
+          <motion.div variants={itemVariants} className="space-y-4 px-2 mb-12">
              <Badge className="bg-primary text-white border-none font-black text-[10px] uppercase tracking-[0.5em] px-4 py-2 rounded-full w-fit shadow-xl">
                 CITIZEN TERMINAL
              </Badge>
@@ -118,12 +140,11 @@ export default function Dashboard() {
                 KINGDOM <br /> <span className="text-primary">CITIZENSHIP</span>
              </h3>
              <p className="text-primary font-black uppercase text-xs tracking-[0.6em] italic">SOVEREIGN PROTOCOL • 2026</p>
-          </div>
+          </motion.div>
         </>
       )}
 
-      {/* 1. IDENTITY HEADER */}
-      <header className="flex items-center justify-between px-2">
+      <motion.header variants={itemVariants} className="flex items-center justify-between px-2">
         <div className="flex items-center gap-6">
            <SmartAvatar src={profile?.photoURL} fallback={displayName[0]} className="h-16 w-16 md:h-20 md:w-20 rounded-[1.8rem] border-4 border-white/5 shadow-2xl" />
            <div className="flex flex-col">
@@ -131,12 +152,11 @@ export default function Dashboard() {
               <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mt-2 italic">{role}</p>
            </div>
         </div>
-      </header>
+      </motion.header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-2">
-        {/* 2. PRIMARY PROGRESS (TASKS) */}
-        <div className="lg:col-span-8">
-          <Card className="h-full rounded-[3rem] border-none bg-white p-10 md:p-12 relative overflow-hidden group shadow-2xl">
+        <motion.div variants={itemVariants} className="lg:col-span-8">
+          <Card className="h-full rounded-[3rem] border-none bg-white p-10 md:p-12 relative overflow-hidden group shadow-2xl hover:shadow-primary/5 transition-all">
              <div className="flex justify-between items-start mb-12 relative z-10">
                 <div className="flex items-center gap-4">
                    <div className="h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center border border-slate-100 shadow-inner">
@@ -156,60 +176,64 @@ export default function Dashboard() {
                 </div>
                 
                 <div className="h-8 w-full bg-slate-50 rounded-full overflow-hidden p-1.5 border border-slate-100 shadow-inner">
-                   <div 
-                     className="h-full bg-primary rounded-full transition-all duration-1000 ease-out relative overflow-hidden striped-progress shadow-xl shadow-primary/20" 
-                     style={{ width: '72%' }}
+                   <motion.div 
+                     initial={{ width: 0 }}
+                     animate={{ width: '72%' }}
+                     transition={{ duration: 1.5, ease: "easeOut", delay: 0.5 }}
+                     className="h-full bg-primary rounded-full relative overflow-hidden striped-progress shadow-xl shadow-primary/20" 
                    />
                 </div>
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">Grid Alignment Protocol Status</p>
              </div>
           </Card>
-        </div>
+        </motion.div>
 
-        {/* 3. BIFURCATED METRICS */}
         <div className="lg:col-span-4 flex flex-col gap-8">
-           <Card className="flex-1 rounded-[3rem] border-none bg-white p-10 space-y-10 shadow-xl relative overflow-hidden group">
-              <div className="flex justify-between items-start">
-                 <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-primary transition-all border border-slate-100">
-                    <Clock className="h-6 w-6" />
-                 </div>
-                 <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[8px] uppercase px-3 py-1 rounded-full">LIVE</Badge>
-              </div>
-              <div className="space-y-2">
-                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">STRENGTH</span>
-                 <div className="flex items-end justify-between">
-                    <h4 className="text-5xl md:text-6xl font-black italic leading-none text-slate-900 tracking-tighter">29</h4>
-                    <div className="flex items-center gap-1 text-[11px] font-black text-red-500 mb-2">
-                      <ChevronDown className="h-4 w-4" /> -2%
-                    </div>
-                 </div>
-              </div>
-           </Card>
+           <motion.div variants={itemVariants}>
+             <Card className="flex-1 rounded-[3rem] border-none bg-white p-10 space-y-10 shadow-xl relative overflow-hidden group hover:scale-[1.02] transition-transform">
+                <div className="flex justify-between items-start">
+                   <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-primary transition-all border border-slate-100">
+                      <Clock className="h-6 w-6" />
+                   </div>
+                   <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[8px] uppercase px-3 py-1 rounded-full">LIVE</Badge>
+                </div>
+                <div className="space-y-2">
+                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">STRENGTH</span>
+                   <div className="flex items-end justify-between">
+                      <h4 className="text-5xl md:text-6xl font-black italic leading-none text-slate-900 tracking-tighter">29</h4>
+                      <div className="flex items-center gap-1 text-[11px] font-black text-red-500 mb-2">
+                        <ChevronDown className="h-4 w-4" /> -2%
+                      </div>
+                   </div>
+                </div>
+             </Card>
+           </motion.div>
 
-           <Card className="flex-1 rounded-[3rem] border-none bg-white p-10 space-y-10 shadow-xl relative overflow-hidden group">
-              <div className="flex justify-between items-start">
-                 <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-primary transition-all border border-slate-100">
-                    <Users className="h-6 w-6" />
-                 </div>
-                 <Badge className="bg-primary/5 text-primary border-none font-black text-[8px] uppercase px-3 py-1 rounded-full">GLOBAL</Badge>
-              </div>
-              <div className="space-y-2">
-                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">MEMBERS</span>
-                 <div className="flex items-end justify-between">
-                    <h4 className="text-5xl md:text-6xl font-black italic leading-none text-slate-900 tracking-tighter">142</h4>
-                    <div className="flex items-center gap-1 text-[11px] font-black text-emerald-500 mb-2">
-                      <TrendingUp className="h-4 w-4" /> +10%
-                    </div>
-                 </div>
-              </div>
-           </Card>
+           <motion.div variants={itemVariants}>
+             <Card className="flex-1 rounded-[3rem] border-none bg-white p-10 space-y-10 shadow-xl relative overflow-hidden group hover:scale-[1.02] transition-transform">
+                <div className="flex justify-between items-start">
+                   <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-primary transition-all border border-slate-100">
+                      <Users className="h-6 w-6" />
+                   </div>
+                   <Badge className="bg-primary/5 text-primary border-none font-black text-[8px] uppercase px-3 py-1 rounded-full">GLOBAL</Badge>
+                </div>
+                <div className="space-y-2">
+                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">MEMBERS</span>
+                   <div className="flex items-end justify-between">
+                      <h4 className="text-5xl md:text-6xl font-black italic leading-none text-slate-900 tracking-tighter">142</h4>
+                      <div className="flex items-center gap-1 text-[11px] font-black text-emerald-500 mb-2">
+                        <TrendingUp className="h-4 w-4" /> +10%
+                      </div>
+                   </div>
+                </div>
+             </Card>
+           </motion.div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-10 px-2">
-        {/* 4. UPCOMING EVENTS & HUB STUDIES */}
         <section className="lg:col-span-7 space-y-12">
-           <div className="space-y-8">
+           <motion.div variants={itemVariants} className="space-y-8">
               <div className="flex items-center justify-between px-4">
                  <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white tracking-tighter">Upcoming Events</h3>
                  <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/calendar')} className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline">See Roster <ChevronRight className="ml-3 h-3 w-3 ml-1" /></Button>
@@ -235,10 +259,9 @@ export default function Dashboard() {
                    </Card>
                  ))}
               </div>
-           </div>
+           </motion.div>
 
-           {/* HUB STUDIES SECTION */}
-           <div className="space-y-8">
+           <motion.div variants={itemVariants} className="space-y-8">
               <div className="flex items-center justify-between px-4">
                  <div className="flex items-center gap-3">
                     <BookMarked className="h-6 w-6 text-primary" />
@@ -257,7 +280,7 @@ export default function Dashboard() {
                  {studiesLoading ? (
                    <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></div>
                  ) : (hubStudies && hubStudies.length > 0) ? hubStudies.map(study => (
-                   <Card key={study.id} className="rounded-3xl border-none shadow-xl bg-white overflow-hidden group cursor-pointer border border-slate-100" onClick={() => router.push(`/dashboard/bible-study/${study.id}`)}>
+                   <Card key={study.id} className="rounded-3xl border-none shadow-xl bg-white overflow-hidden group cursor-pointer border border-slate-100 hover:scale-[1.05] transition-transform" onClick={() => router.push(`/dashboard/bible-study/${study.id}`)}>
                       <div className="aspect-video relative overflow-hidden bg-slate-900">
                          <StudyImage src={study.headerURL} studyId={study.id} />
                       </div>
@@ -270,36 +293,36 @@ export default function Dashboard() {
                    <div className="col-span-full p-10 text-center bg-white/5 border border-dashed border-white/10 rounded-[2rem]"><p className="text-[10px] font-black uppercase text-slate-500">No hub studies archived</p></div>
                  )}
               </div>
-           </div>
+           </motion.div>
         </section>
 
-        {/* 5. TACTICAL GRID (QUICK ACTIONS) */}
         <section className="lg:col-span-5 space-y-8">
-           <div className="flex items-center gap-3 px-4">
+           <motion.div variants={itemVariants} className="flex items-center gap-3 px-4">
               <div className="h-1 w-8 bg-primary/20 rounded-full" />
               <h3 className="text-[11px] font-black uppercase text-slate-500 tracking-[0.5em]">COMMAND GRID</h3>
-           </div>
+           </motion.div>
            <div className="grid grid-cols-2 gap-6">
               {[
                 { label: "STRENGTHEN", icon: Banknote, href: "/dashboard/giving", color: "text-emerald-500", bg: "bg-emerald-50" },
                 { label: "INTERCEDE", icon: Flame, href: "/dashboard/prayer-wall", color: "text-red-500", bg: "bg-red-50" },
                 { label: "MEDITATE", icon: Book, href: "/dashboard/bible", color: "text-blue-500", bg: "bg-blue-50" },
                 { label: "EQUIP", icon: GraduationCap, href: "/dashboard/academy", color: "text-primary", bg: "bg-primary/5" }
-              ].map((action) => (
-                <Card 
-                  key={action.label} 
-                  className="rounded-[3rem] border-none bg-white p-10 flex flex-col items-center justify-center gap-5 group cursor-pointer hover:shadow-2xl transition-all shadow-xl border border-slate-100" 
-                  onClick={() => router.push(action.href)}
-                >
-                   <div className={cn("h-20 w-20 rounded-[2rem] flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 border-2 border-white", action.bg)}>
-                      <action.icon className={cn("h-10 w-10", action.color)} />
-                   </div>
-                   <span className="text-[11px] font-black uppercase italic tracking-widest text-slate-500 group-hover:text-primary transition-colors">{action.label}</span>
-                </Card>
+              ].map((action, i) => (
+                <motion.div key={action.label} variants={itemVariants} custom={i}>
+                  <Card 
+                    className="rounded-[3rem] border-none bg-white p-10 flex flex-col items-center justify-center gap-5 group cursor-pointer hover:shadow-2xl transition-all shadow-xl border border-slate-100 hover:-translate-y-1" 
+                    onClick={() => router.push(action.href)}
+                  >
+                    <div className={cn("h-20 w-20 rounded-[2rem] flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 border-2 border-white", action.bg)}>
+                        <action.icon className={cn("h-10 w-10", action.color)} />
+                    </div>
+                    <span className="text-[11px] font-black uppercase italic tracking-widest text-slate-500 group-hover:text-primary transition-colors">{action.label}</span>
+                  </Card>
+                </motion.div>
               ))}
            </div>
         </section>
       </div>
-    </div>
+    </motion.div>
   );
 }

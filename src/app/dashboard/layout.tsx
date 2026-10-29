@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { BottomNav } from "@/components/bottom-nav";
@@ -18,11 +18,11 @@ import { cn } from "@/lib/utils";
 import { setUserOnline } from "@/lib/presence";
 import { doc, getDoc, serverTimestamp } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { motion, AnimatePresence } from "framer-motion";
 
 /**
  * SOVEREIGN DASHBOARD ARCHITECTURE
- * Re-engineered with hardened Firestore synchronization to prevent assertion failures.
- * Implements the non-blocking pattern for all background identity signals.
+ * Re-engineered with Fluid Motion Protocol and hardened Firestore synchronization.
  */
 export default function DashboardLayout({
   children,
@@ -32,6 +32,7 @@ export default function DashboardLayout({
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const pathname = usePathname();
   const { isMobile, isTablet, isDesktop, isHydrated } = useResponsive();
 
   useEffect(() => {
@@ -42,7 +43,6 @@ export default function DashboardLayout({
     if (user && firestore) {
       const uRef = doc(firestore, "users", user.uid);
       
-      // 1. Identity Verification Signal (Safe Fetch)
       getDoc(uRef)
         .then((snap) => {
           if (!snap.exists()) {
@@ -57,7 +57,6 @@ export default function DashboardLayout({
           }
         })
         .catch(async () => {
-          // Construct rich error if permission is denied during initialization
           const permissionError = new FirestorePermissionError({
             path: uRef.path,
             operation: 'get',
@@ -65,7 +64,6 @@ export default function DashboardLayout({
           errorEmitter.emit('permission-error', permissionError);
         });
 
-      // 2. Presence Heartbeat (Non-Blocking)
       setUserOnline(firestore, user.uid);
     }
   }, [user, isUserLoading, router, firestore]);
@@ -100,9 +98,18 @@ export default function DashboardLayout({
               <AppHeader />
 
               <main className="flex-1 overflow-y-auto bg-transparent pb-32 scrollbar-hide">
-                <div className="p-6 md:p-12 lg:p-16 max-w-full">
-                  {children}
-                </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={pathname}
+                    initial={{ opacity: 0, y: 10, filter: "blur(5px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -10, filter: "blur(5px)" }}
+                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                    className="p-6 md:p-12 lg:p-16 max-w-full"
+                  >
+                    {children}
+                  </motion.div>
+                </AnimatePresence>
               </main>
 
               <GlobalSignalPlayer />
