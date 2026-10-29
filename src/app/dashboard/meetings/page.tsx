@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -20,7 +20,10 @@ import {
   Wifi,
   Search,
   CheckCircle2,
-  Trash2
+  Trash2,
+  ImageIcon,
+  Camera,
+  ShieldCheck
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
@@ -43,6 +46,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
+
+function MeetingCardImage({ src, id }: { src?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center opacity-20"><MonitorPlay className="h-10 w-10 text-white" /></div>;
+  return <img src={resolved || src} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Meeting Banner" />;
+}
 
 /**
  * Institutional Meetings & Conference Hub
@@ -53,10 +63,12 @@ export default function MeetingsHub() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [isCreating, setIsCreating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   
   const [form, setForm] = useState({
@@ -64,7 +76,8 @@ export default function MeetingsHub() {
     type: "VIRTUAL",
     startTime: "09:00",
     endTime: "10:30",
-    host: "Global HQ"
+    host: "Global HQ",
+    headerURL: ""
   });
 
   const profileRef = useMemoFirebase(() => 
@@ -80,6 +93,22 @@ export default function MeetingsHub() {
   const { data: meetings, isLoading } = useCollection(meetingsQuery);
 
   const isAdmin = ["High Command", "Admin", "Coordinator", "Secretary"].includes(profile?.roleId || "");
+
+  const handleHeaderUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const signalId = `meeting_header_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setForm(prev => ({ ...prev, headerURL: signalId }));
+      toast({ title: "Visual Signal Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleCreateRoom = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,7 +130,7 @@ export default function MeetingsHub() {
 
       toast({ title: "Meeting established", description: "Signal coordinate active." });
       setIsCreating(false);
-      setForm({ title: "", type: "VIRTUAL", startTime: "09:00", endTime: "10:30", host: profile?.fullName || "Global HQ" });
+      setForm({ title: "", type: "VIRTUAL", startTime: "09:00", endTime: "10:30", host: profile?.fullName || "Global HQ", headerURL: "" });
     } catch (e) {
       toast({ variant: "destructive", title: "Dispatch failed" });
     } finally {
@@ -147,16 +176,40 @@ export default function MeetingsHub() {
                     <Plus className="h-4 w-4 mr-2 text-primary" /> Establish Room
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg">
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg max-h-[90vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle className="text-3xl font-black uppercase italic">New Conference</DialogTitle>
-                    <DialogDescription className="text-slate-500">Dispatch a new meeting coordinate to the grid.</DialogDescription>
+                    <DialogDescription className="text-slate-400">Dispatch a new meeting coordinate to the grid.</DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleCreateRoom} className="space-y-6 pt-6">
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Briefing Title</Label>
                       <Input required className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={e => setForm({...form, title: e.target.value})} />
                     </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Room Banner</Label>
+                      <div 
+                        className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        {form.headerURL ? (
+                          <MeetingCardImage src={form.headerURL} id="form" />
+                        ) : (
+                          <>
+                            <ImageIcon className="h-8 w-8 text-slate-600 group-hover:text-primary transition-colors" />
+                            <span className="text-[9px] font-black uppercase text-slate-500">Authorized Image Sync</span>
+                          </>
+                        )}
+                        {isUploading && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                          </div>
+                        )}
+                      </div>
+                      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleHeaderUpload} />
+                    </div>
+
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase text-slate-500">Start Time</Label>
@@ -171,8 +224,8 @@ export default function MeetingsHub() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">Meeting Host</Label>
                       <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.host} onChange={e => setForm({...form, host: e.target.value})} />
                     </div>
-                    <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-                      {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Zap className="h-5 w-5 text-primary mr-2" />}
+                    <Button type="submit" disabled={submitting || isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                      {submitting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 text-primary mr-2" />}
                       Authorize Room
                     </Button>
                   </form>
@@ -229,34 +282,43 @@ export default function MeetingsHub() {
               ) : filteredMeetings.map((meeting) => (
                 <Card 
                   key={meeting.id} 
-                  className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group hover:scale-[1.01] transition-all border border-slate-50 relative"
+                  className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group hover:scale-[1.01] transition-all border border-slate-50 relative flex flex-col"
                   onClick={() => handleEnterRoom(meeting.id, meeting.title)}
                 >
-                  <div className="flex flex-col md:flex-row">
-                    <div className="p-8 md:p-12 bg-slate-50 flex flex-col items-center justify-center border-r border-slate-100 min-w-[160px] group-hover:bg-[#0b0e14] group-hover:text-white transition-colors">
-                      <span className="text-[8px] font-black uppercase text-slate-400 group-hover:text-primary transition-colors tracking-[0.3em]">DATE</span>
-                      <span className="text-4xl font-black text-slate-900 group-hover:text-white transition-colors mt-2">{meeting.date?.split('-')[2] || '??'}</span>
+                  <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
+                    <MeetingCardImage src={meeting.headerURL} id={meeting.id} />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                    
+                    <div className="absolute top-4 right-4 flex gap-2">
+                       <Badge className="bg-primary text-white border-none text-[7px] font-black uppercase px-3 py-1 rounded-full shadow-lg">{meeting.type}</Badge>
+                       {isAdmin && (
+                         <Button onClick={(e) => handleDeleteMeeting(meeting.id, e)} variant="ghost" size="icon" className="h-8 w-8 rounded-xl bg-red-500/20 backdrop-blur-md text-white hover:bg-red-500 transition-all">
+                           <Trash2 className="h-4 w-4" />
+                         </Button>
+                       )}
                     </div>
-                    <CardContent className="p-8 md:p-10 flex-1 flex flex-col md:flex-row md:items-center justify-between gap-8">
-                      <div className="space-y-4 min-w-0 flex-1">
-                        <div className="flex items-center gap-3">
-                          <Badge className="bg-primary/5 text-primary border-none text-[8px] font-black uppercase px-2 py-0.5">{meeting.type}</Badge>
-                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">HOST: {meeting.host}</span>
-                        </div>
-                        <h4 className="text-xl md:text-2xl font-black uppercase italic leading-none truncate pr-4 text-slate-900 group-hover:text-primary transition-colors">
-                          <AutoTranslate>{meeting.title}</AutoTranslate>
-                        </h4>
-                        <div className="flex items-center gap-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">
-                          <div className="flex items-center gap-2"><Clock className="h-3 w-3 text-primary" /> {meeting.startTime} - {meeting.endTime}</div>
-                          <div className="flex items-center gap-2"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> SECURE LINK</div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button className="h-12 px-8 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-lg">Enter Room</Button>
-                        {isAdmin && <Button onClick={(e) => handleDeleteMeeting(meeting.id, e)} variant="ghost" size="icon" className="h-12 w-12 rounded-xl text-red-500 hover:bg-red-50"><Trash2 className="h-4 w-4" /></Button>}
-                      </div>
-                    </CardContent>
+
+                    <div className="absolute bottom-6 left-8 right-8">
+                       <h4 className="text-2xl font-black uppercase italic text-white leading-none truncate drop-shadow-xl">
+                         <AutoTranslate>{meeting.title}</AutoTranslate>
+                       </h4>
+                    </div>
                   </div>
+
+                  <CardContent className="p-8 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-8 flex-1">
+                    <div className="space-y-4 min-w-0 flex-1">
+                      <div className="flex items-center gap-3">
+                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">HOST: {meeting.host}</span>
+                      </div>
+                      <div className="flex items-center gap-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                        <div className="flex items-center gap-2"><Clock className="h-3 w-3 text-primary" /> {meeting.startTime} - {meeting.endTime}</div>
+                        <div className="flex items-center gap-2"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> SECURE LINK</div>
+                      </div>
+                    </div>
+                    <Button className="h-12 px-8 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] shadow-lg hover:bg-black transition-all">
+                      Enter Room
+                    </Button>
+                  </CardContent>
                 </Card>
               ))}
             </div>
@@ -299,3 +361,4 @@ export default function MeetingsHub() {
     </div>
   );
 }
+

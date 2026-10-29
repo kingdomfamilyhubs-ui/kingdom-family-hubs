@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +23,10 @@ import {
   Edit3, 
   X, 
   CalendarCheck, 
-  RotateCcw 
+  RotateCcw,
+  ImageIcon,
+  Camera,
+  ShieldCheck
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, doc, serverTimestamp, deleteDoc, setDoc } from "firebase/firestore";
@@ -58,6 +62,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -78,14 +84,22 @@ const EVENT_ICONS: any = {
   LOCAL: Globe
 };
 
+function EventImage({ src, alt }: { src?: string, alt: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><CalendarIcon className="h-8 w-8 text-white/5" /></div>;
+  return <img src={resolved || src} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={alt} />;
+}
+
 export default function GlobalCalendar() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [isManaging, setIsManaging] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [eventToDelete, setEventToDelete] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -94,7 +108,8 @@ export default function GlobalCalendar() {
     date: "",
     type: "GLOBAL",
     description: "",
-    location: "Online"
+    location: "Online",
+    imageUrl: ""
   });
 
   // Hydration protection
@@ -117,6 +132,22 @@ export default function GlobalCalendar() {
   const { data: events, isLoading } = useCollection(eventsQuery);
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.roleId === "High Command" || profile?.roleId === "Coordinator";
+
+  const handleHeaderUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const signalId = `event_header_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setForm(prev => ({ ...prev, imageUrl: signalId }));
+      toast({ title: "Visual Signal Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleSaveEvent = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,7 +172,8 @@ export default function GlobalCalendar() {
         date: new Date().toISOString().split('T')[0],
         type: "GLOBAL",
         description: "",
-        location: "Online"
+        location: "Online",
+        imageUrl: ""
       });
     } catch (e) {
       toast({ variant: "destructive", title: "Save Failed" });
@@ -188,7 +220,8 @@ export default function GlobalCalendar() {
       date: event.date,
       type: event.type,
       description: event.description,
-      location: event.location
+      location: event.location,
+      imageUrl: event.imageUrl || ""
     });
     setIsEditing(true);
   };
@@ -200,7 +233,8 @@ export default function GlobalCalendar() {
       date: new Date().toISOString().split('T')[0],
       type: "GLOBAL",
       description: "",
-      location: "Online"
+      location: "Online",
+      imageUrl: ""
     });
     setIsEditing(true);
   };
@@ -272,7 +306,7 @@ export default function GlobalCalendar() {
                     Add New Event
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
+                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
                   <DialogHeader>
                     <DialogTitle className="text-2xl font-black uppercase italic text-white">
                       {selectedEvent ? 'Edit Event' : 'Add Event'}
@@ -286,6 +320,29 @@ export default function GlobalCalendar() {
                       <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Event Title</Label>
                       <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={(e) => setForm({...form, title: e.target.value})} required />
                     </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Banner</Label>
+                      <div 
+                        className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        {form.imageUrl ? (
+                          <EventImage src={form.imageUrl} alt="Form Preview" />
+                        ) : (
+                          <>
+                            <ImageIcon className="h-8 w-8 text-slate-600 group-hover:text-primary transition-colors" />
+                            <span className="text-[9px] font-black uppercase text-slate-500">Authorized Image Sync</span>
+                          </>
+                        )}
+                        {isUploading && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                          </div>
+                        )}
+                      </div>
+                      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleHeaderUpload} />
+                    </div>
                     
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
@@ -298,7 +355,7 @@ export default function GlobalCalendar() {
                           <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
                             <SelectValue placeholder="Select" />
                           </SelectTrigger>
-                          <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                          <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
                             <SelectItem value="GLOBAL">GLOBAL</SelectItem>
                             <SelectItem value="MINISTRY">MINISTRY</SelectItem>
                             <SelectItem value="DEPLOY">DEPLOYMENT</SelectItem>
@@ -318,8 +375,9 @@ export default function GlobalCalendar() {
                       <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white text-xs p-4" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} required />
                     </div>
 
-                    <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px]">
-                      {selectedEvent ? 'Update Event' : 'Add Event'}
+                    <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px]">
+                      {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-primary" />}
+                      {selectedEvent ? 'Update Event' : 'Dispatch Event'}
                     </Button>
                   </form>
                 </DialogContent>
@@ -360,38 +418,49 @@ export default function GlobalCalendar() {
               filteredEvents.map((event) => {
                 const Icon = EVENT_ICONS[event.type] || Globe;
                 return (
-                  <Card key={event.id} className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group hover:scale-[1.01] transition-all relative border border-slate-50">
-                    {isManaging && isAdmin && (
-                      <div className="absolute top-4 right-4 z-30 flex gap-2">
-                        <Button size="icon" variant="ghost" className="h-9 w-9 bg-slate-50 rounded-full hover:bg-accent hover:text-white transition-colors" onClick={() => openEdit(event)}>
-                          <Edit3 className="h-4 w-4" />
-                        </Button>
-                        <Button size="icon" variant="ghost" className="h-9 w-9 bg-slate-50 rounded-full hover:bg-red-500 hover:text-white transition-colors" onClick={() => setEventToDelete(event.id)}>
-                          <Trash2 className="h-4 w-4" />
+                  <Card key={event.id} className="rounded-[2.5rem] border-none shadow-xl bg-white overflow-hidden group transition-all relative border border-slate-50 flex flex-col">
+                    <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
+                      <EventImage src={event.imageUrl} alt={event.title} />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                      
+                      {isManaging && isAdmin && (
+                        <div className="absolute top-4 left-4 z-30 flex gap-2">
+                          <Button size="icon" variant="ghost" className="h-9 w-9 bg-white/10 backdrop-blur-md rounded-full hover:bg-accent hover:text-white transition-colors" onClick={(e) => { e.stopPropagation(); openEdit(event); }}>
+                            <Edit3 className="h-4 w-4" />
+                          </Button>
+                          <Button size="icon" variant="ghost" className="h-9 w-9 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-500 hover:text-white transition-colors" onClick={(e) => { e.stopPropagation(); setEventToDelete(event.id); }}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      )}
+
+                      <div className="absolute top-4 right-4">
+                        <Badge className="bg-accent text-white border-none font-black text-[7px] uppercase tracking-widest px-3 py-1 rounded-full shadow-lg">{event.type}</Badge>
+                      </div>
+
+                      <div className="absolute bottom-6 left-8 right-8">
+                         <h4 className="text-2xl font-black uppercase italic text-white leading-none truncate drop-shadow-xl">
+                            <AutoTranslate>{event.title}</AutoTranslate>
+                         </h4>
+                      </div>
+                    </div>
+
+                    <CardContent className="p-8 flex flex-col gap-6 flex-1">
+                      <p className="text-slate-500 text-xs font-medium leading-relaxed italic line-clamp-2">"{event.description}"</p>
+                      
+                      <div className="pt-6 border-t border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-6 mt-auto">
+                        <div className="flex flex-wrap gap-4 text-[9px] font-black uppercase text-slate-400">
+                          <span className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-primary" /> {event.location || 'Online'}</span>
+                          <span className="flex items-center gap-2"><CalendarIcon className="h-3.5 w-3.5 text-primary" /> {event.date}</span>
+                        </div>
+                        <Button 
+                          className="h-11 px-8 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] hover:bg-black transition-all whitespace-nowrap shadow-xl"
+                          onClick={() => toast({ title: "Registration Synchronized", description: "Your signal is confirmed for this event." })}
+                        >
+                          Attend Signal
+                          <ChevronRight className="ml-2 h-3.5 w-3.5 text-primary" />
                         </Button>
                       </div>
-                    )}
-                    <CardContent className="p-8 flex flex-col md:flex-row md:items-center justify-between gap-8">
-                      <div className="flex items-start gap-6">
-                        <div className="h-14 w-14 rounded-2xl bg-primary flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-colors shrink-0 shadow-lg">
-                          <Icon className="h-6 w-6" />
-                        </div>
-                        <div className="space-y-2 min-w-0">
-                          <div className="flex items-center gap-3 flex-wrap">
-                            <Badge className="bg-accent/10 text-accent border-none text-[7px] font-black uppercase tracking-widest px-2 py-0.5">{event.type}</Badge>
-                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest truncate">{event.location || 'Online'}</span>
-                          </div>
-                          <h4 className="text-xl font-black uppercase italic text-slate-900 leading-none truncate">{event.title}</h4>
-                          <p className="text-slate-500 text-xs font-medium leading-relaxed italic line-clamp-2">"{event.description}"</p>
-                        </div>
-                      </div>
-                      <Button 
-                        className="h-12 px-8 bg-[#0b0e14] text-white rounded-xl font-black uppercase text-[10px] hover:bg-accent transition-all whitespace-nowrap shadow-xl"
-                        onClick={() => toast({ title: "Registered", description: "You are now attending this event." })}
-                      >
-                        Attend
-                        <ChevronRight className="ml-2 h-3.5 w-3.5" />
-                      </Button>
                     </CardContent>
                   </Card>
                 );
@@ -405,30 +474,30 @@ export default function GlobalCalendar() {
                 <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
                   <Trash2 className="h-8 w-8 text-red-500" />
                 </div>
-                <AlertDialogTitle className="text-xl font-black uppercase italic text-center">Delete Event?</AlertDialogTitle>
+                <AlertDialogTitle className="text-xl font-black uppercase italic text-center">Terminate Signal?</AlertDialogTitle>
                 <AlertDialogDescription className="text-slate-400 text-center pt-4 italic">
-                  "This will permanently remove the event from the church calendar."
+                  "This action will permanently remove this event coordinate from the church grid."
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter className="pt-8 flex gap-4">
                 <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-[10px] font-black uppercase">Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteEvent} className="bg-red-600 rounded-full flex-1 h-12 text-[10px] font-black uppercase">Delete</AlertDialogAction>
+                <AlertDialogAction onClick={handleDeleteEvent} className="bg-red-600 rounded-full flex-1 h-12 text-[10px] font-black uppercase">Terminate</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
 
           {filteredEvents.length === 0 && upcomingEvents.length > 0 && (
             <div className="space-y-6 pt-10 border-t border-slate-100">
-              <h3 className="text-sm font-black uppercase italic text-slate-400 px-2 tracking-widest">Upcoming Events</h3>
+              <h3 className="text-sm font-black uppercase italic text-slate-400 px-2 tracking-widest">Upcoming Signals</h3>
               <div className="grid gap-4">
                 {upcomingEvents.slice(0, 3).map((event) => (
-                  <div key={event.id} className="flex items-center justify-between p-6 rounded-2xl bg-white shadow-sm border border-slate-50 group hover:border-accent/20 transition-all cursor-pointer" onClick={() => setDate(new Date(event.date))}>
+                  <div key={event.id} className="flex items-center justify-between p-6 rounded-[1.8rem] bg-white shadow-sm border border-slate-50 group hover:border-accent/20 transition-all cursor-pointer" onClick={() => setDate(new Date(event.date))}>
                     <div className="flex items-center gap-4">
                       <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-accent/10 group-hover:text-accent transition-colors">
                         <CalendarIcon className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="font-black uppercase italic text-xs text-slate-900">{event.title}</p>
+                        <p className="font-black uppercase italic text-xs text-slate-900"><AutoTranslate>{event.title}</AutoTranslate></p>
                         <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{format(new Date(event.date), "EEE, MMM do")}</p>
                       </div>
                     </div>
@@ -443,3 +512,4 @@ export default function GlobalCalendar() {
     </div>
   );
 }
+

@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +18,10 @@ import {
   Globe,
   AlertCircle,
   Shield,
-  Zap
+  Zap,
+  ImageIcon,
+  Camera,
+  ShieldCheck
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
@@ -55,6 +59,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
+import { AutoTranslate } from "@/components/auto-translate";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -70,14 +76,10 @@ const checkIsAdmin = (email?: string | null, phone?: string | null) => {
 
 const PHASES = ["RECRUIT", "IDENTIFY", "EQUIP", "DEPLOY"];
 
-function getProgramThematicBanner(phase: string, id: string) {
-  switch (phase) {
-    case "RECRUIT": return `https://picsum.photos/seed/recruit_${id}/1200/800`;
-    case "IDENTIFY": return `https://picsum.photos/seed/identify_${id}/1200/800`;
-    case "EQUIP": return `https://picsum.photos/seed/equip_${id}/1200/800`;
-    case "DEPLOY": return `https://picsum.photos/seed/deploy_${id}/1200/800`;
-    default: return `https://picsum.photos/seed/${id}/1200/800`;
-  }
+function ProgramBanner({ src, id, alt }: { src?: string, id: string, alt: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center opacity-20"><LayoutGrid className="h-12 w-12 text-white" /></div>;
+  return <img src={resolved || src} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt={alt} />;
 }
 
 export default function ChurchPrograms() {
@@ -85,9 +87,11 @@ export default function ChurchPrograms() {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [isManaging, setIsManaging] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [programToDelete, setProgramToDelete] = useState<string | null>(null);
   const [selectedProgram, setSelectedProgram] = useState<any>(null);
   const [form, setForm] = useState({
@@ -119,6 +123,22 @@ export default function ChurchPrograms() {
 
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.roleId === "High Command";
 
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const signalId = `prog_banner_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setForm(prev => ({ ...prev, image: signalId }));
+      toast({ title: "Visual Signal Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Upload Failed" });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const handleSaveProgram = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin) return;
@@ -129,7 +149,6 @@ export default function ChurchPrograms() {
     setDocumentNonBlocking(programRef, {
       ...form,
       id: programId,
-      image: form.image || getProgramThematicBanner(form.phase, programId),
       createdAt: selectedProgram ? selectedProgram.createdAt : serverTimestamp(),
       updatedAt: serverTimestamp()
     }, { merge: true });
@@ -235,7 +254,7 @@ export default function ChurchPrograms() {
                 Add New Program
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
               <DialogHeader>
                 <DialogTitle className="text-2xl font-black uppercase italic text-white">
                   {selectedProgram ? 'Edit Program' : 'New Program'}
@@ -249,6 +268,29 @@ export default function ChurchPrograms() {
                   <Label className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Program Title</Label>
                   <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={form.title} onChange={(e) => setForm({...form, title: e.target.value})} required />
                 </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Banner</Label>
+                  <div 
+                    className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {form.image ? (
+                      <ProgramBanner src={form.image} id="form" alt="Program Preview" />
+                    ) : (
+                      <>
+                        <ImageIcon className="h-8 w-8 text-slate-600 group-hover:text-primary transition-colors" />
+                        <span className="text-[9px] font-black uppercase text-slate-500">Authorized Image Sync</span>
+                      </>
+                    )}
+                    {isUploading && (
+                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                      </div>
+                    )}
+                  </div>
+                  <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handlePhotoUpload} />
+                </div>
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -257,7 +299,7 @@ export default function ChurchPrograms() {
                       <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white">
                         <SelectValue placeholder="Phase" />
                       </SelectTrigger>
-                      <SelectContent className="bg-[#0b0e14] text-white border-white/10">
+                      <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
                         {PHASES.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
                       </SelectContent>
                     </Select>
@@ -278,8 +320,9 @@ export default function ChurchPrograms() {
                   <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white text-xs p-4" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} required />
                 </div>
 
-                <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px]">
-                  {selectedProgram ? 'Update Program' : 'Create Program'}
+                <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px]">
+                  {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-primary" />}
+                  {selectedProgram ? 'Update Program' : 'Dispatch Program'}
                 </Button>
               </form>
             </DialogContent>
@@ -316,12 +359,7 @@ export default function ChurchPrograms() {
                 )}
                 
                 <div className="aspect-video relative overflow-hidden bg-slate-950">
-                  <img 
-                    src={program.image || getProgramThematicBanner(program.phase, program.id)} 
-                    alt={program.title} 
-                    className="object-cover w-full h-full opacity-40 group-hover:opacity-60 transition-opacity duration-700" 
-                    data-ai-hint="church program banner"
-                  />
+                  <ProgramBanner src={program.image} id={program.id} alt={program.title} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
                   <div className="absolute top-6 right-6">
                     <Badge className="bg-accent text-white border-none font-black text-[7px] px-3 py-1 uppercase tracking-widest rounded-full">{program.phase}</Badge>
@@ -330,11 +368,11 @@ export default function ChurchPrograms() {
                 
                 <CardContent className="p-8 space-y-6 relative z-10 flex-1 flex flex-col">
                   <div className="space-y-2">
-                    <h4 className="text-xl font-black uppercase italic group-hover:text-accent transition-colors leading-none truncate">{program.title}</h4>
+                    <h4 className="text-xl font-black uppercase italic group-hover:text-accent transition-colors leading-none truncate"><AutoTranslate>{program.title}</AutoTranslate></h4>
                     <p className="text-[8px] font-black text-slate-500 uppercase tracking-[0.2em]">{program.focus} • {program.frequency}</p>
                   </div>
                   
-                  <p className="text-slate-400 text-xs font-medium leading-relaxed italic line-clamp-3">"{program.description}"</p>
+                  <p className="text-slate-400 text-xs font-medium leading-relaxed italic line-clamp-3">"<AutoTranslate>{program.description}</AutoTranslate>"</p>
                   
                   <div className="mt-auto pt-6 border-t border-white/5">
                     {isAligned ? (
@@ -399,3 +437,4 @@ export default function ChurchPrograms() {
     </div>
   );
 }
+
