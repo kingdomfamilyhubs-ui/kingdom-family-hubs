@@ -193,11 +193,11 @@ export default function Dashboard() {
         <>
           <motion.section 
             variants={itemVariants}
-            className="-mx-6 md:-mx-12 lg:-mx-16 -mt-6 md:-mt-12 lg:-mt-16 mb-10 overflow-hidden shadow-2xl relative aspect-video bg-[#0b0e14] rounded-none"
+            className="-mx-6 md:-mx-12 lg:-mx-16 -mt-6 md:-mt-12 lg:-mt-16 mb-10 overflow-hidden shadow-2xl relative aspect-video md:aspect-[2.4/1] bg-[#0b0e14] rounded-none"
           >
             <div className="absolute inset-0 z-0">
                {churchHeroUrl ? (
-                 <img src={churchHeroUrl} className="w-full h-full object-cover opacity-80" alt="Church Hero" />
+                 <img src={churchHeroUrl} className="w-full h-full object-cover object-center opacity-80" alt="Church Hero" />
                ) : (
                  <div className="w-full h-full bg-gradient-to-br from-slate-900 to-black flex items-center justify-center">
                     <Building className="h-20 w-20 text-white/5" />
@@ -223,11 +223,11 @@ export default function Dashboard() {
         <>
           <motion.section 
             variants={itemVariants}
-            className="-mx-6 md:-mx-12 lg:-mx-16 -mt-6 md:-mt-12 lg:-mt-16 mb-10 overflow-hidden shadow-2xl relative aspect-video bg-[#051a14] rounded-none"
+            className="-mx-6 md:-mx-12 lg:-mx-16 -mt-6 md:-mt-12 lg:-mt-16 mb-10 overflow-hidden shadow-2xl relative aspect-video md:aspect-[2.4/1] bg-[#051a14] rounded-none"
           >
             <div className="absolute inset-0 z-0">
                {hubHeroUrl ? (
-                 <img src={hubHeroUrl} className="w-full h-full object-cover opacity-80" alt="Hub Hero" />
+                 <img src={hubHeroUrl} className="w-full h-full object-cover object-center opacity-80" alt="Hub Hero" />
                ) : (
                  <div className="w-full h-full bg-gradient-to-br from-emerald-900 to-black flex items-center justify-center">
                     <Users className="h-20 w-20 text-white/5" />
@@ -356,7 +356,7 @@ export default function Dashboard() {
                       onClick={() => router.push('/dashboard/leadership/calendar')}
                      >
                         <div className="flex items-center gap-6">
-                           <div className="h-16 w-16 rounded-[1.5rem] flex items-center justify-center border-2 border-slate-100 group-hover:bg-primary group-hover:text-white transition-all bg-slate-50/50">
+                           <div className="h-16 w-16 rounded-xl flex items-center justify-center border-2 border-slate-100 group-hover:bg-primary group-hover:text-white transition-all bg-slate-50/50">
                               <Icon className="h-7 w-7 text-primary group-hover:text-white" />
                            </div>
                            <div className="space-y-1">

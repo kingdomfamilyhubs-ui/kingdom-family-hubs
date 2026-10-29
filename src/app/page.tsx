@@ -13,7 +13,7 @@ import { Users, Zap } from "lucide-react";
 /**
  * SOVEREIGN LANDING GRID
  * Re-engineered for professional vertical centering and high-impact identity.
- * UPDATED: Large Unbound Logo Overlay in Hero Sector.
+ * UPDATED: Large Unbound Logo Overlay in Hero Sector with Golden Ratio Aspect Guards.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -33,11 +33,11 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-black flex flex-col relative overflow-hidden font-body text-white">
       
-      {/* TOP SECTOR: HERO IMAGE - PROFESSIONAL PROPORTIONS */}
-      <section className="relative h-[45vh] md:h-[55vh] w-full overflow-hidden shrink-0">
+      {/* TOP SECTOR: HERO IMAGE - CINEMATIC ASPECT GUARD */}
+      <section className="relative aspect-video md:aspect-[2.4/1] w-full overflow-hidden shrink-0 bg-[#020617] shadow-2xl">
         {heroUrl ? (
           <motion.div 
-            initial={{ opacity: 0, scale: 1.1 }}
+            initial={{ opacity: 0, scale: 1.05 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.5, ease: "easeOut" }}
             className="relative w-full h-full"
@@ -78,7 +78,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, scale: 0.5, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="relative"
+            className="relative flex items-center justify-center"
           >
             {/* Halo Glow - Expanded for large logo */}
             <div className="absolute inset-[-60px] bg-primary/20 blur-[80px] rounded-full animate-pulse" />
