@@ -80,6 +80,41 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }
 };
 
+const COMMAND_ACTIONS = [
+  { 
+    label: "STRENGTHEN", 
+    icon: Banknote, 
+    href: "/dashboard/giving", 
+    color: "from-[#00d28d] to-[#00a36c]",
+    glow: "shadow-[0_0_40px_rgba(0,210,141,0.2)]",
+    accent: "bg-[#00d28d]"
+  },
+  { 
+    label: "INTERCEDE", 
+    icon: Flame, 
+    href: "/dashboard/prayer-wall", 
+    color: "from-[#ff4b5c] to-[#d93a4a]",
+    glow: "shadow-[0_0_40px_rgba(255,75,92,0.2)]",
+    accent: "bg-[#ff4b5c]"
+  },
+  { 
+    label: "MEDITATE", 
+    icon: Book, 
+    href: "/dashboard/bible", 
+    color: "from-[#3b82f6] to-[#2563eb]",
+    glow: "shadow-[0_0_40px_rgba(59,130,246,0.2)]",
+    accent: "bg-[#3b82f6]"
+  },
+  { 
+    label: "EQUIP", 
+    icon: GraduationCap, 
+    href: "/dashboard/academy", 
+    color: "from-[#ff7a00] to-[#e66a00]",
+    glow: "shadow-[0_0_40px_rgba(255,122,0,0.2)]",
+    accent: "bg-[#ff7a00]"
+  }
+];
+
 export default function Dashboard() {
   const router = useRouter();
   const firestore = useFirestore();
@@ -103,10 +138,8 @@ export default function Dashboard() {
 
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
-  // TEMPORAL LOGIC: Securely compute today's date signal
   const today = useMemo(() => new Date().toISOString().split('T')[0], []);
 
-  // SIGNAL SYNCHRONIZATION: Pull active Events
   const eventsQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "calendar_events"), 
@@ -118,7 +151,6 @@ export default function Dashboard() {
   );
   const { data: upcomingEvents, isLoading: eventsLoading } = useCollection(eventsQuery);
 
-  // SIGNAL SYNCHRONIZATION: Pull Mission Programs (Projects)
   const programsQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "church_programs"), 
@@ -129,7 +161,6 @@ export default function Dashboard() {
   );
   const { data: activePrograms, isLoading: programsLoading } = useCollection(programsQuery);
 
-  // SECTOR SYNCHRONIZATION: Pull HUB specific studies
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
@@ -401,37 +432,51 @@ export default function Dashboard() {
                       </div>
                    </Card>
                  )) : (
-                   <div className="col-span-full p-10 text-center bg-white/5 border border-dashed border-white/10 rounded-[2rem]"><p className="text-[10px] font-black uppercase text-slate-500">No hub studies archived</p></div>
+                   <div className="col-span-full p-10 text-center bg-white/5 border border-dashed border-slate-200 rounded-[2rem]"><p className="text-[10px] font-black uppercase text-slate-400">No hub studies archived</p></div>
                  )}
               </div>
            </motion.div>
         </section>
 
-        <section className="lg:col-span-5 space-y-8">
-           <motion.div variants={itemVariants} className="flex items-center gap-3 px-4">
-              <div className="h-1.5 w-8 bg-[#ff7a00] rounded-full" />
-              <h3 className="text-[11px] font-black uppercase text-slate-500 tracking-[0.5em]">COMMAND GRID</h3>
+        <section className="lg:col-span-5 space-y-12">
+           <motion.div variants={itemVariants} className="flex items-center gap-4 px-4">
+              <div className="h-1 w-10 bg-gradient-to-r from-blue-500 via-purple-500 to-primary rounded-full shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
+              <h3 className="text-[11px] font-black uppercase text-white tracking-[0.5em] italic">COMMAND GRID</h3>
            </motion.div>
            <div className="grid grid-cols-2 gap-8">
-              {[
-                { label: "STRENGTHEN", icon: Banknote, href: "/dashboard/giving", color: "text-emerald-500", bg: "bg-emerald-50" },
-                { label: "INTERCEDE", icon: Flame, href: "/dashboard/prayer-wall", color: "text-red-500", bg: "bg-red-50" },
-                { label: "MEDITATE", icon: Book, href: "/dashboard/bible", color: "text-blue-500", bg: "bg-blue-50" },
-                { label: "EQUIP", icon: GraduationCap, href: "/dashboard/academy", color: "text-primary", bg: "bg-primary/5" }
-              ].map((action, i) => (
-                <motion.div key={action.label} variants={itemVariants} custom={i}>
-                  <Card 
-                    className="rounded-[4.5rem] border-none bg-white p-10 flex flex-col items-center justify-center gap-6 group cursor-pointer shadow-[0_20px_50px_-10px_rgba(0,0,0,0.06)] hover:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 hover:-translate-y-2 border border-slate-50" 
-                    onClick={() => router.push(action.href)}
-                  >
-                    <div className={cn(
-                      "h-24 w-24 rounded-[2.8rem] flex items-center justify-center transition-all duration-500 group-hover:scale-110 shadow-lg border-[6px] border-white ring-1 ring-slate-100", 
-                      action.bg
-                    )}>
-                        <action.icon className={cn("h-10 w-10", action.color)} />
-                    </div>
-                    <span className="text-[10px] font-black uppercase italic tracking-[0.25em] text-slate-400 group-hover:text-slate-900 transition-colors duration-500">{action.label}</span>
-                  </Card>
+              {COMMAND_ACTIONS.map((action, i) => (
+                <motion.div 
+                  key={action.label} 
+                  variants={itemVariants} 
+                  custom={i}
+                  whileHover={{ y: -8, scale: 1.02 }}
+                  className={cn(
+                    "relative aspect-square rounded-[3.5rem] bg-[#0b0e14] border border-white/5 flex flex-col items-center justify-center gap-8 shadow-2xl transition-all duration-500 group overflow-hidden cursor-pointer",
+                    action.glow
+                  )}
+                  onClick={() => router.push(action.href)}
+                >
+                  {/* Atmospheric Light Nodes */}
+                  <div className={cn("absolute -top-12 -left-12 w-32 h-32 blur-[60px] opacity-20 rounded-full", action.accent)} />
+                  <div className={cn("absolute -bottom-12 -right-12 w-24 h-24 blur-[50px] opacity-10 rounded-full", action.accent)} />
+                  
+                  {/* Ultra-Glossy Icon Sector */}
+                  <div className={cn(
+                    "h-24 w-24 md:h-32 md:w-32 rounded-[2.8rem] bg-gradient-to-br flex items-center justify-center relative shadow-[inset_0_2px_10px_rgba(255,255,255,0.15)]",
+                    action.color
+                  )}>
+                    <div className="absolute inset-0 bg-white/10 rounded-[2.8rem] blur-[1px] opacity-50" />
+                    <action.icon className="h-10 w-10 md:h-14 md:w-14 text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] relative z-10" />
+                  </div>
+
+                  {/* Typographic Identity & Accent */}
+                  <div className="flex flex-col items-center gap-5 relative z-10">
+                    <span className="text-xs md:text-sm font-black text-white tracking-[0.25em] italic">{action.label}</span>
+                    <div className={cn("h-1 w-10 rounded-full shadow-lg opacity-80", action.accent)} />
+                  </div>
+                  
+                  {/* Radial Grid Overlay */}
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.02)_0%,transparent_80%)] pointer-events-none" />
                 </motion.div>
               ))}
            </div>
@@ -440,4 +485,3 @@ export default function Dashboard() {
     </motion.div>
   );
 }
-
