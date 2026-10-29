@@ -372,7 +372,7 @@ export default function ChurchPrograms() {
                   <ProgramBanner src={program.image} id={program.id} alt={program.title} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-transparent to-transparent" />
                   <div className="absolute top-6 right-6">
-                    <Badge className="bg-accent text-white border-none font-black text-[7px] px-3 py-1 uppercase tracking-widest rounded-full">{program.phase}</Badge>
+                    <Badge className="bg-accent text-primary-foreground border-none font-black text-[7px] px-3 py-1 uppercase tracking-widest rounded-full">{program.phase}</Badge>
                   </div>
                 </div>
                 
@@ -401,9 +401,9 @@ export default function ChurchPrograms() {
                       )}
                       <Button 
                         onClick={() => setContributingProgram(program)}
-                        className="flex-1 h-11 bg-accent hover:brightness-110 text-primary font-black uppercase text-[9px] rounded-xl shadow-lg gap-2"
+                        className="flex-1 h-11 bg-accent hover:brightness-110 text-accent-foreground font-black uppercase text-[9px] rounded-xl shadow-lg gap-2"
                       >
-                        <Banknote className="h-4 w-4" /> Support
+                        <Banknote className="h-4 w-4 text-accent-foreground" /> Support
                       </Button>
                     </div>
                   </div>
@@ -417,10 +417,8 @@ export default function ChurchPrograms() {
       {/* PROJECT SUPPORT DIALOG */}
       <Dialog open={!!contributingProgram} onOpenChange={(v) => !v && setContributingProgram(null)}>
         <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
-          <DialogHeader className="flex flex-col items-center text-center">
-            <div className="h-20 w-20 rounded-[2.2rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl mb-6">
-              <Zap className="h-10 w-10 text-primary" />
-            </div>
+          <DialogHeader>
+            <div className="flex items-center gap-3 text-primary font-black uppercase text-[10px] mb-2"><Zap className="h-4 w-4" /> Stewardship Synchronization</div>
             <DialogTitle className="text-3xl font-black uppercase italic">Project Support</DialogTitle>
             <DialogDescription className="text-slate-500 pt-2">
               Authorize stewardship dispatch for <span className="text-white font-black italic">{contributingProgram?.title}</span>.
