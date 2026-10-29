@@ -188,7 +188,7 @@ export default function ChurchMandatePage() {
   );
   const { data: allLeaders, isLoading: leadersLoading } = useCollection(leadersQuery);
 
-  // SECTOR SYNCHRONIZATION: Pull global signals to handle legacy data (untagged -> CHURCH)
+  // SECTOR SYNCHRONIZATION: Pull CHURCH and LEGACY studies
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
@@ -199,12 +199,11 @@ export default function ChurchMandatePage() {
   );
   const { data: rawStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
 
-  // Filter: Legacy (untagged) groups default to CHURCH
   const churchStudies = React.useMemo(() => {
     return (rawStudies || []).filter(s => !s.targetAccount || s.targetAccount === 'CHURCH').slice(0, 6);
   }, [rawStudies]);
 
-  // SECTOR SYNCHRONIZATION: Pull active CHURCH articles (Legacy -> CHURCH)
+  // SECTOR SYNCHRONIZATION: Pull active CHURCH briefings
   const articlesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "leadership_articles"), 
@@ -307,7 +306,6 @@ export default function ChurchMandatePage() {
         </Card>
       </section>
 
-      {/* SCRIPTURE MASTERY SECTOR */}
       <section className="px-2 space-y-10">
         <div className="flex items-center justify-between px-2">
            <div className="flex items-center gap-3">
@@ -316,7 +314,7 @@ export default function ChurchMandatePage() {
            </div>
            <div className="flex items-center gap-3">
              {isAdmin && (
-               <Button onClick={() => router.push('/dashboard/bible-study')} className="h-9 px-4 bg-primary text-white font-black uppercase text-[8px] rounded-xl shadow-lg">
+               <Button onClick={() => router.push('/dashboard/bible-study')} className="h-8 px-4 bg-primary text-white font-black uppercase text-[8px] rounded-xl shadow-lg">
                  <Plus className="h-3 w-3 mr-1" /> Add Church Study
                </Button>
              )}
@@ -357,7 +355,6 @@ export default function ChurchMandatePage() {
         )}
       </section>
 
-      {/* STRATEGIC BRIEFINGS SECTOR */}
       <section className="px-2 space-y-10">
         <div className="flex items-center justify-between px-2">
            <div className="flex items-center gap-3">
@@ -374,7 +371,7 @@ export default function ChurchMandatePage() {
         ) : (churchArticles && churchArticles.length > 0) ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {churchArticles.map((article) => (
-              <Card key={article.id} className="rounded-[2.5rem] border-none shadow-md bg-white overflow-hidden group hover:shadow-xl transition-all border border-slate-100 flex flex-col h-full cursor-pointer" onClick={() => setSelectedArticle(article)}>
+              <Card key={article.id} className="rounded-[2.5rem] border-none shadow-md bg-white overflow-hidden group hover:shadow-xl transition-all border border-slate-50 flex flex-col h-full cursor-pointer" onClick={() => setSelectedArticle(article)}>
                 <div className="aspect-video relative overflow-hidden bg-slate-100 shrink-0">
                   <ArticleHeaderImage src={article.imageUrl} category={article.category} id={article.id} />
                   <div className="absolute top-4 right-4 flex flex-col items-end gap-2">

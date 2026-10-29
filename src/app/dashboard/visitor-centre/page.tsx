@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -82,7 +81,6 @@ const itemVariants = {
 
 /**
  * HIGH-FIDELITY VISITOR COMMAND TERMINAL
- * THEME: Professional White Background, Navy Command Cards, Gold Buttons.
  */
 export default function VisitorDashboard() {
   const { user } = useUser();
@@ -127,20 +125,17 @@ export default function VisitorDashboard() {
 
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
-  // SECTOR SYNCHRONIZATION: Pull global signals to filter for VISITOR only
+  // SECTOR SYNCHRONIZATION: Pull VISITOR specific studies
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
+      where("targetAccount", "==", "VISITOR"),
       orderBy("createdAt", "desc"), 
       limit(20)
     ) : null, 
     [firestore]
   );
-  const { data: rawStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
-
-  const visitorStudies = React.useMemo(() => {
-    return (rawStudies || []).filter(s => s.targetAccount === 'VISITOR').slice(0, 3);
-  }, [rawStudies]);
+  const { data: visitorStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
 
   const handleDispatchIntro = async () => {
     if (!user || !introductionText.trim() || !firestore) return;
@@ -165,6 +160,7 @@ export default function VisitorDashboard() {
     } catch (e) {
       toast({ variant: "destructive", title: "Broadcast Failed" });
     } finally {
+      setIntroductionText("");
       setSubmittingIntro(false);
     }
   };
@@ -230,7 +226,7 @@ export default function VisitorDashboard() {
         </div>
       </motion.section>
 
-      {/* MANTLE ADVANCEMENT INVITATION (Conditional) */}
+      {/* MANTLE ADVANCEMENT INVITATION */}
       {isEligible && profile?.accountType === "VISITOR" && (
         <section className="max-w-[1600px] mx-auto px-6 md:px-10 mb-12">
           <Card className="rounded-[3rem] border-none bg-emerald-600 text-white p-8 md:p-12 shadow-2xl relative overflow-hidden group border-b-8 border-emerald-800">
@@ -370,7 +366,7 @@ export default function VisitorDashboard() {
           </Card>
         </div>
 
-        {/* COLUMN 2: PRIMARY BROADCAST & STUDIES */}
+        {/* COLUMN 2: VISITOR STUDIES ROSTER */}
         <div className="lg:col-span-6 space-y-10">
           <div className="text-center py-10 space-y-8 bg-slate-50 rounded-[3rem] border border-slate-100 shadow-inner">
              <div className="flex flex-col items-center gap-6">
@@ -378,7 +374,7 @@ export default function VisitorDashboard() {
                    <Users className="h-10 w-10 md:h-14 md:w-14 text-primary opacity-20" />
                 </div>
                 <div className="space-y-2">
-                   <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter leading-none text-slate-900">FAMILY <br /> HUB</h1>
+                   <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter leading-none text-slate-900">VISITOR <br /> PORTAL</h1>
                    <p className="text-[9px] md:text-[11px] font-bold text-slate-500 uppercase tracking-[0.4em] italic mt-4 px-10">
                      Register for Events, Join a Sector, and Synchronize with the Mandate.
                    </p>

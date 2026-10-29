@@ -24,7 +24,8 @@ import {
   Globe,
   Home,
   Shield,
-  Zap
+  Zap,
+  MoreHorizontal
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -128,10 +129,13 @@ export default function BibleStudyHub() {
       s.description?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    // ADMIN: View everything for management
     if (isAdmin) return all;
 
+    // USERS: Filter strictly by active perspective
     return all.filter(s => {
       if (perspective === 'CHURCH') {
+        // Church sees CHURCH tagged studies OR legacy studies (null/undefined)
         return !s.targetAccount || s.targetAccount === 'CHURCH';
       }
       return s.targetAccount === perspective;
@@ -164,7 +168,7 @@ export default function BibleStudyHub() {
     setDocumentNonBlocking(studyRef, {
       ...form,
       id: studyId,
-      memberIds: selectedStudy ? selectedStudy.memberIds : [user.uid],
+      memberIds: selectedStudy ? (selectedStudy.memberIds || []) : [user.uid],
       createdAt: selectedStudy ? selectedStudy.createdAt : serverTimestamp(),
       updatedAt: serverTimestamp()
     }, { merge: true });
@@ -182,7 +186,8 @@ export default function BibleStudyHub() {
     setStudyToDelete(null);
   };
 
-  const handleJoinLeave = (study: any) => {
+  const handleJoinLeave = (study: any, e: React.MouseEvent) => {
+    e.stopPropagation();
     if (!user) return;
     const isMember = study.memberIds?.includes(user.uid);
     const studyRef = doc(firestore!, "bible_studies", study.id);
@@ -222,7 +227,7 @@ export default function BibleStudyHub() {
       location: study.location,
       meetingUrl: study.meetingUrl || "",
       headerURL: study.headerURL || "",
-      targetAccount: study.targetAccount || perspective
+      targetAccount: study.targetAccount || (isAdmin ? "CHURCH" : perspective)
     });
     setIsEditing(true);
   };
@@ -246,7 +251,7 @@ export default function BibleStudyHub() {
               <BookMarked className="h-4 w-4" />
               {getPathLabel()}
             </div>
-            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Scripture Hub</h2>
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900 tracking-tighter">Scripture Hub</h2>
             <p className="text-muted-foreground text-xs font-medium max-w-xl italic">
               {isAdmin 
                 ? "Manage and redirect study coordinates across the global grid sectors."
@@ -358,7 +363,7 @@ export default function BibleStudyHub() {
       <AnimatePresence mode="popLayout">
         {isLoading ? (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center justify-center py-20 gap-4">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
             <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Searching Grid...</p>
           </motion.div>
         ) : filteredStudies.length === 0 ? (
@@ -399,15 +404,15 @@ export default function BibleStudyHub() {
                           {isAdmin && (
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/10">
+                                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/10" onClick={e => e.stopPropagation()}>
                                   <ChevronDown className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
-                                <DropdownMenuItem onClick={() => openEdit(study)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
+                                <DropdownMenuItem onClick={(e) => { e.stopPropagation(); openEdit(study); }} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
                                   <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => setStudyToDelete(study.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer focus:bg-red-500/10 py-2 px-3">
+                                <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setStudyToDelete(study.id); }} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer focus:bg-red-500/10 py-2 px-3">
                                   <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
@@ -415,7 +420,7 @@ export default function BibleStudyHub() {
                           )}
                         </div>
                         <Badge className="bg-white/90 backdrop-blur-md text-[#0b0e14] border-none text-[6px] font-black uppercase px-2 py-0.5 rounded-sm">
-                          {study.targetAccount || 'CHURCH'} SECTOR
+                          {(study.targetAccount || 'CHURCH').replace('_', ' ')} SECTOR
                         </Badge>
                       </div>
                       <div className="absolute bottom-4 left-6 right-6">
@@ -457,7 +462,7 @@ export default function BibleStudyHub() {
                         </Button>
                       ) : (
                         <Button 
-                          onClick={() => handleJoinLeave(study)} 
+                          onClick={(e) => handleJoinLeave(study, e)} 
                           className="w-full h-14 bg-primary text-white rounded-2xl font-black uppercase text-[10px] shadow-lg transition-all hover:scale-[1.02] active:scale-95"
                         >
                           Join Bible Study

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -85,19 +84,17 @@ export default function Dashboard() {
 
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
+  // SECTOR SYNCHRONIZATION: Pull HUB specific studies
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
+      where("targetAccount", "==", "HUB"),
       orderBy("createdAt", "desc"), 
       limit(20)
     ) : null, 
     [firestore]
   );
-  const { data: rawStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
-
-  const hubStudies = React.useMemo(() => {
-    return (rawStudies || []).filter(s => s.targetAccount === 'HUB').slice(0, 3);
-  }, [rawStudies]);
+  const { data: hubStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
 
   if (profileLoading) return (
     <div className="h-full flex flex-col items-center justify-center py-40">
@@ -305,7 +302,7 @@ export default function Dashboard() {
                         <Plus className="h-3 w-3 mr-1" /> Add Hub Study
                       </Button>
                     )}
-                    <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View Hub Hub <ChevronRight className="h-3 w-3 ml-1" /></Button>
+                    <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View All <ChevronRight className="h-3 w-3 ml-1" /></Button>
                  </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
