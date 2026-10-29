@@ -23,7 +23,8 @@ import {
   Camera,
   Globe,
   Home,
-  Shield
+  Shield,
+  Zap
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -85,7 +86,7 @@ export default function BibleStudyHub() {
   const { toast } = useToast();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { perspective, isAdmin: isPerspectiveAdmin } = usePerspective();
+  const { perspective } = usePerspective();
   
   const [searchTerm, setSearchTerm] = useState("");
   const [isEditing, setIsEditing] = useState(false);
@@ -111,28 +112,25 @@ export default function BibleStudyHub() {
   );
   const { data: profile } = useDoc(profileRef);
 
-  // SECTOR SYNCHRONIZATION: Filter bible study groups by the active perspective/mantle
-  // ADMIN BYPASS: High Command sees all signals to manage them and re-direct to correct accounts
+  const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
+
   const studiesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     
-    // Check if user is an authorized administrator
-    const isGlobalAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
-    
-    if (isGlobalAdmin) {
+    // ADMIN BYPASS: High Command sees all signals to manage/redirect them
+    if (isAdmin) {
       return query(collection(firestore, "bible_studies"), orderBy("createdAt", "desc"));
     }
     
+    // SECTOR SYNCHRONIZATION: Users only see studies for their active mantle
     return query(
       collection(firestore, "bible_studies"), 
       where("targetAccount", "==", perspective),
       orderBy("createdAt", "desc")
     );
-  }, [firestore, perspective, profile?.roleId]);
+  }, [firestore, perspective, isAdmin]);
 
   const { data: studies, isLoading } = useCollection(studiesQuery);
-
-  const isAdmin = ["High Command", "Coordinator", "Secretary", "Admin"].includes(profile?.roleId || "");
 
   const handleHeaderUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -228,6 +226,16 @@ export default function BibleStudyHub() {
     s.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const getPathLabel = () => {
+    if (isAdmin) return "Global Repository Overview";
+    switch(perspective) {
+      case 'VISITOR': return "Foundational Orientation Path";
+      case 'HUB': return "Community Fellowship Path";
+      case 'CHURCH': return "Apostolic Equipment Path";
+      default: return "Scripture Hub";
+    }
+  };
+
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-1">
@@ -235,13 +243,13 @@ export default function BibleStudyHub() {
           <div className="space-y-2 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-primary font-black uppercase tracking-[0.3em] text-[10px]">
               <BookMarked className="h-4 w-4" />
-              {isAdmin ? "Global Command Overview" : `${perspective} Sector Network`}
+              {getPathLabel()}
             </div>
             <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Scripture Hub</h2>
-            <p className="text-muted-foreground text-xs font-medium max-w-xl">
+            <p className="text-muted-foreground text-xs font-medium max-w-xl italic">
               {isAdmin 
-                ? "Manage and direct study groups to their authorized sector coordinates."
-                : `Join a community group to study God's Word together in the ${perspective} sector.`
+                ? "Manage and redirect study coordinates across the global grid sectors."
+                : `Active equipment tracks for the ${perspective} sector mandate.`
               }
             </p>
           </div>
@@ -251,7 +259,7 @@ export default function BibleStudyHub() {
               <Dialog open={isEditing} onOpenChange={(v) => { setIsEditing(v); if (!v) setSelectedStudy(null); }}>
                 <DialogTrigger asChild>
                   <Button onClick={() => { resetForm(); setSelectedStudy(null); }} className="h-11 px-8 bg-primary text-white font-black uppercase rounded-xl text-[10px] shadow-lg">
-                    <Plus className="h-4 w-4 mr-2 text-accent" /> Add Group
+                    <Plus className="h-4 w-4 mr-2 text-accent" /> Dispatch New Group
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg overflow-y-auto max-h-[90vh]">
@@ -261,15 +269,15 @@ export default function BibleStudyHub() {
                   </DialogHeader>
                   <form onSubmit={handleSaveStudy} className="space-y-6 pt-6">
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Target Perspective</Label>
+                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Target Perspective</Label>
                       <Select value={form.targetAccount} onValueChange={(v) => setForm({...form, targetAccount: v})}>
-                        <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-black uppercase">
+                        <SelectTrigger className="bg-white/5 border-white/10 h-12 rounded-xl text-white text-[10px] font-bold uppercase">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
-                          <SelectItem value="VISITOR" className="text-[10px] font-black uppercase">VISITOR CENTRE</SelectItem>
-                          <SelectItem value="HUB" className="text-[10px] font-black uppercase">FAMILY HUB</SelectItem>
-                          <SelectItem value="CHURCH" className="text-[10px] font-black uppercase">CHURCH CITIZENSHIP</SelectItem>
+                          <SelectItem value="VISITOR" className="text-[10px] font-bold uppercase">VISITOR CENTRE</SelectItem>
+                          <SelectItem value="HUB" className="text-[10px] font-bold uppercase">FAMILY HUB</SelectItem>
+                          <SelectItem value="CHURCH" className="text-[10px] font-bold uppercase">CHURCH CITIZENSHIP</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -326,7 +334,7 @@ export default function BibleStudyHub() {
                     </div>
                     <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                       {isUploading ? <Loader2 className="h-6 w-6 animate-spin mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2 text-accent" />}
-                      Finalize Group
+                      {selectedStudy ? 'Synchronize Record' : 'Dispatch Group'}
                     </Button>
                   </form>
                 </DialogContent>
@@ -354,14 +362,13 @@ export default function BibleStudyHub() {
       ) : filteredStudies.length === 0 ? (
         <div className="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 mx-2">
           <BookOpen className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-          <h3 className="text-lg font-black uppercase italic text-slate-300">No matching study signals in this sector.</h3>
+          <h3 className="text-lg font-black uppercase italic text-slate-300">No active signals found for this path.</h3>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-2">
           {filteredStudies.map((study) => {
             const isMember = study.memberIds?.includes(user?.uid);
             const isOnline = study.location?.toLowerCase().includes("online");
-            const canManage = isAdmin;
             
             return (
               <Card key={study.id} className="rounded-[2.5rem] border-none bg-white shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col h-full border border-slate-100 relative">
@@ -375,7 +382,7 @@ export default function BibleStudyHub() {
                       ) : (
                         <Badge className="bg-slate-100 text-slate-500 border-none text-[7px] font-black uppercase px-2 py-0.5 rounded-full">In-Person</Badge>
                       )}
-                      {canManage && (
+                      {isAdmin && (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/10">
@@ -469,3 +476,4 @@ export default function BibleStudyHub() {
     </div>
   );
 }
+

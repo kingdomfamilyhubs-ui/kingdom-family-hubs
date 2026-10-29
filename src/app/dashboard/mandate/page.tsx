@@ -32,7 +32,8 @@ import {
   FileText,
   Clock,
   Activity,
-  Megaphone
+  Megaphone,
+  Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -306,9 +307,16 @@ export default function ChurchMandatePage() {
              <BookMarked className="h-6 w-6 text-primary" />
              <h3 className="text-2xl font-black uppercase italic text-slate-900 tracking-tighter"><AutoTranslate>Bible Study Groups</AutoTranslate></h3>
            </div>
-           <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">
-              <AutoTranslate>View All Groups</AutoTranslate> <ChevronRight className="h-3 w-3 ml-1" />
-           </Button>
+           <div className="flex items-center gap-3">
+             {isAdmin && (
+               <Button onClick={() => router.push('/dashboard/bible-study')} className="h-9 px-4 bg-primary text-white font-black uppercase text-[8px] rounded-xl shadow-lg">
+                 <Plus className="h-3 w-3 mr-1" /> Add Church Study
+               </Button>
+             )}
+             <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">
+                <AutoTranslate>View All Groups</AutoTranslate> <ChevronRight className="h-3 w-3 ml-1" />
+             </Button>
+           </div>
         </div>
 
         {studiesLoading ? (
@@ -327,7 +335,7 @@ export default function ChurchMandatePage() {
                     </Badge>
                   </div>
                   <div className="absolute bottom-4 left-6 right-6">
-                    <h4 className="text-white font-black uppercase italic text-lg leading-none truncate drop-shadow-xl"><AutoTranslate>{study.title}</AutoTranslate></h4>
+                    <h4 className="text-white font-black uppercase italic text-lg leading-none truncate drop-shadow-lg"><AutoTranslate>{study.title}</AutoTranslate></h4>
                   </div>
                 </div>
                 <CardContent className="p-6 space-y-4">
@@ -424,7 +432,7 @@ export default function ChurchMandatePage() {
           <TabsContent value="daily" className="animate-fade-in">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {DAILY_PROGRAMS.map((prog) => (
-                <Card key={prog.time} className="rounded-[2rem] border-none bg-white shadow-lg p-6 border border-slate-50 group hover:border-primary/20 transition-all">
+                <Card key={prog.time} className="rounded-[2rem] border-none bg-white shadow-lg p-6 border border-slate-100 group hover:border-primary/20 transition-all">
                   <div className="flex items-center gap-6">
                     <div className="h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
                       <prog.icon className="h-7 w-7" />

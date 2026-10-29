@@ -118,6 +118,8 @@ export default function VisitorDashboard() {
   );
   const { data: profile } = useDoc(profileRef);
 
+  const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
+
   // SECTOR SYNCHRONIZATION: Pull active VISITOR groups for the orientation hub
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
@@ -216,7 +218,7 @@ export default function VisitorDashboard() {
                       <div className="h-3 w-3 bg-white rounded-full animate-ping" />
                       <Badge className="bg-white/20 text-white border-none font-black text-[9px] uppercase tracking-[0.3em] px-4 py-1.5 rounded-full">Strategic Opportunity</Badge>
                    </div>
-                   <h3 className="text-3xl md:text-5xl font-black uppercase italic leading-none tracking-tighter">Become a Member</h3>
+                   <h3 className="text-3xl font-black uppercase italic leading-none tracking-tighter">Become a Member</h3>
                    <p className="text-emerald-100 text-sm md:text-lg font-medium italic leading-relaxed max-w-2xl">
                      "Your 30-day orientation coordinate is now archived. You have fulfilled the requirements to apply for Kingdom Citizenship and full Hub alignment."
                    </p>
@@ -366,8 +368,18 @@ export default function VisitorDashboard() {
 
           <section className="space-y-6">
              <div className="flex items-center justify-between px-4">
-                <h3 className="text-xl font-black uppercase italic text-slate-900 tracking-tighter">Visitor Bible Studies</h3>
-                <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View All <ChevronRight className="h-3 w-3 ml-1" /></Button>
+                <div className="flex items-center gap-3">
+                   <BookOpen className="h-6 w-6 text-primary" />
+                   <h3 className="text-xl font-black uppercase italic text-slate-900 tracking-tighter">Orientation Studies</h3>
+                </div>
+                <div className="flex items-center gap-3">
+                   {isAdmin && (
+                     <Button onClick={() => router.push('/dashboard/bible-study')} className="h-8 px-4 bg-primary text-white font-black uppercase text-[8px] rounded-xl shadow-lg">
+                       <Plus className="h-3 w-3 mr-1" /> Add Orientation Study
+                     </Button>
+                   )}
+                   <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View All <ChevronRight className="h-3 w-3 ml-1" /></Button>
+                </div>
              </div>
              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {studiesLoading ? (

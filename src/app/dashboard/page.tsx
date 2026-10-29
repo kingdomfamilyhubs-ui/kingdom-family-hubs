@@ -23,7 +23,9 @@ import {
   ChevronDown,
   ClipboardList,
   Building,
-  BookMarked
+  BookMarked,
+  Plus,
+  Home
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -61,6 +63,8 @@ export default function Dashboard() {
   const { data: landingSettings } = useDoc(landingSettingsRef);
   
   const churchHeroUrl = useResolvedMedia(landingSettings?.churchHeroImageUrl);
+
+  const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
   // SECTOR SYNCHRONIZATION: Pull active HUB groups for the family hub dashboard
   const studiesQuery = useMemoFirebase(() => 
@@ -233,8 +237,18 @@ export default function Dashboard() {
            {/* HUB STUDIES SECTION */}
            <div className="space-y-8">
               <div className="flex items-center justify-between px-4">
-                 <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white tracking-tighter">Hub Studies</h3>
-                 <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View Hub Hub <ChevronRight className="h-3 w-3 ml-1" /></Button>
+                 <div className="flex items-center gap-3">
+                    <BookMarked className="h-6 w-6 text-primary" />
+                    <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white tracking-tighter">Hub Bible Studies</h3>
+                 </div>
+                 <div className="flex items-center gap-3">
+                    {isAdmin && (
+                      <Button onClick={() => router.push('/dashboard/bible-study')} className="h-8 px-4 bg-primary text-white font-black uppercase text-[8px] rounded-xl shadow-lg">
+                        <Plus className="h-3 w-3 mr-1" /> Add Hub Study
+                      </Button>
+                    )}
+                    <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View Hub Hub <ChevronRight className="h-3 w-3 ml-1" /></Button>
+                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                  {studiesLoading ? (
