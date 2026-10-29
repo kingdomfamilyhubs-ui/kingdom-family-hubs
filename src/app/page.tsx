@@ -13,7 +13,7 @@ import { Users, Zap } from "lucide-react";
 /**
  * SOVEREIGN LANDING GRID
  * Re-engineered for professional vertical centering and high-impact identity.
- * UPDATED: Centered Logo Overlay in Hero Sector.
+ * UPDATED: Large Unbound Logo Overlay in Hero Sector.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -72,7 +72,7 @@ export default function LandingPage() {
           </div>
         )}
 
-        {/* LOGO OVERLAY - CENTERED GRID SIGNAL */}
+        {/* LOGO OVERLAY - CENTERED UNBOUND GRID SIGNAL */}
         <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
           <motion.div 
             initial={{ opacity: 0, scale: 0.5, y: 20 }}
@@ -80,17 +80,19 @@ export default function LandingPage() {
             transition={{ duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="relative"
           >
-            {/* Halo Glow */}
-            <div className="absolute inset-0 bg-primary/20 blur-[60px] rounded-full animate-pulse" />
+            {/* Halo Glow - Expanded for large logo */}
+            <div className="absolute inset-[-60px] bg-primary/20 blur-[80px] rounded-full animate-pulse" />
             
-            <div className="relative h-32 w-32 md:h-48 md:w-48 flex items-center justify-center bg-black/20 backdrop-blur-md rounded-[3rem] border border-white/10 shadow-2xl overflow-hidden group animate-float">
+            <div className="relative h-64 w-64 md:h-[500px] md:w-[500px] flex items-center justify-center group animate-float">
                {logoUrl ? (
-                 <img src={logoUrl} className="h-2/3 w-auto object-contain drop-shadow-[0_0_20px_rgba(255,122,0,0.5)]" alt="Institutional Logo" />
+                 <img 
+                   src={logoUrl} 
+                   className="w-full h-full object-contain drop-shadow-[0_0_40px_rgba(255,122,0,0.4)]" 
+                   alt="Institutional Logo" 
+                 />
                ) : (
-                 <Users className="h-16 w-16 md:h-24 md:w-24 text-primary drop-shadow-[0_0_15px_rgba(255,122,0,0.5)]" />
+                 <Users className="h-40 w-40 md:h-72 md:w-72 text-primary drop-shadow-[0_0_30px_rgba(255,122,0,0.5)]" />
                )}
-               {/* Signal Sweep Animation */}
-               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
             </div>
           </motion.div>
         </div>
