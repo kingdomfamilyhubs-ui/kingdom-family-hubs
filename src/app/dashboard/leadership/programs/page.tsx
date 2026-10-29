@@ -233,7 +233,7 @@ export default function ChurchPrograms() {
               <LayoutGrid className="h-3.5 w-3.5" />
               Church Network
             </div>
-            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-slate-900">Church Programs</h2>
+            <h2 className="text-3xl md:text-5xl font-black italic uppercase leading-none text-white">Church Programs</h2>
           </div>
           
           {isAdmin && (
@@ -362,7 +362,7 @@ export default function ChurchPrograms() {
                     <Button size="icon" variant="ghost" className="h-9 w-9 bg-white/10 backdrop-blur-md rounded-full hover:bg-accent transition-all" onClick={() => openEdit(program)}>
                       <Edit3 className="h-4 w-4" />
                     </Button>
-                    <Button size="icon" variant="ghost" className="h-9 w-9 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-500 transition-all" onClick={() => setProgramToDelete(program.id)}>
+                    <Button size="icon" variant="ghost" className="h-9 w-9 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-50 transition-all" onClick={() => setProgramToDelete(program.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
