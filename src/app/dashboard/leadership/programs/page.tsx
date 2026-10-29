@@ -21,7 +21,9 @@ import {
   Zap,
   ImageIcon,
   Camera,
-  ShieldCheck
+  ShieldCheck,
+  Banknote,
+  Heart
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
@@ -61,6 +63,7 @@ import {
 import { cn } from "@/lib/utils";
 import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { AutoTranslate } from "@/components/auto-translate";
+import { PaymentForm } from "@/components/payments/PaymentForm";
 
 const ADMIN_EMAILS = ["kingdomfamilyhubs@gmail.com", "josephtryson@gmail.com"];
 const ADMIN_PHONES = ["260961797238", "0961797238", "961797238"];
@@ -94,6 +97,8 @@ export default function ChurchPrograms() {
   const [isUploading, setIsUploading] = useState(false);
   const [programToDelete, setProgramToDelete] = useState<string | null>(null);
   const [selectedProgram, setSelectedProgram] = useState<any>(null);
+  const [contributingProgram, setContributingProgram] = useState<any>(null);
+  
   const [form, setForm] = useState({
     title: "",
     phase: "RECRUIT",
@@ -214,6 +219,11 @@ export default function ChurchPrograms() {
     setIsEditing(true);
   };
 
+  const handleSupportSuccess = (amount: string) => {
+    setContributingProgram(null);
+    toast({ title: "Stewardship Logged", description: `Transmission of K${amount} archived for ${contributingProgram.title}.` });
+  };
+
   return (
     <div className="max-w-full space-y-10 animate-fade-in pb-24 overflow-x-hidden px-1">
       <header className="space-y-4 px-1">
@@ -240,7 +250,7 @@ export default function ChurchPrograms() {
             </Button>
           )}
         </div>
-        <p className="text-muted-foreground text-xs font-medium max-w-2xl italic">
+        <p className="text-muted-foreground text-sm font-medium max-w-2xl italic">
           Initiatives designed to support our global mission and local community members.
         </p>
       </header>
@@ -321,7 +331,7 @@ export default function ChurchPrograms() {
                 </div>
 
                 <Button type="submit" disabled={isUploading} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl text-[10px]">
-                  {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-primary" />}
+                  {isUploading ? <Loader2 className="h-6 w-6 animate-spin mr-2" /> : <ShieldCheck className="h-5 w-5 mr-2 text-primary" />}
                   {selectedProgram ? 'Update Program' : 'Dispatch Program'}
                 </Button>
               </form>
@@ -349,10 +359,10 @@ export default function ChurchPrograms() {
               <Card key={program.id} className="group rounded-[2.5rem] border-none shadow-xl bg-[#0b0e14] text-white overflow-hidden flex flex-col transition-all hover:scale-[1.02] relative border border-white/5 h-full">
                 {isManaging && (
                   <div className="absolute top-4 left-4 z-30 flex gap-2">
-                    <Button size="icon" className="h-9 w-9 bg-white/10 backdrop-blur-md rounded-full hover:bg-accent transition-all" onClick={() => openEdit(program)}>
+                    <Button size="icon" variant="ghost" className="h-9 w-9 bg-white/10 backdrop-blur-md rounded-full hover:bg-accent transition-all" onClick={() => openEdit(program)}>
                       <Edit3 className="h-4 w-4" />
                     </Button>
-                    <Button size="icon" className="h-9 w-9 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-500 transition-all" onClick={() => setProgramToDelete(program.id)}>
+                    <Button size="icon" variant="ghost" className="h-9 w-9 bg-red-500/20 backdrop-blur-md rounded-full hover:bg-red-500 transition-all" onClick={() => setProgramToDelete(program.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
@@ -374,21 +384,28 @@ export default function ChurchPrograms() {
                   
                   <p className="text-slate-400 text-xs font-medium leading-relaxed italic line-clamp-3">"<AutoTranslate>{program.description}</AutoTranslate>"</p>
                   
-                  <div className="mt-auto pt-6 border-t border-white/5">
-                    {isAligned ? (
-                      <div className="w-full h-11 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center gap-3">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                        <span className="text-emerald-500 font-black uppercase text-[9px] tracking-widest">Registered</span>
-                      </div>
-                    ) : (
+                  <div className="mt-auto pt-6 border-t border-white/5 flex flex-col gap-3">
+                    <div className="flex gap-2">
+                      {isAligned ? (
+                        <div className="flex-1 h-11 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center gap-3">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                          <span className="text-emerald-500 font-black uppercase text-[9px] tracking-widest">Registered</span>
+                        </div>
+                      ) : (
+                        <Button 
+                          onClick={() => handleAlignWithProgram(program)}
+                          className="flex-1 h-11 bg-white text-black hover:bg-slate-100 rounded-xl font-black uppercase text-[9px] transition-all shadow-xl"
+                        >
+                          Join Program
+                        </Button>
+                      )}
                       <Button 
-                        onClick={() => handleAlignWithProgram(program)}
-                        className="w-full h-11 bg-white text-black hover:bg-accent hover:text-white rounded-xl font-black uppercase text-[9px] transition-all shadow-xl"
+                        onClick={() => setContributingProgram(program)}
+                        className="flex-1 h-11 bg-accent hover:brightness-110 text-primary font-black uppercase text-[9px] rounded-xl shadow-lg gap-2"
                       >
-                        Join Program
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                        <Banknote className="h-4 w-4" /> Support
                       </Button>
-                    )}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -396,6 +413,31 @@ export default function ChurchPrograms() {
           })}
         </div>
       )}
+
+      {/* PROJECT SUPPORT DIALOG */}
+      <Dialog open={!!contributingProgram} onOpenChange={(v) => !v && setContributingProgram(null)}>
+        <DialogContent className="rounded-[3rem] bg-[#0b0e14] text-white border-none p-10 max-w-lg shadow-2xl">
+          <DialogHeader className="flex flex-col items-center text-center">
+            <div className="h-20 w-20 rounded-[2.2rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl mb-6">
+              <Zap className="h-10 w-10 text-primary" />
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase italic">Project Support</DialogTitle>
+            <DialogDescription className="text-slate-500 pt-2">
+              Authorize stewardship dispatch for <span className="text-white font-black italic">{contributingProgram?.title}</span>.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-8">
+            <PaymentForm 
+              defaultType="PROJECT_SUPPORT" 
+              metadata={{ 
+                projectId: contributingProgram?.id, 
+                projectTitle: contributingProgram?.title 
+              }}
+              onSuccess={handleSupportSuccess} 
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={!!programToDelete} onOpenChange={() => setProgramToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10">
@@ -409,7 +451,7 @@ export default function ChurchPrograms() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="pt-8 flex gap-4">
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-[10px] font-black uppercase">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 text-[10px] font-black uppercase text-slate-400">Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteProgram} className="bg-red-600 rounded-full flex-1 h-12 text-[10px] font-black uppercase">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -437,4 +479,3 @@ export default function ChurchPrograms() {
     </div>
   );
 }
-
