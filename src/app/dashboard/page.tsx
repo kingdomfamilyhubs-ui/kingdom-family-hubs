@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { 
   Users, 
@@ -25,7 +25,12 @@ import {
   Building,
   BookMarked,
   Plus,
-  Home
+  Home,
+  Calendar as CalendarIcon,
+  Globe,
+  Activity,
+  LayoutGrid,
+  ShieldCheck
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,10 +44,23 @@ import { usePerspective } from "@/context/PerspectiveContext";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { motion } from "framer-motion";
 
+const EVENT_ICONS: any = {
+  GLOBAL: Flame,
+  MINISTRY: BookOpen,
+  DEPLOY: Star,
+  LOCAL: Globe
+};
+
 function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
   const resolved = useResolvedMedia(src);
   if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><BookMarked className="h-10 w-10 text-white/5" /></div>;
   return <img src={resolved || src} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="" />;
+}
+
+function ProgramBanner({ src, id }: { src?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-slate-900 flex items-center justify-center opacity-20"><LayoutGrid className="h-6 w-6 text-white" /></div>;
+  return <img src={resolved || src} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Program" />;
 }
 
 const containerVariants = {
@@ -84,13 +102,39 @@ export default function Dashboard() {
 
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
+  // TEMPORAL LOGIC: Get today's coordinate for event filtering
+  const today = new Date().toISOString().split('T')[0];
+
+  // SIGNAL SYNCHRONIZATION: Pull active Events
+  const eventsQuery = useMemoFirebase(() => 
+    firestore ? query(
+      collection(firestore, "calendar_events"), 
+      where("date", ">=", today),
+      orderBy("date", "asc"),
+      limit(3)
+    ) : null,
+    [firestore, today]
+  );
+  const { data: upcomingEvents, isLoading: eventsLoading } = useCollection(eventsQuery);
+
+  // SIGNAL SYNCHRONIZATION: Pull Mission Programs (Projects)
+  const programsQuery = useMemoFirebase(() => 
+    firestore ? query(
+      collection(firestore, "church_programs"), 
+      orderBy("createdAt", "desc"),
+      limit(3)
+    ) : null,
+    [firestore]
+  );
+  const { data: activePrograms, isLoading: programsLoading } = useCollection(programsQuery);
+
   // SECTOR SYNCHRONIZATION: Pull HUB specific studies
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
       where("targetAccount", "==", "HUB"),
       orderBy("createdAt", "desc"), 
-      limit(20)
+      limit(3)
     ) : null, 
     [firestore]
   );
@@ -265,32 +309,65 @@ export default function Dashboard() {
            <motion.div variants={itemVariants} className="space-y-8">
               <div className="flex items-center justify-between px-4">
                  <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white tracking-tighter">Upcoming Events</h3>
-                 <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/calendar')} className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline">See Roster <ChevronRight className="ml-3 h-3 w-3 ml-1" /></Button>
+                 <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/calendar')} className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline">See Roster <ChevronRight className="ml-3 h-3 w-3" /></Button>
               </div>
 
               <div className="space-y-4">
-                 {[
-                   { title: "Project Review", date: "19 Aug, 2.30 PM", icon: Edit3, color: "text-blue-500", bg: "bg-blue-50/10" },
-                   { title: "Workforce Summit", date: "21 Aug, 5.00–7.00 PM", icon: Star, color: "text-amber-500", bg: "bg-amber-50/10" },
-                   { title: "Monthly Meeting", date: "21 Aug, 9.00 AM", icon: ClipboardList, color: "text-emerald-500", bg: "bg-emerald-50/10" }
-                 ].map((event, i) => (
-                   <Card 
-                    key={i} 
-                    className="rounded-[2.5rem] border-none bg-white p-6 flex items-center justify-between shadow-xl group hover:bg-slate-50 transition-all border border-slate-100 cursor-pointer active:scale-[0.98]"
-                    onClick={() => router.push('/dashboard/leadership/calendar')}
-                   >
-                      <div className="flex items-center gap-6">
-                         <div className={cn("h-16 w-16 rounded-[1.5rem] flex items-center justify-center border-2 border-slate-100 group-hover:bg-primary group-hover:text-white transition-all", event.bg)}>
-                            <event.icon className={cn("h-7 w-7", event.color, "group-hover:text-white")} />
-                         </div>
-                         <div className="space-y-1">
-                            <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate max-w-[200px]"><AutoTranslate>{event.title}</AutoTranslate></h4>
-                            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{event.date}</p>
-                         </div>
+                 {eventsLoading ? (
+                   <div className="py-20 text-center opacity-20"><Loader2 className="animate-spin h-8 w-8 mx-auto text-primary" /></div>
+                 ) : (upcomingEvents && upcomingEvents.length > 0) ? upcomingEvents.map((event) => {
+                   const Icon = EVENT_ICONS[event.type] || CalendarIcon;
+                   return (
+                     <Card 
+                      key={event.id} 
+                      className="rounded-[2.5rem] border-none bg-white p-6 flex items-center justify-between shadow-xl group hover:bg-slate-50 transition-all border border-slate-100 cursor-pointer active:scale-[0.98]"
+                      onClick={() => router.push('/dashboard/leadership/calendar')}
+                     >
+                        <div className="flex items-center gap-6">
+                           <div className="h-16 w-16 rounded-[1.5rem] flex items-center justify-center border-2 border-slate-100 group-hover:bg-primary group-hover:text-white transition-all bg-slate-50/50">
+                              <Icon className="h-7 w-7 text-primary group-hover:text-white" />
+                           </div>
+                           <div className="space-y-1">
+                              <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate max-w-[200px]"><AutoTranslate>{event.title}</AutoTranslate></h4>
+                              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{event.date} • {event.location || 'Online'}</p>
+                           </div>
+                        </div>
+                        <ChevronRight className="h-4 w-4 text-slate-200 group-hover:text-primary transition-all" />
+                     </Card>
+                   );
+                 }) : (
+                   <div className="py-12 text-center bg-white/5 border border-dashed border-white/10 rounded-[2rem]">
+                      <p className="text-[10px] font-black uppercase text-slate-500">No upcoming events logged</p>
+                   </div>
+                 )}
+              </div>
+           </motion.div>
+
+           <motion.div variants={itemVariants} className="space-y-8">
+              <div className="flex items-center justify-between px-4">
+                 <div className="flex items-center gap-3">
+                    <LayoutGrid className="h-6 w-6 text-primary" />
+                    <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white tracking-tighter">Mission Programs</h3>
+                 </div>
+                 <Button variant="ghost" onClick={() => router.push('/dashboard/leadership/programs')} className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline">View All <ChevronRight className="ml-3 h-3 w-3" /></Button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                 {programsLoading ? (
+                   <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></div>
+                 ) : (activePrograms && activePrograms.length > 0) ? activePrograms.map(prog => (
+                   <Card key={prog.id} className="rounded-3xl border-none shadow-xl bg-white overflow-hidden group cursor-pointer border border-slate-100 hover:scale-[1.05] transition-transform" onClick={() => router.push(`/dashboard/leadership/programs`)}>
+                      <div className="aspect-video relative overflow-hidden bg-slate-900">
+                         <ProgramBanner src={prog.image} id={prog.id} />
+                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                       </div>
-                      <Button variant="ghost" size="icon" className="text-slate-200" onClick={(e) => { e.stopPropagation(); router.push('/dashboard/leadership/calendar'); }}><MoreHorizontal /></Button>
+                      <div className="p-4 space-y-2">
+                         <h4 className="text-xs font-black uppercase italic text-slate-900 truncate leading-tight"><AutoTranslate>{prog.title}</AutoTranslate></h4>
+                         <p className="text-[8px] font-bold text-slate-400 uppercase truncate">{prog.phase} PHASE</p>
+                      </div>
                    </Card>
-                 ))}
+                 )) : (
+                   <div className="col-span-full p-10 text-center bg-white/5 border border-dashed border-white/10 rounded-[2rem]"><p className="text-[10px] font-black uppercase text-slate-500">No active programs found</p></div>
+                 )}
               </div>
            </motion.div>
 
@@ -306,7 +383,7 @@ export default function Dashboard() {
                         <Plus className="h-3 w-3 mr-1" /> Add Hub Study
                       </Button>
                     )}
-                    <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View All <ChevronRight className="h-3 w-3 ml-1" /></Button>
+                    <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View All <ChevronRight className="ml-3 h-3 w-3" /></Button>
                  </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
