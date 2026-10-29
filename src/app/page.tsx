@@ -14,6 +14,7 @@ import { Users, Zap } from "lucide-react";
  * SOVEREIGN LANDING GRID
  * Re-engineered for professional vertical centering and high-impact identity.
  * UPDATED: Large Unbound Logo Overlay in Hero Sector with Golden Ratio Aspect Guards.
+ * REFINED: object-contain protocol to ensure full banner visibility without cropping.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -46,7 +47,7 @@ export default function LandingPage() {
               src={heroUrl} 
               alt="Hero" 
               fill 
-              className="object-cover object-center"
+              className="object-contain object-center"
               priority
             />
           </motion.div>
@@ -109,7 +110,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-primary font-black uppercase tracking-[0.4em] text-[10px] md:text-xs"
+              className="text-primary font-black uppercase tracking-[0.4em] text-xs"
             >
               Growing In Faith Global Church
             </motion.p>

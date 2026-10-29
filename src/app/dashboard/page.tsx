@@ -197,7 +197,7 @@ export default function Dashboard() {
           >
             <div className="absolute inset-0 z-0">
                {churchHeroUrl ? (
-                 <img src={churchHeroUrl} className="w-full h-full object-cover object-center opacity-80" alt="Church Hero" />
+                 <img src={churchHeroUrl} className="w-full h-full object-contain object-center opacity-80" alt="Church Hero" />
                ) : (
                  <div className="w-full h-full bg-gradient-to-br from-slate-900 to-black flex items-center justify-center">
                     <Building className="h-20 w-20 text-white/5" />
@@ -227,7 +227,7 @@ export default function Dashboard() {
           >
             <div className="absolute inset-0 z-0">
                {hubHeroUrl ? (
-                 <img src={hubHeroUrl} className="w-full h-full object-cover object-center opacity-80" alt="Hub Hero" />
+                 <img src={hubHeroUrl} className="w-full h-full object-contain object-center opacity-80" alt="Hub Hero" />
                ) : (
                  <div className="w-full h-full bg-gradient-to-br from-emerald-900 to-black flex items-center justify-center">
                     <Users className="h-20 w-20 text-white/5" />
@@ -388,7 +388,7 @@ export default function Dashboard() {
                    <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></div>
                  ) : (activePrograms && activePrograms.length > 0) ? activePrograms.map(prog => (
                    <Card key={prog.id} className="rounded-3xl border-none shadow-xl bg-white overflow-hidden group cursor-pointer border border-slate-100 hover:scale-[1.05] transition-transform" onClick={() => router.push(`/dashboard/leadership/programs`)}>
-                      <div className="aspect-video relative overflow-hidden bg-slate-900">
+                      <div className="aspect-video relative overflow-hidden bg-slate-950">
                          <ProgramBanner src={prog.image} id={prog.id} />
                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-10 transition-opacity" />
                       </div>
