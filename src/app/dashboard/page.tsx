@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { 
   Users, 
@@ -103,8 +103,8 @@ export default function Dashboard() {
 
   const isAdmin = ["High Command", "Admin", "Coordinator"].includes(profile?.roleId || "");
 
-  // TEMPORAL LOGIC: Get today's coordinate for event filtering
-  const today = new Date().toISOString().split('T')[0];
+  // TEMPORAL LOGIC: Securely compute today's date signal
+  const today = useMemo(() => new Date().toISOString().split('T')[0], []);
 
   // SIGNAL SYNCHRONIZATION: Pull active Events
   const eventsQuery = useMemoFirebase(() => 
@@ -230,7 +230,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-2">
         <motion.div variants={itemVariants} className="lg:col-span-8">
-          <Card className="h-full rounded-[3rem] border-none bg-white p-10 md:p-12 relative overflow-hidden group shadow-2xl hover:shadow-primary/5 transition-all">
+          <Card className="h-full rounded-[3.5rem] border-none bg-white p-10 md:p-12 relative overflow-hidden group shadow-[0_20px_50px_-10px_rgba(0,0,0,0.05)] hover:shadow-primary/5 transition-all">
              <div className="flex justify-between items-start mb-12 relative z-10">
                 <div className="flex items-center gap-4">
                    <div className="h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center border border-slate-100 shadow-inner">
@@ -380,7 +380,7 @@ export default function Dashboard() {
                  </div>
                  <div className="flex items-center gap-3">
                     {isAdmin && (
-                      <Button onClick={() => router.push('/dashboard/bible-study')} className="h-8 px-4 bg-primary text-white font-black uppercase text-[8px] rounded-xl shadow-lg">
+                      <Button onClick={() => router.push('/dashboard/bible-study')} className="h-8 px-4 bg-primary text-primary-foreground font-black uppercase text-[8px] rounded-xl shadow-lg">
                         <Plus className="h-3 w-3 mr-1" /> Add Hub Study
                       </Button>
                     )}
@@ -409,10 +409,10 @@ export default function Dashboard() {
 
         <section className="lg:col-span-5 space-y-8">
            <motion.div variants={itemVariants} className="flex items-center gap-3 px-4">
-              <div className="h-1 w-8 bg-primary/20 rounded-full" />
+              <div className="h-1.5 w-8 bg-[#ff7a00] rounded-full" />
               <h3 className="text-[11px] font-black uppercase text-slate-500 tracking-[0.5em]">COMMAND GRID</h3>
            </motion.div>
-           <div className="grid grid-cols-2 gap-6">
+           <div className="grid grid-cols-2 gap-8">
               {[
                 { label: "STRENGTHEN", icon: Banknote, href: "/dashboard/giving", color: "text-emerald-500", bg: "bg-emerald-50" },
                 { label: "INTERCEDE", icon: Flame, href: "/dashboard/prayer-wall", color: "text-red-500", bg: "bg-red-50" },
@@ -421,13 +421,16 @@ export default function Dashboard() {
               ].map((action, i) => (
                 <motion.div key={action.label} variants={itemVariants} custom={i}>
                   <Card 
-                    className="rounded-[3rem] border-none bg-white p-10 flex flex-col items-center justify-center gap-5 group cursor-pointer hover:shadow-2xl transition-all shadow-xl border border-slate-100 hover:-translate-y-1" 
+                    className="rounded-[4.5rem] border-none bg-white p-10 flex flex-col items-center justify-center gap-6 group cursor-pointer shadow-[0_20px_50px_-10px_rgba(0,0,0,0.06)] hover:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.1)] transition-all duration-500 hover:-translate-y-2 border border-slate-50" 
                     onClick={() => router.push(action.href)}
                   >
-                    <div className={cn("h-20 w-20 rounded-[2rem] flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 border-2 border-white", action.bg)}>
+                    <div className={cn(
+                      "h-24 w-24 rounded-[2.8rem] flex items-center justify-center transition-all duration-500 group-hover:scale-110 shadow-lg border-[6px] border-white ring-1 ring-slate-100", 
+                      action.bg
+                    )}>
                         <action.icon className={cn("h-10 w-10", action.color)} />
                     </div>
-                    <span className="text-[11px] font-black uppercase italic tracking-widest text-slate-500 group-hover:text-primary transition-colors">{action.label}</span>
+                    <span className="text-[10px] font-black uppercase italic tracking-[0.25em] text-slate-400 group-hover:text-slate-900 transition-colors duration-500">{action.label}</span>
                   </Card>
                 </motion.div>
               ))}
@@ -437,3 +440,4 @@ export default function Dashboard() {
     </motion.div>
   );
 }
+
