@@ -274,7 +274,11 @@ export default function Dashboard() {
                    { title: "Workforce Summit", date: "21 Aug, 5.00–7.00 PM", icon: Star, color: "text-amber-500", bg: "bg-amber-50/10" },
                    { title: "Monthly Meeting", date: "21 Aug, 9.00 AM", icon: ClipboardList, color: "text-emerald-500", bg: "bg-emerald-50/10" }
                  ].map((event, i) => (
-                   <Card key={i} className="rounded-[2.5rem] border-none bg-white p-6 flex items-center justify-between shadow-xl group hover:bg-slate-50 transition-all border border-slate-100">
+                   <Card 
+                    key={i} 
+                    className="rounded-[2.5rem] border-none bg-white p-6 flex items-center justify-between shadow-xl group hover:bg-slate-50 transition-all border border-slate-100 cursor-pointer active:scale-[0.98]"
+                    onClick={() => router.push('/dashboard/leadership/calendar')}
+                   >
                       <div className="flex items-center gap-6">
                          <div className={cn("h-16 w-16 rounded-[1.5rem] flex items-center justify-center border-2 border-slate-100 group-hover:bg-primary group-hover:text-white transition-all", event.bg)}>
                             <event.icon className={cn("h-7 w-7", event.color, "group-hover:text-white")} />
@@ -284,7 +288,7 @@ export default function Dashboard() {
                             <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{event.date}</p>
                          </div>
                       </div>
-                      <Button variant="ghost" size="icon" className="text-slate-200"><MoreHorizontal /></Button>
+                      <Button variant="ghost" size="icon" className="text-slate-200" onClick={(e) => { e.stopPropagation(); router.push('/dashboard/leadership/calendar'); }}><MoreHorizontal /></Button>
                    </Card>
                  ))}
               </div>

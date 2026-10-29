@@ -38,7 +38,7 @@ export default function PageManager() {
   const { toast } = useToast();
 
   const pagesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "pages"), orderBy("updatedAt", "desc")),
+    firestore ? query(collection(firestore, "pages"), orderBy("updatedAt", "desc")) : null,
     [firestore]
   );
   const { data: pages, isLoading } = useCollection(pagesQuery);
@@ -50,6 +50,7 @@ export default function PageManager() {
       return;
     }
     if (!confirm("Confirm termination of this page coordinate? All content will be lost.")) return;
+    if (!firestore) return;
     try {
       deleteDocumentNonBlocking(doc(firestore, "pages", id));
       toast({ title: "Page Signal Terminated" });
@@ -59,6 +60,7 @@ export default function PageManager() {
   };
 
   const handleCreateNew = () => {
+    if (!firestore) return;
     const newId = doc(collection(firestore, "pages")).id;
     router.push(`/dashboard/admin/pages/${newId}`);
   };

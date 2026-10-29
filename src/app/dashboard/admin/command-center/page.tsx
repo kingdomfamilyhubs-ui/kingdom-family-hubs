@@ -122,7 +122,7 @@ export default function CommandCenterTerminal() {
 
       {/* 2. INSTITUTIONAL NAVIGATION */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-10">
-        <TabsList className="bg-[#0b0e14]/40 backdrop-blur-md p-1.5 rounded-[1.8rem] h-16 w-full flex shadow-xl border border-white/5">
+        <TabsList className="bg-[#0b0e14]/40 backdrop-blur-md p-1.5 rounded-[1.8rem] h-16 w-full flex shadow-xl border border-white/5 overflow-x-auto scrollbar-hide">
           {[
             { id: "members", label: "Members", icon: Users, href: "/dashboard/admin/users" },
             { id: "website", label: "Website", icon: Layout, href: "/dashboard/admin/pages" },
@@ -132,8 +132,13 @@ export default function CommandCenterTerminal() {
             <TabsTrigger 
               key={tab.id} 
               value={tab.id} 
-              onClick={() => tab.href && router.push(tab.href)}
-              className="flex-1 rounded-[1.2rem] font-black uppercase italic text-[10px] md:text-xs tracking-widest data-[state=active]:bg-white/10 data-[state=active]:text-white transition-all gap-2"
+              onClick={(e) => {
+                if (tab.href) {
+                  e.preventDefault();
+                  router.push(tab.href);
+                }
+              }}
+              className="flex-1 min-w-[100px] rounded-[1.2rem] font-black uppercase italic text-[10px] md:text-xs tracking-widest data-[state=active]:bg-white/10 data-[state=active]:text-white transition-all gap-2"
             >
               {tab.label}
             </TabsTrigger>

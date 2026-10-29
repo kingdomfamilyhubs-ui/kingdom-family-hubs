@@ -160,7 +160,7 @@ export default function AdminAcademyManager() {
           <TabsContent value="courses" className="mt-8 space-y-8">
             <Dialog open={isAddingCourse || isEditingCourse} onOpenChange={(v) => { if(!v) { setIsAddingCourse(false); setIsEditingCourse(false); setSelectedCourse(null); } }}>
               <DialogTrigger asChild>
-                <Button onClick={() => setIsAddingCourse(true)} className="w-full h-16 rounded-2xl bg-[#0b0e14] text-white font-black uppercase tracking-widest text-[10px] shadow-2xl">
+                <Button className="w-full h-16 rounded-2xl bg-[#0b0e14] text-white font-black uppercase tracking-widest text-[10px] shadow-2xl">
                   <Plus className="h-4 w-4 mr-2 text-primary" /> Establish New Module
                 </Button>
               </DialogTrigger>
