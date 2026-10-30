@@ -10,10 +10,11 @@ import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { Users, Zap, ShieldCheck, ArrowRight, UserPlus } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 /**
  * SOVEREIGN LANDING GRID
- * Re-engineered with 5D Volumetric Buttons for high-impact professional identity.
+ * Re-engineered with 5D Metallic Volumetric Buttons for high-impact professional identity.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -98,16 +99,26 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* 5D CONNECT NOW BUTTON */}
-            <Button asChild className="h-16 md:h-24 px-16 md:px-24 bg-gradient-to-br from-primary via-primary to-[#cc6300] text-primary-foreground hover:brightness-110 rounded-full font-black uppercase italic text-sm md:text-xl shadow-[0_20px_60px_-10px_rgba(255,122,0,0.5),inset_0_2px_4px_rgba(255,255,255,0.4),inset_0_-2px_4px_rgba(0,0,0,0.2)] transition-all hover:scale-105 active:scale-95 border-t border-white/30 relative overflow-hidden group">
-              <Link href={user ? "/dashboard" : "/login"}>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent opacity-50" />
-                <span className="relative z-10 flex items-center gap-3">
-                  Connect Now
-                  <ArrowRight className="h-5 w-5 md:h-6 md:w-6 transition-transform group-hover:translate-x-1" />
-                </span>
-              </Link>
-            </Button>
+            {/* 5D METALLIC CONNECT BUTTON */}
+            <div className="relative group cursor-pointer">
+              {/* Outer Metallic Frame */}
+              <div className="p-[3px] rounded-full bg-gradient-to-b from-yellow-200 via-yellow-500 to-yellow-900 shadow-[0_20px_60px_-10px_rgba(255,122,0,0.5)]">
+                {/* Inner Bevel Rim */}
+                <div className="p-[2px] rounded-full bg-gradient-to-t from-yellow-400 via-yellow-100 to-yellow-600">
+                  <Button asChild className="h-16 md:h-24 px-12 md:px-20 bg-gradient-to-b from-yellow-300 via-yellow-500 to-yellow-700 text-yellow-950 hover:brightness-110 rounded-full font-black uppercase italic text-sm md:text-xl shadow-[inset_0_4px_10px_rgba(255,255,255,0.8),inset_0_-4px_10px_rgba(0,0,0,0.4)] transition-all hover:scale-105 active:scale-95 border-none relative overflow-hidden">
+                    <Link href={user ? "/dashboard" : "/login"}>
+                      <span className="relative z-10 flex items-center gap-3 drop-shadow-[0_1px_1px_rgba(255,255,255,0.5)]">
+                        Connect Now
+                        <ArrowRight className="h-5 w-5 md:h-6 md:w-6 transition-transform group-hover:translate-x-1" />
+                      </span>
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+              {/* Corner Specular Highlights */}
+              <div className="absolute top-1 left-[20%] w-4 h-1 bg-white/40 blur-sm rounded-full" />
+              <div className="absolute bottom-1 right-[20%] w-6 h-1.5 bg-white/20 blur-md rounded-full" />
+            </div>
           </motion.div>
         </div>
 
@@ -144,19 +155,27 @@ export default function LandingPage() {
               "Connect, Learn, Grow, Lead together. Your journey into the Kingdom mandate begins here."
             </motion.p>
             
-            {/* 5D JOIN BUTTON */}
+            {/* 5D METALLIC JOIN BUTTON */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
-              className="pt-6"
+              className="pt-6 flex justify-center"
             >
-              <Button asChild className="h-16 px-16 bg-white/5 backdrop-blur-xl border-2 border-primary/30 text-primary hover:bg-primary/10 hover:border-primary/50 rounded-full font-black uppercase italic text-xs tracking-widest transition-all shadow-[0_15px_30px_-5px_rgba(255,122,0,0.1),inset_0_1px_1px_rgba(255,255,255,0.1)] hover:scale-105 active:scale-95 group">
-                <Link href="/login">
-                  <UserPlus className="h-4 w-4 mr-3 transition-transform group-hover:scale-110" />
-                  Join the Mandate
-                </Link>
-              </Button>
+              <div className="relative group cursor-pointer">
+                <div className="p-[2px] rounded-full bg-gradient-to-b from-yellow-200 via-yellow-500 to-yellow-900 shadow-[0_15px_40px_-5px_rgba(255,122,0,0.2)]">
+                  <div className="p-[1px] rounded-full bg-gradient-to-t from-yellow-400 via-yellow-100 to-yellow-600">
+                    <Button asChild className="h-14 md:h-16 px-12 md:px-16 bg-gradient-to-b from-yellow-300 via-yellow-500 to-yellow-700 text-yellow-950 hover:brightness-110 rounded-full font-black uppercase italic text-xs tracking-widest transition-all shadow-[inset_0_2px_5px_rgba(255,255,255,0.7),inset_0_-2px_5px_rgba(0,0,0,0.3)] hover:scale-105 active:scale-95 border-none">
+                      <Link href="/login">
+                        <span className="relative z-10 flex items-center gap-3 drop-shadow-[0_1px_0px_rgba(255,255,255,0.3)]">
+                          <UserPlus className="h-4 w-4 transition-transform group-hover:scale-110" />
+                          Join the Mandate
+                        </span>
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </motion.div>
           </div>
         </div>
