@@ -13,7 +13,7 @@ import { Users, Zap, ShieldCheck, ArrowRight, UserPlus } from "lucide-react";
 
 /**
  * SOVEREIGN LANDING GRID
- * Re-engineered for professional vertical centering and high-impact identity.
+ * Re-engineered with 5D Volumetric Buttons for high-impact professional identity.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -89,7 +89,7 @@ export default function LandingPage() {
                  {logoUrl ? (
                    <img 
                      src={logoUrl} 
-                     className="w-full h-full object-contain drop-shadow-[0_0_30px_rgba(255,122,0,0.4)]" 
+                     className="h-full w-auto object-contain drop-shadow-[0_0_30px_rgba(255,122,0,0.4)]" 
                      alt="Institutional Logo" 
                    />
                  ) : (
@@ -98,10 +98,14 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* CONNECT NOW BUTTON - IMMEDIATELY UNDER LOGO */}
-            <Button asChild className="h-14 md:h-20 px-12 md:px-20 bg-primary text-primary-foreground hover:bg-[#e66a00] rounded-full font-black uppercase italic text-sm md:text-lg shadow-[0_20px_50px_rgba(255,122,0,0.4)] transition-all hover:scale-105 active:scale-95 border-none">
+            {/* 5D CONNECT NOW BUTTON */}
+            <Button asChild className="h-16 md:h-24 px-16 md:px-24 bg-gradient-to-br from-primary via-primary to-[#cc6300] text-primary-foreground hover:brightness-110 rounded-full font-black uppercase italic text-sm md:text-xl shadow-[0_20px_60px_-10px_rgba(255,122,0,0.5),inset_0_2px_4px_rgba(255,255,255,0.4),inset_0_-2px_4px_rgba(0,0,0,0.2)] transition-all hover:scale-105 active:scale-95 border-t border-white/30 relative overflow-hidden group">
               <Link href={user ? "/dashboard" : "/login"}>
-                Connect Now
+                <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent opacity-50" />
+                <span className="relative z-10 flex items-center gap-3">
+                  Connect Now
+                  <ArrowRight className="h-5 w-5 md:h-6 md:w-6 transition-transform group-hover:translate-x-1" />
+                </span>
               </Link>
             </Button>
           </motion.div>
@@ -140,16 +144,16 @@ export default function LandingPage() {
               "Connect, Learn, Grow, Lead together. Your journey into the Kingdom mandate begins here."
             </motion.p>
             
-            {/* NEW CITIZEN ENROLLMENT BUTTON */}
+            {/* 5D JOIN BUTTON */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
               className="pt-6"
             >
-              <Button asChild variant="outline" className="h-14 px-12 border-primary text-primary hover:bg-primary hover:text-white rounded-full font-black uppercase italic text-xs tracking-widest transition-all shadow-xl shadow-primary/5 group">
+              <Button asChild className="h-16 px-16 bg-white/5 backdrop-blur-xl border-2 border-primary/30 text-primary hover:bg-primary/10 hover:border-primary/50 rounded-full font-black uppercase italic text-xs tracking-widest transition-all shadow-[0_15px_30px_-5px_rgba(255,122,0,0.1),inset_0_1px_1px_rgba(255,255,255,0.1)] hover:scale-105 active:scale-95 group">
                 <Link href="/login">
-                  <UserPlus className="h-4 w-4 mr-2 transition-transform group-hover:scale-110" />
+                  <UserPlus className="h-4 w-4 mr-3 transition-transform group-hover:scale-110" />
                   Join the Mandate
                 </Link>
               </Button>
