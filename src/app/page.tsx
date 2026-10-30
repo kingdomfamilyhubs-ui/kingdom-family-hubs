@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
-import { Users, Zap, ShieldCheck } from "lucide-react";
+import { Users, Zap, ShieldCheck, ArrowRight } from "lucide-react";
 
 /**
  * SOVEREIGN LANDING GRID
@@ -72,28 +72,38 @@ export default function LandingPage() {
           </div>
         )}
 
-        {/* LOGO OVERLAY - CENTERED UNBOUND GRID SIGNAL */}
-        <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+        {/* LOGO & ACTION OVERLAY - CENTERED UNBOUND GRID SIGNAL */}
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center p-8">
           <motion.div 
-            initial={{ opacity: 0, scale: 0.5, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="relative flex items-center justify-center"
+            className="flex flex-col items-center gap-10 md:gap-16"
           >
-            {/* Halo Glow */}
-            <div className="absolute inset-[-60px] bg-primary/20 blur-[80px] rounded-full animate-pulse" />
-            
-            <div className="relative h-48 w-48 md:h-[500px] md:w-[500px] flex items-center justify-center group animate-float">
-               {logoUrl ? (
-                 <img 
-                   src={logoUrl} 
-                   className="w-full h-full object-contain drop-shadow-[0_0_40px_rgba(255,122,0,0.4)]" 
-                   alt="Institutional Logo" 
-                 />
-               ) : (
-                 <Users className="h-32 w-32 md:h-64 md:w-64 text-primary drop-shadow-[0_0_30px_rgba(255,122,0,0.5)]" />
-               )}
+            {/* Logo Part */}
+            <div className="relative flex items-center justify-center">
+              {/* Halo Glow */}
+              <div className="absolute inset-[-40px] md:inset-[-60px] bg-primary/20 blur-[60px] md:blur-[80px] rounded-full animate-pulse" />
+              
+              <div className="relative h-40 w-40 md:h-[400px] md:w-[400px] flex items-center justify-center animate-float">
+                 {logoUrl ? (
+                   <img 
+                     src={logoUrl} 
+                     className="w-full h-full object-contain drop-shadow-[0_0_30px_rgba(255,122,0,0.4)]" 
+                     alt="Institutional Logo" 
+                   />
+                 ) : (
+                   <Users className="h-24 w-24 md:h-48 md:w-48 text-primary" />
+                 )}
+              </div>
             </div>
+
+            {/* CONNECT NOW BUTTON - IMMEDIATELY UNDER LOGO */}
+            <Button asChild className="h-14 md:h-20 px-12 md:px-20 bg-primary text-primary-foreground hover:bg-[#e66a00] rounded-full font-black uppercase italic text-sm md:text-lg shadow-[0_20px_50px_rgba(255,122,0,0.4)] transition-all hover:scale-105 active:scale-95 border-none">
+              <Link href={user ? "/dashboard" : "/login"}>
+                Connect Now
+              </Link>
+            </Button>
           </motion.div>
         </div>
 
@@ -102,8 +112,8 @@ export default function LandingPage() {
       </section>
 
       {/* BOTTOM SECTOR: COMMAND CONTENT */}
-      <section className="flex-1 bg-black p-8 md:p-12 lg:p-20 flex flex-col items-center justify-center text-center relative z-10 pt-16 md:pt-24 pb-20">
-        <div className="max-w-3xl w-full space-y-10 md:space-y-14 mb-20">
+      <section className="flex-1 bg-black p-8 md:p-12 lg:p-20 flex flex-col items-center justify-start text-center relative z-10 pt-20 md:pt-32 pb-20">
+        <div className="max-w-3xl w-full space-y-8 md:space-y-12 mb-20">
           <div className="space-y-6 md:space-y-8">
             <motion.p
               initial={{ opacity: 0, y: 10 }}
@@ -130,28 +140,15 @@ export default function LandingPage() {
               "Connect, Learn, Grow, Lead together. Your journey into the Kingdom mandate begins here."
             </motion.p>
           </div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.7 }}
-            className="pt-4"
-          >
-            <Button asChild className="w-full max-w-[340px] h-14 md:h-20 bg-[#ff7a00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-sm md:text-lg shadow-[0_20px_60px_rgba(255,122,0,0.3)] transition-all hover:scale-105 active:scale-95 border-none">
-              <Link href={user ? "/dashboard" : "/login"}>
-                Authorize Connection
-              </Link>
-            </Button>
-          </motion.div>
         </div>
 
         {/* INSTITUTIONAL LINEAR FOOTER */}
-        <footer className="w-full max-w-5xl mx-auto pt-20 border-t border-white/5 flex flex-col items-center gap-4 relative z-20">
+        <footer className="w-full max-w-5xl mx-auto pt-20 border-t border-white/5 flex flex-col items-center gap-6 relative z-20">
            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/60">
              Growing In Faith Global Church © 2026
            </span>
            
-           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
              <Link href="/privacy" className="hover:text-primary transition-colors">Privacy Protocol</Link>
              <span className="h-1 w-1 rounded-full bg-slate-800 hidden md:block" />
              <Link href="/terms" className="hover:text-primary transition-colors">Terms of Alignment</Link>
