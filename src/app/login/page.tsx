@@ -334,8 +334,8 @@ export default function LoginPage() {
               <Users className="h-8 w-8 text-primary" />
            </div>
            <div className="space-y-1">
-             <h2 className="text-[10px] font-black tracking-[0.5em] text-primary uppercase">Global Church Network</h2>
-             <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter italic text-slate-900 leading-none">Induction Terminal</h1>
+             <h2 className="text-[10px] font-black tracking-[0.5em] text-primary uppercase">GROWING IN FAITH GLOBAL CHURCH</h2>
+             <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter italic text-slate-900 leading-none">Citizenship Hub</h1>
            </div>
         </div>
         <Card className="rounded-[4rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden relative border-b-8 border-primary">
