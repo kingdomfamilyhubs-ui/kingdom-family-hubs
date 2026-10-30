@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -489,7 +488,7 @@ export default function CommunityFeed() {
                 <div className="flex items-center gap-3">
                   <Button type="button" variant="ghost" onClick={() => mediaInputRef.current?.click()} className="h-10 rounded-xl bg-white/5 text-[10px] font-black uppercase gap-2 hover:bg-white/10">
                     {attachedMedia?.type === 'VIDEO' ? <Video className="h-4 w-4" /> : <Camera className="h-4 w-4" />}
-                    {attachedMedia ? "Change" : "Attach Media"}
+                    {attachedMedia ? "Change Media" : "Attach Photo/Video"}
                   </Button>
                   {attachedMedia && (
                     <Badge variant="outline" className="h-10 rounded-xl px-4 border-emerald-500/20 text-emerald-500 bg-emerald-500/5 flex items-center gap-2">
@@ -497,7 +496,7 @@ export default function CommunityFeed() {
                        <button onClick={handleRemoveMedia} className="ml-2 hover:text-red-500"><X className="h-3.5 w-3.5" /></button>
                     </Badge>
                   )}
-                  <input ref={mediaInputRef} type="file" className="hidden" accept="image/*,video/*" onChange={handleMediaAttach} />
+                  <input ref={mediaInputRef} type="file" className="hidden" accept="image/*,video/*,video/mp4,video/quicktime" onChange={handleMediaAttach} />
                 </div>
               </div>
 

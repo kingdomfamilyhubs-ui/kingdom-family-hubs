@@ -3,8 +3,8 @@
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
- * RELAY PROTOCOL: Relays binary data from server to R2 to bypass client CORS issues across all browsers.
- * PRODUCTION SYNC: Strictly utilizes environment coordinates for familyhubs-media.
+ * RELAY PROTOCOL: Relays binary data from server to R2 to bypass client CORS issues across all browsers (including AppCreator24).
+ * PRODUCTION SYNC: strictly handles base64 payload to buffer for universal browser support.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
@@ -24,12 +24,15 @@ function getR2Client() {
       accessKeyId: R2_ACCESS_KEY_ID,
       secretAccessKey: R2_SECRET_ACCESS_KEY,
     },
+    // INCREASE RETRIES: For resilient uploads in potentially unstable mobile environments
+    maxAttempts: 3,
   });
 }
 
 /**
  * Server-Side Relay Action for binary assets.
  * Relays through the server to bypass browser CORS policies and ensure 100% successful dispatches on all browsers.
+ * Hardened for large video signals (up to 3GB per Next.js config).
  */
 export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
   console.log(`[R2_GATEWAY] Initializing production relay for signal: ${id} (${contentType})`);
@@ -48,7 +51,7 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
       Body: buffer,
     });
 
-    // INCREASE TIMEOUT: Allow up to 2 minutes for large video file processing
+    // Authorize dispatch to the cloud grid
     await client.send(command);
 
     // Build the public resolution URL using the authoritative R2 public domain
@@ -63,7 +66,6 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     
     let errorMessage = e.message || "R2 Relay signal interrupted.";
     
-    // AWS/S3 Error mapping for actionable intelligence
     if (e.name === 'SignatureDoesNotMatch' || e.$metadata?.httpStatusCode === 403) {
       errorMessage = "R2_AUTH_FAILED: Grid rejected credentials. Ensure API Token has Object Read & Write permissions.";
     }

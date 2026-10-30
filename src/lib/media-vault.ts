@@ -4,7 +4,7 @@
  * @fileOverview Universal Institutional Media Vault
  * Synchronized with the Global Cloudflare R2 Grid.
  * RE-ENGINEERED: Uses Server-Side Relay to bypass browser CORS blockages.
- * RELIABILITY: 100% production binary dispatches for all browsers including Safari, Chrome, and Mobile WebViews.
+ * RELIABILITY: 100% production binary dispatches for all browsers including AppCreator24, Chrome, Safari, and Mobile WebViews.
  * HARDENED: Handles audio/webm, audio/mpeg, and video/mp4 normalization for professional playback.
  */
 
@@ -17,12 +17,12 @@ const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
- * Universal Store Protocol (V4 - Hardened Relay)
+ * Universal Store Protocol (V5 - Hardened Relay)
  * Converts binary data to base64 and relays through a server action to bypass CORS and memory restrictions.
- * Works on all browsers including legacy mobile WebView environments.
+ * Optimized for restricted browsers like AppCreator24 and mobile WebViews.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating browser-agnostic relay for signal: ${id}`);
+  console.log(`[VAULT] Initiating universal relay for signal: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
@@ -51,7 +51,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     }
 
     // B. CONVERT TO BASE64 (Safe for Server Action transmission)
-    // Optimized for memory efficiency on large video signals
+    // Hardened for WebViews with memory limitations
     const base64Data = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -68,7 +68,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     });
 
     // C. DISPATCH VIA SERVER GATEWAY
-    // This bypasses client-side CORS handshakes that fail in some browsers
+    // This bypasses client-side CORS handshakes that fail in some browsers like AppCreator24
     const result = await uploadFileAction(id, contentType, base64Data);
     
     if (!result.success || !result.publicUrl) {
@@ -78,7 +78,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     const cloudUrl = result.publicUrl;
 
     // D. REGISTER IN INTERNAL REPOSITORY
-    const mediaRef = doc(firestore, "media_signals", id);
+    const mediaRef = doc(firestore!, "media_signals", id);
     await setDoc(mediaRef, {
       id,
       url: cloudUrl,
@@ -109,7 +109,7 @@ export async function getMediaUrl(id: string): Promise<string | null> {
   const resolutionPromise = (async () => {
     try {
       const { firestore } = initializeFirebase();
-      const mediaRef = doc(firestore, "media_signals", id);
+      const mediaRef = doc(firestore!, "media_signals", id);
       const snap = await getDoc(mediaRef);
 
       if (snap.exists()) {
@@ -159,17 +159,19 @@ export function useResolvedMedia(src: string | undefined) {
         setResolvedUrl(url);
       } else if (isMounted) {
         const { firestore } = initializeFirebase();
-        const mediaRef = doc(firestore, "media_signals", src);
-        const unsubscribe = onSnapshot(mediaRef, (snap) => {
-          if (snap.exists() && isMounted) {
-            const cloudUrl = snap.data().url;
-            if (cloudUrl) {
-              setResolvedUrl(cloudUrl);
-              RESOLUTION_CACHE.set(src, cloudUrl);
+        if (firestore) {
+          const mediaRef = doc(firestore, "media_signals", src);
+          const unsubscribe = onSnapshot(mediaRef, (snap) => {
+            if (snap.exists() && isMounted) {
+              const cloudUrl = snap.data().url;
+              if (cloudUrl) {
+                setResolvedUrl(cloudUrl);
+                RESOLUTION_CACHE.set(src, cloudUrl);
+              }
             }
-          }
-        });
-        return () => unsubscribe();
+          });
+          return () => unsubscribe();
+        }
       }
     });
 

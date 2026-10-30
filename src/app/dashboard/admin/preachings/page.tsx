@@ -262,7 +262,7 @@ export default function PreachingAdminTerminal() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">Service Type</Label>
                       <Select value={form.serviceType} onValueChange={v => setForm({...form, serviceType: v})}>
                         <SelectTrigger className="bg-white/5 border-white/10 h-11 text-white text-[10px] uppercase font-bold"><SelectValue /></SelectTrigger>
-                        <SelectContent className="bg-[#0b0e14] text-white">
+                        <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
                           {SERVICE_TYPES.map(s => <SelectItem key={s.id} value={s.id} className="text-[10px] font-black uppercase">{s.label}</SelectItem>)}
                         </SelectContent>
                       </Select>
@@ -295,10 +295,10 @@ export default function PreachingAdminTerminal() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Audio Signal (MP3)</Label>
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Audio Signal (MP3/WAV)</Label>
                       <div className="flex gap-2">
                          <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={uploadingType !== null} className="flex-1 h-12 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
-                           {uploadingType === "AUDIO" ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Upload className="h-4 w-4 mr-2" />} {form.audioUrl ? "Acoustic Synced" : "Upload MP3"}
+                           {uploadingType === "AUDIO" ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Upload className="h-4 w-4 mr-2" />} {form.audioUrl ? "Acoustic Synced" : "Upload Audio"}
                          </Button>
                          <input type="file" ref={audioInputRef} className="hidden" accept="audio/*" onChange={handleAudioUpload} />
                       </div>
