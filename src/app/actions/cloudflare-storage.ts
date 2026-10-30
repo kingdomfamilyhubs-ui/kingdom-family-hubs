@@ -3,11 +3,11 @@
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
- * RELAY PROTOCOL: Relays binary data from server to R2 to bypass client CORS issues across all browsers (including AppCreator24).
- * PRODUCTION SYNC: strictly handles base64 payload to buffer for universal browser support.
+ * UPDATED: Added Pre-signed URL Protocol to support Vercel and large video dispatches.
  */
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 // AUTHORITATIVE PRODUCTION COORDINATES
 const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID || "d8e45f95907c065b84f910fc91e70736";
@@ -24,24 +24,52 @@ function getR2Client() {
       accessKeyId: R2_ACCESS_KEY_ID,
       secretAccessKey: R2_SECRET_ACCESS_KEY,
     },
-    // INCREASE RETRIES: For resilient uploads in potentially unstable mobile environments
     maxAttempts: 3,
   });
 }
 
 /**
- * Server-Side Relay Action for binary assets.
- * Relays through the server to bypass browser CORS policies and ensure 100% successful dispatches on all browsers.
- * Hardened for large video signals (up to 3GB per Next.js config).
+ * Generates an authorized upload coordinate for the client.
+ * Bypasses Vercel and server-side payload limits.
  */
-export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
-  console.log(`[R2_GATEWAY] Initializing production relay for signal: ${id} (${contentType})`);
+export async function getPresignedUrlAction(id: string, contentType: string) {
+  console.log(`[R2_GATEWAY] Authorizing direct sync for signal: ${id}`);
   
   try {
     const client = getR2Client();
     const objectKey = `media/${id}`;
     
-    // Convert base64 back to buffer for S3 transmission
+    const command = new PutObjectCommand({
+      Bucket: R2_BUCKET,
+      Key: objectKey,
+      ContentType: contentType,
+    });
+
+    // Authorization valid for 1 hour
+    const uploadUrl = await getSignedUrl(client, command, { expiresIn: 3600 });
+    const publicUrl = `${R2_PUBLIC_URL}/${objectKey}`;
+
+    return { 
+      success: true, 
+      uploadUrl,
+      publicUrl 
+    };
+  } catch (e: any) {
+    console.error("[R2_AUTH_CRITICAL] Failed to generate coordinate:", e);
+    return { 
+      success: false, 
+      error: e.message || "Failed to establish authorization signal." 
+    };
+  }
+}
+
+/**
+ * Server-Side Relay Action (Fallback for legacy signals)
+ */
+export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
+  try {
+    const client = getR2Client();
+    const objectKey = `media/${id}`;
     const buffer = Buffer.from(base64Data, 'base64');
     
     const command = new PutObjectCommand({
@@ -51,32 +79,11 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
       Body: buffer,
     });
 
-    // Authorize dispatch to the cloud grid
     await client.send(command);
-
-    // Build the public resolution URL using the authoritative R2 public domain
     const publicUrl = `${R2_PUBLIC_URL}/${objectKey}`;
 
-    return { 
-      success: true, 
-      publicUrl 
-    };
+    return { success: true, publicUrl };
   } catch (e: any) {
-    console.error("[R2_RELAY_CRITICAL] Production dispatch failed:", e);
-    
-    let errorMessage = e.message || "R2 Relay signal interrupted.";
-    
-    if (e.name === 'SignatureDoesNotMatch' || e.$metadata?.httpStatusCode === 403) {
-      errorMessage = "R2_AUTH_FAILED: Grid rejected credentials. Ensure API Token has Object Read & Write permissions.";
-    }
-
-    if (e.name === 'TimeoutError') {
-      errorMessage = "SIGNAL_TIMEOUT: The file is too large for the current network frequency. Re-attempt dispatch.";
-    }
-
-    return { 
-      success: false, 
-      error: errorMessage
-    };
+    return { success: false, error: e.message };
   }
 }

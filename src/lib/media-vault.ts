@@ -3,81 +3,73 @@
 /**
  * @fileOverview Universal Institutional Media Vault
  * Synchronized with the Global Cloudflare R2 Grid.
- * RE-ENGINEERED: Uses Server-Side Relay to bypass browser CORS blockages.
- * RELIABILITY: 100% production binary dispatches for all browsers including AppCreator24, Chrome, Safari, and Mobile WebViews.
- * HARDENED: Handles audio/webm, audio/mpeg, and video/mp4 normalization for professional playback.
+ * RE-ENGINEERED: Uses Direct-to-S3 Synchronization via Pre-signed URLs.
+ * RELIABILITY: Supports Vercel, AppCreator24, and all mobile environments without payload limits.
  */
 
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
-import { uploadFileAction } from '@/app/actions/cloudflare-storage';
+import { getPresignedUrlAction } from '@/app/actions/cloudflare-storage';
 
 const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
- * Universal Store Protocol (V5 - Hardened Relay)
- * Converts binary data to base64 and relays through a server action to bypass CORS and memory restrictions.
- * Optimized for restricted browsers like AppCreator24 and mobile WebViews.
+ * Universal Store Protocol (V6 - Direct Grid Sync)
+ * Authorizes the browser to dispatch binary signals directly to R2.
+ * This bypasses Vercel's payload limits and execution timeouts.
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
-  console.log(`[VAULT] Initiating universal relay for signal: ${id}`);
+  console.log(`[VAULT] Initiating direct grid sync for signal: ${id}`);
   
   try {
     const { firestore } = initializeFirebase();
     
-    // A. NORMALIZE PAYLOAD
+    // 1. NORMALIZE BINARY SIGNAL
     let binaryData: Blob | File;
     let contentType = 'application/octet-stream';
 
-    if (typeof data === 'string' && data.startsWith('data:')) {
-      const response = await fetch(data);
-      binaryData = await response.blob();
-      contentType = binaryData.type;
+    if (data instanceof File) {
+      binaryData = data;
+      contentType = data.type;
     } else if (data instanceof Blob) {
       binaryData = data;
       contentType = data.type || 'application/octet-stream';
-    } else if (typeof data === 'string') {
-      const byteCharacters = atob(data);
-      const byteNumbers = new Array(byteCharacters.length);
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
-      const byteArray = new Uint8Array(byteNumbers);
-      binaryData = new Blob([byteArray]);
+    } else if (typeof data === 'string' && data.startsWith('data:')) {
+      const response = await fetch(data);
+      binaryData = await response.blob();
+      contentType = binaryData.type;
     } else {
-      binaryData = new Blob([data]);
+      // Fallback for raw base64 or other formats
+      const blobPart = typeof data === 'string' ? data : JSON.stringify(data);
+      binaryData = new Blob([blobPart]);
     }
 
-    // B. CONVERT TO BASE64 (Safe for Server Action transmission)
-    // Hardened for WebViews with memory limitations
-    const base64Data = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const result = reader.result as string;
-        const parts = result.split(',');
-        if (parts.length < 2) {
-          reject(new Error("FAILED_NORMALIZE: Binary signature corrupted. Ensure the file format is valid."));
-          return;
-        }
-        resolve(parts[1]);
-      };
-      reader.onerror = () => reject(new Error("FAILED_READ: Hardware signal unreadable. Terminal access interrupted."));
-      reader.readAsDataURL(binaryData);
+    // 2. AUTHORIZE DISPATCH COORDINATE
+    const auth = await getPresignedUrlAction(id, contentType);
+    
+    if (!auth.success || !auth.uploadUrl || !auth.publicUrl) {
+      throw new Error(auth.error || "GATEWAY_REFUSED: Infrastructure rejected authorization.");
+    }
+
+    // 3. EXECUTE DIRECT DISPATCH
+    // This bypasses Vercel and sends binary directly to R2
+    const dispatchResponse = await fetch(auth.uploadUrl, {
+      method: 'PUT',
+      body: binaryData,
+      headers: {
+        'Content-Type': contentType
+      }
     });
 
-    // C. DISPATCH VIA SERVER GATEWAY
-    // This bypasses client-side CORS handshakes that fail in some browsers like AppCreator24
-    const result = await uploadFileAction(id, contentType, base64Data);
-    
-    if (!result.success || !result.publicUrl) {
-      throw new Error(result.error || "GATEWAY_REFUSED: Infrastructure rejected signal. Check server logs.");
+    if (!dispatchResponse.ok) {
+      throw new Error(`GRID_ERROR: Transmission failed with status ${dispatchResponse.status}.`);
     }
 
-    const cloudUrl = result.publicUrl;
+    const cloudUrl = auth.publicUrl;
 
-    // D. REGISTER IN INTERNAL REPOSITORY
+    // 4. REGISTER IN INTERNAL REPOSITORY
     const mediaRef = doc(firestore!, "media_signals", id);
     await setDoc(mediaRef, {
       id,
@@ -92,7 +84,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     RESOLUTION_CACHE.set(id, cloudUrl);
     return cloudUrl;
   } catch (e: any) {
-    console.error("[VAULT_CRITICAL] Identity capture failed for browser terminal:", e);
+    console.error("[VAULT_CRITICAL] Grid synchronization failed:", e);
     throw e;
   }
 }
