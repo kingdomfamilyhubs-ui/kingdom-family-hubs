@@ -238,7 +238,7 @@ export default function Dashboard() {
           </motion.section>
 
           <motion.div variants={itemVariants} className="space-y-4 px-2 mb-12">
-             <Badge className="bg-emerald-600 text-white border-none font-black text-[10px] uppercase tracking-[0.5em] px-4 py-2 rounded-full w-fit shadow-xl">
+             <Badge className="bg-emerald-600 text-white border-none font-black text-[10px] uppercase tracking-[0.4em] px-4 py-2 rounded-full w-fit shadow-xl">
                 COMMUNITY TERMINAL
              </Badge>
              <h3 className="text-4xl md:text-8xl font-black uppercase italic leading-[0.8] tracking-tighter text-white drop-shadow-2xl">
@@ -260,7 +260,7 @@ export default function Dashboard() {
       </motion.header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 px-2">
-        <motion.div variants={itemVariants} className="lg:col-span-8">
+        <motion.div variants={itemVariants} className="col-span-full">
           <Card className="h-full rounded-[3.5rem] border-none bg-white p-10 md:p-12 relative overflow-hidden group shadow-[0_20px_50px_-10px_rgba(0,0,0,0.05)] hover:shadow-primary/5 transition-all">
              <div className="flex justify-between items-start mb-12 relative z-10">
                 <div className="flex items-center gap-4">
@@ -292,48 +292,6 @@ export default function Dashboard() {
              </div>
           </Card>
         </motion.div>
-
-        <div className="lg:col-span-4 flex flex-col gap-8">
-           <motion.div variants={itemVariants}>
-             <Card className="flex-1 rounded-[3rem] border-none bg-white p-10 space-y-10 shadow-xl relative overflow-hidden group hover:scale-[1.02] transition-transform">
-                <div className="flex justify-between items-start">
-                   <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-primary transition-all border border-slate-100">
-                      <Clock className="h-6 w-6" />
-                   </div>
-                   <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[8px] uppercase px-3 py-1 rounded-full">LIVE</Badge>
-                </div>
-                <div className="space-y-2">
-                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">STRENGTH</span>
-                   <div className="flex items-end justify-between">
-                      <h4 className="text-5xl md:text-6xl font-black italic leading-none text-slate-900 tracking-tighter">29</h4>
-                      <div className="flex items-center gap-1 text-[11px] font-black text-red-500 mb-2">
-                        <ChevronDown className="h-4 w-4" /> -2%
-                      </div>
-                   </div>
-                </div>
-             </Card>
-           </motion.div>
-
-           <motion.div variants={itemVariants}>
-             <Card className="flex-1 rounded-[3rem] border-none bg-white p-10 space-y-10 shadow-xl relative overflow-hidden group hover:scale-[1.02] transition-transform">
-                <div className="flex justify-between items-start">
-                   <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-primary transition-all border border-slate-100">
-                      <Users className="h-6 w-6" />
-                   </div>
-                   <Badge className="bg-primary/5 text-primary border-none font-black text-[8px] uppercase px-3 py-1 rounded-full">GLOBAL</Badge>
-                </div>
-                <div className="space-y-2">
-                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">MEMBERS</span>
-                   <div className="flex items-end justify-between">
-                      <h4 className="text-5xl md:text-6xl font-black italic leading-none text-slate-900 tracking-tighter">142</h4>
-                      <div className="flex items-center gap-1 text-[11px] font-black text-emerald-500 mb-2">
-                        <TrendingUp className="h-4 w-4" /> +10%
-                      </div>
-                   </div>
-                </div>
-             </Card>
-           </motion.div>
-        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-10 px-2">
