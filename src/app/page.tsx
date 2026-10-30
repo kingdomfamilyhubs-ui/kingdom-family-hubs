@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -8,13 +9,11 @@ import { motion } from "framer-motion";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
-import { Users, Zap } from "lucide-react";
+import { Users, Zap, ShieldCheck } from "lucide-react";
 
 /**
  * SOVEREIGN LANDING GRID
  * Re-engineered for professional vertical centering and high-impact identity.
- * UPDATED: Responsive Hero Height to prevent content from being pushed too far down.
- * REFINED: Content positioning shifted to justify-start with specific padding to pull words and buttons up.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -84,7 +83,7 @@ export default function LandingPage() {
             {/* Halo Glow */}
             <div className="absolute inset-[-60px] bg-primary/20 blur-[80px] rounded-full animate-pulse" />
             
-            <div className="relative h-48 w-48 md:h-[400px] md:w-[400px] flex items-center justify-center group animate-float">
+            <div className="relative h-48 w-48 md:h-[500px] md:w-[500px] flex items-center justify-center group animate-float">
                {logoUrl ? (
                  <img 
                    src={logoUrl} 
@@ -104,7 +103,7 @@ export default function LandingPage() {
 
       {/* BOTTOM SECTOR: COMMAND CONTENT - PULLED UP FOR ACCESSIBILITY */}
       <section className="flex-1 bg-black p-8 md:p-12 lg:p-20 flex flex-col items-center justify-start text-center relative z-10 pt-10 md:pt-16">
-        <div className="max-w-3xl w-full space-y-8 md:space-y-12">
+        <div className="max-w-3xl w-full space-y-8 md:space-y-12 mb-20">
           <div className="space-y-6 md:space-y-8">
             <motion.p
               initial={{ opacity: 0, y: 10 }}
@@ -145,6 +144,22 @@ export default function LandingPage() {
             </Button>
           </motion.div>
         </div>
+
+        {/* INSTITUTIONAL FOOTER */}
+        <footer className="w-full max-w-5xl mx-auto pt-10 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-8 opacity-40 hover:opacity-100 transition-opacity duration-500 pb-10 md:pb-0">
+           <div className="flex flex-col md:flex-row items-center gap-6 text-[9px] font-black uppercase tracking-widest text-slate-500">
+             <Link href="/privacy" className="hover:text-primary transition-colors">Privacy Protocol</Link>
+             <Link href="/terms" className="hover:text-primary transition-colors">Terms of Alignment</Link>
+             <Link href="/support" className="hover:text-primary transition-colors">Support Signal</Link>
+           </div>
+           <div className="flex flex-col items-center md:items-end gap-1.5">
+             <div className="flex items-center gap-2">
+                <ShieldCheck className="h-3 w-3 text-primary" />
+                <span className="text-[10px] font-black uppercase italic text-white leading-none">Growing In Faith Global Church © 2026</span>
+             </div>
+             <p className="text-[7px] font-bold text-slate-600 uppercase tracking-[0.4em]">Transforming Non-Extinct into Existence</p>
+           </div>
+        </footer>
       </section>
 
       <div className="absolute inset-0 sidebar-grid-pattern opacity-[0.03] pointer-events-none" />
