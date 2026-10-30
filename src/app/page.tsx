@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
-import { Users, Zap, ShieldCheck, ArrowRight } from "lucide-react";
+import { Users, Zap, ShieldCheck, ArrowRight, UserPlus } from "lucide-react";
 
 /**
  * SOVEREIGN LANDING GRID
@@ -114,7 +114,7 @@ export default function LandingPage() {
       {/* BOTTOM SECTOR: COMMAND CONTENT */}
       <section className="flex-1 bg-black p-8 md:p-12 lg:p-20 flex flex-col items-center justify-start text-center relative z-10 pt-20 md:pt-32 pb-20">
         <div className="max-w-3xl w-full space-y-8 md:space-y-12 mb-20">
-          <div className="space-y-6 md:space-y-8">
+          <div className="space-y-6 md:space-y-10">
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -139,6 +139,21 @@ export default function LandingPage() {
             >
               "Connect, Learn, Grow, Lead together. Your journey into the Kingdom mandate begins here."
             </motion.p>
+            
+            {/* NEW CITIZEN ENROLLMENT BUTTON */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.6 }}
+              className="pt-6"
+            >
+              <Button asChild variant="outline" className="h-14 px-12 border-primary text-primary hover:bg-primary hover:text-white rounded-full font-black uppercase italic text-xs tracking-widest transition-all shadow-xl shadow-primary/5 group">
+                <Link href="/login">
+                  <UserPlus className="h-4 w-4 mr-2 transition-transform group-hover:scale-110" />
+                  Join the Mandate
+                </Link>
+              </Button>
+            </motion.div>
           </div>
         </div>
 
