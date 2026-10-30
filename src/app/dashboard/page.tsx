@@ -45,13 +45,6 @@ import { usePerspective } from "@/context/PerspectiveContext";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { motion } from "framer-motion";
 
-const EVENT_ICONS: any = {
-  GLOBAL: Flame,
-  MINISTRY: BookOpen,
-  DEPLOY: Star,
-  LOCAL: Globe
-};
-
 function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
   const resolved = useResolvedMedia(src);
   if (!resolved && !src) return <div className="w-full h-full bg-[#0b0e14] flex items-center justify-center"><BookMarked className="h-10 w-10 text-white/5" /></div>;
@@ -62,6 +55,12 @@ function ProgramBanner({ src, id }: { src?: string, id: string }) {
   const resolved = useResolvedMedia(src);
   if (!resolved && !src) return <div className="w-full h-full bg-slate-900 flex items-center justify-center opacity-20"><LayoutGrid className="h-6 w-6 text-white" /></div>;
   return <img src={resolved || src} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Program" />;
+}
+
+function EventThumb({ src, id, alt }: { src?: string, id: string, alt: string }) {
+  const resolved = useResolvedMedia(src);
+  if (!resolved && !src) return <div className="w-full h-full bg-slate-100 flex items-center justify-center"><CalendarIcon className="h-6 w-6 text-slate-300" /></div>;
+  return <img src={resolved || src} className="w-full h-full object-cover" alt={alt} />;
 }
 
 const containerVariants = {
@@ -306,18 +305,17 @@ export default function Dashboard() {
                  {eventsLoading ? (
                    <div className="py-20 text-center opacity-20"><Loader2 className="animate-spin h-8 w-8 mx-auto text-primary" /></div>
                  ) : (upcomingEvents && upcomingEvents.length > 0) ? upcomingEvents.map((event) => {
-                   const Icon = EVENT_ICONS[event.type] || CalendarIcon;
                    return (
                      <Card 
                       key={event.id} 
                       className="rounded-[2.5rem] border-none bg-white p-6 flex items-center justify-between shadow-xl group hover:bg-slate-50 transition-all border border-slate-100 cursor-pointer active:scale-[0.98]"
                       onClick={() => router.push('/dashboard/leadership/calendar')}
                      >
-                        <div className="flex items-center gap-6">
-                           <div className="h-16 w-16 rounded-xl flex items-center justify-center border-2 border-slate-100 group-hover:bg-primary group-hover:text-white transition-all bg-slate-50/50">
-                              <Icon className="h-7 w-7 text-primary group-hover:text-white" />
+                        <div className="flex items-center gap-6 min-w-0">
+                           <div className="h-16 w-16 rounded-xl overflow-hidden border-2 border-slate-100 bg-slate-50/50 shrink-0">
+                              <EventThumb src={event.imageUrl} id={event.id} alt={event.title} />
                            </div>
-                           <div className="space-y-1">
+                           <div className="space-y-1 min-w-0">
                               <h4 className="text-lg font-black uppercase italic text-slate-900 leading-none truncate max-w-[200px]"><AutoTranslate>{event.title}</AutoTranslate></h4>
                               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{event.date} • {event.location || 'Online'}</p>
                            </div>
@@ -378,7 +376,7 @@ export default function Dashboard() {
            </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                  {studiesLoading ? (
-                   <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></div>
+                   <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="h-6 w-6 mx-auto text-primary" /></div>
                  ) : (hubStudies && hubStudies.length > 0) ? hubStudies.map(study => (
                    <Card key={study.id} className="rounded-3xl border-none shadow-xl bg-white overflow-hidden group cursor-pointer border border-slate-100 hover:scale-[1.05] transition-transform" onClick={() => router.push(`/dashboard/bible-study/${study.id}`)}>
                       <div className="aspect-video relative overflow-hidden bg-slate-900">

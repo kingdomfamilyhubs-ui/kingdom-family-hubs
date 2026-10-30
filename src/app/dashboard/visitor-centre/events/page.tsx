@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -18,12 +17,25 @@ import {
   Loader2, 
   ArrowRight,
   ShieldCheck,
-  History
+  History,
+  Calendar as CalendarIcon
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
 import { useTranslation } from "@/context/LanguageContext";
+import { useResolvedMedia } from "@/lib/media-vault";
+
+function EventCover({ src, id }: { src?: string, id: string }) {
+  const resolved = useResolvedMedia(src);
+  return (
+    <img 
+      src={resolved || `https://picsum.photos/seed/event_${id}/800/400`} 
+      className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700" 
+      alt="Event Banner" 
+    />
+  );
+}
 
 /**
  * Event Discovery & Registration Terminal (V2)
@@ -106,7 +118,7 @@ export default function EventDiscoveryPortal() {
            {isLoading ? (
              <div className="col-span-full py-20 text-center opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div>
            ) : (!events || events.length === 0) ? (
-             <div className="col-span-full text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+             <div className="col-span-full text-center py-24 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-100">
                 <p className="text-[10px] font-black uppercase text-slate-400">No events found at these coordinates.</p>
              </div>
            ) : events.map((event) => {
@@ -114,7 +126,7 @@ export default function EventDiscoveryPortal() {
              return (
                <Card key={event.id} className="rounded-[3rem] border-none shadow-2xl bg-[#0b0e14] text-white overflow-hidden group hover:shadow-2xl transition-all relative">
                   <div className="aspect-video relative overflow-hidden bg-slate-900 shrink-0">
-                    <img src={`https://picsum.photos/seed/event_${event.id}/800/400`} className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700" alt="" />
+                    <EventCover src={event.imageUrl} id={event.id} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                     <div className="absolute top-6 right-6">
                        <Badge className="bg-accent text-primary border-none font-black text-[7px] uppercase px-4 py-1.5 rounded-full shadow-lg">{event.type || 'CONFERENCE'}</Badge>
