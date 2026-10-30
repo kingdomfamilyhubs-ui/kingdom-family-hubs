@@ -146,10 +146,12 @@ export default function LandingPage() {
         </div>
 
         {/* INSTITUTIONAL LINEAR FOOTER */}
-        <footer className="w-full max-w-5xl mx-auto pt-20 border-t border-white/5 flex flex-col items-center gap-6 relative z-20">
-           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
-             <span className="text-white/60">Growing In Faith Global Church © 2026</span>
-             <span className="h-1 w-1 rounded-full bg-slate-800 hidden md:block" />
+        <footer className="w-full max-w-5xl mx-auto pt-20 border-t border-white/5 flex flex-col items-center gap-4 relative z-20">
+           <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/60">
+             Growing In Faith Global Church © 2026
+           </span>
+           
+           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
              <Link href="/privacy" className="hover:text-primary transition-colors">Privacy Protocol</Link>
              <span className="h-1 w-1 rounded-full bg-slate-800 hidden md:block" />
              <Link href="/terms" className="hover:text-primary transition-colors">Terms of Alignment</Link>
@@ -157,7 +159,7 @@ export default function LandingPage() {
              <Link href="/support" className="hover:text-primary transition-colors">Support Signal</Link>
            </div>
 
-           <div className="flex items-center gap-4 text-[8px] font-bold text-slate-600 uppercase tracking-[0.4em] italic opacity-50">
+           <div className="flex items-center gap-4 text-[8px] font-bold text-slate-600 uppercase tracking-[0.4em] italic opacity-50 pt-4">
               <div className="h-px w-10 bg-slate-800" />
               Transforming Non-Extinct into Existence
               <div className="h-px w-10 bg-slate-800" />
