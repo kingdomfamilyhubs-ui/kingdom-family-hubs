@@ -146,8 +146,8 @@ export default function LandingPage() {
         </div>
 
         {/* INSTITUTIONAL FOOTER */}
-        <footer className="w-full max-w-5xl mx-auto pt-16 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-12 relative z-20">
-           <div className="flex flex-col md:flex-row items-center gap-8 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
+        <footer className="w-full max-w-5xl mx-auto pt-16 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-10 md:gap-12 relative z-20">
+           <div className="flex flex-col md:flex-row items-center gap-y-3 md:gap-x-8 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
              <Link href="/privacy" className="hover:text-primary transition-all duration-300">Privacy Protocol</Link>
              <Link href="/terms" className="hover:text-primary transition-all duration-300">Terms of Alignment</Link>
              <Link href="/support" className="hover:text-primary transition-all duration-300">Support Signal</Link>
