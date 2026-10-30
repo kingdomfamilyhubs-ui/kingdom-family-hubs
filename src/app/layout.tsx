@@ -1,9 +1,9 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { StartupLoader } from "@/components/startup-loader";
 
 export const metadata: Metadata = {
   title: 'Family Hub | The Mandate',
@@ -25,6 +25,7 @@ export default function RootLayout({
       <body className="font-body antialiased selection:bg-primary/20 bg-[#020617]">
         <FirebaseClientProvider>
           <LanguageProvider>
+            <StartupLoader />
             {children}
             <Toaster />
           </LanguageProvider>
