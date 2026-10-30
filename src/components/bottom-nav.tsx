@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -15,7 +16,8 @@ import {
   Package,
   Building,
   Settings,
-  MessageCircle
+  MessageCircle,
+  Flame
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePerspective } from "@/context/PerspectiveContext";
@@ -39,7 +41,7 @@ const churchTabs = [
   { label: "Home", href: "/dashboard", icon: Home },
   { label: "Church", href: "/dashboard/mandate", icon: Building },
   { label: "Ministries", href: "/dashboard/visitor-centre/ministry", icon: Settings },
-  { label: "Messages", href: "/dashboard/communications", icon: MessageCircle },
+  { label: "Prayer", href: "/dashboard/prayer-wall", icon: Flame },
   { label: "Profile", href: "/dashboard/profile", icon: User },
 ];
 
@@ -66,7 +68,7 @@ export function BottomNav() {
               <tab.icon
                 className={cn(
                   "h-6 w-6 transition-colors duration-200",
-                  isActive ? "text-primary" : "text-slate-500"
+                  isActive ? "text-primary" : "text-slate-50"
                 )}
               />
             </div>
