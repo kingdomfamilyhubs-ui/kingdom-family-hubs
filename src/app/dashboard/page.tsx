@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo } from "react";
@@ -33,8 +34,9 @@ import {
   LayoutGrid,
   ShieldCheck
 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
@@ -163,13 +165,21 @@ export default function Dashboard() {
   const studiesQuery = useMemoFirebase(() => 
     firestore ? query(
       collection(firestore, "bible_studies"), 
-      where("targetAccount", "==", "HUB"),
-      orderBy("createdAt", "desc"), 
-      limit(3)
+      orderBy("createdAt", "desc")
     ) : null, 
     [firestore]
   );
-  const { data: hubStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
+  const { data: rawStudies, isLoading: studiesLoading } = useCollection(studiesQuery);
+
+  const relevantStudies = useMemo(() => {
+    if (!rawStudies) return [];
+    return rawStudies
+      .filter(s => {
+        if (perspective === 'CHURCH') return !s.targetAccount || s.targetAccount === 'CHURCH';
+        return s.targetAccount === perspective;
+      })
+      .slice(0, 3);
+  }, [rawStudies, perspective]);
 
   if (profileLoading) return (
     <div className="h-full flex flex-col items-center justify-center py-40">
@@ -179,6 +189,8 @@ export default function Dashboard() {
 
   const displayName = profile?.fullName || user?.displayName || "Member";
   const role = profile?.roleId === "High Command" ? "Admin" : (profile?.roleId || "Kingdom Citizen");
+
+  const studyHeaderLabel = perspective === 'VISITOR' ? 'Orientation Studies' : perspective === 'HUB' ? 'Hub Bible Studies' : 'Apostolic Studies';
 
   return (
     <motion.div 
@@ -363,12 +375,14 @@ export default function Dashboard() {
               <div className="flex items-center justify-between px-4">
                  <div className="flex items-center gap-3">
                     <BookMarked className="h-6 w-6 text-primary" />
-                    <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white tracking-tighter">Hub Bible Studies</h3>
+                    <h3 className="text-2xl md:text-3xl font-black uppercase italic text-white tracking-tighter">
+                      <AutoTranslate>{studyHeaderLabel}</AutoTranslate>
+                    </h3>
               </div>
               <div className="flex items-center gap-3">
                  {isAdmin && (
                    <Button onClick={() => router.push('/dashboard/bible-study')} className="h-8 px-4 bg-primary text-primary-foreground font-black uppercase text-[8px] rounded-xl shadow-lg">
-                     <Plus className="h-3 w-3 mr-1" /> Add Hub Study
+                     <Plus className="h-3 w-3 mr-1" /> Add Study
                    </Button>
                  )}
                  <Button onClick={() => router.push('/dashboard/bible-study')} variant="ghost" className="text-[10px] font-black uppercase text-primary tracking-widest hover:underline">View All <ChevronRight className="ml-3 h-3 w-3" /></Button>
@@ -376,8 +390,8 @@ export default function Dashboard() {
            </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                  {studiesLoading ? (
-                   <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="h-6 w-6 mx-auto text-primary" /></div>
-                 ) : (hubStudies && hubStudies.length > 0) ? hubStudies.map(study => (
+                   <div className="col-span-full py-10 text-center opacity-20"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></div>
+                 ) : (relevantStudies && relevantStudies.length > 0) ? relevantStudies.map(study => (
                    <Card key={study.id} className="rounded-3xl border-none shadow-xl bg-white overflow-hidden group cursor-pointer border border-slate-100 hover:scale-[1.05] transition-transform" onClick={() => router.push(`/dashboard/bible-study/${study.id}`)}>
                       <div className="aspect-video relative overflow-hidden bg-slate-900">
                          <StudyImage src={study.headerURL} studyId={study.id} />
@@ -388,7 +402,7 @@ export default function Dashboard() {
                       </div>
                    </Card>
                  )) : (
-                   <div className="col-span-full p-10 text-center bg-white/5 border border-dashed border-slate-200 rounded-[2rem]"><p className="text-[10px] font-black uppercase text-slate-400">No hub studies archived</p></div>
+                   <div className="col-span-full p-10 text-center bg-white/5 border border-dashed border-slate-200 rounded-[2rem]"><p className="text-[10px] font-black uppercase text-slate-400">No studies archived</p></div>
                  )}
               </div>
            </motion.div>
