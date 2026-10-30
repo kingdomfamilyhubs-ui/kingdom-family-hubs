@@ -11,12 +11,13 @@ import { Loader2, ShieldCheck, Zap } from "lucide-react";
  * Sovereign Grid Initialization Terminal
  * Re-engineered for high-impact institutional standard.
  * Features a progressive loading sequence with identity synchronization.
+ * UPDATED: Spiritual and welcoming linguistic coordinates.
  */
 export function StartupLoader() {
   const firestore = useFirestore();
   const [progress, setProgress] = useState(0);
   const [show, setShow] = useState(true);
-  const [phase, setPhase] = useState("Initializing Grid...");
+  const [phase, setPhase] = useState("Preparing Holy Ground...");
 
   const landingSettingsRef = useMemoFirebase(() => 
     firestore ? doc(firestore, "settings", "landing") : null, 
@@ -41,11 +42,11 @@ export function StartupLoader() {
           return 100;
         }
         
-        // MANTLE PHASE LOGIC
-        if (p > 85) setPhase("Grid Stabilized");
-        else if (p > 60) setPhase("Syncing R2 Vault...");
-        else if (p > 40) setPhase("Authorizing Mantle...");
-        else if (p > 15) setPhase("Linking Sovereignty...");
+        // SPIRITUAL MANTLE PHASE LOGIC
+        if (p > 85) setPhase("Welcome Home");
+        else if (p > 60) setPhase("Receiving Divine Intelligence...");
+        else if (p > 40) setPhase("Opening the Heavens...");
+        else if (p > 15) setPhase("Synchronizing Your Signal...");
         
         return p + increment;
       });
@@ -67,7 +68,7 @@ export function StartupLoader() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,122,0,0.08)_0%,transparent_70%)]" />
           <div className="absolute inset-0 sidebar-grid-pattern opacity-[0.02] pointer-events-none" />
           
-          <div className="relative flex flex-col items-center z-10 w-full max-w-sm px-10 space-y-16">
+          <div className="relative flex flex-col items-center z-10 w-full max-sm px-10 space-y-16">
             
             {/* LOGO SECTOR: UNBOUND SIGNAL */}
             <motion.div 
@@ -96,7 +97,7 @@ export function StartupLoader() {
             <div className="w-full space-y-8">
               <div className="flex justify-between items-end px-1">
                 <div className="flex flex-col gap-2 text-left">
-                  <span className="text-[8px] font-black uppercase text-slate-500 tracking-[0.6em]">System Protocol</span>
+                  <span className="text-[8px] font-black uppercase text-slate-500 tracking-[0.6em]">Induction Protocol</span>
                   <motion.span 
                     key={phase}
                     initial={{ opacity: 0, x: -5 }}
@@ -107,7 +108,7 @@ export function StartupLoader() {
                   </motion.span>
                 </div>
                 <div className="flex flex-col items-end">
-                   <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">Index</span>
+                   <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">Spirit Sync</span>
                    <span className="text-3xl font-black italic text-primary tabular-nums tracking-tighter leading-none">
                      {Math.round(progress)}%
                    </span>
@@ -132,7 +133,7 @@ export function StartupLoader() {
 
               <div className="flex items-center justify-center gap-3 pt-4 border-t border-white/5">
                  <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                 <span className="text-[8px] font-black uppercase tracking-[0.5em] text-slate-500">Secure Grid Link Active</span>
+                 <span className="text-[8px] font-black uppercase tracking-[0.5em] text-slate-500">Secure Kingdom Alignment</span>
               </div>
             </div>
           </div>
