@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 /**
  * SOVEREIGN LANDING GRID
  * Re-engineered with 5D Metallic Volumetric Buttons for high-impact professional identity.
+ * CLEAN: Mock geometry and patterns removed for absolute brand focus.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -35,7 +36,7 @@ export default function LandingPage() {
       
       {/* TOP SECTOR: HERO IMAGE - RESPONSIVE ASPECT GUARD */}
       <section className="relative w-full overflow-hidden shrink-0 bg-[#020617] shadow-2xl aspect-[9/16] md:aspect-video lg:h-[60vh]">
-        {heroUrl ? (
+        {heroUrl && (
           <motion.div 
             initial={{ opacity: 0, scale: 1.05 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -50,26 +51,6 @@ export default function LandingPage() {
               priority
             />
           </motion.div>
-        ) : (
-          /* FALLBACK: 3D GEOMETRY */
-          <div className="w-full h-full relative bg-[#020617]">
-             <motion.div 
-              animate={{ 
-                y: [0, -20, 0],
-                rotate: [15, 20, 15],
-              }}
-              transition={{ repeat: Infinity, duration: 12, ease: "easeInOut" }}
-              className="absolute top-[10%] right-[10%] w-[200px] h-[250px] md:w-[350px] md:h-[400px] bg-gradient-to-br from-[#ff7a00] via-[#8a4a00] to-[#201000] rounded-[4.5rem] shadow-[0_50px_100px_rgba(255,122,0,0.3)] rotate-[15deg] opacity-90 border-t border-white/20" 
-            />
-            <motion.div 
-              animate={{ 
-                y: [0, 30, 0],
-                rotate: [-25, -20, -25],
-              }}
-              transition={{ repeat: Infinity, duration: 15, ease: "easeInOut", delay: 2 }}
-              className="absolute top-[30%] left-[-5%] w-56 h-56 bg-gradient-to-br from-[#1c1c1e] to-black rounded-[3.5rem] shadow-2xl opacity-80" 
-            />
-          </div>
         )}
 
         {/* LOGO & ACTION OVERLAY - CENTERED UNBOUND GRID SIGNAL */}
@@ -197,8 +178,6 @@ export default function LandingPage() {
            </div>
         </footer>
       </section>
-
-      <div className="absolute inset-0 sidebar-grid-pattern opacity-[0.03] pointer-events-none" />
     </div>
   );
 }
