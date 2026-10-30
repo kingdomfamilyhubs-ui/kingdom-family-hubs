@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -492,7 +493,7 @@ export default function CommunityFeed() {
                   </Button>
                   {attachedMedia && (
                     <Badge variant="outline" className="h-10 rounded-xl px-4 border-emerald-500/20 text-emerald-500 bg-emerald-500/5 flex items-center gap-2">
-                       <CheckCircle2 className="h-3.5 w-3.5" /> File Selected
+                       <CheckCircle2 className="h-3.5 w-3.5" /> {attachedMedia.type === 'VIDEO' ? 'Video' : 'Photo'} Selected
                        <button onClick={handleRemoveMedia} className="ml-2 hover:text-red-500"><X className="h-3.5 w-3.5" /></button>
                     </Badge>
                   )}
@@ -509,7 +510,12 @@ export default function CommunityFeed() {
                 )}
                 <div className={cn(!isUserAdmin && "w-full flex justify-end")}>
                   <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-14 rounded-full font-black uppercase text-[11px] shadow-2xl transition-all hover:scale-105 active:scale-95">
-                    {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : t('publish')}
+                    {isSubmitting ? (
+                      <div className="flex items-center gap-2">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Transmitting Signal...</span>
+                      </div>
+                    ) : t('publish')}
                   </Button>
                 </div>
               </div>
@@ -519,6 +525,11 @@ export default function CommunityFeed() {
       </Card>
 
       <div className="space-y-8 px-2">
+        <div className="flex items-center gap-3 px-4">
+           <div className="h-1 w-8 bg-primary rounded-full" />
+           <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-[0.4em]">Grid Updates</h3>
+        </div>
+
         <AnimatePresence mode="popLayout">
           {postsLoading ? (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center justify-center py-40">
@@ -578,10 +589,10 @@ export default function CommunityFeed() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
-                              <DropdownMenuItem onClick={() => startEdit(post)} className="text-[10px] font-black uppercase gap-2 cursor-pointer focus:bg-white/5 py-2 px-3">
+                              <DropdownMenuItem onClick={() => startEdit(post)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
                                 <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
+                              <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer py-2 px-3">
                                 <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -675,22 +686,22 @@ export default function CommunityFeed() {
             </div>
           </ScrollArea>
         </DialogContent>
-
-        <AlertDialog open={!!postToDelete} onOpenChange={(v) => !v && setPostToDelete(null)}>
-          <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">
-            <AlertDialogHeader>
-              <AlertDialogTitle className="text-2xl font-black uppercase italic text-center text-red-500">Terminate Signal?</AlertDialogTitle>
-              <AlertDialogDescription className="text-slate-400 text-center pt-4">
-                "This action will permanently remove this update from the global grid. This cannot be undone."
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter className="pt-8 flex gap-4">
-              <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 font-black uppercase text-[10px]">Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
       </Dialog>
+
+      <AlertDialog open={!!postToDelete} onOpenChange={(v) => !v && setPostToDelete(null)}>
+        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center text-red-500">Terminate Signal?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400 text-center pt-4">
+              "This action will permanently remove this update from the global grid. This cannot be undone."
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="pt-8 flex gap-4">
+            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 font-black uppercase text-[10px]">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

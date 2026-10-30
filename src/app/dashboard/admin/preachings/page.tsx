@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -28,7 +29,8 @@ import {
   Calendar,
   FileText,
   Camera,
-  Globe
+  Globe,
+  Volume2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -57,6 +59,7 @@ function PreachingThumbPreview({ src }: { src?: string }) {
 function PreachingRosterThumb({ src }: { src?: string }) {
   const resolved = useResolvedMedia(src);
   if (!src) return null;
+  if (!resolved) return <div className="w-full h-full bg-slate-900 animate-pulse" />;
   return <img src={resolved} className="w-full h-full object-cover" alt="" />;
 }
 
@@ -72,9 +75,7 @@ export default function PreachingAdminTerminal() {
   
   const [isEditing, setIsEditing] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
-  const [isUploadingAudio, setIsUploadingAudio] = useState(false);
-  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
-  const [isUploadingThumb, setIsUploadingThumb] = useState(false);
+  const [uploadingType, setUploadingType] = useState<"AUDIO" | "VIDEO" | "THUMB" | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   
   const [form, setForm] = useState({
@@ -155,7 +156,7 @@ export default function PreachingAdminTerminal() {
   const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setIsUploadingAudio(true);
+    setUploadingType("AUDIO");
     try {
       const signalId = `preaching_audio_${Date.now()}`;
       await storeMedia(signalId, file);
@@ -164,7 +165,7 @@ export default function PreachingAdminTerminal() {
     } catch (err) {
       toast({ variant: "destructive", title: "Upload Failed" });
     } finally {
-      setIsUploadingAudio(false);
+      setUploadingType(null);
       if (e.target) e.target.value = "";
     }
   };
@@ -172,7 +173,7 @@ export default function PreachingAdminTerminal() {
   const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setIsUploadingVideo(true);
+    setUploadingType("VIDEO");
     try {
       const signalId = `preaching_video_${Date.now()}`;
       await storeMedia(signalId, file);
@@ -181,7 +182,7 @@ export default function PreachingAdminTerminal() {
     } catch (err) {
       toast({ variant: "destructive", title: "Video Dispatch Failed" });
     } finally {
-      setIsUploadingVideo(false);
+      setUploadingType(null);
       if (e.target) e.target.value = "";
     }
   };
@@ -189,7 +190,7 @@ export default function PreachingAdminTerminal() {
   const handleThumbnailUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setIsUploadingThumb(true);
+    setUploadingType("THUMB");
     try {
       const signalId = `preaching_thumb_${Date.now()}`;
       await storeMedia(signalId, file);
@@ -198,7 +199,7 @@ export default function PreachingAdminTerminal() {
     } catch (err) {
       toast({ variant: "destructive", title: "Visual Capture Failed" });
     } finally {
-      setIsUploadingThumb(false);
+      setUploadingType(null);
       if (e.target) e.target.value = "";
     }
   };
@@ -277,12 +278,13 @@ export default function PreachingAdminTerminal() {
                      <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Strategic Banner (Cover Photo)</Label>
                      <div 
                       className="aspect-video bg-white/5 rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center gap-3 cursor-pointer overflow-hidden relative group"
-                      onClick={() => !isUploadingThumb && thumbInputRef.current?.click()}
+                      onClick={() => uploadingType === null && thumbInputRef.current?.click()}
                      >
                        <PreachingThumbPreview src={form.imageUrl} />
-                       {isUploadingThumb && (
-                         <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                           <Loader2 className="h-6 w-6 animate-spin text-accent" />
+                       {uploadingType === "THUMB" && (
+                         <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2">
+                           <Loader2 className="h-8 w-8 animate-spin text-accent" />
+                           <span className="text-[8px] font-black text-accent uppercase tracking-widest">Archiving Visual...</span>
                          </div>
                        )}
                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
@@ -296,8 +298,8 @@ export default function PreachingAdminTerminal() {
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Audio Signal (MP3)</Label>
                       <div className="flex gap-2">
-                         <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={isUploadingAudio} className="flex-1 h-12 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
-                           {isUploadingAudio ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Upload className="h-4 w-4 mr-2" />} {form.audioUrl ? "Capturing..." : "Upload MP3"}
+                         <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={uploadingType !== null} className="flex-1 h-12 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
+                           {uploadingType === "AUDIO" ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Upload className="h-4 w-4 mr-2" />} {form.audioUrl ? "Acoustic Synced" : "Upload MP3"}
                          </Button>
                          <input type="file" ref={audioInputRef} className="hidden" accept="audio/*" onChange={handleAudioUpload} />
                       </div>
@@ -306,8 +308,8 @@ export default function PreachingAdminTerminal() {
                       <Label className="text-[10px] font-black uppercase text-slate-500">Video Signal (URL or Upload)</Label>
                       <div className="flex gap-2">
                         <Input value={form.videoUrl} onChange={e => setForm({...form, videoUrl: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs h-12 flex-1" placeholder="YouTube Link or Upload File" />
-                        <Button type="button" onClick={() => videoInputRef.current?.click()} disabled={isUploadingVideo} className="h-12 w-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center">
-                          {isUploadingVideo ? <Loader2 className="h-4 w-4 animate-spin" /> : <MonitorPlay className="h-4 w-4" />}
+                        <Button type="button" size="icon" onClick={() => videoInputRef.current?.click()} disabled={uploadingType !== null} className="h-12 w-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center">
+                          {uploadingType === "VIDEO" ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <MonitorPlay className="h-4 w-4" />}
                         </Button>
                         <input type="file" ref={videoInputRef} className="hidden" accept="video/*" onChange={handleVideoUpload} />
                       </div>
@@ -335,7 +337,7 @@ export default function PreachingAdminTerminal() {
                     <Textarea value={form.articleContent} onChange={e => setForm({...form, articleContent: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[250px] text-sm p-4 leading-relaxed" placeholder="Type the full message text here..." />
                   </div>
 
-                  <Button type="submit" disabled={isUploadingAudio || isUploadingVideo || isUploadingThumb} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                  <Button type="submit" disabled={uploadingType !== null} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                      <ShieldCheck className="h-5 w-5 text-primary mr-2" /> {editingItem ? 'Authorize Adjustment' : 'Archive Impartation'}
                   </Button>
                 </form>

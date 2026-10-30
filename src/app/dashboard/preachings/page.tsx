@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -66,7 +67,12 @@ function SermonVideo({ url }: { url: string }) {
   
   // Case 1: iFrame Embed (YouTube/Vimeo)
   if (url.includes("youtube.com") || url.includes("vimeo.com") || url.includes("youtu.be")) {
-    return <iframe src={getEmbedUrl(url)} className="w-full h-full border-none" allowFullScreen />;
+    return (
+      <div className="w-full h-full bg-black relative">
+        <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
+        <iframe src={getEmbedUrl(url)} className="w-full h-full border-none pointer-events-none" allowFullScreen />
+      </div>
+    );
   }
 
   // Case 2: Resolved R2 Dispatch
