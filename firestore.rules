@@ -1,4 +1,3 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -20,6 +19,20 @@ service cloud.firestore {
         get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.roleId in ['High Command', 'Admin', 'Coordinator'] ||
         request.auth.token.email in ['kingdomfamilyhubs@gmail.com', 'josephtryson@gmail.com', 'norahtryson0@gmail.com', 'growinginfaithglobalchurch@gmail.com']
       );
+    }
+
+    // ======================================================
+    // INSTITUTIONAL SETTINGS & MEDIA
+    // ======================================================
+    
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /media_signals/{signalId} {
+      allow read: if true;
+      allow write: if isSignedIn();
     }
 
     // ======================================================

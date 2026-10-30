@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -9,7 +8,7 @@ import { motion } from "framer-motion";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useResolvedMedia } from "@/lib/media-vault";
-import { Users, Zap, ShieldCheck, ArrowRight, UserPlus } from "lucide-react";
+import { Zap, ShieldCheck, ArrowRight, UserPlus, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -25,7 +24,7 @@ export default function LandingPage() {
     firestore ? doc(firestore, "settings", "landing") : null, 
     [firestore]
   );
-  const { data: landingSettings } = useDoc(landingSettingsRef);
+  const { data: landingSettings, isLoading: settingsLoading } = useDoc(landingSettingsRef);
   
   // Resolve the Hero Banner and Logo coordinates
   const heroUrl = useResolvedMedia(landingSettings?.heroImageUrl);
@@ -93,9 +92,9 @@ export default function LandingPage() {
                      className="h-full w-auto object-contain drop-shadow-[0_0_30px_rgba(255,122,0,0.4)]" 
                      alt="Institutional Logo" 
                    />
-                 ) : (
-                   <Users className="h-24 w-24 md:h-48 md:w-48 text-primary" />
-                 )}
+                 ) : settingsLoading ? (
+                   <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
+                 ) : null}
               </div>
             </div>
 

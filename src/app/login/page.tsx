@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -15,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Loader2, Camera, CheckCircle2, Zap, ShieldCheck, UserPlus, Globe, Crown } from "lucide-react";
+import { Loader2, Camera, CheckCircle2, Zap, ShieldCheck, UserPlus, Globe, Crown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -59,7 +58,7 @@ export default function LoginPage() {
     firestore ? doc(firestore, "settings", "landing") : null, 
     [firestore]
   );
-  const { data: landingSettings } = useDoc(landingSettingsRef);
+  const { data: landingSettings, isLoading: settingsLoading } = useDoc(landingSettingsRef);
   const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
 
   useEffect(() => {
@@ -341,9 +340,9 @@ export default function LoginPage() {
            <div className="flex items-center justify-center mb-6 h-20 md:h-28">
               {logoUrl ? (
                 <img src={logoUrl} className="h-full w-auto object-contain drop-shadow-[0_0_20px_rgba(255,122,0,0.2)]" alt="Logo" />
-              ) : (
-                <Users className="h-12 w-12 text-primary" />
-              )}
+              ) : settingsLoading ? (
+                <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
+              ) : null}
            </div>
            <div className="space-y-1">
              <h2 className="text-[10px] font-black tracking-[0.5em] text-primary uppercase">GROWING IN FAITH GLOBAL CHURCH</h2>
