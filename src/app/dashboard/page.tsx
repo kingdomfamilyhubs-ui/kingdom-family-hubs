@@ -46,6 +46,7 @@ import { AutoTranslate } from "@/components/auto-translate";
 import { usePerspective } from "@/context/PerspectiveContext";
 import { useResolvedMedia } from "@/lib/media-vault";
 import { motion } from "framer-motion";
+import { calculateGrowth } from "@/lib/growth";
 
 function StudyImage({ src, studyId }: { src?: string, studyId: string }) {
   const resolved = useResolvedMedia(src);
@@ -181,6 +182,30 @@ export default function Dashboard() {
       .slice(0, 3);
   }, [rawStudies, perspective]);
 
+  // GROWTH TELEMETRY SYNC
+  const txQuery = useMemoFirebase(() => user ? query(collection(firestore, "transactions"), where("userId", "==", user.uid)) : null, [firestore, user]);
+  const { data: transactions } = useCollection(txQuery);
+  const progressQuery = useMemoFirebase(() => user ? query(collection(firestore, "progress"), where("userId", "==", user.uid), where("isCompleted", "==", true)) : null, [firestore, user]);
+  const { data: allProgress } = useCollection(progressQuery);
+  const prayerQuery = useMemoFirebase(() => user ? query(collection(firestore, "prayer_requests"), where("userId", "==", user.uid)) : null, [firestore, user]);
+  const { data: prayers } = useCollection(prayerQuery);
+  const readingRef = useMemoFirebase(() => user ? doc(firestore, "reading_progress", user.uid) : null, [firestore, user]);
+  const { data: reading } = useDoc(readingRef);
+
+  const metrics = useMemo(() => {
+    return calculateGrowth({
+      completedCoursesCount: allProgress?.length || 0,
+      prayerRequestsCount: prayers?.length || 0,
+      intercessionCount: 0,
+      transactionsCount: transactions?.length || 0,
+      attendanceCount: (profile as any)?.attendanceCount || 0,
+      postsCount: 0,
+      kidsAdventuresCount: (profile as any)?.kidsAdventuresCount || 0,
+      completedDevotionsCount: (profile as any)?.completedDevotionsCount || 0,
+      bibleReadingCount: reading?.completedReadings?.length || 0
+    });
+  }, [allProgress, prayers, transactions, profile, reading]);
+
   if (profileLoading) return (
     <div className="h-full flex flex-col items-center justify-center py-40">
       <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
@@ -285,16 +310,16 @@ export default function Dashboard() {
 
              <div className="space-y-8 relative z-10">
                 <div className="flex items-end justify-between">
-                   <h3 className="text-7xl md:text-9xl font-black italic tracking-tighter leading-none text-slate-900">72%</h3>
+                   <h3 className="text-7xl md:text-9xl font-black italic tracking-tighter leading-none text-slate-900">{metrics.totalScore}%</h3>
                    <div className="flex items-center gap-2 text-xs font-black text-primary mb-4 bg-primary/5 px-4 py-2 rounded-full border border-primary/10">
-                      <TrendingUp className="h-4 w-4" /> +5% MOMENTUM
+                      <TrendingUp className="h-4 w-4" /> GROWTH INDEX
                    </div>
                 </div>
                 
                 <div className="h-8 w-full bg-slate-50 rounded-full overflow-hidden p-1.5 border border-slate-100 shadow-inner">
                    <motion.div 
                      initial={{ width: 0 }}
-                     animate={{ width: '72%' }}
+                     animate={{ width: `${metrics.totalScore}%` }}
                      transition={{ duration: 1.5, ease: "easeOut", delay: 0.5 }}
                      className="h-full bg-primary rounded-full relative overflow-hidden striped-progress shadow-xl shadow-primary/20" 
                    />
@@ -426,11 +451,9 @@ export default function Dashboard() {
                   )}
                   onClick={() => router.push(action.href)}
                 >
-                  {/* Atmospheric Light Nodes */}
                   <div className={cn("absolute -top-12 -left-12 w-32 h-32 blur-[60px] opacity-20 rounded-full", action.accent)} />
                   <div className={cn("absolute -bottom-12 -right-12 w-24 h-24 blur-[50px] opacity-10 rounded-full", action.accent)} />
                   
-                  {/* Ultra-Glossy Icon Sector */}
                   <div className={cn(
                     "h-24 w-24 md:h-32 md:w-32 rounded-[2.8rem] bg-gradient-to-br flex items-center justify-center relative shadow-[inset_0_2px_10px_rgba(255,255,255,0.15)]",
                     action.color
@@ -439,13 +462,11 @@ export default function Dashboard() {
                     <action.icon className="h-10 w-10 md:h-14 md:w-14 text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] relative z-10" />
                   </div>
 
-                  {/* Typographic Identity & Accent */}
                   <div className="flex flex-col items-center gap-5 relative z-10">
                     <span className="text-xs md:text-sm font-black text-white tracking-[0.25em] italic">{action.label}</span>
                     <div className={cn("h-1 w-10 rounded-full shadow-lg opacity-80", action.accent)} />
                   </div>
                   
-                  {/* Radial Grid Overlay */}
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.02)_0%,transparent_80%)] pointer-events-none" />
                 </motion.div>
               ))}
