@@ -15,6 +15,7 @@ import { Users, Zap } from "lucide-react";
  * Re-engineered for professional vertical centering and high-impact identity.
  * UPDATED: Large Unbound Logo Overlay in Hero Sector with Golden Ratio Aspect Guards.
  * REFINED: object-cover protocol to ensure full left-to-right horizontal fit.
+ * UPDATED: 9:16 Aspect Ratio for the Hero Sector as requested.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -34,8 +35,8 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-black flex flex-col relative overflow-hidden font-body text-white">
       
-      {/* TOP SECTOR: HERO IMAGE - CINEMATIC ASPECT GUARD */}
-      <section className="relative aspect-video md:aspect-[2.4/1] w-full overflow-hidden shrink-0 bg-[#020617] shadow-2xl">
+      {/* TOP SECTOR: HERO IMAGE - 9:16 ASPECT GUARD */}
+      <section className="relative aspect-[9/16] w-full overflow-hidden shrink-0 bg-[#020617] shadow-2xl">
         {heroUrl ? (
           <motion.div 
             initial={{ opacity: 0, scale: 1.05 }}
