@@ -36,7 +36,7 @@ import {
   FileText,
   BookOpen
 } from "lucide-react";
-import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
 import { usePersistentSignal } from "@/lib/persistent-signal";
 import { getMediaUrl, useResolvedMedia } from "@/lib/media-vault";
@@ -65,6 +65,8 @@ function PreachingCover({ src, id }: { src?: string, id: string }) {
 function SermonVideo({ url }: { url: string }) {
   const resolved = useResolvedMedia(url);
   
+  if (!url) return null;
+
   // Case 1: iFrame Embed (YouTube/Vimeo)
   if (url.includes("youtube.com") || url.includes("vimeo.com") || url.includes("youtu.be")) {
     return (
@@ -77,7 +79,7 @@ function SermonVideo({ url }: { url: string }) {
 
   // Case 2: Resolved R2 Dispatch
   if (resolved) {
-    return <video src={resolved} controls className="w-full h-full object-contain bg-black" crossOrigin="anonymous" />;
+    return <video src={resolved} controls playsInline className="w-full h-full object-contain bg-black" />;
   }
 
   // Case 3: Raw R2 ID Awaiting Resolution

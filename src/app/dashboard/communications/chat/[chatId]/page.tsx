@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -100,7 +101,7 @@ function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VID
   return (
     <div className="rounded-xl overflow-hidden mt-2 border border-white/5 shadow-md max-w-sm relative group">
       {type === 'VIDEO' ? (
-        <video src={url} controls className="w-full max-h-60 object-cover" crossOrigin="anonymous" />
+        <video src={url} controls playsInline className="w-full max-h-60 object-cover" crossOrigin="anonymous" />
       ) : (
         <img src={url} className="w-full max-h-60 object-cover" alt="Chat media" />
       )}

@@ -172,7 +172,7 @@ function PostComments({ postId, authorId, isUserAdmin }: { postId?: string, auth
   };
 
   return (
-    <div className="flex flex-col h-[500px] gap-4">
+    <div className="flex flex-col h-full gap-4">
       <ScrollArea className="flex-1 pr-4">
         <div className="space-y-4">
           <AnimatePresence mode="popLayout">
@@ -243,7 +243,7 @@ function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PH
   return (
     <div className={cn("rounded-2xl overflow-hidden mt-4 border border-white/5 shadow-xl relative group", className)}>
       {type === 'VIDEO' ? (
-        <video src={url} controls className="w-full h-full object-cover" crossOrigin="anonymous" />
+        <video src={url} controls playsInline className="w-full h-full object-cover" />
       ) : (
         <img src={url} className="w-full h-full object-cover" alt="Post media" />
       )}
@@ -504,7 +504,13 @@ export default function CommunityFeed() {
               <div className="flex justify-between items-center pt-8 border-t border-white/10">
                 {isUserAdmin && (
                   <div className="flex items-center space-x-2">
-                    <Checkbox id="priority" checked={isPriority} onCheckedChange={(v) => setIsPriority(!!v)} className="border-white" />
+                    <input 
+                      id="priority"
+                      type="checkbox" 
+                      checked={isPriority} 
+                      onChange={e => setIsPriority(e.target.checked)}
+                      className="h-4 w-4 rounded border-white/20 bg-white/10 text-primary focus:ring-primary"
+                    />
                     <Label htmlFor="priority" className="text-[10px] font-black uppercase text-slate-500 tracking-widest cursor-pointer">Priority Dispatch</Label>
                   </div>
                 )}
@@ -592,7 +598,7 @@ export default function CommunityFeed() {
                               <DropdownMenuItem onClick={() => startEdit(post)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
                                 <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 cursor-pointer py-2 px-3">
+                              <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
                                 <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -703,17 +709,5 @@ export default function CommunityFeed() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  );
-}
-
-function Checkbox({ id, checked, onCheckedChange, className }: { id: string, checked: boolean, onCheckedChange: (v: boolean) => void, className?: string }) {
-  return (
-    <input 
-      id={id}
-      type="checkbox" 
-      checked={checked} 
-      onChange={e => onCheckedChange(e.target.checked)}
-      className={cn("h-4 w-4 rounded border-white/20 bg-white/10 text-primary focus:ring-primary", className)}
-    />
   );
 }
