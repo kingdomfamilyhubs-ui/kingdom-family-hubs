@@ -8,7 +8,7 @@ import {
   createUserWithEmailAndPassword, 
   updateProfile,
 } from "firebase/auth";
-import { useAuth, useFirestore, useUser } from "@/firebase";
+import { useAuth, useFirestore, useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
-import { storeMedia } from "@/lib/media-vault";
+import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
 import { cn } from "@/lib/utils";
 
 type SignupStep = "AUTH" | "ACCOUNT_TYPE" | "INFO" | "PHOTO" | "COMPLETE";
@@ -53,6 +53,14 @@ export default function LoginPage() {
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Fetch institutional landing settings for Logo Sync
+  const landingSettingsRef = useMemoFirebase(() => 
+    firestore ? doc(firestore, "settings", "landing") : null, 
+    [firestore]
+  );
+  const { data: landingSettings } = useDoc(landingSettingsRef);
+  const logoUrl = useResolvedMedia(landingSettings?.logoImageUrl);
 
   useEffect(() => {
     if (!isAuthLoading && user && step === "AUTH") {
@@ -330,8 +338,12 @@ export default function LoginPage() {
     <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-100 to-white overflow-y-auto">
       <div className="w-full max-w-xl space-y-12 py-10">
         <div className="text-center space-y-4">
-           <div className="inline-flex items-center justify-center p-4 bg-[#0b0e14] rounded-2xl shadow-2xl mb-2">
-              <Users className="h-8 w-8 text-primary" />
+           <div className="inline-flex items-center justify-center p-4 bg-[#0b0e14] rounded-2xl shadow-2xl mb-2 overflow-hidden h-16 w-16 md:h-20 md:w-20">
+              {logoUrl ? (
+                <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
+              ) : (
+                <Users className="h-8 w-8 text-primary" />
+              )}
            </div>
            <div className="space-y-1">
              <h2 className="text-[10px] font-black tracking-[0.5em] text-primary uppercase">GROWING IN FAITH GLOBAL CHURCH</h2>
