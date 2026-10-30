@@ -13,9 +13,8 @@ import { Users, Zap } from "lucide-react";
 /**
  * SOVEREIGN LANDING GRID
  * Re-engineered for professional vertical centering and high-impact identity.
- * UPDATED: Large Unbound Logo Overlay in Hero Sector with Golden Ratio Aspect Guards.
- * REFINED: object-cover protocol to ensure full left-to-right horizontal fit.
- * UPDATED: 9:16 Aspect Ratio for the Hero Sector as requested.
+ * UPDATED: Responsive Hero Height to prevent content from being pushed too far down.
+ * REFINED: Content positioning shifted to justify-start with specific padding to pull words and buttons up.
  */
 export default function LandingPage() {
   const { user } = useUser();
@@ -35,8 +34,8 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-black flex flex-col relative overflow-hidden font-body text-white">
       
-      {/* TOP SECTOR: HERO IMAGE - 9:16 ASPECT GUARD */}
-      <section className="relative aspect-[9/16] w-full overflow-hidden shrink-0 bg-[#020617] shadow-2xl">
+      {/* TOP SECTOR: HERO IMAGE - RESPONSIVE ASPECT GUARD */}
+      <section className="relative w-full overflow-hidden shrink-0 bg-[#020617] shadow-2xl aspect-[9/16] md:aspect-video lg:h-[60vh]">
         {heroUrl ? (
           <motion.div 
             initial={{ opacity: 0, scale: 1.05 }}
@@ -82,10 +81,10 @@ export default function LandingPage() {
             transition={{ duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="relative flex items-center justify-center"
           >
-            {/* Halo Glow - Expanded for large logo */}
+            {/* Halo Glow */}
             <div className="absolute inset-[-60px] bg-primary/20 blur-[80px] rounded-full animate-pulse" />
             
-            <div className="relative h-64 w-64 md:h-[500px] md:w-[500px] flex items-center justify-center group animate-float">
+            <div className="relative h-48 w-48 md:h-[400px] md:w-[400px] flex items-center justify-center group animate-float">
                {logoUrl ? (
                  <img 
                    src={logoUrl} 
@@ -93,7 +92,7 @@ export default function LandingPage() {
                    alt="Institutional Logo" 
                  />
                ) : (
-                 <Users className="h-40 w-40 md:h-72 md:w-72 text-primary drop-shadow-[0_0_30px_rgba(255,122,0,0.5)]" />
+                 <Users className="h-32 w-32 md:h-64 md:w-64 text-primary drop-shadow-[0_0_30px_rgba(255,122,0,0.5)]" />
                )}
             </div>
           </motion.div>
@@ -103,10 +102,10 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black" />
       </section>
 
-      {/* BOTTOM SECTOR: COMMAND CONTENT - CENTERED FOR PROFESSIONAL BALANCE */}
-      <section className="flex-1 bg-black p-8 md:p-12 flex flex-col items-center justify-center text-center relative z-10">
-        <div className="max-w-3xl w-full space-y-12 md:space-y-16">
-          <div className="space-y-8">
+      {/* BOTTOM SECTOR: COMMAND CONTENT - PULLED UP FOR ACCESSIBILITY */}
+      <section className="flex-1 bg-black p-8 md:p-12 lg:p-20 flex flex-col items-center justify-start text-center relative z-10 pt-10 md:pt-16">
+        <div className="max-w-3xl w-full space-y-8 md:space-y-12">
+          <div className="space-y-6 md:space-y-8">
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -119,7 +118,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
-              className="text-5xl md:text-8xl font-headline font-black text-white leading-[0.9] tracking-tighter"
+              className="text-4xl md:text-8xl font-headline font-black text-white leading-[0.9] tracking-tighter"
             >
               Welcome to <br /> Family Hubs
             </motion.h1>
@@ -127,7 +126,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.5 }}
-              className="text-slate-400 text-base md:text-xl font-medium italic max-w-xl mx-auto leading-relaxed"
+              className="text-slate-400 text-sm md:text-xl font-medium italic max-w-xl mx-auto leading-relaxed px-4"
             >
               "Connect, Learn, Grow, Lead together. Your journey into the Kingdom mandate begins here."
             </motion.p>
@@ -139,7 +138,7 @@ export default function LandingPage() {
             transition={{ duration: 0.8, delay: 0.7 }}
             className="pt-4"
           >
-            <Button asChild className="w-full max-w-[340px] h-16 md:h-24 bg-[#ff7a00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-sm md:text-lg shadow-[0_20px_60px_rgba(255,122,0,0.3)] transition-all hover:scale-105 active:scale-95 border-none">
+            <Button asChild className="w-full max-w-[340px] h-14 md:h-20 bg-[#ff7a00] hover:bg-[#e67e00] text-white rounded-full font-black uppercase italic text-sm md:text-lg shadow-[0_20px_60px_rgba(255,122,0,0.3)] transition-all hover:scale-105 active:scale-95 border-none">
               <Link href={user ? "/dashboard" : "/login"}>
                 Authorize Connection
               </Link>
