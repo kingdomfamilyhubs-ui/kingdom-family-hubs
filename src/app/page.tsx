@@ -101,9 +101,9 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black" />
       </section>
 
-      {/* BOTTOM SECTOR: COMMAND CONTENT - PULLED UP FOR ACCESSIBILITY */}
-      <section className="flex-1 bg-black p-8 md:p-12 lg:p-20 flex flex-col items-center justify-start text-center relative z-10 pt-10 md:pt-16">
-        <div className="max-w-3xl w-full space-y-8 md:space-y-12 mb-20">
+      {/* BOTTOM SECTOR: COMMAND CONTENT */}
+      <section className="flex-1 bg-black p-8 md:p-12 lg:p-20 flex flex-col items-center justify-center text-center relative z-10 pt-16 md:pt-24 pb-20">
+        <div className="max-w-3xl w-full space-y-10 md:space-y-14 mb-20">
           <div className="space-y-6 md:space-y-8">
             <motion.p
               initial={{ opacity: 0, y: 10 }}
@@ -145,25 +145,22 @@ export default function LandingPage() {
           </motion.div>
         </div>
 
-        {/* INSTITUTIONAL FOOTER */}
-        <footer className="w-full max-w-5xl mx-auto pt-16 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-10 md:gap-12 relative z-20">
-           <div className="flex flex-col md:flex-row items-center gap-y-3 md:gap-x-8 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
-             <Link href="/privacy" className="hover:text-primary transition-all duration-300">Privacy Protocol</Link>
-             <Link href="/terms" className="hover:text-primary transition-all duration-300">Terms of Alignment</Link>
-             <Link href="/support" className="hover:text-primary transition-all duration-300">Support Signal</Link>
+        {/* INSTITUTIONAL LINEAR FOOTER */}
+        <footer className="w-full max-w-5xl mx-auto pt-20 border-t border-white/5 flex flex-col items-center gap-6 relative z-20">
+           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+             <span className="text-white/60">Growing In Faith Global Church © 2026</span>
+             <span className="h-1 w-1 rounded-full bg-slate-800 hidden md:block" />
+             <Link href="/privacy" className="hover:text-primary transition-colors">Privacy Protocol</Link>
+             <span className="h-1 w-1 rounded-full bg-slate-800 hidden md:block" />
+             <Link href="/terms" className="hover:text-primary transition-colors">Terms of Alignment</Link>
+             <span className="h-1 w-1 rounded-full bg-slate-800 hidden md:block" />
+             <Link href="/support" className="hover:text-primary transition-colors">Support Signal</Link>
            </div>
 
-           <div className="flex flex-col items-center md:items-end gap-3">
-             <div className="flex items-center gap-3 py-2 px-5 bg-white/5 rounded-full border border-white/10 shadow-inner">
-                <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                <span className="text-[10px] font-black uppercase italic text-white leading-none">
-                  Growing In Faith Global Church © 2026
-                </span>
-             </div>
-             <div className="flex items-center gap-2 text-[8px] font-bold text-slate-600 uppercase tracking-[0.4em]">
-                <div className="h-1 w-1 rounded-full bg-slate-800" />
-                Transforming Non-Extinct into Existence
-             </div>
+           <div className="flex items-center gap-4 text-[8px] font-bold text-slate-600 uppercase tracking-[0.4em] italic opacity-50">
+              <div className="h-px w-10 bg-slate-800" />
+              Transforming Non-Extinct into Existence
+              <div className="h-px w-10 bg-slate-800" />
            </div>
         </footer>
       </section>
