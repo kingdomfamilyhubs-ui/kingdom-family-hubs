@@ -338,11 +338,11 @@ export default function LoginPage() {
     <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4 bg-gradient-to-b from-slate-100 to-white overflow-y-auto">
       <div className="w-full max-w-xl space-y-12 py-10">
         <div className="text-center space-y-4">
-           <div className="inline-flex items-center justify-center p-4 bg-[#0b0e14] rounded-2xl shadow-2xl mb-2 overflow-hidden h-16 w-16 md:h-20 md:w-20">
+           <div className="flex items-center justify-center mb-6 h-20 md:h-28">
               {logoUrl ? (
-                <img src={logoUrl} className="h-full w-auto object-contain" alt="Logo" />
+                <img src={logoUrl} className="h-full w-auto object-contain drop-shadow-[0_0_20px_rgba(255,122,0,0.2)]" alt="Logo" />
               ) : (
-                <Users className="h-8 w-8 text-primary" />
+                <Users className="h-12 w-12 text-primary" />
               )}
            </div>
            <div className="space-y-1">
