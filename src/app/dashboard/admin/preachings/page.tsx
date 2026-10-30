@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -305,14 +304,20 @@ export default function PreachingAdminTerminal() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Video Signal (URL or Upload)</Label>
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Video Signal (Universal Dispatch)</Label>
                       <div className="flex gap-2">
                         <Input value={form.videoUrl} onChange={e => setForm({...form, videoUrl: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs h-12 flex-1" placeholder="YouTube Link or Upload File" />
                         <Button type="button" size="icon" onClick={() => videoInputRef.current?.click()} disabled={uploadingType !== null} className="h-12 w-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center">
-                          {uploadingType === "VIDEO" ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <MonitorPlay className="h-4 w-4" />}
+                          {uploadingType === "VIDEO" ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <Video className="h-4 w-4" />}
                         </Button>
                         <input type="file" ref={videoInputRef} className="hidden" accept="video/*" onChange={handleVideoUpload} />
                       </div>
+                      {uploadingType === 'VIDEO' && (
+                        <div className="flex items-center gap-2 mt-2 px-2">
+                          <div className="h-1 w-1 bg-emerald-500 rounded-full animate-ping" />
+                          <span className="text-[7px] font-black uppercase text-slate-500 tracking-[0.3em]">Grid Synchronization in Progress...</span>
+                        </div>
+                      )}
                     </div>
                   </div>
 

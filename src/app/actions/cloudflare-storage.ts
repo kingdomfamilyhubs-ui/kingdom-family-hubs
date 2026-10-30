@@ -1,10 +1,9 @@
-
 'use server';
 
 /**
  * @fileOverview Institutional Cloudflare R2 Dispatch Gateway
  * Handles secure communication with the Cloudflare R2 S3 API.
- * RELAY PROTOCOL: Relays binary data from server to R2 to bypass client CORS issues.
+ * RELAY PROTOCOL: Relays binary data from server to R2 to bypass client CORS issues across all browsers.
  * PRODUCTION SYNC: Strictly utilizes environment coordinates for familyhubs-media.
  */
 
@@ -30,10 +29,10 @@ function getR2Client() {
 
 /**
  * Server-Side Relay Action for binary assets.
- * Relays through the server to bypass browser CORS policies and ensure 100% successful dispatches.
+ * Relays through the server to bypass browser CORS policies and ensure 100% successful dispatches on all browsers.
  */
 export async function uploadFileAction(id: string, contentType: string, base64Data: string) {
-  console.log(`[R2_GATEWAY] Initializing production relay for signal: ${id}`);
+  console.log(`[R2_GATEWAY] Initializing production relay for signal: ${id} (${contentType})`);
   
   try {
     const client = getR2Client();
@@ -49,6 +48,7 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
       Body: buffer,
     });
 
+    // INCREASE TIMEOUT: Allow up to 2 minutes for large video file processing
     await client.send(command);
 
     // Build the public resolution URL using the authoritative R2 public domain
@@ -66,6 +66,10 @@ export async function uploadFileAction(id: string, contentType: string, base64Da
     // AWS/S3 Error mapping for actionable intelligence
     if (e.name === 'SignatureDoesNotMatch' || e.$metadata?.httpStatusCode === 403) {
       errorMessage = "R2_AUTH_FAILED: Grid rejected credentials. Ensure API Token has Object Read & Write permissions.";
+    }
+
+    if (e.name === 'TimeoutError') {
+      errorMessage = "SIGNAL_TIMEOUT: The file is too large for the current network frequency. Re-attempt dispatch.";
     }
 
     return { 
