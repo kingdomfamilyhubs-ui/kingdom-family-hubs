@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -59,6 +58,28 @@ function PreachingCover({ src, id }: { src?: string, id: string }) {
       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
       alt="Preaching Cover" 
     />
+  );
+}
+
+function SermonVideo({ url }: { url: string }) {
+  const resolved = useResolvedMedia(url);
+  
+  // Case 1: iFrame Embed (YouTube/Vimeo)
+  if (url.includes("youtube.com") || url.includes("vimeo.com") || url.includes("youtu.be")) {
+    return <iframe src={getEmbedUrl(url)} className="w-full h-full border-none" allowFullScreen />;
+  }
+
+  // Case 2: Resolved R2 Dispatch
+  if (resolved) {
+    return <video src={resolved} controls className="w-full h-full object-contain bg-black" crossOrigin="anonymous" />;
+  }
+
+  // Case 3: Raw R2 ID Awaiting Resolution
+  return (
+    <div className="w-full h-full flex flex-col items-center justify-center gap-4 bg-slate-900 text-white">
+      <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      <span className="text-[10px] font-black uppercase tracking-[0.4em]">Resolving Dispatch...</span>
+    </div>
   );
 }
 
@@ -269,7 +290,7 @@ export default function PreachingArchiveTerminal() {
                               )}
                             >
                               {isResolving ? (
-                                <Loader2 className="h-6 w-6 animate-spin text-accent" />
+                                <Loader2 className="h-5 w-5 animate-spin text-accent" />
                               ) : isCurrentPlaying ? (
                                 <Pause className="h-5 w-5 fill-current" />
                               ) : (
@@ -327,7 +348,7 @@ export default function PreachingArchiveTerminal() {
                     <h4 className="text-xl font-black uppercase italic">Visual Dispatch</h4>
                   </div>
                   <div className="aspect-video rounded-[2.5rem] bg-black overflow-hidden shadow-2xl border-4 border-slate-900 relative">
-                    <iframe src={getEmbedUrl(selectedPreaching.videoUrl)} className="w-full h-full border-none" allowFullScreen />
+                    <SermonVideo url={selectedPreaching.videoUrl} />
                   </div>
                 </section>
               )}

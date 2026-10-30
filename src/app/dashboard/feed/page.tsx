@@ -78,6 +78,7 @@ import { cn } from "@/lib/utils";
 import { toggleFollow } from "@/lib/social";
 import { StoryStrip } from "@/components/stories/StoryStrip";
 import { motion, AnimatePresence } from "framer-motion";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const CATEGORIES = [
   { id: "GLOBAL", label: "GLOBAL HUB", color: "text-accent" },
@@ -221,7 +222,7 @@ function PostComments({ postId, authorId, isUserAdmin }: { postId?: string, auth
   );
 }
 
-function MessageMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VIDEO' }) {
+function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PHOTO' | 'VIDEO', className?: string }) {
   const url = useResolvedMedia(mediaId);
   const { toast } = useToast();
 
@@ -236,10 +237,10 @@ function MessageMedia({ mediaId, type }: { mediaId: string, type: 'PHOTO' | 'VID
     toast({ title: "Signal Captured" });
   };
 
-  if (!url) return <div className="aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  if (!url) return <div className={cn("aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse", className)}><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
   return (
-    <div className="rounded-2xl overflow-hidden mt-4 border border-white/5 shadow-xl relative group">
+    <div className={cn("rounded-2xl overflow-hidden mt-4 border border-white/5 shadow-xl relative group", className)}>
       {type === 'VIDEO' ? (
         <video src={url} controls className="w-full h-full object-cover" crossOrigin="anonymous" />
       ) : (
@@ -348,6 +349,7 @@ export default function CommunityFeed() {
       setNewPostContent("");
       setNewPostTitle("");
       setPostType("NORMAL");
+      setPostCategory("GLOBAL");
       setIsPriority(false);
       setAttachedMedia(null);
       toast({ title: "Update Dispatched" });
@@ -453,6 +455,19 @@ export default function CommunityFeed() {
                     <TabsTrigger value="QUOTE" className="rounded-lg h-9 w-9 p-0 data-[state=active]:bg-primary transition-all"><Zap className="h-4 w-4" /></TabsTrigger>
                   </TabsList>
                 </Tabs>
+                
+                <div className="w-full sm:w-48">
+                  <Select value={postCategory} onValueChange={setPostCategory}>
+                    <SelectTrigger className="bg-white/5 border-white/10 h-10 rounded-xl text-white text-[9px] font-black uppercase">
+                      <SelectValue placeholder="Category" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#0b0e14] border-white/10 text-white">
+                      {CATEGORIES.map(cat => (
+                        <SelectItem key={cat.id} value={cat.id} className="text-[10px] font-black uppercase">{cat.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               <div className="space-y-4">
@@ -485,10 +500,18 @@ export default function CommunityFeed() {
                 </div>
               </div>
 
-              <div className="flex justify-end pt-8 border-t border-white/10">
-                <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-14 rounded-full font-black uppercase text-[11px] shadow-2xl transition-all hover:scale-105 active:scale-95">
-                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : t('publish')}
-                </Button>
+              <div className="flex justify-between items-center pt-8 border-t border-white/10">
+                {isUserAdmin && (
+                  <div className="flex items-center space-x-2">
+                    <Checkbox id="priority" checked={isPriority} onCheckedChange={(v) => setIsPriority(!!v)} className="border-white" />
+                    <Label htmlFor="priority" className="text-[10px] font-black uppercase text-slate-500 tracking-widest cursor-pointer">Priority Dispatch</Label>
+                  </div>
+                )}
+                <div className={cn(!isUserAdmin && "w-full flex justify-end")}>
+                  <Button onClick={submitPost} disabled={isSubmitting || !newPostContent.trim()} className="bg-white text-black px-12 h-14 rounded-full font-black uppercase text-[11px] shadow-2xl transition-all hover:scale-105 active:scale-95">
+                    {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : t('publish')}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
@@ -517,7 +540,10 @@ export default function CommunityFeed() {
                 viewport={{ once: true }}
                 layout
               >
-                <Card className="rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden border border-white/5 hover:border-white/10 transition-all">
+                <Card className={cn(
+                  "rounded-[2.5rem] border-none bg-[#0b0e14] text-white shadow-2xl overflow-hidden border border-white/5 hover:border-white/10 transition-all",
+                  post.isPriority && "ring-2 ring-primary border-primary/40"
+                )}>
                   <CardHeader className="flex flex-row items-center gap-6 p-6 md:p-8 pb-4">
                     <div className="cursor-pointer transition-transform hover:scale-110" onClick={() => router.push(`/dashboard/user/${post.userId}`)}>
                       <SmartAvatar src={post.avatar} fallback={post.author?.[0]} className="h-14 w-14 ring-4 ring-white/5" />
@@ -649,22 +675,34 @@ export default function CommunityFeed() {
             </div>
           </ScrollArea>
         </DialogContent>
-      </Dialog>
 
-      <AlertDialog open={!!postToDelete} onOpenChange={(v) => !v && setPostToDelete(null)}>
-        <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center text-red-500">Terminate Signal?</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-400 text-center pt-4">
-              "This action will permanently remove this update from the global grid. This cannot be undone."
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="pt-8 flex gap-4">
-            <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 font-black uppercase text-[10px]">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        <AlertDialog open={!!postToDelete} onOpenChange={(v) => !v && setPostToDelete(null)}>
+          <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-2xl font-black uppercase italic text-center text-red-500">Terminate Signal?</AlertDialogTitle>
+              <AlertDialogDescription className="text-slate-400 text-center pt-4">
+                "This action will permanently remove this update from the global grid. This cannot be undone."
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="pt-8 flex gap-4">
+              <AlertDialogCancel className="bg-white/5 border-none rounded-full flex-1 h-12 font-black uppercase text-[10px]">Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 hover:bg-red-700 text-white rounded-full flex-1 h-12 font-black uppercase text-[10px]">Terminate</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </Dialog>
     </div>
+  );
+}
+
+function Checkbox({ id, checked, onCheckedChange, className }: { id: string, checked: boolean, onCheckedChange: (v: boolean) => void, className?: string }) {
+  return (
+    <input 
+      id={id}
+      type="checkbox" 
+      checked={checked} 
+      onChange={e => onCheckedChange(e.target.checked)}
+      className={cn("h-4 w-4 rounded border-white/20 bg-white/10 text-primary focus:ring-primary", className)}
+    />
   );
 }

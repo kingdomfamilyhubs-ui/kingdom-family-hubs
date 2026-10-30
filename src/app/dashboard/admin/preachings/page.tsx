@@ -13,28 +13,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { 
   Plus, 
   Trash2, 
-  Mic2, 
   Upload, 
   Loader2, 
   Zap, 
   ShieldCheck, 
-  Play, 
-  Square, 
-  Volume2,
   ChevronLeft,
   Search,
   History,
-  Activity,
   CheckCircle2,
   Edit3,
-  X,
   MicVocal,
   Video,
   MonitorPlay,
   Calendar,
   FileText,
   Camera,
-  ImageIcon
+  Globe
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -73,11 +67,13 @@ export default function PreachingAdminTerminal() {
   const router = useRouter();
   const audioInputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
   const { perspective } = usePerspective();
   
   const [isEditing, setIsEditing] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingAudio, setIsUploadingAudio] = useState(false);
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [isUploadingThumb, setIsUploadingThumb] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   
@@ -159,7 +155,7 @@ export default function PreachingAdminTerminal() {
   const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setIsUploading(true);
+    setIsUploadingAudio(true);
     try {
       const signalId = `preaching_audio_${Date.now()}`;
       await storeMedia(signalId, file);
@@ -168,7 +164,24 @@ export default function PreachingAdminTerminal() {
     } catch (err) {
       toast({ variant: "destructive", title: "Upload Failed" });
     } finally {
-      setIsUploading(false);
+      setIsUploadingAudio(false);
+      if (e.target) e.target.value = "";
+    }
+  };
+
+  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingVideo(true);
+    try {
+      const signalId = `preaching_video_${Date.now()}`;
+      await storeMedia(signalId, file);
+      setForm(prev => ({ ...prev, videoUrl: signalId }));
+      toast({ title: "Visual Dispatch Captured" });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Video Dispatch Failed" });
+    } finally {
+      setIsUploadingVideo(false);
       if (e.target) e.target.value = "";
     }
   };
@@ -283,15 +296,21 @@ export default function PreachingAdminTerminal() {
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase text-slate-500">Audio Signal (MP3)</Label>
                       <div className="flex gap-2">
-                         <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={isUploading} className="flex-1 h-12 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
-                           {isUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Upload className="h-4 w-4 mr-2" />} {form.audioUrl ? "Capturing..." : "Upload MP3"}
+                         <Button type="button" onClick={() => audioInputRef.current?.click()} disabled={isUploadingAudio} className="flex-1 h-12 bg-white/5 border border-white/10 text-[9px] font-black uppercase">
+                           {isUploadingAudio ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Upload className="h-4 w-4 mr-2" />} {form.audioUrl ? "Capturing..." : "Upload MP3"}
                          </Button>
                          <input type="file" ref={audioInputRef} className="hidden" accept="audio/*" onChange={handleAudioUpload} />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase text-slate-500">Video Signal (URL)</Label>
-                      <Input value={form.videoUrl} onChange={e => setForm({...form, videoUrl: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs h-12" placeholder="YouTube/Vimeo Link" />
+                      <Label className="text-[10px] font-black uppercase text-slate-500">Video Signal (URL or Upload)</Label>
+                      <div className="flex gap-2">
+                        <Input value={form.videoUrl} onChange={e => setForm({...form, videoUrl: e.target.value})} className="bg-white/5 border-white/10 text-white text-xs h-12 flex-1" placeholder="YouTube Link or Upload File" />
+                        <Button type="button" onClick={() => videoInputRef.current?.click()} disabled={isUploadingVideo} className="h-12 w-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center">
+                          {isUploadingVideo ? <Loader2 className="h-4 w-4 animate-spin" /> : <MonitorPlay className="h-4 w-4" />}
+                        </Button>
+                        <input type="file" ref={videoInputRef} className="hidden" accept="video/*" onChange={handleVideoUpload} />
+                      </div>
                     </div>
                   </div>
 
@@ -316,7 +335,7 @@ export default function PreachingAdminTerminal() {
                     <Textarea value={form.articleContent} onChange={e => setForm({...form, articleContent: e.target.value})} className="bg-white/5 border-white/10 rounded-xl min-h-[250px] text-sm p-4 leading-relaxed" placeholder="Type the full message text here..." />
                   </div>
 
-                  <Button type="submit" disabled={isUploading || isUploadingThumb} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+                  <Button type="submit" disabled={isUploadingAudio || isUploadingVideo || isUploadingThumb} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
                      <ShieldCheck className="h-5 w-5 text-primary mr-2" /> {editingItem ? 'Authorize Adjustment' : 'Archive Impartation'}
                   </Button>
                 </form>

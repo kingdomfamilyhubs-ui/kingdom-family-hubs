@@ -61,6 +61,39 @@ service cloud.firestore {
       }
     }
 
+    // ======================================================
+    // COMMUNITY & CONTENT PROTOCOLS
+    // ======================================================
+
+    match /posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isOwner(resource.data.userId) || isAdmin();
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn();
+        allow delete: if isOwner(resource.data.userId) || isAdmin();
+      }
+    }
+
+    match /stories/{storyId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    match /preachings/{preachingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /warfare_briefings/{briefId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
     // Existing rules...
     match /users/{userId} {
       allow read: if isSignedIn();
@@ -76,6 +109,68 @@ service cloud.firestore {
     match /hubs/{hubId} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+    
+    match /membership_applications/{appId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isSignedIn();
+      allow update: if isAdmin();
+    }
+
+    match /prayer_requests/{reqId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+      
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn();
+        allow delete: if isOwner(resource.data.userId) || isAdmin();
+      }
+    }
+
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /lessons/{lessonId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    match /progress/{progId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow write: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    match /podcasts/{podId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /episodes/{epId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    match /audio_vault/{audId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /library/{libId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /store/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /transactions/{txId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isSignedIn();
     }
   }
 }
