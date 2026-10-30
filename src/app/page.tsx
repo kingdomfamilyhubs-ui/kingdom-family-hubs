@@ -146,18 +146,24 @@ export default function LandingPage() {
         </div>
 
         {/* INSTITUTIONAL FOOTER */}
-        <footer className="w-full max-w-5xl mx-auto pt-10 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-8 opacity-40 hover:opacity-100 transition-opacity duration-500 pb-10 md:pb-0">
-           <div className="flex flex-col md:flex-row items-center gap-6 text-[9px] font-black uppercase tracking-widest text-slate-500">
-             <Link href="/privacy" className="hover:text-primary transition-colors">Privacy Protocol</Link>
-             <Link href="/terms" className="hover:text-primary transition-colors">Terms of Alignment</Link>
-             <Link href="/support" className="hover:text-primary transition-colors">Support Signal</Link>
+        <footer className="w-full max-w-5xl mx-auto pt-16 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-12 relative z-20">
+           <div className="flex flex-col md:flex-row items-center gap-8 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
+             <Link href="/privacy" className="hover:text-primary transition-all duration-300">Privacy Protocol</Link>
+             <Link href="/terms" className="hover:text-primary transition-all duration-300">Terms of Alignment</Link>
+             <Link href="/support" className="hover:text-primary transition-all duration-300">Support Signal</Link>
            </div>
-           <div className="flex flex-col items-center md:items-end gap-1.5">
-             <div className="flex items-center gap-2">
-                <ShieldCheck className="h-3 w-3 text-primary" />
-                <span className="text-[10px] font-black uppercase italic text-white leading-none">Growing In Faith Global Church © 2026</span>
+
+           <div className="flex flex-col items-center md:items-end gap-3">
+             <div className="flex items-center gap-3 py-2 px-5 bg-white/5 rounded-full border border-white/10 shadow-inner">
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                <span className="text-[10px] font-black uppercase italic text-white leading-none">
+                  Growing In Faith Global Church © 2026
+                </span>
              </div>
-             <p className="text-[7px] font-bold text-slate-600 uppercase tracking-[0.4em]">Transforming Non-Extinct into Existence</p>
+             <div className="flex items-center gap-2 text-[8px] font-bold text-slate-600 uppercase tracking-[0.4em]">
+                <div className="h-1 w-1 rounded-full bg-slate-800" />
+                Transforming Non-Extinct into Existence
+             </div>
            </div>
         </footer>
       </section>
