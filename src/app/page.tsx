@@ -101,9 +101,7 @@ export default function LandingPage() {
 
             {/* 5D METALLIC CONNECT BUTTON */}
             <div className="relative group cursor-pointer">
-              {/* Outer Metallic Frame */}
               <div className="p-[3px] rounded-full bg-gradient-to-b from-yellow-200 via-yellow-500 to-yellow-900 shadow-[0_20px_60px_-10px_rgba(255,122,0,0.5)]">
-                {/* Inner Bevel Rim */}
                 <div className="p-[2px] rounded-full bg-gradient-to-t from-yellow-400 via-yellow-100 to-yellow-600">
                   <Button asChild className="h-16 md:h-24 px-12 md:px-20 bg-gradient-to-b from-yellow-300 via-yellow-500 to-yellow-700 text-yellow-950 hover:brightness-110 rounded-full font-black uppercase italic text-sm md:text-xl shadow-[inset_0_4px_10px_rgba(255,255,255,0.8),inset_0_-4px_10px_rgba(0,0,0,0.4)] transition-all hover:scale-105 active:scale-95 border-none relative overflow-hidden">
                     <Link href={user ? "/dashboard" : "/login"}>
@@ -115,7 +113,6 @@ export default function LandingPage() {
                   </Button>
                 </div>
               </div>
-              {/* Corner Specular Highlights */}
               <div className="absolute top-1 left-[20%] w-4 h-1 bg-white/40 blur-sm rounded-full" />
               <div className="absolute bottom-1 right-[20%] w-6 h-1.5 bg-white/20 blur-md rounded-full" />
             </div>
