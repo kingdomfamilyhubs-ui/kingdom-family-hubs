@@ -1,10 +1,10 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { doc, serverTimestamp } from "firebase/firestore";
+import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,7 +49,7 @@ export default function EditDossierTerminal() {
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !userRef || !form.username) return;
+    if (!user || !userRef || !form.username || !firestore) return;
 
     setLoading(true);
     try {
@@ -60,7 +60,7 @@ export default function EditDossierTerminal() {
         return;
       }
 
-      await updateDoc(userRef, {
+      updateDocumentNonBlocking(userRef, {
         ...form,
         updatedAt: serverTimestamp()
       });
@@ -74,7 +74,7 @@ export default function EditDossierTerminal() {
     }
   };
 
-  if (!form) return <div className="p-40 text-center opacity-20"><Loader2 className="animate-spin mx-auto" /></div>;
+  if (!form) return <div className="p-40 text-center opacity-20"><Loader2 className="animate-spin h-10 w-10 mx-auto" /></div>;
 
   return (
     <div className="max-w-4xl mx-auto space-y-10 animate-fade-in pb-24">

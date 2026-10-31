@@ -39,6 +39,7 @@ import { LiveKitPlayer } from "@/components/live/LiveKitPlayer";
 /**
  * Institutional Live Studio Terminal (V2 - LiveKit Ready)
  * Authorized environment for high-fidelity broadcasts.
+ * UPDATED: Optimized with non-blocking signal ignition.
  */
 export default function LiveStudioTerminal() {
   const { user } = useUser();
@@ -73,8 +74,8 @@ export default function LiveStudioTerminal() {
       
       if (!res.ok) throw new Error(data.error);
       
-      // 2. Establish Firestore session
-      await createLiveSession(firestore, id, {
+      // 2. Establish Firestore session (Non-Blocking Ignition)
+      createLiveSession(firestore, id, {
         hostId: user.uid,
         hostName: profile?.fullName || user.displayName || "Admin",
         title: title,
@@ -93,9 +94,9 @@ export default function LiveStudioTerminal() {
     }
   };
 
-  const handleEnd = async () => {
+  const handleEnd = () => {
     if (sessionId && firestore) {
-      await endLiveSession(firestore, sessionId);
+      endLiveSession(firestore, sessionId);
       setIsLive(false);
       setSessionId(null);
       setToken(null);
@@ -112,7 +113,7 @@ export default function LiveStudioTerminal() {
         
         <div className="h-16 flex items-center justify-between px-6 border-b border-white/5 shrink-0 bg-black/40 backdrop-blur-md z-30">
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full text-white/60 hover:text-white">
+            <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full text-white/40 hover:text-white">
               <ChevronLeft className="h-5 w-5" />
             </Button>
             <div className="flex flex-col">

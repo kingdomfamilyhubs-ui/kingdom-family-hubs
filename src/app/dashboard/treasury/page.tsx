@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, orderBy, where, addDoc, serverTimestamp, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import { collection, query, orderBy, where, serverTimestamp, doc } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -145,53 +146,71 @@ export default function TreasuryTransparency() {
   const totalExpenses = (expenditureLogs || []).reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
   const churchBalance = totalChurchIncome - totalExpenses;
 
-  const handleLogIncome = async (e: React.FormEvent) => {
+  const handleLogIncome = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!firestore) return;
     setSubmitting(true);
-    try {
-      const payload = { 
-        amount: parseFloat(incomeForm.amount), 
-        type: incomeForm.type, 
-        userId: incomeForm.userId === "UNIVERSAL" ? null : incomeForm.userId,
-        userName: incomeForm.userName, 
-        note: incomeForm.note, 
-        status: "VERIFIED", 
-        currency: "ZMW", 
-        createdAt: new Date(incomeForm.date), 
-        updatedAt: serverTimestamp(),
-        recordedBy: user?.uid 
-      };
-      if (editingRecord) await updateDoc(doc(firestore, "transactions", editingRecord.id), payload);
-      else await addDoc(collection(firestore, "transactions"), payload);
-      toast({ title: editingRecord ? "Record Corrected" : "Inflow Logged" });
-      setIsLoggingIncome(false);
-      setEditingRecord(null);
-      setIncomeForm({ amount: "", type: "OFFERING", userId: "UNIVERSAL", userName: "Church Service", date: new Date().toISOString().split('T')[0], note: "" });
-    } catch (e) { toast({ variant: "destructive", title: "Operation Failed" }); } finally { setSubmitting(false); }
+
+    const docId = editingRecord ? editingRecord.id : doc(collection(firestore, "transactions")).id;
+    const docRef = doc(firestore, "transactions", docId);
+    
+    const payload = { 
+      id: docId,
+      amount: parseFloat(incomeForm.amount), 
+      type: incomeForm.type, 
+      userId: incomeForm.userId === "UNIVERSAL" ? null : incomeForm.userId,
+      userName: incomeForm.userName, 
+      note: incomeForm.note, 
+      status: "VERIFIED", 
+      currency: "ZMW", 
+      createdAt: new Date(incomeForm.date), 
+      updatedAt: serverTimestamp(),
+      recordedBy: user?.uid 
+    };
+
+    setDocumentNonBlocking(docRef, payload, { merge: true });
+    
+    toast({ title: editingRecord ? "Record Corrected" : "Inflow Logged" });
+    setIsLoggingIncome(false);
+    setEditingRecord(null);
+    setIncomeForm({ amount: "", type: "OFFERING", userId: "UNIVERSAL", userName: "Church Service", date: new Date().toISOString().split('T')[0], note: "" });
+    setSubmitting(false);
   };
 
-  const handleLogExpense = async (e: React.FormEvent) => {
+  const handleLogExpense = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!firestore) return;
     setSubmitting(true);
-    try {
-      const payload = { amount: parseFloat(expenseForm.amount), category: expenseForm.category, description: expenseForm.description, project: expenseForm.project, recordedBy: profile?.fullName || "Admin", updatedAt: serverTimestamp() };
-      if (editingRecord) await updateDoc(doc(firestore, "expenditures", editingRecord.id), payload);
-      else await addDoc(collection(firestore, "expenditures"), { ...payload, createdAt: serverTimestamp() });
-      toast({ title: editingRecord ? "Expenditure Corrected" : "Expense Logged" });
-      setIsLoggingExpense(false);
-      setEditingRecord(null);
-      setExpenseForm({ amount: "", category: "OPERATIONAL", description: "", project: "General Church" });
-    } catch (e) { toast({ variant: "destructive", title: "Operation Failed" }); } finally { setSubmitting(false); }
+
+    const docId = editingRecord ? editingRecord.id : doc(collection(firestore, "expenditures")).id;
+    const docRef = doc(firestore, "expenditures", docId);
+    
+    const payload = { 
+      id: docId,
+      amount: parseFloat(expenseForm.amount), 
+      category: expenseForm.category, 
+      description: expenseForm.description, 
+      project: expenseForm.project, 
+      recordedBy: profile?.fullName || "Admin", 
+      updatedAt: serverTimestamp(),
+      createdAt: editingRecord ? editingRecord.createdAt : serverTimestamp()
+    };
+
+    setDocumentNonBlocking(docRef, payload, { merge: true });
+
+    toast({ title: editingRecord ? "Expenditure Corrected" : "Expense Logged" });
+    setIsLoggingExpense(false);
+    setEditingRecord(null);
+    setExpenseForm({ amount: "", category: "OPERATIONAL", description: "", project: "General Church" });
+    setSubmitting(false);
   };
 
-  const handleDeleteRecord = async () => {
-    if (!recordToDelete) return;
-    try {
-      const col = recordToDelete.source === "EXPENSE" ? "expenditures" : "transactions";
-      await deleteDoc(doc(firestore, col, recordToDelete.id));
-      toast({ title: "Record Terminated" });
-      setRecordToDelete(null);
-    } catch (e) { toast({ variant: "destructive", title: "Deletion Failed" }); }
+  const handleDeleteRecord = () => {
+    if (!recordToDelete || !firestore) return;
+    const col = recordToDelete.source === "EXPENSE" ? "expenditures" : "transactions";
+    deleteDocumentNonBlocking(doc(firestore, col, recordToDelete.id));
+    toast({ title: "Record Terminated" });
+    setRecordToDelete(null);
   };
 
   return (
@@ -224,7 +243,7 @@ export default function TreasuryTransparency() {
         </TabsList>
 
         <TabsContent value="income" className="space-y-4 animate-fade-in">
-          {incomeLoading ? <div className="text-center py-10 opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div> : incomeLogs?.map(log => (
+          {incomeLoading ? <div className="text-center py-10 opacity-30"><Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" /></div> : incomeLogs?.map(log => (
             <Card key={log.id} className="rounded-2xl border-none shadow-sm bg-white p-5 hover:bg-slate-50 border border-slate-50 group">
               <div className="flex items-center justify-between gap-6">
                 <div className="flex items-center gap-5 flex-1 min-w-0">
@@ -305,7 +324,7 @@ export default function TreasuryTransparency() {
                </Select>
             </div>
             <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-slate-500">Date Coordinate</Label><Input type="date" value={incomeForm.date} onChange={e => setIncomeForm({...incomeForm, date: e.target.value})} className="bg-white/5 border-white/10 h-11" /></div>
-            <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">{submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Zap className="h-4 w-4 mr-2 text-accent" />} Authorize Signal</Button>
+            <Button type="submit" disabled={submitting} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">{submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Zap className="h-4 w-4 mr-2 text-accent" />} Authorize Signal</Button>
           </form>
         </DialogContent>
       </Dialog>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { 
   BookOpen, 
   MessageCircle, 
@@ -42,7 +42,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp, doc, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from "firebase/firestore";
-import { deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { deleteDocumentNonBlocking, updateDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -126,33 +126,30 @@ function ArticleComments({ studyId, articleId, authorId, articleTitle, isAdmin }
   
   const { data: comments } = useCollection(commentsQuery);
 
-  const handlePostComment = async (e: React.FormEvent) => {
+  const handlePostComment = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newComment.trim() || !user || !articleId) return;
-    try {
-      await addDoc(collection(firestore, "bible_studies", studyId, "articles", articleId, "comments"), {
-        userId: user.uid,
-        userName: user.displayName || "Member",
-        text: newComment,
-        createdAt: serverTimestamp()
+    if (!newComment.trim() || !user || !articleId || !firestore) return;
+    
+    addDocumentNonBlocking(collection(firestore, "bible_studies", studyId, "articles", articleId, "comments"), {
+      userId: user.uid,
+      userName: user.displayName || "Member",
+      text: newComment,
+      createdAt: serverTimestamp()
+    });
+
+    if (authorId && authorId !== user.uid) {
+      sendNotification(firestore, authorId, {
+        title: "New Reflection",
+        message: `${user.displayName || 'A member'} reflected on your article: ${articleTitle}`,
+        type: "MESSAGE"
       });
-
-      if (authorId && authorId !== user.uid) {
-        sendNotification(firestore, authorId, {
-          title: "New Reflection",
-          message: `${user.displayName || 'A member'} reflected on your article: ${articleTitle}`,
-          type: "MESSAGE"
-        });
-      }
-
-      setNewMessage("");
-    } catch (e) {
-      toast({ variant: "destructive", title: "Failed to post comment" });
     }
+
+    setNewMessage("");
   };
 
   const handleDeleteComment = (commentId: string) => {
-    if (!articleId) return;
+    if (!articleId || !firestore) return;
     deleteDocumentNonBlocking(doc(firestore, "bible_studies", studyId, "articles", articleId, "comments", commentId));
     toast({ title: "Reflection removed" });
   };
@@ -263,128 +260,115 @@ export default function BibleStudyPortal() {
     }
   };
 
-  const handleSendMessage = async (e: React.FormEvent) => {
+  const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMessage.trim() || !user) return;
-    try {
-      await addDoc(collection(firestore, "bible_studies", studyId as string, "messages"), {
-        senderId: user.uid,
-        senderName: profile?.fullName || user.displayName || "Member",
-        text: newMessage,
+    if (!newMessage.trim() || !user || !firestore) return;
+    addDocumentNonBlocking(collection(firestore, "bible_studies", studyId as string, "messages"), {
+      senderId: user.uid,
+      senderName: profile?.fullName || user.displayName || "Member",
+      text: newMessage,
+      createdAt: serverTimestamp()
+    });
+    setNewMessage("");
+  };
+
+  const handlePostQuestion = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newQuestion.trim() || !user || !firestore) return;
+    setSubmitting(true);
+    addDocumentNonBlocking(collection(firestore, "bible_studies", studyId as string, "qa"), {
+      userId: user.uid,
+      userName: profile?.fullName || user.displayName || "Member",
+      question: newQuestion,
+      answer: "",
+      status: "PENDING",
+      createdAt: serverTimestamp()
+    });
+    setNewQuestion("");
+    toast({ title: "Question Posted" });
+    setSubmitting(false);
+  };
+
+  const handleSaveArticle = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!articleForm.title.trim() || !articleForm.content.trim() || !firestore) return;
+    setSubmitting(true);
+    if (editingArticle) {
+      updateDocumentNonBlocking(doc(firestore, "bible_studies", studyId as string, "articles", editingArticle.id), {
+        ...articleForm,
+        updatedAt: serverTimestamp()
+      });
+      toast({ title: "Article Updated" });
+    } else {
+      addDocumentNonBlocking(collection(firestore, "bible_studies", studyId as string, "articles"), {
+        ...articleForm,
+        author: profile?.fullName || "Leader",
+        authorId: user?.uid,
+        likes: [],
         createdAt: serverTimestamp()
       });
-      setNewMessage("");
-    } catch (e) { toast({ variant: "destructive", title: "Failed to send message" }); }
+      toast({ title: "Article Published" });
+    }
+    setIsAddingArticle(false);
+    setEditingArticle(null);
+    setArticleForm({ title: "", content: "", category: "Scripture", imageUrl: "" });
+    setSubmitting(false);
   };
 
-  const handlePostQuestion = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newQuestion.trim() || !user) return;
-    setSubmitting(true);
-    try {
-      await addDoc(collection(firestore, "bible_studies", studyId as string, "qa"), {
-        userId: user.uid,
-        userName: profile?.fullName || user.displayName || "Member",
-        question: newQuestion,
-        answer: "",
-        status: "PENDING",
-        createdAt: serverTimestamp()
-      });
-      setNewQuestion("");
-      toast({ title: "Question Posted" });
-    } catch (e) { toast({ variant: "destructive", title: "Failed to post question" }); }
-    finally { setSubmitting(false); }
+  const handleDeleteArticle = (id: string) => {
+    if (!firestore) return;
+    deleteDocumentNonBlocking(doc(firestore, "bible_studies", studyId as string, "articles", id));
+    toast({ title: "Article Removed" });
   };
 
-  const handleSaveArticle = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!articleForm.title.trim() || !articleForm.content.trim()) return;
-    setSubmitting(true);
-    try {
-      if (editingArticle) {
-        await updateDoc(doc(firestore, "bible_studies", studyId as string, "articles", editingArticle.id), {
-          ...articleForm,
-          updatedAt: serverTimestamp()
-        });
-        toast({ title: "Article Updated" });
-      } else {
-        await addDoc(collection(firestore, "bible_studies", studyId as string, "articles"), {
-          ...articleForm,
-          author: profile?.fullName || "Leader",
-          authorId: user?.uid,
-          likes: [],
-          createdAt: serverTimestamp()
-        });
-        toast({ title: "Article Published" });
-      }
-      setIsAddingArticle(false);
-      setEditingArticle(null);
-      setArticleForm({ title: "", content: "", category: "Scripture", imageUrl: "" });
-    } catch (e) { toast({ variant: "destructive", title: "Operation failed" }); }
-    finally { setSubmitting(false); }
-  };
-
-  const handleDeleteArticle = async (id: string) => {
-    try {
-      await deleteDoc(doc(firestore, "bible_studies", studyId as string, "articles", id));
-      toast({ title: "Article Removed" });
-    } catch (e) { toast({ variant: "destructive", title: "Deletion failed" }); }
-  };
-
-  const handleLikeArticle = async (article: any) => {
-    if (!user) return;
+  const handleLikeArticle = (article: any) => {
+    if (!user || !firestore) return;
     const isLiked = (article.likes || []).includes(user.uid);
     const articleRef = doc(firestore, "bible_studies", studyId as string, "articles", article.id);
-    try {
-      await updateDoc(articleRef, {
-        likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
-      });
+    
+    updateDocumentNonBlocking(articleRef, {
+      likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
+    });
 
-      if (!isLiked && article.authorId && article.authorId !== user.uid) {
-        sendNotification(firestore, article.authorId, {
-          title: "Article Liked",
-          message: `${user.displayName || 'A member'} liked your article: ${article.title}`,
-          type: "SUCCESS"
-        });
-      }
-    } catch (e) {
-      toast({ variant: "destructive", title: "Like failed" });
+    if (!isLiked && article.authorId && article.authorId !== user.uid) {
+      sendNotification(firestore, article.authorId, {
+        title: "Article Liked",
+        message: `${user.displayName || 'A member'} liked your article: ${article.title}`,
+        type: "SUCCESS"
+      });
     }
   };
 
-  const handleCreatePoll = async (e: React.FormEvent) => {
+  const handleCreatePoll = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pollForm.question.trim() || pollForm.options.some(o => !o.trim())) return;
+    if (!pollForm.question.trim() || pollForm.options.some(o => !o.trim()) || !firestore) return;
     setSubmitting(true);
-    try {
-      await addDoc(collection(firestore, "bible_studies", studyId as string, "polls"), {
-        question: pollForm.question,
-        options: pollForm.options.map(o => ({ text: o, votes: [] })),
-        createdAt: serverTimestamp()
-      });
-      setIsCreatingPoll(false);
-      setPollForm({ question: "", options: ["", ""] });
-      toast({ title: "Poll Created" });
-    } catch (e) { toast({ variant: "destructive", title: "Failed to create poll" }); }
-    finally { setSubmitting(false); }
+    addDocumentNonBlocking(collection(firestore, "bible_studies", studyId as string, "polls"), {
+      question: pollForm.question,
+      options: pollForm.options.map(o => ({ text: o, votes: [] })),
+      createdAt: serverTimestamp()
+    });
+    setIsCreatingPoll(false);
+    setPollForm({ question: "", options: ["", ""] });
+    toast({ title: "Poll Created" });
+    setSubmitting(false);
   };
 
-  const handleVote = async (pollId: string, optionIdx: number) => {
-    if (!user) return;
+  const handleVote = (pollId: string, optionIdx: number) => {
+    if (!user || !firestore) return;
     const pollRef = doc(firestore, "bible_studies", studyId as string, "polls", pollId);
     const poll = polls?.find(p => p.id === pollId);
     if (!poll) return;
 
-    const newOptions = [...poll.options];
-    newOptions.forEach((opt, idx) => {
-      newOptions[idx].votes = (opt.votes || []).filter((id: string) => id !== user.uid);
-    });
-    newOptions[optionIdx].votes.push(user.uid);
+    const newOptions = poll.options.map((opt: any, idx: number) => ({
+      ...opt,
+      votes: idx === optionIdx 
+        ? ((opt.votes || []).includes(user.uid) ? opt.votes : [...(opt.votes || []), user.uid])
+        : (opt.votes || []).filter((id: string) => id !== user.uid)
+    }));
 
-    try {
-      await updateDoc(pollRef, { options: newOptions });
-      toast({ title: "Vote Recorded" });
-    } catch (e) { toast({ variant: "destructive", title: "Vote Failed" }); }
+    updateDocumentNonBlocking(pollRef, { options: newOptions });
+    toast({ title: "Vote Recorded" });
   };
 
   const handleAttend = () => {
@@ -393,6 +377,7 @@ export default function BibleStudyPortal() {
   };
 
   const handleDeleteQuestion = (qId: string) => {
+    if (!firestore) return;
     deleteDocumentNonBlocking(doc(firestore, "bible_studies", studyId as string, "qa", qId));
     toast({ title: "Question removed" });
   };
@@ -419,7 +404,7 @@ export default function BibleStudyPortal() {
             <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
               <ShieldCheck className="h-4 w-4" /> Study Portal Active
             </div>
-            <h1 className="text-3xl md:text-5xl lg:text-7xl font-black italic uppercase leading-none tracking-tighter drop-shadow-2xl">
+            <h1 className="text-3xl md:text-5xl font-black italic uppercase leading-none tracking-tighter drop-shadow-2xl">
                 <AutoTranslate>{study.title}</AutoTranslate>
             </h1>
             <div className="flex flex-wrap gap-3 text-slate-400 font-bold uppercase text-[9px] tracking-widest">
@@ -769,29 +754,27 @@ export default function BibleStudyPortal() {
                           <Button 
                             className="w-full bg-white text-black font-black uppercase h-14 rounded-full" 
                             disabled={!answerText.trim() || submitting}
-                            onClick={async () => {
+                            onClick={() => {
+                              if (!firestore) return;
                               setSubmitting(true);
-                              try {
-                                await updateDoc(doc(firestore, "bible_studies", studyId as string, "qa", item.id), { 
-                                  answer: answerText, 
-                                  status: "ANSWERED",
-                                  answeredAt: serverTimestamp(),
-                                  answeredBy: user?.uid
-                                });
-                                
+                              updateDocumentNonBlocking(doc(firestore, "bible_studies", studyId as string, "qa", item.id), { 
+                                answer: answerText, 
+                                status: "ANSWERED",
+                                answeredAt: serverTimestamp(),
+                                answeredBy: user?.uid
+                              });
+                              
+                              if (item.userId) {
                                 sendNotification(firestore, item.userId, {
                                   title: "Question Answered",
                                   message: `A leader has answered your question in the ${study?.title} portal.`,
                                   type: "SUCCESS"
                                 });
-
-                                toast({ title: "Response Posted" });
-                                setAnsweringItem(null);
-                              } catch (e) {
-                                toast({ variant: "destructive", title: "Sync Failed" });
-                              } finally {
-                                setSubmitting(false);
                               }
+
+                              toast({ title: "Response Posted" });
+                              setAnsweringItem(null);
+                              setSubmitting(false);
                             }}
                           >
                             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Answer"}

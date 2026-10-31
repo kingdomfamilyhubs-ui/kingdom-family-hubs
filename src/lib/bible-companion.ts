@@ -11,12 +11,15 @@ import {
   getDocs,
   setDoc,
   where,
-  getDoc
+  getDoc,
+  arrayUnion
 } from "firebase/firestore";
+import { setDocumentNonBlocking, updateDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 /**
  * @fileOverview Bible Companion Grid Logic
  * Manages persistence for conversations, streaks, and maturity progress.
+ * UPDATED: Hardened with non-blocking mutations to prevent grid assertion failures.
  */
 
 export interface ChatMessage {
@@ -29,19 +32,19 @@ export const createCompanionConversation = async (firestore: Firestore, userId: 
   const convoRef = doc(collection(firestore, "users", userId, "bible_conversations"));
   const title = initialPrompt.length > 40 ? initialPrompt.substring(0, 40) + "..." : initialPrompt;
   
-  await setDoc(convoRef, {
+  setDocumentNonBlocking(convoRef, {
     id: convoRef.id,
     userId,
     title,
     lastMessage: initialPrompt,
     updatedAt: serverTimestamp(),
     createdAt: serverTimestamp()
-  });
+  }, { merge: true });
   
   return convoRef.id;
 };
 
-export const saveCompanionMessage = async (
+export const saveCompanionMessage = (
   firestore: Firestore, 
   userId: string, 
   convoId: string, 
@@ -49,7 +52,8 @@ export const saveCompanionMessage = async (
   content: string
 ) => {
   const msgRef = collection(firestore, "users", userId, "bible_conversations", convoId, "messages");
-  await addDoc(msgRef, {
+  
+  addDocumentNonBlocking(msgRef, {
     role,
     content,
     createdAt: serverTimestamp()
@@ -64,7 +68,7 @@ export const saveCompanionMessage = async (
     } catch (e) {}
   }
 
-  await updateDoc(doc(firestore, "users", userId, "bible_conversations", convoId), {
+  updateDocumentNonBlocking(doc(firestore, "users", userId, "bible_conversations", convoId), {
     lastMessage: displayMessage.substring(0, 100),
     updatedAt: serverTimestamp()
   });
@@ -92,10 +96,10 @@ export const getMaturityProgress = async (firestore: Firestore, userId: string) 
   return snap.data();
 };
 
-export const updateMaturityProgress = async (firestore: Firestore, userId: string, topic: string) => {
+export const updateMaturityProgress = (firestore: Firestore, userId: string, topic: string) => {
   const ref = doc(firestore, "users", userId, "growthProgress", "current");
-  await setDoc(ref, {
+  updateDocumentNonBlocking(ref, {
     completedTopics: arrayUnion(topic),
     updatedAt: serverTimestamp()
-  }, { merge: true });
+  });
 };

@@ -19,13 +19,12 @@ import { setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlo
 /**
  * @fileOverview Institutional Live Broadcast Synchronization
  * Logic for initializing, watching, and reacting to real-time signals.
- * Hardened with non-blocking updates to ensure grid stability.
+ * Hardened with non-blocking updates to ensure grid stability and prevent assertion failures.
  */
 
-export const createLiveSession = async (firestore: Firestore, id: string, data: any) => {
+export const createLiveSession = (firestore: Firestore, id: string, data: any) => {
   const sessionRef = doc(firestore, "liveSessions", id);
-  // We keep this as async since it's an admin initialization step
-  await setDoc(sessionRef, {
+  setDocumentNonBlocking(sessionRef, {
     ...data,
     id,
     status: data.status || "LIVE",
@@ -34,7 +33,7 @@ export const createLiveSession = async (firestore: Firestore, id: string, data: 
     likes: [],
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
-  });
+  }, { merge: true });
   return id;
 };
 
