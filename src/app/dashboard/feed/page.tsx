@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -701,6 +700,7 @@ export default function CommunityFeed() {
             </div>
           </ScrollArea>
         </DialogContent>
+      </Dialog>
 
       <AlertDialog open={!!postToDelete} onOpenChange={(v) => !v && setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">
