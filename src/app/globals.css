@@ -24,13 +24,13 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 29 100% 50%;
     --radius: 2.5rem;
-    --sidebar-background: 0 0% 5%;
-    --sidebar-foreground: 0 0% 100%;
+    --sidebar-background: 222 47% 4%; /* Deep Navy Blue */
+    --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 29 100% 50%;
     --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 240 10% 12%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 240 5% 15%;
+    --sidebar-accent: 222 47% 12%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 222 47% 10%;
     --sidebar-ring: 29 100% 50%;
   }
 }
