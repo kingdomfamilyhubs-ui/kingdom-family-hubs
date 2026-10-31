@@ -85,18 +85,6 @@ function CommunityHeaderImage({ src, communityId }: { src?: string, communityId:
 
 function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VIDEO' }) {
   const url = useResolvedMedia(mediaId);
-  const { toast } = useToast();
-
-  const handleDownload = () => {
-    if (!url) return;
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `GIFGC_Community_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast({ title: "Intelligence Captured", description: "Media archived to local device." });
-  };
 
   if (!url) return <div className="aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
 
@@ -107,16 +95,6 @@ function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VID
       ) : (
         <img src={url} className="w-full h-full object-cover" alt="Chat media" />
       )}
-      <div className="absolute top-2 right-2 flex gap-2">
-        <Button 
-          size="icon" 
-          variant="secondary" 
-          onClick={handleDownload}
-          className="h-8 w-8 rounded-lg bg-black/60 backdrop-blur-md text-white border-white/10 hover:bg-black/80 shadow-lg"
-        >
-          <Download className="h-4 w-4" />
-        </Button>
-      </div>
     </div>
   );
 }
@@ -293,6 +271,22 @@ export default function CommunityChatroom() {
     }
   };
 
+  const handleDownloadMedia = async (mediaId: string, type: 'IMAGE' | 'VIDEO' | 'VOICE') => {
+    const url = await getMediaUrl(mediaId);
+    if (!url) {
+      toast({ variant: "destructive", title: "Signal Lost", description: "Media coordinate not available." });
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = url;
+    const ext = type === 'VIDEO' ? 'mp4' : type === 'VOICE' ? 'webm' : 'jpg';
+    link.setAttribute('download', `Community_Signal_${mediaId}.${ext}`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({ title: "Signal Captured" });
+  };
+
   const handleDeleteMessage = (msgId: string) => {
     if (!communityId) return;
     const msgRef = doc(firestore, "communities", communityId as string, "messages", msgId);
@@ -438,27 +432,32 @@ export default function CommunityChatroom() {
                     "p-4 md:p-5 rounded-[1.5rem] md:rounded-[2rem] shadow-sm relative",
                     isMe ? "bg-slate-900 text-white rounded-tr-none" : "bg-white text-slate-900 rounded-bl-none border border-slate-100"
                   )}>
-                    {isMe && (
-                      <div className="absolute -left-10 top-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-slate-400 hover:text-primary">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
-                            {msg.type === 'TEXT' && (
-                              <DropdownMenuItem onClick={() => handleStartEdit(msg)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
-                                <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
-                              </DropdownMenuItem>
-                            )}
-                            <DropdownMenuItem onClick={() => handleDeleteMessage(msg.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
-                                <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
+                    <div className={cn("absolute top-2 opacity-0 group-hover:opacity-100 transition-opacity", isMe ? "-left-10" : "-right-10")}>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-slate-400 hover:text-primary">
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align={isMe ? "end" : "start"} className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                          {msg.mediaId && (
+                            <DropdownMenuItem onClick={() => handleDownloadMedia(msg.mediaId, msg.type)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
+                              <Download className="h-3.5 w-3.5 text-accent" /> Download Signal
                             </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    )}
+                          )}
+                          {isMe && msg.type === 'TEXT' && (
+                            <DropdownMenuItem onClick={() => handleStartEdit(msg)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
+                              <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                            </DropdownMenuItem>
+                          )}
+                          {isMe && (
+                            <DropdownMenuItem onClick={() => handleDeleteMessage(msg.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
+                              <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
 
                     {msg.type === "TEXT" && <p className="text-sm font-medium leading-relaxed break-words"><AutoTranslate>{msg.text}</AutoTranslate></p>}
                     

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -63,7 +64,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { AutoTranslate } from "@/components/auto-translate";
-import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
+import { storeMedia, useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
 
 const formatDate = (date: any) => {
   if (!date) return "Just now";
@@ -83,33 +84,12 @@ const formatDate = (date: any) => {
 
 function PrayerMedia({ mediaId }: { mediaId?: string }) {
   const url = useResolvedMedia(mediaId);
-  const { toast } = useToast();
 
   if (!mediaId || !url) return null;
-
-  const handleDownload = () => {
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `Prayer_Evidence_${mediaId}.jpg`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast({ title: "Signal Captured" });
-  };
 
   return (
     <div className="rounded-2xl overflow-hidden mt-6 border border-white/5 shadow-xl relative group">
       <img src={url} className="w-full h-full object-cover max-h-[400px]" alt="Prayer Evidence" />
-      <div className="absolute top-4 right-4 z-20">
-        <Button 
-          size="icon" 
-          variant="secondary" 
-          onClick={handleDownload}
-          className="h-10 w-10 rounded-xl bg-black/60 backdrop-blur-md text-white border-white/10 hover:bg-black/80"
-        >
-          <Download className="h-5 w-5" />
-        </Button>
-      </div>
     </div>
   );
 }
@@ -346,6 +326,21 @@ export default function PrayerWall() {
     toast({ title: hasCelebrated ? "Celebration Removed" : "Victory Celebrated!" });
   };
 
+  const handleDownloadMedia = async (mediaId: string) => {
+    const url = await getMediaUrl(mediaId);
+    if (!url) {
+      toast({ variant: "destructive", title: "Signal Lost", description: "Media coordinate not available." });
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Prayer_Signal_${mediaId}.jpg`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({ title: "Signal Captured" });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -535,32 +530,42 @@ export default function PrayerWall() {
                       )}>
                         {req.type}
                       </Badge>
-                      {(isAuthor || (profile?.roleId === "High Command")) && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-white/20 hover:text-white rounded-full h-8 w-8">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48 bg-[#0b0e14] text-white border-white/10 rounded-2xl p-2 shadow-2xl">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="text-white/20 hover:text-white rounded-full h-8 w-8">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-48 bg-[#0b0e14] text-white border-white/10 rounded-2xl p-2 shadow-2xl">
+                          {req.mediaId && (
                             <DropdownMenuItem 
-                              onClick={() => {
-                                setEditingRequest(req);
-                                setEditFormData({ title: req.title, content: req.content, type: req.type });
-                              }}
+                              onClick={() => handleDownloadMedia(req.mediaId)}
                               className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer"
                             >
-                              <Edit3 className="h-4 w-4 text-primary" /> Edit Post
+                              <Download className="h-4 w-4 text-accent" /> Download Signal
                             </DropdownMenuItem>
-                            <DropdownMenuItem 
-                              onClick={() => setRequestToDelete(req.id)}
-                              className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3"
-                            >
-                              <Trash2 className="h-4 w-4" /> Delete Post
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      )}
+                          )}
+                          {(isAuthor || (profile?.roleId === "High Command")) && (
+                            <>
+                              <DropdownMenuItem 
+                                onClick={() => {
+                                  setEditingRequest(req);
+                                  setEditFormData({ title: req.title, content: req.content, type: req.type });
+                                }}
+                                className="rounded-xl h-10 font-bold text-xs gap-3 focus:bg-white/5 cursor-pointer"
+                              >
+                                <Edit3 className="h-4 w-4 text-primary" /> Edit Post
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => setRequestToDelete(req.id)}
+                                className="text-red-500 focus:bg-red-500/10 cursor-pointer rounded-xl h-10 font-bold text-xs gap-3"
+                              >
+                                <Trash2 className="h-4 w-4" /> Delete Post
+                              </DropdownMenuItem>
+                            </>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                     <div className="flex items-center text-[10px] font-black text-slate-500 uppercase truncate max-w-[150px]">
                       <Clock className="h-3 w-3 mr-2 shrink-0" />
@@ -675,7 +680,7 @@ export default function PrayerWall() {
               <Label className="font-bold uppercase text-[10px] text-slate-500">Description</Label>
               <Textarea className="bg-white/5 border-white/10 min-h-[120px] rounded-xl text-white p-4" required value={editFormData.content} onChange={(e) => setEditFormData({...editFormData, content: e.target.value})} />
             </div>
-            <Button type="submit" className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+            <Button type="submit" className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
               Update Post
             </Button>
           </form>
@@ -724,7 +729,7 @@ export default function PrayerWall() {
             <div className="h-16 w-16 rounded-3xl bg-red-500/10 flex items-center justify-center mx-auto mb-6">
               <Trash2 className="h-8 w-8 text-red-500" />
             </div>
-            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center">Terminate Post?</AlertDialogTitle>
+            <AlertDialogTitle className="text-2xl font-black uppercase italic text-center text-red-500">Terminate Post?</AlertDialogTitle>
             <AlertDialogDescription className="text-slate-400 text-center pt-4">
               "This action will permanently remove this prayer request or victory from the wall."
             </AlertDialogDescription>

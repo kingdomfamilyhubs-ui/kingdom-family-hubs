@@ -44,7 +44,7 @@ import {
 } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
-import { storeMedia, useResolvedMedia } from "@/lib/media-vault";
+import { storeMedia, useResolvedMedia, getMediaUrl } from "@/lib/media-vault";
 import { SmartAvatar } from "@/components/smart-avatar";
 import { 
   DropdownMenu, 
@@ -226,18 +226,6 @@ function PostComments({ postId, authorId, isUserAdmin }: { postId?: string, auth
 
 function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PHOTO' | 'VIDEO', className?: string }) {
   const url = useResolvedMedia(mediaId);
-  const { toast } = useToast();
-
-  const handleDownload = () => {
-    if (!url) return;
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `Dispatch_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast({ title: "Signal Captured" });
-  };
 
   if (!url) return <div className={cn("aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse", className)}><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
@@ -248,16 +236,6 @@ function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PH
       ) : (
         <img src={url} className="w-full h-full object-cover" alt="Post media" />
       )}
-      <div className="absolute top-4 right-4 z-20">
-        <Button 
-          size="icon" 
-          variant="secondary" 
-          onClick={handleDownload}
-          className="h-10 w-10 rounded-xl bg-black/60 backdrop-blur-md text-white border-white/10"
-        >
-          <Download className="h-5 w-5" />
-        </Button>
-      </div>
     </div>
   );
 }
@@ -358,7 +336,7 @@ export default function CommunityFeed() {
     } catch (err) {
       toast({ variant: "destructive", title: "Transmission Error" });
     } finally {
-      setSubmitting(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -398,6 +376,21 @@ export default function CommunityFeed() {
     } catch (e) {
       toast({ variant: "destructive", title: "Protocol Error" });
     }
+  };
+
+  const handleDownloadMedia = async (mediaId: string, type: 'PHOTO' | 'VIDEO') => {
+    const url = await getMediaUrl(mediaId);
+    if (!url) {
+      toast({ variant: "destructive", title: "Signal Lost", description: "Media coordinate not available." });
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Dispatch_${mediaId}.${type === 'VIDEO' ? 'mp4' : 'jpg'}`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({ title: "Signal Captured" });
   };
 
   const startEdit = (post: any) => {
@@ -588,23 +581,34 @@ export default function CommunityFeed() {
                             <Clock className="h-3 w-3" /> <span>{formatDate(post.createdAt)}</span>
                           </div>
                         </div>
-                        {canManage && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5">
-                                <MoreHorizontal className="h-5 w-5 text-slate-500" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
-                              <DropdownMenuItem onClick={() => startEdit(post)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
-                                <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                        
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-white/5">
+                              <MoreHorizontal className="h-5 w-5 text-slate-500" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="bg-[#0b0e14] text-white border-white/10 rounded-xl p-1 shadow-2xl">
+                            {post.mediaId && (
+                              <DropdownMenuItem 
+                                onClick={() => handleDownloadMedia(post.mediaId, post.mediaType)} 
+                                className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3"
+                              >
+                                <Download className="h-3.5 w-3.5 text-accent" /> Download Signal
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
-                                <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
+                            )}
+                            {canManage && (
+                              <>
+                                <DropdownMenuItem onClick={() => startEdit(post)} className="text-[10px] font-black uppercase gap-2 focus:bg-white/5 cursor-pointer py-2 px-3">
+                                  <Edit3 className="h-3.5 w-3.5 text-primary" /> Edit Signal
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => setPostToDelete(post.id)} className="text-[10px] font-black uppercase gap-2 text-red-500 focus:bg-red-500/10 cursor-pointer py-2 px-3">
+                                  <Trash2 className="h-3.5 w-3.5" /> Terminate Signal
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </div>
                   </CardHeader>
