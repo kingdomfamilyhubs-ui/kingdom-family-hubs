@@ -333,8 +333,12 @@ export default function CommunityFeed() {
       setIsPriority(false);
       setAttachedMedia(null);
       toast({ title: "Update Dispatched" });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Transmission Error" });
+    } catch (err: any) {
+      toast({ 
+        variant: "destructive", 
+        title: "Transmission Error", 
+        description: err.message || "Failed to establish signal coordinates." 
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -491,7 +495,7 @@ export default function CommunityFeed() {
                        <button onClick={handleRemoveMedia} className="ml-2 hover:text-red-500"><X className="h-3.5 w-3.5" /></button>
                     </Badge>
                   )}
-                  <input ref={mediaInputRef} type="file" className="hidden" accept="image/*,video/*,video/mp4,video/quicktime" onChange={handleMediaAttach} />
+                  <input ref={mediaInputRef} type="file" className="hidden" accept="image/*,video/*" onChange={handleMediaAttach} />
                 </div>
               </div>
 
@@ -697,7 +701,6 @@ export default function CommunityFeed() {
             </div>
           </ScrollArea>
         </DialogContent>
-      </Dialog>
 
       <AlertDialog open={!!postToDelete} onOpenChange={(v) => !v && setPostToDelete(null)}>
         <AlertDialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-10 shadow-2xl">

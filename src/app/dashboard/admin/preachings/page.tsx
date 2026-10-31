@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -112,8 +113,12 @@ export default function PreachingAdminTerminal() {
       toast({ title: editingItem ? "Signal Adjusted" : "Preaching Archived" });
       setIsEditing(false);
       resetForm();
-    } catch (err) {
-      toast({ variant: "destructive", title: "Archive Failed" });
+    } catch (err: any) {
+      toast({ 
+        variant: "destructive", 
+        title: "Archive Failed", 
+        description: err.message || "Failed to establish signal coordinates." 
+      });
     }
   };
 
@@ -161,8 +166,12 @@ export default function PreachingAdminTerminal() {
       await storeMedia(signalId, file);
       setForm(prev => ({ ...prev, audioUrl: signalId }));
       toast({ title: "Acoustic Signal Captured" });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Upload Failed" });
+    } catch (err: any) {
+      toast({ 
+        variant: "destructive", 
+        title: "Upload Failed", 
+        description: err.message 
+      });
     } finally {
       setUploadingType(null);
       if (e.target) e.target.value = "";
@@ -178,8 +187,12 @@ export default function PreachingAdminTerminal() {
       await storeMedia(signalId, file);
       setForm(prev => ({ ...prev, videoUrl: signalId }));
       toast({ title: "Visual Dispatch Captured" });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Video Dispatch Failed" });
+    } catch (err: any) {
+      toast({ 
+        variant: "destructive", 
+        title: "Video Dispatch Failed", 
+        description: err.message 
+      });
     } finally {
       setUploadingType(null);
       if (e.target) e.target.value = "";
@@ -195,8 +208,12 @@ export default function PreachingAdminTerminal() {
       await storeMedia(signalId, file);
       setForm(prev => ({ ...prev, imageUrl: signalId }));
       toast({ title: "Visual Signal Captured" });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Visual Capture Failed" });
+    } catch (err: any) {
+      toast({ 
+        variant: "destructive", 
+        title: "Visual Capture Failed", 
+        description: err.message 
+      });
     } finally {
       setUploadingType(null);
       if (e.target) e.target.value = "";
@@ -361,7 +378,7 @@ export default function PreachingAdminTerminal() {
         {isLoading ? <div className="py-20 text-center opacity-20"><Loader2 className="h-10 w-10 animate-spin mx-auto text-accent" /></div> : filteredPreachings.map(item => (
            <Card key={item.id} className="rounded-3xl border-none shadow-md bg-white p-6 hover:shadow-xl transition-all border border-slate-50 group">
               <div className="flex items-center justify-between gap-6">
-                <div className="flex items-center gap-5 flex-1 min-w-0">
+                <div className="flex items-center gap-5 min-w-0 flex-1">
                   <div className="h-16 w-16 rounded-2xl bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner overflow-hidden">
                     {item.imageUrl ? (
                       <PreachingRosterThumb src={item.imageUrl} />

@@ -1,10 +1,11 @@
+
 'use client';
 
 /**
- * @fileOverview Universal Institutional Media Vault (V7 - Direct Cloud Sync)
+ * @fileOverview Universal Institutional Media Vault (V8 - Hardened Direct Sync)
  * Synchronized with the Global Cloudflare R2 Grid.
- * RE-ENGINEERED: Uses Direct-to-Cloud Synchronization via Pre-signed URLs.
- * BENEFIT: Bypasses Vercel payload limits (4.5MB) and ensures 100% reliability in all browsers.
+ * RE-ENGINEERED: Direct-to-Cloud Synchronization via Pre-signed URLs.
+ * BENEFIT: Bypasses Vercel payload limits and ensures 100% reliability in all browsers.
  * COMPATIBILITY: Hardened for Chrome, AppCreator24, and mobile WebViews.
  */
 
@@ -17,9 +18,9 @@ const RESOLUTION_CACHE = new Map<string, string>();
 const ACTIVE_RESOLUTIONS = new Map<string, Promise<string | null>>();
 
 /**
- * Universal Store Protocol (V7 - Direct S3 Sync)
+ * Universal Store Protocol (V8 - Direct S3 Sync)
  * Uses a server-side authorization handshake to allow the browser terminal 
- * to upload directly to the grid, ensuring zero signal loss for large videos.
+ * to upload directly to the grid. 
  */
 export async function storeMedia(id: string, data: Blob | File | string): Promise<string> {
   console.log(`[VAULT] Establishing direct cloud sync for signal: ${id}`);
@@ -46,26 +47,26 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     }
 
     // 2. AUTHORIZE DISPATCH (GET SIGNED URL)
-    // This server action provides a temporary, secure coordinate for direct upload
     const auth = await getPresignedUrlAction(id, contentType);
     if (!auth.success || !auth.uploadUrl || !auth.publicUrl) {
-      throw new Error(auth.error || "GRID_AUTH_FAILED: Mission critical handshake denied.");
+      throw new Error(auth.error || "Handshake denied by cloud authority.");
     }
 
     // 3. EXECUTE DIRECT CLOUD SYNC
-    // PUT binary data directly to R2. This bypasses all Vercel/Middleware limits.
+    // PUT binary data directly to R2.
     const response = await fetch(auth.uploadUrl, {
       method: 'PUT',
       body: binaryData,
       headers: {
         'Content-Type': contentType,
       },
-      // Ensure we don't include credentials that might trigger CORS preflight rejection in some browsers
-      mode: 'cors'
+      // Hardware Compatibility: We use simple mode for widest browser support
+      mode: 'cors',
+      cache: 'no-cache'
     });
 
     if (!response.ok) {
-      throw new Error(`TRANSMISSION_FAILED: Grid refused binary signal. Status: ${response.status}`);
+      throw new Error(`Grid refused binary signal. Status: ${response.status}`);
     }
 
     const cloudUrl = auth.publicUrl;
@@ -85,7 +86,7 @@ export async function storeMedia(id: string, data: Blob | File | string): Promis
     return cloudUrl;
   } catch (e: any) {
     console.error("[VAULT_CRITICAL] Global grid synchronization failure:", e);
-    throw e;
+    throw new Error(e.message || "Failed to establish cloud coordinate.");
   }
 }
 
