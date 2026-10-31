@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -192,17 +191,23 @@ export default function CommunityChatroom() {
         const audioBlob = new Blob(chunks, { type: 'audio/webm' });
         const signalId = `voice_${Date.now()}`;
         
-        await storeMedia(signalId, audioBlob);
+        setIsUploading(true);
+        try {
+          await storeMedia(signalId, audioBlob);
 
-        await addDoc(collection(firestore, "communities", communityId as string, "messages"), {
-          senderId: user?.uid,
-          senderName: profile?.fullName || user?.displayName || "Citizen",
-          type: "VOICE",
-          text: `Voice Note`,
-          mediaId: signalId,
-          duration: recordingTime,
-          createdAt: serverTimestamp()
-        });
+          await addDoc(collection(firestore, "communities", communityId as string, "messages"), {
+            senderId: user?.uid,
+            senderName: profile?.fullName || user?.displayName || "Citizen",
+            type: "VOICE",
+            text: `Voice Note`,
+            mediaId: signalId,
+            duration: recordingTime,
+            createdAt: serverTimestamp()
+          });
+        } finally {
+          setIsUploading(false);
+          stream.getTracks().forEach(t => t.stop());
+        }
       };
 
       mediaRecorder.current.start();
@@ -606,10 +611,11 @@ export default function CommunityChatroom() {
                 </div>
               </div>
             </form>
-          </div>
-        </footer>
+          )}
+        </div>
+      </footer>
 
-        {/* EDIT DIALOG */}
+      {/* EDIT DIALOG */}
       <Dialog open={!!editingMessage} onOpenChange={(v) => !v && setEditingMessage(null)}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-8 max-w-lg">
           <DialogHeader>
