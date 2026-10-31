@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef } from "react";
@@ -117,6 +118,7 @@ const formatMsgTime = (date: any) => {
   if (!date) return "Just now";
   try {
     const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    if (isNaN(d.getTime())) return "Just now";
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } catch (e) {
     return "Recently";
@@ -240,9 +242,9 @@ function MessageMedia({ mediaId, type, className }: { mediaId: string, type: 'PH
   if (!url) return <div className={cn("aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse", className)}><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
   return (
-    <div className={cn("rounded-2xl overflow-hidden mt-4 border border-white/5 shadow-xl relative group", className)}>
+    <div className={cn("rounded-2xl overflow-hidden mt-4 border border-white/5 shadow-xl relative group aspect-video w-full bg-black", className)}>
       {type === 'VIDEO' ? (
-        <video src={url} controls playsInline className="w-full h-full object-cover" />
+        <video src={url} controls playsInline className="w-full h-full object-contain" />
       ) : (
         <img src={url} className="w-full h-full object-cover" alt="Post media" />
       )}
@@ -356,7 +358,7 @@ export default function CommunityFeed() {
     } catch (err) {
       toast({ variant: "destructive", title: "Transmission Error" });
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 

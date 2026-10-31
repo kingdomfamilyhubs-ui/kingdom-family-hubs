@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -100,11 +101,11 @@ function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VID
   if (!url) return <div className="aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
 
   return (
-    <div className="rounded-xl overflow-hidden mt-2 border border-white/5 shadow-md max-w-sm relative group">
+    <div className="rounded-xl overflow-hidden mt-2 border border-white/5 shadow-md max-w-sm relative group aspect-video w-full bg-black">
       {type === 'VIDEO' ? (
-        <video src={url} controls className="w-full max-h-60 object-cover" />
+        <video src={url} controls playsInline className="w-full h-full object-contain" />
       ) : (
-        <img src={url} className="w-full max-h-60 object-cover" alt="Chat media" />
+        <img src={url} className="w-full h-full object-cover" alt="Chat media" />
       )}
       <div className="absolute top-2 right-2 flex gap-2">
         <Button 
@@ -528,72 +529,88 @@ export default function CommunityChatroom() {
       {/* LOCKED FOOTER */}
       <footer className="p-4 md:p-6 bg-white border-t border-slate-100 shrink-0 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.02)]">
         <div className="max-w-5xl mx-auto">
-          <form onSubmit={handleSendMessage} className="flex items-center gap-2 md:gap-3">
-            <div className="flex gap-1 md:gap-2">
-              <Dialog open={isCreatingPoll} onOpenChange={setIsCreatingPoll}>
-                <DialogTrigger asChild>
-                  <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-2xl text-slate-400 hover:text-primary">
-                    <BarChart2 className="h-5 w-5" />
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
-                  <DialogHeader>
-                    <DialogTitle className="text-2xl font-black uppercase italic">Establish Poll</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-6 pt-4">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black text-slate-500 uppercase">Strategic Question</Label>
-                      <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={pollForm.question} onChange={e => setPollForm({...pollForm, question: e.target.value})} />
-                    </div>
-                    <div className="space-y-4">
-                      <Label className="text-[10px] font-black text-slate-500 uppercase">Tactical Options</Label>
-                      {pollForm.options.map((opt, idx) => (
-                        <Input key={idx} className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder={`Option ${idx+1}`} value={opt} onChange={e => {
-                          const next = [...pollForm.options];
-                          next[idx] = e.target.value;
-                          setPollForm({...pollForm, options: next});
-                        }} />
-                      ))}
-                      <Button variant="ghost" onClick={() => setPollForm({...pollForm, options: [...pollForm.options, ""]})} className="text-primary text-[10px] font-black uppercase p-0">+ Add Coordinate</Button>
-                    </div>
-                    <Button onClick={handleCreatePoll} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Dispatch Poll</Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-              <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-slate-400 hover:text-primary" onClick={() => fileInputRef.current?.click()}>
-                <ImageIcon className="h-5 w-5" />
-              </Button>
-              <input type="file" ref={fileInputRef} className="hidden" accept="image/*,video/*" onChange={handleFileSelect} />
-            </div>
-
-            <div className="flex-1 relative">
-              <Input 
-                placeholder={isRecording ? "Capture Active..." : isUploading ? "Transmitting Media..." : "Dispatch signal..."} 
-                className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-100 bg-slate-50/50 pr-16 shadow-inner text-slate-900 text-sm"
-                value={newMessage}
-                onChange={(e) => {
-                  setNewMessage(e.target.value);
-                  if (user) setTyping(firestore, communityId as string, user.uid, e.target.value.length > 0, profile?.fullName || "Citizen");
-                }}
-                disabled={isRecording || isUploading}
-              />
-              <div className="absolute right-1.5 md:right-2 top-1.5 md:top-2 flex items-center gap-1">
-                {!newMessage.trim() ? (
-                  <Button type="button" onMouseDown={startVoiceNote} onMouseUp={stopVoiceNote} className={cn("h-9 w-9 md:h-10 md:w-10 rounded-xl", isRecording ? 'bg-red-500' : 'bg-primary')}>
-                    <Mic className="h-4 w-4" />
-                  </Button>
-                ) : (
-                  <Button type="submit" className="h-9 w-9 md:h-10 md:w-10 rounded-xl bg-primary">
-                    <Send className="h-4 w-4" />
-                  </Button>
-                )}
+          {isRecording ? (
+            <div className="flex items-center justify-between bg-red-50 p-4 rounded-[2rem] border-2 border-red-100 animate-in slide-in-from-bottom-2">
+              <div className="flex items-center gap-3">
+                <div className="h-3 w-3 bg-red-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.5)]" />
+                <span className="text-xs font-black uppercase text-red-600 italic tracking-widest">Recording Briefing: {recordingTime}s</span>
+              </div>
+              <div className="flex gap-2">
+                <Button onClick={() => { setIsRecording(false); if (recordingInterval.current) clearInterval(recordingInterval.current); }} variant="ghost" size="icon" className="h-10 w-10 rounded-full hover:bg-red-100 text-red-500">
+                  <X className="h-5 w-5" />
+                </Button>
+                <Button onClick={stopVoiceNote} className="h-10 w-10 rounded-full bg-red-500 text-white shadow-lg">
+                  <Square className="h-4 w-4" />
+                </Button>
               </div>
             </div>
-          </form>
-        </div>
-      </footer>
+          ) : (
+            <form onSubmit={handleSendMessage} className="flex items-center gap-2 md:gap-3">
+              <div className="flex gap-1 md:gap-2">
+                <Dialog open={isCreatingPoll} onOpenChange={setIsCreatingPoll}>
+                  <DialogTrigger asChild>
+                    <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-2xl text-slate-400 hover:text-primary">
+                      <BarChart2 className="h-5 w-5" />
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-none p-8 md:p-10 max-w-lg">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-black uppercase italic">Establish Poll</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-6 pt-4">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black text-slate-500 uppercase">Strategic Question</Label>
+                        <Input className="bg-white/5 border-white/10 h-12 rounded-xl text-white" value={pollForm.question} onChange={e => setPollForm({...pollForm, question: e.target.value})} />
+                      </div>
+                      <div className="space-y-4">
+                        <Label className="text-[10px] font-black text-slate-500 uppercase">Tactical Options</Label>
+                        {pollForm.options.map((opt, idx) => (
+                          <Input key={idx} className="bg-white/5 border-white/10 h-11 rounded-xl text-white" placeholder={`Option ${idx+1}`} value={opt} onChange={e => {
+                            const next = [...pollForm.options];
+                            next[idx] = e.target.value;
+                            setPollForm({...pollForm, options: next});
+                          }} />
+                        ))}
+                        <Button variant="ghost" onClick={() => setPollForm({...pollForm, options: [...pollForm.options, ""]})} className="text-primary text-[10px] font-black uppercase p-0">+ Add Coordinate</Button>
+                      </div>
+                      <Button onClick={handleCreatePoll} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">Dispatch Poll</Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+                <Button type="button" variant="ghost" size="icon" className="h-10 w-10 md:h-12 md:w-12 rounded-xl text-slate-400 hover:text-primary" onClick={() => fileInputRef.current?.click()}>
+                  <ImageIcon className="h-5 w-5" />
+                </Button>
+                <input type="file" ref={fileInputRef} className="hidden" accept="image/*,video/*" onChange={handleFileSelect} />
+              </div>
 
-      {/* EDIT DIALOG */}
+              <div className="flex-1 relative">
+                <Input 
+                  placeholder={isRecording ? "Capture Active..." : isUploading ? "Transmitting Media..." : "Dispatch signal..."} 
+                  className="h-12 md:h-14 rounded-2xl border-none ring-1 ring-slate-100 bg-slate-50/50 pr-16 shadow-inner text-slate-900 text-sm"
+                  value={newMessage}
+                  onChange={(e) => {
+                    setNewMessage(e.target.value);
+                    if (user) setTyping(firestore, communityId as string, user.uid, e.target.value.length > 0, profile?.fullName || "Citizen");
+                  }}
+                  disabled={isRecording || isUploading}
+                />
+                <div className="absolute right-1.5 md:right-2 top-1.5 md:top-2 flex items-center gap-1">
+                  {!newMessage.trim() ? (
+                    <Button type="button" onMouseDown={startVoiceNote} onMouseUp={stopVoiceNote} className={cn("h-9 w-9 md:h-10 md:w-10 rounded-xl", isRecording ? 'bg-red-500' : 'bg-primary')}>
+                      <Mic className="h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button type="submit" className="h-9 w-9 md:h-10 md:w-10 rounded-xl bg-primary">
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </form>
+          </div>
+        </footer>
+
+        {/* EDIT DIALOG */}
       <Dialog open={!!editingMessage} onOpenChange={(v) => !v && setEditingMessage(null)}>
         <DialogContent className="rounded-[2.5rem] bg-[#0b0e14] text-white border-white/10 p-8 max-w-lg">
           <DialogHeader>
@@ -605,7 +622,7 @@ export default function CommunityChatroom() {
               value={editValue}
               onChange={(e) => setEditValue(e.target.value)}
             />
-            <Button onClick={handleSaveEdit} className="w-full h-14 bg-white text-black font-black uppercase rounded-full shadow-2xl">
+            <Button onClick={handleSaveEdit} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
               Authorize Correction
             </Button>
           </div>

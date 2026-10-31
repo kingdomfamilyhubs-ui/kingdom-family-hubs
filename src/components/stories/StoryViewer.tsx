@@ -136,9 +136,9 @@ export function StoryViewer({ stories, isOpen, onOpenChange }: StoryViewerProps)
 
         <div className="relative w-full h-full flex items-center justify-center bg-[#0b0e14]">
            {currentStory.type === 'IMAGE' ? (
-             <img src={mediaUrl || `https://picsum.photos/seed/${currentStory.id}/800/1200`} className="w-full h-full object-cover" alt="Story" />
+             <img src={mediaUrl || `https://picsum.photos/seed/${currentStory.id}/800/1200`} className="w-full h-full object-contain" alt="Story" />
            ) : currentStory.type === 'VIDEO' ? (
-             <video src={mediaUrl} className="w-full h-full object-cover" autoPlay muted loop playsInline />
+             <video src={mediaUrl} className="w-full h-full object-contain" autoPlay muted loop playsInline />
            ) : (
              <div className="w-full h-full flex flex-col items-center justify-center p-12 text-center space-y-8 bg-gradient-to-br from-[#0b0e14] via-slate-900 to-[#0b0e14]">
                 <div className="h-20 w-20 rounded-[2.2rem] bg-white/5 border border-white/10 flex items-center justify-center shadow-2xl mb-4 relative">

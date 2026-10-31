@@ -99,11 +99,11 @@ function MessageMedia({ mediaId, type }: { mediaId: string, type: 'IMAGE' | 'VID
   if (!url) return <div className="aspect-video bg-white/5 rounded-2xl flex items-center justify-center animate-pulse"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>;
 
   return (
-    <div className="rounded-xl overflow-hidden mt-2 border border-white/5 shadow-md max-w-sm relative group">
+    <div className="rounded-xl overflow-hidden mt-2 border border-white/5 shadow-md max-w-sm relative group aspect-video w-full bg-black">
       {type === 'VIDEO' ? (
-        <video src={url} controls playsInline className="w-full max-h-60 object-cover" crossOrigin="anonymous" />
+        <video src={url} controls playsInline className="w-full h-full object-contain" crossOrigin="anonymous" />
       ) : (
-        <img src={url} className="w-full max-h-60 object-cover" alt="Chat media" />
+        <img src={url} className="w-full h-full object-cover" alt="Chat media" />
       )}
       <div className="absolute top-2 right-2 flex gap-2">
         <Button 

@@ -70,7 +70,7 @@ function SermonVideo({ url }: { url: string }) {
   // Case 1: iFrame Embed (YouTube/Vimeo)
   if (url.includes("youtube.com") || url.includes("vimeo.com") || url.includes("youtu.be")) {
     return (
-      <div className="w-full h-full bg-black relative">
+      <div className="w-full h-full bg-black relative aspect-video">
         <div className="absolute inset-0 z-30 bg-transparent cursor-default" />
         <iframe src={getEmbedUrl(url)} className="w-full h-full border-none pointer-events-none" allowFullScreen />
       </div>
@@ -84,7 +84,7 @@ function SermonVideo({ url }: { url: string }) {
 
   // Case 3: Raw R2 ID Awaiting Resolution
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center gap-4 bg-slate-900 text-white">
+    <div className="w-full h-full flex flex-col items-center justify-center gap-4 bg-slate-900 text-white aspect-video">
       <Loader2 className="h-10 w-10 animate-spin text-primary" />
       <span className="text-[10px] font-black uppercase tracking-[0.4em]">Resolving Dispatch...</span>
     </div>
@@ -244,7 +244,7 @@ export default function PreachingArchiveTerminal() {
                 <Card 
                   key={item.id} 
                   className={cn(
-                    "rounded-[3rem] border-none shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col group h-full border border-slate-100 cursor-pointer relative",
+                    "rounded-[3rem] border-none shadow-xl hover:shadow-2xl transition-all overflow-hidden flex flex-col h-full border border-slate-100 cursor-pointer relative",
                     isActive && "ring-2 ring-primary bg-primary/[0.01]"
                   )}
                   onClick={() => setSelectedPreaching(item)}
