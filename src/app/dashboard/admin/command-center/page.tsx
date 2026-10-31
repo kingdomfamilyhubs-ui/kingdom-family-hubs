@@ -70,7 +70,7 @@ export default function CommandCenterTerminal() {
   const handleAddHighlight = () => {
     if (!newHighlight.trim()) return;
     setHighlights([...highlights, newHighlight.trim()]);
-    newHighlight("");
+    setNewHighlight("");
   };
 
   const handleRemoveHighlight = (idx: number) => {
@@ -228,7 +228,7 @@ export default function CommandCenterTerminal() {
                               onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handleAddHighlight())}
                             />
                             <Button onClick={handleAddHighlight} className="h-12 px-6 rounded-xl bg-white/5 hover:bg-white/10 text-white font-black uppercase text-[10px]">
-                               <Plus className="h-4 w-4 mr-2" /> Add highlight
+                               <Plus className="h-4 w-4 mr-2 text-primary" /> Add highlight
                             </Button>
                          </div>
                       </div>

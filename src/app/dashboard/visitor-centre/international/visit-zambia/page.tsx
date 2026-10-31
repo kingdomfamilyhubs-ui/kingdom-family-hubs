@@ -65,7 +65,7 @@ export default function VisitZambiaTerminal() {
   const handleSubmit = () => {
     if (!user || !firestore) return;
     
-    // 1. Log Visit Signal
+    // 1. Log Visit Signal (Non-Blocking)
     addDocumentNonBlocking(collection(firestore, "international_visits"), {
       userId: user.uid,
       userName: profile?.fullName || user.displayName || "International Guest",
@@ -74,7 +74,7 @@ export default function VisitZambiaTerminal() {
       createdAt: serverTimestamp()
     });
 
-    // 2. Log Automated HQ Task
+    // 2. Log Automated HQ Task (Non-Blocking)
     addDocumentNonBlocking(collection(firestore, "followup_tasks"), {
       visitorId: user.uid,
       visitorName: profile?.fullName || user.displayName || "Intl Guest",

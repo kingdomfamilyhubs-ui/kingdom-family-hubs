@@ -55,6 +55,7 @@ export default function MembershipApplicationTerminal() {
   const handleSubmit = () => {
     if (!user || !firestore || !form.commitment) return;
     
+    // DISPATCH NON-BLOCKING SIGNAL
     submitMembershipApplication(firestore, user.uid, {
       fullName: profile?.fullName || user.displayName || "Member",
       intent: form.intent,

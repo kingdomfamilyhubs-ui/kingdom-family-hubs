@@ -66,6 +66,7 @@ export default function KidsAdventureMap() {
     if (!user || !firestore || memorized) return;
     setMemorized(true);
     
+    // DISPATCH NON-BLOCKING SIGNAL
     const profileRef = doc(firestore, "profiles", user.uid);
     setDocumentNonBlocking(profileRef, { 
       kidsAdventuresCount: increment(1),
@@ -79,7 +80,7 @@ export default function KidsAdventureMap() {
   };
 
   return (
-    <div className="max-w-full space-y-12 animate-fade-in pb-32 relative">
+    <div className="max-full space-y-12 animate-fade-in pb-32 relative">
       {/* MISSION PATH SVG - BACKGROUND LAYER */}
       <div className="absolute inset-0 pointer-events-none z-0 hidden lg:block overflow-visible" style={{ top: '300px' }}>
         <svg width="100%" height="800" viewBox="0 0 1000 800" fill="none" className="opacity-10">
