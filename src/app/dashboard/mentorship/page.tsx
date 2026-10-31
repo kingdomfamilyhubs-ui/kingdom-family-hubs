@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { useUser, useAuth, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, orderBy, where, doc, serverTimestamp, addDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, setDoc } from "firebase/firestore";
-import { deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
 import { sendNotification } from "@/lib/notifications";
@@ -124,32 +124,29 @@ function ArticleComments({ articleId, authorId, articleTitle, isAdmin }: { artic
   
   const { data: comments } = useCollection(commentsQuery);
 
-  const handlePostComment = async (e: React.FormEvent) => {
+  const handlePostComment = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newComment.trim() || !user || !articleId) return;
-    try {
-      await addDoc(collection(firestore, "mentorship_articles", articleId, "comments"), {
-        userId: user.uid,
-        userName: user.displayName || "Member",
-        text: newComment,
-        createdAt: serverTimestamp()
-      });
+    if (!newComment.trim() || !user || !articleId || !firestore) return;
+    
+    addDocumentNonBlocking(collection(firestore, "mentorship_articles", articleId, "comments"), {
+      userId: user.uid,
+      userName: user.displayName || "Member",
+      text: newComment,
+      createdAt: serverTimestamp()
+    });
 
-      if (authorId && authorId !== user.uid) {
-        sendNotification(firestore, authorId, {
-          title: "New Reflection",
-          message: `${user.displayName || 'A member'} shared a reflection on your briefing: ${articleTitle}`,
-          type: "MESSAGE"
-        });
-      }
-      setNewMessage("");
-    } catch (e) {
-      toast({ variant: "destructive", title: "Comment Error" });
+    if (authorId && authorId !== user.uid) {
+      sendNotification(firestore, authorId, {
+        title: "New Reflection",
+        message: `${user.displayName || 'A member'} shared a reflection on your briefing: ${articleTitle}`,
+        type: "MESSAGE"
+      });
     }
+    setNewMessage("");
   };
 
   const handleDeleteComment = (commentId: string) => {
-    if (!articleId) return;
+    if (!articleId || !firestore) return;
     deleteDocumentNonBlocking(doc(firestore, "mentorship_articles", articleId, "comments", commentId));
     toast({ title: "Reflection removed" });
   };
@@ -190,7 +187,7 @@ function ArticleComments({ articleId, authorId, articleTitle, isAdmin }: { artic
           value={newComment}
           onChange={e => setNewMessage(e.target.value)}
         />
-        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1 top-1 h-9 w-9 rounded-lg bg-primary">
+        <Button type="submit" size="icon" disabled={!newComment.trim()} className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg bg-primary">
           <Send className="h-4 w-4" />
         </Button>
       </form>
@@ -225,22 +222,22 @@ export default function MentorshipHub() {
   const [answerText, setAnswerText] = useState("");
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    user ? doc(firestore!, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
 
-  const settingsRef = useMemoFirebase(() => doc(firestore, "settings", "system"), [firestore]);
+  const settingsRef = useMemoFirebase(() => doc(firestore!, "settings", "system"), [firestore]);
   const { data: settings } = useDoc(settingsRef);
 
   const appsQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "mentorship_applications"), where("userId", "==", user.uid)) : null,
+    user ? query(collection(firestore!, "mentorship_applications"), where("userId", "==", user.uid)) : null,
     [firestore, user]
   );
   const { data: applications } = useCollection(appsQuery);
 
   const txQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, "transactions"), where("userId", "==", user.uid), where("status", "==", "VERIFIED")) : null,
+    user ? query(collection(firestore!, "transactions"), where("userId", "==", user.uid), where("status", "==", "VERIFIED")) : null,
     [firestore, user]
   );
   const { data: userTransactions } = useCollection(txQuery);
@@ -249,115 +246,102 @@ export default function MentorshipHub() {
     return userTransactions?.some(tx => ["GOLD", "PLATINUM", "SILVER", "BRONZE"].includes(tx.type));
   }, [userTransactions]);
 
-  const messagesQuery = useMemoFirebase(() => query(collection(firestore, "mentorship_discussions"), orderBy("createdAt", "asc")), [firestore]);
+  const messagesQuery = useMemoFirebase(() => query(collection(firestore!, "mentorship_discussions"), orderBy("createdAt", "asc")), [firestore]);
   const { data: messages } = useCollection(messagesQuery);
 
-  const articlesQuery = useMemoFirebase(() => query(collection(firestore, "mentorship_articles"), orderBy("createdAt", "desc")), [firestore]);
+  const articlesQuery = useMemoFirebase(() => query(collection(firestore!, "mentorship_articles"), orderBy("createdAt", "desc")), [firestore]);
   const { data: articles } = useCollection(articlesQuery);
 
-  const pollsQuery = useMemoFirebase(() => query(collection(firestore, "mentorship_polls"), orderBy("createdAt", "desc")), [firestore]);
+  const pollsQuery = useMemoFirebase(() => query(collection(firestore!, "mentorship_polls"), orderBy("createdAt", "desc")), [firestore]);
   const { data: polls } = useCollection(pollsQuery);
 
-  const qaQuery = useMemoFirebase(() => query(collection(firestore, "mentorship_qa"), orderBy("createdAt", "desc")), [firestore]);
+  const qaQuery = useMemoFirebase(() => query(collection(firestore!, "mentorship_qa"), orderBy("createdAt", "desc")), [firestore]);
   const { data: qaItems } = useCollection(qaQuery);
 
   const isFullAdmin = checkIsAdmin(user?.email) || profile?.roleId === "High Command";
   const isLocked = settings?.mentorshipLocked && !isFullAdmin;
 
-  const handleSendMessage = async (e: React.FormEvent) => {
+  const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMessage.trim() || !user) return;
-    try {
-      await addDoc(collection(firestore, "mentorship_discussions"), {
-        senderId: user.uid,
-        senderName: profile?.fullName || user.displayName || "Member",
-        text: newMessage,
-        createdAt: serverTimestamp()
+    if (!newMessage.trim() || !user || !firestore) return;
+    addDocumentNonBlocking(collection(firestore, "mentorship_discussions"), {
+      senderId: user.uid,
+      senderName: profile?.fullName || user.displayName || "Member",
+      text: newMessage,
+      createdAt: serverTimestamp()
+    });
+    setNewMessage("");
+  };
+
+  const handlePostQuestion = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newQuestion.trim() || !user || !firestore) return;
+    addDocumentNonBlocking(collection(firestore, "mentorship_qa"), {
+      userId: user.uid,
+      userName: profile?.fullName || user.displayName || "Member",
+      question: newQuestion,
+      answer: "",
+      status: "PENDING",
+      createdAt: serverTimestamp()
+    });
+    setNewQuestion("");
+    toast({ title: "Question Dispatched" });
+  };
+
+  const handleSaveArticle = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!articleForm.title.trim() || !articleForm.content.trim() || !firestore) return;
+    
+    if (editingArticle) {
+      updateDocumentNonBlocking(doc(firestore, "mentorship_articles", editingArticle.id), { 
+        ...articleForm, 
+        updatedAt: serverTimestamp() 
       });
-      setNewMessage("");
-    } catch (e) { toast({ variant: "destructive", title: "Dispatch Error" }); }
-  };
-
-  const handlePostQuestion = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newQuestion.trim() || !user) return;
-    setSubmitting(true);
-    try {
-      await addDoc(collection(firestore, "mentorship_qa"), {
-        userId: user.uid,
-        userName: profile?.fullName || user.displayName || "Member",
-        question: newQuestion,
-        answer: "",
-        status: "PENDING",
-        createdAt: serverTimestamp()
+      toast({ title: "Briefing Updated" });
+    } else {
+      addDocumentNonBlocking(collection(firestore, "mentorship_articles"), { 
+        ...articleForm, 
+        author: profile?.fullName || "Mentorship HQ", 
+        authorId: user?.uid, 
+        likes: [], 
+        createdAt: serverTimestamp() 
       });
-      setNewQuestion("");
-      toast({ title: "Question Dispatched" });
-    } catch (e) { toast({ variant: "destructive", title: "Dispatch Failed" }); }
-    finally { setSubmitting(false); }
+      toast({ title: "Briefing Published" });
+    }
+    setIsAddingArticle(false);
+    setEditingArticle(null);
+    setArticleForm({ title: "", content: "", category: "Mantle" });
   };
 
-  const handleSaveArticle = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!articleForm.title.trim() || !articleForm.content.trim()) return;
-    setSubmitting(true);
-    try {
-      if (editingArticle) {
-        await updateDoc(doc(firestore, "mentorship_articles", editingArticle.id), { ...articleForm, updatedAt: serverTimestamp() });
-        toast({ title: "Briefing Updated" });
-      } else {
-        await addDoc(collection(firestore, "mentorship_articles"), { 
-          ...articleForm, 
-          author: profile?.fullName || "Mentorship HQ", 
-          authorId: user?.uid, 
-          likes: [], 
-          createdAt: serverTimestamp() 
-        });
-        toast({ title: "Briefing Published" });
-      }
-      setIsAddingArticle(false);
-      setEditingArticle(null);
-      setArticleForm({ title: "", content: "", category: "Mantle" });
-    } catch (e) { toast({ variant: "destructive", title: "Publication Error" }); }
-    finally { setSubmitting(false); }
+  const handleDeleteArticle = (id: string) => {
+    if (!firestore) return;
+    deleteDocumentNonBlocking(doc(firestore, "mentorship_articles", id));
+    toast({ title: "Briefing Removed" });
   };
 
-  const handleDeleteArticle = async (id: string) => {
-    try {
-      await deleteDoc(doc(firestore, "mentorship_articles", id));
-      toast({ title: "Briefing Removed" });
-    } catch (e) { toast({ variant: "destructive", title: "Deletion Failed" }); }
-  };
-
-  const handleLikeArticle = async (article: any) => {
-    if (!user) return;
+  const handleLikeArticle = (article: any) => {
+    if (!user || !firestore) return;
     const isLiked = (article.likes || []).includes(user.uid);
-    try {
-      await updateDoc(doc(firestore, "mentorship_articles", article.id), {
-        likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
-      });
-    } catch (e) { toast({ variant: "destructive", title: "Protocol Error" }); }
+    updateDocumentNonBlocking(doc(firestore, "mentorship_articles", article.id), {
+      likes: isLiked ? arrayRemove(user.uid) : arrayUnion(user.uid)
+    });
   };
 
-  const handleCreatePoll = async (e: React.FormEvent) => {
+  const handleCreatePoll = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pollForm.question.trim() || pollForm.options.some(o => !o.trim())) return;
-    setSubmitting(true);
-    try {
-      await addDoc(collection(firestore, "mentorship_polls"), {
-        question: pollForm.question,
-        options: pollForm.options.map(o => ({ text: o, votes: [] })),
-        createdAt: serverTimestamp()
-      });
-      setIsCreatingPoll(false);
-      setPollForm({ question: "", options: ["", ""] });
-      toast({ title: "Poll Established" });
-    } catch (e) { toast({ variant: "destructive", title: "Poll Failure" }); }
-    finally { setSubmitting(false); }
+    if (!pollForm.question.trim() || pollForm.options.some(o => !o.trim()) || !firestore) return;
+    addDocumentNonBlocking(collection(firestore, "mentorship_polls"), {
+      question: pollForm.question,
+      options: pollForm.options.map(o => ({ text: o, votes: [] })),
+      createdAt: serverTimestamp()
+    });
+    setIsCreatingPoll(false);
+    setPollForm({ question: "", options: ["", ""] });
+    toast({ title: "Poll Established" });
   };
 
-  const handleVote = async (pollId: string, optionIdx: number) => {
-    if (!user) return;
+  const handleVote = (pollId: string, optionIdx: number) => {
+    if (!user || !firestore) return;
     const poll = polls?.find(p => p.id === pollId);
     if (!poll) return;
     const newOptions = poll.options.map((opt: any, idx: number) => {
@@ -367,37 +351,32 @@ export default function MentorshipHub() {
         : currentVotes.filter((id: string) => id !== user.uid);
       return { ...opt, votes: updatedVotes };
     });
-    try {
-      await updateDoc(doc(firestore, "mentorship_polls", pollId), { options: newOptions });
-      toast({ title: "Vote Captured" });
-    } catch (e) { toast({ variant: "destructive", title: "Vote Error" }); }
+    updateDocumentNonBlocking(doc(firestore, "mentorship_polls", pollId), { options: newOptions });
+    toast({ title: "Vote Captured" });
   };
 
-  const handleApply = async (e: React.FormEvent) => {
+  const handleApply = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !selectedOffice || !intent.trim()) return;
-    setSubmitting(true);
-    try {
-      const appId = `${user.uid}_${selectedOffice}_${Date.now()}`;
-      await setDoc(doc(firestore, "mentorship_applications", appId), {
-        id: appId,
-        userId: user.uid,
-        userName: profile?.fullName || user.displayName || "Member",
-        office: selectedOffice,
-        intent,
-        status: "PENDING",
-        isPriority: isPartner,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      toast({ title: "Alignment Requested" });
-      setIsApplying(false);
-      setIntent("");
-    } catch (e) { toast({ variant: "destructive", title: "Application Error" }); }
-    finally { setSubmitting(false); }
+    if (!user || !selectedOffice || !intent.trim() || !firestore) return;
+    const appId = `${user.uid}_${selectedOffice}_${Date.now()}`;
+    setDocumentNonBlocking(doc(firestore, "mentorship_applications", appId), {
+      id: appId,
+      userId: user.uid,
+      userName: profile?.fullName || user.displayName || "Member",
+      office: selectedOffice,
+      intent,
+      status: "PENDING",
+      isPriority: isPartner,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    toast({ title: "Alignment Requested" });
+    setIsApplying(false);
+    setIntent("");
   };
 
   const handleDeleteQuestion = (qId: string) => {
+    if (!firestore) return;
     deleteDocumentNonBlocking(doc(firestore, "mentorship_qa", qId));
     toast({ title: "Question removed" });
   };
@@ -499,7 +478,7 @@ export default function MentorshipHub() {
                             <form onSubmit={handleApply} className="space-y-6 pt-6">
                               <Label className="text-[10px] font-black uppercase text-slate-500">Mantle Intent</Label>
                               <Textarea required placeholder="Describe your calling..." className="bg-white/5 border-white/10 h-32 rounded-xl text-white text-sm p-4" value={intent} onChange={e => setIntent(e.target.value)} />
-                              <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">{submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Dispatch Application"}</Button>
+                              <Button type="submit" disabled={submitting} className="w-full h-14 bg-white text-black font-black uppercase rounded-full">{submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Dispatch Application"}</Button>
                             </form>
                           </DialogContent>
                         </Dialog>
@@ -673,9 +652,10 @@ export default function MentorshipHub() {
             <div className="text-xs text-slate-400 italic">"Q: <AutoTranslate>{answeringItem?.question}</AutoTranslate>"</div>
             <Textarea required placeholder="Official response..." className="bg-white/5 border-white/10 rounded-xl text-white text-sm p-4 h-40" value={answerText} onChange={e => setAnswerText(e.target.value)} />
             <Button onClick={async () => {
+              if (!firestore) return;
               setSubmitting(true);
               try {
-                await updateDoc(doc(firestore, "mentorship_qa", answeringItem.id), { answer: answerText, status: "ANSWERED", answeredAt: serverTimestamp(), answeredBy: user?.uid });
+                updateDocumentNonBlocking(doc(firestore, "leadership_qa", answeringItem.id), { answer: answerText, status: "ANSWERED", answeredAt: serverTimestamp(), answeredBy: user?.uid });
                 toast({ title: "Response Synchronized" });
                 setAnsweringItem(null);
                 setAnswerText("");

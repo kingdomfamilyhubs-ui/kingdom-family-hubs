@@ -1,10 +1,10 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { doc, collection, query, orderBy, serverTimestamp, addDoc, where } from "firebase/firestore";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -75,20 +75,17 @@ function ArticleComments({ trackId, articleId, authorId, articleTitle }: { track
   
   const { data: comments } = useCollection(commentsQuery);
 
-  const handlePostComment = async (e: React.FormEvent) => {
+  const handlePostComment = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newComment.trim() || !user || !articleId) return;
-    try {
-      await addDoc(collection(firestore, "mentorship_programs", trackId, "resources", articleId, "comments"), {
-        userId: user.uid,
-        userName: user.displayName || "Member",
-        text: newComment,
-        createdAt: serverTimestamp()
-      });
-      setNewMessage("");
-    } catch (e) {
-      toast({ variant: "destructive", title: "Comment Error" });
-    }
+    if (!newComment.trim() || !user || !articleId || !firestore) return;
+    
+    addDocumentNonBlocking(collection(firestore, "mentorship_programs", trackId, "resources", articleId, "comments"), {
+      userId: user.uid,
+      userName: user.displayName || "Member",
+      text: newComment,
+      createdAt: serverTimestamp()
+    });
+    setNewMessage("");
   };
 
   return (
@@ -144,48 +141,41 @@ export default function MentorshipTrackEnvironment() {
   const [submitting, setSubmitting] = useState(false);
   const [selectedResource, setSelectedResource] = useState<any>(null);
 
-  const trackRef = useMemoFirebase(() => doc(firestore, "mentorship_programs", trackId as string), [firestore, trackId]);
+  const trackRef = useMemoFirebase(() => (trackId && firestore) ? doc(firestore, "mentorship_programs", trackId as string) : null, [firestore, trackId]);
   const { data: track, isLoading: trackLoading } = useDoc(trackRef);
 
   const resourcesQuery = useMemoFirebase(() => 
-    query(collection(firestore, "mentorship_programs", trackId as string, "resources"), orderBy("createdAt", "desc")),
+    (trackId && firestore) ? query(collection(firestore, "mentorship_programs", trackId as string, "resources"), orderBy("createdAt", "desc")) : null,
     [firestore, trackId]
   );
   const { data: allResources, isLoading: resourcesLoading } = useCollection(resourcesQuery);
 
   const forumQuery = useMemoFirebase(() => 
-    query(collection(firestore, "mentorship_programs", trackId as string, "forum"), orderBy("createdAt", "desc")),
+    (trackId && firestore) ? query(collection(firestore, "mentorship_programs", trackId as string, "forum"), orderBy("createdAt", "desc")) : null,
     [firestore, trackId]
   );
   const { data: forumPosts } = useCollection(forumQuery);
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    user ? doc(firestore!, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
 
-  const handlePostQuestion = async (e: React.FormEvent) => {
+  const handlePostQuestion = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !newQuestion.trim()) return;
+    if (!user || !newQuestion.trim() || !firestore) return;
 
-    setSubmitting(true);
-    try {
-      await addDoc(collection(firestore, "mentorship_programs", trackId as string, "forum"), {
-        userId: user.uid,
-        author: profile?.fullName || user.displayName || "Citizen",
-        avatar: profile?.photoURL || user.photoURL || "",
-        text: newQuestion,
-        createdAt: serverTimestamp(),
-        replies: []
-      });
-      setNewQuestion("");
-      toast({ title: "Question Dispatched", description: "Your signal is visible to the mentor and peers." });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Dispatch Failed" });
-    } finally {
-      setSubmitting(false);
-    }
+    addDocumentNonBlocking(collection(firestore, "mentorship_programs", trackId as string, "forum"), {
+      userId: user.uid,
+      author: profile?.fullName || user.displayName || "Citizen",
+      avatar: profile?.photoURL || user.photoURL || "",
+      text: newQuestion,
+      createdAt: serverTimestamp(),
+      replies: []
+    });
+    setNewQuestion("");
+    toast({ title: "Question Dispatched", description: "Your signal is visible to the mentor and peers." });
   };
 
   const handleJoinLive = () => {
@@ -207,7 +197,7 @@ export default function MentorshipTrackEnvironment() {
   return (
     <div className="max-w-full space-y-8 animate-fade-in pb-20 overflow-x-hidden">
       <header className="flex items-center justify-between px-2">
-        <Button variant="ghost" size="sm" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push('/dashboard/mentorship')}>
+        <Button variant="ghost" size="icon" className="rounded-full h-10 px-4 text-[10px]" onClick={() => router.push('/dashboard/mentorship')}>
           <ChevronLeft className="h-4 w-4 mr-2" /> {t('back')}
         </Button>
         <Badge className="bg-primary text-white border-none px-4 py-1.5 font-black text-[9px] uppercase rounded-full">

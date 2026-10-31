@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -28,12 +27,10 @@ import {
   query, 
   where, 
   doc, 
-  setDoc, 
   serverTimestamp, 
-  updateDoc,
-  deleteDoc,
   getDocs
 } from "firebase/firestore";
+import { setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -132,52 +129,42 @@ export default function SignalHub() {
      (p.phoneNumber || "").includes(searchTerm))
   );
 
-  const handleSendRequest = async (targetUserId: string) => {
+  const handleSendRequest = (targetUserId: string) => {
     if (!user || !firestore) return;
-    try {
-      const requestId = `${user.uid}_${targetUserId}`;
-      await setDoc(doc(firestore, "friend_requests", requestId), {
-        fromUserId: user.uid,
-        toUserId: targetUserId,
-        status: "PENDING",
-        createdAt: serverTimestamp()
-      }, { merge: true });
-      toast({ title: "Signal Dispatched", description: "Link request sent." });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Protocol Error", description: e.message });
-    }
+    const requestId = `${user.uid}_${targetUserId}`;
+    setDocumentNonBlocking(doc(firestore, "friend_requests", requestId), {
+      fromUserId: user.uid,
+      toUserId: targetUserId,
+      status: "PENDING",
+      createdAt: serverTimestamp()
+    }, { merge: true });
+    toast({ title: "Signal Dispatched", description: "Link request sent." });
   };
 
-  const handleToggleFollow = async (targetId: string, isFollowing: boolean) => {
+  const handleToggleFollow = (targetId: string, isFollowing: boolean) => {
     if (!user || !firestore) return;
-    try {
-      await toggleFollow(firestore, user.uid, targetId, isFollowing);
-      toast({ title: isFollowing ? "Signal Rescinded" : "Mantle Aligned" });
-    } catch (e) {
+    toggleFollow(firestore, user.uid, targetId, isFollowing).catch(e => {
       toast({ variant: "destructive", title: "Protocol Error" });
-    }
+    });
+    toast({ title: isFollowing ? "Signal Rescinded" : "Mantle Aligned" });
   };
 
-  const handleAcceptRequest = async (requestId: string, fromUserId: string) => {
+  const handleAcceptRequest = (requestId: string, fromUserId: string) => {
     if (!user || !firestore) return;
-    try {
-      const convoId = getConversationId(user.uid, fromUserId);
-      await setDoc(doc(firestore, "conversations", convoId), {
-        id: convoId,
-        participantIds: [user.uid, fromUserId],
-        updatedAt: serverTimestamp(),
-        createdAt: serverTimestamp(),
-        lastMessage: "Secure link established.",
-        lastRead: { [user.uid]: serverTimestamp(), [fromUserId]: serverTimestamp() }
-      }, { merge: true });
+    const convoId = getConversationId(user.uid, fromUserId);
+    setDocumentNonBlocking(doc(firestore, "conversations", convoId), {
+      id: convoId,
+      participantIds: [user.uid, fromUserId],
+      updatedAt: serverTimestamp(),
+      createdAt: serverTimestamp(),
+      lastMessage: "Secure link established.",
+      lastRead: { [user.uid]: serverTimestamp(), [fromUserId]: serverTimestamp() }
+    }, { merge: true });
 
-      await updateDoc(doc(firestore, "friend_requests", requestId), {
-        status: "ACCEPTED"
-      });
-      toast({ title: "Link Established", description: "Coordinates synchronized." });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Protocol Error", description: e.message });
-    }
+    updateDocumentNonBlocking(doc(firestore, "friend_requests", requestId), {
+      status: "ACCEPTED"
+    });
+    toast({ title: "Link Established", description: "Coordinates synchronized." });
   };
 
   const handleTerminateLink = async () => {
@@ -186,15 +173,15 @@ export default function SignalHub() {
       const friendId = terminatingConvo.participantIds.find((id: string) => id !== user.uid);
       
       // 1. Terminate Conversation Signal
-      await deleteDoc(doc(firestore, "conversations", terminatingConvo.id));
+      deleteDocumentNonBlocking(doc(firestore, "conversations", terminatingConvo.id));
       
       // 2. Clear associated friend requests to reset synchronization state
       const q1 = query(collection(firestore, "friend_requests"), where("fromUserId", "==", user.uid), where("toUserId", "==", friendId));
       const q2 = query(collection(firestore, "friend_requests"), where("fromUserId", "==", friendId), where("toUserId", "==", user.uid));
       
       const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
-      const deletePromises = [...snap1.docs, ...snap2.docs].map(d => deleteDoc(d.ref));
-      await Promise.all(deletePromises);
+      snap1.docs.forEach(d => deleteDocumentNonBlocking(d.ref));
+      snap2.docs.forEach(d => deleteDocumentNonBlocking(d.ref));
 
       toast({ title: "Link Terminated", description: "Secure coordinate removed from grid." });
       setTerminatingConvo(null);

@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useCollection, useUser } from "@/firebase";
-import { doc, query, collection, setDoc, serverTimestamp, where, updateDoc } from "firebase/firestore";
+import { doc, query, collection, setDoc, serverTimestamp, where, updateDoc, orderBy } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -131,7 +132,7 @@ export default function CourseOverview() {
   const isBlockedByOther = !!activeEnrollment && !isPartner;
   const isPaid = !course.price || (progress?.isPaid);
 
-  const handleEnroll = async () => {
+  const handleEnroll = () => {
     if (!user || !courseId || !hasCommitted || !firestore) return;
     if (isBlockedByOther) {
       toast({ 
@@ -142,36 +143,29 @@ export default function CourseOverview() {
       return;
     }
 
-    setEnrolling(true);
-    try {
-      const pRef = doc(firestore, "progress", `${user.uid}_${courseId}`);
-      await setDoc(pRef, {
-        userId: user.uid,
-        courseId: courseId as string,
-        courseTitle: course.title,
-        completedLessons: [],
-        isCompleted: false,
-        status: "ACTIVE",
-        isPaid: !course.price,
-        dailyCount: 0,
-        lastCompletionDate: "",
-        enrolledAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
+    const pRef = doc(firestore, "progress", `${user.uid}_${courseId}`);
+    setDocumentNonBlocking(pRef, {
+      userId: user.uid,
+      courseId: courseId as string,
+      courseTitle: course.title,
+      completedLessons: [],
+      isCompleted: false,
+      status: "ACTIVE",
+      isPaid: !course.price,
+      dailyCount: 0,
+      lastCompletionDate: "",
+      enrolledAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
 
-      sendNotification(firestore, user.uid, {
-        title: "Course Alignment Verified",
-        message: `You have successfully enrolled in: ${course.title}. Protocol established.`,
-        type: "SUCCESS"
-      });
-      
-      toast({ title: "Enrollment Verified", description: "You are now strategically aligned with this protocol." });
-      setIsEnrollDialogOpen(false);
-    } catch (e) {
-      toast({ variant: "destructive", title: "Enrollment Failed" });
-    } finally {
-      setEnrolling(false);
-    }
+    sendNotification(firestore, user.uid, {
+      title: "Course Alignment Verified",
+      message: `You have successfully enrolled in: ${course.title}. Protocol established.`,
+      type: "SUCCESS"
+    });
+    
+    toast({ title: "Enrollment Verified", description: "You are now strategically aligned with this protocol." });
+    setIsEnrollDialogOpen(false);
   };
 
   if (progress?.status === "BLOCKED") {

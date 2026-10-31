@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -71,6 +70,7 @@ import {
 } from "lucide-react";
 import { useUser, useFirestore, useDoc } from "@/firebase";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useMemoFirebase } from "@/firebase/provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -179,7 +179,7 @@ export default function PageEditorTerminal() {
   const isLanding = pageId === 'landing';
 
   const pageRef = useMemoFirebase(() => 
-    doc(firestore, "pages", pageId as string),
+    firestore ? doc(firestore, "pages", pageId as string) : null,
     [firestore, pageId]
   );
   const { data: pageData, isLoading: initialLoading } = useDoc(pageRef);
@@ -197,31 +197,24 @@ export default function PageEditorTerminal() {
     }
   }, [pageData, isLanding]);
 
-  const handleSave = async () => {
-    if (!title.trim() || (!slug.trim() && !isLanding)) {
+  const handleSave = () => {
+    if (!title.trim() || (!slug.trim() && !isLanding) || !pageRef) {
       toast({ variant: "destructive", title: "Signals Incomplete", description: "Title and Slug are mandatory coordinates." });
       return;
     }
 
-    setLoading(true);
-    try {
-      await setDoc(pageRef, {
-        id: pageId,
-        title,
-        slug: isLanding ? 'home' : slug.toLowerCase().replace(/\s+/g, '-'),
-        status,
-        blocks,
-        updatedAt: serverTimestamp(),
-        updatedBy: user?.uid,
-        createdAt: pageData?.createdAt || serverTimestamp()
-      }, { merge: true });
+    setDocumentNonBlocking(pageRef, {
+      id: pageId,
+      title,
+      slug: isLanding ? 'home' : slug.toLowerCase().replace(/\s+/g, '-'),
+      status,
+      blocks,
+      updatedAt: serverTimestamp(),
+      updatedBy: user?.uid,
+      createdAt: pageData?.createdAt || serverTimestamp()
+    }, { merge: true });
 
-      toast({ title: "Grid Synchronized", description: "Page coordinates established." });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Dispatch Failed" });
-    } finally {
-      setLoading(false);
-    }
+    toast({ title: "Grid Synchronized", description: "Page coordinates established." });
   };
 
   const addBlock = (type: BlockType) => {
@@ -307,7 +300,7 @@ export default function PageEditorTerminal() {
               {status}
             </Badge>
             <Button onClick={handleSave} disabled={loading} className="h-11 px-8 rounded-xl bg-[#0b0e14] text-white font-black uppercase text-[10px] shadow-xl flex-1 md:flex-none">
-              {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2 text-primary" />} 
+              {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Save className="h-4 w-4 mr-2 text-primary" />} 
               Sync Coordinates
             </Button>
           </div>
@@ -555,7 +548,7 @@ export default function PageEditorTerminal() {
                             <div className="flex gap-4">
                                <div className="w-1/3 aspect-square bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center cursor-pointer relative overflow-hidden" onClick={() => fileInputRef.current?.click()}>
                                   <MediaPreview mediaId={block.value} type="IMAGE" />
-                                  {isUploading === block.id && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>}
+                                  {isUploading === block.id && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}
                                </div>
                                <Textarea placeholder="Section intelligence..." className="flex-1 bg-slate-50 border-none rounded-2xl p-4 text-xs" value={block.subValue} onChange={e => updateBlock(block.id, { subValue: e.target.value })} />
                             </div>
@@ -710,3 +703,16 @@ function BlockImage({ mediaId }: { mediaId: string }) {
   const url = useResolvedMedia(mediaId);
   return <img src={url} className="w-full h-full object-cover" alt="" />;
 }
+
+const handleFileDownload = async (id: string) => {
+  const url = await getMediaUrl(id);
+  if (url) window.open(url, "_blank");
+};
+
+const formatDate = (date: any) => {
+  if (!date) return "Just now";
+  try {
+    const d = date?.toDate ? date.toDate() : (date?.seconds ? new Date(date.seconds * 1000) : new Date(date));
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch (e) { return "Recently"; }
+};

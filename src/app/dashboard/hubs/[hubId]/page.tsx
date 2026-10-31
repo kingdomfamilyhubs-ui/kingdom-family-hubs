@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useDoc, useFirestore, useCollection, useUser } from "@/firebase";
 import { doc, query, collection, where, updateDoc, setDoc, serverTimestamp, increment, addDoc } from "firebase/firestore";
+import { setDocumentNonBlocking, updateDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -75,26 +76,26 @@ export default function HubSectorDashboard() {
   const today = new Date().toISOString().split('T')[0];
 
   const hubRef = useMemoFirebase(() => 
-    hubId ? doc(firestore, "hubs", hubId as string) : null, 
+    hubId ? doc(firestore!, "hubs", hubId as string) : null, 
     [firestore, hubId]
   );
   const { data: hub, isLoading: hubLoading } = useDoc(hubRef);
 
   const profileRef = useMemoFirebase(() => 
-    user ? doc(firestore, "profiles", user.uid) : null,
+    user ? doc(firestore!, "profiles", user.uid) : null,
     [firestore, user]
   );
   const { data: profile } = useDoc(profileRef);
 
   const hubMembersQuery = useMemoFirebase(() => {
     if (!hub?.name) return null;
-    return query(collection(firestore, "profiles"), where("hubId", "==", hub.name));
+    return query(collection(firestore!, "profiles"), where("hubId", "==", hub.name));
   }, [firestore, hub?.name]);
   
   const { data: members, isLoading: membersLoading } = useCollection(hubMembersQuery);
 
   const attendanceRef = useMemoFirebase(() => 
-    hubId ? doc(firestore, "hubs", hubId as string, "attendance", `${today}_${selectedService}`) : null,
+    hubId ? doc(firestore!, "hubs", hubId as string, "attendance", `${today}_${selectedService}`) : null,
     [firestore, hubId, today, selectedService]
   );
   const { data: attendance } = useDoc(attendanceRef);
@@ -117,41 +118,30 @@ export default function HubSectorDashboard() {
   const isMember = profile?.hubId === hub.name;
   const isAdmin = checkIsAdmin(user?.email, user?.phoneNumber) || profile?.fullName === hub.leaderName || profile?.roleId === "Coordinator";
 
-  const handleJoinHub = async () => {
+  const handleJoinHub = () => {
     if (!user || !profileRef) return;
-    try {
-      await updateDoc(profileRef, {
-        hubId: hub.name,
-        updatedAt: serverTimestamp()
-      });
-      toast({ title: "Sector Synchronized", description: `Welcome to the ${hub.name} community roster.` });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Assignment Failure" });
-    }
+    updateDocumentNonBlocking(profileRef, {
+      hubId: hub.name,
+      updatedAt: serverTimestamp()
+    });
+    toast({ title: "Sector Synchronized", description: `Welcome to the ${hub.name} community roster.` });
   };
 
-  const handleToggleLiveSignal = async () => {
+  const handleToggleLiveSignal = () => {
     if (!isAdmin || !hubRef) return;
-    setTogglingLive(true);
-    try {
-      const newStatus = !hub.isLive;
-      await updateDoc(hubRef, {
-        isLive: newStatus,
-        lastLiveAt: newStatus ? serverTimestamp() : hub.lastLiveAt || null
-      });
-      toast({ 
-        title: newStatus ? "Broadcast Active" : "Signal Terminated", 
-        description: newStatus ? "Your Hub is now visible on the global feed." : "Broadcast signal has been cut." 
-      });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Protocol Breach" });
-    } finally {
-      setTogglingLive(false);
-    }
+    const newStatus = !hub.isLive;
+    updateDocumentNonBlocking(hubRef, {
+      isLive: newStatus,
+      lastLiveAt: newStatus ? serverTimestamp() : hub.lastLiveAt || null
+    });
+    toast({ 
+      title: newStatus ? "Broadcast Active" : "Signal Terminated", 
+      description: newStatus ? "Your Hub is now visible on the global feed." : "Broadcast signal has been cut." 
+    });
   };
 
-  const toggleAttendance = async (memberId: string) => {
-    if (!attendanceRef || !isAdmin) return;
+  const toggleAttendance = (memberId: string) => {
+    if (!attendanceRef || !isAdmin || !firestore) return;
     const currentPresent = attendance?.presentUserIds || [];
     const isPresent = currentPresent.includes(memberId);
     
@@ -159,51 +149,42 @@ export default function HubSectorDashboard() {
       ? currentPresent.filter((id: string) => id !== memberId)
       : [...currentPresent, memberId];
 
-    try {
-      await setDoc(attendanceRef, {
-        hubId,
-        date: today,
-        service: selectedService,
-        presentUserIds: newPresent,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+    setDocumentNonBlocking(attendanceRef, {
+      hubId,
+      date: today,
+      service: selectedService,
+      presentUserIds: newPresent,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
 
-      const memberProfileRef = doc(firestore, "profiles", memberId);
-      await updateDoc(memberProfileRef, {
-        attendanceCount: increment(isPresent ? -1 : 1),
-        updatedAt: serverTimestamp()
-      });
+    const memberProfileRef = doc(firestore, "profiles", memberId);
+    updateDocumentNonBlocking(memberProfileRef, {
+      attendanceCount: increment(isPresent ? -1 : 1),
+      updatedAt: serverTimestamp()
+    });
 
-      toast({ title: isPresent ? "Signal Rescinded" : "Presence Logged" });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Sync Failure" });
-    }
+    toast({ title: isPresent ? "Signal Rescinded" : "Presence Logged" });
   };
 
-  const handleFollowup = async (e: React.FormEvent) => {
+  const handleFollowup = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!followupMember || !followupNote.trim() || !user) return;
-    setSubmittingFollowup(true);
-    try {
-      await addDoc(collection(firestore, "followup_logs"), {
-        hubId: hub.name,
-        memberId: followupMember.id,
-        memberName: followupMember.fullName,
-        note: followupNote,
-        callerId: user.uid,
-        callerName: profile?.fullName || user.displayName || "Hub Leader",
-        service: selectedService,
-        date: today,
-        createdAt: serverTimestamp()
-      });
-      toast({ title: "Follow-up Logged", description: "Pastoral care record established." });
-      setFollowupMember(null);
-      setFollowupNote("");
-    } catch (e) {
-      toast({ variant: "destructive", title: "Dispatch Failed" });
-    } finally {
-      setSubmittingFollowup(false);
-    }
+    if (!followupMember || !followupNote.trim() || !user || !firestore) return;
+    
+    addDocumentNonBlocking(collection(firestore, "followup_logs"), {
+      hubId: hub.name,
+      memberId: followupMember.id,
+      memberName: followupMember.fullName,
+      note: followupNote,
+      callerId: user.uid,
+      callerName: profile?.fullName || user.displayName || "Hub Leader",
+      service: selectedService,
+      date: today,
+      createdAt: serverTimestamp()
+    });
+    
+    toast({ title: "Follow-up Logged", description: "Pastoral care record established." });
+    setFollowupMember(null);
+    setFollowupNote("");
   };
 
   const totalHubMembers = members?.length || 0;
@@ -271,7 +252,7 @@ export default function HubSectorDashboard() {
                   hub.isLive ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-emerald-600 text-white hover:bg-emerald-700'
                 )}
               >
-                {togglingLive ? <Loader2 className="h-5 w-5 animate-spin mr-2 text-accent" /> : hub.isLive ? <VideoOff className="h-5 w-5 mr-2" /> : <Video className="h-5 w-5 mr-2" />}
+                {togglingLive ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : hub.isLive ? <VideoOff className="h-5 w-5 mr-2" /> : <Video className="h-5 w-5 mr-2" />}
                 <span className="truncate">{hub.isLive ? 'Terminate Signal' : 'Broadcast Live'}</span>
               </Button>
             )}
@@ -530,7 +511,7 @@ export default function HubSectorDashboard() {
               />
             </div>
             <Button type="submit" disabled={submittingFollowup} className="w-full h-16 bg-white text-black font-black uppercase rounded-full shadow-2xl">
-              {submittingFollowup ? <Loader2 className="h-4 w-4 animate-spin mr-2 text-accent" /> : <Send className="h-4 w-4 mr-2" />}
+              {submittingFollowup ? <Loader2 className="h-4 w-4 animate-spin mr-2" text-accent /> : <Send className="h-4 w-4 mr-2" />}
               Archive Follow-up Log
             </Button>
           </form>
